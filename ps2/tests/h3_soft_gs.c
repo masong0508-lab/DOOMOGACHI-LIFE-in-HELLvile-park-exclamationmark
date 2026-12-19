@@ -145,8 +145,10 @@ static void triangle(const H3Vert *v0, const H3Vert *v1, const H3Vert *v2)
     float miny = fminf(v0->y, fminf(v1->y, v2->y)), maxy = fmaxf(v0->y, fmaxf(v1->y, v2->y));
     int x0 = (int)ceilf(minx - 0.5f), x1 = (int)ceilf(maxx - 0.5f) - 1;
     int y0 = (int)ceilf(miny - 0.5f), y1 = (int)ceilf(maxy - 0.5f) - 1;
-    if (x0 < sx0) x0 = sx0; if (x1 > sx1) x1 = sx1;
-    if (y0 < sy0) y0 = sy0; if (y1 > sy1) y1 = sy1;
+    if (x0 < sx0) x0 = sx0;
+    if (x1 > sx1) x1 = sx1;
+    if (y0 < sy0) y0 = sy0;
+    if (y1 > sy1) y1 = sy1;
     int tme = (gs.prim & H3_TME) != 0, iip = (gs.prim & H3_IIP) != 0, fge = (gs.prim & H3_FGE) != 0;
     unsigned tw = 1, th = 1;
     const uint32_t *t = 0;

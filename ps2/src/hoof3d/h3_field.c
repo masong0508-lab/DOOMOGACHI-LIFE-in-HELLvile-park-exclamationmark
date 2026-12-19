@@ -1,0 +1,1563 @@
+/* Hoof's field on the PS2 GS. The static world is built once in world
+ * space with baked day and dusk vertex light; each frame transforms the
+ * visible objects with the chase camera of park_view.c, clips them at the
+ * near plane and the GS guard band, and writes one GIF packet. */
+#include <math.h>
+#include <string.h>
+#include "h3_field.h"
+#include "h3_tex.h"
+#include "doomo/palette.h"
+#include "../../../sequel/slice/slice.h"
+#include "../../../sequel/slice/score.h"
+#include "../../../sequel/slice/park_scene.h"
+
+/* park_view.c's PS2 chase camera: arm 196 behind, 102 up, lens 64 right
+ * of the walker, focal 156 in the 240-wide band. The GS frame shows that
+ * band at 2x, centred, and extends the same projection to the full width. */
+enum { CELL = HOOF_SLICE_CELL, MW = HOOF_SLICE_W, MH = HOOF_SLICE_H,
+       ARM = 196, CAM_H = 102, SHOULDER = 64 };
+static const float FOCAL = 312.0f, CX = 392.0f, HY = 134.0f, NEAR = 18.0f;
+static const float FOG_START = 330.0f, FOG_END = 1400.0f, FAR = 1500.0f;
+#define RAMP(r,s) PAL_RAMP(RAMP_##r, s)
+
+/* ---- Pools ------------------------------------------------------------ */
+enum { M_OPAQUE, M_CUTOUT, M_DECAL, M_WATER, M_ADD, M_MODES };
+enum { BUCKETS = M_MODES * (H3T_COUNT + 1) };
+typedef struct { float x, y, z, u, v; uint8_t c[2][4]; } WV;
+typedef struct {
+    WV *v; uint8_t *bucket; uint16_t *obj;
+    unsigned n, cap;
+    unsigned start[BUCKETS + 1];
+} Pool;
+enum { STATIC_TRIS = 32000, DYN_TRIS = 3000, OBJECTS = 900 };
+static WV static_v[STATIC_TRIS*3], sort_v[(STATIC_TRIS+DYN_TRIS)*3];
+static uint8_t static_b[STATIC_TRIS], sort_b[STATIC_TRIS+DYN_TRIS];
+static uint16_t static_o[STATIC_TRIS], sort_o[STATIC_TRIS+DYN_TRIS];
+static WV dyn_v[DYN_TRIS*3];
+static uint8_t dyn_b[DYN_TRIS];
+static uint16_t dyn_o[DYN_TRIS];
+static Pool world = {static_v, static_b, static_o, 0, STATIC_TRIS, {0}};
+static Pool dyn = {dyn_v, dyn_b, dyn_o, 0, DYN_TRIS, {0}};
+static Pool *pool = &world;
+
+typedef struct { float x0, y0, x1, y1, z1; uint8_t kind, hidden; } Object;
+enum { O_GROUND, O_TREE, O_TREE_FAR, O_BUILDING, O_HOME, O_LAB, O_MARKET, O_BANDSTAND, O_LAMP, O_BENCH, O_MIRROR, O_SKY };
+static Object objects[OBJECTS];
+static unsigned object_count;
+static unsigned cur_obj;
+
+/* Material state for the builder. */
+static int cur_tex = H3T_NONE, cur_mode = M_OPAQUE;
+static float albedo[3] = {1, 1, 1}, cur_alpha = 1, cur_emit, uv_scale = 64;
+static float base_z = -1000;   /* wall AO: darken towards this ground height */
+static int mirror;             /* reflect geometry through the pond plane */
+static uint64_t zbuf_value;
+static int dusk_now;
+
+static void begin_object(int kind, float x0, float y0, float x1, float y1, float z1)
+{
+    if (object_count >= OBJECTS) { cur_obj = OBJECTS - 1; return; }
+    objects[object_count] = (Object){x0, y0, x1, y1, z1, (uint8_t)kind, 0};
+    cur_obj = object_count++;
+}
+static void grow(float x, float y, float z)
+{
+    Object *o = &objects[cur_obj];
+    if (x < o->x0) o->x0 = x;
+    if (x > o->x1) o->x1 = x;
+    if (y < o->y0) o->y0 = y;
+    if (y > o->y1) o->y1 = y;
+    if (z > o->z1) o->z1 = z;
+}
+
+static void paint(uint8_t index)
+{
+    int c[3];
+    h3_rgb(index, c);
+    for (int k = 0; k < 3; ++k) albedo[k] = c[k] / 255.0f;
+}
+static void material(int tex, int mode, uint8_t index, float scale)
+{
+    cur_tex = tex; cur_mode = mode; uv_scale = scale; cur_alpha = 1; cur_emit = 0;
+    paint(index);
+}
+
+/* Sun from the south west (park_view lights the west walls); a cool sky
+ * fill; dusk keeps a low pink sun and a violet sky. Values are GS colour
+ * where 128 is the texel's own colour. */
+static void light(const float n[3], float ao, uint8_t out[2][4])
+{
+    static const float sun[2][3] = {{-0.42f, 0.58f, 0.70f}, {-0.86f, 0.22f, 0.34f}};
+    static const float sun_rgb[2][3] = {{0.80f, 0.74f, 0.62f}, {0.62f, 0.38f, 0.36f}};
+    static const float sky_rgb[2][3] = {{0.56f, 0.62f, 0.70f}, {0.36f, 0.33f, 0.52f}};
+    static const float glow[3] = {1.55f, 1.18f, 0.66f};
+    for (int d = 0; d < 2; ++d) {
+        float lambert = n[0]*sun[d][0] + n[1]*sun[d][1] + n[2]*sun[d][2];
+        if (lambert < 0) lambert = 0;
+        float hemi = 0.72f + 0.28f * n[2];
+        for (int k = 0; k < 3; ++k) {
+            float c = albedo[k] * (sky_rgb[d][k] * hemi * ao + sun_rgb[d][k] * lambert * (0.45f + 0.55f*ao));
+            if (cur_emit > 0) c = d ? albedo[k] * 0.3f + glow[k] * cur_emit : c + albedo[k] * 0.15f * cur_emit;
+            int v = (int)(c * 128.0f * 1.32f + 0.5f);
+            out[d][k] = (uint8_t)(v > 255 ? 255 : v);
+        }
+        out[d][3] = (uint8_t)(cur_alpha * 128.0f);
+    }
+}
+
+static void emit_tri(const WV *a, const WV *b, const WV *c)
+{
+    if (pool->n >= pool->cap) return;
+    WV *v = &pool->v[pool->n*3];
+    v[0] = *a; v[1] = *b; v[2] = *c;
+    pool->bucket[pool->n] = (uint8_t)(cur_mode * (H3T_COUNT + 1) + cur_tex);
+    pool->obj[pool->n] = (uint16_t)cur_obj;
+    pool->n++;
+    if (pool == &world) { grow(a->x, a->y, a->z); grow(b->x, b->y, b->z); grow(c->x, c->y, c->z); }
+}
+
+static WV vert(float x, float y, float z, float u, float v, const float n[3], float ao)
+{
+    WV w = {x, y, z, u, v, {{0}}};
+    float nn[3] = {n[0], n[1], n[2]};
+    if (base_z > -999 && z - base_z < 30) ao *= 0.6f + 0.4f * (z - base_z) / 30.0f;
+    if (mirror) { w.z = -8.0f - z; nn[2] = -nn[2]; ao *= 0.8f; }
+    light(nn, ao, w.c);
+    return w;
+}
+
+/* Planar texture mapping on the dominant axis keeps tiles continuous
+ * from one face to the next. */
+static void planar(float x, float y, float z, const float n[3], float *u, float *v)
+{
+    float ax = fabsf(n[0]), ay = fabsf(n[1]), az = fabsf(n[2]);
+    if (az >= ax && az >= ay) { *u = x / uv_scale; *v = y / uv_scale; }
+    else if (ay >= ax) { *u = x / uv_scale; *v = -z / uv_scale; }
+    else { *u = y / uv_scale; *v = -z / uv_scale; }
+}
+
+typedef struct { float x, y, z; } P3;
+static void face_normal(P3 a, P3 b, P3 c, float n[3])
+{
+    float ux = b.x-a.x, uy = b.y-a.y, uz = b.z-a.z, vx = c.x-a.x, vy = c.y-a.y, vz = c.z-a.z;
+    /* World y grows south, so a counter-clockwise loop seen from outside
+     * (x east, z up, y south) has normal u x v with y flipped. */
+    n[0] = uy*vz - uz*vy; n[1] = uz*vx - ux*vz; n[2] = ux*vy - uy*vx;
+    float l = sqrtf(n[0]*n[0] + n[1]*n[1] + n[2]*n[2]);
+    if (l > 0) { n[0] /= l; n[1] /= l; n[2] /= l; }
+}
+/* A flat polygon (convex, up to 8 points). Normal is supplied so winding
+ * does not matter; the GS draws both sides. */
+static void poly(const P3 *p, int n, const float nrm[3], float ao)
+{
+    WV w[8];
+    for (int i = 0; i < n && i < 8; ++i) {
+        float u, v;
+        planar(p[i].x, p[i].y, p[i].z, nrm, &u, &v);
+        w[i] = vert(p[i].x, p[i].y, p[i].z, u, v, nrm, ao);
+    }
+    for (int i = 1; i + 1 < n; ++i) emit_tri(&w[0], &w[i], &w[i+1]);
+}
+static void quad_n(P3 a, P3 b, P3 c, P3 d, float nx, float ny, float nz)
+{
+    P3 p[4] = {a, b, c, d};
+    float n[3] = {nx, ny, nz};
+    poly(p, 4, n, 1);
+}
+static void tri_auto(P3 a, P3 b, P3 c, int up)
+{
+    P3 p[3] = {a, b, c};
+    float n[3];
+    face_normal(a, b, c, n);
+    if ((up && n[2] < 0) || (!up && n[1] < 0 && fabsf(n[1]) > fabsf(n[2]))) { n[0] = -n[0]; n[1] = -n[1]; n[2] = -n[2]; }
+    poly(p, 3, n, 1);
+}
+static void quad_auto(P3 a, P3 b, P3 c, P3 d)
+{
+    P3 p[4] = {a, b, c, d};
+    float n[3];
+    face_normal(a, b, c, n);
+    if (n[2] < -0.2f || (fabsf(n[2]) <= 0.2f && n[1] + n[0]*0.01f < 0)) { n[0] = -n[0]; n[1] = -n[1]; n[2] = -n[2]; }
+    poly(p, 4, n, 1);
+}
+
+/* An axis-aligned box without a floor. y0 is north (back), y1 south. */
+static void box(float x0, float x1, float y0, float y1, float z0, float z1)
+{
+    quad_n((P3){x0,y1,z0}, (P3){x1,y1,z0}, (P3){x1,y1,z1}, (P3){x0,y1,z1}, 0, 1, 0);
+    quad_n((P3){x0,y0,z0}, (P3){x1,y0,z0}, (P3){x1,y0,z1}, (P3){x0,y0,z1}, 0, -1, 0);
+    quad_n((P3){x0,y0,z0}, (P3){x0,y1,z0}, (P3){x0,y1,z1}, (P3){x0,y0,z1}, -1, 0, 0);
+    quad_n((P3){x1,y0,z0}, (P3){x1,y1,z0}, (P3){x1,y1,z1}, (P3){x1,y0,z1}, 1, 0, 0);
+    quad_n((P3){x0,y0,z1}, (P3){x1,y0,z1}, (P3){x1,y1,z1}, (P3){x0,y1,z1}, 0, 0, 1);
+}
+/* n-sided prism or cone (r1 = 0) around a vertical axis. */
+static void cylinder(float x, float y, float z0, float z1, float r0, float r1, int sides, int cap)
+{
+    for (int i = 0; i < sides; ++i) {
+        float a0 = 6.2831853f * i / sides, a1 = 6.2831853f * (i + 1) / sides, am = (a0 + a1) / 2;
+        float c0 = cosf(a0), s0 = sinf(a0), c1 = cosf(a1), s1 = sinf(a1);
+        float slope = (r0 - r1) / (z1 - z0 + 0.001f);
+        float l = sqrtf(1 + slope*slope);
+        float n0[3] = {c0/l, s0/l, slope/l}, n1[3] = {c1/l, s1/l, slope/l};
+        float u0 = (float)i / sides * 2, u1 = (float)(i + 1) / sides * 2;
+        WV a = vert(x + c0*r0, y + s0*r0, z0, u0, -z0/uv_scale, n0, 1);
+        WV b = vert(x + c1*r0, y + s1*r0, z0, u1, -z0/uv_scale, n1, 1);
+        WV c = vert(x + c1*r1, y + s1*r1, z1, u1, -z1/uv_scale, n1, 1);
+        WV d = vert(x + c0*r1, y + s0*r1, z1, u0, -z1/uv_scale, n0, 1);
+        emit_tri(&a, &b, &c);
+        if (r1 > 0) emit_tri(&a, &c, &d);
+        if (cap && r1 > 0) {
+            float up[3] = {0, 0, 1};
+            WV m = vert(x, y, z1, 0.5f, 0.5f, up, 1);
+            WV e = vert(x + c0*r1, y + s0*r1, z1, 0.5f + c0/2, 0.5f + s0/2, up, 1);
+            WV f = vert(x + c1*r1, y + s1*r1, z1, 0.5f + c1/2, 0.5f + s1/2, up, 1);
+            emit_tri(&m, &e, &f);
+        }
+        (void)am;
+    }
+}
+/* A squashed low-poly sphere with smooth normals: tree crowns, shrubs. */
+static void blob(float x, float y, float z, float rx, float rz, int seg, float ao_low)
+{
+    enum { RINGS = 3 };
+    WV ring[RINGS + 1][13];
+    if (seg > 12) seg = 12;
+    for (int r = 0; r <= RINGS; ++r) {
+        float phi = 3.14159265f * r / RINGS, sp = sinf(phi), cp = cosf(phi);
+        for (int s = 0; s <= seg; ++s) {
+            float th = 6.2831853f * s / seg + r * 0.4f;
+            float bump = 1.0f + 0.12f * sinf(th * 3 + r * 1.7f + x * 0.1f);
+            float n[3] = {sp * cosf(th), sp * sinf(th), cp};
+            float ao = ao_low + (1 - ao_low) * (0.5f + 0.5f * cp);
+            ring[r][s] = vert(x + rx * bump * n[0], y + rx * bump * n[1], z + rz * cp,
+                              (float)s / seg * 3, (float)r / RINGS * 1.5f, n, ao);
+        }
+    }
+    for (int r = 0; r < RINGS; ++r) for (int s = 0; s < seg; ++s) {
+        emit_tri(&ring[r][s], &ring[r+1][s], &ring[r+1][s+1]);
+        if (r) emit_tri(&ring[r][s], &ring[r+1][s+1], &ring[r][s+1]);
+    }
+}
+/* A gable roof whose ridge runs east-west. */
+static void gable_x(float x0, float x1, float y0, float y1, float eave, float ridge, float over)
+{
+    float ym = (y0 + y1) / 2, rise = ridge - eave, run = (y1 - y0) / 2 + over;
+    float k = sqrtf(rise*rise + run*run);
+    float ze = eave - rise * over / ((y1 - y0) / 2);
+    quad_n((P3){x0-over,ym,ridge}, (P3){x1+over,ym,ridge}, (P3){x1+over,y1+over,ze}, (P3){x0-over,y1+over,ze}, 0, rise/k, run/k);
+    quad_n((P3){x0-over,ym,ridge}, (P3){x1+over,ym,ridge}, (P3){x1+over,y0-over,ze}, (P3){x0-over,y0-over,ze}, 0, -rise/k, run/k);
+}
+static void gable_ends_x(float x0, float x1, float y0, float y1, float eave, float ridge)
+{
+    float ym = (y0 + y1) / 2;
+    float w[3] = {-1, 0, 0}, e[3] = {1, 0, 0};
+    P3 a[3] = {{x0,y0,eave}, {x0,y1,eave}, {x0,ym,ridge}}, b[3] = {{x1,y0,eave}, {x1,y1,eave}, {x1,ym,ridge}};
+    poly(a, 3, w, 1); poly(b, 3, e, 1);
+}
+/* A camera-facing card in the plane y = const. */
+static void card(float x, float y, float z, float w, float h, float u0, float v0, float u1, float v1)
+{
+    float n[3] = {0, 1, 0.25f};
+    WV a = vert(x - w/2, y, z, u0, v1, n, 1), b = vert(x + w/2, y, z, u1, v1, n, 1);
+    WV c = vert(x + w/2, y, z + h, u1, v0, n, 1), d = vert(x - w/2, y, z + h, u0, v0, n, 1);
+    emit_tri(&a, &b, &c); emit_tri(&a, &c, &d);
+}
+/* ---- Scene data --------------------------------------------------------- */
+static char tile[MH][MW];
+static int anchor[HOOF_PLACES][2];
+typedef struct { int y, l, r; } Section;
+static Section pond_sec[3][16];
+static unsigned pond_n[3];
+static int pond_tree[3][2];
+
+/* Signed distance into the water of one pond, horizontal (+ inside). */
+static float pond_depth(unsigned p, float x, float y)
+{
+    unsigned n = pond_n[p];
+    if (!n || y < pond_sec[p][0].y - 40 || y > pond_sec[p][n-1].y + 40) return -99;
+    if (y <= pond_sec[p][0].y || y >= pond_sec[p][n-1].y) {
+        const Section *s = y <= pond_sec[p][0].y ? &pond_sec[p][0] : &pond_sec[p][n-1];
+        float dy = fabsf(y - s->y), m = (s->l + s->r) / 2.0f, half = (s->r - s->l) / 2.0f;
+        float dx = fabsf(x - m) - half;
+        return -(dy + (dx > 0 ? dx : 0));
+    }
+    unsigned i = 0;
+    while (i + 1 < n && pond_sec[p][i+1].y < y) ++i;
+    const Section *a = &pond_sec[p][i], *b = &pond_sec[p][i+1];
+    float t = (y - a->y) / (float)(b->y - a->y);
+    float l = a->l + (b->l - a->l) * t, r = a->r + (b->r - a->r) * t;
+    float d = x - l < r - x ? x - l : r - x;
+    float e = y - pond_sec[p][0].y, f = pond_sec[p][n-1].y - y;
+    if (e < d) d = e;
+    if (f < d) d = f;
+    return d;
+}
+static float water_depth(float x, float y)
+{
+    float best = -99;
+    for (unsigned p = 0; p < 3; ++p) {
+        float d = pond_depth(p, x, y);
+        if (d > best) best = d;
+    }
+    return best;
+}
+static float ground(float x, float y)
+{
+    float h = (float)hoof_slice_ground((int)x, (int)y);
+    float d = water_depth(x, y);
+    if (d > 0) h = -4 - (d > 8 ? 8 : d) * 1.3f;
+    else if (d > -8) h = -4.0f * (1 + d / 8.0f);
+    return h;
+}
+
+static uint8_t tile_paint(char t)
+{
+    switch (t) {
+    case '=': case 'L': case 'H': case 'M': return RAMP(PEACH,6);
+    case ':': return RAMP(STONE,5);
+    case ',': case 'E': case 'S': case 'O': return RAMP(WOOD,6);
+    default: return RAMP(GRASS,5);
+    }
+}
+static int tile_tex(char t)
+{
+    switch (t) {
+    case '=': case 'L': case 'H': case 'M': return H3T_PAVE;
+    case ':': return H3T_GRAVEL;
+    case ',': case 'E': case 'S': case 'O': return H3T_SOIL;
+    default: return H3T_GRASS;
+    }
+}
+static int is_shrub(int col, int row)
+{
+    if (tile[row][col] != '#') return 0;
+    if (row>=9 && row<=10 && col>=9 && col<=10) return 0;
+    return row < 11 || row > 12 || !((col >= 2 && col <= 4) || (col >= 19 && col <= 21));
+}
+
+/* Occlusion from nearby solids for a ground point. */
+static float ground_ao(float x, float y)
+{
+    float ao = 1;
+    int c = (int)x / CELL, r = (int)y / CELL;
+    for (int dr = -1; dr <= 1; ++dr) for (int dc = -1; dc <= 1; ++dc) {
+        int cc = c + dc, rr = r + dr;
+        if (cc < 0 || rr < 0 || cc >= MW || rr >= MH || tile[rr][cc] != '#') continue;
+        float nx = x < cc*CELL ? cc*CELL : x > (cc+1)*CELL ? (cc+1)*CELL : x;
+        float ny = y < rr*CELL ? rr*CELL : y > (rr+1)*CELL ? (rr+1)*CELL : y;
+        float d = sqrtf((x-nx)*(x-nx) + (y-ny)*(y-ny));
+        if (d < 26) { float k = 0.62f + 0.38f * d / 26; if (k < ao) ao = k; }
+    }
+    return ao;
+}
+static float tint_noise(float x, float y)
+{
+    return 0.92f + 0.08f * sinf(x * 0.021f + sinf(y * 0.017f) * 2) * cosf(y * 0.013f + x * 0.004f);
+}
+
+/* Terrain: each cell is a 2x2 grid (4x4 at the ponds) of lit, textured
+ * quads with smooth normals from the height field. */
+static void terrain_cell(int col, int row)
+{
+    char t = tile[row][col];
+    int sub = 2;
+    for (int dr = -1; dr <= 1; ++dr) for (int dc = -1; dc <= 1; ++dc) {
+        int rr = row + dr, cc = col + dc;
+        if (rr >= 0 && cc >= 0 && rr < MH && cc < MW && tile[rr][cc] == '~') sub = 4;
+    if (t == '~') sub = 6;
+    }
+    float step = (float)CELL / sub;
+    begin_object(O_GROUND, col*CELL, row*CELL, (col+1)*CELL, (row+1)*CELL, 0);
+    uint8_t base = tile_paint(t);
+    int tex = tile_tex(t);
+    if (t == '#') base = RAMP(GRASS,4);
+    for (int j = 0; j < sub; ++j) for (int i = 0; i < sub; ++i) {
+        WV v[4];
+        float h[4];
+        int wet = 0, dry = 0;
+        for (int k = 0; k < 4; ++k) {
+            float x = col*CELL + (i + (k == 1 || k == 2)) * step, y = row*CELL + (j + (k >= 2)) * step;
+            h[k] = ground(x, y);
+            if (h[k] < -4.5f) ++wet;
+            if (h[k] > -0.5f) ++dry;
+        }
+        if (wet == 4) continue;  /* open water: the pond plane and reflections show */
+        int bank = t == '~' || dry < 4;
+        material(bank ? H3T_SAND : tex, M_OPAQUE, bank ? RAMP(PEACH,6) : base, tex == H3T_GRASS && !bank ? 56 : 64);
+        if (!bank && tex == H3T_GRASS) material(H3T_GRASS, M_OPAQUE, RAMP(BONE,7), 56);
+        for (int k = 0; k < 4; ++k) {
+            float x = col*CELL + (i + (k == 1 || k == 2)) * step, y = row*CELL + (j + (k >= 2)) * step;
+            float e = 4;
+            float n[3] = {ground(x - e, y) - ground(x + e, y), ground(x, y - e) - ground(x, y + e), 2*e};
+            float l = sqrtf(n[0]*n[0] + n[1]*n[1] + n[2]*n[2]);
+            n[0] /= l; n[1] = -n[1] / l; n[2] /= l;
+            float ao = ground_ao(x, y) * tint_noise(x, y);
+            if (h[k] < -0.5f) ao *= 0.75f + 0.25f * (h[k] + 12) / 12;
+            v[k] = vert(x, y, h[k], x / uv_scale, y / uv_scale, n, ao);
+        }
+        emit_tri(&v[0], &v[1], &v[2]);
+        emit_tri(&v[0], &v[2], &v[3]);
+    }
+}
+
+/* Stone setts edge the lanes, the gravel loop and both avenue verges. */
+static void kerbs(void)
+{
+    for (int row = 0; row < MH; ++row) for (int col = 0; col < MW; ++col) {
+        char t = tile[row][col];
+        int path = t == ':' || t == '=' || t == 'L' || t == 'H' || t == 'M';
+        if (!path) continue;
+        begin_object(O_GROUND, col*CELL, row*CELL, (col+1)*CELL, (row+1)*CELL, 2);
+        material(H3T_STONE, M_OPAQUE, t == ':' ? RAMP(STONE,4) : RAMP(PEACH,4), 16);
+        float x0 = col*CELL, x1 = x0 + CELL, y0 = row*CELL, y1 = y0 + CELL, z = 1.5f;
+        for (int side = 0; side < 4; ++side) {
+            int cc = col + (side == 0 ? -1 : side == 1 ? 1 : 0), rr = row + (side == 2 ? -1 : side == 3 ? 1 : 0);
+            char o = (cc >= 0 && rr >= 0 && cc < MW && rr < MH) ? tile[rr][cc] : '#';
+            int other = o == ':' || o == '=' || o == 'L' || o == 'H' || o == 'M';
+            if (other) continue;
+            float g = (float)hoof_slice_ground((int)(x0+x1)/2, (int)(y0+y1)/2);
+            if (g < -1) continue;
+            if (side == 0) box(x0, x0+4, y0, y1, g, g+z);
+            if (side == 1) box(x1-4, x1, y0, y1, g, g+z);
+            if (side == 2) box(x0, x1, y0, y0+4, g, g+z);
+            if (side == 3) box(x0, x1, y1-4, y1, g, g+z);
+        }
+    }
+}
+
+static void outer_ground(void)
+{
+    begin_object(O_GROUND, -2600, -3000, 4200, 2600, 0);
+    material(H3T_GRASS, M_OPAQUE, RAMP(GRASS,4), 56);
+    float up[3] = {0, 0, 1};
+    const float r[4][4] = {{-2600,-3000,4200,0}, {-2600,MH*CELL,4200,2600}, {-2600,0,0,MH*CELL}, {MW*CELL,0,4200,MH*CELL}};
+    for (int k = 0; k < 4; ++k) {
+        /* Split into 256-unit tiles so fog and clipping stay smooth. */
+        for (float y = r[k][1]; y < r[k][3]; y += 400) for (float x = r[k][0]; x < r[k][2]; x += 400) {
+            float x1 = x + 400 > r[k][2] ? r[k][2] : x + 400, y1 = y + 400 > r[k][3] ? r[k][3] : y + 400;
+            WV a = vert(x, y, -0.5f, x/56, y/56, up, 0.9f), b = vert(x1, y, -0.5f, x1/56, y/56, up, 0.9f);
+            WV c = vert(x1, y1, -0.5f, x1/56, y1/56, up, 0.9f), d = vert(x, y1, -0.5f, x/56, y1/56, up, 0.9f);
+            emit_tri(&a, &b, &c); emit_tri(&a, &c, &d);
+        }
+    }
+}
+
+/* ---- Objects ----------------------------------------------------------- */
+/* Trees: a bark trunk with two boughs, a solid lit crown of two or three
+ * blobs and cut-out leaf cards around it for a soft silhouette. */
+static void tree_far(float x, float y, float z, int variation)
+{
+    int oak = variation & 1;
+    float h = 58 + variation * 6;
+    begin_object(O_TREE_FAR, x - 40, y - 40, x + 40, y + 40, z + h + 30);
+    material(H3T_BARK, M_OPAQUE, RAMP(WOOD,3), 24);
+    cylinder(x, y, z, z + h * 0.6f, 5, 3, 4, 0);
+    material(H3T_LEAF, M_OPAQUE, oak ? RAMP(GRASS,5) : RAMP(MINT,4), 48);
+    if (oak) blob(x, y, z + h * 0.55f + 14, 26, 22, 6, 0.6f);
+    else cylinder(x, y, z + 18, z + h + 8, 24, 0, 6, 0);
+}
+static void tree(float x, float y, float z, int variation)
+{
+    int oak = variation & 1;
+    float h = 58 + variation * 6;
+    if (!mirror) tree_far(x, y, z, variation);
+    begin_object(mirror ? O_MIRROR : O_TREE, x - 40, y - 40, x + 40, y + 40, z + h + 30);
+    material(H3T_BARK, M_OPAQUE, variation == 3 ? RAMP(BONE,5) : RAMP(WOOD,3), 24);
+    base_z = z;
+    cylinder(x, y, z, z + h * 0.62f, 5.5f, 3.2f, 6, 0);
+    base_z = -1000;
+    float lo = z + h * 0.55f;
+    if (oak) {
+        material(H3T_LEAF, M_OPAQUE, RAMP(GRASS,5), 48);
+        blob(x - 10, y - 4, lo + 10, 20, 16, 7, 0.55f);
+        blob(x + 11, y + 4, lo + 6, 22, 17, 7, 0.55f);
+        blob(x + 1, y - 2, lo + 24, 18, 14, 6, 0.65f);
+    } else {
+        material(H3T_LEAF, M_OPAQUE, RAMP(MINT,4), 40);
+        for (int k = 0; k < 3; ++k)
+            cylinder(x, y, z + 18 + k * 17, z + 48 + k * 17, 25 - k * 6, 0, 7, 0);
+    }
+    /* Leaf cards: three crossing panes for a fluffy edge. */
+    material(H3T_LEAF, M_CUTOUT, oak ? RAMP(GRASS,5) : RAMP(MINT,4), 64);
+    float s = oak ? 54 : 44, zc = oak ? lo - 4 : z + 22;
+    for (int k = 0; k < 3; ++k) {
+        float a = 1.0472f * k + variation, cx = cosf(a) * s / 2, cy = sinf(a) * s / 2;
+        float n[3] = {-sinf(a) * 0.4f, cosf(a) * 0.4f, 0.9f};
+        WV p = vert(x - cx, y - cy, zc, 0, 1, n, 0.75f), q = vert(x + cx, y + cy, zc, 1, 1, n, 0.75f);
+        WV r = vert(x + cx, y + cy, zc + s * 0.85f, 1, 0, n, 1.0f), t = vert(x - cx, y - cy, zc + s * 0.85f, 0, 0, n, 1.0f);
+        emit_tri(&p, &q, &r); emit_tri(&p, &r, &t);
+    }
+    if (!mirror) {
+        /* Soft shadow on the ground, thrown north-east of the trunk. */
+        material(H3T_BLOB, M_DECAL, RAMP(GRASS,0), 64);
+        cur_alpha = 0.55f;
+        float up[3] = {0, 0, 1};
+        float rx = oak ? 34 : 26, ry = oak ? 24 : 20, cx = x + 16, cy = y - 12;
+        float gz = ground(cx, cy) + 0.6f;
+        WV a = vert(cx-rx, cy-ry, gz, 0, 0, up, 1), b = vert(cx+rx, cy-ry, gz, 1, 0, up, 1);
+        WV c = vert(cx+rx, cy+ry, gz, 1, 1, up, 1), d = vert(cx-rx, cy+ry, gz, 0, 1, up, 1);
+        for (int k = 0; k < 3; ++k) { a.c[1][k] = b.c[1][k] = c.c[1][k] = d.c[1][k] = 0; a.c[0][k] = b.c[0][k] = c.c[0][k] = d.c[0][k] = 0; }
+        emit_tri(&a, &b, &c); emit_tri(&a, &c, &d);
+    }
+}
+
+static void hedge(int west, int east, int row)
+{
+    float l = west*CELL + 2, r = (east+1)*CELL - 2, back = row*CELL + 3, front = back + CELL - 6;
+    float z = (float)hoof_slice_ground(west*CELL, row*CELL);
+    begin_object(O_TREE, l, back, r, front, z + 14);
+    material(H3T_LEAF, M_OPAQUE, RAMP(GRASS,3), 32);
+    base_z = z;
+    box(l, r, back + 3, front - 3, z, z + 9);
+    base_z = -1000;
+    material(H3T_LEAF, M_OPAQUE, RAMP(GRASS,4), 32);
+    /* A rounded crown: two bevels and a lid. */
+    quad_n((P3){l,front-3,z+9}, (P3){r,front-3,z+9}, (P3){r,front-9,z+15}, (P3){l,front-9,z+15}, 0, 0.7f, 0.7f);
+    quad_n((P3){l,back+3,z+9}, (P3){r,back+3,z+9}, (P3){r,back+9,z+15}, (P3){l,back+9,z+15}, 0, -0.7f, 0.7f);
+    quad_n((P3){l,back+9,z+15}, (P3){r,back+9,z+15}, (P3){r,front-9,z+15}, (P3){l,front-9,z+15}, 0, 0, 1);
+}
+
+static void window_pane(float x0, float x1, float y, float z0, float z1)
+{
+    /* A painted frame proud of the wall, a sill and recessed glass. */
+    material(H3T_WOOD, M_OPAQUE, RAMP(BONE,7), 32);
+    box(x0 - 3, x1 + 3, y - 1, y + 2, z0 - 3, z1 + 3);
+    box(x0 - 5, x1 + 5, y - 1, y + 5, z0 - 5, z0 - 2);
+    material(H3T_GLASS, M_OPAQUE, RAMP(BONE,7), 32);
+    cur_emit = 1;
+    float n[3] = {0, 1, 0};
+    WV a = vert(x0, y + 2.5f, z0, 0, 1, n, 1), b = vert(x1, y + 2.5f, z0, 1, 1, n, 1);
+    WV c = vert(x1, y + 2.5f, z1, 1, 0, n, 1), d = vert(x0, y + 2.5f, z1, 0, 0, n, 1);
+    emit_tri(&a, &b, &c); emit_tri(&a, &c, &d);
+    cur_emit = 0;
+}
+static void side_window(float x, float y0, float y1, float z0, float z1, float out)
+{
+    material(H3T_WOOD, M_OPAQUE, RAMP(BONE,7), 32);
+    box(x - (out < 0 ? 2 : 1), x + (out > 0 ? 2 : 1), y0 - 3, y1 + 3, z0 - 3, z1 + 3);
+    material(H3T_GLASS, M_OPAQUE, RAMP(BONE,7), 32);
+    cur_emit = 1;
+    float n[3] = {out, 0, 0}, xx = x + out * 2.5f;
+    WV a = vert(xx, y0, z0, 0, 1, n, 1), b = vert(xx, y1, z0, 1, 1, n, 1);
+    WV c = vert(xx, y1, z1, 1, 0, n, 1), d = vert(xx, y0, z1, 0, 0, n, 1);
+    emit_tri(&a, &b, &c); emit_tri(&a, &c, &d);
+    cur_emit = 0;
+}
+static void sign(float x, float y, float z, float half, int word)
+{
+    static const int len[4] = {4, 3, 6, 5};
+    float u0 = (128 - len[word] * 12) / 2 / 128.0f - 0.02f, u1 = 1 - u0;
+    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 32);
+    box(x - half - 2, x + half + 2, y - 2, y + 1, z - 2, z + 2 * half * 16.0f / ((u1 - u0) * 128) + 2);
+    material(H3T_SIGN, M_OPAQUE, RAMP(BONE,7), 64);
+    float h = 2 * half * 16.0f / ((u1 - u0) * 128);
+    float n[3] = {0, 1, 0};
+    WV a = vert(x - half, y + 1.5f, z, u0, (word + 1) / 4.0f, n, 1), b = vert(x + half, y + 1.5f, z, u1, (word + 1) / 4.0f, n, 1);
+    WV c = vert(x + half, y + 1.5f, z + h, u1, word / 4.0f, n, 1), d = vert(x - half, y + 1.5f, z + h, u0, word / 4.0f, n, 1);
+    emit_tri(&a, &b, &c); emit_tri(&a, &c, &d);
+}
+
+/* Roof shadow on the ground: the footprint swept away from the sun with
+ * a soft outer ring (alpha fades to 0). */
+static void cast_shadow(float x0, float x1, float y0, float y1, float h)
+{
+    begin_object(O_GROUND, x0 - 10, y0 - h, x1 + h, y1 + 10, 1);
+    material(H3T_NONE, M_DECAL, RAMP(GRASS,0), 64);
+    float dx = h * 0.52f, dy = -h * 0.62f;  /* away from the south-west sun */
+    P3 hull[6] = {{x0,y1,0}, {x1,y1,0}, {x1+dx,y1+dy,0}, {x1+dx,y0+dy,0}, {x0+dx,y0+dy,0}, {x0,y0,0}};
+    float up[3] = {0, 0, 1};
+    WV in[6], out[6];
+    float cx = (x0 + x1 + dx) / 2, cy = (y0 + y1 + dy) / 2;
+    for (int i = 0; i < 6; ++i) {
+        float ox = hull[i].x + (hull[i].x - cx) * 0.12f, oy = hull[i].y + (hull[i].y - cy) * 0.12f;
+        in[i] = vert(hull[i].x, hull[i].y, ground(hull[i].x, hull[i].y) + 0.7f, 0, 0, up, 1);
+        out[i] = vert(ox, oy, ground(ox, oy) + 0.7f, 0, 0, up, 1);
+        for (int d = 0; d < 2; ++d) for (int k = 0; k < 3; ++k) in[i].c[d][k] = out[i].c[d][k] = 8;
+        for (int d = 0; d < 2; ++d) { in[i].c[d][3] = d ? 40 : 66; out[i].c[d][3] = 0; }
+    }
+    for (int i = 1; i + 1 < 6; ++i) emit_tri(&in[0], &in[i], &in[i+1]);
+    for (int i = 0; i < 6; ++i) {
+        int j = (i + 1) % 6;
+        emit_tri(&in[i], &out[i], &out[j]); emit_tri(&in[i], &out[j], &in[j]);
+    }
+}
+
+static void field_station(void)
+{
+    int door = anchor[HOOF_PLACE_HOME][0];
+    float front = anchor[HOOF_PLACE_HOME][1] - CELL/2, left = 2*CELL + 5, right = left + 3*CELL - 10;
+    float back = front - 2*CELL + 5, z = 0;
+    cast_shadow(left - 5, right + 5, back, front + 18, 98);
+    begin_object(O_HOME, left - 10, back - 10, right + 10, front + 46, 120);
+    /* Stone plinth, plaster walls, timber band. */
+    material(H3T_STONE, M_OPAQUE, RAMP(STONE,5), 24);
+    box(left - 2, right + 2, back - 2, front + 2, z, z + 9);
+    material(H3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 32);
+    base_z = z;
+    box(left, right, back, front, z + 9, z + 66);
+    base_z = -1000;
+    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,3), 32);
+    box(left - 1, right + 1, back - 1, front + 1, z + 60, z + 66);
+    /* Gable ends in plaster above the eaves, then the tiled roof. */
+    material(H3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 32);
+    gable_ends_x(left, right, back, front, z + 66, z + 98);
+    material(H3T_ROOF, M_OPAQUE, RAMP(PASTEL_PINK,3), 28);
+    gable_x(left, right, back, front, z + 66, z + 98, 7);
+    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 32);
+    box(left - 8, right + 8, (back + front) / 2 - 2, (back + front) / 2 + 2, z + 97, z + 101);
+    /* Chimney with a cap. */
+    float ridge = (back + front) / 2;
+    material(H3T_STONE, M_OPAQUE, RAMP(STONE,4), 20);
+    box(left + 20, left + 35, ridge - 5, ridge + 14, z + 80, z + 114);
+    material(H3T_STONE, M_OPAQUE, RAMP(STONE,6), 20);
+    box(left + 18, left + 37, ridge - 7, ridge + 16, z + 112, z + 117);
+    /* Front windows with shutters, the door and its glazed fanlight. */
+    for (int i = 0; i < 2; ++i) {
+        float wx = i ? right - 43 : left + 20;
+        material(H3T_WOOD, M_OPAQUE, RAMP(MINT,3), 32);
+        box(wx - 11, wx - 4, front, front + 2, z + 19, z + 47);
+        box(wx + 30, wx + 37, front, front + 2, z + 19, z + 47);
+        window_pane(wx, wx + 26, front, z + 23, z + 45);
+    }
+    material(H3T_WOOD, M_OPAQUE, RAMP(MINT,3), 24);
+    box(door - 11, door + 11, front, front + 2, z + 9, z + 44);
+    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 24);
+    box(door - 14, door + 14, front - 1, front + 1.5f, z + 9, z + 47);
+    window_pane(door - 6, door + 6, front + 1, z + 30, z + 39);
+    material(H3T_NONE, M_OPAQUE, RAMP(CANDY,7), 32);
+    box(door + 6, door + 9, front + 2, front + 4, z + 22, z + 25);
+    /* Side windows on both gable walls. */
+    for (float wy = back + 15; wy < front - 22; wy += 57) {
+        side_window(left, wy + 3, wy + 24, z + 24, z + 44, -1);
+        side_window(right, wy + 3, wy + 24, z + 24, z + 44, 1);
+    }
+    /* The dormer and the bay window (park_ps2.inc's PS2 furniture). */
+    float dx = left + 36, dy = front - 20, dz = z + 78;
+    material(H3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 32);
+    box(dx - 14, dx + 14, dy - 20, dy + 3, dz - 6, dz + 8);
+    material(H3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 32);
+    gable_ends_x(dx - 14, dx + 14, dy - 20, dy + 3, dz + 8, dz + 8);
+    material(H3T_ROOF, M_OPAQUE, RAMP(PASTEL_PINK,3), 28);
+    quad_n((P3){dx-17,dy-20,dz+22}, (P3){dx-17,dy+5,dz+22}, (P3){dx-17,dy+5,dz+6}, (P3){dx-17,dy-20,dz+6}, -1, 0, 0);
+    tri_auto((P3){dx-17,dy+5,dz+6}, (P3){dx,dy+5,dz+22}, (P3){dx+17,dy+5,dz+6}, 0);
+    quad_auto((P3){dx-17,dy-20,dz+6}, (P3){dx,dy-20,dz+22}, (P3){dx,dy+5,dz+22}, (P3){dx-17,dy+5,dz+6});
+    quad_auto((P3){dx,dy-20,dz+22}, (P3){dx+17,dy-20,dz+6}, (P3){dx+17,dy+5,dz+6}, (P3){dx,dy+5,dz+22});
+    material(H3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 32);
+    tri_auto((P3){dx-14,dy+3,dz+8}, (P3){dx,dy+3,dz+20}, (P3){dx+14,dy+3,dz+8}, 0);
+    window_pane(dx - 6, dx + 6, dy + 3, dz - 3, dz + 7);
+    float bx = right - 30, by = front, bz = z;
+    material(H3T_PLASTER, M_OPAQUE, RAMP(MINT,2), 32);
+    box(bx - 14, bx + 14, by, by + 15, bz + 9, bz + 18);
+    material(H3T_GLASS, M_OPAQUE, RAMP(BONE,7), 24);
+    cur_emit = 1;
+    quad_auto((P3){bx-21,by,bz+18}, (P3){bx-14,by+15,bz+18}, (P3){bx-14,by+15,bz+45}, (P3){bx-21,by,bz+45});
+    quad_auto((P3){bx+14,by+15,bz+18}, (P3){bx+21,by,bz+18}, (P3){bx+21,by,bz+45}, (P3){bx+14,by+15,bz+45});
+    quad_n((P3){bx-14,by+15,bz+18}, (P3){bx+14,by+15,bz+18}, (P3){bx+14,by+15,bz+45}, (P3){bx-14,by+15,bz+45}, 0, 1, 0);
+    cur_emit = 0;
+    material(H3T_ROOF, M_OPAQUE, RAMP(MINT,3), 24);
+    tri_auto((P3){bx-21,by,bz+45}, (P3){bx,by-2,bz+57}, (P3){bx-14,by+15,bz+45}, 1);
+    tri_auto((P3){bx-14,by+15,bz+45}, (P3){bx,by-2,bz+57}, (P3){bx+14,by+15,bz+45}, 1);
+    tri_auto((P3){bx+14,by+15,bz+45}, (P3){bx,by-2,bz+57}, (P3){bx+21,by,bz+45}, 1);
+    /* Porch: deck, two posts and a cross gable over the door. */
+    float py = front + 15, pl = door - 27, pr = door + 27;
+    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 24);
+    box(pl - 4, pr + 4, front, py + 4, z, z + 4);
+    material(H3T_WOOD, M_OPAQUE, RAMP(BONE,7), 24);
+    cylinder(pl + 5, py, z + 4, z + 48, 2.5f, 2.5f, 6, 0);
+    cylinder(pr - 5, py, z + 4, z + 48, 2.5f, 2.5f, 6, 0);
+    box(pl - 3, pr + 3, py - 2, py + 2, z + 46, z + 51);
+    material(H3T_ROOF, M_OPAQUE, RAMP(PASTEL_PINK,3), 28);
+    quad_auto((P3){pl-3,front-26,z+49}, (P3){door,front-26,z+79}, (P3){door,py+4,z+79}, (P3){pl-3,py+4,z+49});
+    quad_auto((P3){door,front-26,z+79}, (P3){pr+3,front-26,z+49}, (P3){pr+3,py+4,z+49}, (P3){door,py+4,z+79});
+    material(H3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 32);
+    tri_auto((P3){pl,py,z+51}, (P3){door,py,z+76}, (P3){pr,py,z+51}, 0);
+    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,3), 32);
+    tri_auto((P3){pl+6,py+1,z+53}, (P3){door,py+1,z+70}, (P3){pr-6,py+1,z+53}, 0);
+    sign(door, py + 3, z + 53, 14, 0);
+}
+
+static void laboratory(void)
+{
+    int door = anchor[HOOF_PLACE_LAB][0];
+    float front = anchor[HOOF_PLACE_LAB][1] - CELL/2, left = 19*CELL + 5, right = left + 3*CELL - 10;
+    float back = front - 2*CELL + 5, z = 0;
+    cast_shadow(left - 5, right + 5, back, front + 4, 72);
+    begin_object(O_LAB, left - 10, back - 10, right + 10, front + 20, 110);
+    material(H3T_STONE, M_OPAQUE, RAMP(STEEL,3), 24);
+    box(left - 1, right + 1, back - 1, front + 1, z, z + 8);
+    material(H3T_PLASTER, M_OPAQUE, RAMP(MINT,6), 32);
+    base_z = z;
+    box(left, right, back, front, z + 8, z + 62);
+    base_z = -1000;
+    /* Flat roof with a deep steel parapet and a cornice shadow line. */
+    material(H3T_STONE, M_OPAQUE, RAMP(STEEL,5), 32);
+    box(left - 5, right + 5, back - 3, front + 4, z + 60, z + 69);
+    material(H3T_STONE, M_OPAQUE, RAMP(MINT,2), 32);
+    box(left - 6, right + 6, back - 4, front + 5, z + 58, z + 61);
+    material(H3T_GRAVEL, M_OPAQUE, RAMP(BONE,7), 32);
+    quad_n((P3){left,back,z+69.5f}, (P3){right,back,z+69.5f}, (P3){right,front,z+69.5f}, (P3){left,front,z+69.5f}, 0, 0, 1);
+    /* Hexagonal glass lantern on the roof. */
+    float lx = right - 53, ly = front - 54, lz = z + 70;
+    material(H3T_STONE, M_OPAQUE, RAMP(STEEL,3), 24);
+    cylinder(lx, ly + 8, lz, lz + 6, 30, 30, 6, 0);
+    material(H3T_GLASS, M_OPAQUE, RAMP(BONE,7), 24);
+    cur_emit = 1;
+    cylinder(lx, ly + 8, lz + 6, lz + 30, 30, 0.1f, 6, 0);
+    cur_emit = 0;
+    material(H3T_STONE, M_OPAQUE, RAMP(STEEL,2), 24);
+    cylinder(lx, ly + 8, lz + 28, lz + 42, 1.5f, 1.5f, 4, 0);
+    material(H3T_NONE, M_OPAQUE, RAMP(CANDY,5), 24);
+    box(lx - 5, lx + 5, ly + 7, ly + 9, lz + 37, lz + 40);
+    /* Door, glazed band of lab windows with white mullions. */
+    material(H3T_STONE, M_OPAQUE, RAMP(STEEL,2), 24);
+    box(door - 16, door + 16, front - 1, front + 2, z + 8, z + 44);
+    window_pane(door - 11, door + 11, front + 2, z + 8, z + 40);
+    float a = door + 37, b = right - 12;
+    material(H3T_STONE, M_OPAQUE, RAMP(MINT,2), 24);
+    box(a - 5, b + 5, front - 1, front + 2, z + 14, z + 48);
+    for (float x = a; x + 4 < b; x += 18) window_pane(x, x + 15 < b ? x + 15 : b, front + 1, z + 20, z + 43);
+    for (float wy = back + 18; wy < front - 30; wy += 46) {
+        side_window(left, wy, wy + 26, z + 22, z + 46, -1);
+        side_window(right, wy, wy + 26, z + 22, z + 46, 1);
+    }
+    sign(door, front + 3, z + 50, 12, 1);
+}
+
+static void lantern(float x, float y, float z, int glass_emit)
+{
+    material(H3T_STONE, M_OPAQUE, RAMP(MINT,1), 24);
+    cylinder(x, y, z, z + 38, 2.2f, 1.6f, 6, 0);
+    cylinder(x, y, z, z + 5, 4.5f, 3.5f, 6, 0);
+    material(H3T_GLASS, M_OPAQUE, RAMP(BONE,7), 16);
+    cur_emit = glass_emit ? 1.4f : 0.6f;
+    cylinder(x, y, z + 38, z + 51, 4, 7, 4, 0);
+    cur_emit = 0;
+    material(H3T_STONE, M_OPAQUE, RAMP(MINT,1), 24);
+    cylinder(x, y, z + 51, z + 60, 9, 0.1f, 4, 0);
+}
+
+static void avenue_fixtures(void)
+{
+    for (int south = 0; south < 2; ++south)
+        for (unsigned i = 0; i < hoof_park_lamp_count(south); ++i) {
+            int x, y, bench;
+            hoof_park_lamp(south, i, &x, &y, &bench);
+            begin_object(O_LAMP, x - 10, y - 10, x + 10, y + 10, 62);
+            lantern(x, y, 0, 1);
+            if (bench) {
+                begin_object(O_BENCH, bench - 24, y - 8, bench + 24, y + 8, 24);
+                material(H3T_STONE, M_OPAQUE, RAMP(MINT,1), 16);
+                for (int f = -14; f <= 14; f += 28) {
+                    box(bench + f - 2, bench + f + 2, y - 5, y + 4, 0, 10);
+                    box(bench + f - 1, bench + f + 1, y - 6, y - 3, 7, 22);
+                }
+                material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 24);
+                box(bench - 21, bench + 21, y - 4, y + 5, 9, 11);
+                box(bench - 20, bench + 20, y - 7, y - 4, 13, 21);
+            }
+        }
+}
+
+static void market(void)
+{
+    int door = anchor[HOOF_PLACE_MARKET][0];
+    float front = anchor[HOOF_PLACE_MARKET][1] - CELL/2;
+    float left = 9*CELL + 5, right = 11*CELL - 5, back = 9*CELL + 5, outer = front + 21;
+    cast_shadow(left - 3, right + 3, back, outer, 70);
+    begin_object(O_MARKET, left - 12, back - 10, right + 12, outer + 8, 140);
+    material(H3T_PLASTER, M_OPAQUE, RAMP(PEACH,5), 32);
+    base_z = 0;
+    box(left, right, back, front, 0, 62);
+    base_z = -1000;
+    material(H3T_WOOD, M_OPAQUE, RAMP(MINT,4), 32);
+    box(left - 3, right + 3, back - 3, front + 2, 59, 65);
+    /* Open counter: dark interior, crates of produce. */
+    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,1), 32);
+    box(left + 10, right - 10, front - 2, front + 0.5f, 8, 46);
+    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,4), 24);
+    box(left + 8, right - 8, front + 1, outer - 3, 0, 18);
+    material(H3T_WOOD, M_OPAQUE, RAMP(MINT,3), 24);
+    for (float x = left + 10; x < right - 10; x += 17) box(x, x + 12, outer - 3, outer - 2, 3, 13);
+    static const uint8_t produce[3] = {RAMP(PASTEL_PINK,3), RAMP(CANDY,4), RAMP(GRASS,3)};
+    for (int i = 0; i < 3; ++i) {
+        float x = left + 15 + i * 31;
+        material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 24);
+        box(x, x + 22, front + 5, outer - 5, 18, 22);
+        material(H3T_NONE, M_OPAQUE, produce[i], 24);
+        for (int k = 0; k < 5; ++k) blob(x + 4 + k * 3.5f, front + 9 + (k & 1) * 3, 24, 3.2f, 2.6f, 5, 0.6f);
+    }
+    /* Striped canvas awning on two posts. */
+    for (int i = 0; i < 7; ++i) {
+        float x0 = left - 5 + i * 18, x1 = x0 + 18;
+        material(H3T_PLASTER, M_OPAQUE, (i & 1) ? RAMP(BONE,7) : RAMP(PEACH,3), 32);
+        quad_auto((P3){x0,front-1,59}, (P3){x1,front-1,59}, (P3){x1,outer,44}, (P3){x0,outer,44});
+        quad_n((P3){x0,outer,44}, (P3){x1,outer,44}, (P3){x1,outer,38}, (P3){x0,outer,38}, 0, 1, 0);
+    }
+    material(H3T_WOOD, M_OPAQUE, RAMP(MINT,2), 24);
+    cylinder(left + 3, outer, 0, 44, 2.2f, 2.2f, 6, 0);
+    cylinder(right - 3, outer, 0, 44, 2.2f, 2.2f, 6, 0);
+    material(H3T_GLASS, M_OPAQUE, RAMP(BONE,7), 16);
+    cur_emit = 1;
+    box(left, left + 6, outer, outer + 5, 24, 34);
+    box(right - 6, right, outer, outer + 5, 24, 34);
+    cur_emit = 0;
+    /* Copper cupola with four slopes and a flag pole. */
+    float cy = front - 18, cb = cy - 34;
+    material(H3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 24);
+    box(door - 19, door + 19, cb, cy, 64, 91);
+    for (int dx = -10; dx <= 10; dx += 10) window_pane(door + dx - 3, door + dx + 3, cy, 70, 86);
+    material(H3T_WOOD, M_OPAQUE, RAMP(CANDY,6), 24);
+    box(door - 24, door + 24, cb - 5, cy + 5, 88, 92);
+    material(H3T_ROOF, M_OPAQUE, RAMP(MINT,4), 20);
+    float px = door, py = cy - 17;
+    tri_auto((P3){door-24,cy+5,92}, (P3){px,py,112}, (P3){door+24,cy+5,92}, 1);
+    tri_auto((P3){door-24,cb-5,92}, (P3){px,py,112}, (P3){door-24,cy+5,92}, 1);
+    tri_auto((P3){door+24,cy+5,92}, (P3){px,py,112}, (P3){door+24,cb-5,92}, 1);
+    tri_auto((P3){door+24,cb-5,92}, (P3){px,py,112}, (P3){door-24,cb-5,92}, 1);
+    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 24);
+    cylinder(px, py, 110, 138, 1.2f, 1.0f, 4, 0);
+    /* Fascia board with the shop sign. */
+    sign(door, front + 1, 62, 22, 2);
+}
+
+static void bandstand(void)
+{
+    float x = HOOF_BANDSTAND_X, front = HOOF_BANDSTAND_Y - 30, back = front - 34;
+    cast_shadow(x - 51, x + 51, back - 6, front + 6, 55);
+    begin_object(O_BANDSTAND, x - 90, back - 22, x + 90, front + 14, 95);
+    /* Organ wings with pipes either side. */
+    for (int side = -1; side <= 1; side += 2) {
+        float cx = x + side * 64, y = back + 12;
+        material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,4), 24);
+        box(cx - 19, cx + 19, y - 13, y + 4, 1, 11);
+        material(H3T_WOOD, M_OPAQUE, RAMP(MINT,2), 24);
+        box(cx - 17, cx + 17, y - 11, y + 2, 11, 24);
+        material(H3T_STONE, M_OPAQUE, RAMP(CANDY,5), 32);
+        for (int i = 0; i < 4; ++i) {
+            float pxx = cx + side * (12 - 8 * i), pyy = y - 3 - i, h = 46 + 10 * i;
+            cylinder(pxx, pyy, 23, h, 3, 3, 6, 1);
+        }
+    }
+    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 24);
+    box(x - 48, x + 48, back - 3, front + 3, 0, 7);
+    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,6), 24);
+    box(x - 23, x + 23, front + 3, front + 10, 0, 3.5f);
+    /* Soundboard with painted notes. */
+    material(H3T_WOOD, M_OPAQUE, RAMP(MINT,2), 24);
+    box(x - 16, x + 16, back + 1, back + 3, 7, 42);
+    material(H3T_NONE, M_OPAQUE, RAMP(CANDY,6), 24);
+    box(x - 8, x - 5, back + 3, back + 4, 19, 34); box(x + 3, x + 6, back + 3, back + 4, 22, 36);
+    box(x - 8, x + 6, back + 3, back + 4, 32, 35);
+    /* Posts and rail. */
+    material(H3T_WOOD, M_OPAQUE, RAMP(MINT,2), 24);
+    for (int sx = -1; sx <= 1; sx += 2) {
+        cylinder(x + sx * 41, front, 7, 47, 2.5f, 2.5f, 6, 0);
+        cylinder(x + sx * 41, back + 3, 7, 47, 2.5f, 2.5f, 6, 0);
+    }
+    material(H3T_WOOD, M_OPAQUE, RAMP(MINT,3), 24);
+    box(x - 41, x - 23, front - 1, front + 1, 19, 22);
+    box(x + 23, x + 41, front - 1, front + 1, 19, 22);
+    box(x - 41, x + 41, back + 2, back + 4, 19, 22);
+    /* Pavilion roof: five slopes to the crown, brass lip and valance. */
+    float eave = 47, crown = 74, lip = front + 5;
+    P3 ridge = {x, back + 11, crown};
+    P3 west = {x - 55, front - 12, eave}, east = {x + 55, front - 12, eave};
+    P3 l = {x - 40, lip, eave}, r = {x + 40, lip, eave};
+    material(H3T_ROOF, M_OPAQUE, RAMP(MINT,3), 22);
+    tri_auto((P3){x - 48, back - 5, eave}, ridge, west, 1);
+    tri_auto(east, ridge, (P3){x + 48, back - 5, eave}, 1);
+    tri_auto(west, ridge, l, 1);
+    tri_auto(r, ridge, east, 1);
+    tri_auto(l, ridge, r, 1);
+    tri_auto((P3){x + 48, back - 5, eave}, ridge, (P3){x - 48, back - 5, eave}, 1);
+    material(H3T_NONE, M_OPAQUE, RAMP(CANDY,5), 24);
+    box(x - 40, x + 40, lip - 1, lip + 1, 42, 47);
+    material(H3T_NONE, M_OPAQUE, RAMP(PASTEL_PINK,4), 24);
+    for (int k = -35; k <= 35; k += 10) tri_auto((P3){x+k-5,lip+1.5f,43}, (P3){x+k+5,lip+1.5f,43}, (P3){x+k,lip+1.5f,37}, 0);
+    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 24);
+    cylinder(x, back + 11, crown - 2, crown + 15, 1.5f, 1.2f, 4, 0);
+    material(H3T_NONE, M_OPAQUE, RAMP(PASTEL_PINK,3), 24);
+    tri_auto((P3){x+1,back+11,crown+15}, (P3){x+18,back+11,crown+12}, (P3){x+1,back+11,crown+6}, 0);
+    sign(x, lip + 2, 49, 17, 3);
+}
+
+static void mill_house(void)
+{
+    begin_object(O_BUILDING, 70, 245, 155, 300, 70);
+    material(H3T_STONE, M_OPAQUE, RAMP(STONE,5), 20);
+    box(77, 127, 253, 291, -4, 12);
+    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 24);
+    box(79, 125, 255, 289, 12, 42);
+    window_pane(92, 108, 289, 18, 34);
+    material(H3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 24);
+    gable_ends_x(79, 125, 255, 289, 42, 42);
+    tri_auto((P3){79,289,42}, (P3){101,289,60}, (P3){125,289,42}, 0);
+    tri_auto((P3){79,255,42}, (P3){101,255,60}, (P3){125,255,42}, 0);
+    material(H3T_ROOF, M_OPAQUE, RAMP(MINT,4), 22);
+    quad_auto((P3){73,250,42}, (P3){101,250,60}, (P3){101,294,60}, (P3){73,294,42});
+    quad_auto((P3){101,250,60}, (P3){131,250,42}, (P3){131,294,42}, (P3){101,294,60});
+    material(H3T_STONE, M_OPAQUE, RAMP(STONE,5), 20);
+    box(82, 90, 269, 282, 45, 66);
+    box(76, 96, 276, 301, -4, 15);
+    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,4), 24);
+    box(83, 144, 278, 291, 12, 20);
+    box(141, 149, 286, 295, -3, 32);
+}
+
+static void survey_basin(void)
+{
+    static const int8_t rim[][2] = {
+        {-102,-11},{-86,-44},{-41,-66},{21,-64},{65,-52},{92,-27},
+        {100,8},{75,43},{22,58},{-27,55},{-79,31},{-102,-11}
+    };
+    float x = (anchor[HOOF_PLACE_EDGE][0] + anchor[HOOF_PLACE_SOIL][0]) / 2.0f;
+    float y = anchor[HOOF_PLACE_EDGE][1];
+    begin_object(O_GROUND, x - 110, y - 70, x + 110, y + 62, 8);
+    for (unsigned i = 0; i + 1 < sizeof rim / sizeof rim[0]; ++i) {
+        if (i == 4 || i == 8) continue;  /* openings for the two approach paths */
+        float ax = x + rim[i][0], ay = y + rim[i][1], bx = x + rim[i+1][0], by = y + rim[i+1][1];
+        float ix = x + rim[i][0]*0.86f, iy = y + rim[i][1]*0.86f, jx = x + rim[i+1][0]*0.86f, jy = y + rim[i+1][1]*0.86f;
+        float az = ground(ax, ay), bz = ground(bx, by);
+        material(H3T_SOIL, M_OPAQUE, i < 6 ? RAMP(BONE,6) : RAMP(PEACH,4), 32);
+        quad_auto((P3){ax,ay,az+0.5f}, (P3){bx,by,bz+0.5f}, (P3){(bx+jx)/2,(by+jy)/2,bz+6}, (P3){(ax+ix)/2,(ay+iy)/2,az+6});
+        quad_auto((P3){(ax+ix)/2,(ay+iy)/2,az+6}, (P3){(bx+jx)/2,(by+jy)/2,bz+6}, (P3){jx,jy,ground(jx,jy)+0.5f}, (P3){ix,iy,ground(ix,iy)+0.5f});
+    }
+    /* The bed and the two toe impressions, pressed into it. */
+    float z = ground(x, y) + 0.4f;
+    material(H3T_SAND, M_OPAQUE, RAMP(PEACH,5), 32);
+    P3 bed[7] = {{x-47,y-16,z},{x-24,y-37,z},{x+19,y-39,z},{x+47,y-15,z},{x+41,y+14,z},{x+13,y+33,z},{x-27,y+29,z}};
+    float up[3] = {0, 0, 1};
+    poly(bed, 7, up, 0.95f);
+    for (int side = -1; side <= 1; side += 2) {
+        material(H3T_SOIL, M_OPAQUE, RAMP(WOOD,2), 32);
+        P3 outer[6] = {{x+side*13,y-27,z+0.2f},{x+side*26,y-17,z+0.2f},{x+side*36,y+12,z+0.2f},
+                       {x+side*32,y+25,z+0.2f},{x+side*13,y+18,z+0.2f},{x+side*5,y-5,z+0.2f}};
+        poly(outer, 6, up, 0.7f);
+        material(H3T_SOIL, M_OPAQUE, RAMP(PEACH,4), 32);
+        P3 inner[5] = {{x+side*14,y-16,z+0.4f},{x+side*24,y-10,z+0.4f},{x+side*32,y+12,z+0.4f},
+                       {x+side*28,y+18,z+0.4f},{x+side*15,y+11,z+0.4f}};
+        poly(inner, 5, up, 0.8f);
+    }
+}
+
+static void pegs(void)
+{
+    for (int i = HOOF_PLACE_EDGE; i <= HOOF_PLACE_SAMPLE; ++i) {
+        float x = anchor[i][0], y = anchor[i][1], z = ground(x, y);
+        begin_object(O_LAMP, x - 4, y - 4, x + 24, y + 4, z + 34);
+        material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 16);
+        box(x - 2, x + 2, y - 2, y + 2, z, z + 31);
+        material(H3T_NONE, M_OPAQUE, RAMP(CANDY,7), 16);
+        box(x - 2.5f, x + 2.5f, y - 2.5f, y + 2.5f, z + 30, z + 34);
+        material(H3T_PLASTER, M_OPAQUE, i == HOOF_PLACE_SAMPLE ? RAMP(MINT,3) : RAMP(PASTEL_PINK,4), 32);
+        tri_auto((P3){x+2,y,z+31}, (P3){x+22,y+2,z+26}, (P3){x+2,y,z+20}, 0);
+    }
+}
+
+static void pond_floor(void)
+{
+    /* Seen through the water: the reflected sky, deep below. Reflections
+     * of the bank trees and the mill sit between it and the surface. */
+    for (unsigned p = 0; p < 3; ++p) {
+        unsigned n = pond_n[p];
+        if (!n) continue;
+        float x0 = 1e9f, x1 = -1e9f, y0 = (float)pond_sec[p][0].y, y1 = (float)pond_sec[p][n-1].y;
+        for (unsigned i = 0; i < n; ++i) {
+            if (pond_sec[p][i].l < x0) x0 = (float)pond_sec[p][i].l;
+            if (pond_sec[p][i].r > x1) x1 = (float)pond_sec[p][i].r;
+        }
+        begin_object(O_GROUND, x0, y0, x1, y1, -4);
+        material(H3T_NONE, M_OPAQUE, RAMP(SKY,6), 64);
+        float up[3] = {0, 0, 1};
+        P3 f[4] = {{x0-400,y0-900,-260}, {x1+400,y0-900,-260}, {x1+400,y1+60,-260}, {x0-400,y1+60,-260}};
+        poly(f, 4, up, 1);
+        /* The water surface over the whole pond. */
+        material(H3T_WATER, M_WATER, RAMP(SKY,4), 48);
+        P3 w[4] = {{x0-4,y0-4,-4}, {x1+4,y0-4,-4}, {x1+4,y1+4,-4}, {x0-4,y1+4,-4}};
+        poly(w, 4, up, 1);
+        /* Reeds and lily pads on the shelf. */
+        float tx = pond_tree[p][0], ty = pond_tree[p][1];
+        begin_object(O_TREE, tx - 40, ty, tx + 60, ty + 60, 20);
+        material(H3T_NONE, M_OPAQUE, RAMP(GRASS,3), 32);
+        for (int j = 0; j < 3; ++j) {
+            float ax = tx + 29 + 10 * j, ay = ty + 36 + (j & 1) * 12;
+            P3 pad[5] = {{ax-6,ay,-3.5f},{ax-2,ay-6,-3.5f},{ax+7,ay-1,-3.5f},{ax+3,ay+5,-3.5f},{ax-3,ay+4,-3.5f}};
+            poly(pad, 5, up, 1);
+        }
+        for (int j = 0; j < 4; ++j) {
+            float bx = tx - 30 + 5 * j, by = ty + 14 + (j & 1) * 3, h = 12 + j * 3;
+            material(H3T_NONE, M_OPAQUE, RAMP(GRASS,2), 16);
+            box(bx, bx + 1.5f, by, by + 1.5f, -4, h);
+            material(H3T_NONE, M_OPAQUE, RAMP(WOOD,3), 16);
+            cylinder(bx + 0.7f, by + 0.7f, h - 2, h + 5, 1.6f, 1.2f, 4, 0);
+        }
+    }
+}
+
+static void woodland(void)
+{
+    /* A ring of cut-out tree cards beyond the hedges, so the park sits in
+     * woodland that fades into the fog. */
+    material(H3T_LEAF, M_CUTOUT, RAMP(MINT,3), 64);
+    for (int i = 0; i < 46; ++i) {
+        float x = -260 + i * 46 + (i * 37 % 23), y = -150 - (i * 53 % 90);
+        float s = 90 + (i * 29 % 50);
+        begin_object(O_TREE, x - s, y - 4, x + s, y + 4, s);
+        card(x, y, -2, s, s * 1.1f, 0, 0, 1, 1);
+    }
+    for (int side = 0; side < 2; ++side) for (int i = 0; i < 16; ++i) {
+        float x = side ? MW*CELL + 120 + (i * 31 % 60) : -120 - (i * 31 % 60), y = -60 + i * 80;
+        float s = 80 + (i * 41 % 40);
+        begin_object(O_TREE, x - s, y - 4, x + s, y + 4, s);
+        card(x, y, -2, s, s * 1.1f, 0, 0, 1, 1);
+    }
+}
+
+static void sort_pool(Pool *pl, WV *tv, uint8_t *tb, uint16_t *to)
+{
+    unsigned count[BUCKETS + 1] = {0};
+    for (unsigned i = 0; i < pl->n; ++i) count[pl->bucket[i] + 1]++;
+    for (int b = 0; b < BUCKETS; ++b) count[b + 1] += count[b];
+    memcpy(pl->start, count, sizeof pl->start);
+    for (unsigned i = 0; i < pl->n; ++i) {
+        unsigned d = count[pl->bucket[i]]++;
+        memcpy(&tv[d*3], &pl->v[i*3], sizeof(WV) * 3);
+        tb[d] = pl->bucket[i]; to[d] = pl->obj[i];
+    }
+}
+
+unsigned h3_field_init(unsigned tbp_base, uint64_t zbuf_reg)
+{
+    zbuf_value = zbuf_reg;
+    unsigned end = h3_tex_init(tbp_base);
+    for (int y = 0; y < MH; ++y) for (int x = 0; x < MW; ++x) tile[y][x] = hoof_slice_tile((unsigned)x, (unsigned)y);
+    for (int i = 0; i < HOOF_PLACES; ++i) hoof_slice_anchor((HoofSlicePlace)i, &anchor[i][0], &anchor[i][1]);
+    for (unsigned p = 0; p < 3 && p < hoof_park_pond_count(); ++p) {
+        hoof_park_pond(p, &pond_tree[p][0], &pond_tree[p][1], &pond_n[p]);
+        if (pond_n[p] > 16) pond_n[p] = 16;
+        for (unsigned s = 0; s < pond_n[p]; ++s)
+            hoof_park_pond_section(p, s, &pond_sec[p][s].y, &pond_sec[p][s].l, &pond_sec[p][s].r);
+    }
+    world.n = 0; object_count = 0; pool = &world;
+    outer_ground();
+    for (int r = 0; r < MH; ++r) for (int c = 0; c < MW; ++c) terrain_cell(c, r);
+    kerbs();
+    pond_floor();
+    survey_basin();
+    woodland();
+    for (int row = 0; row < MH; ++row) {
+        for (int col = 0; col < MW;) {
+            if (!is_shrub(col, row)) { ++col; continue; }
+            int end_col = col;
+            while (end_col + 1 < MW && is_shrub(end_col + 1, row)) ++end_col;
+            hedge(col, end_col, row);
+            for (int t = col; t <= end_col; ++t) {
+                float wx = t*CELL + CELL/2, wy = row*CELL + CELL/2;
+                tree(wx, wy, ground(wx, wy), (t + row*3) & 3);
+            }
+            col = end_col + 1;
+        }
+    }
+    for (unsigned p = 0; p < 3; ++p) {
+        tree(pond_tree[p][0], pond_tree[p][1], 0, 3);
+        mirror = 1; tree(pond_tree[p][0], pond_tree[p][1], 0, 3); mirror = 0;
+    }
+    /* Mirror the row of bank trees that stand over the west inlet. */
+    mirror = 1;
+    for (int c = 1; c <= 4; ++c) tree(c*CELL + CELL/2, CELL/2, 0, (c) & 3);
+    mirror = 0;
+    mill_house();
+    field_station();
+    laboratory();
+    market();
+    bandstand();
+    avenue_fixtures();
+    pegs();
+    sort_pool(&world, sort_v, sort_b, sort_o);
+    world.v = sort_v; world.bucket = sort_b; world.obj = sort_o;
+    return end;
+}
+
+unsigned h3_field_static_triangles(void) { return world.n; }
+
+/* ---- Per frame --------------------------------------------------------- */
+static float cam_x, cam_y, cam_z;
+static H3Stats *stats;
+static const uint8_t fog_rgb[2][3] = {{196, 214, 230}, {150, 112, 160}};
+
+typedef struct { float vx, vy, d, u, v; uint8_t c[4]; } CV;
+
+static void project(H3Packet *p, const CV *c, int textured)
+{
+    H3Vert o;
+    float q = 1.0f / c->d;
+    o.x = CX + c->vx * FOCAL * q;
+    o.y = HY + c->vy * FOCAL * q;
+    o.q = q; o.s = c->u * q; o.t = c->v * q;
+    float z = NEAR * 60000.0f * q;
+    o.z = z > 65535 ? 65535 : (uint32_t)z;
+    o.r = c->c[0]; o.g = c->c[1]; o.b = c->c[2]; o.a = c->c[3];
+    float f = (c->d - FOG_START) / (FOG_END - FOG_START);
+    f = f < 0 ? 0 : f > 1 ? 1 : f;
+    o.fog = (uint8_t)(255 - f * f * 0 - f * 215);
+    (void)textured;
+    h3_vert(p, &o);
+    stats->vertices++;
+}
+
+static CV lerp_cv(const CV *a, const CV *b, float t)
+{
+    CV r;
+    r.vx = a->vx + (b->vx - a->vx) * t; r.vy = a->vy + (b->vy - a->vy) * t; r.d = a->d + (b->d - a->d) * t;
+    r.u = a->u + (b->u - a->u) * t; r.v = a->v + (b->v - a->v) * t;
+    for (int k = 0; k < 4; ++k) r.c[k] = (uint8_t)(a->c[k] + (b->c[k] - a->c[k]) * t);
+    return r;
+}
+/* Plane value >= 0 is inside: near, then the four guard-band sides. */
+static float plane(const CV *c, int k)
+{
+    const float G = 1500.0f;
+    switch (k) {
+    case 0: return c->d - NEAR;
+    case 1: return (G + CX) * c->d / FOCAL + c->vx;
+    case 2: return (G + H3_W - CX) * c->d / FOCAL - c->vx;
+    case 3: return (G + HY) * c->d / FOCAL + c->vy;
+    default: return (G + H3_H - HY) * c->d / FOCAL - c->vy;
+    }
+}
+
+static void draw_tri(H3Packet *p, const WV *w, int textured)
+{
+    CV c[3];
+    int inside = 1;
+    for (int i = 0; i < 3; ++i) {
+        c[i].vx = w[i].x - cam_x; c[i].vy = cam_z - w[i].z; c[i].d = cam_y - w[i].y;
+        c[i].u = w[i].u; c[i].v = w[i].v;
+        memcpy(c[i].c, w[i].c[dusk_now], 4);
+    }
+    if (c[0].d > FAR && c[1].d > FAR && c[2].d > FAR) return;
+    for (int k = 0; k < 5 && inside; ++k) {
+        int out = 0;
+        for (int i = 0; i < 3; ++i) out += plane(&c[i], k) < 0;
+        if (out == 3) return;
+        if (out) inside = 0;
+    }
+    if (inside) {
+        for (int i = 0; i < 3; ++i) project(p, &c[i], textured);
+        stats->triangles++;
+        return;
+    }
+    CV a[9], b[9];
+    int n = 3;
+    memcpy(a, c, sizeof c);
+    for (int k = 0; k < 5; ++k) {
+        int m = 0;
+        for (int i = 0; i < n; ++i) {
+            const CV *s = &a[i], *e = &a[(i + 1) % n];
+            float ps = plane(s, k), pe = plane(e, k);
+            if (ps >= 0) b[m++] = *s;
+            if ((ps >= 0) != (pe >= 0) && m < 9) b[m++] = lerp_cv(s, e, ps / (ps - pe));
+        }
+        n = m;
+        if (n < 3) return;
+        memcpy(a, b, sizeof(CV) * (size_t)n);
+    }
+    stats->clipped++;
+    for (int i = 1; i + 1 < n; ++i) {
+        project(p, &a[0], textured); project(p, &a[i], textured); project(p, &a[i+1], textured);
+        stats->triangles++;
+    }
+}
+
+static void bucket_state(H3Packet *p, int bucket)
+{
+    int mode = bucket / (H3T_COUNT + 1), tex = bucket % (H3T_COUNT + 1);
+    unsigned prim = H3_TRI | H3_IIP | H3_FGE;
+    if (tex != H3T_NONE) {
+        const H3Tex *t = &h3_tex[tex];
+        unsigned tw = 0, th = 0;
+        while ((1u << tw) < t->w) ++tw;
+        while ((1u << th) < t->h) ++th;
+        unsigned nearest = tex == H3T_RES0 || tex == H3T_RES1 || tex == H3T_SIGN;
+        h3_ad(p, H3_TEX0, h3_tex0(t->tbp, t->w >= 64 ? t->w / 64 : 1, tw, th, 1));
+        h3_ad(p, H3_TEX1, nearest ? 0 : (1u << 5) | (1u << 6));
+        h3_ad(p, H3_CLAMP, (tex == H3T_BLOB || tex == H3T_GLOW || tex >= H3T_SIGN) ? 5 : 0);
+        prim |= H3_TME;
+    }
+    uint64_t zb = zbuf_value;
+    unsigned ate = 0, aref = 0;
+    switch (mode) {
+    case M_CUTOUT: ate = 1; aref = 0x40; break;
+    case M_DECAL: case M_WATER:
+        prim |= H3_ABE; zb |= (uint64_t)1 << 32;
+        h3_ad(p, H3_ALPHA, h3_alpha(0, 1, 0, 1, 0)); break;
+    case M_ADD:
+        prim |= H3_ABE; zb |= (uint64_t)1 << 32;
+        h3_ad(p, H3_ALPHA, h3_alpha(0, 2, 0, 1, 0)); break;
+    }
+    h3_ad(p, H3_ZBUF, zb);
+    h3_ad(p, H3_TEST, h3_test(ate, 6, aref, 2));
+    h3_begin(p, prim);
+}
+
+static void draw_pool(H3Packet *p, const Pool *pl, int mode_from, int mode_to)
+{
+    for (int b = mode_from * (H3T_COUNT + 1); b < (mode_to + 1) * (H3T_COUNT + 1); ++b) {
+        unsigned s = pl->start[b], e = pl->start[b + 1];
+        int open = 0;
+        for (unsigned i = s; i < e; ++i) {
+            if (objects[pl->obj[i]].hidden) continue;
+            if (!open) { bucket_state(p, b); open = 1; }
+            draw_tri(p, &pl->v[i*3], b % (H3T_COUNT + 1) != H3T_NONE);
+        }
+    }
+}
+
+/* Objects outside the view, or between the lens and the walker (the
+ * park_view rules for buildings, trees and avenue lamps) are skipped. */
+static void cull(int walker_x, int walker_y)
+{
+    for (unsigned i = 0; i < object_count; ++i) {
+        Object *o = &objects[i];
+        float near_d = cam_y - o->y1, far_d = cam_y - o->y0;
+        int hide = far_d < NEAR || near_d > FAR;
+        float reach = far_d * (H3_W - CX + 120) / FOCAL;
+        float reach_l = far_d * (CX + 120) / FOCAL;
+        if (!hide && (o->x0 > cam_x + reach || o->x1 < cam_x - reach_l)) hide = 1;
+        if (!hide && o->kind >= O_HOME && o->kind <= O_BANDSTAND &&
+            walker_y < o->y0 + 14 && walker_x >= o->x0 && walker_x <= o->x1 && o->kind != O_BANDSTAND)
+            hide = 1;
+        if (!hide && (o->kind == O_TREE || o->kind == O_LAMP || o->kind == O_BENCH) && o->kind != O_GROUND &&
+            o->y0 > walker_y + 4 && o->x0 < walker_x + 30 && o->x1 > walker_x - 30 && o->z1 > 20)
+            hide = 1;
+        if (!hide && o->kind == O_TREE && near_d > 560) hide = 1;
+        if (!hide && o->kind == O_TREE_FAR && near_d <= 560) hide = 1;
+        if (!hide && o->kind == O_MIRROR && near_d > 700) hide = 1;
+        o->hidden = (uint8_t)hide;
+    }
+}
+
+static void sky(H3Packet *p, const H3View *v)
+{
+    int dusk = v->dusk;
+    static const uint8_t top[2][3] = {{92, 150, 214}, {58, 44, 104}};
+    static const uint8_t mid[2][3] = {{150, 196, 236}, {200, 104, 132}};
+    const uint8_t *fog = fog_rgb[dusk];
+    h3_ad(p, H3_TEST, h3_test(0, 1, 0, 1));    /* z always: clears depth */
+    h3_ad(p, H3_ZBUF, zbuf_value);
+    h3_ad(p, H3_SCISSOR, (uint64_t)(H3_W-1) << 16 | (uint64_t)H3_VIEW_TOP << 32 | (uint64_t)(H3_VIEW_BOTTOM-1) << 48);
+    h3_begin(p, H3_TRI | H3_IIP);
+    float ys[4] = {H3_VIEW_TOP, HY - 34, HY + 2, H3_VIEW_BOTTOM};
+    const uint8_t *cols[4] = {top[dusk], mid[dusk], fog, fog};
+    for (int band = 0; band < 3; ++band) {
+        H3Vert a = {0, ys[band], 0, 0, 1, 0, cols[band][0], cols[band][1], cols[band][2], 128, 255};
+        H3Vert b = a; b.x = H3_W;
+        H3Vert c = {H3_W, ys[band+1], 0, 0, 1, 0, cols[band+1][0], cols[band+1][1], cols[band+1][2], 128, 255};
+        H3Vert d = c; d.x = 0;
+        h3_vert(p, &a); h3_vert(p, &b); h3_vert(p, &c);
+        h3_vert(p, &a); h3_vert(p, &c); h3_vert(p, &d);
+    }
+    /* Sun glow and drifting clouds, both scrolling with the camera. */
+    h3_ad(p, H3_ZBUF, zbuf_value | (uint64_t)1 << 32);
+    const H3Tex *g = &h3_tex[H3T_GLOW];
+    h3_ad(p, H3_TEX0, h3_tex0(g->tbp, 1, 5, 5, 1));
+    h3_ad(p, H3_TEX1, (1u << 5) | (1u << 6));
+    h3_ad(p, H3_CLAMP, 5);
+    h3_ad(p, H3_ALPHA, h3_alpha(0, 2, 0, 1, 0));
+    h3_begin(p, H3_SPRITE | H3_TME | H3_ABE);
+    float sx = 470 - cam_x / 28.0f, sy = dusk ? HY - 16 : HY - 64, r = dusk ? 60 : 44;
+    H3Vert s0 = {sx - r, sy - r, 0, 0, 1, 1, dusk ? 255 : 200, dusk ? 150 : 190, dusk ? 90 : 150, 128, 255};
+    H3Vert s1 = s0; s1.x = sx + r; s1.y = sy + r; s1.s = 1; s1.t = 1;
+    h3_vert(p, &s0); h3_vert(p, &s1);
+    const H3Tex *c = &h3_tex[H3T_CLOUD];
+    h3_ad(p, H3_TEX0, h3_tex0(c->tbp, 1, 6, 5, 1));
+    h3_ad(p, H3_ALPHA, h3_alpha(0, 1, 0, 1, 0));
+    h3_begin(p, H3_SPRITE | H3_TME | H3_ABE);
+    for (int i = 0; i < 7; ++i) {
+        float w = 120 + (i * 53 % 90), h = w * 0.36f;
+        float x = fmodf(i * 211.0f + v->clock * 0.12f * (1 + i % 3) - cam_x / (10.0f + i * 3), H3_W + 300) - 150;
+        float y = H3_VIEW_TOP + 6 + (i * 37 % 52);
+        H3Vert a = {x, y, 0, 0, 1, 0, dusk ? 230 : 128, dusk ? 140 : 128, dusk ? 170 : 132, 128, 255};
+        H3Vert b = a; b.x = x + w; b.y = y + h; b.s = 1; b.t = 1;
+        h3_vert(p, &a); h3_vert(p, &b);
+    }
+    /* Two ranges of hills, far and near, with parallax. */
+    h3_ad(p, H3_ZBUF, zbuf_value);
+    h3_begin(p, H3_TRI | H3_IIP);
+    for (int layer = 0; layer < 2; ++layer) {
+        float shift = cam_x / (layer ? 9.0f : 22.0f);
+        uint8_t hc[3], lc[3];
+        for (int k = 0; k < 3; ++k) {
+            int far_col = dusk ? (layer ? 96 : 120) : (layer ? 130 : 160);
+            hc[k] = (uint8_t)((fog[k] * (layer ? 3 : 5) + (k == 1 ? far_col + 20 : far_col) * (layer ? 5 : 3)) / 8);
+            lc[k] = (uint8_t)((fog[k] * 6 + hc[k] * 2) / 8);
+        }
+        for (int x = -16; x < H3_W + 16; x += 16) {
+            float wx0 = x + shift, wx1 = x + 16 + shift;
+            float h0 = (layer ? 18 : 30) + (layer ? 10 : 16) * sinf(wx0 * (layer ? 0.011f : 0.006f)) + 7 * sinf(wx0 * 0.029f + layer);
+            float h1 = (layer ? 18 : 30) + (layer ? 10 : 16) * sinf(wx1 * (layer ? 0.011f : 0.006f)) + 7 * sinf(wx1 * 0.029f + layer);
+            float base = HY + 3;
+            H3Vert a = {(float)x, base - h0, 0, 0, 1, 1, hc[0], hc[1], hc[2], 128, 255};
+            H3Vert b = {(float)x + 16, base - h1, 0, 0, 1, 1, hc[0], hc[1], hc[2], 128, 255};
+            H3Vert c2 = {(float)x + 16, base, 0, 0, 1, 1, lc[0], lc[1], lc[2], 128, 255};
+            H3Vert d = {(float)x, base, 0, 0, 1, 1, lc[0], lc[1], lc[2], 128, 255};
+            h3_vert(p, &a); h3_vert(p, &b); h3_vert(p, &c2);
+            h3_vert(p, &a); h3_vert(p, &c2); h3_vert(p, &d);
+        }
+    }
+}
+
+/* ---- Dynamic pieces ---------------------------------------------------- */
+static uint32_t res_uid[2];
+static uint32_t res_pix[32*64];
+
+/* Scale2x the 16x24 indexed pose into a 32x48 RGBA billboard. */
+static void upload_resident(int slot, const DoomoImage *img)
+{
+    if (!img || img->uid == res_uid[slot]) return;
+    res_uid[slot] = img->uid;
+    memset(res_pix, 0, sizeof res_pix);
+    int w = img->w > 16 ? 16 : img->w, h = img->h > 32 ? 32 : img->h;
+    for (int y = 0; y < h; ++y) for (int x = 0; x < w; ++x) {
+        uint8_t e = img->pix[y*img->w + x];
+        uint8_t B = y ? img->pix[(y-1)*img->w + x] : e, H = y + 1 < h ? img->pix[(y+1)*img->w + x] : e;
+        uint8_t D = x ? img->pix[y*img->w + x - 1] : e, F = x + 1 < w ? img->pix[y*img->w + x + 1] : e;
+        uint8_t o[4] = {e, e, e, e};
+        if (B != H && D != F) {
+            if (D == B) o[0] = D;
+            if (B == F) o[1] = F;
+            if (D == H) o[2] = D;
+            if (H == F) o[3] = F;
+        }
+        for (int k = 0; k < 4; ++k) {
+            int c[3], px = 2*x + (k & 1), py = 2*y + (k >> 1);
+            if (!o[k]) continue;
+            h3_rgb(o[k], c);
+            res_pix[py*32 + px] = (uint32_t)c[0] | (uint32_t)c[1] << 8 | (uint32_t)c[2] << 16 | 0x80u << 24;
+        }
+    }
+    h3_upload(h3_tex[slot ? H3T_RES1 : H3T_RES0].tbp, 32, 64, res_pix);
+}
+
+static void dyn_light(uint8_t c[2][4], int r, int g, int b, int a)
+{
+    for (int d = 0; d < 2; ++d) { c[d][0] = (uint8_t)r; c[d][1] = (uint8_t)g; c[d][2] = (uint8_t)b; c[d][3] = (uint8_t)a; }
+}
+
+static void billboard(int tex, float x, float y, float z, float w, float h, float v1, int r, int g, int b, int a)
+{
+    cur_tex = tex; cur_mode = (tex == H3T_GLOW) ? M_ADD : M_CUTOUT;
+    WV p[4] = {{x - w/2, y, z, 0, v1, {{0}}}, {x + w/2, y, z, 1, v1, {{0}}},
+               {x + w/2, y, z + h, 1, 0, {{0}}}, {x - w/2, y, z + h, 0, 0, {{0}}}};
+    for (int i = 0; i < 4; ++i) dyn_light(p[i].c, r, g, b, a);
+    emit_tri(&p[0], &p[1], &p[2]); emit_tri(&p[0], &p[2], &p[3]);
+}
+static void blob_shadow(float x, float y, float rx, float ry, int a)
+{
+    cur_tex = H3T_BLOB; cur_mode = M_DECAL;
+    float z = ground(x, y) + 0.8f;
+    WV p[4] = {{x - rx, y - ry, z, 0, 0, {{0}}}, {x + rx, y - ry, z, 1, 0, {{0}}},
+               {x + rx, y + ry, z, 1, 1, {{0}}}, {x - rx, y + ry, z, 0, 1, {{0}}}};
+    for (int i = 0; i < 4; ++i) dyn_light(p[i].c, 0, 0, 0, a);
+    emit_tri(&p[0], &p[1], &p[2]); emit_tri(&p[0], &p[2], &p[3]);
+}
+static void light_pool(float x, float y, float r, int strength)
+{
+    cur_tex = H3T_GLOW; cur_mode = M_ADD;
+    float z = ground(x, y) + 1.0f;
+    WV p[4] = {{x - r, y - r*0.7f, z, 0, 0, {{0}}}, {x + r, y - r*0.7f, z, 1, 0, {{0}}},
+               {x + r, y + r*0.7f, z, 1, 1, {{0}}}, {x - r, y + r*0.7f, z, 0, 1, {{0}}}};
+    for (int i = 0; i < 4; ++i) dyn_light(p[i].c, 255, 170, 90, strength);
+    emit_tri(&p[0], &p[1], &p[2]); emit_tri(&p[0], &p[2], &p[3]);
+}
+
+static void waterwheel(unsigned clock)
+{
+    enum { BACK = 294, FRONT = 310, R = 32 };
+    float phase = (float)((clock >> 1) & 63u) * 6.2831853f / 64.0f;
+    for (int m = 0; m < 2; ++m) {
+        mirror = m;
+        material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,4), 24);
+        for (int plane = 0; plane < 2; ++plane) {
+            float y = plane ? FRONT : BACK;
+            for (int j = 0; j < 16; ++j) {
+                float a0 = phase + j * 0.3927f, a1 = a0 + 0.3927f;
+                P3 p0 = {145 + cosf(a0)*R, y, 28 + sinf(a0)*R}, p1 = {145 + cosf(a1)*R, y, 28 + sinf(a1)*R};
+                P3 q0 = {145 + cosf(a0)*(R-4), y, 28 + sinf(a0)*(R-4)}, q1 = {145 + cosf(a1)*(R-4), y, 28 + sinf(a1)*(R-4)};
+                quad_n(p0, p1, q1, q0, 0, 1, 0);
+                if (plane && !(j & 1)) {
+                    P3 h0 = {145 + cosf(a0)*3, y, 28 + sinf(a0)*3}, h1 = {145 + cosf(a0+0.15f)*3, y, 28 + sinf(a0+0.15f)*3};
+                    P3 s1 = {145 + cosf(a0+0.08f)*(R-3), y, 28 + sinf(a0+0.08f)*(R-3)};
+                    quad_n(h0, h1, s1, q0, 0, 1, 0);
+                }
+                if (!plane && !(j & 1)) {
+                    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 24);
+                    P3 a = {145 + cosf(a0)*(R+2), BACK, 28 + sinf(a0)*(R+2)}, b = {a.x, FRONT, a.z};
+                    P3 c = {145 + cosf(a0+0.2f)*(R-7), FRONT, 28 + sinf(a0+0.2f)*(R-7)}, d = {c.x, BACK, c.z};
+                    quad_auto(a, b, c, d);
+                    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,4), 24);
+                }
+            }
+        }
+        material(H3T_NONE, M_OPAQUE, RAMP(CANDY,6), 24);
+        box(140, 150, FRONT, FRONT + 4, 23, 33);
+    }
+    mirror = 0;
+}
+
+static void pennant(unsigned clock)
+{
+    float x = anchor[HOOF_PLACE_MARKET][0], py = anchor[HOOF_PLACE_MARKET][1] - CELL/2 - 18 - 17;
+    float ph = (float)(clock & 63u) * 0.19635f;
+    material(H3T_PLASTER, M_OPAQUE, RAMP(PASTEL_PINK,4), 32);
+    P3 a = {x + 1, py, 133}, b = {x + 1, py, 120};
+    P3 m0 = {x + 14, py + 3 * sinf(ph), 133 + 1.5f * sinf(ph)}, m1 = {m0.x, m0.y, 121 + 1.5f * sinf(ph)};
+    P3 tip = {x + 29, py + 5 * sinf(ph + 1.2f), 127 + 2 * sinf(ph + 1.2f)};
+    quad_auto(a, m0, m1, b);
+    tri_auto(m0, tip, m1, 0);
+}
+
+static void targets(const ParkPlay *pl)
+{
+    for (int i = 0; i < PLAY_TARGETS; ++i) {
+        const ParkTarget *t = &pl->targets[i];
+        if (!t->live) continue;
+        float x = t->x, y = t->y, floor_z = ground(x, y), z = floor_z + t->z;
+        int hot = i == pl->nearest;
+        if (t->type == GATE || t->type == HURDLE) {
+            if (i > pl->won + 2) continue;
+            for (int s = -1; s <= 1; s += 2) {
+                float a = x + 36 * s, h = ground(a, y);
+                material(H3T_WOOD, M_OPAQUE, RAMP(BONE,7), 16);
+                cylinder(a, y, h, h + 48, 2.6f, 2.2f, 6, 1);
+                material(H3T_PLASTER, M_OPAQUE, t->type == HURDLE ? RAMP(CANDY,6) : RAMP(MINT,5), 16);
+                for (int v = 7; v < 40; v += 14) cylinder(a, y, h + v, h + v + 6, 2.9f, 2.9f, 6, 0);
+                material(H3T_PLASTER, M_OPAQUE, hot ? (t->type == HURDLE ? RAMP(CANDY,6) : RAMP(MINT,5)) : RAMP(BONE,6), 16);
+                float wave = sinf(pl->ticks * 0.3f + i) * 3;
+                tri_auto((P3){a,y,h+48}, (P3){a-s*21,y+wave,h+41}, (P3){a,y,h+33}, 0);
+                blob_shadow(a + 4, y - 3, 7, 5, 60);
+            }
+            if (t->type == HURDLE) {
+                material(H3T_PLASTER, M_OPAQUE, RAMP(CANDY,7), 16);
+                box(x - 33, x + 33, y - 2, y + 2, floor_z + 9, z > floor_z + 12 ? z : floor_z + 16);
+            }
+            if (hot) billboard(H3T_GLOW, x, y, floor_z + 30, 30, 30, 1, 255, 220, 140, 70);
+            continue;
+        }
+        int red = t->type == RAIN, fly = t->type == FLY || t->type == HIGH_FLY;
+        blob_shadow(x, y, 7, 4, red ? 40 : 60);
+        if (fly) {
+            billboard(H3T_GLOW, x, y, z - 14, 34, 34, 1, 180, 255, 140, 128);
+            billboard(H3T_GLOW, x, y, z - 4, 12, 12, 1, 255, 255, 220, 128);
+            float wing = ((pl->ticks / 4 + i) & 1) ? 7 : 2;
+            material(H3T_NONE, M_OPAQUE, RAMP(SKY,7), 16);
+            for (int s = -1; s <= 1; s += 2) tri_auto((P3){x,y,z}, (P3){x+s*13,y-3,z+wing}, (P3){x+s*6,y-4,z+9}, 0);
+        } else {
+            material(H3T_NONE, M_OPAQUE, red ? RAMP(PASTEL_PINK,4) : RAMP(CANDY,6), 16);
+            cur_emit = red ? 0 : 0.6f;
+            P3 top = {x, y, z + 11}, low = {x, y, z - 10}, a = {x - 9, y, z}, b = {x, y + 6, z}, c = {x + 9, y, z};
+            tri_auto(a, b, top, 0); tri_auto(b, c, top, 0); tri_auto(a, b, low, 0); tri_auto(b, c, low, 0);
+            cur_emit = 0;
+            if (!red) billboard(H3T_GLOW, x, y + 2, z - 14, 30, 30, 1, 255, 220, 120, 90);
+        }
+    }
+}
+
+static void figures(const H3View *v)
+{
+    float w = 20.1f, h = 30.2f;  /* 16x24 art at 1:1 at the arm's length */
+    int light = v->dusk ? 128 : 128;
+    begin_object(O_SKY, -1e5f, -1e5f, 1e5f, 1e5f, 0);
+    cur_obj = object_count - 1;
+    objects[cur_obj].hidden = 0;
+    if (v->housemate) {
+        float hx = anchor[HOOF_PLACE_HOME][0] + 37, hy = anchor[HOOF_PLACE_HOME][1] - 22;
+        if (cam_y - hy > NEAR) {
+            upload_resident(1, v->housemate);
+            blob_shadow(hx + 2, hy - 1, 9, 5, 80);
+            billboard(H3T_RES1, hx, hy, ground(hx, hy), w, h, 0.75f, light, light, light, 128);
+        }
+    }
+    upload_resident(0, v->resident);
+    float lift = (float)v->lift;
+    blob_shadow(v->x + 2, v->y - 1, 9 - lift / 10, 5 - lift / 16, 90);
+    if (v->resident) billboard(H3T_RES0, v->x, v->y, ground(v->x, v->y) + lift, w, h, 0.75f, light, light, light, 128);
+    if (v->escorting) {
+        float cx = v->x + (v->facing == 1 ? 26 : v->facing == 2 ? -26 : 0);
+        float cy = v->y + (v->facing == 0 ? -26 : v->facing == 3 ? 26 : 0), z = ground(cx, cy);
+        blob_shadow(cx, cy, 16, 12, 70);
+        material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 16);
+        box(cx - 12, cx + 12, cy - 8, cy + 8, z + 4, z + 10);
+        material(H3T_STONE, M_OPAQUE, RAMP(STEEL,3), 16);
+        for (int s = -1; s <= 1; s += 2) cylinder(cx + s * 8, cy + 8, z, z + 8, 4, 4, 6, 0);
+        material(H3T_NONE, M_OPAQUE, RAMP(SKY,4), 16);
+        cylinder(cx, cy, z + 10, z + 19, 6, 6, 8, 0);
+        material(H3T_NONE, M_OPAQUE, RAMP(BONE,7), 16);
+        cylinder(cx, cy, z + 19, z + 22, 7, 2, 8, 0);
+    }
+    const ParkPlay *pl = v->play;
+    if (pl && (pl->dash || pl->trail) && (pl->dx || pl->dy)) {
+        static const int tint[4][3] = {{255,180,120}, {255,150,200}, {150,255,200}, {170,210,255}};
+        const int *c = tint[pl->trail & 3];
+        for (int k = 1; k <= (pl->dash ? 7 : 5); ++k) {
+            float tx = v->x - (pl->dx > 0 ? 1 : pl->dx < 0 ? -1 : 0) * (5 + k * 4);
+            float ty = v->y - (pl->dy > 0 ? 1 : pl->dy < 0 ? -1 : 0) * (5 + k * 4) + 1;
+            billboard(H3T_GLOW, tx, ty, ground(tx, ty) + lift + 4 + (k * 7 % 9), 10, 10, 1, c[0], c[1], c[2], 110 - k * 10);
+        }
+    }
+    if (pl && pl->mode != FREE_WALK) targets(pl);
+}
+
+static void lamps_at_dusk(void)
+{
+    for (int south = 0; south < 2; ++south)
+        for (unsigned i = 0; i < hoof_park_lamp_count(south); ++i) {
+            int x, y, bench;
+            hoof_park_lamp(south, i, &x, &y, &bench);
+            if (cam_y - y < NEAR || cam_y - y > 900) continue;
+            light_pool(x, y, 44, 80);
+            billboard(H3T_GLOW, x, y + 1, 36, 20, 20, 1, 255, 190, 110, 80);
+        }
+    int door = anchor[HOOF_PLACE_MARKET][0];
+    float front = anchor[HOOF_PLACE_MARKET][1] - CELL/2;
+    light_pool(door, front + 35, 56, 90);
+    light_pool(HOOF_BANDSTAND_X + 29, HOOF_BANDSTAND_Y - 10, 50, 80);
+    light_pool(anchor[HOOF_PLACE_HOME][0], anchor[HOOF_PLACE_HOME][1] - 6, 40, 70);
+    light_pool(anchor[HOOF_PLACE_LAB][0], anchor[HOOF_PLACE_LAB][1] - 10, 40, 70);
+}
+
+void h3_field_frame(H3Packet *p, const H3View *v, H3Stats *st)
+{
+    static H3Stats scratch;
+    stats = st ? st : &scratch;
+    memset(stats, 0, sizeof *stats);
+    dusk_now = v->dusk ? 1 : 0;
+    cam_x = (float)(v->x + SHOULDER);
+    cam_y = (float)(v->y + ARM);
+    cam_z = (float)hoof_slice_ground(v->x, v->y) + CAM_H;
+    cull(v->x, v->y);
+    unsigned saved_objects = object_count;
+    /* Dynamic geometry: lit live, sorted into the same buckets. */
+    pool = &dyn; dyn.n = 0;
+    figures(v);
+    waterwheel(v->clock);
+    pennant(v->clock);
+    if (v->dusk) lamps_at_dusk();
+    pool = &world;
+    sort_pool(&dyn, sort_v + world.n*3, sort_b + world.n, sort_o + world.n);
+    Pool d = {sort_v + world.n*3, sort_b + world.n, sort_o + world.n, dyn.n, dyn.n, {0}};
+    memcpy(d.start, dyn.start, sizeof d.start);
+    sky(p, v);
+    h3_ad(p, H3_FOGCOL, fog_rgb[dusk_now][0] | (uint64_t)fog_rgb[dusk_now][1] << 8 | (uint64_t)fog_rgb[dusk_now][2] << 16);
+    h3_ad(p, H3_DTHE, 1);
+    draw_pool(p, &world, M_OPAQUE, M_CUTOUT);
+    draw_pool(p, &d, M_OPAQUE, M_CUTOUT);
+    draw_pool(p, &world, M_DECAL, M_DECAL);
+    draw_pool(p, &d, M_DECAL, M_DECAL);
+    draw_pool(p, &world, M_WATER, M_ADD);
+    draw_pool(p, &d, M_WATER, M_ADD);
+    object_count = saved_objects;
+    h3_ad(p, H3_SCISSOR, (uint64_t)(H3_W-1) << 16 | (uint64_t)(H3_H-1) << 48);
+    h3_ad(p, H3_DTHE, 0);
+    stats->qwords = p->used;
+}

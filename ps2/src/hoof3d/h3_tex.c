@@ -1,0 +1,259 @@
+/* Field textures, generated once at boot from the game palette so the
+ * GS field keeps the art direction of the indexed field. Terrain uses the
+ * palette colours directly. Building materials are light neutral detail
+ * (0x80 = no change) that the vertex colour tints with a palette paint. */
+#include <string.h>
+#include "h3_tex.h"
+#include "h3_field.h"
+#include "doomo/palette.h"
+#include "doomo/font.h"
+
+static uint32_t buf[128*128];
+H3Tex h3_tex[H3T_COUNT];
+
+static uint32_t hash(uint32_t x)
+{
+    x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16;
+    return x;
+}
+static int noise(int x, int y, int seed) { return (int)(hash((uint32_t)x*73856093u ^ (uint32_t)y*19349663u ^ (uint32_t)seed) & 255); }
+/* Smooth value noise with a wrapping period. */
+static int vnoise(int x, int y, int cell, int period, int seed)
+{
+    int cx = x / cell, cy = y / cell, fx = x % cell, fy = y % cell, n = period / cell;
+    int a = noise(cx % n, cy % n, seed), b = noise((cx+1) % n, cy % n, seed);
+    int c = noise(cx % n, (cy+1) % n, seed), d = noise((cx+1) % n, (cy+1) % n, seed);
+    int top = a*(cell-fx) + b*fx, bot = c*(cell-fx) + d*fx;
+    return (top*(cell-fy) + bot*fy) / (cell*cell);
+}
+
+void h3_rgb(uint8_t index, int out[3])
+{
+    uint16_t c = doomo_palette[index];
+    out[0] = (c & 31) << 3 | (c & 31) >> 2;
+    out[1] = ((c >> 5) & 31) << 3 | ((c >> 5) & 31) >> 2;
+    out[2] = ((c >> 10) & 31) << 3 | ((c >> 10) & 31) >> 2;
+}
+static uint32_t pack(int r, int g, int b, int a)
+{
+    r = r < 0 ? 0 : r > 255 ? 255 : r;
+    g = g < 0 ? 0 : g > 255 ? 255 : g;
+    b = b < 0 ? 0 : b > 255 ? 255 : b;
+    a = a < 0 ? 0 : a > 128 ? 128 : a;
+    return (uint32_t)r | (uint32_t)g << 8 | (uint32_t)b << 16 | (uint32_t)a << 24;
+}
+/* Blend two palette entries by t/256, then scale (128 = as is). */
+static uint32_t mix(uint8_t p, uint8_t q, int t, int light, int a)
+{
+    int x[3], y[3];
+    h3_rgb(p, x); h3_rgb(q, y);
+    return pack(((x[0]*(256-t) + y[0]*t) >> 8) * light >> 7,
+                ((x[1]*(256-t) + y[1]*t) >> 8) * light >> 7,
+                ((x[2]*(256-t) + y[2]*t) >> 8) * light >> 7, a);
+}
+#define R(r,s) PAL_RAMP(RAMP_##r, s)
+
+static void grass(int w)
+{
+    for (int y = 0; y < w; ++y) for (int x = 0; x < w; ++x) {
+        int big = vnoise(x, y, 16, w, 1), fine = noise(x, y, 2);
+        int blade = noise(x, y/3, 3) > 236;
+        int t = (big + fine/3) * 256 / 340;
+        uint32_t c = mix(R(GRASS,4), R(GRASS,6), t, 118 + (fine & 15), 128);
+        if (blade) c = mix(R(GRASS,6), R(GRASS,7), fine, 132, 128);
+        if (noise(x, y, 9) > 252) c = mix(R(GRASS,3), R(GRASS,3), 0, 120, 128);
+        buf[y*w+x] = c;
+    }
+}
+static void paving(int w)
+{
+    /* Staggered slabs, two courses per tile, with worn joints. */
+    for (int y = 0; y < w; ++y) for (int x = 0; x < w; ++x) {
+        int row = y / (w/4), sx = (x + (row & 1) * (w/4)) % w;
+        int joint = (y % (w/4)) == 0 || (sx % (w/2)) == 0;
+        int slab = noise(sx / (w/2), row, 4);
+        int fine = noise(x, y, 5);
+        uint32_t c = mix(R(PEACH,5), R(PEACH,6), 120 + slab/3 + fine/8, 124, 128);
+        if (joint) c = mix(R(PEACH,3), R(PEACH,4), fine, 128, 128);
+        buf[y*w+x] = c;
+    }
+}
+static void gravel(int w)
+{
+    for (int y = 0; y < w; ++y) for (int x = 0; x < w; ++x) {
+        int n = noise(x, y, 6), m = vnoise(x, y, 4, w, 7);
+        uint32_t c = mix(R(STONE,4), R(STONE,6), m, 128, 128);
+        if (n > 200) c = mix(R(STONE,6), R(BONE,7), n - 200, 128, 128);
+        if (n < 40) c = mix(R(STONE,3), R(STONE,4), n * 4, 128, 128);
+        buf[y*w+x] = c;
+    }
+}
+static void soil(int w)
+{
+    for (int y = 0; y < w; ++y) for (int x = 0; x < w; ++x) {
+        int n = noise(x, y, 8), m = vnoise(x, y, 8, w, 9);
+        uint32_t c = mix(R(PEACH,4), R(WOOD,5), m, 120 + (n & 15), 128);
+        if (n > 240) c = mix(R(BONE,6), R(BONE,6), 0, 120, 128);
+        buf[y*w+x] = c;
+    }
+}
+static void sand(int w)
+{
+    for (int y = 0; y < w; ++y) for (int x = 0; x < w; ++x) {
+        int n = noise(x, y, 10), m = vnoise(x, y, 8, w, 11);
+        buf[y*w+x] = mix(R(PEACH,5), R(BONE,6), m, 122 + (n & 7), 128);
+    }
+}
+static void water(int w)
+{
+    /* Soft highlights on alpha; the colour is mostly from the vertex. */
+    for (int y = 0; y < w; ++y) for (int x = 0; x < w; ++x) {
+        int m = vnoise(x, y, 8, w, 12), n = vnoise(x*2 % w, y, 4, w, 13);
+        int crest = (m > 170 && n > 120) ? 60 : 0;
+        int v = 112 + m / 8 + crest;
+        buf[y*w+x] = pack(v, v + 4, v + 8, 52 + m / 6 + crest / 2);
+    }
+}
+static void neutral(int w, int seed, int amount)
+{
+    for (int y = 0; y < w; ++y) for (int x = 0; x < w; ++x) {
+        int v = 128 + ((vnoise(x, y, 8, w, seed) - 128) * amount >> 8) + ((noise(x, y, seed) - 128) * amount >> 9);
+        buf[y*w+x] = pack(v, v, v, 128);
+    }
+}
+static void planks(int w)
+{
+    for (int y = 0; y < w; ++y) for (int x = 0; x < w; ++x) {
+        int board = y / (w/8), grain = noise(x/6, y, 14) / 10 + vnoise(x, board*8, 16, w, 15) / 8;
+        int v = 112 + grain;
+        if (y % (w/8) == 0) v = 84;
+        if ((x + board*23) % w == 0) v = 90;
+        buf[y*w+x] = pack(v, v, v, 128);
+    }
+}
+static void shingles(int w)
+{
+    for (int y = 0; y < w; ++y) for (int x = 0; x < w; ++x) {
+        int row = y / (w/8), sx = (x + (row & 1) * (w/16)) % w;
+        int fy = y % (w/8), v = 124 + (noise(sx / (w/8), row, 16) & 15) - fy;
+        if (sx % (w/8) == 0) v -= 26;
+        if (fy == w/8 - 1) v -= 34;
+        buf[y*w+x] = pack(v, v, v, 128);
+    }
+}
+static void stone_wall(int w)
+{
+    for (int y = 0; y < w; ++y) for (int x = 0; x < w; ++x) {
+        int row = y / (w/4), sx = (x + (row & 1) * (w/6)) % w;
+        int v = 118 + (noise(sx / (w/3), row, 17) & 31) - 8 + (noise(x, y, 18) & 7);
+        if (y % (w/4) < 2 || sx % (w/3) < 2) v = 78;
+        buf[y*w+x] = pack(v, v, v, 128);
+    }
+}
+static void leaves(int w)
+{
+    /* Clumps of round leaves; alpha 0 between them for cut-out cards. */
+    memset(buf, 0, (size_t)w*w*4);
+    for (int i = 0; i < 260; ++i) {
+        int cx = noise(i, 0, 19) % w, cy = noise(i, 1, 19) % w, r = 3 + noise(i, 2, 19) % 4;
+        int shade = noise(i, 3, 19);
+        int d2 = (cx - w/2)*(cx - w/2) + (cy - w/2)*(cy - w/2);
+        if (d2 > (w/2 - 4)*(w/2 - 4)) continue;
+        for (int y = -r; y <= r; ++y) for (int x = -r; x <= r; ++x) {
+            if (x*x + y*y > r*r) continue;
+            int px = (cx + x + w) % w, py = (cy + y + w) % w;
+            int lit = 128 - (y * 6) + (shade & 31);
+            buf[py*w+px] = mix(R(GRASS,4), R(GRASS,6), shade, lit, 128);
+        }
+    }
+}
+static void bark(int w)
+{
+    for (int y = 0; y < w; ++y) for (int x = 0; x < w; ++x) {
+        int v = 104 + vnoise(x*3 % w, y, 4, w, 20) / 6 + (noise(x, y/4, 21) & 15);
+        buf[y*w+x] = pack(v, v, v, 128);
+    }
+}
+static void glass(int w)
+{
+    /* Sky reflection, a bright diagonal streak and a white glazing bar. */
+    for (int y = 0; y < w; ++y) for (int x = 0; x < w; ++x) {
+        uint32_t c = mix(R(SKY,6), R(SKY,3), y * 256 / w, 128, 128);
+        if (((x + y) % w) > w/2 && ((x + y) % w) < w/2 + w/8) c = mix(R(SKY,7), R(BONE,7), 128, 132, 128);
+        if (x < 2 || y < 2 || x >= w-2 || y >= w-2 || (x >= w/2-1 && x <= w/2) || (y >= w/2-1 && y <= w/2))
+            c = mix(R(BONE,7), R(BONE,7), 0, 128, 128);
+        buf[y*w+x] = c;
+    }
+}
+static void radial(int w, int soft, int white)
+{
+    for (int y = 0; y < w; ++y) for (int x = 0; x < w; ++x) {
+        int dx = 2*x - w + 1, dy = 2*y - w + 1;
+        int d = dx*dx + dy*dy, r2 = w*w;
+        int a = d >= r2 ? 0 : 128 * (r2 - d) / r2;
+        if (!soft && a > 0) a = a > 40 ? 128 : a * 3;
+        buf[y*w+x] = white ? pack(255, 255, 255, a) : pack(a, a, a, a);
+    }
+}
+static void cloud(int w)
+{
+    for (int y = 0; y < w/2; ++y) for (int x = 0; x < w; ++x) {
+        int dx = 2*x - w, dy = 4*y - w;
+        int d = 256 - (dx*dx + dy*dy) * 256 / (w*w);
+        int n = vnoise(x, y, 8, w, 22);
+        int a = d + n - 190;
+        a = a < 0 ? 0 : a > 128 ? 128 : a;
+        int v = 220 + n / 8 - y * 40 / w;
+        buf[y*w+x] = pack(v, v, v + 6, a);
+    }
+}
+static void signs(int w, int h)
+{
+    static const char *const words[4] = {"HOME", "LAB", "MARKET", "MUSIC"};
+    for (int i = 0; i < w*h; ++i) buf[i] = mix(R(MINT,1), R(MINT,1), 0, 128, 128);
+    for (int k = 0; k < 4; ++k) {
+        const char *s = words[k];
+        int len = (int)strlen(s), x0 = (w - len * 12) / 2, y0 = k * 16 + 0;
+        for (int i = 0; s[i]; ++i) {
+            const uint8_t *g = doomo_font[s[i] - FONT_FIRST];
+            for (int col = 0; col < 5; ++col) for (int row = 0; row < 8; ++row)
+                if (g[col] & (1u << row))
+                    for (int a = 0; a < 4; ++a) {
+                        int px = x0 + i*12 + col*2 + (a & 1), py = y0 + row*2 + (a >> 1);
+                        if (px >= 0 && px < w && py < h) buf[py*w+px] = mix(R(BONE,7), R(BONE,7), 0, 128, 128);
+                    }
+        }
+    }
+}
+
+typedef void (*Gen)(int);
+unsigned h3_tex_init(unsigned tbp)
+{
+    static const struct { int w, h; Gen gen; } spec[H3T_COUNT] = {
+        [H3T_GRASS] = {64, 64, grass}, [H3T_PAVE] = {64, 64, paving},
+        [H3T_GRAVEL] = {32, 32, gravel}, [H3T_SOIL] = {32, 32, soil},
+        [H3T_SAND] = {32, 32, sand}, [H3T_WATER] = {64, 64, water},
+        [H3T_PLASTER] = {32, 32, 0}, [H3T_WOOD] = {64, 64, planks},
+        [H3T_ROOF] = {64, 64, shingles}, [H3T_STONE] = {64, 64, stone_wall},
+        [H3T_LEAF] = {64, 64, leaves}, [H3T_BARK] = {32, 32, bark},
+        [H3T_GLASS] = {32, 32, glass}, [H3T_BLOB] = {32, 32, 0},
+        [H3T_GLOW] = {32, 32, 0}, [H3T_CLOUD] = {64, 32, 0},
+        [H3T_SIGN] = {128, 64, 0}, [H3T_RES0] = {32, 64, 0}, [H3T_RES1] = {32, 64, 0},
+    };
+    for (int i = 0; i < H3T_COUNT; ++i) {
+        int w = spec[i].w, h = spec[i].h;
+        memset(buf, 0, sizeof buf);
+        if (spec[i].gen) spec[i].gen(w);
+        else if (i == H3T_PLASTER) neutral(w, 23, 40);
+        else if (i == H3T_BLOB) radial(w, 1, 0);
+        else if (i == H3T_GLOW) radial(w, 1, 1);
+        else if (i == H3T_CLOUD) cloud(w);
+        else if (i == H3T_SIGN) signs(w, h);
+        h3_tex[i].w = (uint16_t)w; h3_tex[i].h = (uint16_t)h; h3_tex[i].tbp = tbp;
+        h3_upload(tbp, (unsigned)w, (unsigned)h, buf);
+        /* One whole 8 KiB GS page (32 blocks) or more per texture. */
+        unsigned blocks = (unsigned)(w*h*4 + 255) / 256;
+        tbp += (blocks + 31) & ~31u;
+    }
+    return tbp;
+}

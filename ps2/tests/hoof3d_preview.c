@@ -1,0 +1,123 @@
+/* Host preview of the Hoof GS field. For each named view it renders the
+ * current indexed field (park_view.c, presented 2x like the PS2 port) and
+ * the GS field (the real GIF packet through the host software GS), with
+ * the same HUD bars, and writes them side by side as a 1280x480 PPM.
+ * Usage: hoof3d_preview OUTDIR [frames]
+ * It also prints triangle, vertex, packet and GS fill counts per view and
+ * checks that every packet parses and ends on its EOP tag. */
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include "game2d.h"
+#include "h3_soft_gs.h"
+#include "../src/hoof3d/h3_field.h"
+#include "../../sequel/slice/park_view.h"
+#include "../../sequel/slice/slice.h"
+#include "doomo/palette.h"
+#include "doomo/sprites.h"
+#include "doomo/doomo.h"
+
+void h3_upload(unsigned tbp, unsigned w, unsigned h, const uint32_t *rgba) { h3soft_upload(tbp, w, h, rgba); }
+
+static H3Qword packet[200000];
+static uint32_t old_rgb[H3_H*H3_W];
+static uint8_t sheet[H3_H][2*H3_W][3];
+
+static uint32_t pal(uint8_t i)
+{
+    uint16_t c = doomo_palette[i];
+    unsigned r = (c & 31) << 3, g = ((c >> 5) & 31) << 3, b = ((c >> 10) & 31) << 3;
+    return r | g << 8 | b << 16;
+}
+
+static void hud(const char *place)
+{
+    plat_rect(0, 0, 240, 15, PAL_BLACK);
+    plat_text(6, 4, place, PAL_RAMP(RAMP_MINT, 6));
+    plat_text(122, 4, "Riley", PAL_UI_CREAM);
+    plat_rect(0, 124, 240, 36, PAL_BLACK);
+    plat_rect(0, 124, 240, 1, PAL_RAMP(RAMP_MINT, 6));
+    plat_text(5, 129, "NEXT", PAL_RAMP(RAMP_CANDY, 7));
+    plat_text(35, 129, "Walk the park", PAL_UI_CREAM);
+}
+
+typedef struct { const char *name; int x, y, dusk, mode; } View;
+
+int main(int argc, char **argv)
+{
+    static const View views[] = {
+        {"home", 224, 905, 0, FREE_WALK}, {"avenue", 470, 880, 0, FREE_WALK},
+        {"bandstand", 768, 930, 0, FREE_WALK}, {"market", 640, 790, 0, FREE_WALK},
+        {"lab", 1240, 905, 0, FREE_WALK}, {"basin", 1120, 470, 0, FREE_WALK},
+        {"pond", 168, 404, 0, FREE_WALK}, {"dusk", 640, 900, 1, FREE_WALK},
+        {"slalom", 1120, 920, 0, SLALOM}, {"fireflies", 610, 292, 1, FIREFLIES},
+        {"starfall", 1120, 510, 0, STARFALL},
+    };
+    const char *out = argc > 1 ? argv[1] : ".";
+    int only = argc > 2 ? atoi(argv[2]) : (int)(sizeof views / sizeof views[0]);
+    const DoomoImage *body = &doomo_art_frames[173];
+    hoof_park_prepare();
+    h3soft_reset();
+    unsigned end = h3_field_init(0x2800, (uint64_t)0x1c0 | (uint64_t)0x2 << 24);
+    printf("static triangles %u, texture blocks %u (%u KiB)\n", h3_field_static_triangles(),
+           end - 0x2800, (end - 0x2800) / 4);
+    int bad = 0;
+    for (int n = 0; n < only; ++n) {
+        const View *v = &views[n];
+        ParkPlay game = {.mode = v->mode, .dash = 1, .dx = 8, .ticks = 12};
+        if (v->mode != FREE_WALK) for (int i = 0; i < 4; ++i) {
+            int type = v->mode == SLALOM ? GATE : v->mode == FIREFLIES ? FLY : STAR;
+            int h = v->mode == SLALOM ? 16 : v->mode == FIREFLIES ? 14 + 31*(i&1) : 80 - 15*i;
+            game.targets[i] = (ParkTarget){v->x - 99 + 66*i, v->y - 85 - 60*i, h, type + (i&1), 1};
+        }
+        const ParkPlay *play = v->mode == FREE_WALK ? NULL : &game;
+        unsigned stage = v->dusk && v->mode == FREE_WALK ? HOOF_CALL_EN_ROUTE : 0;
+        hoof_park_phase(8);
+        hoof_park_view(v->x, v->y, body, 0, 0, stage, 0, 0, v->x < 400 && v->y > 800 ? body : NULL, play, 0);
+        hud(v->name);
+        /* Old: the indexed frame at 2x, integer fit with the matte. */
+        for (int y = 0; y < H3_H; ++y) for (int x = 0; x < H3_W; ++x) {
+            int sx = (x - 80) / 2, sy = (y - 80) / 2;
+            old_rgb[y*H3_W+x] = (x >= 80 && x < 560 && y >= 80 && y < 400)
+                ? pal(ps2_indexed_fb[sy*240+sx]) : (12u | 9u << 8 | 20u << 16);
+        }
+        /* New: the GS field, then the HUD bars at 2x over full-width ink. */
+        H3Packet p;
+        h3_packet_reset(&p, packet, sizeof packet / sizeof packet[0]);
+        H3View hv = {v->x, v->y, 0, 0, v->dusk, 0, 0, 0, stage, 40, body,
+                     v->x < 400 && v->y > 800 ? body : NULL, play};
+        H3Stats st;
+        h3_field_frame(&p, &hv, &st);
+        h3_finish(&p);
+        memset(h3soft_frame, 0, sizeof h3soft_frame);
+        h3soft_pixels = 0;
+        if (p.overflow || !h3soft_run(packet, p.used)) { fprintf(stderr, "%s: bad packet\n", v->name); bad = 1; }
+        uint32_t ink = pal(PAL_BLACK);
+        for (int y = 0; y < H3_H; ++y) for (int x = 0; x < H3_W; ++x) {
+            int top = y < H3_VIEW_TOP, bottom = y >= H3_VIEW_BOTTOM;
+            if (!top && !bottom) continue;
+            uint32_t c = ink;
+            int sx = (x - 80) / 2;
+            if (x >= 80 && x < 560) {
+                if (top && y >= 16) c = pal(ps2_indexed_fb[((y - 16) / 2) * 240 + sx]);
+                if (bottom && y < H3_VIEW_BOTTOM + 72) c = pal(ps2_indexed_fb[(124 + (y - H3_VIEW_BOTTOM) / 2) * 240 + sx]);
+            }
+            h3soft_frame[y*H3_W+x] = c;
+        }
+        printf("%-10s tris %5u (clipped %3u) verts %6u qwords %6u fill %7lu px (%.2f screens)\n",
+               v->name, st.triangles, st.clipped, st.vertices, p.used, h3soft_pixels,
+               h3soft_pixels / (double)(H3_W * (H3_VIEW_BOTTOM - H3_VIEW_TOP)));
+        for (int y = 0; y < H3_H; ++y) for (int x = 0; x < H3_W; ++x) {
+            uint32_t a = old_rgb[y*H3_W+x], b = h3soft_frame[y*H3_W+x];
+            for (int k = 0; k < 3; ++k) { sheet[y][x][k] = (uint8_t)(a >> (8*k)); sheet[y][H3_W+x][k] = (uint8_t)(b >> (8*k)); }
+        }
+        char path[512];
+        snprintf(path, sizeof path, "%s/%s.ppm", out, v->name);
+        FILE *f = fopen(path, "wb");
+        if (!f) return 2;
+        fprintf(f, "P6\n%d %d\n255\n", 2*H3_W, H3_H);
+        fwrite(sheet, 1, sizeof sheet, f);
+        fclose(f);
+    }
+    return bad;
+}
