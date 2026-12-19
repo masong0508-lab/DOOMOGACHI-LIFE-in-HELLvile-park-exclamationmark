@@ -18,7 +18,7 @@ test-hoof:
 		-Dhoof_park_ps2_tick=ref_park_ps2_tick -Dhoof_park_view=ref_park_view \
 		-Dhoof_park_evening_pose=ref_park_evening_pose \
 		-Dhoof_park_pond_count=ref_pond_count -Dhoof_park_pond=ref_pond -Dhoof_park_pond_section=ref_pond_section \
-		-Dhoof_park_lamp_count=ref_lamp_count -Dhoof_park_lamp=ref_lamp -c ../sequel/slice/park_view.c \
+		-Dhoof_park_lamp_count=ref_lamp_count -Dhoof_park_lamp=ref_lamp -Dhoof_park_site=ref_site -c ../sequel/slice/park_view.c \
 		-o build/hoof/tests/field_reference.o
 	$(CC) $(HOOF_HOST_FLAGS) -ffunction-sections -fdata-sections -Wl,--gc-sections \
 		tests/hoof_field_test.c build/hoof/tests/field_reference.o ../sequel/slice/park_view.c \

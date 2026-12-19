@@ -1498,3 +1498,25 @@ int hoof_park_lamp(int south, unsigned i, int *x, int *y, int *bench_x)
     *bench_x = l[i].bench_side ? l[i].x+l[i].bench_side : 0;
     return 1;
 }
+int hoof_park_site(unsigned site, HoofParkSite *out)
+{
+    if (site >= HOOF_SITES || !out) return 0;
+    if (site == HOOF_SITE_BANDSTAND) {
+        int front = HOOF_BANDSTAND_Y - 30;
+        *out = (HoofParkSite){HOOF_BANDSTAND_X-48, HOOF_BANDSTAND_X+48, front-34, front, HOOF_BANDSTAND_X, 0};
+        return 1;
+    }
+    int ax, ay;
+    if (site == HOOF_SITE_MARKET) {
+        hoof_slice_anchor(HOOF_PLACE_MARKET, &ax, &ay);
+        *out = (HoofParkSite){9*CELL+5, 11*CELL-5, 9*CELL+5, ay-CELL/2, ax, 0};
+        return 1;
+    }
+    /* building(): the same footprint for the field station and the lab. */
+    int lab = site == HOOF_SITE_LAB;
+    hoof_slice_anchor(lab ? HOOF_PLACE_LAB : HOOF_PLACE_HOME, &ax, &ay);
+    int door = ax, front = ay-CELL/2;
+    int left = (lab ? 19 : 2)*CELL+5;
+    *out = (HoofParkSite){left, left+3*CELL-10, front-2*CELL+5, front, door, hoof_slice_ground(door,front)};
+    return 1;
+}

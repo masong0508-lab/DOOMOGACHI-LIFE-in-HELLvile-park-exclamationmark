@@ -584,9 +584,10 @@ static void cast_shadow(float x0, float x1, float y0, float y1, float h)
 
 static void field_station(void)
 {
-    int door = anchor[HOOF_PLACE_HOME][0];
-    float front = anchor[HOOF_PLACE_HOME][1] - CELL/2, left = 2*CELL + 5, right = left + 3*CELL - 10;
-    float back = front - 2*CELL + 5, z = 0;
+    HoofParkSite site;
+    hoof_park_site(HOOF_SITE_HOME, &site);
+    int door = site.door;
+    float front = site.front, left = site.left, right = site.right, back = site.back, z = site.z;
     cast_shadow(left - 5, right + 5, back, front + 18, 98);
     begin_object(O_HOME, left - 10, back - 10, right + 10, front + 46, 120);
     /* Stone plinth, plaster walls, timber band. */
@@ -678,9 +679,10 @@ static void field_station(void)
 
 static void laboratory(void)
 {
-    int door = anchor[HOOF_PLACE_LAB][0];
-    float front = anchor[HOOF_PLACE_LAB][1] - CELL/2, left = 19*CELL + 5, right = left + 3*CELL - 10;
-    float back = front - 2*CELL + 5, z = 0;
+    HoofParkSite site;
+    hoof_park_site(HOOF_SITE_LAB, &site);
+    int door = site.door;
+    float front = site.front, left = site.left, right = site.right, back = site.back, z = site.z;
     cast_shadow(left - 5, right + 5, back, front + 4, 72);
     begin_object(O_LAB, left - 10, back - 10, right + 10, front + 20, 110);
     material(H3T_STONE, M_OPAQUE, RAMP(STEEL,3), 24);
@@ -760,9 +762,10 @@ static void avenue_fixtures(void)
 
 static void market(void)
 {
-    int door = anchor[HOOF_PLACE_MARKET][0];
-    float front = anchor[HOOF_PLACE_MARKET][1] - CELL/2;
-    float left = 9*CELL + 5, right = 11*CELL - 5, back = 9*CELL + 5, outer = front + 21;
+    HoofParkSite site;
+    hoof_park_site(HOOF_SITE_MARKET, &site);
+    int door = site.door;
+    float front = site.front, left = site.left, right = site.right, back = site.back, outer = front + 21;
     cast_shadow(left - 3, right + 3, back, outer, 70);
     begin_object(O_MARKET, left - 12, back - 10, right + 12, outer + 8, 140);
     material(H3T_PLASTER, M_OPAQUE, RAMP(PEACH,5), 32);
@@ -822,7 +825,9 @@ static void market(void)
 
 static void bandstand(void)
 {
-    float x = HOOF_BANDSTAND_X, front = HOOF_BANDSTAND_Y - 30, back = front - 34;
+    HoofParkSite site;
+    hoof_park_site(HOOF_SITE_BANDSTAND, &site);
+    float x = site.door, front = site.front, back = site.back;
     cast_shadow(x - 51, x + 51, back - 6, front + 6, 55);
     begin_object(O_BANDSTAND, x - 90, back - 22, x + 90, front + 14, 95);
     /* Organ wings with pipes either side. */
