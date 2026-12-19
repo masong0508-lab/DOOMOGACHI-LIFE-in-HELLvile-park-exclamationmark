@@ -61,3 +61,12 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
   with `PS2_FIELD=gs` (the default) park_view.c is linked with its entry points renamed `*_soft`; the GS
   renderer in `ps2/src/hoof3d/` draws the field and reads the same scene. `PS2_FIELD=soft` keeps the
   indexed field for one release.
+* 2026-12-19 (Claude, shared 3D field): the PS2 GS field's world is now a backend-neutral layer,
+  `sequel/slice/field3d/` (`f3.h` is the API). `f3_field.c` (was `ps2/src/hoof3d/h3_field.c`) builds
+  the world and each frame sends culled, clipped, projected triangles to a backend through
+  `f3b_state`/`f3b_vert`; `f3_tex.c` (was `h3_tex.c`) makes the textures and hands them to
+  `f3b_upload`; `f3_hook.c` (was `h3_hook.c`) is the park_view hook. The GIF packing is
+  `ps2/src/hoof3d/h3_gif.c`. A frame can also be sent in passes (`f3_field_prepare`, then
+  `f3_field_emit(F3_PASS_OPAQUE | ...)`) for the PVR's separate lists. PS2 output unchanged: the 12
+  `make -C ps2 test-hoof` previews hash identically before and after. PS2 renderer edits now go in
+  `sequel/slice/field3d/f3_field.c`; GS-only register work goes in `h3_gif.c`.

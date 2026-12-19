@@ -2,6 +2,7 @@
 HOOF_MODEL := aging campaign control household life_ledger research resident successors traits vice world world_actions
 
 .PHONY: test-hoof
+HOOF_F3_SRCS := $(addprefix ../sequel/slice/field3d/,f3_field.c f3_tex.c)
 HOOF_HOST_FLAGS := -std=c99 -O2 -Wall -Wextra -Werror -DDOOMO_HOOF_SLICE=1 \
                    -DDOOMO_PLATFORM_PS2=1 -Itests/mock -Isrc -I../core/include
 test-hoof:
@@ -29,7 +30,7 @@ test-hoof:
 	@# the triangle and packet budgets; previews go to build/hoof/tests/gs.
 	@mkdir -p build/hoof/tests/gs
 	$(CC) $(HOOF_HOST_FLAGS) -ffunction-sections -fdata-sections -Wl,--gc-sections \
-		tests/hoof3d_preview.c tests/h3_soft_gs.c src/hoof3d/h3_field.c src/hoof3d/h3_tex.c \
+		tests/hoof3d_preview.c tests/h3_soft_gs.c src/hoof3d/h3_gif.c $(HOOF_F3_SRCS) \
 		../sequel/slice/park_view.c ../sequel/slice/slice.c ../core/src/font.c ../core/src/game.c \
 		../core/src/palette.c ../core/gen/art_data.c src/game2d.c -lm -o build/hoof/tests/gs_field
 	build/hoof/tests/gs_field build/hoof/tests/gs

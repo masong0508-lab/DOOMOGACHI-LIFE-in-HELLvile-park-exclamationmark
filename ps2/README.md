@@ -14,7 +14,9 @@ the frames. The full PCSX2 and physical-console walkthroughs remain open.
 
 In Hellvile Park, enter Story and walk from the fountain toward a shop or out to the pier. The town uses the same 832-world-unit follow distance as the PlayStation and Dreamcast polygon views. The Emotion Engine projects textured roofs, terrain, wall faces and upright sprites into the 320×240 game surface. A 16-bit depth buffer allows a roof to hide the feet of someone behind it. The camera follows the resident to the shoreline. The Graphics Synthesizer presents the indexed scene and HUD in both supported video modes.
 
-Hoof's PS2 field is drawn by the Graphics Synthesizer (`src/hoof3d/`). It uses the same chase camera and
+Hoof's PS2 field is drawn by the Graphics Synthesizer. The world, light and textures are the shared 3D
+field (`../sequel/slice/field3d/`, also used by the Dreamcast); `src/hoof3d/h3_gif.c` packs its triangle
+stream into GIF packets. It uses the same chase camera and
 the same district as the other builds, at the full 640-pixel width with a 16-bit Z buffer, dithered 16-bit
 colour, Gouraud sunlight with ambient occlusion, tiling textures made at boot from the game palette, a sky
 with drifting clouds and two ranges of hills, distance fog, soft roof and tree shadows, mirror reflections

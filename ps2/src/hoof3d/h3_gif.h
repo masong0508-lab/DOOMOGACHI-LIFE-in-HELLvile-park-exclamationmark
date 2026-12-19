@@ -6,6 +6,7 @@
 #define H3_GIF_H
 #include <stdint.h>
 #include <string.h>
+#include "../../../sequel/slice/field3d/f3.h"
 
 enum {
     H3_PRIM=0x00, H3_RGBAQ=0x01, H3_ST=0x02, H3_XYZF2=0x04, H3_TEX0=0x06,
@@ -27,8 +28,9 @@ typedef struct {
     unsigned tag_loops;
 } H3Packet;
 
-/* A projected vertex. s,t are already divided by w (q=1/w). */
-typedef struct { float x, y, s, t, q; uint32_t z; uint8_t r, g, b, a, fog; } H3Vert;
+/* A projected vertex (field3d's F3Vert). s,t are already divided by w
+ * (q=1/w). */
+typedef F3Vert H3Vert;
 
 static inline uint64_t h3_gif_tag(unsigned nloop, unsigned eop, unsigned pre,
                                   unsigned prim, unsigned flg, unsigned nreg)
