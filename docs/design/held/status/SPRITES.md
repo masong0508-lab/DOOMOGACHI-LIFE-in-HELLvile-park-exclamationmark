@@ -32,3 +32,8 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
   a 640x480 interlaced mode with one GPU POLY_FT4 at exact 2x (480x320, 80 px border). That is
   aspect-correct with no field flicker and costs no CPU, but it needs a single interlaced buffer
   drawn just after vblank, plus new harness reference frames.
+* 2026-12-19 (Claude, PS2 GS field): `sequel/slice/park_view.c` gained read-only accessors at the end of
+  the file (`park_scene.h`: pond sections and avenue lamps). No drawing code changed. On PS2 builds made
+  with `PS2_FIELD=gs` (the default) park_view.c is linked with its entry points renamed `*_soft`; the GS
+  renderer in `ps2/src/hoof3d/` draws the field and reads the same scene. `PS2_FIELD=soft` keeps the
+  indexed field for one release.

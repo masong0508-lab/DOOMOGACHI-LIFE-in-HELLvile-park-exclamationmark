@@ -14,7 +14,17 @@ the frames. The full PCSX2 and physical-console walkthroughs remain open.
 
 In Hellvile Park, enter Story and walk from the fountain toward a shop or out to the pier. The town uses the same 832-world-unit follow distance as the PlayStation and Dreamcast polygon views. The Emotion Engine projects textured roofs, terrain, wall faces and upright sprites into the 320×240 game surface. A 16-bit depth buffer allows a roof to hide the feet of someone behind it. The camera follows the resident to the shoreline. The Graphics Synthesizer presents the indexed scene and HUD in both supported video modes.
 
-Hoof uses a dedicated field rasterizer on PS2. The home has a dormer, the bandstand has organ pipes and the west pond has a working waterwheel. Approach the pond along its southern bank to see the paddles turn. The notebook and overhead map retain the same coordinates as the other builds.
+Hoof's PS2 field is drawn by the Graphics Synthesizer (`src/hoof3d/`). It uses the same chase camera and
+the same district as the other builds, at the full 640-pixel width with a 16-bit Z buffer, dithered 16-bit
+colour, Gouraud sunlight with ambient occlusion, tiling textures made at boot from the game palette, a sky
+with drifting clouds and two ranges of hills, distance fog, soft roof and tree shadows, mirror reflections
+in the ponds, and lamp light at dusk. Residents are 2x (Scale2x) billboards with contact shadows. The HUD
+bars of the indexed frame sit above and below the field at 2x. `make -C ps2 hoof PS2_FIELD=soft` builds
+the previous indexed field, kept for one release. `make -C ps2 test-hoof` renders eleven views through a
+host software GS that reads the real GIF packets and checks them against the triangle and packet budgets;
+the previews land in `build/hoof/tests/gs/` (old field left, GS field right).
+
+Before the GS field, Hoof used a dedicated field rasterizer on PS2. The home has a dormer, the bandstand has organ pipes and the west pond has a working waterwheel. Approach the pond along its southern bank to see the paddles turn. The notebook and overhead map retain the same coordinates as the other builds.
 
 ## Hoof field study
 
