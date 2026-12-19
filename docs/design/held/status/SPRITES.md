@@ -25,4 +25,10 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
 
 ## Notes
 
-* (none yet)
+* PS1 (2026-12-19): 3D billboards (`r3d.c`) and house sprites (`room.c`) used inclusive
+  POLY_FT4 UVs and lost their right outline column and bottom row. Fixed with exclusive UVs
+  (the image cache already pads a transparent column and row). Body continuity and `home.txt` pass.
+* PS1 Hoof: no drawing glitch found. Its 240x160 frame sits 1:1 in a 320x240 screen. Proposal:
+  a 640x480 interlaced mode with one GPU POLY_FT4 at exact 2x (480x320, 80 px border). That is
+  aspect-correct with no field flicker and costs no CPU, but it needs a single interlaced buffer
+  drawn just after vblank, plus new harness reference frames.
