@@ -537,8 +537,18 @@ static void hedge(int west, int east, int row)
     quad_n((P3){l,back+9,z+15}, (P3){r,back+9,z+15}, (P3){r,front-9,z+15}, (P3){l,front-9,z+15}, 0, 0, 1);
 }
 
+/* Window centres, for the warm halos at dusk. */
+enum { GLOWS = 48 };
+static float glow_at[GLOWS][4];
+static unsigned glow_count;
+static void remember_glow(float x, float y, float z, float size)
+{
+    if (glow_count < GLOWS) { glow_at[glow_count][0] = x; glow_at[glow_count][1] = y;
+        glow_at[glow_count][2] = z; glow_at[glow_count][3] = size; ++glow_count; }
+}
 static void window_pane(float x0, float x1, float y, float z0, float z1)
 {
+    remember_glow((x0 + x1) / 2, y + 4, (z0 + z1) / 2, (x1 - x0) * 2.2f);
     /* A painted frame proud of the wall, a sill and recessed glass. */
     material(H3T_WOOD, M_OPAQUE, RAMP(BONE,7), 32);
     box(x0 - 3, x1 + 3, y - 1, y + 2, z0 - 3, z1 + 3);
@@ -1063,7 +1073,7 @@ unsigned h3_field_init(unsigned tbp_base, uint64_t zbuf_reg)
         for (unsigned s = 0; s < pond_n[p]; ++s)
             hoof_park_pond_section(p, s, &pond_sec[p][s].y, &pond_sec[p][s].l, &pond_sec[p][s].r);
     }
-    world.n = 0; object_count = 0; pool = &world;
+    world.n = 0; object_count = 0; pool = &world; glow_count = 0;
     outer_ground();
     for (int r = 0; r < MH; ++r) for (int c = 0; c < MW; ++c) terrain_cell(c, r);
     kerbs();
@@ -1642,6 +1652,91 @@ static void stage_props(const H3View *v)
     signal_post(x - 55, front + 7, v->call_stage, v->clock);
 }
 
+static uint32_t mixhash(int x, int y)
+{
+    uint32_t h = (uint32_t)x * 73856093u ^ (uint32_t)y * 19349663u;
+    h ^= h >> 13; h *= 0x5bd1e995u; h ^= h >> 15;
+    return h;
+}
+
+/* Grass tufts near the lens: camera-facing cut-out cards on a jittered
+ * lattice over the lawn, swaying a little with the field clock. */
+static void grass_detail(const H3View *v)
+{
+    enum { STEP = 30, MAX_TUFTS = 240 };
+    unsigned n = 0;
+    int y1 = (int)cam_y - 24, y0 = (int)cam_y - 300;
+    for (int y = y1 - y1 % STEP; y >= y0 && n < MAX_TUFTS; y -= STEP) {
+        float d = cam_y - y, half = d * (CX + 40) / FOCAL;
+        for (int x = (int)(cam_x - half) / STEP * STEP; x <= cam_x + half * 0.7f && n < MAX_TUFTS; x += STEP) {
+            uint32_t h = mixhash(x, y);
+            if ((h & 3u) == 0) continue;
+            float tx = x + (float)(h >> 8 & 15) * 1.6f, ty = y + (float)(h >> 12 & 15) * 1.6f;
+            int c = (int)tx / CELL, r = (int)ty / CELL;
+            if (c < 0 || r < 0 || c >= MW || r >= MH || tile[r][c] != '.') continue;
+            if (water_depth(tx, ty) > -14) continue;
+            if (fabsf(tx - v->x) < 12 && fabsf(ty - v->y) < 10) continue;
+            float s = 9 + (float)(h >> 16 & 7), z = ground(tx, ty);
+            float sway = sinf((float)v->clock * 0.15f + tx * 0.05f) * 1.5f;
+            cur_tex = H3T_TUFT; cur_mode = M_CUTOUT;
+            int lit = v->dusk ? 84 : 112 + (int)(h >> 20 & 15);
+            WV p[4] = {{tx - s/2, ty, z - 0.5f, 0, 1, {{0}}}, {tx + s/2, ty, z - 0.5f, 1, 1, {{0}}},
+                       {tx + s/2 + sway, ty, z + s * 0.8f, 1, 0, {{0}}}, {tx - s/2 + sway, ty, z + s * 0.8f, 0, 0, {{0}}}};
+            for (int i = 0; i < 4; ++i) dyn_light(p[i].c, lit * (v->dusk ? 100 : 108) / 128, lit, lit * (v->dusk ? 128 : 96) / 128, 128);
+            emit_tri(&p[0], &p[1], &p[2]); emit_tri(&p[0], &p[2], &p[3]);
+            ++n;
+        }
+    }
+}
+
+/* Moving glints on the pond surfaces in daylight. */
+static void water_glints(unsigned clock)
+{
+    for (unsigned p = 0; p < 3; ++p) {
+        unsigned n = pond_n[p];
+        if (!n) continue;
+        for (int i = 0; i < 10; ++i) {
+            uint32_t h = mixhash((int)p * 31 + i, 7);
+            unsigned sidx = 1 + h % (n - 2 > 0 ? n - 2 : 1);
+            const Section *s = &pond_sec[p][sidx];
+            float t = (float)((h >> 8) % 100) / 100.0f;
+            float x = s->l + 10 + (s->r - s->l - 20) * t, y = s->y;
+            float phase = (float)((clock + (h >> 16)) % 48) / 48.0f;
+            float a = phase < 0.5f ? phase * 2 : (1 - phase) * 2;
+            if (cam_y - y < NEAR + 20 || water_depth(x, y) < 8) continue;
+            billboard(H3T_GLOW, x + phase * 6, y, -4.5f, 9, 4, 1, 255, 250, 220, (int)(a * 90));
+        }
+    }
+}
+
+/* Dusk bloom: halos round lit windows and light shafts under lanterns. */
+static void dusk_bloom(void)
+{
+    for (unsigned i = 0; i < glow_count; ++i) {
+        float x = glow_at[i][0], y = glow_at[i][1], z = glow_at[i][2], s = glow_at[i][3];
+        if (cam_y - y < NEAR + 10 || cam_y - y > 800) continue;
+        billboard(H3T_GLOW, x, y + 2, z - s / 2, s, s, 1, 255, 170, 90, 54);
+    }
+    cur_tex = H3T_NONE; cur_mode = M_ADD;
+    for (int south = 0; south < 2; ++south)
+        for (unsigned i = 0; i < hoof_park_lamp_count(south); ++i) {
+            int x, y, bench;
+            hoof_park_lamp(south, i, &x, &y, &bench);
+            if (cam_y - y < NEAR + 10 || cam_y - y > 700) continue;
+            /* A soft cone from the lantern glass to the paving. */
+            for (int k = 0; k < 6; ++k) {
+                float a0 = 6.2831853f * k / 6, a1 = 6.2831853f * (k + 1) / 6;
+                WV top0 = {x + 4 * cosf(a0), y + 4 * sinf(a0), 40, 0, 0, {{0}}};
+                WV top1 = {x + 4 * cosf(a1), y + 4 * sinf(a1), 40, 0, 0, {{0}}};
+                WV bot0 = {x + 26 * cosf(a0), y + 18 * sinf(a0), 1, 0, 0, {{0}}};
+                WV bot1 = {x + 26 * cosf(a1), y + 18 * sinf(a1), 1, 0, 0, {{0}}};
+                dyn_light(top0.c, 255, 190, 110, 34); dyn_light(top1.c, 255, 190, 110, 34);
+                dyn_light(bot0.c, 255, 170, 90, 0); dyn_light(bot1.c, 255, 170, 90, 0);
+                emit_tri(&top0, &bot0, &bot1); emit_tri(&top0, &bot1, &top1);
+            }
+        }
+}
+
 static void lamps_at_dusk(void)
 {
     for (int south = 0; south < 2; ++south)
@@ -1677,6 +1772,9 @@ void h3_field_frame(H3Packet *p, const H3View *v, H3Stats *st)
     waterwheel(v->clock);
     pennant(v->clock);
     stage_props(v);
+    grass_detail(v);
+    if (v->dusk) dusk_bloom();
+    else water_glints(v->clock);
     if (v->dusk) lamps_at_dusk();
     pool = &world;
     sort_pool(&dyn, sort_v + world.n*3, sort_b + world.n, sort_o + world.n);
