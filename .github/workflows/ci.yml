@@ -1012,7 +1012,6 @@ jobs:
   # a manual run). Plain git, no third-party path-filter action.
   changes:
     if: github.ref != 'refs/heads/claude/hoof-ps1-gpu-trace'
-    if: github.event_name != 'push' || github.ref != 'refs/heads/dot/hoof-console-gpu'
     name: Detect trailer changes
     runs-on: ubuntu-24.04
     timeout-minutes: 5
