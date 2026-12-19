@@ -502,10 +502,11 @@ static void skyline(int dusk)
     /* The ridge and lawn cover every field row; clear only the HUD bands. */
     plat_rect(0,0,WIDTH,TOP,park_surface_ink(COL(GRASS,4),0));
     plat_rect(0,BOTTOM,WIDTH,160-BOTTOM,park_surface_ink(COL(GRASS,4),0));
+    if (!plat_draw_skipped()) lawn();
 #else
     plat_clear(park_surface_ink(COL(GRASS,4),0));
+    lawn();
 #endif
-    if (!plat_draw_skipped()) lawn();
     int scroll=(camera_x/16)&~1;
 #ifdef DOOMO_PLATFORM_GBA
     blit_ridge(dusk,scroll);
@@ -513,9 +514,9 @@ static void skyline(int dusk)
     for (int x=-(scroll%SKY_TILE_W), i=scroll/SKY_TILE_W; x<WIDTH; x+=SKY_TILE_W,++i)
         plat_image(x,TOP,&ridge_images[i&(SKY_TILES-1)],1,0,0);
 #endif
-    /* Three cumulus puffs drift east and slide slower than the ridge. */
-    static unsigned drift;
-    ++drift;
+    /* Three cumulus puffs at different heights slide past at their own
+     * parallax as the walker moves. A still view is redrawn identically. */
+    unsigned drift=(unsigned)camera_y/8u;
     for (int i=0; i<3; ++i) {
         int w=22+i*9, cx=(int)((i*131+drift/6u+(unsigned)(camera_x*(i+1))/64u)%330u)-45;
         int cy=TOP+2+((i*5)&7);
