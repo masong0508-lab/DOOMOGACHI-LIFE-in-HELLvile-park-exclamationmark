@@ -305,8 +305,10 @@ static float ground(float x, float y)
 {
     float h = (float)hoof_slice_ground((int)x, (int)y);
     float d = water_depth(x, y);
-    if (d > 0) h = -4 - (d > 8 ? 8 : d) * 1.3f;
-    else if (d > -8) h = -4.0f * (1 + d / 8.0f);
+    /* A rounded bank: smoothstep from the lawn down to the waterline,
+     * then a shelf that eases into the deep. */
+    if (d > 0) { float t = d > 12 ? 1 : d / 12; h = -4 - 11 * t * (2 - t); }
+    else if (d > -10) { float t = 1 + d / 10; h = -4.0f * t * t * (3 - 2 * t); }
     return h;
 }
 
@@ -364,8 +366,8 @@ static void terrain_cell(int col, int row)
     for (int dr = -1; dr <= 1; ++dr) for (int dc = -1; dc <= 1; ++dc) {
         int rr = row + dr, cc = col + dc;
         if (rr >= 0 && cc >= 0 && rr < MH && cc < MW && tile[rr][cc] == '~') sub = 4;
-    if (t == '~') sub = 6;
     }
+    if (t == '~') sub = 6;
     float step = (float)CELL / sub;
     begin_object(O_GROUND, col*CELL, row*CELL, (col+1)*CELL, (row+1)*CELL, 0);
     uint8_t base = tile_paint(t);
@@ -382,9 +384,11 @@ static void terrain_cell(int col, int row)
             if (h[k] > -0.5f) ++dry;
         }
         if (wet == 4) continue;  /* open water: the pond plane and reflections show */
-        int bank = (t == '~' || dry < 4) && water_depth(col*CELL + (i + 0.5f) * step, row*CELL + (j + 0.5f) * step) > -12;
-        material(bank ? H3T_SAND : tex, M_OPAQUE, bank ? RAMP(PEACH,6) : base, tex == H3T_GRASS && !bank ? 56 : 64);
-        if (!bank && tex == H3T_GRASS) material(H3T_GRASS, M_OPAQUE, RAMP(BONE,7), 56);
+        (void)dry;
+        material(tex, M_OPAQUE, base, tex == H3T_GRASS ? 56 : 64);
+        if (tex == H3T_GRASS) material(H3T_GRASS, M_OPAQUE, RAMP(BONE,7), 56);
+        float sand[4];
+        int shore = 0;
         for (int k = 0; k < 4; ++k) {
             float x = col*CELL + (i + (k == 1 || k == 2)) * step, y = row*CELL + (j + (k >= 2)) * step;
             float e = 4;
@@ -394,9 +398,25 @@ static void terrain_cell(int col, int row)
             float ao = ground_ao(x, y) * tint_noise(x, y);
             if (h[k] < -0.5f) ao *= 0.75f + 0.25f * (h[k] + 12) / 12;
             v[k] = vert(x, y, h[k], x / uv_scale, y / uv_scale, n, ao);
+            float d = water_depth(x, y), a = (d + 18) / 12;
+            sand[k] = a < 0 ? 0 : a > 1 ? 1 : a;
+            if (sand[k] > 0) shore = 1;
         }
         emit_tri(&v[0], &v[1], &v[2]);
         emit_tri(&v[0], &v[2], &v[3]);
+        if (shore) {
+            /* Sand and wet mud fade in towards the water over the lawn. */
+            material(H3T_SAND, M_DECAL, RAMP(PEACH,6), 40);
+            WV w[4];
+            for (int k = 0; k < 4; ++k) {
+                float n[3] = {0, 0, 1};
+                float wet = h[k] < -3 ? 0.62f : 1.0f;
+                w[k] = vert(v[k].x, v[k].y, v[k].z, v[k].x / uv_scale, v[k].y / uv_scale, n, ground_ao(v[k].x, v[k].y) * wet);
+                for (int dd = 0; dd < 2; ++dd) w[k].c[dd][3] = (uint8_t)(sand[k] * 128);
+            }
+            emit_tri(&w[0], &w[1], &w[2]);
+            emit_tri(&w[0], &w[2], &w[3]);
+        }
     }
 }
 
