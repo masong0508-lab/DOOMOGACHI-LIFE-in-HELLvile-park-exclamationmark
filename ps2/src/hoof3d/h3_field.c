@@ -1041,10 +1041,18 @@ static void pond_floor(void)
             if (pond_sec[p][i].r > x1) x1 = (float)pond_sec[p][i].r;
         }
         begin_object(O_GROUND, x0, y0, x1, y1, -4);
-        material(H3T_NONE, M_OPAQUE, RAMP(SKY,6), 64);
         float up[3] = {0, 0, 1};
+#ifndef HOOF_PVR_FIELD
+        material(H3T_NONE, M_OPAQUE, RAMP(SKY,6), 64);
         P3 f[4] = {{x0-400,y0-900,-260}, {x1+400,y0-900,-260}, {x1+400,y1+60,-260}, {x0-400,y1+60,-260}};
         poly(f, 4, up, 1);
+#endif
+        /* This oversized GS reflection backdrop extends as much as 900
+         * world units past the shoreline. On pinned Flycast the opaque
+         * PVR backdrop covers nearer land and cottage walls despite their
+         * higher inverse depth. Use the sky already behind the scene
+         * as the PVR reflection background; keep the bounded water and
+         * actual reflective geometry in both renderers. */
         /* The water surface over the whole pond. */
         material(H3T_WATER, M_WATER, RAMP(SKY,4), 48);
         P3 w[4] = {{x0-4,y0-4,-4}, {x1+4,y0-4,-4}, {x1+4,y1+4,-4}, {x0-4,y1+4,-4}};

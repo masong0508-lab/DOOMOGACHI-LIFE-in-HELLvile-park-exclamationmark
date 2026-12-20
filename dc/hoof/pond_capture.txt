@@ -1,0 +1,12 @@
+# Approach the south pond along dry east and south banks from a fresh disc.
+wait 2
+expect-log UNIVERSE'S HOOF DC: boot ok
+expect-log Hoof: title load=0
+press A
+expect-log Hoof: enter home
+hold RIGHT 128
+hold DOWN 64
+hold LEFT 36
+shot pond
+wait 30
+shot pond-later

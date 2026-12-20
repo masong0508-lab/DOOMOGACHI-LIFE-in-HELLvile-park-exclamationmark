@@ -39,6 +39,16 @@ def main(soft, native):
         print(f"{name} warm path witness: {warm:.1%}")
         if warm < 0.50:
             raise ValueError(f"{name}: road/sand occluded: warm pixel coverage {warm:.1%} < 50%")
+    # South-bank approach: artifacts must show actual water beneath the
+    # skyline in both modes, not blank blue or a completely dry pond.
+    for path in (soft, native):
+        for name in ("pond", "pond-later"):
+            colors = list(shot(path, name).crop((135, 210, 510, 316)).getdata())
+            blue = {(r, g, b) for r, g, b in colors if b - r >= 12 and b > g and g > r}
+            shore = sum((g - b >= 20 and g - r >= 10) or (r - b >= 25 and g - b >= 15)
+                        for r, g, b in colors)
+            if len(blue) < 5 or shore < 700:
+                raise ValueError(f"{path.name}/{name}: lost blue pond detail or foreground shore")
     print("Hoof Flycast: native park and specimen, unchanged title/overview/notebook, HUD and matte")
 
 
