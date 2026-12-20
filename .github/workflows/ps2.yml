@@ -305,6 +305,21 @@ jobs:
           path: ps2/build/doomogachi_ps2_game_480p_cadence.iso
           retention-days: 3
           if-no-files-found: error
+      # The GS town (PS2_TOWN=gs) is opt-in until Play! shows its timing.
+      # Build its cadence disc beside the indexed town's; report only.
+      - name: Build the opt-in GS town cadence diagnostic
+        id: gstown
+        continue-on-error: true
+        run: |
+          make -C ps2 -j2 disc PS2_VIDEO=480p PS2_CADENCE=1 PS2_TOWN=gs
+          test -s ps2/build/doomogachi_ps2_game_480p_cadence_gstown.iso
+      - name: Upload the GS town cadence diagnostic
+        if: steps.gstown.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: doomogachi-ps2-game-480p-cadence-gstown-iso
+          path: ps2/build/doomogachi_ps2_game_480p_cadence_gstown.iso
+          retention-days: 3
       - name: Upload experimental game ELF only if linked
         if: always()
         uses: actions/upload-artifact@v4
@@ -586,6 +601,23 @@ jobs:
           dbus-run-session -- xvfb-run -a -s '-screen 0 1280x720x24' \
             python3 ps2/tools/play_biosfree_smoke.py \
               ps2/build/doomogachi_ps2_game_480p_cadence.iso --out ps2/build/play-480p-cadence \
+              --seconds 46 --early-capture 9 --middle-capture 30 --software-gl --require-cadence \
+              --x11-key Return@12 --x11-key z@14 --x11-key z@16 --x11-key z@18 --x11-key z@20
+      - name: Retrieve the opt-in GS town cadence diagnostic
+        id: gstown
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: doomogachi-ps2-game-480p-cadence-gstown-iso
+          path: ps2/build
+      - name: Report the opt-in GS town's EE timing in Play! (not a gate)
+        if: steps.gstown.outcome == 'success'
+        continue-on-error: true
+        timeout-minutes: 4
+        run: |
+          dbus-run-session -- xvfb-run -a -s '-screen 0 1280x720x24' \
+            python3 ps2/tools/play_biosfree_smoke.py \
+              ps2/build/doomogachi_ps2_game_480p_cadence_gstown.iso --out ps2/build/play-480p-cadence-gstown \
               --seconds 46 --early-capture 9 --middle-capture 30 --software-gl --require-cadence \
               --x11-key Return@12 --x11-key z@14 --x11-key z@16 --x11-key z@18 --x11-key z@20
       - name: Retrieve independent PS2-0 hardware diagnostic ELF
