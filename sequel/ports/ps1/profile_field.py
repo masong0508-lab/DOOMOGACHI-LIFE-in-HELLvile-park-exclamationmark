@@ -27,7 +27,9 @@ def main():
     a = p.parse_args()
     build, out = Path(a.build), Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
-    (out / "pcsx.json").write_text("{}\n")
+    run = out / "run"      # run.py empties its --out folder
+    run.mkdir(exist_ok=True)
+    (run / "pcsx.json").write_text("{}\n")
     card = out / "field.mcd"
     card.write_bytes(seed_card())
     script = out / "profile.txt"
@@ -36,14 +38,14 @@ def main():
                       "prof\nfps walk\nhold RIGHT 120\nfpsend walk\nprofend walk\n")
     subprocess.run([sys.executable, str(ROOT / "ps1/harness/run.py"),
                     "--cue", str(build / "hoof.cue"), "--map", str(build / "hoof.map"),
-                    "--out", str(out), "--script", str(script), "--card", str(card),
+                    "--out", str(run), "--script", str(script), "--card", str(card),
                     "--emu", a.emu, "--bios", a.bios],
                    env=dict(os.environ, SDL_AUDIODRIVER="dummy", LIBGL_ALWAYS_SOFTWARE="1"),
                    check=True)
     for name in ("home", "walk"):
         print(f"=== {name}: per-function samples")
         subprocess.run([sys.executable, str(ROOT / "ps1/harness/prof.py"),
-                        str(build / "hoof.map"), str(out / f"prof_{name}.txt"), "-n", "30"],
+                        str(build / "hoof.map"), str(run / f"prof_{name}.txt"), "-n", "30"],
                        check=False)
 
 
