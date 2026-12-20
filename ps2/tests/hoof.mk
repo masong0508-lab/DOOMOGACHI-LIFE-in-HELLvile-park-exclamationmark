@@ -14,6 +14,8 @@ test-hoof:
 	$(CC) $(HOOF_HOST_FLAGS) -DHOOF_PVR_FIELD=1 -ffunction-sections -fdata-sections -Wl,--gc-sections \
 		tests/hoof_geometric_test.c -lm -o build/hoof/tests/pvr-geometry
 	build/hoof/tests/pvr-geometry
+	$(CC) $(HOOF_HOST_FLAGS) tests/hoof_gif_test.c tests/h3_soft_gs.c -lm -o build/hoof/tests/gif
+	build/hoof/tests/gif
 	$(CC) $(HOOF_HOST_FLAGS) -ffunction-sections -fdata-sections -Wl,--gc-sections \
 		src/game2d.c ../core/src/font.c tests/game2d_present_test.c -o build/hoof/tests/present
 	build/hoof/tests/present

@@ -394,7 +394,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: ${{ fromJSON(github.ref_name == 'dot/hoof-ps2-native' && '["stable","native","native-480p"]' || (github.ref_name == 'dot/hoof-bip16' || github.ref_name == 'dot/hoof-bip17') && '["stable","gs","gs-480p"]' || '["stable"]') }}
+        mode: ${{ fromJSON(github.ref_name == 'dot/hoof-ps2-native' && '["stable","native","native-480p"]' || (github.ref_name == 'dot/hoof-bip16' || github.ref_name == 'dot/hoof-bip17' || github.ref_name == 'dot/hoof-bip17-gs-prim') && '["stable","gs","gs-480p"]' || '["stable"]') }}
     runs-on: ubuntu-24.04
     needs: [hoof-elf]
     # Keep the full 637 seconds of input waits even on a cold Flatpak install.
