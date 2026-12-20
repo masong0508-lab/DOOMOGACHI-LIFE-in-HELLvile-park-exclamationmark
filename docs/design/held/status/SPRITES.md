@@ -64,6 +64,10 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
   like the Dreamcast PVR and PS1 GPU fields. On Play! it ran the game at about half speed: the disc
   walk reached x=300 instead of 380 and the market walk fell short, so the district test failed. The
   shipped `hoof_ps2.iso` uses the indexed field. CI builds both discs and prints the GS disc's walk speed.
+* 2026-12-20 (Claude, Hoof checks): the GS field builds one packet per game tick (the odd field resends
+  it), skips plane tests for objects wholly inside the view and has no divides per corner. The disc walk
+  went from 51% to 64% of full speed on Play!. Skipping a late odd field reached 100%, but the picture
+  after the disc test's walk came out nearly flat, so that was taken out. It stays opt-in.
   Next: build the packet once per game tick (the odd field rebuilds it while moving) and measure again.
 * 2026-12-19 (field 3D overhaul, Claude): Hoof's chase camera now eases after the walker
   (`hoof_park_view` in `sequel/slice/park_view.c`). It lands exactly on the target, so still
