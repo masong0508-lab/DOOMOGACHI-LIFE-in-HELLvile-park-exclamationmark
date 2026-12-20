@@ -1,6 +1,7 @@
 /* Drive the production desk with one controller sample per 30 Hz tick.
  * Capture the channels and labels normally sent to the console. */
 #include "studio.h"
+#include "controls.h"
 #include "hoof_platform.h"
 #include "doomo/font.h"
 #include "doomo/input.h"
@@ -281,7 +282,7 @@ static void clap_along(void)
     hoof_studio_open(&game);
     expect_label("Public concert / four passages");
     tick(BTN_A);
-    expect_label("A Stop   Up Clap along   B Back");
+    expect_label(HOOF_A_KEY " Stop   Up Clap along   " HOOF_B_KEY " Back");
     tick(BTN_UP); /* the first onset, one tick in: on the beat */
     assert(channels[3].hz == hoof_score_drum_tone(HOOF_DRUM_SNARE, 0).hz);
     expect_label("CLAP!");
