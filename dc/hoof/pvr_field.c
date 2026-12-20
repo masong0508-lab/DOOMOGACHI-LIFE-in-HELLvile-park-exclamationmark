@@ -218,13 +218,6 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int supplied,
  * perspective correction itself. Bypass the GS round trip and strip
  * shared diagonals so each corner is transformed only once per quad. */
 #include "pvr_mesh.h"
-static inline uint32_t modulate(uint32_t rgb, unsigned f)
-{
-    unsigned rb = ((rgb & 0xff00ff) * f + 0x800080);
-    unsigned g = (rgb & 0xff00) * f + 0x8000;
-    return (((rb + ((rb>>8) & 0xff00ff)) >> 8) & 0xff00ff) |
-           (((g + (g>>8)) >> 8) & 0xff00);
-}
 static inline void mesh_vertex(pvr_vertex_t *out, const HoofMeshVertex *w, unsigned flag,
                                int dusk, float cx, float cy, float cz)
 {
@@ -235,14 +228,14 @@ static inline void mesh_vertex(pvr_vertex_t *out, const HoofMeshVertex *w, unsig
     unsigned rgb = (r<<16) | (g<<8) | b, add = 0;
     if (d > 330.0f) {
         unsigned f = d >= 1400.0f ? 40u : (unsigned)(255.0f-(d-330.0f)*(215.0f/1070.0f));
-        rgb = modulate(rgb, f);
-        add = modulate(tint,255-f);
+        rgb = dc_hoof_modulate(rgb, f);
+        add = dc_hoof_modulate(tint,255-f);
     }
     out->flags = flag;
     out->x = (2*HOOF_DC_X + 392.0f*(480.0f/H3_W)) + (w->x-cx)*(312.0f*480/H3_W)*q;
     out->y = (2*(HOOF_DC_Y+15) + (134.0f-H3_VIEW_TOP)*(218.0f/(H3_VIEW_BOTTOM-H3_VIEW_TOP))) +
              (cz-w->z)*(312.0f*218/(H3_VIEW_BOTTOM-H3_VIEW_TOP))*q;
-    out->z = q; out->u = w->u; out->v = w->v;
+    out->z = dc_hoof_z(q); out->u = w->u; out->v = w->v;
     out->argb = (dc_hoof_double(c[3]) << 24) | rgb;
     out->oargb = add;
 }

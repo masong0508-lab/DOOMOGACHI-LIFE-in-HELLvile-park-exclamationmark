@@ -1873,8 +1873,7 @@ static void update_camera(void)
     fix16 headz = doomo_player.z + INT2FIX(DOOMO_MIN(FIX2INT(combat_px.view_h) + 6, 50));
     int ang = doomo_player.angle, side = doomo_player.shoulder ? -1 : 1;
     int dist = doomo_player.sprint ? 136 : 124;
-    fix16 bx = -fx_cos(ang), by = -fx_sin(ang);           /* behind */
-    fix16 rx = -fx_sin(ang) * side, ry = fx_cos(ang) * side;   /* right shoulder */
+    const fix16 cs = fx_cos(ang), sn = fx_sin(ang);
     fix16 dx, dy, d, want_x, want_y, want_z, len, dir_x, dir_y, slope;
     int blocked = 0;
     if (combat_px.zoom_t > 128) dist = 56;
@@ -1882,7 +1881,7 @@ static void update_camera(void)
         /* living camera: it trails back while you run forward, drops in
          * tight when you aim, swings out on a dodge-roll and gets jolted
          * by recoil - and eases between them instead of snapping */
-        fix16 fv = FIXMUL(combat_px.vx, fx_cos(ang)) + FIXMUL(combat_px.vy, fx_sin(ang));
+        fix16 fv = FIXMUL(combat_px.vx, cs) + FIXMUL(combat_px.vy, sn);
         int fvi = FIX2INT(fv);
         if (combat_px.zoom_t <= 128) {
             dist += DOOMO_CLAMP(fvi, -4, 14) * 2;
@@ -1896,10 +1895,12 @@ static void update_camera(void)
         }
         dist = combat_px.cam_dist;
     }
-    /* desired point: behind + over the shoulder + a little up */
-    want_x = px + FIXMUL(bx, INT2FIX(dist)) + FIXMUL(rx, INT2FIX(22));
-    want_y = py + FIXMUL(by, INT2FIX(dist)) + FIXMUL(ry, INT2FIX(22));
-    want_z = headz + INT2FIX(12) - FIXMUL(pitch_slope(doomo_player.pitch), INT2FIX(dist)) / 2;
+    /* Behind, over the shoulder, and a little up. The arm length and
+     * shoulder offset are integers; their 16.16 factors would cancel
+     * exactly. Reuse one basis and avoid widened multiplies here. */
+    want_x = px - cs * dist - sn * (22 * side);
+    want_y = py - sn * dist + cs * (22 * side);
+    want_z = headz + INT2FIX(12) - pitch_slope(doomo_player.pitch) * dist / 2;
     if (!cw_camera_open_box(px, py, headz, want_x, want_y, want_z)) {
         dx = want_x - px; dy = want_y - py;
         len = fx_dist(dx, dy);
@@ -1912,7 +1913,10 @@ static void update_camera(void)
         if (blocked) {
             /* wall collision: pull the camera in front of the wall */
             fix16 keep = d - INT2FIX(10);
-            if (keep < INT2FIX(6)) keep = INT2FIX(6);
+            /* Never extend the usual minimum arm through a closer
+             * wall or moving plane. Back off one unit for DDA rounding. */
+            if (keep < INT2FIX(6))
+                keep = DOOMO_CLAMP(d - INT2FIX(1), 0, INT2FIX(6));
             want_x = px + FIXMUL(dir_x, keep);
             want_y = py + FIXMUL(dir_y, keep);
             want_z = headz + FIXMUL(slope, keep);
@@ -1926,10 +1930,13 @@ static void update_camera(void)
         fix16 ny = combat_px.cam_y + (want_y - combat_px.cam_y) / 2;
         fix16 nz = combat_px.cam_z + (want_z - combat_px.cam_z) / 2;
         /* Check a different smoothed point before putting the camera
-         * there. If it is already at the target, the fallback is identical. */
+         * there. If it is already at the target, the fallback is identical.
+         * Actor LOS intentionally tolerates near-contact endpoints. A
+         * camera eye cannot occupy a wall tile even if that ray passes. */
         if ((nx != want_x || ny != want_y || nz != want_z) &&
             (blocked || (!cw_camera_open_box(px, py, headz, nx, ny, nz) &&
-                         !cw_los(px, py, FIX2INT(headz), nx, ny, FIX2INT(nz))))) {
+                         (cw_solid(FIX2INT(nx) / CELLU, FIX2INT(ny) / CELLU) ||
+                          !cw_los(px, py, FIX2INT(headz), nx, ny, FIX2INT(nz)))))) {
             nx = want_x; ny = want_y; nz = want_z;
         }
         combat_px.cam_x = nx; combat_px.cam_y = ny; combat_px.cam_z = nz;
@@ -1937,9 +1944,14 @@ static void update_camera(void)
     /* keep the camera inside the cell's floor/ceiling */
     {
         int cx = FIX2INT(combat_px.cam_x) / CELLU, cy = FIX2INT(combat_px.cam_y) / CELLU;
-        int fl = cw_floor(cx, cy) + 6, ce = cw_ceil(cx, cy) - 6;
-        if (FIX2INT(combat_px.cam_z) < fl) combat_px.cam_z = INT2FIX(fl);
-        if (ce < SKY_CEIL && FIX2INT(combat_px.cam_z) > ce) combat_px.cam_z = INT2FIX(ce);
+        int fl = cw_floor(cx, cy), ce = cw_ceil(cx, cy);
+        if (ce - fl < 12) {
+            /* Opposing six-unit pads overlap in tight mover gaps. */
+            combat_px.cam_z = INT2FIX(fl + DOOMO_MAX(0, ce - fl) / 2);
+        } else {
+            if (FIX2INT(combat_px.cam_z) < fl + 6) combat_px.cam_z = INT2FIX(fl + 6);
+            if (ce < SKY_CEIL && FIX2INT(combat_px.cam_z) > ce - 6) combat_px.cam_z = INT2FIX(ce - 6);
+        }
     }
 }
 
@@ -2331,11 +2343,16 @@ void combat_build_view(DoomoView3D *v)
             if (pulse > lvl) { tint = TINT_RED; lvl = pulse; }
 #endif
         }
-        if (doomo_player.pickup_flash && doomo_player.pickup_flash * 2 > lvl) {
-            tint = TINT_GOLD; lvl = DOOMO_MIN(doomo_player.pickup_flash, 6);
+        if (doomo_player.pickup_flash) {
+            int gold = DOOMO_MIN(doomo_player.pickup_flash, 6);
+            /* Compare actual strengths so faint pickup gold cannot erase
+             * stronger portal/hazard lighting as the pickup fades. */
+            if (gold > lvl) { tint = TINT_GOLD; lvl = gold; }
         }
         if (doomo_player.hurt_flash) {
-            tint = TINT_RED; lvl = DOOMO_MIN(4 + doomo_player.hurt_flash / 2, 12);
+            /* Keep the direction cue and damage color, but leave combat
+             * geometry visible under heavy successive hits. */
+            tint = TINT_RED; lvl = DOOMO_MIN(2 + doomo_player.hurt_flash / 3, reduce ? 6 : 8);
         }
         if (doomo_player.hp <= 0) { tint = TINT_RED; lvl = DOOMO_MIN(6 + combat_px.dead_t / 4, 13); }
         if (combat_px.flash && combat_ws.behaviour != WB_MELEE && lvl < 2) { tint = TINT_GOLD; lvl = 1; }

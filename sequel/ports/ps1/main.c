@@ -66,7 +66,8 @@ static void field_present(int page_y)
     if (!field_gpu.used || field_gpu.overflow) return;
     DRAWENV draw;
     SetDefDrawEnv(&draw,40,page_y+HOOF_GPU_TOP,W,HOOF_GPU_END-HOOF_GPU_TOP);
-    /* PSn00bSDK adds the clip origin to ofs. Keep both pages in field coordinates. */
+    /* PSn00bSDK adds ofs to the clip origin. Keep the field scissor at
+     * logical TOP but restore the actual frame origin for draw coordinates. */
     draw.ofs[1]=-HOOF_GPU_TOP;
     draw.dtd=0;
     draw.isbg=0;

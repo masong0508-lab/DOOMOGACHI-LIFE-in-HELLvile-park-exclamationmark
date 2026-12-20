@@ -472,6 +472,26 @@ Either resident can take the key to the new premises. Press **R**, then
 Your route notes keep the signer's name. Revisit the door to see the
 ending again. Only regular workdays pay the new rates.
 
+#### Answer the jar
+
+The tapping continues after the door opens. Press **R** on the signed
+opening card to answer it. Either resident can play. The resident who
+signed the plan sets the four notes. Each readout shows your current
+level followed by the target, also marked by a gold line.
+
+- In the kitchen, move **Left** or **Right** to select two neighboring
+  bowls. **Up** pours one measure to the left. **Down** pours one to the
+  right. You have eight measures in all.
+- In the listening room, select a needle with **Left** or **Right**.
+  Adjust its height with **Up** or **Down**.
+
+Press **A** to sound the call. If a level is off, the cursor points you
+back to it. Watch the two sets of prints as the answer comes in. Press
+**A** again to see what changes at the bend the next morning.
+
+**B** leaves the shed. The puzzle starts fresh each visit. Saving keeps
+your signed plan and work benefits. Playing costs no household time.
+
 Back up your save before changing versions or trying both outcomes.
 Reading the invitation keeps HFX8. Saving after accepting the recorder
 uses HFXQ in the same 512 bytes. Byte 503 keeps the cleared bell in bits
@@ -521,3 +541,8 @@ A on the results screen offers another attempt. B leaves the relay.
 
 The best relay score lasts for this session. Playing leaves the household,
 story, rival challenges and solo records alone.
+
+Before the first leg, press Left or Right to choose Storm. The west
+line runs the other way, leaving 45 seconds to light the last bus stop.
+Pink rain costs two seconds per hit and falls more often. You can still
+switch runners between legs. Each course tracks its own session best.

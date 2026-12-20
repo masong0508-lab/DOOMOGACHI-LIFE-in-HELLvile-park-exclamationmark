@@ -101,6 +101,7 @@ static uint8_t terrain_paint(char t)
 }
 
 static void prepare_cast_shadows(void);
+static void prepare_pond_bands(void);
 #ifdef DOOMO_PLATFORM_GBA
 static void bake_sky(int dusk);
 #endif
@@ -148,6 +149,7 @@ void hoof_park_prepare(void)
     for (int i = 0; i < HOOF_PLACES; ++i)
         hoof_slice_anchor((HoofSlicePlace)i, &anchor[i][0], &anchor[i][1]);
     prepare_cast_shadows();
+    prepare_pond_bands();
 #ifdef DOOMO_PLATFORM_GBA
     /* Entering a timed evening game must not build an atlas on its first tick. */
     bake_sky(0);
@@ -751,6 +753,24 @@ static const Pond ponds[] = {
     {1280,64,192,90,POND_SECTIONS(eastern_water)},
     {448,960,256,118,POND_SECTIONS(south_water)}
 };
+/* A shoreline section belongs to the one tile row containing its north
+ * vertex. Sorted controls allow a two-byte interval per pond/row. The
+ * frame never revisits the other sections even when the lens turns. */
+static struct { uint8_t first, end; } pond_bands[sizeof ponds/sizeof ponds[0]][HOOF_SLICE_H];
+static void prepare_pond_bands(void)
+{
+    for (unsigned p=0;p<sizeof ponds/sizeof ponds[0];++p) {
+        const Pond *pond=&ponds[p];
+        unsigned i=0;
+        for (unsigned row=0;row<HOOF_SLICE_H;++row) {
+            int first=(int)row*CELL-pond->y;
+            while (i+1<pond->count && pond->sections[i].y<first) ++i;
+            pond_bands[p][row].first=(uint8_t)i;
+            while (i+1<pond->count && pond->sections[i].y<first+CELL) ++i;
+            pond_bands[p][row].end=(uint8_t)i;
+        }
+    }
+}
 
 /* Mirror the north-bank tree through the water plane at z=-4. Restrict
  * its silhouette to the current strip, including the bend in the inlet.
@@ -783,8 +803,9 @@ static void pond_reflection(const Pond *p, World l0, World r0, World l1, World r
 
 static void pond_strip(int col, int row)
 {
-    const Pond *p=&ponds[row>=15 ? 2 : col>=20 ? 1 : 0];
-    int first=row*CELL-p->y, depth=camera_y-row*CELL;
+    unsigned pond=row>=15 ? 2u : col>=20 ? 1u : 0u;
+    const Pond *p=&ponds[pond];
+    int depth=camera_y-row*CELL;
     if (p->x+p->width < camera_x-depth || p->x > camera_x+depth) return;
     /* A far pond projects to a few rows. Submit the entire shoreline once,
      * even when the first row lies just beyond the far clipping distance. */
@@ -799,9 +820,15 @@ static void pond_strip(int col, int row)
         polygon(outline,(int)p->count*2,park_surface_ink(COL(SKY,4),depth));
         return;
     }
+#ifdef HOOF_POND_REFERENCE
+    int first=row*CELL-p->y;
     for (unsigned i=0;i+1<p->count;++i) {
         PondSection a=p->sections[i], b=p->sections[i+1];
         if (a.y<first || a.y>=first+CELL) continue;
+#else
+    for (unsigned i=pond_bands[pond][row].first;i<pond_bands[pond][row].end;++i) {
+        PondSection a=p->sections[i], b=p->sections[i+1];
+#endif
         int y0=p->y+a.y,y1=p->y+b.y;
         if (y0>=camera_y-NEAR_Z) break;
         int l0=p->x+a.left,r0=p->x+a.right,l1=p->x+b.left,r1=p->x+b.right;

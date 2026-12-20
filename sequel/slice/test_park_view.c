@@ -302,6 +302,16 @@ int main(void)
             ++failures;
         }
     }
+    for (unsigned p=0;p<sizeof ponds/sizeof ponds[0];++p)
+        for (int row=0;row<(int)HOOF_SLICE_H;++row)
+            for (unsigned i=0;i+1<ponds[p].count;++i) {
+                int first=row*CELL-ponds[p].y, y=ponds[p].sections[i].y;
+                if ((i>=pond_bands[p][row].first && i<pond_bands[p][row].end)
+                    != (y>=first && y<first+CELL)) {
+                    fprintf(stderr,"Wrong pond row range: pond %u, row %d, section %u\n",p,row,i);
+                    ++failures;
+                }
+            }
     water_and_sky();
     near_plane();
     landmarks();

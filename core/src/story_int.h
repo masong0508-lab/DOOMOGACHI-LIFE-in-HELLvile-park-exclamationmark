@@ -41,6 +41,7 @@ enum {
     SF_WALL_HINT,        /* first whisper at the Wall (chapter 1)            */
     SF_MAP_HINT,         /* START menu hint shown                            */
     SF_INVASION_HINT,    /* "walk into a demon nest" hint                    */
+    SF_FLOPS_REELED = 30, /* Pip kept the rescue line from the pier          */
     SF_NANA_SPOONS = 31, /* played the muffin tin together at the first visit */
     /* 32..39 chapter 3 nests cleared */
     SF_NEST0 = 32,

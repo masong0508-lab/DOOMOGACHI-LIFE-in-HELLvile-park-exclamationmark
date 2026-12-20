@@ -85,6 +85,15 @@ script s33_beach
   sfx SFX_SQUEAK
   [R5]
   say pip SHOCK "Code red! Imps took Mr. / Flops! They went to the / Plushie Factory!"
+  jifn SF_FLOPS_REELED shell
+  say pip NEUTRAL "Remember our fishing / line? It snapped. Look / where the end points."
+  say nar "A strand of red thread / leads under the Factory / door. Pip ties it to you."
+  say pip SAD "There. Now I can find / you both."
+  jmp church
+shell:
+  say pip NEUTRAL "Emergency promotion. / Lifeguard to captain. / Same pay."
+  say nar "Pip holds out the shell. / @E stands to attention."
+church:
   [R8]
   say nar "Back at the church, the / door is wide open. Father / Fuzz's hymnal is gone."
   [MUTE 21]

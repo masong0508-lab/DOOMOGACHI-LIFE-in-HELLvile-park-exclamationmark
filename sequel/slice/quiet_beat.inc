@@ -20,8 +20,160 @@ static int quiet_here(HoofSlicePlace p)
     return p != HOOF_PLACE_NONE && hoof_quiet_place(&game) == p;
 }
 
+/* Each visit is a fresh experiment. The plan and signer already live in
+ * the journal. No extra chapter bit, reward, or elapsed day is needed. */
+enum { ECHO_OFF, ECHO_TUNE, ECHO_REPLY, ECHO_DAWN };
+static struct {
+    uint8_t scene, level[4], at, note;
+} echo;
+
+static unsigned echo_target(unsigned i)
+{
+    static const uint8_t marks[2][2][4] = {
+        {{3,1,1,3}, {1,3,3,1}}, /* Eight measures of water between four bowls. */
+        {{1,4,3,2}, {4,1,2,3}}
+    };
+    return marks[game.quiet.stage == HOOF_QUIET_LISTEN][game.quiet.proposer-1u][i];
+}
+
+static void echo_stop(void)
+{
+    echo.note = 0;
+    plat_tone(0,0,0,0);
+}
+
+static void echo_input(uint32_t pressed)
+{
+    int kitchen = game.quiet.stage == HOOF_QUIET_KITCHEN;
+    unsigned i = echo.at;
+    if (echo.scene != ECHO_TUNE) {
+        if (pressed & BTN_A) {
+            echo_stop();
+            if (echo.scene == ECHO_REPLY) echo.scene = ECHO_DAWN;
+            else echo.scene = ECHO_OFF;
+        } else if (echo.note) {
+            /* The smaller pair answers the same four pitches an octave up. */
+            unsigned age = 64u - echo.note;
+            unsigned pitch = 156 + 44 * echo.level[(age/8) % 4];
+            plat_tone(0,(uint16_t)(pitch << (age/32)),(uint8_t)(14 - 2*(age%8)),WAVE_TRIANGLE);
+            if (!--echo.note) echo_stop();
+        }
+        return;
+    }
+    if (echo.note && !--echo.note) echo_stop();
+    if (pressed & (BTN_RIGHT | BTN_LEFT)) {
+        unsigned n = kitchen ? 3 : 4;
+        echo.at = (uint8_t)((i + (pressed & BTN_RIGHT ? 1 : n-1)) % n);
+        notice_ticks = 0;
+    } else if (pressed & (BTN_UP | BTN_DOWN)) {
+        int d = pressed & BTN_UP ? 1 : -1;
+        int a = echo.level[i]+d;
+        int b = kitchen ? echo.level[i+1]-d : 0;
+        if (a < 0 || a > 4 || b < 0 || b > 4) {
+            tell(kitchen ? "One bowl is empty or full." : "End of the scale.");
+            return;
+        }
+        echo.level[i] = (uint8_t)a;
+        if (kitchen) echo.level[i+1] = (uint8_t)b;
+        notice_ticks = 0;
+        plat_tone(0,(uint16_t)(156+44*a),11,WAVE_TRIANGLE);
+        echo.note = 5;
+    } else if (pressed & BTN_A) {
+        for (i=0;i<4;++i) {
+            if (echo.level[i] == echo_target(i)) continue;
+            echo.at = (uint8_t)(kitchen && i == 3 ? 2 : i);
+            tell("Match the level to the gold line.");
+            return;
+        }
+        echo_stop();
+        echo.scene = ECHO_REPLY;
+        echo.note = 64;
+        notice_ticks = 0;
+    }
+}
+
+static void draw_echo(int kitchen)
+{
+    unsigned signer = game.quiet.proposer-1u;
+    const char *action = "Call back";
+    if (echo.scene == ECHO_TUNE) {
+        plat_text(8,28,kitchen ? "TUNE THE FOUR BOWLS" : "TUNE THE FOUR NEEDLES",TEAL);
+        plat_text(8,40,byline(signer,signer ? "Copy the jar's four notes." :
+                                                "That sound wants an answer."),INK);
+        for (unsigned i=0;i<4;++i) {
+            int x=12+56*(int)i;
+            int selected=i==echo.at || (kitchen && i==echo.at+1u);
+            int level=4*echo.level[i], goal=4*(int)echo_target(i);
+            plat_rect(x,54,46,44,selected ? TEAL : INK);
+            plat_rect(x+2,56,42,40,selected ? MINT : PAPER);
+            if (kitchen) {
+                plat_rect(x+9,60,28,20,INK);
+                plat_rect(x+11,60,24,18,PAPER);
+                if (level) plat_rect(x+11,78-level,24,level,TEAL);
+            } else {
+                plat_rect(x+21,59,4,21,INK);
+                plat_rect(x+10,76-level,26,4,TEAL);
+            }
+            plat_rect(x+4,76-goal,5,4,INK);
+            plat_rect(x+37,76-goal,5,4,INK);
+            plat_rect(x+5,77-goal,36,2,GOLD);
+            number(x+14,85,echo.level[i],INK);
+            plat_text(x+21,85,"/",INK);
+            number(x+28,85,echo_target(i),INK);
+        }
+        plat_text(8,105,kitchen ? "Left/Right selects a pair of bowls." :
+                  "Left/Right selects a needle.",INK);
+        plat_text(8,117,kitchen ? "Up pours left. Down pours right." :
+                  "Up raises it. Down lowers it.",INK);
+    } else {
+        int dawn=echo.scene==ECHO_DAWN;
+        plat_text(8,29,dawn ? (kitchen ? "FIRST BREAKFAST" : "THE FIRST WARNING") :
+                  "A SMALLER PAIR OF STEPS",TEAL);
+        if (!dawn) {
+            plat_text(8,43,"A calf steps out beside its mother.",INK);
+            plat_text(8,55,"A gold seam runs under Park Lab.",INK);
+            plat_text(8,67,"Each step jolts grit against the lid.",INK);
+            plat_text(8,79,"That rattled the jar.",TEAL);
+            for (int i=0;i<4;++i) {
+                int y=i%2 ? 81 : 76;
+                int x=179+i*14;
+                if (echo.note<=64-8*i) {
+                    plat_rect(x,y,3,8,INK); plat_rect(x+4,y,3,8,INK);
+                }
+                if (echo.note<=32-8*i) {
+                    plat_rect(x,y+14,2,4,TEAL); plat_rect(x+3,y+14,2,4,TEAL);
+                }
+            }
+            action=kitchen ? "Set the table" : "Warn the driver";
+        } else {
+            plat_text(8,43,kitchen ? "The drivers park short of the bend." :
+                      "Two small peaks. You ring the bell.",INK);
+            plat_text(8,55,kitchen ? "By the time the last bowl is dry," :
+                      "A cart stops an inch from the calf.",INK);
+            plat_text(8,67,kitchen ? "both tracks reach the far bank." :
+                      "The driver leads the calf across.",INK);
+            plat_text(8,81,kitchen ? "Now the first cart waits for dawn." :
+                      "Every cart waits for your all clear.",TEAL);
+            action="Back to shed";
+        }
+        unsigned speaker=dawn ? 1u-signer : signer;
+        plat_image(10,101,&bodies[speaker*16u],1,0,0);
+        plat_text(37,98,resident(speaker),TEAL);
+        plat_text(37,111,dawn ? (kitchen ? "Save me the seat by the door." :
+                                      "I want the first watch.") :
+                  signer ? "I only counted one of them." : "I nearly filled their path.",INK);
+    }
+    plat_rect(0,133,240,27,INK);
+    plat_text(8,137,HOOF_A_KEY,MINT);
+    plat_text(24,137,action,PAPER);
+    plat_text(178,137,HOOF_B_KEY " Leave",PAPER);
+    plat_text(8,149,notice_ticks ? notice : echo.scene==ECHO_TUNE ?
+              "Level / target. Match all four." : "START Save",MINT);
+}
+
 static void quiet_open(void)
 {
+    echo.scene = ECHO_OFF;
     quiet_visit.serial = game.world.campaign.serial;
     quiet_visit.stage = game.quiet.stage;
     quiet_visit.cursor = quiet_visit.ticks = 0;
@@ -34,7 +186,19 @@ static void quiet_input(uint32_t pressed)
     unsigned step = quiet_visit.stage;
     if ((pressed & BTN_B) || game.world.campaign.serial != quiet_visit.serial ||
         step != game.quiet.stage || !quiet_here(hoof_slice_near(&game))) {
+        if (echo.scene) echo_stop();
         page = FIELD;
+        notice_ticks = 0;
+        return;
+    }
+    if (echo.scene) {
+        echo_input(pressed);
+        return;
+    }
+    if (step >= HOOF_QUIET_KITCHEN && (pressed & BTN_R)) {
+        echo.scene = ECHO_TUNE;
+        echo.at = echo.note = 0;
+        for (unsigned i=0;i<4;++i) echo.level[i] = 2;
         notice_ticks = 0;
         return;
     }
@@ -105,6 +269,10 @@ static void draw_quiet(void)
     plat_rect(0,0,240,22,INK);
     plat_text(8,7,"THE QUIET BEAT",MINT);
     plat_text(188,7,resident(actor()),PAPER);
+    if (echo.scene) {
+        draw_echo(kitchen);
+        return;
+    }
     if (step==HOOF_QUIET_OFFER) {
         plat_text(8,29,"Park Lab / after the second bell",TEAL);
         plat_text(8,44,"The cart passed. Our jar rattled.",INK);
@@ -145,7 +313,7 @@ static void draw_quiet(void)
         } else {
             plat_text(8,58,kitchen ? "The driver sets down two bowls." :
                       "A third mark rises on the paper.",INK);
-            plat_text(8,71,kitchen ? "A third spoon taps under the floor." :
+            plat_text(8,71,kitchen ? "Two spoons. A third tap from below." :
                       "No wheels. No bell. A second track.",INK);
             plat_text(8,85,kitchen ? "Stock shelves for 3 food." :
                       "Catalog jobs now pay 4 more funds.",TEAL);
@@ -161,5 +329,6 @@ static void draw_quiet(void)
     plat_text(8,137,HOOF_A_KEY,MINT);
     plat_text(24,137,action,PAPER);
     plat_text(178,137,HOOF_B_KEY " Leave",PAPER);
-    plat_text(8,149,notice_ticks ? notice : "START Save",MINT);
+    plat_text(8,149,notice_ticks ? notice : step >= HOOF_QUIET_KITCHEN ?
+              HOOF_R_KEY " Answer the jar    START Save" : "START Save",MINT);
 }

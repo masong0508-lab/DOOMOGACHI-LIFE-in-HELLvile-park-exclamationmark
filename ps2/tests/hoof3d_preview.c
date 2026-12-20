@@ -119,6 +119,10 @@ int main(int argc, char **argv)
         h3soft_reset();
         if (getenv("PICKX")) { h3soft_pick_x = atoi(getenv("PICKX")); h3soft_pick_y = atoi(getenv("PICKY")); }
         if (p.overflow || !h3soft_run(packet, p.used)) { fprintf(stderr, "%s: bad packet\n", v->name); bad = 1; }
+        if (h3soft_tris < 1000 || h3soft_pixels < H3_W * (H3_VIEW_BOTTOM - H3_VIEW_TOP)) {
+            fprintf(stderr, "%s: missing native triangle field\n", v->name);
+            bad = 1;
+        }
         uint32_t ink = pal(PAL_BLACK);
         for (int y = 0; y < H3_H; ++y) for (int x = 0; x < H3_W; ++x) {
             int top = y < H3_VIEW_TOP, bottom = y >= H3_VIEW_BOTTOM;

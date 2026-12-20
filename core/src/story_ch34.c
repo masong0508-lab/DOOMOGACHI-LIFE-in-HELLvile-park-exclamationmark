@@ -901,7 +901,7 @@ void ch34_resume(const StoryPending *p, int result)
     case PEND_PET:
         if (p->extra == X_PETBOSS && e == E45) {
             story_set_step(3);
-            conv(SCR_S45_TURN);
+            story_conv_arg(SCR_S45_TURN, 0, result); /* v1: full calm or a helping hand */
             conv_cb(SCR_S45_FINE, CB_C34_FINISH);
         }
         break;

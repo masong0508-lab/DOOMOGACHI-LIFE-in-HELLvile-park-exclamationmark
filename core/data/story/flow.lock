@@ -1338,6 +1338,20 @@ script e12_nana_again {
 script e13_flops {
   SFX 0 11
   WAIT 13 0
+  CHOICE 2 T
+  DATA 2 65535
+  DATA 3 T
+  DATA 3 T
+  DATA 4 @8
+  DATA 4 @14
+  PUSH 15 2566
+  JLT 0 @13
+  DATA 0 1
+  SETF 30 0
+  JMP 0 @16
+  SFX 0 42
+  SFX 0 42
+  WAIT 13 0
   SFX 0 47
   WAIT 13 0
   GIVE 41 1
@@ -1389,6 +1403,10 @@ script e13_pip {
   END 0 0
 }
 script e13_pip_return {
+  JIFN 30 @4
+  BEFRIEND 253 1
+  DATA 2 42
+  JMP 0 @4
   WAIT 8 0
   MUTE 0 13
   HOLD 13 0
@@ -9366,6 +9384,8 @@ script s32_rivet_idle {
 script s33_beach {
   SFX 0 21
   WAIT 5 0
+  JIFN 30 @4
+  JMP 0 @4
   WAIT 8 0
   MUTE 0 21
   HOLD 21 0
@@ -10166,6 +10186,31 @@ script s45_pump {
   END 0 0
 }
 script s45_turn {
+  JLT 1 @6
+  DATA 0 1
+  WAIT 8 0
+  BEFRIEND 253 1
+  DATA 2 0
+  JMP 0 @25
+  JIFN 243 @18
+  SFX 0 46
+  CHOICE 2 T
+  DATA 2 65535
+  DATA 3 T
+  DATA 3 T
+  DATA 4 65535
+  DATA 4 @16
+  SFX 0 46
+  JMP 0 @25
+  SFX 0 42
+  JMP 0 @25
+  CHOICE 2 T
+  DATA 2 65535
+  DATA 3 T
+  DATA 3 T
+  DATA 4 65535
+  DATA 4 @25
+  JMP 0 @25
   MUTE 0 26
   WAIT 5 0
   HOLD 13 0

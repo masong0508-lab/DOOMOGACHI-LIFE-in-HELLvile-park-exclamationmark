@@ -31,6 +31,14 @@ def main(soft, native):
         a, b = a.crop(region), b.crop(region)
         if len(b.getcolors(480 * 218)) < 24 or equal(a, b):
             raise ValueError(f"{name}: native field is blank or matches the indexed fallback")
+    # Landmark proof beyond color-count: both fixed route cameras must
+    # contain walkable ochre road/sand, not a blue screen-sized overwrite.
+    for name, box in (("park", (200, 225, 470, 310)), ("specimen", (180, 230, 460, 310))):
+        colors = list(shot(native, name).crop(box).getdata())
+        warm = sum(r - b >= 27 and g - b >= 12 for r, g, b in colors) / len(colors)
+        print(f"{name} warm path witness: {warm:.1%}")
+        if warm < 0.50:
+            raise ValueError(f"{name}: road/sand occluded: warm pixel coverage {warm:.1%} < 50%")
     print("Hoof Flycast: native park and specimen, unchanged title/overview/notebook, HUD and matte")
 
 

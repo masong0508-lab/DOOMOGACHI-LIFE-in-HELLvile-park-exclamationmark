@@ -11,7 +11,7 @@
 #include "../../../ps2/src/hoof3d/h3_tex.h"
 
 static unsigned fail_at = H3T_COUNT, allocated, released, uploaded, waits, fallback;
-static unsigned active_list, commands[5], listed[5], textured, fogged, additive;
+static unsigned opaque_quads, active_list, commands[5], listed[5], textured, fogged, additive;
 
 pvr_ptr_t pvr_mem_malloc(size_t n) { return allocated < fail_at ? (++allocated, malloc(n)) : NULL; }
 void pvr_mem_free(pvr_ptr_t p) { ++released; free(p); }
@@ -62,11 +62,15 @@ int pvr_prim(const void *data, size_t len)
             header = 1;
         } else {
             assert(header && isfinite(v.x) && isfinite(v.y) && isfinite(v.u) && isfinite(v.v));
-            assert(v.x >= 67 && v.x <= 573 && v.y >= 109.99f && v.y <= 328.01f && v.z > 0);
+            assert(v.x >= 67 && v.x <= 573 && v.y >= 109.99f && v.y <= 328.01f && v.z > 0.0001f);
             assert(v.flags == PVR_CMD_VERTEX || v.flags == PVR_CMD_VERTEX_EOL);
             ++strip;
             fogged += v.oargb != 0;
-            if (v.flags == PVR_CMD_VERTEX_EOL) { assert(strip == 3 || strip == 4); strip = 0; }
+            if (v.flags == PVR_CMD_VERTEX_EOL) {
+                assert(strip == 3 || strip == 4);
+                opaque_quads += strip == 4 && active_list == PVR_LIST_OP_POLY;
+                strip = 0;
+            }
         }
     }
     assert(!strip);
@@ -120,14 +124,15 @@ int main(int argc, char **argv)
         memset(commands, 0, sizeof commands);
         send_lists();
         assert(commands[PVR_LIST_OP_POLY] == 0);
-        textured = fogged = additive = 0;
+        opaque_quads = textured = fogged = additive = 0;
         memset(listed, 0, sizeof listed);
         unsigned uploads_before = uploaded, waits_before = waits;
         hoof_park_view(s->x, s->y, body, 0, 0, s->dusk ? HOOF_CALL_EN_ROUTE : 0, 0, 0,
                        s->x < 400 && s->y > 800 ? body : NULL, s->mode == FREE_WALK ? NULL : &p, 0);
         send_lists();
-        printf("%-10s OP=%u PT=%u TR=%u native 32-byte commands\n", s->name,
-               commands[PVR_LIST_OP_POLY], commands[PVR_LIST_PT_POLY], commands[PVR_LIST_TR_POLY]);
+        printf("%-10s OP=%u PT=%u TR=%u %u opaque quads\n", s->name,
+               commands[PVR_LIST_OP_POLY], commands[PVR_LIST_PT_POLY], commands[PVR_LIST_TR_POLY], opaque_quads);
+        assert(opaque_quads > 32);
         assert(!fallback && textured > 8 && fogged > 100 && additive > 0);
         assert(commands[PVR_LIST_OP_POLY] > 1000 && listed[PVR_LIST_OP_POLY] > 6);
         assert(commands[PVR_LIST_TR_POLY] > 20 && listed[PVR_LIST_TR_POLY] > 2);

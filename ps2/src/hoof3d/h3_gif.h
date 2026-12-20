@@ -35,7 +35,7 @@ typedef struct {
     H3Qword *q;
     unsigned used, cap, overflow;
     H3Qword *tag;            /* open REGLIST tag, or 0 */
-    unsigned tag_loops;
+    unsigned tag_loops, tag_prim;
 } H3Packet;
 
 static inline uint64_t h3_gif_tag(unsigned nloop, unsigned eop, unsigned pre,
@@ -50,7 +50,11 @@ static inline void h3_packet_reset(H3Packet *p, H3Qword *buf, unsigned cap)
 }
 static inline void h3_close(H3Packet *p)
 {
-    if (p->tag) { p->tag->lo |= p->tag_loops; p->tag = 0; }
+    if (p->tag) {
+        if (p->tag_loops) p->tag->lo |= p->tag_loops;
+        else --p->used; /* empty open tag is the final qword */
+        p->tag = 0;
+    }
 }
 static inline void h3_ad(H3Packet *p, unsigned reg, uint64_t value)
 {
@@ -65,13 +69,14 @@ static inline void h3_ad(H3Packet *p, unsigned reg, uint64_t value)
 /* Begin a run of independent primitives with one PRIM value. */
 static inline void h3_begin(H3Packet *p, unsigned prim)
 {
-    /* PRE only establishes PRIM on a PACKED tag. Write it explicitly
-     * before REGLIST so hardware and the packet viewer start each batch
-     * with the same triangle/sprite type, blending and texture state. */
+    h3_close(p);
+    if (p->used + 3 > p->cap) { p->overflow = 1; return; }
+    /* GIF PRE supplies PRIM in PACKED mode, not in REGLIST. Program
+     * primitive state explicitly before its compact vertex registers. */
     h3_ad(p, H3_PRIM, prim);
-    if (p->used + 1 > p->cap) { p->overflow = 1; return; }
     p->tag = &p->q[p->used++];
-    p->tag->lo = h3_gif_tag(0, 0, 0, prim, 1, 4);
+    p->tag->lo = h3_gif_tag(0, 0, 0, 0, 1, 4);
+    p->tag_prim = prim;
     p->tag->hi = (uint64_t)H3_ST | ((uint64_t)H3_RGBAQ << 4) |
                  ((uint64_t)H3_XYZF2 << 8) | ((uint64_t)H3_NOP << 12);
     p->tag_loops = 0;
@@ -80,7 +85,9 @@ static inline uint64_t h3_f2u(float f) { uint32_t u; memcpy(&u, &f, 4); return u
 static inline void h3_vert(H3Packet *p, const H3Vert *v)
 {
     if (!p->tag) return;
-    if (p->tag_loops >= 32000) { unsigned prim = (unsigned)(p->tag->lo >> 47) & 0x7ff; h3_begin(p, prim); if (!p->tag) return; }
+    /* 31998 is divisible by both two and three: re-issuing PRIM on a
+     * split must never interrupt a sprite or triangle. */
+    if (p->tag_loops >= 31998) { h3_begin(p, p->tag_prim); if (!p->tag) return; }
     if (p->used + 2 > p->cap) { p->overflow = 1; return; }
     H3Qword *q = &p->q[p->used];
     int x = (int)((v->x + H3_OFFSET) * 16.0f), y = (int)((v->y + H3_OFFSET) * 16.0f);

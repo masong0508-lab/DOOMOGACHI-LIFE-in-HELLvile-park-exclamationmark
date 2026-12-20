@@ -72,6 +72,26 @@ script e13_flops
   sfx SFX_SPLASH
   say nar "(Something fluffy in the / surf: Mr. Flops! Face down, / one button eye on the Wall.)"
   [R13]
+  say nar "A red float bumps his / ear. Someone left a / rod on the pier."
+  choice nar "How do you get Mr. Flops back?" { "Reel him in" -> rod ; "Follow the beeps" -> pet }
+rod:
+  say nar "Loop the line round his / brave ear. Press A when / the float dips. Three pulls!"
+  push minigame SMG_A_BOBBER
+  jlt v0 1 slip
+  setf SF_FLOPS_REELED
+  say nar "Two ears clear the foam. / One is holding the line. / The other is saluting."
+  jmp ashore
+slip:
+  say nar "The loop slips. You reel / in a very surprised sock."
+  sfx SFX_BEEP
+  say nar "@E turns you round / by the trouser leg."
+pet:
+  sfx SFX_BEEP
+  say nar "A beep with each wave. / Then a gap. @E waits / in the wet sand."
+  [R13]
+  say nar "You wait too. The sea / rolls Mr. Flops right / into your hands."
+  say nar "@E shakes off one / drop. It lands on you. / You're both shipwrecks."
+ashore:
   say nar "You turn him over. His / stitched smile says: / about time."
   sfx SFX_FANFARE
   say nar "{big}FOUND!{/}"
@@ -94,6 +114,15 @@ end
 
 script e13_pip_return
   say pip HAPPY "MR. FLOPS! You're damp! / Were you scared?"
+  jifn SF_FLOPS_REELED patrol
+  say pip HAPPY "Can I keep the line? / I'll tie one end to him / and one end to me."
+  say pip NEUTRAL "In case I get lost. / He's very good at / finding me."
+  befriend pip 1
+  jmp safe
+patrol:
+  say pip NEUTRAL "Patrol report. One / bunny home. One tiny / lifeguard."
+  say nar "Pip pins a seashell on / @E. It falls off. / Pip salutes it anyway."
+safe:
   [R8]
   say pip NEUTRAL "{d}...He says he saw the / Wall breathe. {.}He also / says carrots can talk."
   say pip SHOCK "What's that boat? That's / not my drawing. That's / somebody's HOUSE!"

@@ -39,11 +39,12 @@ static struct {
  * Keep the relay isolated from solo records, the active actor and the
  * campaign clock. Only the session high score survives another run. */
 static struct {
-    int active, leg, partner, ticks, score, won, streak, best, handoffs;
+    int active, leg, partner, ticks, score, won, streak, storm, handoffs;
 } relay;
+static int relay_record[2];
 static int jump_buffer, dash_buffer;
 static const int quota[3]={9,6,8};
-enum { RELAY_TIME=70*30 };
+enum { RELAY_TIME=70*30, STORM_TIME=45*30 };
 static unsigned runner(void)
 {
     if (relay.active) return actor()^(unsigned)relay.partner;
@@ -83,7 +84,8 @@ static void play_start(void)
         play.total=(int)(sizeof gate_x/sizeof gate_x[0]);
         for (int i=0;i<play.total;++i) {
             int jump=i%3==2;
-            play.targets[i]=(ParkTarget){gate_x[i],840-88*i,jump ? 16 : 0,jump ? HURDLE : GATE,1};
+            int x=relay.active && relay.storm ? 2240-gate_x[i] : gate_x[i];
+            play.targets[i]=(ParkTarget){x,840-88*i,jump ? 16 : 0,jump ? HURDLE : GATE,1};
         }
     } else if (mode==FIREFLIES) {
         play.x=610; play.y=292;
@@ -103,13 +105,12 @@ static void play_start(void)
     hoof_platform_logf("Hoof: park games start %s",sports[mode]);
 }
 
-static void relay_open(void)
+static void relay_open(int storm)
 {
-    int record=relay.best;
     memset(&relay,0,sizeof relay);
-    relay.best=record;
+    relay.storm=storm;
     relay.active=1;
-    relay.ticks=RELAY_TIME;
+    relay.ticks=storm ? STORM_TIME : RELAY_TIME;
     play.mode=SLALOM;
     play.state=HANDOFF;
     play.points=play.won=play.chain=0;
@@ -133,7 +134,7 @@ static void relay_finish(void)
     relay.won=met && play.mode==STARFALL;
     if (relay.won) {
         relay.score+=relay.ticks/3;
-        if (relay.score>relay.best) relay.best=relay.score;
+        if (relay.score>relay_record[relay.storm]) relay_record[relay.storm]=relay.score;
     }
     play.state=RESULTS;
 }
@@ -174,6 +175,9 @@ static void collect(ParkTarget *target)
     if (target->type==RAIN) {
         play.chain=0; play.combo=0; play.flash=-15;
         play.points=bound(play.points-35,0,65535);
+        /* The tick still owns the terminal decrement. Keep it at one
+         * even if two rain drops land during the same frame. */
+        if (relay.active && relay.storm) play.clock=play.clock>60 ? play.clock-60 : 1;
         play_sound(110,7);
     } else {
         ++play.won;
@@ -191,9 +195,10 @@ static void play_targets(void)
     play.nearest=-1;
     if (play.mode==STARFALL && play.ticks%29==0 && play.ticks/29<play.total) {
         int k=play.ticks/29, idx=(k*5+k/12)%12;
-        int x=fall_x[idx], y=510;
+        int storm=relay.active && relay.storm;
+        int x=storm ? 2220-fall_x[idx] : fall_x[idx], y=510;
         play.targets[k%4]=(ParkTarget){x,y,110,STAR,1};
-        if ((k%3)==1)
+        if (storm ? (k%2)==1 : (k%3)==1)
             play.targets[4+k%4]=(ParkTarget){x+(x>1110 ? -65 : 65),y,110,RAIN,1};
     }
     for (int i=0;i<PLAY_TARGETS;++i) {
@@ -204,6 +209,7 @@ static void play_targets(void)
             int tick=play.ticks+23*i;
             int wave=tick%96;
             t->x=382+146*(i%4)+(wave<48 ? wave : 96-wave)-24;
+            if (relay.active && relay.storm) t->x=1220-t->x;
             t->y=246-68*(i/4)+(tick%48<24 ? tick%48 : 48-tick%48)/2;
             t->z=(t->type==FLY ? 14 : 45)+(tick%20<10 ? tick%20 : 20-tick%20)/2;
         } else if (play.mode==STARFALL) {
@@ -234,11 +240,12 @@ static void play_input(uint32_t pressed,uint32_t held)
 {
     if (relay.active && play.state==RESULTS) {
         if (pressed&BTN_B) games_lobby();
-        else if (pressed&BTN_A) relay_open();
+        else if (pressed&BTN_A) relay_open(relay.storm);
         return;
     }
     if (relay.active && play.state==HANDOFF) {
         if (pressed&BTN_B) games_lobby();
+        else if (!relay.leg && (pressed&(BTN_LEFT|BTN_RIGHT))) relay_open(!relay.storm);
         else if ((pressed&BTN_A) || (relay.leg && (pressed&BTN_R))) {
             if (relay.leg && (pressed&BTN_R)) {
                 relay.partner^=1;
@@ -260,7 +267,7 @@ static void play_input(uint32_t pressed,uint32_t held)
     if (play.state==LOBBY) {
         if (pressed&BTN_B) { page=play_back; notice_ticks=0; }
         else if (pressed&BTN_A) play_start();
-        else if (pressed&BTN_START) relay_open();
+        else if (pressed&BTN_START) relay_open(0);
         else if (pressed&HOOF_VIEW_BUTTON) {
             rivals.turn=1;
             play.state=HANDOFF;
@@ -392,7 +399,7 @@ static void draw_relay(void)
     int end=play.state==RESULTS;
     int lit=end && relay.won ? 3 : relay.leg;
     plat_clear(INK);
-    plat_text(8,6,"LAST LIGHT RELAY",GOLD);
+    plat_text(8,6,relay.storm ? "LAST LIGHT / STORM" : "LAST LIGHT RELAY",GOLD);
     plat_text(152,6,"SEC",MINT); number(177,6,(relay.ticks+29)/30,PAPER);
     plat_rect(6,21,228,88,TEAL);
     for (int i=0;i<3;++i) {
@@ -403,25 +410,34 @@ static void draw_relay(void)
         plat_rect(x+3,34,3,5,i<lit ? PAPER : TEAL);
         plat_text(x,47,i==0 ? "WIRE" : i==1 ? "JARS" : "SIGN",i<lit ? GOLD : PAPER);
     }
-    plat_text(14,63,end ? relay.won ? "The stalls glow. Soup is on!" :
-              "The last market bus has gone." : job[relay.leg],PAPER);
-    plat_text(14,77,end ? relay.won ? "Both neighbors stay for supper." :
-              "Try a handoff to gain five seconds." : task[relay.leg],GOLD);
+    const char *mission=job[relay.leg];
+    if (relay.storm) mission=relay.leg==0 ? "The wind ripped the west line." :
+        relay.leg==1 ? "The west lamps need a spark." : "One dark stop. The bus is coming.";
+    plat_text(14,63,end ? relay.won ? (relay.storm ? "Headlights turn into the square." :
+              "The stalls glow. Soup is on!") :
+              "The last market bus has gone." : mission,PAPER);
+    plat_text(14,77,end ? relay.won ? (relay.storm ? "The last shift gets a ride home." :
+              "Both neighbors stay for supper.") :
+              (relay.handoffs<2 && relay.leg>0 ? "Pass to gain five seconds." :
+               relay.leg==0 ? "Dash between gates. Jump the gold." :
+               relay.leg==1 ? "Jump for the high fireflies." : "Watch the pink rain.") : task[relay.leg],GOLD);
     if (end) {
         plat_text(14,93,"Score",MINT); number(53,93,relay.score,PAPER);
-        plat_text(107,93,"Best today",MINT); number(181,93,relay.best,GOLD);
+        plat_text(107,93,"Best today",MINT); number(181,93,relay_record[relay.storm],GOLD);
         plat_text(8,117,relay.won ? "All three lamps restored!" : "Time ran out",GOLD);
         plat_text(8,130,"Baton passes",PAPER); number(96,130,relay.handoffs,MINT);
         plat_text(8,146,HOOF_A_KEY " Retry    " HOOF_B_KEY " Games",PAPER);
     } else {
-        plat_text(14,93,cue[relay.leg],MINT);
+        plat_text(14,93,relay.storm && relay.leg==2 ? "Pink rain costs two seconds." :
+                  cue[relay.leg],MINT);
         plat_text(8,116,resident(runner()),GOLD);
         plat_text(56,116,sports[relay.leg],PAPER);
         if (relay.leg) {
             plat_text(8,130,HOOF_R_KEY " Pass for +5s, lose chain",MINT);
             plat_text(8,146,HOOF_A_KEY " Keep going    " HOOF_B_KEY " Quit",PAPER);
         } else {
-            plat_text(8,130,"70 seconds across all three runs.",MINT);
+            plat_text(8,130,relay.storm ? "< Storm 45s > Rain takes 2s" :
+                      "< Market 70s > Left/right for Storm",MINT);
             plat_text(8,146,HOOF_A_KEY " Start    " HOOF_B_KEY " Back",PAPER);
         }
     }
@@ -520,6 +536,7 @@ static void draw_play(int halfway)
         if (t->type==HURDLE || t->type==HIGH_FLY) plat_text(141,131,"JUMP",GOLD);
     }
     if (relay.active) {
+        if (relay.storm && play.flash<0) plat_text(141,131,"-2s",GOLD);
         plat_text(181,131,"LEG",MINT); number(207,131,relay.leg+1,GOLD);
         plat_text(214,131,"/3",MINT);
     } else if (rivals.turn) {
