@@ -122,12 +122,19 @@ void plat_begin_frame(void)
 
 int plat_draw_skipped(void) { return dc_nodraw == 1; }
 
+#ifdef DOOMO_HOOF_SLICE
+static uint32_t hoof_last_draw_us;      /* the last drawn frame's work */
+#endif
+
 static void submit_frame(void)
 {
     if (scene_open) {
         uint32_t w;
         dc2d_end();                     /* submit the tick's prims to the PVR */
         w = (uint32_t)(timer_us_gettime64() - work_us0);
+#ifdef DOOMO_HOOF_SLICE
+        hoof_last_draw_us = w;
+#endif
         dc_view3d_work(w);              /* enables bounded optional texture warmup; visibility stays fixed */
         dc_mailbox.work_sum += w;
         dc_mailbox.work_n++;
@@ -187,6 +194,9 @@ void plat_end_frame(void)
     if (!(vid_mode->flags & VID_PAL)) {
         wait_hoof_field();
         if (!dc_hoof_two_fields) return;
+        /* The in-between picture needs its draw to fit in one field: a
+         * frame as heavy as the PVR field's (20-30 ms) shows once a tick. */
+        if (hoof_last_draw_us > 12000u) { wait_hoof_field(); return; }
         hoof_game_sample(dc_read_pad());
         if (hoof_game_needs_endpoint()) {
             work_us0 = timer_us_gettime64();
