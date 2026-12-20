@@ -130,6 +130,11 @@ def verify_field(out):
         changed = sum(x != y for x, y in zip(before, after))
         print(f"{name}: {colours} colours, {changed}/{len(after)} samples changed", flush=True)
         if colours < 12 or changed < len(after) // 20:
+            # Print the sample as coarse colours so a failure can be read from the log.
+            print("colours seen:", sorted(set(after))[:16])
+            for row in range(0, 32, 2):
+                print("".join("%x" % ((r >> 6) << 2 | (g >> 7) << 1 | (b >> 7))
+                              for r, g, b in after[row * 64:row * 64 + 64:2]))
             raise ValueError("Expected visible district geometry to change after entering and walking")
 
 
