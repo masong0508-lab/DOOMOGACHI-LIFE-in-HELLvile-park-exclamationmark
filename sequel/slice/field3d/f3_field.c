@@ -1114,10 +1114,15 @@ static CV lerp_cv(const CV *a, const CV *b, float t)
     for (int k = 0; k < 4; ++k) r.c[k] = (uint8_t)(a->c[k] + (b->c[k] - a->c[k]) * t);
     return r;
 }
-/* Plane value >= 0 is inside: near, then the four guard-band sides. */
+/* Plane value >= 0 is inside: near, then the four guard-band sides. The
+ * GS band of 1000 pixels keeps x+2048 and y+2048 inside 4096; a backend
+ * may build with a narrower one (-DF3_GUARD=...). */
+#ifndef F3_GUARD
+#define F3_GUARD 1000.0f
+#endif
 static float plane(const CV *c, int k)
 {
-    const float G = 1000.0f;  /* keeps x+2048 and y+2048 inside 4096 */
+    const float G = F3_GUARD;
     switch (k) {
     case 0: return c->d - NEAR;
     case 1: return (G + CX) * c->d / FOCAL + c->vx;

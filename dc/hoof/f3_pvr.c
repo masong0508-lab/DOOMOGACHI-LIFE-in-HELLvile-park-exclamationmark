@@ -209,7 +209,7 @@ static int sky_count;
 static pvr_vertex_t tri[3], held[3];
 static int ntri, has_held, nsprite;
 static uint32_t bytes;
-static int dbg_on; static unsigned dbg_r;
+static int dbg_on, dbg_n;
 static float dbg_zmin = 1e9f, dbg_zmax = -1e9f, dbg_xmin = 1e9f, dbg_xmax = -1e9f;
 static pvr_poly_hdr_t hdr __attribute__((aligned(32)));
 
@@ -297,7 +297,9 @@ static void header(void)
     cx.gen.fog_type = (cur.flags & F3F_FOG) ? PVR_FOG_TABLE : PVR_FOG_DISABLE;
     cx.gen.alpha = list != PVR_LIST_OP_POLY;
     cx.depth.comparison = PVR_DEPTHCMP_GEQUAL;
-    cx.depth.write = list != PVR_LIST_TR_POLY;
+    /* The header bit is "depth write DISABLE" (KOS stores the field as
+     * is): PVR_DEPTHWRITE_ENABLE is 0. */
+    cx.depth.write = list != PVR_LIST_TR_POLY ? PVR_DEPTHWRITE_ENABLE : PVR_DEPTHWRITE_DISABLE;
     switch (cur.mode) {
     case F3M_ADD: case F3M_SKY_ADD:
         cx.blend.src = PVR_BLEND_SRCALPHA; cx.blend.dst = PVR_BLEND_ONE; break;
@@ -345,7 +347,7 @@ void f3b_vert(const F3Vert *v)
     o->x = v->x; o->y = v->y;
     o->z = sky_z > 0 ? sky_z : v->q;
     if (o->z > dbg_zmax) dbg_zmax = o->z;
-    { static int nlog; if (dbg_on && cur.tex == F3T_NONE && cur.mode == F3M_OPAQUE && v->r == dbg_r && nlog < 40) { ++nlog; dc_logf("DBG v %d %d %d q=%d e-6 d=%d", (int)v->x, (int)v->y, (int)v->z, (int)(v->q*1e6f), (int)(1.0f/v->q)); } }
+    if (dbg_on && cur.tex == F3T_NONE && cur.mode == F3M_OPAQUE && dbg_n < 60) { ++dbg_n; dc_logf("DBG %d v %d %d q=%d e-6 rgb %u %u %u", ntri, (int)v->x, (int)v->y, (int)(v->q*1e6f), v->r, v->g, v->b); }
     if (o->z < dbg_zmin) dbg_zmin = o->z;
     if (o->x < dbg_xmin) dbg_xmin = o->x;
     if (o->x > dbg_xmax) dbg_xmax = o->x;
@@ -407,7 +409,7 @@ void dc_f3_list(int list)
     if (list == 0) {
         const uint8_t *fog = f3_fog_rgb(f3_last_view.dusk);
         pvr_fog_table_color(1.0f, fog[0] / 255.0f, fog[1] / 255.0f, fog[2] / 255.0f);
-        { static int fr; dbg_on = ++fr == 30; int c[3]; f3_rgb(PAL_RAMP(RAMP_SKY, 6), c); dbg_r = (unsigned)((c[0]*0)); }
+        { static int fr; dbg_on = ++fr == 30; }
         bytes = 0;
         f3_pvr_stats.strips = f3_pvr_stats.headers = f3_pvr_stats.dropped = 0;
         f3_pvr_stats.emit_us = 0;

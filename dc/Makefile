@@ -164,7 +164,7 @@ DC_OBJS := $(call dc_obj,$(filter-out $(DC)/src/vmusave.c,$(DC_SRCS)) $(addprefi
 # DC_FIELD=soft keeps the 2x indexed field.
 DC_FIELD ?= pvr
 ifeq ($(DC_FIELD),pvr)
-CFLAGS += -DHOOF_PVR_FIELD=1
+CFLAGS += -DHOOF_PVR_FIELD=1 -DF3_GUARD=64.0f
 HOOF_GAME_SRCS += $(addprefix $(ROOT)/sequel/slice/field3d/,f3_field.c f3_tex.c f3_hook.c)
 DC_OBJS += $(call dc_obj,$(DC)/hoof/f3_pvr.c)
 HOOF_PARK_RENAME := -Dhoof_park_view=hoof_park_view_soft -Dhoof_park_prepare=hoof_park_prepare_soft
