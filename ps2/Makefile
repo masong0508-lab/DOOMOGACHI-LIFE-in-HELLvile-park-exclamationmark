@@ -115,6 +115,15 @@ TOWN_OBJS := build/ref_overworld_soft.o build/town_gs.o build/town3d/t3_town.o b
 else
 $(error PS2_TOWN must be gs or soft)
 endif
+# CI-only town timing disc: opens a story town and walks it (see
+# PS2_TOWN_BENCH in game_main.c). Never the shipped game.
+PS2_TOWN_BENCH ?= 0
+ifeq ($(PS2_TOWN_BENCH),1)
+GAME_SUFFIX := $(GAME_SUFFIX)_townbench
+TOWN_FLAGS := $(TOWN_FLAGS) -DPS2_TOWN_BENCH=1
+else ifneq ($(PS2_TOWN_BENCH),0)
+$(error PS2_TOWN_BENCH must be 0 or 1)
+endif
 GAME_MAIN := build/game_main$(GAME_SUFFIX).o
 GAME2D_OBJ := build/game2d$(TOWN_SUFFIX).o
 GAME_OBJS := $(GAME_MAIN) $(GAME2D_OBJ) build/memcard.o build/audio.o build/synth.o build/talkdisc.o $(TOWN_OBJS) build/ref_view3d.o build/padmap.o $(GAME_CORE_OBJS)

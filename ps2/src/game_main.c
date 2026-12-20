@@ -48,6 +48,42 @@ int ps2_town_init(GSGLOBAL *gs);
 #include "scripted_story.h"
 #include "doomo/scene.h"
 #endif
+#if defined(PS2_TOWN_BENCH)
+/* CI-only town timing disc (PS2_TOWN_BENCH=1). Never shipped. After the
+ * boot settles it opens a fresh story town, as the native runner's
+ * "scene STORY 102" does, then walks a square with synthetic d-pad
+ * holds, so the cadence windows time the town and not the title. */
+#include "doomo/scene.h"
+#include "doomo/scenes.h"
+#include "doomo/story.h"
+#ifdef PS2_TOWN_GS
+extern int ps2_town_ready;
+#endif
+static uint32_t ps2_town_bench_buttons(uint32_t tick)
+{
+    if(tick==90u){
+        scene_set(&SCENE_STORY,STORY_ARG_DEBUG_BEAT+2);
+        return 0;
+    }
+    if(tick%120u==0u){
+        const DoomoScene *s=scene_top();
+#ifdef PS2_TOWN_GS
+        int gs_town=ps2_town_ready;
+#else
+        int gs_town=0;
+#endif
+        printf("PS2_TOWN_BENCH tick=%lu scene=%s gs_town=%d\n",(unsigned long)tick,
+               s && s->name ? s->name : "none",gs_town);
+    }
+    if(tick<150u) return 0;
+    switch(((tick-150u)/90u)&3u){
+    case 0: return BTN_RIGHT;
+    case 1: return BTN_DOWN;
+    case 2: return BTN_LEFT;
+    default: return BTN_UP;
+    }
+}
+#endif
 int ps2_memcard_init(void);
 int ps2_audio_init(void);
 void ps2_audio_frame(void);
@@ -370,6 +406,9 @@ int main(void)
              * with deterministic synthetic button pulses. It is never
              * packaged as the game ISO; no controller is being tested. */
             buttons=ps2_scripted_story_buttons(field/2u);
+#elif defined(PS2_TOWN_BENCH)
+            buttons=ps2_town_bench_buttons(field/2u);
+            (void)read_pad;
 #else
             buttons=read_pad();
 #endif
