@@ -5,6 +5,7 @@
 #include <string.h>
 #include "frame_ref.h"
 #include "doomo/ow_contact.h"
+#include "doomo/ow_roof.h"
 #include "doomo/surface_light.h"
 #include "doomo/town_camera.h"
 #include "town_diagnostics.h"
@@ -21,13 +22,14 @@ typedef struct CameraPoint {
 typedef struct ScreenPoint {
     float x, y;
 } ScreenPoint;
-typedef enum Plane { GROUND, SOUTH, SIDE } Plane;
+typedef enum Plane { GROUND, SOUTH, SIDE, SLOPE } Plane;
 typedef struct Surface {
     Plane plane;
     int coordinate, top, level, shadow;
     unsigned contact;
     const uint8_t *texture;
     uint8_t average;
+    float a, kx, ky;        /* SLOPE: the roof plane z = a + kx x + ky y */
 } Surface;
 
 static struct {
@@ -159,7 +161,7 @@ static int cell_level(const DoomoCell *c)
 
 static Surface material(Plane plane, int coord, int top, int tex, int level)
 {
-    Surface s = {plane, coord, top, DOOMO_CLAMP(level, 1, 15), 0, 0, NULL, 0};
+    Surface s = {plane, coord, top, DOOMO_CLAMP(level, 1, 15), 0, 0, NULL, 0, 0, 0, 0};
     if (tex <= 0 || tex >= 255) tex = TEX_GRASS;
     if (!materials[tex]) materials[tex] = texture_pixels(tex, camera.view->time);
     s.texture = materials[tex];
@@ -200,10 +202,38 @@ static int pixel_edge(float f, int lo, int hi)
  * Intersect the ray with that plane once and increment the world texture
  * coordinates linearly along the span. Both coordinates and depth are
  * perspective correct all the way across it. */
+/* A roof slope (doomo/ow_roof.h): neither its depth nor its texture
+ * coordinates are linear along a row, so every sample intersects its ray
+ * with the plane. Only roof pixels pay for it. */
+static void draw_slope_span(const Surface *s, int row, int start, int end)
+{
+    const float ry = camera.ray_y[row], rz = camera.ray_z[row];
+    const float num = s->a + s->kx * camera.ex + s->ky * camera.ey - camera.ez;
+    int level = s->level, offset = row * PS2_GAME_W + start;
+    const uint8_t *lit = colour[level];
+    COUNT(spans);
+    for (int i = start; i < end; ++i, ++offset) {
+        float rx = ((float)i + 0.5f - camera.cx) * camera.inv_focal;
+        float den = rz - s->kx * rx - s->ky * ry, depth;
+        if (den == 0) continue;
+        depth = num / den;
+        if (depth < NEAR_Z - 0.01f) continue;
+        uint16_t z = (uint16_t)(Z_SCALE / DOOMO_MAX(NEAR_Z, depth));
+        if (z < depth_buffer[offset]) continue;
+        int x = (int)(camera.ex + rx * depth) & 63, y = (int)(camera.ey + ry * depth) & 63;
+        nat_fb[offset] = lit[s->texture ? s->texture[y * 64 + x] : s->average];
+        depth_buffer[offset] = z;
+    }
+}
+
 static void draw_span(const Surface *s, int major, int start, int end)
 {
     float depth, u, v, du, dv;
     int offset, stride;
+    if (s->plane == SLOPE) {
+        draw_slope_span(s, major, start, end);
+        return;
+    }
     if (s->plane == SIDE) {
         float ray_x = ((float)major + 0.5f - camera.cx) * camera.inv_focal;
         if (ray_x == 0) return;
@@ -357,6 +387,84 @@ static void wall_face(int x0, int y0, int x1, int y1, int bottom, int top, int t
     polygon(q, 4, &s);
 }
 
+/* A roof or gable piece with its corners' own heights. */
+static void roof_poly(const int (*p)[3], int n, Surface *s)
+{
+    CameraPoint q[4];
+    for (int i = 0; i < n; ++i)
+        q[i] = transform((float)p[i][0], (float)p[i][1], (float)p[i][2]);
+    polygon(q, n, s);
+}
+
+/* A gable roof over one building cell (as the PS1 and the Dreamcast draw
+ * it): the slopes, split at the ridge, the eaves past the outer walls,
+ * the gable wall above the eave on an exposed end. The sun's slope (south,
+ * or west) lit as the flat roof was, the other three levels darker. */
+static void roof_cell(int cx, int cy, int top, const DoomoRoof *r, int rtex, int wtex, int light)
+{
+    const int o = DOOMO_ROOF_OVERHANG;
+    int x0 = cx * CELL, y0 = cy * CELL, x1 = x0 + CELL, y1 = y0 + CELL;
+    int ex0 = cx == r->x0 ? x0 - o : x0, ex1 = cx == r->x1 ? x1 + o : x1;
+    int ey0 = cy == r->y0 ? y0 - o : y0, ey1 = cy == r->y1 ? y1 + o : y1;
+    int gx = r->kind == OWROOF_GABLE_X;
+    int mid = gx ? (r->y0 + r->y1 + 1) * CELL / 2 : (r->x0 + r->x1 + 1) * CELL / 2;
+    int cuts[3], n = 0;
+    float k = (float)r->rise / (float)((gx ? r->y1 - r->y0 + 1 : r->x1 - r->x0 + 1) * CELL / 2);
+    cuts[n++] = gx ? ey0 : ex0;
+    if (mid > cuts[0] && mid < (gx ? ey1 : ex1)) cuts[n++] = mid;
+    cuts[n++] = gx ? ey1 : ex1;
+    COUNT(roof_faces);
+    for (int i = 0; i + 1 < n; ++i) {
+        int a = cuts[i], b = cuts[i + 1];
+        int far = b <= mid;                       /* north (or west) of the ridge */
+        Surface s = material(SLOPE, 0, top, rtex, (gx ? far : !far) ? light - 4 : light - 1);
+        /* z = top + rise - k |p - mid| on this side of the ridge */
+        float sign = far ? 1.0f : -1.0f;
+        s.a = (float)top + (float)r->rise - sign * k * (float)mid;
+        s.kx = gx ? 0 : sign * k;
+        s.ky = gx ? sign * k : 0;
+        int pts[4][3];
+        if (gx) {
+            int za = top + doomo_roof_z(r, x0, a), zb = top + doomo_roof_z(r, x0, b);
+            int q[4][3] = {{ex0, a, za}, {ex1, a, za}, {ex1, b, zb}, {ex0, b, zb}};
+            memcpy(pts, q, sizeof pts);
+        } else {
+            int za = top + doomo_roof_z(r, a, y0), zb = top + doomo_roof_z(r, b, y0);
+            int q[4][3] = {{a, ey0, za}, {b, ey0, zb}, {b, ey1, zb}, {a, ey1, za}};
+            memcpy(pts, q, sizeof pts);
+        }
+        roof_poly(pts, 4, &s);
+    }
+    /* the gable walls: an exposed east / west end of an east-west ridge,
+     * the street end of a north-south one */
+    if (gx && ((cx == r->x0 && (float)x0 > camera.ex) || (cx == r->x1 && (float)x1 < camera.ex))) {
+        int wx = cx == r->x0 ? x0 : x1;
+        Surface s = material(SIDE, wx, top + r->rise, wtex, cx == r->x0 ? light - 1 : light - 3);
+        int ha = doomo_roof_z(r, wx, y0), hb = doomo_roof_z(r, wx, y1);
+        if (mid > y0 && mid < y1) {
+            int q[4][3] = {{wx, y0, top}, {wx, y1, top}, {wx, y1, top + hb}, {wx, mid, top + r->rise}};
+            int q2[3][3] = {{wx, y0, top}, {wx, mid, top + r->rise}, {wx, y0, top + ha}};
+            roof_poly(q, 4, &s);
+            roof_poly(q2, 3, &s);
+        } else {
+            int q[4][3] = {{wx, y0, top}, {wx, y1, top}, {wx, y1, top + hb}, {wx, y0, top + ha}};
+            roof_poly(q, 4, &s);
+        }
+    } else if (!gx && cy == r->y1) {
+        Surface s = material(SOUTH, y1, top + r->rise, wtex, light - 2);
+        int ha = doomo_roof_z(r, x0, y1), hb = doomo_roof_z(r, x1, y1);
+        if (mid > x0 && mid < x1) {
+            int q[4][3] = {{x0, y1, top}, {x1, y1, top}, {x1, y1, top + hb}, {mid, y1, top + r->rise}};
+            int q2[3][3] = {{x0, y1, top}, {mid, y1, top + r->rise}, {x0, y1, top + ha}};
+            roof_poly(q, 4, &s);
+            roof_poly(q2, 3, &s);
+        } else {
+            int q[4][3] = {{x0, y1, top}, {x1, y1, top}, {x1, y1, top + hb}, {x0, y1, top + ha}};
+            roof_poly(q, 4, &s);
+        }
+    }
+}
+
 static int surface_z(const DoomoCell *c, int x, int y)
 {
     return c->wall ? roof_z(c) : floor_z(c, x, y);
@@ -371,8 +479,13 @@ static void terrain(int cx, int cy)
     int tex = c->floor_tex ? c->floor_tex : TEX_GRASS;
     COUNT(cells);
     if (c->wall) {
-        COUNT(roof_faces);
-        ground_face(x, y, top, roof_material(c), light - 1, 0);
+        DoomoRoof rf;
+        if (doomo_roof_at(camera.view->map, cx, cy, &rf) >= OWROOF_GABLE_X && top == rf.eave) {
+            roof_cell(cx, cy, top, &rf, roof_material(c), c->wall, light);
+        } else {
+            COUNT(roof_faces);
+            ground_face(x, y, top, roof_material(c), light - 1, 0);
+        }
         tex = c->wall;
     } else {
         unsigned shade = (c->light >= 13 && camera.day < 11)
@@ -399,7 +512,7 @@ static void shadow(float x, float y, int ground, int radius)
     /* Cut the four corners of the contact patch on the actual floor. */
     const float dx[8] = {-1, -0.55f, 0.55f, 1, 1, 0.55f, -0.55f, -1};
     const float dy[8] = {-0.45f, -1, -1, -0.45f, 0.45f, 1, 1, 0.45f};
-    Surface s = {GROUND, ground, ground, 0, 1, 0, NULL, 0};
+    Surface s = {GROUND, ground, ground, 0, 1, 0, NULL, 0, 0, 0, 0};
     CameraPoint q[8];
     for (int i = 0; i < 8; ++i)
         q[i] = transform(x + radius * dx[i], y + radius * 0.65f * dy[i], ground);
