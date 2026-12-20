@@ -1483,6 +1483,7 @@ static void woodland(void)
     }
 }
 
+static void waterwheel_models(void);
 void p3_world_build(void)
 {
     for (int y = 0; y < MH; ++y) for (int x = 0; x < MW; ++x) tile[y][x] = hoof_slice_tile((unsigned)x, (unsigned)y);
