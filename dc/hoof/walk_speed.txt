@@ -1,0 +1,22 @@
+# The 30 Hz gate while walking (make -C dc hoof-pvr-flycast): in real time,
+# not tick-synced, 600 video frames of walking and dashing through the park
+# must run 288-301 game ticks (30 per second).
+wait-log 3000 UNIVERSE'S HOOF DC: boot ok
+wait-log 3000 Hoof: title load=0
+press A
+wait-log 3000 Hoof: enter home
+frames 60
+mark-ticks
+down RIGHT
+frames 300
+up RIGHT
+down UP
+frames 120
+up UP
+down RIGHT
+down R
+frames 180
+up R
+up RIGHT
+expect-ticks 288 301
+shot walked

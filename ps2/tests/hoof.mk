@@ -2,6 +2,7 @@
 HOOF_MODEL := aging campaign control household life_ledger research resident successors traits vice world world_actions
 
 .PHONY: test-hoof
+HOOF_F3_SRCS := $(addprefix ../sequel/slice/field3d/,f3_field.c f3_tex.c)
 HOOF_HOST_FLAGS := -std=c99 -O2 -Wall -Wextra -Werror -DDOOMO_HOOF_SLICE=1 \
                    -DDOOMO_PLATFORM_PS2=1 -Itests/mock -Isrc -I../core/include
 test-hoof: test-hoof-gs
@@ -11,7 +12,9 @@ test-hoof: test-hoof-gs
 	$(CC) $(HOOF_HOST_FLAGS) -ffunction-sections -fdata-sections -Wl,--gc-sections \
 		tests/hoof_geometric_test.c -lm -o build/hoof/tests/geometry
 	build/hoof/tests/geometry
-	$(CC) $(HOOF_HOST_FLAGS) -DHOOF_PVR_FIELD=1 -ffunction-sections -fdata-sections -Wl,--gc-sections \
+	@# The Dreamcast PVR build options of the shared field (dc/Makefile).
+	$(CC) $(HOOF_HOST_FLAGS) -DF3_GUARD=64.0f -DF3_LITE_VERTS=1 -DF3_LOD=1 -DF3_OUTER_TILE=1300 -DF3_CULL_BACK=1 \
+		-DF3_LOD_TREE_FAR=1500.0f -DF3_SORT_IN_PLACE=1 -ffunction-sections -fdata-sections -Wl,--gc-sections \
 		tests/hoof_geometric_test.c -lm -o build/hoof/tests/pvr-geometry
 	build/hoof/tests/pvr-geometry
 	$(CC) $(HOOF_HOST_FLAGS) tests/hoof_gif_test.c tests/h3_soft_gs.c -lm -o build/hoof/tests/gif
@@ -58,8 +61,8 @@ test-hoof-gs:
 		-Dhoof_park_ps2_tick=hoof_park_ps2_tick_soft -c ../sequel/slice/park_view.c \
 		-o build/hoof/tests/gs_park.o
 	$(CC) $(HOOF_HOST_FLAGS) -I../core/gen -ffunction-sections -fdata-sections -Wl,--gc-sections \
-		tests/hoof3d_preview.c tests/hoof_preview_poses.c tests/h3_soft_gs.c src/hoof3d/h3_hook.c \
-		src/hoof3d/h3_field.c src/hoof3d/h3_tex.c build/hoof/tests/gs_park.o \
+		tests/hoof3d_preview.c tests/hoof_preview_poses.c tests/h3_soft_gs.c src/hoof3d/h3_gif.c \
+		$(HOOF_F3_SRCS) ../sequel/slice/field3d/f3_hook.c build/hoof/tests/gs_park.o \
 		../sequel/slice/slice.c ../core/src/font.c ../core/src/game.c \
 		../core/src/portrait*.c ../core/src/catalog.c ../core/src/part_meta.c \
 		../core/gen/part_meta_data.c ../core/gen/parts_*.c ../core/src/resident.c ../core/src/look_pool.c ../core/src/options_store.c \

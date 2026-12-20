@@ -232,7 +232,8 @@ HOOF_FIELD_SUFFIX := $(if $(filter gs,$(PS2_FIELD)),_gs)
 HOOF_FIELD_FLAGS := $(if $(filter gs,$(PS2_FIELD)),-DHOOF_GS_FIELD=1)
 HOOF_PARK_RENAME := -Dhoof_park_view=hoof_park_view_soft -Dhoof_park_prepare=hoof_park_prepare_soft \
                     -Dhoof_park_ps2_tick=hoof_park_ps2_tick_soft
-HOOF_GS_OBJS := $(if $(filter gs,$(PS2_FIELD)),$(addprefix $(HOOF_DIR)/hoof3d/,h3_field.o h3_tex.o h3_hook.o h3_ps2.o))
+HOOF_GS_OBJS := $(if $(filter gs,$(PS2_FIELD)),$(addprefix $(HOOF_DIR)/hoof3d/,h3_gif.o h3_ps2.o) \
+                $(addprefix $(HOOF_DIR)/sequel/slice/field3d/,f3_field.o f3_tex.o f3_hook.o))
 HOOF_MAIN := $(HOOF_DIR)/game_main$(HOOF_VIDEO_SUFFIX)$(HOOF_FIELD_SUFFIX).o
 HOOF_OBJS := $(addprefix $(HOOF_DIR)/sequel/,$(addsuffix .o,$(filter-out slice/park_view,$(HOOF_SRCS)))) \
              $(HOOF_DIR)/sequel/slice/park_view$(HOOF_FIELD_SUFFIX).o $(HOOF_GS_OBJS) \

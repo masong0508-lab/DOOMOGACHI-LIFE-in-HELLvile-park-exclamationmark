@@ -3,13 +3,11 @@
  * palette colours directly. Building materials are light neutral detail
  * (0x80 = no change) that the vertex colour tints with a palette paint. */
 #include <string.h>
-#include "h3_tex.h"
-#include "h3_field.h"
+#include "f3_tex.h"
 #include "doomo/palette.h"
 #include "doomo/font.h"
 
 static uint32_t buf[128*128];
-H3Tex h3_tex[H3T_COUNT];
 
 static uint32_t hash(uint32_t x)
 {
@@ -27,7 +25,7 @@ static int vnoise(int x, int y, int cell, int period, int seed)
     return (top*(cell-fy) + bot*fy) / (cell*cell);
 }
 
-void h3_rgb(uint8_t index, int out[3])
+void f3_rgb(uint8_t index, int out[3])
 {
     uint16_t c = doomo_palette[index];
     out[0] = (c & 31) << 3 | (c & 31) >> 2;
@@ -46,7 +44,7 @@ static uint32_t pack(int r, int g, int b, int a)
 static uint32_t mix(uint8_t p, uint8_t q, int t, int light, int a)
 {
     int x[3], y[3];
-    h3_rgb(p, x); h3_rgb(q, y);
+    f3_rgb(p, x); f3_rgb(q, y);
     return pack(((x[0]*(256-t) + y[0]*t) >> 8) * light >> 7,
                 ((x[1]*(256-t) + y[1]*t) >> 8) * light >> 7,
                 ((x[2]*(256-t) + y[2]*t) >> 8) * light >> 7, a);
@@ -260,33 +258,28 @@ static void tuft(int w)
 }
 
 typedef void (*Gen)(int);
-unsigned h3_tex_init(unsigned tbp)
+void f3_tex_init(void)
 {
-    static const struct { int w, h; Gen gen; } spec[H3T_COUNT] = {
-        [H3T_GRASS] = {64, 64, grass}, [H3T_PAVE] = {64, 64, paving},
-        [H3T_GRAVEL] = {32, 32, gravel}, [H3T_SOIL] = {32, 32, soil},
-        [H3T_SAND] = {32, 32, sand}, [H3T_WATER] = {64, 64, water},
-        [H3T_PLASTER] = {32, 32, 0}, [H3T_WOOD] = {64, 64, planks},
-        [H3T_ROOF] = {64, 64, shingles}, [H3T_STONE] = {64, 64, stone_wall},
-        [H3T_LEAF] = {64, 64, leaves}, [H3T_BARK] = {32, 32, bark},
-        [H3T_GLASS] = {32, 32, glass}, [H3T_BLOB] = {32, 32, 0},
-        [H3T_GLOW] = {32, 32, 0}, [H3T_CLOUD] = {64, 32, 0},
-        [H3T_SIGN] = {128, 64, 0}, [H3T_RES0] = {32, 64, 0}, [H3T_RES1] = {32, 64, 0}, [H3T_TUFT] = {32, 32, tuft},
+    static const struct { int w, h; Gen gen; } spec[F3T_COUNT] = {
+        [F3T_GRASS] = {64, 64, grass}, [F3T_PAVE] = {64, 64, paving},
+        [F3T_GRAVEL] = {32, 32, gravel}, [F3T_SOIL] = {32, 32, soil},
+        [F3T_SAND] = {32, 32, sand}, [F3T_WATER] = {64, 64, water},
+        [F3T_PLASTER] = {32, 32, 0}, [F3T_WOOD] = {64, 64, planks},
+        [F3T_ROOF] = {64, 64, shingles}, [F3T_STONE] = {64, 64, stone_wall},
+        [F3T_LEAF] = {64, 64, leaves}, [F3T_BARK] = {32, 32, bark},
+        [F3T_GLASS] = {32, 32, glass}, [F3T_BLOB] = {32, 32, 0},
+        [F3T_GLOW] = {32, 32, 0}, [F3T_CLOUD] = {64, 32, 0},
+        [F3T_SIGN] = {128, 64, 0}, [F3T_RES0] = {32, 64, 0}, [F3T_RES1] = {32, 64, 0}, [F3T_TUFT] = {32, 32, tuft},
     };
-    for (int i = 0; i < H3T_COUNT; ++i) {
+    for (int i = 0; i < F3T_COUNT; ++i) {
         int w = spec[i].w, h = spec[i].h;
         memset(buf, 0, sizeof buf);
         if (spec[i].gen) spec[i].gen(w);
-        else if (i == H3T_PLASTER) neutral(w, 23, 40);
-        else if (i == H3T_BLOB) radial(w, 1, 0);
-        else if (i == H3T_GLOW) radial(w, 1, 1);
-        else if (i == H3T_CLOUD) cloud(w);
-        else if (i == H3T_SIGN) signs(w, h);
-        h3_tex[i].w = (uint16_t)w; h3_tex[i].h = (uint16_t)h; h3_tex[i].tbp = tbp;
-        h3_upload(tbp, (unsigned)w, (unsigned)h, buf);
-        /* One whole 8 KiB GS page (32 blocks) or more per texture. */
-        unsigned blocks = (unsigned)(w*h*4 + 255) / 256;
-        tbp += (blocks + 31) & ~31u;
+        else if (i == F3T_PLASTER) neutral(w, 23, 40);
+        else if (i == F3T_BLOB) radial(w, 1, 0);
+        else if (i == F3T_GLOW) radial(w, 1, 1);
+        else if (i == F3T_CLOUD) cloud(w);
+        else if (i == F3T_SIGN) signs(w, h);
+        f3b_upload(i, (unsigned)w, (unsigned)h, buf);
     }
-    return tbp;
 }

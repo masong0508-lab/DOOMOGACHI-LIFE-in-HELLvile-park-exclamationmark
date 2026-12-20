@@ -26,6 +26,14 @@ Build the sequel with `make -C dc hoof` after installing KallistiOS. Its ELF and
 
 The 240×160 picture is shown at exactly 2× (480×320, every pixel a 2×2 block, no filtering), centred in the 640×480 screen with an 80-pixel dark matte (RGB 8,8,16, the nearest 15-bit colour to the PS2 matte). `HOOF_EVERY=1 dc/build/host/hoof_dc_test STEP DIR` checks every frame of a route step: each source pixel one 2×2 block equal to the native frame, and a one-colour matte.
 
+### The PVR 3D field (`DC_HOOF_FIELD=pvr`)
+
+`make -C dc hoof DC_HOOF_FIELD=pvr` builds `dc/build/hoof-pvr/hoof.cdi`, where the PVR draws the park in 3D at 640×480. The world is the shared field3d layer (`sequel/slice/field3d/`, the same as the PS2's GS field) and `hoof/f3_pvr.c` sends it to the PVR: opaque and punch-through lists for the solid world and leaf cards, then the translucent list for shadows, water and glows before the 2D HUD. Textures are filtered, with mipmaps on the square ones; fog is the PVR's per-pixel fog table; the pond ripples drift; colour is dithered into the 16-bit frame. The HUD bars sit at 2× above and below the field over full-width ink, as on the PS2 (`dc2d_field_layout` in `src/gfx2d.c`). It stays opt-in until it has been seen on a console.
+
+* `make -C dc hoof-pvr-flycast` plays the same route on both discs and checks the HUD, the unchanged non-park screens and a real field (`hoof/check_pvr_field.py`), then the 30 Hz gate: 600 video frames of walking must run 288-301 ticks (`hoof/walk_speed.txt`).
+* `make -C dc hoof-tour` builds a disc that shows the PS2 preview's twelve views (old field, then PVR field) and logs each view's SH4 time; `build/hoof-tour/shots/sheet.png` pairs them.
+* `make -C dc/tests/hoof_pvr test` drives field3d on the host with the Dreamcast's build options and checks every pass, the guard band, the TA vertex budget and the mesh's RAM.
+
 Walk through United Park with the D-pad or stick, press A at a field station or specimen marker, and use B to open the shared notebook. START saves. Y switches between the perspective park and its overhead map. START+Y also works. At home, the left trigger switches resident and the right trigger rests.
 
 After filing the relief receipt, A at home opens Home Together. Up/Down selects

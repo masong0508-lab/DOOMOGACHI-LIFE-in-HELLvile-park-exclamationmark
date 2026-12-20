@@ -81,6 +81,7 @@ static uint8_t bg_cur, bg_prev, bg_held;
 static uint8_t lerp_on, lerp_bank;
 static uint32_t frame_no, held_frame;
 static DcFrame last_frame;
+static void (*under_fn)(int list);   /* this tick's 3D under the list (Hoof's field) */
 static int     ncap = DC2D_MAX_PRIMS;    /* capacity of cur (the side frame's is smaller) */
 
 /* bounding boxes of 64-prim chunks (exact shades test a chunk before its
@@ -254,6 +255,7 @@ void dc2d_begin(int drawn)
     cbox_n = 0;
     ngroups = group_wr = 0;
     cur_cleared = 0;
+    under_fn = NULL;
     lerp_on = 0;
     lerp_bank = (frame_no & 1) ? 3 : 2;
     bg_cur = held ? bg_held : bg_prev;
@@ -291,6 +293,8 @@ void dc2d_end(void)
     f->lerp = lerp_on;
     f->lerp_bank = lerp_bank;
     f->frame = frame_no;
+    f->under = under_fn;
+    under_fn = NULL;
     /* the vertex budget, in submission order */
     dc2d_stats.headers = dc2d_stats.sprites = dc2d_stats.quads = 0;
     n[0] = f->nheld; n[1] = f->n;
@@ -1116,6 +1120,57 @@ DcPrim *dc2d_tex_rect(int mode, int slot, float x0, float y0, float x1, float y1
 }
 
 int dc2d_prim_count(void) { return ncur; }
+
+void dc2d_under(void (*fn)(int list)) { if (drawing) under_fn = fn; }
+
+/* Cut prim i at y (y0 < y < y1): it keeps the part above, the part below
+ * goes right after it (0 when the list is full). */
+static int cut_prim(int i, float y)
+{
+    DcPrim *p, *q;
+    float t;
+    if (ncur >= ncap) { dc2d_stats.dropped++; return 0; }
+    memmove(&cur[i + 2], &cur[i + 1], sizeof(DcPrim) * (size_t)(ncur - i - 1));
+    ncur++;
+    p = &cur[i]; q = &cur[i + 1];
+    *q = *p;
+    t = (y - p->y0) / (p->y1 - p->y0);
+    p->y1 = q->y0 = y;
+    if (p->tex != DC2D_NOTEX) p->v1 = q->v0 = p->v0 + (p->v1 - p->v0) * t;
+    return 1;
+}
+
+void dc2d_field_layout(float top_end, float bottom_start, float up, float down,
+                       float ink_top, float ink_bottom, uint8_t ink)
+{
+    int i;
+    if (!drawing || bake.on) return;
+    for (i = 0; i < ncur; i++) {
+        DcPrim *p = &cur[i];
+        if (p->mode == DC2D_VIEW3D) continue;
+        if (p->y0 < top_end && p->y1 > top_end) cut_prim(i, top_end);
+        else if (p->y0 < bottom_start && p->y1 > bottom_start) cut_prim(i, bottom_start);
+        p = &cur[i];
+        if (p->y1 <= top_end) { p->y0 -= up; p->y1 -= up; }
+        else if (p->y0 >= bottom_start) { p->y0 += down; p->y1 += down; }
+    }
+    if (ncur + 2 > ncap) { dc2d_stats.dropped += 2; return; }
+    memmove(&cur[2], &cur[0], sizeof(DcPrim) * (size_t)ncur);
+    ncur += 2;
+    for (i = 0; i < 2; i++) {
+        DcPrim *p = &cur[i];
+        memset(p, 0, sizeof *p);
+        p->mode = DC2D_SOLID;
+        p->tex = DC2D_NOTEX;
+        p->color = ink;
+        p->x0 = 0; p->x1 = (float)DC2D_W;
+        p->y0 = i ? ink_bottom : 0; p->y1 = i ? (float)DC2D_H : ink_top;
+    }
+    m3d_widen();
+    seal = ncur;
+    cbox_n = 0;
+    ngroups = group_wr = 0;
+}
 
 void dc2d_frect(float x0, float y0, float x1, float y1, uint8_t c)
 {

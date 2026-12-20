@@ -32,8 +32,7 @@
 #include "dc3d.h"
 #include "doomo/palette.h"
 #ifdef HOOF_PVR_FIELD
-#include "pvr_field.h"
-#include <dc/pvr/pvr_regs.h>
+#include "f3_pvr.h"
 #endif
 
 /* ---- init ------------------------------------------------------------------------------ */
@@ -41,8 +40,11 @@ void dc2d_be_init(void)
 {
     pvr_init_params_t params = {
 #ifdef HOOF_PVR_FIELD
-        .opb_sizes = { PVR_BINSIZE_32, PVR_BINSIZE_0, PVR_BINSIZE_32, PVR_BINSIZE_0, PVR_BINSIZE_16 },
-        .vertex_buf_size = 1536 * 1024,
+        /* Hoof's 3D field (dc/hoof/f3_pvr.c): the punch-through list for
+         * its leaf cards and its own share of the vertex buffer next to
+         * the 2D layer's. */
+        .opb_sizes = { PVR_BINSIZE_16, PVR_BINSIZE_0, PVR_BINSIZE_32, PVR_BINSIZE_0, PVR_BINSIZE_16 },
+        .vertex_buf_size = DC2D_VBUF_SIZE + F3_PVR_VBUF,
 #else
         .opb_sizes = { PVR_BINSIZE_16, PVR_BINSIZE_0, PVR_BINSIZE_32, PVR_BINSIZE_0, PVR_BINSIZE_0 },
         .vertex_buf_size = DC2D_VBUF_SIZE,
@@ -53,11 +55,14 @@ void dc2d_be_init(void)
         .opb_overflow_count = 8,
     };
     pvr_init(&params);
-#ifdef HOOF_PVR_FIELD
-    PVR_SET(PVR_PT_ALPHA_REF, 128);
-#endif
     pvr_set_pal_format(PVR_PAL_ARGB1555);
+#ifdef HOOF_PVR_FIELD
+    /* The field's light and fog are smooth gradients: dither them into
+     * the 16-bit frame (a palette colour is exact in RGB565 and stays). */
+    vid_set_dithering(true);
+#else
     vid_set_dithering(false);
+#endif
 }
 
 /* ---- textures and palettes ------------------------------------------------------------- */
@@ -229,18 +234,16 @@ void dc2d_be_submit(const DcFrame *f)
     palette_rgb(f->bg, &r, &g, &b);
     pvr_set_bg_color(r / 255.0f, g / 255.0f, b / 255.0f);
     pvr_scene_begin();
-#ifdef HOOF_PVR_FIELD
-    pvr_list_begin(PVR_LIST_OP_POLY);
-    int field_sent = dc_hoof_pvr_submit(PVR_LIST_OP_POLY);
-    pvr_list_finish();
-    pvr_list_begin(PVR_LIST_PT_POLY);
-    dc_hoof_pvr_submit(PVR_LIST_PT_POLY);
-    pvr_list_finish();
-#endif
+    if (f->under) {              /* a port's 3D under the list (Hoof's field) */
+        pvr_list_begin(PVR_LIST_OP_POLY);
+        f->under(0);
+        pvr_list_finish();
+        pvr_list_begin(PVR_LIST_PT_POLY);
+        f->under(1);
+        pvr_list_finish();
+    }
     pvr_list_begin(PVR_LIST_TR_POLY);
-#ifdef HOOF_PVR_FIELD
-    dc_hoof_pvr_submit(PVR_LIST_TR_POLY);
-#endif
+    if (f->under) f->under(2);
     base_key = 0xFFFFFFFFu;
     for (i = 0; i < f->nheld + f->n; i++) {
         const DcPrim *p = i < f->nheld ? &f->held[i] : &f->prims[i - f->nheld];
@@ -257,7 +260,7 @@ void dc2d_be_submit(const DcFrame *f)
     pvr_scene_finish();
 #ifdef HOOF_PVR_FIELD
     static int reported_native;
-    if (field_sent && !reported_native) {
+    if (f->under && !reported_native) {
         reported_native = 1;
         dc_log("Hoof: native PVR field submitted");
     }

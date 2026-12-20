@@ -150,9 +150,17 @@ ALL_OBJS  := $(DC_OBJS) $(CORE_OBJS)
 # VMU files, boot metadata and output directory.
 ifeq ($(HOOF_SLICE),1)
 include $(DC)/hoof/sources.mk
-# Opt in until the same-route Flycast/hardware capture is accepted.
+# DC_HOOF_FIELD picks the park field: soft, the 2x indexed field
+# (build/hoof), or pvr, the shared field3d world (sequel/slice/field3d)
+# drawn in 3D by the PVR through dc/hoof/f3_pvr.c (build/hoof-pvr).
 DC_HOOF_FIELD ?= soft
 BUILD := $(DC)/build/hoof$(if $(filter pvr,$(DC_HOOF_FIELD)),-pvr)
+# DC_TOUR=1 (make -C dc hoof-tour): the PVR disc shows the field view tour
+# (dc/hoof/tour.c) instead of the game, in a build directory of its own.
+ifeq ($(DC_TOUR),1)
+DC_HOOF_FIELD := pvr
+BUILD := $(DC)/build/hoof-tour
+endif
 OBJ := $(BUILD)/obj
 ELF := $(BUILD)/hoof.elf
 MAP := $(BUILD)/hoof.map
@@ -162,17 +170,25 @@ CFLAGS := $(filter-out -DDOOMO_HAS_TALK=1 -DDOOMO_TALK_DEBUG=1,$(CFLAGS)) \
 LDFLAGS := -Wl,-Map,$(MAP)
 # Hoof has its own VMU access and never mounts the first game's files.
 DC_OBJS := $(call dc_obj,$(filter-out $(DC)/src/vmusave.c,$(DC_SRCS)) $(addprefix $(DC)/hoof/,console.c frame.c card.c))
+ifeq ($(DC_HOOF_FIELD),pvr)
+# field3d's build options for the PVR (sequel/slice/field3d/f3_field.c): a
+# 64-pixel guard band, no GS-only vertex fields, near/far terrain and kerb
+# LOD, 1300-unit outer ground tiles (the PVR fogs per pixel), back faces of
+# closed solids skipped, the static mesh sorted in place (main RAM).
+CFLAGS += -DHOOF_PVR_FIELD=1 -DF3_GUARD=64.0f -DF3_LITE_VERTS=1 -DF3_LOD=1 -DF3_OUTER_TILE=1300 \
+          -DF3_CULL_BACK=1 -DF3_LOD_TREE_FAR=1500.0f -DF3_SORT_IN_PLACE=1
+HOOF_GAME_SRCS += $(addprefix $(ROOT)/sequel/slice/field3d/,f3_field.c f3_tex.c f3_hook.c)
+DC_OBJS += $(call dc_obj,$(DC)/hoof/f3_pvr.c $(if $(filter 1,$(DC_TOUR)),$(DC)/hoof/tour.c))
+CFLAGS += $(if $(filter 1,$(DC_TOUR)),-DHOOF_DC_TOUR=1)
+$(OBJ)/sequel/slice/park_view.o: CFLAGS += -Dhoof_park_view=hoof_park_view_soft -Dhoof_park_prepare=hoof_park_prepare_soft
+# The SH4 has no fast divide: let the field's divisions by constants be
+# multiplies (the PS2 build keeps its exact arithmetic).
+$(OBJ)/sequel/slice/field3d/f3_field.o: CFLAGS += -freciprocal-math -fno-math-errno
+# Its build options live in this file: rebuild the field when they change.
+$(OBJ)/sequel/slice/field3d/f3_field.o $(OBJ)/dc/hoof/f3_pvr.o: $(DC)/Makefile
+endif
 CORE_OBJS := $(call core_obj,$(CORE_SRCS))
 ALL_OBJS := $(DC_OBJS) $(CORE_OBJS) $(patsubst $(ROOT)/sequel/%.c,$(OBJ)/sequel/%.o,$(HOOF_GAME_SRCS))
-ifeq ($(DC_HOOF_FIELD),pvr)
-CFLAGS += -DHOOF_PVR_FIELD=1
-ALL_OBJS += $(OBJ)/dc/hoof/pvr_field.o $(OBJ)/hoof3d/h3_field.o $(OBJ)/hoof3d/h3_tex.o
-$(OBJ)/hoof3d/%.o: $(ROOT)/ps2/src/hoof3d/%.c
-	@mkdir -p $(dir $@)
-	$(CC) $(CFLAGS) -c $< -o $@
-$(OBJ)/sequel/slice/park_view.o: CFLAGS += -Dhoof_park_view=hoof_park_view_soft \
-    -Dhoof_park_prepare=hoof_park_prepare_soft -Dhoof_park_ps2_tick=hoof_park_ps2_tick_soft
-endif
 $(OBJ)/sequel/%.o: $(ROOT)/sequel/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(CFLAGS) -c $< -o $@
@@ -181,6 +197,22 @@ endif
 .PHONY: hoof
 hoof:
 	@$(MAKE) --no-print-directory -f $(DC)/Makefile HOOF_SLICE=1 all-disc
+
+# The field view tour on Flycast: twelve views, the 2x field then the PVR
+# field, shots in build/hoof-tour/shots, a side-by-side sheet and the
+# frame times (dc/hoof/tour.c).
+.PHONY: hoof-tour
+hoof-tour:
+	@$(MAKE) --no-print-directory -f $(DC)/Makefile HOOF_SLICE=1 DC_TOUR=1 DC_HOOF_FIELD=pvr all-disc
+	@test -f "$(FLYCAST)" || { echo "hoof-tour requires Flycast" >&2; exit 1; }
+	$(MAKE) -C $(HARNESS)
+	@mkdir -p $(DC)/build/hoof-tour/shots
+	$(NM) $(DC)/build/hoof-tour/hoof.elf >$(DC)/build/hoof-tour/hoof.nm
+	$(DCRUN) $(FLYCAST) $(DC)/build/hoof-tour/hoof.cdi --nm $(DC)/build/hoof-tour/hoof.nm --fresh \
+	    --run-dir $(DC)/build/hoof-tour/run --script $(DC)/hoof/tour.txt --shots $(DC)/build/hoof-tour/shots \
+	    --timeout 600 --verbose >$(DC)/build/hoof-tour/tour.log 2>&1
+	@grep "TOUR time" $(DC)/build/hoof-tour/tour.log
+	$(PYTHON) $(DC)/hoof/tour_sheet.py $(DC)/build/hoof-tour/shots $(DC)/build/hoof-tour/tour.log
 
 .PHONY: all elf disc all-disc test check-elf check-packdisc check-talkdisc talk-test talk-speed host-test harness-test ui-compare bone-test vmu-test disc-test audio-test ow-test room-test v3d-test family-test family-test2 sizes clean
 .DEFAULT_GOAL := all
@@ -286,6 +318,17 @@ hoof-pvr-flycast:
 	@$(MAKE) --no-print-directory -f $(DC)/Makefile HOOF_SLICE=1 DC_HOOF_FIELD=soft hoof-field-capture
 	@$(MAKE) --no-print-directory -f $(DC)/Makefile HOOF_SLICE=1 DC_HOOF_FIELD=pvr hoof-field-capture
 	$(PYTHON) $(DC)/hoof/check_pvr_field.py $(DC)/build/hoof $(DC)/build/hoof-pvr
+	@$(MAKE) --no-print-directory -f $(DC)/Makefile HOOF_SLICE=1 DC_HOOF_FIELD=pvr hoof-walk-speed
+
+# The 30 Hz gate while walking, in real time (dc/hoof/walk_speed.txt).
+.PHONY: hoof-walk-speed
+hoof-walk-speed: $(CDI) $(BUILD)/hoof.nm
+	@test -f "$(FLYCAST)" || { echo "hoof-walk-speed requires Flycast" >&2; exit 1; }
+	@$(MAKE) --no-print-directory -C $(HARNESS) all
+	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --run-dir $(BUILD)/walk-run \
+	    --script $(DC)/hoof/walk_speed.txt --shots $(BUILD)/walk-speed --timeout 300 >$(BUILD)/walk-speed.log 2>&1 || \
+	    { tail -40 $(BUILD)/walk-speed.log; exit 1; }
+	@grep -E "ticks:|work over" $(BUILD)/walk-speed.log
 
 ifeq ($(HOOF_SLICE),1)
 $(BUILD)/hoof.nm: $(ELF)

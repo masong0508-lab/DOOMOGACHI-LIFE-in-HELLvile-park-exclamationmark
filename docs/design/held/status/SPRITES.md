@@ -87,3 +87,31 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
   It links park_view.c with its entry points renamed `*_soft` (as the PS2 GS field does) and reads the same
   scene accessors. No shared file changed. When the backend-neutral field layer lands, the world builder
   (`p3_world.c`) is the part to move onto it. Measured 27.1 fps walking the avenue (24-30 across the views); not yet 30 while walking.
+* 2026-12-19 (Claude, shared 3D field): the PS2 GS field's world is now a backend-neutral layer,
+  `sequel/slice/field3d/` (`f3.h` is the API). `f3_field.c` (was `ps2/src/hoof3d/h3_field.c`) builds
+  the world and each frame sends culled, clipped, projected triangles to a backend through
+  `f3b_state`/`f3b_vert`; `f3_tex.c` (was `h3_tex.c`) makes the textures and hands them to
+  `f3b_upload`; `f3_hook.c` (was `h3_hook.c`) is the park_view hook. The GIF packing is
+  `ps2/src/hoof3d/h3_gif.c`. A frame can also be sent in passes (`f3_field_prepare`, then
+  `f3_field_emit(F3_PASS_OPAQUE | ...)`) for the PVR's separate lists. PS2 output unchanged: the 12
+  `make -C ps2 test-hoof` previews hash identically before and after. PS2 renderer edits now go in
+  `sequel/slice/field3d/f3_field.c`; GS-only register work goes in `h3_gif.c`.
+* 2026-12-20 (Claude, Dreamcast PVR field): one PVR field, on field3d. `dc/hoof/f3_pvr.c` replaces
+  `dc/hoof/pvr_field.c` (both were opt-in; its in-place mesh sort stays as `F3_SORT_IN_PLACE`). New field3d
+  build options a backend may set (all off for the PS2, whose previews still hash identically):
+  `F3_GUARD`, `F3_LITE_VERTS`, `F3_OUTER_TILE`, `F3_LOD` (+`F3_LOD_GROUND/KERB/TREE_FAR`), `F3_CULL_BACK`,
+  `F3_SORT_IN_PLACE`. New backend call `f3b_tri` (whole triangles); `f3_field_objects()`. Shared
+  speedups that keep the PS2 output: objects whose box is inside every clip plane skip the plane tests,
+  a quick accept for clearly-inside triangles, hidden objects skipped by run. KOS gotcha:
+  `pvr_poly_cxt_t.depth.write` is stored as the header's depth-write DISABLE bit (`PVR_DEPTHWRITE_ENABLE`
+  is 0), so `dc/src/pvr3d.c`'s `cx.depth.write = mode == DC3D_OPAQUE` is inverted (its polygons are in
+  a presorted translucent list, so it may not show; left as is). `dc/src/gfx2d.c` gained
+  `dc2d_field_layout` and `dc2d_under` (DcFrame.under); `dc/src/main.c` draws Hoof's in-between field only
+  when a frame fits in one field. dcrun pins Flycast's fog option on.
+* 2026-12-20 (Claude, second merge): the other session's newer field work (pond bounds, decals that
+  follow the ground, cloud table `f3_sky.h` (PS2 name `h3_sky.h`), off-screen face reject, tighter culls,
+  textures) is in field3d; PS2 GS previews hash identically to that branch. Its Dreamcast ideas are field3d
+  options under `F3_LOD` (flat cells as one quad, faceted far trees, near trees to 430); its mesh-run PVR
+  renderer is gone (one PVR field: `dc/hoof/f3_pvr.c`). Flycast, PVR disc: twelve-view tour 7.5-18.1 ms
+  mean, worst 20.6 ms of SH4 work a frame; walking holds 301 ticks in 600 frames, worst tick 19.7 ms.
+  `DC_HOOF_FIELD=pvr` stays opt-in until seen on a console (it passes the 30 Hz gate with room).

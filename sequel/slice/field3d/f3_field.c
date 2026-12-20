@@ -1,20 +1,22 @@
-/* Hoof's field on the PS2 GS. The static world is built once in world
- * space with baked day and dusk vertex light; each frame transforms the
- * visible objects with the chase camera of park_view.c, clips them at the
- * near plane and the GS guard band, and writes one GIF packet. */
+/* Hoof's 3D field (field3d, shared by the console renderers). The static
+ * world is built once in world space with baked day and dusk vertex light;
+ * each frame transforms the visible objects with the chase camera of
+ * park_view.c, clips them at the near plane and a guard band, and sends
+ * the triangles to the backend (f3.h) bucket by bucket. */
 #include <math.h>
 #include <string.h>
-#include "h3_field.h"
-#include "h3_tex.h"
-#include "h3_sky.h"
+#include "f3.h"
+#include "f3_tex.h"
+#include "f3_sky.h"
 #include "doomo/palette.h"
-#include "../../../sequel/slice/slice.h"
-#include "../../../sequel/slice/score.h"
-#include "../../../sequel/slice/park_scene.h"
+#include "../slice.h"
+#include "../score.h"
+#include "../park_scene.h"
 
 /* park_view.c's PS2 chase camera: arm 196 behind, 102 up, lens 64 right
- * of the walker, focal 156 in the 240-wide band. The GS frame shows that
- * band at 2x, centred, and extends the same projection to the full width. */
+ * of the walker, focal 156 in the 240-wide band. The 640x480 frame shows
+ * that band at 2x, centred, and extends the same projection to the full
+ * width. */
 enum { CELL = HOOF_SLICE_CELL, MW = HOOF_SLICE_W, MH = HOOF_SLICE_H,
        ARM = 196, CAM_H = 102, SHOULDER = 64 };
 static const float FOCAL = 312.0f, CX = 392.0f, HY = 134.0f, NEAR = 18.0f;
@@ -23,25 +25,24 @@ static const float FOG_START = 330.0f, FOG_END = 1400.0f, FAR = 1500.0f;
 
 /* ---- Pools ------------------------------------------------------------ */
 enum { M_OPAQUE, M_CUTOUT, M_DECAL, M_WATER, M_ADD, M_MODES };
-enum { BUCKETS = M_MODES * (H3T_COUNT + 1) };
-#ifdef HOOF_PVR_FIELD
-#include "../../../dc/hoof/pvr_mesh.h"
-typedef HoofMeshVertex WV;
-#else
+enum { BUCKETS = M_MODES * (F3T_COUNT + 1) };
 typedef struct { float x, y, z, u, v; uint8_t c[2][4]; } WV;
-#endif
 typedef struct {
     WV *v; uint8_t *bucket; uint16_t *obj;
     unsigned n, cap;
     unsigned start[BUCKETS + 1];
 } Pool;
+#ifdef F3_LOD
+enum { STATIC_TRIS = 24000, DYN_TRIS = 3000, OBJECTS = 1400 };
+#else
 enum { STATIC_TRIS = 32000, DYN_TRIS = 3000, OBJECTS = 900 };
+#endif
 static WV sort_v[(STATIC_TRIS+DYN_TRIS)*3];
 static uint8_t sort_b[STATIC_TRIS+DYN_TRIS];
 static uint16_t sort_o[STATIC_TRIS+DYN_TRIS];
-#ifdef HOOF_PVR_FIELD
-/* Dreamcast builds the static mesh in its final storage. It only needs
- * a boot-time triangle permutation, not a second full copy of the mesh. */
+#ifdef F3_SORT_IN_PLACE
+/* A backend short of RAM (the Dreamcast) builds the static mesh in its
+ * final storage: a boot-time triangle permutation, not a second copy. */
 typedef char static_tri_index_fits_u16[STATIC_TRIS <= UINT16_MAX ? 1 : -1];
 static uint16_t sort_destination[STATIC_TRIS];
 #define static_v sort_v
@@ -56,28 +57,64 @@ static WV dyn_v[DYN_TRIS*3];
 static uint8_t dyn_b[DYN_TRIS];
 static uint16_t dyn_o[DYN_TRIS];
 static Pool world = {static_v, static_b, static_o, 0, STATIC_TRIS, {0}};
+#ifdef F3_CULL_BACK
+/* F3_CULL_BACK builds (the PVR): the plane of each static triangle of a
+ * closed solid (box, cylinder, blob) or the terrain, facing out, so a
+ * triangle the camera sees from behind is skipped before any work; other
+ * triangles get a plane that never culls. */
+static float static_pl[STATIC_TRIS][4], world_pl[STATIC_TRIS][4];
+static int cull_mode;            /* 0 none, 1 away from cull_c, 2 up */
+static float cull_c[3];
+static void cull_solid(float x, float y, float z);
+static void cull_off(void) { cull_mode = 0; }
+#define CULL_SOLID(x, y, z) cull_solid(x, y, z)
+#define CULL_UP() (cull_mode = 2)
+#define CULL_OFF() cull_off()
+#else
+#define CULL_SOLID(x, y, z) ((void)0)
+#define CULL_UP() ((void)0)
+#define CULL_OFF() ((void)0)
+#endif
 static Pool dyn = {dyn_v, dyn_b, dyn_o, 0, DYN_TRIS, {0}};
 static Pool *pool = &world;
 
-/* inside: every triangle of the object passes every clip plane this frame. */
-typedef struct { float x0, y0, x1, y1, z0, z1; uint8_t kind, hidden, inside; } Object;
-enum { O_GROUND, O_TREE, O_TREE_FAR, O_BUILDING, O_HOME, O_LAB, O_MARKET, O_BANDSTAND, O_LAMP, O_BENCH, O_MIRROR, O_SKY };
+/* z0 is the lowest point of the object's static triangles (1e9 when it
+ * has none); inside: every corner of the box is inside the view's clip
+ * planes this frame, so its triangles need no clip test. */
+typedef struct { float x0, y0, x1, y1, z1, z0; uint8_t kind, hidden, inside; } Object;
+enum { O_GROUND, O_TREE, O_TREE_FAR, O_BUILDING, O_HOME, O_LAB, O_MARKET, O_BANDSTAND, O_LAMP, O_BENCH, O_MIRROR, O_SKY,
+       /* F3_LOD builds only (the PVR): terrain cells with a near (2x2) and a
+        * far (one quad) version, and kerbs that end at a distance. */
+       O_GROUND_NEAR, O_GROUND_FAR, O_KERB };
+#ifndef F3_OUTER_TILE
+#define F3_OUTER_TILE 400
+#endif
+#ifdef F3_LOD
+#ifndef F3_LOD_TREE_FAR
+#define F3_LOD_TREE_FAR 1000.0f
+#endif
+#ifndef F3_LOD_GROUND
+#define F3_LOD_GROUND 420.0f
+#endif
+#ifndef F3_LOD_KERB
+#define F3_LOD_KERB 400.0f
+#endif
+#endif
 static Object objects[OBJECTS];
 static unsigned object_count;
 static unsigned cur_obj;
 
 /* Material state for the builder. */
-static int cur_tex = H3T_NONE, cur_mode = M_OPAQUE;
+static int cur_tex = F3T_NONE, cur_mode = M_OPAQUE;
 static float albedo[3] = {1, 1, 1}, cur_alpha = 1, cur_emit, uv_scale = 64;
 static float base_z = -1000;   /* wall AO: darken towards this ground height */
 static int mirror;             /* reflect geometry through the pond plane */
-static uint64_t zbuf_value;
 static int dusk_now;
 
 static void begin_object(int kind, float x0, float y0, float x1, float y1, float z1)
 {
     if (object_count >= OBJECTS) { cur_obj = OBJECTS - 1; return; }
-    objects[object_count] = (Object){x0, y0, x1, y1, z1, z1, (uint8_t)kind, 0, 0};
+    objects[object_count] = (Object){x0, y0, x1, y1, z1, 1e9f, (uint8_t)kind, 0, 0};
     cur_obj = object_count++;
 }
 static void grow(float x, float y, float z)
@@ -87,14 +124,14 @@ static void grow(float x, float y, float z)
     if (x > o->x1) o->x1 = x;
     if (y < o->y0) o->y0 = y;
     if (y > o->y1) o->y1 = y;
-    if (z < o->z0) o->z0 = z;
     if (z > o->z1) o->z1 = z;
+    if (z < o->z0) o->z0 = z;
 }
 
 static void paint(uint8_t index)
 {
     int c[3];
-    h3_rgb(index, c);
+    f3_rgb(index, c);
     for (int k = 0; k < 3; ++k) albedo[k] = c[k] / 255.0f;
 }
 static void material(int tex, int mode, uint8_t index, float scale)
@@ -131,11 +168,35 @@ static void emit_tri(const WV *a, const WV *b, const WV *c)
     if (pool->n >= pool->cap) return;
     WV *v = &pool->v[pool->n*3];
     v[0] = *a; v[1] = *b; v[2] = *c;
-    pool->bucket[pool->n] = (uint8_t)(cur_mode * (H3T_COUNT + 1) + cur_tex);
+    pool->bucket[pool->n] = (uint8_t)(cur_mode * (F3T_COUNT + 1) + cur_tex);
     pool->obj[pool->n] = (uint16_t)cur_obj;
+#ifdef F3_CULL_BACK
+    if (pool == &world) {
+        float *pl = static_pl[pool->n];
+        float ux = b->x - a->x, uy = b->y - a->y, uz = b->z - a->z, vx = c->x - a->x, vy = c->y - a->y, vz = c->z - a->z;
+        float n[3] = {uy*vz - uz*vy, uz*vx - ux*vz, ux*vy - uy*vx};
+        float h[3] = {0, 0, 1};
+        if (cull_mode == 1) {
+            h[0] = (a->x + b->x + c->x) / 3 - cull_c[0];
+            h[1] = (a->y + b->y + c->y) / 3 - cull_c[1];
+            h[2] = (a->z + b->z + c->z) / 3 - (mirror ? -8.0f - cull_c[2] : cull_c[2]);
+        }
+        float dot = n[0]*h[0] + n[1]*h[1] + n[2]*h[2];
+        if (!cull_mode || dot == 0 || n[0]*n[0] + n[1]*n[1] + n[2]*n[2] < 1e-6f) {
+            pl[0] = pl[1] = pl[2] = 0; pl[3] = 1;
+        } else {
+            float sgn = dot > 0 ? 1.0f : -1.0f;
+            pl[0] = n[0] * sgn; pl[1] = n[1] * sgn; pl[2] = n[2] * sgn;
+            pl[3] = -(pl[0] * a->x + pl[1] * a->y + pl[2] * a->z);
+        }
+    }
+#endif
     pool->n++;
     if (pool == &world) { grow(a->x, a->y, a->z); grow(b->x, b->y, b->z); grow(c->x, c->y, c->z); }
 }
+#ifdef F3_CULL_BACK
+static void cull_solid(float x, float y, float z) { cull_mode = 1; cull_c[0] = x; cull_c[1] = y; cull_c[2] = z; }
+#endif
 
 static WV vert(float x, float y, float z, float u, float v, const float n[3], float ao)
 {
@@ -205,15 +266,18 @@ static void quad_auto(P3 a, P3 b, P3 c, P3 d)
 /* An axis-aligned box without a floor. y0 is north (back), y1 south. */
 static void box(float x0, float x1, float y0, float y1, float z0, float z1)
 {
+    CULL_SOLID((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
     quad_n((P3){x0,y1,z0}, (P3){x1,y1,z0}, (P3){x1,y1,z1}, (P3){x0,y1,z1}, 0, 1, 0);
     quad_n((P3){x0,y0,z0}, (P3){x1,y0,z0}, (P3){x1,y0,z1}, (P3){x0,y0,z1}, 0, -1, 0);
     quad_n((P3){x0,y0,z0}, (P3){x0,y1,z0}, (P3){x0,y1,z1}, (P3){x0,y0,z1}, -1, 0, 0);
     quad_n((P3){x1,y0,z0}, (P3){x1,y1,z0}, (P3){x1,y1,z1}, (P3){x1,y0,z1}, 1, 0, 0);
     quad_n((P3){x0,y0,z1}, (P3){x1,y0,z1}, (P3){x1,y1,z1}, (P3){x0,y1,z1}, 0, 0, 1);
+    CULL_OFF();
 }
 /* n-sided prism or cone (r1 = 0) around a vertical axis. */
 static void cylinder(float x, float y, float z0, float z1, float r0, float r1, int sides, int cap)
 {
+    CULL_SOLID(x, y, (z0 + z1) / 2);
     for (int i = 0; i < sides; ++i) {
         float a0 = 6.2831853f * i / sides, a1 = 6.2831853f * (i + 1) / sides, am = (a0 + a1) / 2;
         float c0 = cosf(a0), s0 = sinf(a0), c1 = cosf(a1), s1 = sinf(a1);
@@ -236,6 +300,7 @@ static void cylinder(float x, float y, float z0, float z1, float r0, float r1, i
         }
         (void)am;
     }
+    CULL_OFF();
 }
 /* A squashed low-poly sphere with smooth normals: tree crowns, shrubs. */
 static void blob(float x, float y, float z, float rx, float rz, int seg, float ao_low)
@@ -243,6 +308,7 @@ static void blob(float x, float y, float z, float rx, float rz, int seg, float a
     enum { RINGS = 3 };
     WV ring[RINGS + 1][13];
     if (seg > 12) seg = 12;
+    CULL_SOLID(x, y, z);
     for (int r = 0; r <= RINGS; ++r) {
         float phi = 3.14159265f * r / RINGS, sp = sinf(phi), cp = cosf(phi);
         for (int s = 0; s <= seg; ++s) {
@@ -258,6 +324,7 @@ static void blob(float x, float y, float z, float rx, float rz, int seg, float a
         if (r+1 < RINGS) emit_tri(&ring[r][s], &ring[r+1][s], &ring[r+1][s+1]);
         if (r) emit_tri(&ring[r][s], &ring[r+1][s+1], &ring[r][s+1]);
     }
+    CULL_OFF();
 }
 /* A gable roof whose ridge runs east-west. */
 static void gable_x(float x0, float x1, float y0, float y1, float eave, float ridge, float over)
@@ -368,10 +435,10 @@ static uint8_t tile_paint(char t)
 static int tile_tex(char t)
 {
     switch (t) {
-    case '=': case 'L': case 'H': case 'M': return H3T_PAVE;
-    case ':': return H3T_GRAVEL;
-    case ',': case 'E': case 'S': case 'O': return H3T_SOIL;
-    default: return H3T_GRASS;
+    case '=': case 'L': case 'H': case 'M': return F3T_PAVE;
+    case ':': return F3T_GRAVEL;
+    case ',': case 'E': case 'S': case 'O': return F3T_SOIL;
+    default: return F3T_GRASS;
     }
 }
 static int is_shrub(int col, int row)
@@ -403,6 +470,7 @@ static float tint_noise(float x, float y)
 
 /* Terrain: each cell is a 2x2 grid (4x4 at the ponds) of lit, textured
  * quads with smooth normals from the height field. */
+static void terrain_patch(int col, int row, int sub, int kind);
 static void terrain_cell(int col, int row)
 {
     char t = tile[row][col];
@@ -412,18 +480,28 @@ static void terrain_cell(int col, int row)
         if (rr >= 0 && cc >= 0 && rr < MH && cc < MW && tile[rr][cc] == '~') sub = 4;
     }
     if (t == '~') sub = 6;
-#ifdef HOOF_PVR_FIELD
-    /* Retain the shore grid. Only flat cells can share their whole face. */
+#ifdef F3_LOD
     if (sub == 2) {
+        /* A flat cell away from the water is one quad at every distance
+         * (from the Dreamcast's first PVR field). */
         float x = col*CELL, y = row*CELL, z = ground(x, y);
         int flat = 1;
         for (int a = 0; a <= 2; ++a) for (int b = 0; b <= 2; ++b)
             if (ground(x + a*CELL/2, y + b*CELL/2) != z) flat = 0;
-        if (flat) sub = 1;
+        if (flat) { terrain_patch(col, row, 1, O_GROUND); return; }
+        terrain_patch(col, row, 2, O_GROUND_NEAR);
+        terrain_patch(col, row, 1, O_GROUND_FAR);
+        return;
     }
 #endif
+    terrain_patch(col, row, sub, O_GROUND);
+}
+static void terrain_patch(int col, int row, int sub, int kind)
+{
+    char t = tile[row][col];
     float step = (float)CELL / sub;
-    begin_object(O_GROUND, col*CELL, row*CELL, (col+1)*CELL, (row+1)*CELL, 0);
+    begin_object(kind, col*CELL, row*CELL, (col+1)*CELL, (row+1)*CELL, 0);
+    CULL_UP();
     uint8_t base = tile_paint(t);
     int tex = tile_tex(t);
     if (t == '#') base = RAMP(GRASS,4);
@@ -439,8 +517,8 @@ static void terrain_cell(int col, int row)
         }
         if (wet == 4) continue;  /* open water: the pond plane and reflections show */
         (void)dry;
-        material(tex, M_OPAQUE, base, tex == H3T_GRASS ? 56 : 64);
-        if (tex == H3T_GRASS) material(H3T_GRASS, M_OPAQUE, RAMP(BONE,7), 56);
+        material(tex, M_OPAQUE, base, tex == F3T_GRASS ? 56 : 64);
+        if (tex == F3T_GRASS) material(F3T_GRASS, M_OPAQUE, RAMP(BONE,7), 56);
         float sand[4];
         int shore = 0;
         for (int k = 0; k < 4; ++k) {
@@ -460,7 +538,7 @@ static void terrain_cell(int col, int row)
         emit_tri(&v[0], &v[2], &v[3]);
         if (shore) {
             /* Sand and wet mud fade in towards the water over the lawn. */
-            material(H3T_SAND, M_DECAL, RAMP(PEACH,6), 40);
+            material(F3T_SAND, M_DECAL, RAMP(PEACH,6), 40);
             WV w[4];
             for (int k = 0; k < 4; ++k) {
                 float n[3] = {0, 0, 1};
@@ -472,6 +550,7 @@ static void terrain_cell(int col, int row)
             emit_tri(&w[0], &w[2], &w[3]);
         }
     }
+    CULL_OFF();
 }
 
 /* Stone setts edge the lanes, the gravel loop and both avenue verges. */
@@ -481,8 +560,12 @@ static void kerbs(void)
         char t = tile[row][col];
         int path = t == ':' || t == '=' || t == 'L' || t == 'H' || t == 'M';
         if (!path) continue;
+#ifdef F3_LOD
+        begin_object(O_KERB, col*CELL, row*CELL, (col+1)*CELL, (row+1)*CELL, 2);
+#else
         begin_object(O_GROUND, col*CELL, row*CELL, (col+1)*CELL, (row+1)*CELL, 2);
-        material(H3T_STONE, M_OPAQUE, t == ':' ? RAMP(STONE,4) : RAMP(PEACH,4), 16);
+#endif
+        material(F3T_STONE, M_OPAQUE, t == ':' ? RAMP(STONE,4) : RAMP(PEACH,4), 16);
         float x0 = col*CELL, x1 = x0 + CELL, y0 = row*CELL, y1 = y0 + CELL, z = 1.5f;
         for (int side = 0; side < 4; ++side) {
             int cc = col + (side == 0 ? -1 : side == 1 ? 1 : 0), rr = row + (side == 2 ? -1 : side == 3 ? 1 : 0);
@@ -502,13 +585,15 @@ static void kerbs(void)
 static void outer_ground(void)
 {
     begin_object(O_GROUND, -2600, -3000, 4200, 2600, 0);
-    material(H3T_GRASS, M_OPAQUE, RAMP(GRASS,4), 56);
+    material(F3T_GRASS, M_OPAQUE, RAMP(GRASS,4), 56);
     float up[3] = {0, 0, 1};
     const float r[4][4] = {{-2600,-3000,4200,0}, {-2600,MH*CELL,4200,2600}, {-2600,0,0,MH*CELL}, {MW*CELL,0,4200,MH*CELL}};
     for (int k = 0; k < 4; ++k) {
-        /* Split into 256-unit tiles so fog and clipping stay smooth. */
-        for (float y = r[k][1]; y < r[k][3]; y += 400) for (float x = r[k][0]; x < r[k][2]; x += 400) {
-            float x1 = x + 400 > r[k][2] ? r[k][2] : x + 400, y1 = y + 400 > r[k][3] ? r[k][3] : y + 400;
+        /* Split into 400-unit tiles so vertex fog and clipping stay smooth
+         * (a backend with per-pixel fog may use bigger ones). */
+        for (float y = r[k][1]; y < r[k][3]; y += F3_OUTER_TILE) for (float x = r[k][0]; x < r[k][2]; x += F3_OUTER_TILE) {
+            float x1 = x + F3_OUTER_TILE > r[k][2] ? r[k][2] : x + F3_OUTER_TILE;
+            float y1 = y + F3_OUTER_TILE > r[k][3] ? r[k][3] : y + F3_OUTER_TILE;
             WV a = vert(x, y, -0.5f, x/56, y/56, up, 0.9f), b = vert(x1, y, -0.5f, x1/56, y/56, up, 0.9f);
             WV c = vert(x1, y1, -0.5f, x1/56, y1/56, up, 0.9f), d = vert(x, y1, -0.5f, x/56, y1/56, up, 0.9f);
             emit_tri(&a, &b, &c); emit_tri(&a, &c, &d);
@@ -524,12 +609,13 @@ static void tree_far(float x, float y, float z, int variation)
     int oak = variation & 1;
     float h = 58 + variation * 6;
     begin_object(O_TREE_FAR, x - 40, y - 40, x + 40, y + 40, z + h + 30);
-#ifdef HOOF_PVR_FIELD
-    /* The camera never yaws. Beyond the near tree ring a trunk is at
+#ifdef F3_LOD
+    /* F3_LOD (from the first Dreamcast PVR field): the camera never yaws.
+     * Beyond the near tree ring a trunk is at
      * most four pixels wide. Keep a faceted crown over one shaded trunk. */
-    material(H3T_BARK, M_OPAQUE, RAMP(WOOD,3), 24);
+    material(F3T_BARK, M_OPAQUE, RAMP(WOOD,3), 24);
     quad_n((P3){x-5,y,z},(P3){x+5,y,z},(P3){x+3,y,z+h*.6f},(P3){x-3,y,z+h*.6f},0,1,0);
-    material(H3T_LEAF, M_OPAQUE, oak ? RAMP(GRASS,5) : RAMP(MINT,4), 48);
+    material(F3T_LEAF, M_OPAQUE, oak ? RAMP(GRASS,5) : RAMP(MINT,4), 48);
     float mid = z + (oak ? h*.55f+14 : 18);
     P3 l={x-25,y,mid}, r={x+25,y,mid}, f={x,y+22,mid};
     P3 peak={x+2,y,oak ? mid+22 : z+h+8};
@@ -543,9 +629,9 @@ static void tree_far(float x, float y, float z, int variation)
         tri_auto(l,f,peak,1); tri_auto(peak,f,r,1);
     }
 #else
-    material(H3T_BARK, M_OPAQUE, RAMP(WOOD,3), 24);
+    material(F3T_BARK, M_OPAQUE, RAMP(WOOD,3), 24);
     cylinder(x, y, z, z + h * 0.6f, 5, 3, 4, 0);
-    material(H3T_LEAF, M_OPAQUE, oak ? RAMP(GRASS,5) : RAMP(MINT,4), 48);
+    material(F3T_LEAF, M_OPAQUE, oak ? RAMP(GRASS,5) : RAMP(MINT,4), 48);
     if (oak) blob(x, y, z + h * 0.55f + 14, 26, 22, 6, 0.6f);
     else cylinder(x, y, z + 18, z + h + 8, 24, 0, 6, 0);
 #endif
@@ -556,23 +642,23 @@ static void tree(float x, float y, float z, int variation)
     float h = 58 + variation * 6;
     if (!mirror) tree_far(x, y, z, variation);
     begin_object(mirror ? O_MIRROR : O_TREE, x - 40, y - 40, x + 40, y + 40, z + h + 30);
-    material(H3T_BARK, M_OPAQUE, variation == 3 ? RAMP(BONE,5) : RAMP(WOOD,3), 24);
+    material(F3T_BARK, M_OPAQUE, variation == 3 ? RAMP(BONE,5) : RAMP(WOOD,3), 24);
     base_z = z;
     cylinder(x, y, z, z + h * 0.62f, 5.5f, 3.2f, 6, 0);
     base_z = -1000;
     float lo = z + h * 0.55f;
     if (oak) {
-        material(H3T_LEAF, M_OPAQUE, RAMP(GRASS,5), 48);
+        material(F3T_LEAF, M_OPAQUE, RAMP(GRASS,5), 48);
         blob(x - 10, y - 4, lo + 10, 20, 16, 7, 0.55f);
         blob(x + 11, y + 4, lo + 6, 22, 17, 7, 0.55f);
         blob(x + 1, y - 2, lo + 24, 18, 14, 6, 0.65f);
     } else {
-        material(H3T_LEAF, M_OPAQUE, RAMP(MINT,4), 40);
+        material(F3T_LEAF, M_OPAQUE, RAMP(MINT,4), 40);
         for (int k = 0; k < 3; ++k)
             cylinder(x, y, z + 18 + k * 17, z + 48 + k * 17, 25 - k * 6, 0, 7, 0);
     }
     /* Leaf cards: three crossing panes for a fluffy edge. */
-    material(H3T_LEAF, M_CUTOUT, oak ? RAMP(GRASS,5) : RAMP(MINT,4), 64);
+    material(F3T_LEAF, M_CUTOUT, oak ? RAMP(GRASS,5) : RAMP(MINT,4), 64);
     float s = oak ? 54 : 44, zc = oak ? lo - 4 : z + 22;
     for (int k = 0; k < 3; ++k) {
         float a = 1.0472f * k + variation, cx = cosf(a) * s / 2, cy = sinf(a) * s / 2;
@@ -583,7 +669,7 @@ static void tree(float x, float y, float z, int variation)
     }
     if (!mirror) {
         /* Soft shadow on the ground, thrown north-east of the trunk. */
-        material(H3T_BLOB, M_DECAL, RAMP(GRASS,0), 64);
+        material(F3T_BLOB, M_DECAL, RAMP(GRASS,0), 64);
         cur_alpha = 0.55f;
         float up[3] = {0, 0, 1};
         float rx = oak ? 34 : 26, ry = oak ? 24 : 20, cx = x + 16, cy = y - 12;
@@ -600,11 +686,11 @@ static void hedge(int west, int east, int row)
     float l = west*CELL + 2, r = (east+1)*CELL - 2, back = row*CELL + 3, front = back + CELL - 6;
     float z = (float)hoof_slice_ground(west*CELL, row*CELL);
     begin_object(O_TREE, l, back, r, front, z + 14);
-    material(H3T_LEAF, M_OPAQUE, RAMP(GRASS,3), 32);
+    material(F3T_LEAF, M_OPAQUE, RAMP(GRASS,3), 32);
     base_z = z;
     box(l, r, back + 3, front - 3, z, z + 9);
     base_z = -1000;
-    material(H3T_LEAF, M_OPAQUE, RAMP(GRASS,4), 32);
+    material(F3T_LEAF, M_OPAQUE, RAMP(GRASS,4), 32);
     /* A rounded crown: two bevels and a lid. */
     quad_n((P3){l,front-3,z+9}, (P3){r,front-3,z+9}, (P3){r,front-9,z+15}, (P3){l,front-9,z+15}, 0, 0.7f, 0.7f);
     quad_n((P3){l,back+3,z+9}, (P3){r,back+3,z+9}, (P3){r,back+9,z+15}, (P3){l,back+9,z+15}, 0, -0.7f, 0.7f);
@@ -624,10 +710,10 @@ static void window_pane(float x0, float x1, float y, float z0, float z1)
 {
     remember_glow((x0 + x1) / 2, y + 4, (z0 + z1) / 2, (x1 - x0) * 2.2f);
     /* A painted frame proud of the wall, a sill and recessed glass. */
-    material(H3T_WOOD, M_OPAQUE, RAMP(BONE,7), 32);
+    material(F3T_WOOD, M_OPAQUE, RAMP(BONE,7), 32);
     box(x0 - 3, x1 + 3, y - 1, y + 2, z0 - 3, z1 + 3);
     box(x0 - 5, x1 + 5, y - 1, y + 5, z0 - 5, z0 - 2);
-    material(H3T_GLASS, M_OPAQUE, RAMP(BONE,7), 32);
+    material(F3T_GLASS, M_OPAQUE, RAMP(BONE,7), 32);
     cur_emit = 1;
     float n[3] = {0, 1, 0};
     WV a = vert(x0, y + 2.5f, z0, 0, 1, n, 1), b = vert(x1, y + 2.5f, z0, 1, 1, n, 1);
@@ -637,9 +723,9 @@ static void window_pane(float x0, float x1, float y, float z0, float z1)
 }
 static void side_window(float x, float y0, float y1, float z0, float z1, float out)
 {
-    material(H3T_WOOD, M_OPAQUE, RAMP(BONE,7), 32);
+    material(F3T_WOOD, M_OPAQUE, RAMP(BONE,7), 32);
     box(x - (out < 0 ? 2 : 1), x + (out > 0 ? 2 : 1), y0 - 3, y1 + 3, z0 - 3, z1 + 3);
-    material(H3T_GLASS, M_OPAQUE, RAMP(BONE,7), 32);
+    material(F3T_GLASS, M_OPAQUE, RAMP(BONE,7), 32);
     cur_emit = 1;
     float n[3] = {out, 0, 0}, xx = x + out * 2.5f;
     WV a = vert(xx, y0, z0, 0, 1, n, 1), b = vert(xx, y1, z0, 1, 1, n, 1);
@@ -651,9 +737,9 @@ static void sign(float x, float y, float z, float half, int word)
 {
     static const int len[4] = {4, 3, 6, 5};
     float u0 = (128 - len[word] * 12) / 2 / 128.0f - 0.02f, u1 = 1 - u0;
-    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 32);
+    material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 32);
     box(x - half - 2, x + half + 2, y - 2, y + 1, z - 2, z + 2 * half * 16.0f / ((u1 - u0) * 128) + 2);
-    material(H3T_SIGN, M_OPAQUE, RAMP(BONE,7), 64);
+    material(F3T_SIGN, M_OPAQUE, RAMP(BONE,7), 64);
     float h = 2 * half * 16.0f / ((u1 - u0) * 128);
     float n[3] = {0, 1, 0};
     WV a = vert(x - half, y + 1.5f, z, u0, (word + 1) / 4.0f, n, 1), b = vert(x + half, y + 1.5f, z, u1, (word + 1) / 4.0f, n, 1);
@@ -666,7 +752,7 @@ static void sign(float x, float y, float z, float half, int word)
 static void cast_shadow(float x0, float x1, float y0, float y1, float h)
 {
     begin_object(O_GROUND, x0 - 10, y0 - h, x1 + h, y1 + 10, 1);
-    material(H3T_NONE, M_DECAL, RAMP(GRASS,0), 64);
+    material(F3T_NONE, M_DECAL, RAMP(GRASS,0), 64);
     float dx = h * 0.52f, dy = -h * 0.62f;  /* away from the south-west sun */
     P3 hull[6] = {{x0,y1,0}, {x1,y1,0}, {x1+dx,y1+dy,0}, {x1+dx,y0+dy,0}, {x0+dx,y0+dy,0}, {x0,y0,0}};
     float up[3] = {0, 0, 1};
@@ -695,41 +781,41 @@ static void field_station(void)
     cast_shadow(left - 5, right + 5, back, front + 18, 98);
     begin_object(O_HOME, left - 10, back - 10, right + 10, front + 46, 120);
     /* Stone plinth, plaster walls, timber band. */
-    material(H3T_STONE, M_OPAQUE, RAMP(STONE,5), 24);
+    material(F3T_STONE, M_OPAQUE, RAMP(STONE,5), 24);
     box(left - 2, right + 2, back - 2, front + 2, z, z + 9);
-    material(H3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 32);
+    material(F3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 32);
     base_z = z;
     box(left, right, back, front, z + 9, z + 66);
     base_z = -1000;
-    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,3), 32);
+    material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,3), 32);
     box(left - 1, right + 1, back - 1, front + 1, z + 60, z + 66);
     /* Gable ends in plaster above the eaves, then the tiled roof. */
-    material(H3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 32);
+    material(F3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 32);
     gable_ends_x(left, right, back, front, z + 66, z + 98);
-    material(H3T_ROOF, M_OPAQUE, RAMP(PASTEL_PINK,3), 28);
+    material(F3T_ROOF, M_OPAQUE, RAMP(PASTEL_PINK,3), 28);
     gable_x(left, right, back, front, z + 66, z + 98, 7);
-    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 32);
+    material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 32);
     box(left - 8, right + 8, (back + front) / 2 - 2, (back + front) / 2 + 2, z + 97, z + 101);
     /* Chimney with a cap. */
     float ridge = (back + front) / 2;
-    material(H3T_STONE, M_OPAQUE, RAMP(STONE,4), 20);
+    material(F3T_STONE, M_OPAQUE, RAMP(STONE,4), 20);
     box(left + 20, left + 35, ridge - 5, ridge + 14, z + 80, z + 114);
-    material(H3T_STONE, M_OPAQUE, RAMP(STONE,6), 20);
+    material(F3T_STONE, M_OPAQUE, RAMP(STONE,6), 20);
     box(left + 18, left + 37, ridge - 7, ridge + 16, z + 112, z + 117);
     /* Front windows with shutters, the door and its glazed fanlight. */
     for (int i = 0; i < 2; ++i) {
         float wx = i ? right - 43 : left + 20;
-        material(H3T_WOOD, M_OPAQUE, RAMP(MINT,3), 32);
+        material(F3T_WOOD, M_OPAQUE, RAMP(MINT,3), 32);
         box(wx - 11, wx - 4, front, front + 2, z + 19, z + 47);
         box(wx + 30, wx + 37, front, front + 2, z + 19, z + 47);
         window_pane(wx, wx + 26, front, z + 23, z + 45);
     }
-    material(H3T_WOOD, M_OPAQUE, RAMP(MINT,3), 24);
+    material(F3T_WOOD, M_OPAQUE, RAMP(MINT,3), 24);
     box(door - 11, door + 11, front, front + 2, z + 9, z + 44);
-    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 24);
+    material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 24);
     box(door - 14, door + 14, front - 1, front + 1.5f, z + 9, z + 47);
     window_pane(door - 6, door + 6, front + 1, z + 30, z + 39);
-    material(H3T_NONE, M_OPAQUE, RAMP(CANDY,7), 32);
+    material(F3T_NONE, M_OPAQUE, RAMP(CANDY,7), 32);
     box(door + 6, door + 9, front + 2, front + 4, z + 22, z + 25);
     /* Side windows on both gable walls. */
     for (float wy = back + 15; wy < front - 22; wy += 57) {
@@ -738,45 +824,45 @@ static void field_station(void)
     }
     /* The dormer and the bay window (park_ps2.inc's PS2 furniture). */
     float dx = left + 36, dy = front - 20, dz = z + 78;
-    material(H3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 32);
+    material(F3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 32);
     box(dx - 14, dx + 14, dy - 20, dy + 3, dz - 6, dz + 8);
-    material(H3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 32);
+    material(F3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 32);
     gable_ends_x(dx - 14, dx + 14, dy - 20, dy + 3, dz + 8, dz + 8);
-    material(H3T_ROOF, M_OPAQUE, RAMP(PASTEL_PINK,3), 28);
+    material(F3T_ROOF, M_OPAQUE, RAMP(PASTEL_PINK,3), 28);
     quad_n((P3){dx-17,dy-20,dz+22}, (P3){dx-17,dy+5,dz+22}, (P3){dx-17,dy+5,dz+6}, (P3){dx-17,dy-20,dz+6}, -1, 0, 0);
     tri_auto((P3){dx-17,dy+5,dz+6}, (P3){dx,dy+5,dz+22}, (P3){dx+17,dy+5,dz+6}, 0);
     quad_auto((P3){dx-17,dy-20,dz+6}, (P3){dx,dy-20,dz+22}, (P3){dx,dy+5,dz+22}, (P3){dx-17,dy+5,dz+6});
     quad_auto((P3){dx,dy-20,dz+22}, (P3){dx+17,dy-20,dz+6}, (P3){dx+17,dy+5,dz+6}, (P3){dx,dy+5,dz+22});
-    material(H3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 32);
+    material(F3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 32);
     tri_auto((P3){dx-14,dy+3,dz+8}, (P3){dx,dy+3,dz+20}, (P3){dx+14,dy+3,dz+8}, 0);
     window_pane(dx - 6, dx + 6, dy + 3, dz - 3, dz + 7);
     float bx = right - 30, by = front, bz = z;
-    material(H3T_PLASTER, M_OPAQUE, RAMP(MINT,2), 32);
+    material(F3T_PLASTER, M_OPAQUE, RAMP(MINT,2), 32);
     box(bx - 14, bx + 14, by, by + 15, bz + 9, bz + 18);
-    material(H3T_GLASS, M_OPAQUE, RAMP(BONE,7), 24);
+    material(F3T_GLASS, M_OPAQUE, RAMP(BONE,7), 24);
     cur_emit = 1;
     quad_auto((P3){bx-21,by,bz+18}, (P3){bx-14,by+15,bz+18}, (P3){bx-14,by+15,bz+45}, (P3){bx-21,by,bz+45});
     quad_auto((P3){bx+14,by+15,bz+18}, (P3){bx+21,by,bz+18}, (P3){bx+21,by,bz+45}, (P3){bx+14,by+15,bz+45});
     quad_n((P3){bx-14,by+15,bz+18}, (P3){bx+14,by+15,bz+18}, (P3){bx+14,by+15,bz+45}, (P3){bx-14,by+15,bz+45}, 0, 1, 0);
     cur_emit = 0;
-    material(H3T_ROOF, M_OPAQUE, RAMP(MINT,3), 24);
+    material(F3T_ROOF, M_OPAQUE, RAMP(MINT,3), 24);
     tri_auto((P3){bx-21,by,bz+45}, (P3){bx,by-2,bz+57}, (P3){bx-14,by+15,bz+45}, 1);
     tri_auto((P3){bx-14,by+15,bz+45}, (P3){bx,by-2,bz+57}, (P3){bx+14,by+15,bz+45}, 1);
     tri_auto((P3){bx+14,by+15,bz+45}, (P3){bx,by-2,bz+57}, (P3){bx+21,by,bz+45}, 1);
     /* Porch: deck, two posts and a cross gable over the door. */
     float py = front + 15, pl = door - 27, pr = door + 27;
-    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 24);
+    material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 24);
     box(pl - 4, pr + 4, front, py + 4, z, z + 4);
-    material(H3T_WOOD, M_OPAQUE, RAMP(BONE,7), 24);
+    material(F3T_WOOD, M_OPAQUE, RAMP(BONE,7), 24);
     cylinder(pl + 5, py, z + 4, z + 48, 2.5f, 2.5f, 6, 0);
     cylinder(pr - 5, py, z + 4, z + 48, 2.5f, 2.5f, 6, 0);
     box(pl - 3, pr + 3, py - 2, py + 2, z + 46, z + 51);
-    material(H3T_ROOF, M_OPAQUE, RAMP(PASTEL_PINK,3), 28);
+    material(F3T_ROOF, M_OPAQUE, RAMP(PASTEL_PINK,3), 28);
     quad_auto((P3){pl-3,front-26,z+49}, (P3){door,front-26,z+79}, (P3){door,py+4,z+79}, (P3){pl-3,py+4,z+49});
     quad_auto((P3){door,front-26,z+79}, (P3){pr+3,front-26,z+49}, (P3){pr+3,py+4,z+49}, (P3){door,py+4,z+79});
-    material(H3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 32);
+    material(F3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 32);
     tri_auto((P3){pl,py,z+51}, (P3){door,py,z+76}, (P3){pr,py,z+51}, 0);
-    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,3), 32);
+    material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,3), 32);
     tri_auto((P3){pl+6,py+1,z+53}, (P3){door,py+1,z+70}, (P3){pr-6,py+1,z+53}, 0);
     sign(door, py + 3, z + 53, 14, 0);
 }
@@ -789,37 +875,37 @@ static void laboratory(void)
     float front = site.front, left = site.left, right = site.right, back = site.back, z = site.z;
     cast_shadow(left - 5, right + 5, back, front + 4, 72);
     begin_object(O_LAB, left - 10, back - 10, right + 10, front + 20, 110);
-    material(H3T_STONE, M_OPAQUE, RAMP(STEEL,3), 24);
+    material(F3T_STONE, M_OPAQUE, RAMP(STEEL,3), 24);
     box(left - 1, right + 1, back - 1, front + 1, z, z + 8);
-    material(H3T_PLASTER, M_OPAQUE, RAMP(MINT,6), 32);
+    material(F3T_PLASTER, M_OPAQUE, RAMP(MINT,6), 32);
     base_z = z;
     box(left, right, back, front, z + 8, z + 62);
     base_z = -1000;
     /* Flat roof with a deep steel parapet and a cornice shadow line. */
-    material(H3T_STONE, M_OPAQUE, RAMP(STEEL,5), 32);
+    material(F3T_STONE, M_OPAQUE, RAMP(STEEL,5), 32);
     box(left - 5, right + 5, back - 3, front + 4, z + 60, z + 69);
-    material(H3T_STONE, M_OPAQUE, RAMP(MINT,2), 32);
+    material(F3T_STONE, M_OPAQUE, RAMP(MINT,2), 32);
     box(left - 6, right + 6, back - 4, front + 5, z + 58, z + 61);
-    material(H3T_GRAVEL, M_OPAQUE, RAMP(BONE,7), 32);
+    material(F3T_GRAVEL, M_OPAQUE, RAMP(BONE,7), 32);
     quad_n((P3){left,back,z+69.5f}, (P3){right,back,z+69.5f}, (P3){right,front,z+69.5f}, (P3){left,front,z+69.5f}, 0, 0, 1);
     /* Hexagonal glass lantern on the roof. */
     float lx = right - 53, ly = front - 54, lz = z + 70;
-    material(H3T_STONE, M_OPAQUE, RAMP(STEEL,3), 24);
+    material(F3T_STONE, M_OPAQUE, RAMP(STEEL,3), 24);
     cylinder(lx, ly + 8, lz, lz + 6, 30, 30, 6, 0);
-    material(H3T_GLASS, M_OPAQUE, RAMP(BONE,7), 24);
+    material(F3T_GLASS, M_OPAQUE, RAMP(BONE,7), 24);
     cur_emit = 1;
     cylinder(lx, ly + 8, lz + 6, lz + 30, 30, 0.1f, 6, 0);
     cur_emit = 0;
-    material(H3T_STONE, M_OPAQUE, RAMP(STEEL,2), 24);
+    material(F3T_STONE, M_OPAQUE, RAMP(STEEL,2), 24);
     cylinder(lx, ly + 8, lz + 28, lz + 42, 1.5f, 1.5f, 4, 0);
-    material(H3T_NONE, M_OPAQUE, RAMP(CANDY,5), 24);
+    material(F3T_NONE, M_OPAQUE, RAMP(CANDY,5), 24);
     box(lx - 5, lx + 5, ly + 7, ly + 9, lz + 37, lz + 40);
     /* Door, glazed band of lab windows with white mullions. */
-    material(H3T_STONE, M_OPAQUE, RAMP(STEEL,2), 24);
+    material(F3T_STONE, M_OPAQUE, RAMP(STEEL,2), 24);
     box(door - 16, door + 16, front - 1, front + 2, z + 8, z + 44);
     window_pane(door - 11, door + 11, front + 2, z + 8, z + 40);
     float a = door + 37, b = right - 12;
-    material(H3T_STONE, M_OPAQUE, RAMP(MINT,2), 24);
+    material(F3T_STONE, M_OPAQUE, RAMP(MINT,2), 24);
     box(a - 5, b + 5, front - 1, front + 2, z + 14, z + 48);
     for (float x = a; x + 4 < b; x += 18) window_pane(x, x + 15 < b ? x + 15 : b, front + 1, z + 20, z + 43);
     for (float wy = back + 18; wy < front - 30; wy += 46) {
@@ -831,14 +917,14 @@ static void laboratory(void)
 
 static void lantern(float x, float y, float z, int glass_emit)
 {
-    material(H3T_STONE, M_OPAQUE, RAMP(MINT,1), 24);
+    material(F3T_STONE, M_OPAQUE, RAMP(MINT,1), 24);
     cylinder(x, y, z, z + 38, 2.2f, 1.6f, 6, 0);
     cylinder(x, y, z, z + 5, 4.5f, 3.5f, 6, 0);
-    material(H3T_GLASS, M_OPAQUE, RAMP(BONE,7), 16);
+    material(F3T_GLASS, M_OPAQUE, RAMP(BONE,7), 16);
     cur_emit = glass_emit ? 1.4f : 0.6f;
     cylinder(x, y, z + 38, z + 51, 4, 7, 4, 0);
     cur_emit = 0;
-    material(H3T_STONE, M_OPAQUE, RAMP(MINT,1), 24);
+    material(F3T_STONE, M_OPAQUE, RAMP(MINT,1), 24);
     cylinder(x, y, z + 51, z + 60, 9, 0.1f, 4, 0);
 }
 
@@ -852,12 +938,12 @@ static void avenue_fixtures(void)
             lantern(x, y, 0, 1);
             if (bench) {
                 begin_object(O_BENCH, bench - 24, y - 8, bench + 24, y + 8, 24);
-                material(H3T_STONE, M_OPAQUE, RAMP(MINT,1), 16);
+                material(F3T_STONE, M_OPAQUE, RAMP(MINT,1), 16);
                 for (int f = -14; f <= 14; f += 28) {
                     box(bench + f - 2, bench + f + 2, y - 5, y + 4, 0, 10);
                     box(bench + f - 1, bench + f + 1, y - 6, y - 3, 7, 22);
                 }
-                material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 24);
+                material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 24);
                 box(bench - 21, bench + 21, y - 4, y + 5, 9, 11);
                 box(bench - 20, bench + 20, y - 7, y - 4, 13, 21);
             }
@@ -872,56 +958,56 @@ static void market(void)
     float front = site.front, left = site.left, right = site.right, back = site.back, outer = front + 21;
     cast_shadow(left - 3, right + 3, back, outer, 70);
     begin_object(O_MARKET, left - 12, back - 10, right + 12, outer + 8, 140);
-    material(H3T_PLASTER, M_OPAQUE, RAMP(PEACH,5), 32);
+    material(F3T_PLASTER, M_OPAQUE, RAMP(PEACH,5), 32);
     base_z = 0;
     box(left, right, back, front, 0, 62);
     base_z = -1000;
-    material(H3T_WOOD, M_OPAQUE, RAMP(MINT,4), 32);
+    material(F3T_WOOD, M_OPAQUE, RAMP(MINT,4), 32);
     box(left - 3, right + 3, back - 3, front + 2, 59, 65);
     /* Open counter: dark interior, crates of produce. */
-    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,1), 32);
+    material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,1), 32);
     box(left + 10, right - 10, front - 2, front + 0.5f, 8, 46);
-    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,4), 24);
+    material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,4), 24);
     box(left + 8, right - 8, front + 1, outer - 3, 0, 18);
-    material(H3T_WOOD, M_OPAQUE, RAMP(MINT,3), 24);
+    material(F3T_WOOD, M_OPAQUE, RAMP(MINT,3), 24);
     for (float x = left + 10; x < right - 10; x += 17) box(x, x + 12, outer - 3, outer - 2, 3, 13);
     static const uint8_t produce[3] = {RAMP(PASTEL_PINK,3), RAMP(CANDY,4), RAMP(GRASS,3)};
     for (int i = 0; i < 3; ++i) {
         float x = left + 15 + i * 31;
-        material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 24);
+        material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 24);
         box(x, x + 22, front + 5, outer - 5, 18, 22);
-        material(H3T_NONE, M_OPAQUE, produce[i], 24);
+        material(F3T_NONE, M_OPAQUE, produce[i], 24);
         for (int k = 0; k < 5; ++k) blob(x + 4 + k * 3.5f, front + 9 + (k & 1) * 3, 24, 3.2f, 2.6f, 5, 0.6f);
     }
     /* Striped canvas awning on two posts. */
     for (int i = 0; i < 7; ++i) {
         float x0 = left - 5 + i * 18, x1 = x0 + 18;
-        material(H3T_PLASTER, M_OPAQUE, (i & 1) ? RAMP(BONE,7) : RAMP(PEACH,3), 32);
+        material(F3T_PLASTER, M_OPAQUE, (i & 1) ? RAMP(BONE,7) : RAMP(PEACH,3), 32);
         quad_auto((P3){x0,front-1,59}, (P3){x1,front-1,59}, (P3){x1,outer,44}, (P3){x0,outer,44});
         quad_n((P3){x0,outer,44}, (P3){x1,outer,44}, (P3){x1,outer,38}, (P3){x0,outer,38}, 0, 1, 0);
     }
-    material(H3T_WOOD, M_OPAQUE, RAMP(MINT,2), 24);
+    material(F3T_WOOD, M_OPAQUE, RAMP(MINT,2), 24);
     cylinder(left + 3, outer, 0, 44, 2.2f, 2.2f, 6, 0);
     cylinder(right - 3, outer, 0, 44, 2.2f, 2.2f, 6, 0);
-    material(H3T_GLASS, M_OPAQUE, RAMP(BONE,7), 16);
+    material(F3T_GLASS, M_OPAQUE, RAMP(BONE,7), 16);
     cur_emit = 1;
     box(left, left + 6, outer, outer + 5, 24, 34);
     box(right - 6, right, outer, outer + 5, 24, 34);
     cur_emit = 0;
     /* Copper cupola with four slopes and a flag pole. */
     float cy = front - 18, cb = cy - 34;
-    material(H3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 24);
+    material(F3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 24);
     box(door - 19, door + 19, cb, cy, 64, 91);
     for (int dx = -10; dx <= 10; dx += 10) window_pane(door + dx - 3, door + dx + 3, cy, 70, 86);
-    material(H3T_WOOD, M_OPAQUE, RAMP(CANDY,6), 24);
+    material(F3T_WOOD, M_OPAQUE, RAMP(CANDY,6), 24);
     box(door - 24, door + 24, cb - 5, cy + 5, 88, 92);
-    material(H3T_ROOF, M_OPAQUE, RAMP(MINT,4), 20);
+    material(F3T_ROOF, M_OPAQUE, RAMP(MINT,4), 20);
     float px = door, py = cy - 17;
     tri_auto((P3){door-24,cy+5,92}, (P3){px,py,112}, (P3){door+24,cy+5,92}, 1);
     tri_auto((P3){door-24,cb-5,92}, (P3){px,py,112}, (P3){door-24,cy+5,92}, 1);
     tri_auto((P3){door+24,cy+5,92}, (P3){px,py,112}, (P3){door+24,cb-5,92}, 1);
     tri_auto((P3){door+24,cb-5,92}, (P3){px,py,112}, (P3){door-24,cb-5,92}, 1);
-    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 24);
+    material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 24);
     cylinder(px, py, 110, 138, 1.2f, 1.0f, 4, 0);
     /* Fascia board with the shop sign. */
     sign(door, front + 1, 62, 22, 2);
@@ -937,33 +1023,33 @@ static void bandstand(void)
     /* Organ wings with pipes either side. */
     for (int side = -1; side <= 1; side += 2) {
         float cx = x + side * 64, y = back + 12;
-        material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,4), 24);
+        material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,4), 24);
         box(cx - 19, cx + 19, y - 13, y + 4, 1, 11);
-        material(H3T_WOOD, M_OPAQUE, RAMP(MINT,2), 24);
+        material(F3T_WOOD, M_OPAQUE, RAMP(MINT,2), 24);
         box(cx - 17, cx + 17, y - 11, y + 2, 11, 24);
-        material(H3T_STONE, M_OPAQUE, RAMP(CANDY,5), 32);
+        material(F3T_STONE, M_OPAQUE, RAMP(CANDY,5), 32);
         for (int i = 0; i < 4; ++i) {
             float pxx = cx + side * (12 - 8 * i), pyy = y - 3 - i, h = 46 + 10 * i;
             cylinder(pxx, pyy, 23, h, 3, 3, 6, 1);
         }
     }
-    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 24);
+    material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 24);
     box(x - 48, x + 48, back - 3, front + 3, 0, 7);
-    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,6), 24);
+    material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,6), 24);
     box(x - 23, x + 23, front + 3, front + 10, 0, 3.5f);
     /* Soundboard with painted notes. */
-    material(H3T_WOOD, M_OPAQUE, RAMP(MINT,2), 24);
+    material(F3T_WOOD, M_OPAQUE, RAMP(MINT,2), 24);
     box(x - 16, x + 16, back + 1, back + 3, 7, 42);
-    material(H3T_NONE, M_OPAQUE, RAMP(CANDY,6), 24);
+    material(F3T_NONE, M_OPAQUE, RAMP(CANDY,6), 24);
     box(x - 8, x - 5, back + 3, back + 4, 19, 34); box(x + 3, x + 6, back + 3, back + 4, 22, 36);
     box(x - 8, x + 6, back + 3, back + 4, 32, 35);
     /* Posts and rail. */
-    material(H3T_WOOD, M_OPAQUE, RAMP(MINT,2), 24);
+    material(F3T_WOOD, M_OPAQUE, RAMP(MINT,2), 24);
     for (int sx = -1; sx <= 1; sx += 2) {
         cylinder(x + sx * 41, front, 7, 47, 2.5f, 2.5f, 6, 0);
         cylinder(x + sx * 41, back + 3, 7, 47, 2.5f, 2.5f, 6, 0);
     }
-    material(H3T_WOOD, M_OPAQUE, RAMP(MINT,3), 24);
+    material(F3T_WOOD, M_OPAQUE, RAMP(MINT,3), 24);
     box(x - 41, x - 23, front - 1, front + 1, 19, 22);
     box(x + 23, x + 41, front - 1, front + 1, 19, 22);
     box(x - 41, x + 41, back + 2, back + 4, 19, 22);
@@ -972,20 +1058,20 @@ static void bandstand(void)
     P3 ridge = {x, back + 11, crown};
     P3 west = {x - 55, front - 12, eave}, east = {x + 55, front - 12, eave};
     P3 l = {x - 40, lip, eave}, r = {x + 40, lip, eave};
-    material(H3T_ROOF, M_OPAQUE, RAMP(MINT,3), 22);
+    material(F3T_ROOF, M_OPAQUE, RAMP(MINT,3), 22);
     tri_auto((P3){x - 48, back - 5, eave}, ridge, west, 1);
     tri_auto(east, ridge, (P3){x + 48, back - 5, eave}, 1);
     tri_auto(west, ridge, l, 1);
     tri_auto(r, ridge, east, 1);
     tri_auto(l, ridge, r, 1);
     tri_auto((P3){x + 48, back - 5, eave}, ridge, (P3){x - 48, back - 5, eave}, 1);
-    material(H3T_NONE, M_OPAQUE, RAMP(CANDY,5), 24);
+    material(F3T_NONE, M_OPAQUE, RAMP(CANDY,5), 24);
     box(x - 40, x + 40, lip - 1, lip + 1, 42, 47);
-    material(H3T_NONE, M_OPAQUE, RAMP(PASTEL_PINK,4), 24);
+    material(F3T_NONE, M_OPAQUE, RAMP(PASTEL_PINK,4), 24);
     for (int k = -35; k <= 35; k += 10) tri_auto((P3){x+k-5,lip+1.5f,43}, (P3){x+k+5,lip+1.5f,43}, (P3){x+k,lip+1.5f,37}, 0);
-    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 24);
+    material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 24);
     cylinder(x, back + 11, crown - 2, crown + 15, 1.5f, 1.2f, 4, 0);
-    material(H3T_NONE, M_OPAQUE, RAMP(PASTEL_PINK,3), 24);
+    material(F3T_NONE, M_OPAQUE, RAMP(PASTEL_PINK,3), 24);
     tri_auto((P3){x+1,back+11,crown+15}, (P3){x+18,back+11,crown+12}, (P3){x+1,back+11,crown+6}, 0);
     sign(x, lip + 2, 49, 17, 3);
 }
@@ -993,22 +1079,22 @@ static void bandstand(void)
 static void mill_house(void)
 {
     begin_object(O_BUILDING, 70, 245, 155, 300, 70);
-    material(H3T_STONE, M_OPAQUE, RAMP(STONE,5), 20);
+    material(F3T_STONE, M_OPAQUE, RAMP(STONE,5), 20);
     box(77, 127, 253, 291, -4, 12);
-    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 24);
+    material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 24);
     box(79, 125, 255, 289, 12, 42);
     window_pane(92, 108, 289, 18, 34);
-    material(H3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 24);
+    material(F3T_PLASTER, M_OPAQUE, RAMP(BONE,6), 24);
     gable_ends_x(79, 125, 255, 289, 42, 42);
     tri_auto((P3){79,289,42}, (P3){101,289,60}, (P3){125,289,42}, 0);
     tri_auto((P3){79,255,42}, (P3){101,255,60}, (P3){125,255,42}, 0);
-    material(H3T_ROOF, M_OPAQUE, RAMP(MINT,4), 22);
+    material(F3T_ROOF, M_OPAQUE, RAMP(MINT,4), 22);
     quad_auto((P3){73,250,42}, (P3){101,250,60}, (P3){101,294,60}, (P3){73,294,42});
     quad_auto((P3){101,250,60}, (P3){131,250,42}, (P3){131,294,42}, (P3){101,294,60});
-    material(H3T_STONE, M_OPAQUE, RAMP(STONE,5), 20);
+    material(F3T_STONE, M_OPAQUE, RAMP(STONE,5), 20);
     box(82, 90, 269, 282, 45, 66);
     box(76, 96, 276, 301, -4, 15);
-    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,4), 24);
+    material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,4), 24);
     box(83, 144, 278, 291, 12, 20);
     box(141, 149, 286, 295, -3, 32);
 }
@@ -1027,22 +1113,22 @@ static void survey_basin(void)
         float ax = x + rim[i][0], ay = y + rim[i][1], bx = x + rim[i+1][0], by = y + rim[i+1][1];
         float ix = x + rim[i][0]*0.86f, iy = y + rim[i][1]*0.86f, jx = x + rim[i+1][0]*0.86f, jy = y + rim[i+1][1]*0.86f;
         float az = ground(ax, ay), bz = ground(bx, by);
-        material(H3T_SOIL, M_OPAQUE, i < 6 ? RAMP(BONE,6) : RAMP(PEACH,4), 32);
+        material(F3T_SOIL, M_OPAQUE, i < 6 ? RAMP(BONE,6) : RAMP(PEACH,4), 32);
         quad_auto((P3){ax,ay,az+0.5f}, (P3){bx,by,bz+0.5f}, (P3){(bx+jx)/2,(by+jy)/2,bz+6}, (P3){(ax+ix)/2,(ay+iy)/2,az+6});
         quad_auto((P3){(ax+ix)/2,(ay+iy)/2,az+6}, (P3){(bx+jx)/2,(by+jy)/2,bz+6}, (P3){jx,jy,ground(jx,jy)+0.5f}, (P3){ix,iy,ground(ix,iy)+0.5f});
     }
     /* The bed and the two toe impressions, pressed into it. */
     float z = ground(x, y) + 0.4f;
-    material(H3T_SAND, M_OPAQUE, RAMP(PEACH,5), 32);
+    material(F3T_SAND, M_OPAQUE, RAMP(PEACH,5), 32);
     P3 bed[7] = {{x-47,y-16,z},{x-24,y-37,z},{x+19,y-39,z},{x+47,y-15,z},{x+41,y+14,z},{x+13,y+33,z},{x-27,y+29,z}};
     float up[3] = {0, 0, 1};
     poly(bed, 7, up, 0.95f);
     for (int side = -1; side <= 1; side += 2) {
-        material(H3T_SOIL, M_OPAQUE, RAMP(WOOD,2), 32);
+        material(F3T_SOIL, M_OPAQUE, RAMP(WOOD,2), 32);
         P3 outer[6] = {{x+side*13,y-27,z+0.2f},{x+side*26,y-17,z+0.2f},{x+side*36,y+12,z+0.2f},
                        {x+side*32,y+25,z+0.2f},{x+side*13,y+18,z+0.2f},{x+side*5,y-5,z+0.2f}};
         poly(outer, 6, up, 0.7f);
-        material(H3T_SOIL, M_OPAQUE, RAMP(PEACH,4), 32);
+        material(F3T_SOIL, M_OPAQUE, RAMP(PEACH,4), 32);
         P3 inner[5] = {{x+side*14,y-16,z+0.4f},{x+side*24,y-10,z+0.4f},{x+side*32,y+12,z+0.4f},
                        {x+side*28,y+18,z+0.4f},{x+side*15,y+11,z+0.4f}};
         poly(inner, 5, up, 0.8f);
@@ -1054,11 +1140,11 @@ static void pegs(void)
     for (int i = HOOF_PLACE_EDGE; i <= HOOF_PLACE_SAMPLE; ++i) {
         float x = anchor[i][0], y = anchor[i][1], z = ground(x, y);
         begin_object(O_LAMP, x - 4, y - 4, x + 24, y + 4, z + 34);
-        material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 16);
+        material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 16);
         box(x - 2, x + 2, y - 2, y + 2, z, z + 31);
-        material(H3T_NONE, M_OPAQUE, RAMP(CANDY,7), 16);
+        material(F3T_NONE, M_OPAQUE, RAMP(CANDY,7), 16);
         box(x - 2.5f, x + 2.5f, y - 2.5f, y + 2.5f, z + 30, z + 34);
-        material(H3T_PLASTER, M_OPAQUE, i == HOOF_PLACE_SAMPLE ? RAMP(MINT,3) : RAMP(PASTEL_PINK,4), 32);
+        material(F3T_PLASTER, M_OPAQUE, i == HOOF_PLACE_SAMPLE ? RAMP(MINT,3) : RAMP(PASTEL_PINK,4), 32);
         tri_auto((P3){x+2,y,z+31}, (P3){x+22,y+2,z+26}, (P3){x+2,y,z+20}, 0);
     }
 }
@@ -1076,26 +1162,21 @@ static void pond_floor(void)
             if (pond_sec[p][i].r > x1) x1 = (float)pond_sec[p][i].r;
         }
         begin_object(O_GROUND, x0, y0, x1, y1, -4);
+        material(F3T_NONE, M_OPAQUE, RAMP(SKY,6), 64);
         float up[3] = {0, 0, 1};
-#ifndef HOOF_PVR_FIELD
-        material(H3T_NONE, M_OPAQUE, RAMP(SKY,6), 64);
+        /* (The PVR drew this backdrop over nearer land only while its
+         * opaque headers had depth writes off: KOS's depth.write field is
+         * the disable bit. With depth written it stays behind, as on the GS.) */
         P3 f[4] = {{x0-400,y0-900,-260}, {x1+400,y0-900,-260}, {x1+400,y1+60,-260}, {x0-400,y1+60,-260}};
         poly(f, 4, up, 1);
-#endif
-        /* This oversized GS reflection backdrop extends as much as 900
-         * world units past the shoreline. On pinned Flycast the opaque
-         * PVR backdrop covers nearer land and cottage walls despite their
-         * higher inverse depth. Use the sky already behind the scene
-         * as the PVR reflection background; keep the bounded water and
-         * actual reflective geometry in both renderers. */
         /* The water surface over the whole pond. */
-        material(H3T_WATER, M_WATER, RAMP(SKY,4), 48);
+        material(F3T_WATER, M_WATER, RAMP(SKY,4), 48);
         P3 w[4] = {{x0-4,y0-4,-4}, {x1+4,y0-4,-4}, {x1+4,y1+4,-4}, {x0-4,y1+4,-4}};
         poly(w, 4, up, 1);
         /* Reeds and lily pads on the shelf. */
         float tx = pond_tree[p][0], ty = pond_tree[p][1];
         begin_object(O_TREE, tx - 40, ty, tx + 60, ty + 60, 20);
-        material(H3T_NONE, M_OPAQUE, RAMP(GRASS,3), 32);
+        material(F3T_NONE, M_OPAQUE, RAMP(GRASS,3), 32);
         for (int j = 0; j < 3; ++j) {
             float ax = tx + 29 + 10 * j, ay = ty + 36 + (j & 1) * 12;
             P3 pad[5] = {{ax-6,ay,-3.5f},{ax-2,ay-6,-3.5f},{ax+7,ay-1,-3.5f},{ax+3,ay+5,-3.5f},{ax-3,ay+4,-3.5f}};
@@ -1103,9 +1184,9 @@ static void pond_floor(void)
         }
         for (int j = 0; j < 4; ++j) {
             float bx = tx - 30 + 5 * j, by = ty + 14 + (j & 1) * 3, h = 12 + j * 3;
-            material(H3T_NONE, M_OPAQUE, RAMP(GRASS,2), 16);
+            material(F3T_NONE, M_OPAQUE, RAMP(GRASS,2), 16);
             box(bx, bx + 1.5f, by, by + 1.5f, -4, h);
-            material(H3T_NONE, M_OPAQUE, RAMP(WOOD,3), 16);
+            material(F3T_NONE, M_OPAQUE, RAMP(WOOD,3), 16);
             cylinder(bx + 0.7f, by + 0.7f, h - 2, h + 5, 1.6f, 1.2f, 4, 0);
         }
     }
@@ -1115,7 +1196,7 @@ static void woodland(void)
 {
     /* A ring of cut-out tree cards beyond the hedges, so the park sits in
      * woodland that fades into the fog. */
-    material(H3T_LEAF, M_CUTOUT, RAMP(MINT,3), 64);
+    material(F3T_LEAF, M_CUTOUT, RAMP(MINT,3), 64);
     for (int i = 0; i < 46; ++i) {
         float x = -260 + i * 46 + (i * 37 % 23), y = -150 - (i * 53 % 90);
         float s = 90 + (i * 29 % 50);
@@ -1136,7 +1217,7 @@ static void sort_pool(Pool *pl, WV *tv, uint8_t *tb, uint16_t *to)
     for (unsigned i = 0; i < pl->n; ++i) count[pl->bucket[i] + 1]++;
     for (int b = 0; b < BUCKETS; ++b) count[b + 1] += count[b];
     memcpy(pl->start, count, sizeof pl->start);
-#ifdef HOOF_PVR_FIELD
+#ifdef F3_SORT_IN_PLACE
     if (pl == &world) {
         /* Compute every destination before moving anything. Assigning
          * slots in emission order keeps the original stable bucket order. */
@@ -1167,10 +1248,10 @@ static void sort_pool(Pool *pl, WV *tv, uint8_t *tb, uint16_t *to)
     }
 }
 
-unsigned h3_field_init(unsigned tbp_base, uint64_t zbuf_reg)
+static void build_runs(void);
+void f3_field_init(void)
 {
-    zbuf_value = zbuf_reg;
-    unsigned end = h3_tex_init(tbp_base);
+    f3_tex_init();
     for (int y = 0; y < MH; ++y) for (int x = 0; x < MW; ++x) tile[y][x] = hoof_slice_tile((unsigned)x, (unsigned)y);
     for (int i = 0; i < HOOF_PLACES; ++i) hoof_slice_anchor((HoofSlicePlace)i, &anchor[i][0], &anchor[i][1]);
     for (unsigned p = 0; p < 3 && p < hoof_park_pond_count(); ++p) {
@@ -1215,50 +1296,54 @@ unsigned h3_field_init(unsigned tbp_base, uint64_t zbuf_reg)
     bandstand();
     avenue_fixtures();
     pegs();
-    sort_pool(&world, sort_v, sort_b, sort_o);
-    world.v = sort_v; world.bucket = sort_b; world.obj = sort_o;
-#ifdef HOOF_PVR_FIELD
-    /* Reuse the now-dead permutation for the end of each material/object
-     * run. Mark only exact ABC, ACD pairs with identical UVs and lighting. */
-    for (unsigned i = world.n; i-- > 0;) {
-        int same = i+1 < world.n && sort_b[i] == sort_b[i+1] && sort_o[i] == sort_o[i+1];
-        sort_destination[i] = same ? sort_destination[i+1] : (uint16_t)(i+1);
-    }
-    for (unsigned i = 0; i < world.n; ++i) {
-        int same = sort_destination[i] > i+1;
-        WV *v = &sort_v[3*i];
-        sort_b[i] = same && !memcmp(v, v+3, sizeof *v) && !memcmp(v+2,v+4,sizeof *v);
+#ifdef F3_CULL_BACK
+    {
+        /* The planes follow their triangles into bucket order. */
+        unsigned count[BUCKETS + 1] = {0};
+        for (unsigned i = 0; i < world.n; ++i) count[world.bucket[i] + 1]++;
+        for (int b = 0; b < BUCKETS; ++b) count[b + 1] += count[b];
+        for (unsigned i = 0; i < world.n; ++i) memcpy(world_pl[count[world.bucket[i]]++], static_pl[i], sizeof static_pl[i]);
     }
 #endif
-    return end;
+    sort_pool(&world, sort_v, sort_b, sort_o);
+    world.v = sort_v; world.bucket = sort_b; world.obj = sort_o;
+    build_runs();
 }
 
-unsigned h3_field_static_triangles(void) { return world.n; }
+unsigned f3_field_static_triangles(void) { return world.n; }
+unsigned f3_field_objects(void) { return object_count; }
 
 /* ---- Per frame --------------------------------------------------------- */
 static float cam_x, cam_y, cam_z;
-static H3Stats *stats;
+static F3Stats *stats;
 static const uint8_t fog_rgb[2][3] = {{196, 214, 230}, {150, 112, 160}};
+const uint8_t *f3_fog_rgb(int dusk) { return fog_rgb[dusk ? 1 : 0]; }
 
 typedef struct { float vx, vy, d, u, v; uint8_t c[4]; } CV;
 
-static void project(H3Packet *p, const CV *c, int textured)
+static inline void project(const CV *c, F3Vert *out)
 {
-    H3Vert o;
+    F3Vert o;
+    /* No divide but 1/d per vertex: the EE's and SH4's dividers stall. */
     float q = 1.0f / c->d, fq = FOCAL * q;
     o.x = CX + c->vx * fq;
     o.y = HY + c->vy * fq;
-    o.q = q; o.s = c->u * q; o.t = c->v * q;
+    o.q = q;
+    o.u = c->u; o.v = c->v;
+    o.r = c->c[0]; o.g = c->c[1]; o.b = c->c[2]; o.a = c->c[3];
+#ifndef F3_LITE_VERTS
+    /* A backend built with F3_LITE_VERTS (the PVR: perspective from q,
+     * per-pixel fog) never reads s, t, z or fog. */
+    o.s = c->u * q; o.t = c->v * q;
     float z = NEAR * 60000.0f * q;
     o.z = z > 65535 ? 65535 : (uint32_t)z;
-    o.r = c->c[0]; o.g = c->c[1]; o.b = c->c[2]; o.a = c->c[3];
-    /* No divide per vertex: the EE's divider stalls the FPU. */
     float f = (c->d - FOG_START) * (1.0f / (FOG_END - FOG_START));
     f = f < 0 ? 0 : f > 1 ? 1 : f;
     o.fog = (uint8_t)(255 - f * 215);
-    (void)textured;
-    h3_vert(p, &o);
-    stats->vertices++;
+#else
+    (void)FOG_START; (void)FOG_END;
+#endif
+    *out = o;
 }
 
 static CV lerp_cv(const CV *a, const CV *b, float t)
@@ -1269,64 +1354,106 @@ static CV lerp_cv(const CV *a, const CV *b, float t)
     for (int k = 0; k < 4; ++k) r.c[k] = (uint8_t)(a->c[k] + (b->c[k] - a->c[k]) * t);
     return r;
 }
-/* Plane value >= 0 is inside: near, then the four guard-band sides. */
+/* Plane value >= 0 is inside: near, then the four guard-band sides. The
+ * GS band of 1000 pixels keeps x+2048 and y+2048 inside 4096; a backend
+ * may build with a narrower one (-DF3_GUARD=...). */
+#ifndef F3_GUARD
+#define F3_GUARD 1000.0f
+#endif
 static float plane(const CV *c, int k)
 {
-#ifdef HOOF_PVR_FIELD
-    /* PVR only needs the matte's visible field. Clip before binning so
-     * off-screen strips don't eat the tile accelerator's object lists. */
-    const float G = 0.0f, top = H3_VIEW_TOP, bottom = H3_VIEW_BOTTOM;
-#else
-    const float G = 1000.0f, top = 0.0f, bottom = H3_H;
-#endif
+    const float G = F3_GUARD;
     /* Constant slopes: a multiply per plane, not a divide. */
     switch (k) {
     case 0: return c->d - NEAR;
     case 1: return ((G + CX) * (1.0f / FOCAL)) * c->d + c->vx;
-    case 2: return ((G + H3_W - CX) * (1.0f / FOCAL)) * c->d - c->vx;
-    case 3: return ((G + HY - top) * (1.0f / FOCAL)) * c->d + c->vy;
-    default: return ((G + bottom - HY) * (1.0f / FOCAL)) * c->d - c->vy;
+    case 2: return ((G + F3_W - CX) * (1.0f / FOCAL)) * c->d - c->vx;
+    case 3: return ((G + HY) * (1.0f / FOCAL)) * c->d + c->vy;
+    default: return ((G + F3_H - HY) * (1.0f / FOCAL)) * c->d - c->vy;
     }
 }
 
-static void draw_tri(H3Packet *p, const WV *w, int textured, int inside)
+/* project() straight from a world vertex (the same arithmetic). */
+static inline void project_w(const WV *w, float d, F3Vert *o)
 {
-    CV c[3];
-    for (int i = 0; i < 3; ++i) {
-        c[i].vx = w[i].x - cam_x; c[i].vy = cam_z - w[i].z; c[i].d = cam_y - w[i].y;
-        c[i].u = w[i].u; c[i].v = w[i].v;
-        memcpy(c[i].c, w[i].c[dusk_now], 4);
+    float q = 1.0f / d, fq = FOCAL * q;
+    float vx = w->x - cam_x, vy = cam_z - w->z;
+    o->x = CX + vx * fq;
+    o->y = HY + vy * fq;
+    o->q = q;
+    o->u = w->u; o->v = w->v;
+    const uint8_t *c = w->c[dusk_now];
+    o->r = c[0]; o->g = c[1]; o->b = c[2]; o->a = c[3];
+#ifndef F3_LITE_VERTS
+    o->s = w->u * q; o->t = w->v * q;
+    float z = NEAR * 60000.0f * q;
+    o->z = z > 65535 ? 65535 : (uint32_t)z;
+    float f = (d - FOG_START) * (1.0f / (FOG_END - FOG_START));
+    f = f < 0 ? 0 : f > 1 ? 1 : f;
+    o->fog = (uint8_t)(255 - f * 215);
+#endif
+}
+
+static void draw_tri(const WV *w, int all_inside)
+{
+    float d[3] = {cam_y - w[0].y, cam_y - w[1].y, cam_y - w[2].y};
+    if (d[0] > FAR && d[1] > FAR && d[2] > FAR) return;
+    if (!all_inside) {
+        /* Quick accept: every vertex clearly inside every plane (the exact
+         * test below would find the same, so nothing it draws changes). */
+        const float kl = (F3_GUARD + CX) / FOCAL, kr = (F3_GUARD + F3_W - CX) / FOCAL;
+        const float kt = (F3_GUARD + HY) / FOCAL, kb = (F3_GUARD + F3_H - HY) / FOCAL;
+        all_inside = 1;
+        for (int i = 0; i < 3 && all_inside; ++i) {
+            float x = w[i].x - cam_x, y = cam_z - w[i].z;
+            all_inside = d[i] - NEAR > 1.0f && kl * d[i] + x > 1.0f && kr * d[i] - x > 1.0f &&
+                         kt * d[i] + y > 1.0f && kb * d[i] - y > 1.0f;
+        }
     }
-    if (c[0].d > FAR && c[1].d > FAR && c[2].d > FAR) return;
-    if (!inside) {
-#ifndef HOOF_PVR_FIELD
-        /* A GS guard band protects the coordinate conversion, but is much
-         * wider than the field. Reject fully off-screen faces before sending
-         * any vertices. Near-plane crossings still go through clipping. */
+    if (!all_inside) {
+        /* The guard band is wider than the field: reject faces wholly off
+         * the view band before any work. Near-plane crossings still clip. */
         unsigned outside = 15;
         for (int i = 0; i < 3 && outside; ++i) {
-            float d = c[i].d;
-            unsigned mask = (c[i].vx < d * (-(CX+1)/FOCAL)) |
-                ((c[i].vx > d * ((H3_W-CX+1)/FOCAL)) << 1) |
-                ((c[i].vy < d * ((H3_VIEW_TOP-HY-1)/FOCAL)) << 2) |
-                ((c[i].vy > d * ((H3_VIEW_BOTTOM-HY+1)/FOCAL)) << 3);
+            float vx = w[i].x - cam_x, vy = cam_z - w[i].z;
+            unsigned mask = (vx < d[i] * (-(CX+1)/FOCAL)) |
+                ((vx > d[i] * ((F3_W-CX+1)/FOCAL)) << 1) |
+                ((vy < d[i] * ((F3_VIEW_TOP-HY-1)/FOCAL)) << 2) |
+                ((vy > d[i] * ((F3_VIEW_BOTTOM-HY+1)/FOCAL)) << 3);
             outside &= mask;
         }
         if (outside) return;
-#endif
-        inside = 1;
-        for (int k = 0; k < 5 && inside; ++k) {
-            int out = 0;
-            for (int i = 0; i < 3; ++i) out += plane(&c[i], k) < 0;
-            if (out == 3) return;
-            if (out) inside = 0;
-        }
+    }
+    if (all_inside) {
+        F3Vert o[3];
+        project_w(&w[0], d[0], &o[0]); project_w(&w[1], d[1], &o[1]); project_w(&w[2], d[2], &o[2]);
+        f3b_tri(o);
+        stats->vertices += 3;
+        stats->triangles++;
+        return;
+    }
+    CV c[3];
+    int inside = 1;
+    for (int i = 0; i < 3; ++i) {
+        c[i].vx = w[i].x - cam_x; c[i].vy = cam_z - w[i].z; c[i].d = d[i];
+        c[i].u = w[i].u; c[i].v = w[i].v;
+        const uint8_t *wc = w[i].c[dusk_now];
+        c[i].c[0] = wc[0]; c[i].c[1] = wc[1]; c[i].c[2] = wc[2]; c[i].c[3] = wc[3];
+    }
+    for (int k = 0; k < 5 && inside; ++k) {
+        int out = 0;
+        for (int i = 0; i < 3; ++i) out += plane(&c[i], k) < 0;
+        if (out == 3) return;
+        if (out) inside = 0;
     }
     if (inside) {
 #ifdef H3_DEBUG
         { extern int h3_dbg_tri; if ((int)stats->triangles == h3_dbg_tri) { extern void h3_dbg_print(const WV *); h3_dbg_print(w); } }
 #endif
-        for (int i = 0; i < 3; ++i) project(p, &c[i], textured);
+        F3Vert o[3];
+        for (int i = 0; i < 3; ++i) project(&c[i], &o[i]);
+        f3b_tri(o);
+        stats->vertices += 3;
         stats->triangles++;
         return;
     }
@@ -1350,102 +1477,77 @@ static void draw_tri(H3Packet *p, const WV *w, int textured, int inside)
     { extern int h3_dbg_tri; if ((int)stats->triangles <= h3_dbg_tri && (int)stats->triangles + n - 2 > h3_dbg_tri) { extern void h3_dbg_print(const WV *); printf("clipped "); h3_dbg_print(w); } }
 #endif
     for (int i = 1; i + 1 < n; ++i) {
-        project(p, &a[0], textured); project(p, &a[i], textured); project(p, &a[i+1], textured);
+        F3Vert o[3];
+        project(&a[0], &o[0]); project(&a[i], &o[1]); project(&a[i+1], &o[2]);
+        f3b_tri(o);
+        stats->vertices += 3;
         stats->triangles++;
     }
 }
 
-static void bucket_state(H3Packet *p, int bucket)
+static void bucket_state(int bucket)
 {
-    int mode = bucket / (H3T_COUNT + 1), tex = bucket % (H3T_COUNT + 1);
-    unsigned prim = H3_TRI | H3_IIP | H3_FGE;
-    if (tex != H3T_NONE) {
-        const H3Tex *t = &h3_tex[tex];
-        unsigned tw = 0, th = 0;
-        while ((1u << tw) < t->w) ++tw;
-        while ((1u << th) < t->h) ++th;
-        unsigned nearest = tex == H3T_RES0 || tex == H3T_RES1 || tex == H3T_SIGN;
-        h3_ad(p, H3_TEX0, h3_tex0(t->tbp, t->w >= 64 ? t->w / 64 : 1, tw, th, 1));
-        h3_ad(p, H3_TEX1, nearest ? 0 : (1u << 5) | (1u << 6));
-        h3_ad(p, H3_CLAMP, (tex == H3T_BLOB || tex == H3T_GLOW || tex >= H3T_SIGN) ? 5 : 0);
-        prim |= H3_TME;
-    }
-    uint64_t zb = zbuf_value;
-    unsigned ate = 0, aref = 0;
-    switch (mode) {
-    case M_CUTOUT: ate = 1; aref = 0x40; break;
-    case M_DECAL: case M_WATER:
-        prim |= H3_ABE; zb |= (uint64_t)1 << 32;
-        h3_ad(p, H3_ALPHA, h3_alpha(0, 1, 0, 1, 0)); break;
-    case M_ADD:
-        prim |= H3_ABE; zb |= (uint64_t)1 << 32;
-        h3_ad(p, H3_ALPHA, h3_alpha(0, 2, 0, 1, 0)); break;
-    }
-    h3_ad(p, H3_ZBUF, zb);
-    h3_ad(p, H3_TEST, h3_test(ate, 6, aref, 2));
-    h3_begin(p, prim);
+    int mode = bucket / (F3T_COUNT + 1), tex = bucket % (F3T_COUNT + 1);
+    static const uint8_t to_f3[M_MODES] = {F3M_OPAQUE, F3M_CUTOUT, F3M_DECAL, F3M_WATER, F3M_ADD};
+    F3State st = {F3_TRIS, (uint8_t)tex, to_f3[mode], F3F_GOURAUD | F3F_FOG};
+    if (tex == F3T_RES0 || tex == F3T_RES1 || tex == F3T_SIGN) st.flags |= F3F_NEAREST;
+    if (tex == F3T_BLOB || tex == F3T_GLOW || tex >= F3T_SIGN) st.flags |= F3F_CLAMP;
+    f3b_state(&st);
 }
 
-#ifdef HOOF_PVR_FIELD
-/* When a tree or station straddles the border, most of its individual
- * faces are still wholly inside or wholly outside the screen. Keep the
- * full polygon clipper only for genuine crossings. */
-static int classify(const WV *v, int quad)
+/* The static world as runs of one object's triangles inside a bucket, so
+ * a frame skips a hidden object's triangles without visiting each. */
+enum { RUNS = 12000 };
+static uint16_t run_obj[RUNS];
+static uint32_t run_end[RUNS];
+static unsigned run_first[BUCKETS + 1], runs_ok;
+static void build_runs(void)
 {
-    unsigned any=0, common=63;
-    for (int i=0; i<3+quad; ++i) {
-        const WV *a=v+(i==3 ? 5 : i);
-        float d=cam_y-a->y, x=a->x-cam_x, y=cam_z-a->z;
-        unsigned code=(d < NEAR) | ((d > FAR)<<1) |
-            ((x < -(CX/FOCAL)*d)<<2) | ((x > ((H3_W-CX)/FOCAL)*d)<<3) |
-            ((y < ((H3_VIEW_TOP-HY)/FOCAL)*d)<<4) | ((y > ((H3_VIEW_BOTTOM-HY)/FOCAL)*d)<<5);
-        common &= code; any |= code;
+    unsigned n = 0;
+    runs_ok = 0;
+    for (int b = 0; b < BUCKETS; ++b) {
+        run_first[b] = n;
+        for (unsigned i = world.start[b]; i < world.start[b + 1]; ++i) {
+            if (n > run_first[b] && run_obj[n - 1] == world.obj[i]) { run_end[n - 1] = i + 1; continue; }
+            if (n >= RUNS) return;
+            run_obj[n] = world.obj[i]; run_end[n] = i + 1; ++n;
+        }
     }
-    return common ? -1 : any ? 0 : 1;
+    run_first[BUCKETS] = n;
+    runs_ok = 1;
 }
-#endif
 
-static void draw_pool(H3Packet *p, const Pool *pl, int mode_from, int mode_to)
+static void draw_pool(const Pool *pl, int mode_from, int mode_to)
 {
-    for (int b = mode_from * (H3T_COUNT + 1); b < (mode_to + 1) * (H3T_COUNT + 1); ++b) {
+    for (int b = mode_from * (F3T_COUNT + 1); b < (mode_to + 1) * (F3T_COUNT + 1); ++b) {
         unsigned s = pl->start[b], e = pl->start[b + 1];
         int open = 0;
+        if (pl == &world && runs_ok) {
+            unsigned i = s;
+            for (unsigned r = run_first[b]; r < run_first[b + 1]; i = run_end[r++]) {
+                const Object *o = &objects[run_obj[r]];
+                if (o->hidden) continue;
+                for (unsigned k = i; k < run_end[r]; ++k) {
+#ifdef F3_CULL_BACK
+                    const float *w = world_pl[k];
+                    if (w[0] * cam_x + w[1] * cam_y + w[2] * cam_z + w[3] < 0) continue;
+#endif
+                    if (!open) { bucket_state(b); open = 1; }
+                    draw_tri(&pl->v[k*3], o->inside);
+                }
+            }
+            continue;
+        }
         for (unsigned i = s; i < e; ++i) {
-            const Object *o = &objects[pl->obj[i]];
-            if (o->hidden) {
-#ifdef HOOF_PVR_FIELD
-                if (pl == &world) i = sort_destination[i]-1;
-#endif
-                continue;
+            if (objects[pl->obj[i]].hidden) continue;
+#ifdef F3_CULL_BACK
+            if (pl == &world) {
+                const float *w = world_pl[i];
+                if (w[0] * cam_x + w[1] * cam_y + w[2] * cam_z + w[3] < 0) continue;
             }
-            if (!open) { bucket_state(p, b); open = 1; }
-            const WV *w = &pl->v[i*3];
-            const int textured = b % (H3T_COUNT + 1) != H3T_NONE;
-#ifdef HOOF_PVR_FIELD
-            if (pl == &world && o->inside) {
-                unsigned end = sort_destination[i];
-                dc_hoof_mesh_run(p, w, &sort_b[i], end-i, dusk_now, cam_x, cam_y, cam_z);
-                i = end-1;
-            } else {
-                uint8_t quad = pl == &world ? sort_b[i] : 0;
-                int test = classify(w, quad);
-                if (test>0) dc_hoof_mesh_run(p,w,&quad,1+quad,dusk_now,cam_x,cam_y,cam_z);
-                else if (!test) {
-                    draw_tri(p,w,textured,0);
-                    if (quad) draw_tri(p,w+3,textured,0);
-                }
-                i += quad;
-            }
-#else
-            if (pl == &world && o->inside) {
-                for (int j=0; j<3; ++j) {
-                    CV v = {w[j].x - cam_x, cam_z - w[j].z, cam_y - w[j].y, w[j].u, w[j].v, {0}};
-                    memcpy(v.c, w[j].c[dusk_now], 4);
-                    project(p, &v, textured);
-                }
-                stats->triangles++;
-            } else draw_tri(p, w, textured, 0);
 #endif
+            if (!open) { bucket_state(b); open = 1; }
+            draw_tri(&pl->v[i*3], objects[pl->obj[i]].inside);
         }
     }
 }
@@ -1473,8 +1575,8 @@ static int box_inside(const Object *o)
 
 static void cull(int walker_x, int walker_y)
 {
-#ifdef HOOF_PVR_FIELD
-    const int tree_range = 430;
+#ifdef F3_LOD
+    const int tree_range = 430;      /* near trees end sooner on the PVR */
 #else
     const int tree_range = 560;
 #endif
@@ -1484,8 +1586,8 @@ static void cull(int walker_x, int walker_y)
         int hide = far_d < NEAR || near_d > FAR;
         /* Bounds already include every static vertex. Keep a two-pixel
          * guard at the edges and reject geometry fully below the HUD. */
-        if (cam_z > o->z1 && (cam_z-o->z1)*FOCAL > (H3_VIEW_BOTTOM-HY+2)*far_d) hide = 1;
-        float reach = far_d * ((H3_W - CX + 2) / FOCAL);
+        if (cam_z > o->z1 && (cam_z-o->z1)*FOCAL > (F3_VIEW_BOTTOM-HY+2)*far_d) hide = 1;
+        float reach = far_d * ((F3_W - CX + 2) / FOCAL);
         float reach_l = far_d * ((CX + 2) / FOCAL);
         if (!hide && (o->x0 > cam_x + reach || o->x1 < cam_x - reach_l)) hide = 1;
         if (!hide && o->kind >= O_HOME && o->kind <= O_BANDSTAND &&
@@ -1500,6 +1602,12 @@ static void cull(int walker_x, int walker_y)
             o->x0 < cam_x + 60 && o->x1 > cam_x - SHOULDER - 90) hide = 1;
         if (!hide && o->kind == O_TREE_FAR && near_d <= tree_range) hide = 1;
         if (!hide && o->kind == O_MIRROR && near_d > 700) hide = 1;
+#ifdef F3_LOD
+        if (!hide && o->kind == O_GROUND_NEAR && near_d > F3_LOD_GROUND) hide = 1;
+        if (!hide && o->kind == O_GROUND_FAR && near_d <= F3_LOD_GROUND) hide = 1;
+        if (!hide && o->kind == O_KERB && near_d > F3_LOD_KERB) hide = 1;
+        if (!hide && o->kind == O_TREE_FAR && near_d > F3_LOD_TREE_FAR) hide = 1;
+#endif
         o->hidden = (uint8_t)hide;
         /* A bounding box is strictly inside when even its nearest face
          * fits the frustum. Dynamic objects bypass this frame's bounds. */
@@ -1507,54 +1615,59 @@ static void cull(int walker_x, int walker_y)
     }
 }
 
-static void sky(H3Packet *p, const H3View *v)
+static void sky_vert(F3Vert *v)
+{
+    v->u = v->s; v->v = v->t;
+    f3b_vert(v);
+}
+static void sky_state(int prim, int tex, int mode, int flags)
+{
+    F3State st = {(uint8_t)prim, (uint8_t)tex, (uint8_t)mode, (uint8_t)flags};
+    f3b_state(&st);
+}
+
+/* The backdrop: gradient bands (opaque pass), the sun glow and drifting
+ * clouds (blend pass), then two ranges of hills (opaque pass). */
+static void sky(const F3View *v, unsigned passes)
 {
     int dusk = v->dusk;
     static const uint8_t top[2][3] = {{92, 150, 214}, {58, 44, 104}};
     static const uint8_t mid[2][3] = {{150, 196, 236}, {200, 104, 132}};
     const uint8_t *fog = fog_rgb[dusk];
-    h3_ad(p, H3_TEST, h3_test(0, 1, 0, 1));    /* z always: clears depth */
-    h3_ad(p, H3_ZBUF, zbuf_value);
-    h3_ad(p, H3_SCISSOR, (uint64_t)(H3_W-1) << 16 | (uint64_t)H3_VIEW_TOP << 32 | (uint64_t)(H3_VIEW_BOTTOM-1) << 48);
-    h3_begin(p, H3_TRI | H3_IIP);
-    float ys[4] = {H3_VIEW_TOP, HY - 34, HY + 2, H3_VIEW_BOTTOM};
-    const uint8_t *cols[4] = {top[dusk], mid[dusk], fog, fog};
-    for (int band = 0; band < 3; ++band) {
-        H3Vert a = {0, ys[band], 0, 0, 1, 0, cols[band][0], cols[band][1], cols[band][2], 128, 255};
-        H3Vert b = a; b.x = H3_W;
-        H3Vert c = {H3_W, ys[band+1], 0, 0, 1, 0, cols[band+1][0], cols[band+1][1], cols[band+1][2], 128, 255};
-        H3Vert d = c; d.x = 0;
-        h3_vert(p, &a); h3_vert(p, &b); h3_vert(p, &c);
-        h3_vert(p, &a); h3_vert(p, &c); h3_vert(p, &d);
+    if (passes & F3_PASS_OPAQUE) {
+        sky_state(F3_TRIS, F3T_NONE, F3M_SKY, F3F_GOURAUD);
+        float ys[4] = {F3_VIEW_TOP, HY - 34, HY + 2, F3_VIEW_BOTTOM};
+        const uint8_t *cols[4] = {top[dusk], mid[dusk], fog, fog};
+        for (int band = 0; band < 3; ++band) {
+            F3Vert a = {0, ys[band], 0, 0, 1, 0, cols[band][0], cols[band][1], cols[band][2], 128, 255, 0, 0};
+            F3Vert b = a; b.x = F3_W;
+            F3Vert c = {F3_W, ys[band+1], 0, 0, 1, 0, cols[band+1][0], cols[band+1][1], cols[band+1][2], 128, 255, 0, 0};
+            F3Vert d = c; d.x = 0;
+            sky_vert(&a); sky_vert(&b); sky_vert(&c);
+            sky_vert(&a); sky_vert(&c); sky_vert(&d);
+        }
     }
-    /* Sun glow and drifting clouds, both scrolling with the camera. */
-    h3_ad(p, H3_ZBUF, zbuf_value | (uint64_t)1 << 32);
-    const H3Tex *g = &h3_tex[H3T_GLOW];
-    h3_ad(p, H3_TEX0, h3_tex0(g->tbp, 1, 5, 5, 1));
-    h3_ad(p, H3_TEX1, (1u << 5) | (1u << 6));
-    h3_ad(p, H3_CLAMP, 5);
-    h3_ad(p, H3_ALPHA, h3_alpha(0, 2, 0, 1, 0));
-    h3_begin(p, H3_SPRITE | H3_TME | H3_ABE);
-    float sx = 470 - cam_x / 28.0f, sy = dusk ? HY - 24 : HY - 62, r = dusk ? 44 : 27;
-    H3Vert s0 = {sx - r, sy - r, 0, 0, 1, 1, dusk ? 255 : 200, dusk ? 150 : 190, dusk ? 90 : 150, 128, 255};
-    H3Vert s1 = s0; s1.x = sx + r; s1.y = sy + r; s1.s = 1; s1.t = 1;
-    h3_vert(p, &s0); h3_vert(p, &s1);
-    const H3Tex *c = &h3_tex[H3T_CLOUD];
-    h3_ad(p, H3_TEX0, h3_tex0(c->tbp, 1, 6, 5, 1));
-    h3_ad(p, H3_ALPHA, h3_alpha(0, 1, 0, 1, 0));
-    h3_begin(p, H3_SPRITE | H3_TME | H3_ABE);
-    for (int i = 0; i < 7; ++i) {
-        float w = h3_cloud_width((unsigned)i), h = w * 0.36f;
-        float x = h3_cloud_x((unsigned)i, v->clock, cam_x);
-        if (x >= H3_W || x + w <= 0.0f) continue;
-        float y = H3_VIEW_TOP + 6 + (i * 37 % 52);
-        H3Vert a = {x, y, 0, 0, 1, 0, dusk ? 131 : 123, dusk ? 82 : 127, dusk ? 104 : 130, dusk ? 78 : 98, 255};
-        H3Vert b = a; b.x = x + w; b.y = y + h; b.s = 1; b.t = 1;
-        h3_vert(p, &a); h3_vert(p, &b);
+    if (passes & F3_PASS_BLEND) {
+        /* Sun glow and drifting clouds, both scrolling with the camera. */
+        sky_state(F3_SPRITES, F3T_GLOW, F3M_SKY_ADD, F3F_CLAMP);
+        float sx = 470 - cam_x / 28.0f, sy = dusk ? HY - 24 : HY - 62, r = dusk ? 44 : 27;
+        F3Vert s0 = {sx - r, sy - r, 0, 0, 1, 1, dusk ? 255 : 200, dusk ? 150 : 190, dusk ? 90 : 150, 128, 255, 0, 0};
+        F3Vert s1 = s0; s1.x = sx + r; s1.y = sy + r; s1.s = 1; s1.t = 1;
+        sky_vert(&s0); sky_vert(&s1);
+        sky_state(F3_SPRITES, F3T_CLOUD, F3M_SKY_BLEND, F3F_CLAMP);
+        for (int i = 0; i < 7; ++i) {
+            float w = f3_cloud_width((unsigned)i), h = w * 0.36f;
+            float x = f3_cloud_x((unsigned)i, v->clock, cam_x);
+            if (x >= F3_W || x + w <= 0.0f) continue;
+            float y = F3_VIEW_TOP + 6 + (i * 37 % 52);
+            F3Vert a = {x, y, 0, 0, 1, 0, dusk ? 131 : 123, dusk ? 82 : 127, dusk ? 104 : 130, dusk ? 78 : 98, 255, 0, 0};
+            F3Vert b = a; b.x = x + w; b.y = y + h; b.s = 1; b.t = 1;
+            sky_vert(&a); sky_vert(&b);
+        }
     }
+    if (!(passes & F3_PASS_OPAQUE)) return;
     /* Two ranges of hills, far and near, with parallax. */
-    h3_ad(p, H3_ZBUF, zbuf_value);
-    h3_begin(p, H3_TRI | H3_IIP);
+    sky_state(F3_TRIS, F3T_NONE, F3M_SKY, F3F_GOURAUD);
     for (int layer = 0; layer < 2; ++layer) {
         float shift = cam_x / (layer ? 9.0f : 22.0f);
         uint8_t hc[3], lc[3];
@@ -1565,16 +1678,16 @@ static void sky(H3Packet *p, const H3View *v)
         }
         float origin = -16 + shift;
         float h0 = (layer ? 18 : 30) + (layer ? 10 : 16) * sinf(origin * (layer ? 0.011f : 0.006f)) + 7 * sinf(origin * 0.029f + layer);
-        for (int x = -16; x < H3_W + 16; x += 16) {
+        for (int x = -16; x < F3_W + 16; x += 16) {
             float wx1 = x + 16 + shift;
             float h1 = (layer ? 18 : 30) + (layer ? 10 : 16) * sinf(wx1 * (layer ? 0.011f : 0.006f)) + 7 * sinf(wx1 * 0.029f + layer);
             float base = HY + 3;
-            H3Vert a = {(float)x, base - h0, 0, 0, 1, 1, hc[0], hc[1], hc[2], 128, 255};
-            H3Vert b = {(float)x + 16, base - h1, 0, 0, 1, 1, hc[0], hc[1], hc[2], 128, 255};
-            H3Vert c2 = {(float)x + 16, base, 0, 0, 1, 1, lc[0], lc[1], lc[2], 128, 255};
-            H3Vert d = {(float)x, base, 0, 0, 1, 1, lc[0], lc[1], lc[2], 128, 255};
-            h3_vert(p, &a); h3_vert(p, &b); h3_vert(p, &c2);
-            h3_vert(p, &a); h3_vert(p, &c2); h3_vert(p, &d);
+            F3Vert a = {(float)x, base - h0, 0, 0, 1, 1, hc[0], hc[1], hc[2], 128, 255, 0, 0};
+            F3Vert b = {(float)x + 16, base - h1, 0, 0, 1, 1, hc[0], hc[1], hc[2], 128, 255, 0, 0};
+            F3Vert c2 = {(float)x + 16, base, 0, 0, 1, 1, lc[0], lc[1], lc[2], 128, 255, 0, 0};
+            F3Vert d = {(float)x, base, 0, 0, 1, 1, lc[0], lc[1], lc[2], 128, 255, 0, 0};
+            sky_vert(&a); sky_vert(&b); sky_vert(&c2);
+            sky_vert(&a); sky_vert(&c2); sky_vert(&d);
             h0 = h1;
         }
     }
@@ -1605,11 +1718,11 @@ static void upload_resident(int slot, const DoomoImage *img)
         for (int k = 0; k < 4; ++k) {
             int c[3], px = 2*x + (k & 1), py = 2*y + (k >> 1);
             if (!o[k]) continue;
-            h3_rgb(o[k], c);
+            f3_rgb(o[k], c);
             res_pix[py*32 + px] = (uint32_t)c[0] | (uint32_t)c[1] << 8 | (uint32_t)c[2] << 16 | 0x80u << 24;
         }
     }
-    h3_upload(h3_tex[slot ? H3T_RES1 : H3T_RES0].tbp, 32, 64, res_pix);
+    f3b_upload(slot ? F3T_RES1 : F3T_RES0, 32, 64, res_pix);
 }
 
 static void dyn_light(uint8_t c[2][4], int r, int g, int b, int a)
@@ -1619,7 +1732,7 @@ static void dyn_light(uint8_t c[2][4], int r, int g, int b, int a)
 
 static void billboard(int tex, float x, float y, float z, float w, float h, float v1, int r, int g, int b, int a)
 {
-    cur_tex = tex; cur_mode = (tex == H3T_GLOW) ? M_ADD : M_CUTOUT;
+    cur_tex = tex; cur_mode = (tex == F3T_GLOW) ? M_ADD : M_CUTOUT;
     WV p[4] = {{x - w/2, y, z, 0, v1, {{0}}}, {x + w/2, y, z, 1, v1, {{0}}},
                {x + w/2, y, z + h, 1, 0, {{0}}}, {x - w/2, y, z + h, 0, 0, {{0}}}};
     for (int i = 0; i < 4; ++i) dyn_light(p[i].c, r, g, b, a);
@@ -1640,7 +1753,7 @@ static void decal_corners(WV p[4], float x, float y, float rx, float ry, float b
 static void blob_shadow(float x, float y, float rx, float ry, int a)
 {
     if (rx<=0 || ry<=0) return;
-    cur_tex = H3T_BLOB; cur_mode = M_DECAL;
+    cur_tex = F3T_BLOB; cur_mode = M_DECAL;
     WV p[4];
     decal_corners(p,x,y,rx,ry,0.8f);
     for (int i = 0; i < 4; ++i) dyn_light(p[i].c, 0, 0, 0, a);
@@ -1648,7 +1761,7 @@ static void blob_shadow(float x, float y, float rx, float ry, int a)
 }
 static void light_pool(float x, float y, float r, int strength)
 {
-    cur_tex = H3T_GLOW; cur_mode = M_ADD;
+    cur_tex = F3T_GLOW; cur_mode = M_ADD;
     WV p[4];
     decal_corners(p,x,y,r,r*0.7f,1.0f);
     for (int i = 0; i < 4; ++i) dyn_light(p[i].c, 255, 170, 90, strength);
@@ -1675,7 +1788,7 @@ static void waterwheel(unsigned clock)
     }
     for (int m = 0; m < 2; ++m) {
         mirror = m;
-        material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,4), 24);
+        material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,4), 24);
         for (int plane = 0; plane < 2; ++plane) {
             float y = plane ? FRONT : BACK;
             for (int j = 0; j < 16; ++j) {
@@ -1688,15 +1801,15 @@ static void waterwheel(unsigned clock)
                     quad_n(h0, h1, s1, q0, 0, 1, 0);
                 }
                 if (!plane && !(j & 1)) {
-                    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 24);
+                    material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 24);
                     P3 a = {145 + rim[j].c0*(R+2), BACK, 28 + rim[j].s0*(R+2)}, b = {a.x, FRONT, a.z};
                     P3 c = {145 + rim[j].paddc*(R-7), FRONT, 28 + rim[j].padds*(R-7)}, d = {c.x, BACK, c.z};
                     quad_auto(a, b, c, d);
-                    material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,4), 24);
+                    material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,4), 24);
                 }
             }
         }
-        material(H3T_NONE, M_OPAQUE, RAMP(CANDY,6), 24);
+        material(F3T_NONE, M_OPAQUE, RAMP(CANDY,6), 24);
         box(140, 150, FRONT, FRONT + 4, 23, 33);
     }
     mirror = 0;
@@ -1706,7 +1819,7 @@ static void pennant(unsigned clock)
 {
     float x = anchor[HOOF_PLACE_MARKET][0], py = anchor[HOOF_PLACE_MARKET][1] - CELL/2 - 18 - 17;
     float ph = (float)(clock & 63u) * 0.19635f;
-    material(H3T_PLASTER, M_OPAQUE, RAMP(PASTEL_PINK,4), 32);
+    material(F3T_PLASTER, M_OPAQUE, RAMP(PASTEL_PINK,4), 32);
     P3 a = {x + 1, py, 133}, b = {x + 1, py, 120};
     P3 m0 = {x + 14, py + 3 * sinf(ph), 133 + 1.5f * sinf(ph)}, m1 = {m0.x, m0.y, 121 + 1.5f * sinf(ph)};
     P3 tip = {x + 29, py + 5 * sinf(ph + 1.2f), 127 + 2 * sinf(ph + 1.2f)};
@@ -1725,42 +1838,42 @@ static void targets(const ParkPlay *pl)
             if (i > pl->won + 2) continue;
             for (int s = -1; s <= 1; s += 2) {
                 float a = x + 36 * s, h = ground(a, y);
-                material(H3T_WOOD, M_OPAQUE, RAMP(BONE,7), 16);
+                material(F3T_WOOD, M_OPAQUE, RAMP(BONE,7), 16);
                 cylinder(a, y, h, h + 48, 2.6f, 2.2f, 6, 1);
-                material(H3T_PLASTER, M_OPAQUE, t->type == HURDLE ? RAMP(CANDY,6) : RAMP(MINT,5), 16);
+                material(F3T_PLASTER, M_OPAQUE, t->type == HURDLE ? RAMP(CANDY,6) : RAMP(MINT,5), 16);
                 for (int v = 7; v < 40; v += 14) cylinder(a, y, h + v, h + v + 6, 2.9f, 2.9f, 6, 0);
-                material(H3T_PLASTER, M_OPAQUE, hot ? (t->type == HURDLE ? RAMP(CANDY,6) : RAMP(MINT,5)) : RAMP(BONE,6), 16);
+                material(F3T_PLASTER, M_OPAQUE, hot ? (t->type == HURDLE ? RAMP(CANDY,6) : RAMP(MINT,5)) : RAMP(BONE,6), 16);
                 float wave = sinf(pl->ticks * 0.3f + i) * 3;
                 tri_auto((P3){a,y,h+48}, (P3){a-s*21,y+wave,h+41}, (P3){a,y,h+33}, 0);
                 blob_shadow(a + 4, y - 3, 7, 5, 60);
             }
             if (t->type == HURDLE) {
-                material(H3T_PLASTER, M_OPAQUE, RAMP(CANDY,7), 16);
+                material(F3T_PLASTER, M_OPAQUE, RAMP(CANDY,7), 16);
                 box(x - 33, x + 33, y - 2, y + 2, floor_z + 9, z > floor_z + 12 ? z : floor_z + 16);
             }
-            if (hot) billboard(H3T_GLOW, x, y, floor_z + 30, 30, 30, 1, 255, 220, 140, 70);
+            if (hot) billboard(F3T_GLOW, x, y, floor_z + 30, 30, 30, 1, 255, 220, 140, 70);
             continue;
         }
         int red = t->type == RAIN, fly = t->type == FLY || t->type == HIGH_FLY;
         blob_shadow(x, y, 7, 4, red ? 40 : 60);
         if (fly) {
-            billboard(H3T_GLOW, x, y, z - 14, 34, 34, 1, 120, 210, 60, 70);
-            billboard(H3T_GLOW, x, y, z - 4, 12, 12, 1, 230, 255, 140, 110);
+            billboard(F3T_GLOW, x, y, z - 14, 34, 34, 1, 120, 210, 60, 70);
+            billboard(F3T_GLOW, x, y, z - 4, 12, 12, 1, 230, 255, 140, 110);
             float wing = ((pl->ticks / 4 + i) & 1) ? 7 : 2;
-            material(H3T_NONE, M_OPAQUE, RAMP(SKY,7), 16);
+            material(F3T_NONE, M_OPAQUE, RAMP(SKY,7), 16);
             for (int s = -1; s <= 1; s += 2) tri_auto((P3){x,y,z}, (P3){x+s*13,y-3,z+wing}, (P3){x+s*6,y-4,z+9}, 0);
         } else {
-            material(H3T_NONE, M_OPAQUE, red ? RAMP(PASTEL_PINK,4) : RAMP(CANDY,6), 16);
+            material(F3T_NONE, M_OPAQUE, red ? RAMP(PASTEL_PINK,4) : RAMP(CANDY,6), 16);
             cur_emit = red ? 0 : 0.6f;
             P3 top = {x, y, z + 11}, low = {x, y, z - 10}, a = {x - 9, y, z}, b = {x, y + 6, z}, c = {x + 9, y, z};
             tri_auto(a, b, top, 0); tri_auto(b, c, top, 0); tri_auto(a, b, low, 0); tri_auto(b, c, low, 0);
             cur_emit = 0;
-            if (!red) billboard(H3T_GLOW, x, y + 2, z - 14, 30, 30, 1, 255, 220, 120, 90);
+            if (!red) billboard(F3T_GLOW, x, y + 2, z - 14, 30, 30, 1, 255, 220, 120, 90);
         }
     }
 }
 
-static void figures(const H3View *v)
+static void figures(const F3View *v)
 {
     float w = 20.1f, h = 30.2f;  /* 16x24 art at 1:1 at the arm's length */
     int light = v->dusk ? 128 : 128;
@@ -1772,24 +1885,24 @@ static void figures(const H3View *v)
         if (cam_y - hy > NEAR) {
             upload_resident(1, v->housemate);
             blob_shadow(hx + 2, hy - 1, 9, 5, 80);
-            billboard(H3T_RES1, hx, hy, ground(hx, hy), w, h, 0.75f, light, light, light, 128);
+            billboard(F3T_RES1, hx, hy, ground(hx, hy), w, h, 0.75f, light, light, light, 128);
         }
     }
     upload_resident(0, v->resident);
     float lift = (float)v->lift;
     blob_shadow(v->x + 2, v->y - 1, 9 - lift / 10, 5 - lift / 16, 90);
-    if (v->resident) billboard(H3T_RES0, v->x, v->y, ground(v->x, v->y) + lift, w, h, 0.75f, light, light, light, 128);
+    if (v->resident) billboard(F3T_RES0, v->x, v->y, ground(v->x, v->y) + lift, w, h, 0.75f, light, light, light, 128);
     if (v->escorting) {
         float cx = v->x + (v->facing == 1 ? 26 : v->facing == 2 ? -26 : 0);
         float cy = v->y + (v->facing == 0 ? -26 : v->facing == 3 ? 26 : 0), z = ground(cx, cy);
         blob_shadow(cx, cy, 16, 12, 70);
-        material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 16);
+        material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 16);
         box(cx - 12, cx + 12, cy - 8, cy + 8, z + 4, z + 10);
-        material(H3T_STONE, M_OPAQUE, RAMP(STEEL,3), 16);
+        material(F3T_STONE, M_OPAQUE, RAMP(STEEL,3), 16);
         for (int s = -1; s <= 1; s += 2) cylinder(cx + s * 8, cy + 8, z, z + 8, 4, 4, 6, 0);
-        material(H3T_NONE, M_OPAQUE, RAMP(SKY,4), 16);
+        material(F3T_NONE, M_OPAQUE, RAMP(SKY,4), 16);
         cylinder(cx, cy, z + 10, z + 19, 6, 6, 8, 0);
-        material(H3T_NONE, M_OPAQUE, RAMP(BONE,7), 16);
+        material(F3T_NONE, M_OPAQUE, RAMP(BONE,7), 16);
         cylinder(cx, cy, z + 19, z + 22, 7, 2, 8, 0);
     }
     const ParkPlay *pl = v->play;
@@ -1799,7 +1912,7 @@ static void figures(const H3View *v)
         for (int k = 1; k <= (pl->dash ? 7 : 5); ++k) {
             float tx = v->x - (pl->dx > 0 ? 1 : pl->dx < 0 ? -1 : 0) * (5 + k * 4);
             float ty = v->y - (pl->dy > 0 ? 1 : pl->dy < 0 ? -1 : 0) * (5 + k * 4) + 1;
-            billboard(H3T_GLOW, tx, ty, ground(tx, ty) + lift + 4 + (k * 7 % 9), 10, 10, 1, c[0], c[1], c[2], 110 - k * 10);
+            billboard(F3T_GLOW, tx, ty, ground(tx, ty) + lift + 4 + (k * 7 % 9), 10, 10, 1, c[0], c[1], c[2], 110 - k * 10);
         }
     }
     if (pl && pl->mode != FREE_WALK) targets(pl);
@@ -1816,30 +1929,30 @@ static void signal_post(float x, float y, unsigned stage, unsigned clock)
     blob_shadow(x + 4, y - 3, 22, 8, 60);
     for (int side = -1; side <= 1; side += 2) {
         float px = x + side * 13;
-        material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,3), 16);
+        material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,3), 16);
         box(px - 2, px + 2, y - 6, y, 0, 53);
-        material(H3T_STONE, M_OPAQUE, RAMP(MINT,2), 16);
+        material(F3T_STONE, M_OPAQUE, RAMP(MINT,2), 16);
         box(px - 3, px + 3, y - 7, y + 1, 0, 10);
-        material(H3T_NONE, M_OPAQUE, RAMP(BONE,7), 16);
+        material(F3T_NONE, M_OPAQUE, RAMP(BONE,7), 16);
         for (int z = 13; z < 26; z += 8) box(px - 2.4f, px + 2.4f, y - 6.4f, y + 0.4f, z, z + 4);
     }
-    material(H3T_WOOD, M_OPAQUE, enamel, 16);
+    material(F3T_WOOD, M_OPAQUE, enamel, 16);
     box(x - 17, x + 17, y - 10, y + 2, 50, 54);
-    material(H3T_ROOF, M_OPAQUE, RAMP(MINT,3), 16);
+    material(F3T_ROOF, M_OPAQUE, RAMP(MINT,3), 16);
     tri_auto((P3){x-19,y-11,54}, (P3){x,y-4,67}, (P3){x-19,y+3,54}, 1);
     tri_auto((P3){x+19,y+3,54}, (P3){x,y-4,67}, (P3){x+19,y-11,54}, 1);
     tri_auto((P3){x-19,y+3,54}, (P3){x,y-4,67}, (P3){x+19,y+3,54}, 1);
     tri_auto((P3){x-19,y-11,54}, (P3){x,y-4,67}, (P3){x+19,y-11,54}, 1);
-    material(H3T_NONE, M_OPAQUE, RAMP(CANDY,6), 16);
+    material(F3T_NONE, M_OPAQUE, RAMP(CANDY,6), 16);
     box(x - 2, x + 2, y - 5, y - 1, 64, 70);
     /* The brass bell hangs from the lintel; its lip and clapper swing. */
-    material(H3T_NONE, M_OPAQUE, RAMP(CANDY,5), 16);
+    material(F3T_NONE, M_OPAQUE, RAMP(CANDY,5), 16);
     cur_emit = 0.3f;
     cylinder(x + swing * 0.4f, y - 4, 31, 46, 8.5f, 3.5f, 8, 1);
     cur_emit = 0;
-    material(H3T_NONE, M_OPAQUE, RAMP(WOOD,2), 16);
+    material(F3T_NONE, M_OPAQUE, RAMP(WOOD,2), 16);
     cylinder(x + swing, y - 4, 26, 33, 1.6f, 1.6f, 4, 0);
-    material(H3T_NONE, M_OPAQUE, enamel, 16);
+    material(F3T_NONE, M_OPAQUE, enamel, 16);
     for (int i = 0; i < (stage == HOOF_BELL_CLEAR ? 2 : 1); ++i) {
         float px = x - 5 + i * 10;
         box(px - 3, px + 3, y, y + 1, 10, 20);
@@ -1848,7 +1961,7 @@ static void signal_post(float x, float y, unsigned stage, unsigned clock)
 }
 
 /* Story props on the stage and the landings. */
-static void stage_props(const H3View *v)
+static void stage_props(const F3View *v)
 {
     HoofParkSite b, m;
     hoof_park_site(HOOF_SITE_BANDSTAND, &b);
@@ -1857,26 +1970,26 @@ static void stage_props(const H3View *v)
     if (cam_y - back < NEAR || cam_y - front > 900) return;
     if (v->supplied) {
         /* Stacked clean linen on the shelter table, a folded teal hem. */
-        material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 16);
+        material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 16);
         box(x + 11, x + 35, back + 12, front - 3, 7, 16);
-        material(H3T_PLASTER, M_OPAQUE, PAL_UI_CREAM, 12);
+        material(F3T_PLASTER, M_OPAQUE, PAL_UI_CREAM, 12);
         for (int k = 0; k < 3; ++k) box(x + 12 + k, x + 34 - k, back + 13 + k, front - 4 - k, 16 + k * 3, 19 + k * 3);
-        material(H3T_NONE, M_OPAQUE, RAMP(MINT,3), 16);
+        material(F3T_NONE, M_OPAQUE, RAMP(MINT,3), 16);
         box(x + 12, x + 34, front - 4.5f, front - 3.5f, 19, 21);
     }
     if (v->route_stage == HOOF_ROUTE_MAP) {
         /* The route map pinned to an easel at the stage edge. */
-        material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,3), 16);
+        material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,3), 16);
         box(x - 35, x - 33, front - 1, front + 1, 7, 34);
         box(x - 20, x - 18, front - 1, front + 1, 7, 34);
-        material(H3T_PLASTER, M_OPAQUE, PAL_UI_CREAM, 12);
+        material(F3T_PLASTER, M_OPAQUE, PAL_UI_CREAM, 12);
         box(x - 37, x - 16, front + 1, front + 2, 15, 34);
-        material(H3T_NONE, M_OPAQUE, RAMP(MINT,2), 16);
+        material(F3T_NONE, M_OPAQUE, RAMP(MINT,2), 16);
         box(x - 32, x - 21, front + 2, front + 2.6f, 24, 26);
         box(x - 23, x - 21, front + 2, front + 2.6f, 20, 25);
     } else if (v->route_stage == HOOF_ROUTE_CHALK) {
         /* Three chalk arrows on the paving point east to the lab. */
-        material(H3T_NONE, M_DECAL, PAL_UI_CREAM, 16);
+        material(F3T_NONE, M_DECAL, PAL_UI_CREAM, 16);
         float up[3] = {0, 0, 1};
         for (int i = 0; i < 3; ++i) {
             float ax = x + 16 + i * 19, ay = front + 34, z = ground(ax, ay) + 0.6f;
@@ -1888,16 +2001,16 @@ static void stage_props(const H3View *v)
         cur_alpha = 1;
     }
     if (v->call_stage >= HOOF_CALL_EN_ROUTE) {
-        material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 16);
+        material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 16);
         box(x + 34, x + 41, front, front + 2, 26, 35);
-        material(H3T_GLASS, M_OPAQUE, RAMP(CANDY,7), 16);
+        material(F3T_GLASS, M_OPAQUE, RAMP(CANDY,7), 16);
         cur_emit = 1;
         box(x + 35, x + 40, front + 1, front + 3, 28, 33);
         cur_emit = 0;
         if (v->call_stage >= HOOF_CALL_ANSWERED) {
-            material(H3T_WOOD, M_OPAQUE, RAMP(SKY,3), 16);
+            material(F3T_WOOD, M_OPAQUE, RAMP(SKY,3), 16);
             box(x - 9, x + 7, front - 7, front - 1, 6, 16);
-            material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,3), 16);
+            material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,3), 16);
             box(x - 4, x + 2, front - 6, front - 2, 16, 18);
         }
     }
@@ -1914,7 +2027,7 @@ static uint32_t mixhash(int x, int y)
 
 /* Grass tufts near the lens: camera-facing cut-out cards on a jittered
  * lattice over the lawn, swaying a little with the field clock. */
-static void grass_detail(const H3View *v)
+static void grass_detail(const F3View *v)
 {
     enum { STEP = 30, MAX_TUFTS = 240 };
     unsigned n = 0;
@@ -1937,7 +2050,7 @@ static void grass_detail(const H3View *v)
                 s *= (270 - reach) / 35;
             }
             float sway = sinf((float)v->clock * 0.15f + tx * 0.05f) * 1.5f;
-            cur_tex = H3T_TUFT; cur_mode = M_CUTOUT;
+            cur_tex = F3T_TUFT; cur_mode = M_CUTOUT;
             int lit = v->dusk ? 84 : 112 + (int)(h >> 20 & 15);
             WV p[4] = {{tx - s/2, ty, z - 0.5f, 0, 1, {{0}}}, {tx + s/2, ty, z - 0.5f, 1, 1, {{0}}},
                        {tx + s/2 + sway, ty, z + s * 0.8f, 1, 0, {{0}}}, {tx - s/2 + sway, ty, z + s * 0.8f, 0, 0, {{0}}}};
@@ -1963,7 +2076,7 @@ static void water_glints(unsigned clock)
             float phase = (float)((clock + (h >> 16)) % 48) / 48.0f;
             float a = phase < 0.5f ? phase * 2 : (1 - phase) * 2;
             if (cam_y - y < NEAR + 20 || water_depth(x, y) < 8) continue;
-            billboard(H3T_GLOW, x + phase * 6, y, -4.5f, 9, 4, 1, 255, 250, 220, (int)(a * 90));
+            billboard(F3T_GLOW, x + phase * 6, y, -4.5f, 9, 4, 1, 255, 250, 220, (int)(a * 90));
         }
     }
 }
@@ -1974,9 +2087,9 @@ static void dusk_bloom(void)
     for (unsigned i = 0; i < glow_count; ++i) {
         float x = glow_at[i][0], y = glow_at[i][1], z = glow_at[i][2], s = glow_at[i][3];
         if (cam_y - y < NEAR + 10 || cam_y - y > 800) continue;
-        billboard(H3T_GLOW, x, y + 2, z - s / 2, s, s, 1, 255, 170, 90, 54);
+        billboard(F3T_GLOW, x, y + 2, z - s / 2, s, s, 1, 255, 170, 90, 54);
     }
-    cur_tex = H3T_NONE; cur_mode = M_ADD;
+    cur_tex = F3T_NONE; cur_mode = M_ADD;
     for (int south = 0; south < 2; ++south)
         for (unsigned i = 0; i < hoof_park_lamp_count(south); ++i) {
             int x, y, bench;
@@ -2004,7 +2117,7 @@ static void lamps_at_dusk(void)
             hoof_park_lamp(south, i, &x, &y, &bench);
             if (cam_y - y < NEAR || cam_y - y > 900) continue;
             light_pool(x, y, 44, 80);
-            billboard(H3T_GLOW, x, y + 1, 36, 20, 20, 1, 255, 190, 110, 80);
+            billboard(F3T_GLOW, x, y + 1, 36, 20, 20, 1, 255, 190, 110, 80);
         }
     int door = anchor[HOOF_PLACE_MARKET][0];
     float front = anchor[HOOF_PLACE_MARKET][1] - CELL/2;
@@ -2014,17 +2127,22 @@ static void lamps_at_dusk(void)
     light_pool(anchor[HOOF_PLACE_LAB][0], anchor[HOOF_PLACE_LAB][1] - 10, 40, 70);
 }
 
-void h3_field_frame(H3Packet *p, const H3View *v, H3Stats *st)
+static Pool dyn_sorted;
+static unsigned saved_objects;
+static const F3View *frame_view;
+
+void f3_field_prepare(const F3View *v, F3Stats *st)
 {
-    static H3Stats scratch;
+    static F3Stats scratch;
     stats = st ? st : &scratch;
     memset(stats, 0, sizeof *stats);
+    frame_view = v;
     dusk_now = v->dusk ? 1 : 0;
     cam_x = (float)(v->x + SHOULDER);
     cam_y = (float)(v->y + ARM);
     cam_z = (float)hoof_slice_ground(v->x, v->y) + CAM_H;
     cull(v->x, v->y);
-    unsigned saved_objects = object_count;
+    saved_objects = object_count;
     /* Dynamic geometry: lit live, sorted into the same buckets. */
     pool = &dyn; dyn.n = 0;
     figures(v);
@@ -2032,7 +2150,7 @@ void h3_field_frame(H3Packet *p, const H3View *v, H3Stats *st)
      * segments for the opposite end of the park costs a full dynamic sort. */
     float mill_far = cam_y - 258;
     if (mill_far > NEAR && cam_x - 190 <= mill_far * (CX/FOCAL) &&
-        100 - cam_x <= mill_far * ((H3_W-CX)/FOCAL))
+        100 - cam_x <= mill_far * ((F3_W-CX)/FOCAL))
         waterwheel(v->clock);
     pennant(v->clock);
     stage_props(v);
@@ -2042,21 +2160,43 @@ void h3_field_frame(H3Packet *p, const H3View *v, H3Stats *st)
     if (v->dusk) lamps_at_dusk();
     pool = &world;
     sort_pool(&dyn, sort_v + world.n*3, sort_b + world.n, sort_o + world.n);
-    Pool d = {sort_v + world.n*3, sort_b + world.n, sort_o + world.n, dyn.n, dyn.n, {0}};
-    memcpy(d.start, dyn.start, sizeof d.start);
-    sky(p, v);
-    h3_ad(p, H3_FOGCOL, fog_rgb[dusk_now][0] | (uint64_t)fog_rgb[dusk_now][1] << 8 | (uint64_t)fog_rgb[dusk_now][2] << 16);
-    h3_ad(p, H3_DTHE, 1);
-    draw_pool(p, &world, M_OPAQUE, M_CUTOUT);
-    draw_pool(p, &d, M_OPAQUE, M_CUTOUT);
-    draw_pool(p, &world, M_DECAL, M_DECAL);
-    draw_pool(p, &d, M_DECAL, M_DECAL);
-    draw_pool(p, &world, M_WATER, M_ADD);
-    draw_pool(p, &d, M_WATER, M_ADD);
+    dyn_sorted = (Pool){sort_v + world.n*3, sort_b + world.n, sort_o + world.n, dyn.n, dyn.n, {0}};
+    memcpy(dyn_sorted.start, dyn.start, sizeof dyn_sorted.start);
+    f3b_frame_begin(F3_VIEW_TOP, F3_VIEW_BOTTOM);
+}
+
+void f3_field_emit(unsigned passes)
+{
+    const Pool *d = &dyn_sorted;
+    sky(frame_view, passes);
+    if (passes & F3_PASS_OPAQUE) f3b_fog(fog_rgb[dusk_now]);
+    if ((passes & F3_PASS_OPAQUE) && (passes & F3_PASS_CUTOUT)) {
+        draw_pool(&world, M_OPAQUE, M_CUTOUT);
+        draw_pool(d, M_OPAQUE, M_CUTOUT);
+    } else if (passes & (F3_PASS_OPAQUE | F3_PASS_CUTOUT)) {
+        int m = (passes & F3_PASS_OPAQUE) ? M_OPAQUE : M_CUTOUT;
+        draw_pool(&world, m, m);
+        draw_pool(d, m, m);
+    }
+    if (passes & F3_PASS_BLEND) {
+        draw_pool(&world, M_DECAL, M_DECAL);
+        draw_pool(d, M_DECAL, M_DECAL);
+        draw_pool(&world, M_WATER, M_ADD);
+        draw_pool(d, M_WATER, M_ADD);
+    }
+}
+
+void f3_field_finish(void)
+{
     object_count = saved_objects;
-    h3_ad(p, H3_SCISSOR, (uint64_t)(H3_W-1) << 16 | (uint64_t)(H3_H-1) << 48);
-    h3_ad(p, H3_DTHE, 0);
-    stats->qwords = p->used;
+    f3b_frame_end();
+}
+
+void f3_field_frame(const F3View *v, F3Stats *st)
+{
+    f3_field_prepare(v, st);
+    f3_field_emit(F3_PASS_ALL);
+    f3_field_finish();
 }
 #ifdef H3_DEBUG
 #include <stdio.h>
@@ -2067,7 +2207,7 @@ void h3_debug(void)
     for (unsigned i = 0; i < world.n; ++i) {
         WV *v = &world.v[i*3];
         if (v->x > 1000 && v->x < 1200 && v->y > 260 && v->y < 300)
-            printf("b%d t%d o%u k%d  %.0f %.0f %.1f\n", world.bucket[i] / (H3T_COUNT+1), world.bucket[i] % (H3T_COUNT+1), world.obj[i], objects[world.obj[i]].kind, v->x, v->y, v->z);
+            printf("b%d t%d o%u k%d  %.0f %.0f %.1f\n", world.bucket[i] / (F3T_COUNT+1), world.bucket[i] % (F3T_COUNT+1), world.obj[i], objects[world.obj[i]].kind, v->x, v->y, v->z);
     }
 }
 #endif

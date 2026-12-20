@@ -10,7 +10,7 @@
 #include "hoof_platform.h"
 #include "card.h"
 #ifdef HOOF_PVR_FIELD
-#include "pvr_field.h"
+#include "f3_pvr.h"
 #endif
 
 static volatile uint32_t card_epoch;
@@ -96,7 +96,10 @@ void dc_hoof_run(void)
     dc_pad_init();
     dc_hoof_card_init();
 #ifdef HOOF_PVR_FIELD
-    dc_hoof_pvr_init();
+    if (!dc_f3_init()) dc_log("Hoof 3D: PVR field unavailable, using the 2x field");
+#endif
+#ifdef HOOF_DC_TOUR
+    { void dc_hoof_tour(void); dc_hoof_tour(); }
 #endif
     hoof_game_init();
     dc_pacing_reset();
@@ -104,6 +107,10 @@ void dc_hoof_run(void)
         dc_harness_hold();
         uint32_t buttons = dc_read_pad();
         plat_begin_frame();
+#ifdef HOOF_PVR_FIELD
+        f3_hook_tick();
+        f3_hook_tick();          /* the PS2's clock runs at 60 Hz */
+#endif
         hoof_game_tick(buttons);
         dc_hoof_draw(dc_hoof_two_fields);
         plat_end_frame();

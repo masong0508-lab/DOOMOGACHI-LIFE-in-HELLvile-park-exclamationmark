@@ -1,0 +1,51 @@
+# The field view tour (dc/hoof/tour.c): each view old (2x field), then new (PVR field).
+wait-log 6000 TOUR start
+wait-log 6000 TOUR ready old home
+shot old-home
+wait-log 6000 TOUR ready new home
+shot new-home
+wait-log 6000 TOUR ready old avenue
+shot old-avenue
+wait-log 6000 TOUR ready new avenue
+shot new-avenue
+wait-log 6000 TOUR ready old bandstand
+shot old-bandstand
+wait-log 6000 TOUR ready new bandstand
+shot new-bandstand
+wait-log 6000 TOUR ready old market
+shot old-market
+wait-log 6000 TOUR ready new market
+shot new-market
+wait-log 6000 TOUR ready old lab
+shot old-lab
+wait-log 6000 TOUR ready new lab
+shot new-lab
+wait-log 6000 TOUR ready old basin
+shot old-basin
+wait-log 6000 TOUR ready new basin
+shot new-basin
+wait-log 6000 TOUR ready old pond
+shot old-pond
+wait-log 6000 TOUR ready new pond
+shot new-pond
+wait-log 6000 TOUR ready old dusk
+shot old-dusk
+wait-log 6000 TOUR ready new dusk
+shot new-dusk
+wait-log 6000 TOUR ready old slalom
+shot old-slalom
+wait-log 6000 TOUR ready new slalom
+shot new-slalom
+wait-log 6000 TOUR ready old fireflies
+shot old-fireflies
+wait-log 6000 TOUR ready new fireflies
+shot new-fireflies
+wait-log 6000 TOUR ready old starfall
+shot old-starfall
+wait-log 6000 TOUR ready new starfall
+shot new-starfall
+wait-log 6000 TOUR ready old southpond
+shot old-southpond
+wait-log 6000 TOUR ready new southpond
+shot new-southpond
+wait-log 6000 TOUR done

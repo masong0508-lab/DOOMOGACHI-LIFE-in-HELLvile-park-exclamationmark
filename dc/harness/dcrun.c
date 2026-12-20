@@ -130,6 +130,7 @@ static const char *pinned_opts[][2] = {
     { "reicast_threaded_rendering", "disabled" }, /* frames repeat          */
     { "reicast_frame_skipping", "disabled" },
     { "reicast_texupscale", "disabled" },
+    { "reicast_fog", "enabled" },                /* the PVR fog table, as on the console */
     { "reicast_gdrom_fast_loading", "disabled" },
     { "reicast_enable_purupuru", "enabled" },    /* rumble pack in slot 2   */
     { "reicast_per_content_vmus", "disabled" },  /* system/dc/vmu_save_*.bin */

@@ -36,8 +36,9 @@ atlas pressure and HUD transfers against the host GS and DMA mocks.
 Each pair uses the same map, camera and staged cast. These are
 renderer tests. Frame times on the host cannot establish PS2 performance.
 
-Hoof's PS2 GS field (`src/hoof3d/`, opt-in with `make -C ps2 hoof-disc PS2_FIELD=gs`, which writes
-`hoof_ps2_gs.iso`) uses the same chase camera and
+Hoof's PS2 GS field (opt-in with `make -C ps2 hoof-disc PS2_FIELD=gs`, which writes
+`hoof_ps2_gs.iso`) draws the shared 3D field (`../sequel/slice/field3d/`, also used by the
+Dreamcast); `src/hoof3d/h3_gif.c` packs its triangle stream into GIF packets. It uses the same chase camera and
 the same district as the other builds, at the full 640-pixel width with a 16-bit Z buffer, dithered 16-bit
 colour, Gouraud sunlight with ambient occlusion, tiling textures made at boot from the game palette, a sky
 with drifting clouds and two ranges of hills, distance fog, soft roof and tree shadows, mirror reflections

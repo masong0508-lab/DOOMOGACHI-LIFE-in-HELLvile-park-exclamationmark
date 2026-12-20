@@ -1,118 +1,91 @@
+/* Hoof's Dreamcast PVR field on the host: the shared field3d world with the
+ * Dreamcast's build options, through a backend that records what
+ * dc/hoof/f3_pvr.c would send. For the twelve views of the PS2 preview it
+ * checks every pass (opaque, punch-through, translucent) has work, every
+ * vertex is finite and inside the 64-pixel guard band, and the frame fits
+ * the TA vertex budget (f3_pvr.h) as 3-vertex strips. */
 #include <assert.h>
 #include <math.h>
 #include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
-#include <dc/pvr.h>
 #include "doomo/sprites.h"
 #include "park_view.h"
 #include "slice.h"
-#include "pvr_field.h"
-#include "../../../ps2/src/hoof3d/h3_tex.h"
+#include "field3d/f3.h"
 
-static unsigned fail_at = H3T_COUNT, allocated, released, uploaded, waits, fallback;
-static unsigned opaque_quads, active_list, commands[5], listed[5], textured, fogged, additive;
+static unsigned uploads, tex_w[F3T_COUNT], tex_h[F3T_COUNT];
+static unsigned pass, states[8], tris[8], sprites, verts, fallback;
+static int cur_mode = -1, cur_prim, sprite_half;
 
-pvr_ptr_t pvr_mem_malloc(size_t n) { return allocated < fail_at ? (++allocated, malloc(n)) : NULL; }
-void pvr_mem_free(pvr_ptr_t p) { ++released; free(p); }
-void pvr_wait_render_done(void) { ++waits; }
-void pvr_txr_load_ex(const void *p, pvr_ptr_t q, uint32_t w, uint32_t h, uint32_t fmt)
+void f3b_upload(int tex, unsigned w, unsigned h, const uint32_t *rgba)
 {
-    assert(w && h && fmt == PVR_TXRLOAD_16BPP);
-    memcpy(q, p, (size_t)w*h*2);
-    ++uploaded;
+    assert(tex >= 0 && tex < F3T_COUNT && rgba && w >= 8 && h >= 8 && w <= 128 && h <= 128);
+    assert(!(w & (w - 1)) && !(h & (h - 1)));
+    assert(!tex_w[tex] || (tex_w[tex] == w && tex_h[tex] == h));
+    tex_w[tex] = w; tex_h[tex] = h;
+    ++uploads;
 }
-void pvr_poly_cxt_col(pvr_poly_cxt_t *cx, pvr_list_t list)
+void f3b_frame_begin(int top, int bottom) { assert(top == F3_VIEW_TOP && bottom == F3_VIEW_BOTTOM); }
+static int pass_of(int mode)
 {
-    memset(cx, 0, sizeof *cx);
-    cx->list = list;
+    return mode == F3M_OPAQUE || mode == F3M_SKY ? F3_PASS_OPAQUE :
+           mode == F3M_CUTOUT ? F3_PASS_CUTOUT : F3_PASS_BLEND;
 }
-void pvr_poly_cxt_txr(pvr_poly_cxt_t *cx, pvr_list_t list, int fmt, int w, int h,
-                     pvr_ptr_t ptr, int filter)
+void f3b_state(const F3State *s)
 {
-    pvr_poly_cxt_col(cx, list);
-    assert(ptr && w && h && fmt == (PVR_TXRFMT_TWIDDLED | PVR_TXRFMT_ARGB4444));
-    cx->txr.on = true;
-    cx->txr.filter = filter;
+    assert(s->mode < F3M_COUNT && s->tex <= F3T_NONE);
+    assert(pass_of(s->mode) & pass);         /* a pass sends only its own lists */
+    if (s->tex < F3T_COUNT) assert(tex_w[s->tex]);
+    cur_mode = s->mode; cur_prim = s->prim; sprite_half = 0;
+    ++states[s->mode];
 }
-void pvr_poly_compile(pvr_poly_hdr_t *h, const pvr_poly_cxt_t *cx)
+static void check(const F3Vert *v)
 {
-    assert(cx->depth.comparison == PVR_DEPTHCMP_GEQUAL && cx->gen.shading);
-    assert(cx->gen.alpha == (cx->list != PVR_LIST_OP_POLY));
-    assert(cx->depth.write == (cx->list == PVR_LIST_TR_POLY));
-    if (cx->list == PVR_LIST_PT_POLY)
-        assert(cx->txr.on && !cx->txr.alpha && cx->txr.env == PVR_TXRENV_MODULATEALPHA);
-    ++listed[cx->list];
-    textured += cx->txr.on;
-    additive += cx->list == PVR_LIST_TR_POLY && cx->blend.dst == PVR_BLEND_ONE;
-    *h = (pvr_poly_hdr_t){{0x80840000, cx->list}};
+    assert(cur_mode >= 0);
+    assert(isfinite(v->x) && isfinite(v->y) && isfinite(v->u) && isfinite(v->v) && v->q > 0);
+    assert(v->x >= -64.5f && v->x <= F3_W + 64.5f && v->y >= -64.5f && v->y <= F3_H + 64.5f);
+    ++verts;
 }
-int pvr_prim(const void *data, size_t len)
+void f3b_tri(const F3Vert v[3])
 {
-    assert((uintptr_t)data % 32 == 0 && len % 32 == 0);
-    unsigned strip = 0;
-    int header = 0;
-    for (size_t i = 0; i < len; i += 32) {
-        pvr_vertex_t v;
-        memcpy(&v, (const unsigned char *)data+i, sizeof v);
-        if (v.flags == 0x80840000) {
-            unsigned list;
-            memcpy(&list, (const unsigned char *)data+i+4, 4);
-            assert(strip == 0 && list == active_list);
-            header = 1;
-        } else {
-            assert(header && isfinite(v.x) && isfinite(v.y) && isfinite(v.u) && isfinite(v.v));
-            assert(v.x >= 67 && v.x <= 573 && v.y >= 109.99f && v.y <= 328.01f && v.z > 0.0001f);
-            assert(v.flags == PVR_CMD_VERTEX || v.flags == PVR_CMD_VERTEX_EOL);
-            ++strip;
-            fogged += v.oargb != 0;
-            if (v.flags == PVR_CMD_VERTEX_EOL) {
-                assert(strip == 3 || strip == 4);
-                opaque_quads += strip == 4 && active_list == PVR_LIST_OP_POLY;
-                strip = 0;
-            }
-        }
-    }
-    assert(!strip);
-    commands[active_list] += len / 32;
-    return 0;
+    assert(cur_prim == F3_TRIS);
+    check(&v[0]); check(&v[1]); check(&v[2]);
+    ++tris[cur_mode];
 }
-void hoof_park_prepare_soft(void) {}
-void hoof_park_ps2_tick_soft(void) {}
-void hoof_park_view_soft(int x, int y, const DoomoImage *r, int supplies, unsigned route,
-                         unsigned call, int esc, int f, const DoomoImage *h, const ParkPlay *p, int lift)
+void f3b_vert(const F3Vert *v)
 {
-    (void)x; (void)y; (void)r; (void)supplies; (void)route; (void)call; (void)esc;
-    (void)f; (void)h; (void)p; (void)lift;
+    if (cur_mode >= F3M_SKY) { assert(isfinite(v->x) && isfinite(v->y)); ++verts; } else check(v);
+    if (cur_prim == F3_SPRITES && (++sprite_half & 1) == 0) ++sprites;
+}
+void f3b_fog(const uint8_t rgb[3]) { (void)rgb; }
+void f3b_frame_end(void) {}
+
+/* park_view.c is built with its entry points renamed (Makefile): the real
+ * prepare fills the scene accessors; the indexed field is never drawn. */
+void real_park_prepare(void);
+void hoof_park_prepare_soft(void) { real_park_prepare(); }
+void hoof_park_view_soft(int x, int y, const DoomoImage *r, int s, unsigned rs, unsigned cs, int e, int f,
+                         const DoomoImage *h, const ParkPlay *p, int l)
+{
+    (void)x; (void)y; (void)r; (void)s; (void)rs; (void)cs; (void)e; (void)f; (void)h; (void)p; (void)l;
     ++fallback;
 }
-static void send_lists(void)
-{
-    active_list = PVR_LIST_OP_POLY; dc_hoof_pvr_submit(active_list);
-    active_list = PVR_LIST_PT_POLY; dc_hoof_pvr_submit(active_list);
-    active_list = PVR_LIST_TR_POLY; dc_hoof_pvr_submit(active_list);
-}
 
-int main(int argc, char **argv)
+int main(void)
 {
     const DoomoImage *body = &doomo_art_frames[173];
-    if (argc > 1) fail_at = strcmp(argv[1], "last") ? (unsigned)atoi(argv[1]) : H3T_COUNT - 1u;
-    dc_hoof_pvr_init();
-    assert(allocated == fail_at && uploaded == allocated);
-    if (fail_at != H3T_COUNT) {
-        assert(released == fail_at);
-        hoof_park_view(224, 905, body, 0, 0, 0, 0, 0, NULL, NULL, 0);
-        send_lists();
-        assert(fallback == 1 && commands[PVR_LIST_OP_POLY] == 0);
-        puts("PVR texture failure: allocation rolled back, indexed frame drawn");
-        return 0;
-    }
     static const struct Scene { const char *name; int x, y, dusk, mode; } scenes[] = {
         {"home",224,905,0,FREE_WALK}, {"avenue",470,880,0,FREE_WALK}, {"bandstand",768,930,0,FREE_WALK},
         {"market",640,790,0,FREE_WALK}, {"lab",1240,905,0,FREE_WALK}, {"basin",1120,470,0,FREE_WALK},
         {"pond",168,404,0,FREE_WALK}, {"dusk",640,900,1,FREE_WALK}, {"slalom",1120,920,0,SLALOM},
         {"fireflies",610,292,1,FIREFLIES}, {"starfall",1120,510,0,STARFALL}, {"southpond",520,930,0,FREE_WALK}
     };
+    hoof_park_prepare();
+    f3_field_init();
+    assert(uploads == F3T_COUNT);
+    printf("Hoof DC field host: %u static triangles in %u objects\n",
+           f3_field_static_triangles(), f3_field_objects());
+    f3_ready = 1;
     for (unsigned i = 0; i < sizeof scenes / sizeof *scenes; ++i) {
         const struct Scene *s = &scenes[i];
         ParkPlay p = {.mode = s->mode, .dash = 1, .dx = 8, .ticks = 12};
@@ -120,24 +93,30 @@ int main(int argc, char **argv)
             int kind = s->mode == SLALOM ? GATE : s->mode == FIREFLIES ? FLY : STAR;
             p.targets[j] = (ParkTarget){s->x-99+66*j, s->y-85-60*j, 40+j*10, kind+(j&1), 1};
         }
-        dc_hoof_pvr_reset();
-        memset(commands, 0, sizeof commands);
-        send_lists();
-        assert(commands[PVR_LIST_OP_POLY] == 0);
-        opaque_quads = textured = fogged = additive = 0;
-        memset(listed, 0, sizeof listed);
-        unsigned uploads_before = uploaded, waits_before = waits;
+        f3_view_pending = 0;
         hoof_park_view(s->x, s->y, body, 0, 0, s->dusk ? HOOF_CALL_EN_ROUTE : 0, 0, 0,
                        s->x < 400 && s->y > 800 ? body : NULL, s->mode == FREE_WALK ? NULL : &p, 0);
-        send_lists();
-        printf("%-10s OP=%u PT=%u TR=%u %u opaque quads\n", s->name,
-               commands[PVR_LIST_OP_POLY], commands[PVR_LIST_PT_POLY], commands[PVR_LIST_TR_POLY], opaque_quads);
-        assert(opaque_quads > 32);
-        assert(!fallback && textured > 8 && fogged > 100 && additive > 0);
-        assert(commands[PVR_LIST_OP_POLY] > 1000 && listed[PVR_LIST_OP_POLY] > 6);
-        assert(commands[PVR_LIST_TR_POLY] > 20 && listed[PVR_LIST_TR_POLY] > 2);
-        assert(commands[PVR_LIST_PT_POLY] > 4 && listed[PVR_LIST_PT_POLY] > 0);
-        assert(waits - waits_before == (uploaded > uploads_before));
+        assert(f3_view_pending);
+        memset(states, 0, sizeof states); memset(tris, 0, sizeof tris);
+        sprites = verts = 0;
+        F3Stats st;
+        f3_field_prepare(&f3_last_view, &st);
+        static const unsigned order[3] = {F3_PASS_OPAQUE, F3_PASS_CUTOUT, F3_PASS_BLEND};
+        for (int k = 0; k < 3; ++k) { pass = order[k]; f3_field_emit(pass); }
+        f3_field_finish();
+        unsigned op = tris[F3M_OPAQUE] + tris[F3M_SKY], pt = tris[F3M_CUTOUT];
+        unsigned tr = tris[F3M_DECAL] + tris[F3M_WATER] + tris[F3M_ADD];
+        unsigned headers = 0;
+        for (int m = 0; m < F3M_COUNT; ++m) headers += states[m];
+        unsigned bytes = (op + pt + tr) * 96 + sprites * 128 + headers * 32;
+        fflush(stdout);
+        printf("%-10s opaque %5u cutout %4u blend %4u triangles, %2u sprites, %3u states, %6u TA bytes\n",
+               s->name, op, pt, tr, sprites, headers, bytes);
+        assert(op > 1000 && pt > 4 && tr > 10 && sprites >= 2 && st.triangles == op + pt + tr);
+        /* The field's share of the TA vertex buffer (f3_pvr.h): about 1.4 MB. */
+        assert(bytes < 1400u * 1024u && st.triangles < 9000);
     }
+    assert(!fallback);
+    puts("Hoof DC field host: 12 views, every pass, finite vertices in the guard band, within the TA budget");
     return 0;
 }

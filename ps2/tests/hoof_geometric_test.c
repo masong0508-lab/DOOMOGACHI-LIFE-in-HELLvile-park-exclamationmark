@@ -2,7 +2,7 @@
  * model height function for this numerical geometry test. */
 #include <assert.h>
 #include <stdio.h>
-#include "../src/hoof3d/h3_field.c"
+#include "../../sequel/slice/field3d/f3_field.c"
 
 int hoof_slice_ground(int x, int y)
 {

@@ -18,7 +18,8 @@
 #include "padmap.h"
 #ifdef HOOF_GS_FIELD
 int ps2_h3_init(GSGLOBAL *gs);
-extern int h3_gs_ready;
+extern int f3_ready;
+#define h3_gs_ready f3_ready   /* the shared field3d hook (sequel/slice/field3d/f3_hook.c) */
 #endif
 #if defined(PS2_TOWN_GS) && !defined(DOOMO_HOOF_SLICE)
 #define TOWN_GS 1
