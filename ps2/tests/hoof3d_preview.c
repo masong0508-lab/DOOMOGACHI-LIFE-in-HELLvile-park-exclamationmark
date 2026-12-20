@@ -52,6 +52,7 @@ int main(int argc, char **argv)
         {"pond", 168, 404, 0, FREE_WALK}, {"dusk", 640, 900, 1, FREE_WALK},
         {"slalom", 1120, 920, 0, SLALOM}, {"fireflies", 610, 292, 1, FIREFLIES},
         {"starfall", 1120, 510, 0, STARFALL}, {"southpond", 520, 930, 0, FREE_WALK},
+        {"bell", 700, 900, 0, FREE_WALK},
     };
     const char *out = argc > 1 ? argv[1] : ".";
     int only = argc > 2 ? atoi(argv[2]) : (int)(sizeof views / sizeof views[0]);
@@ -74,9 +75,10 @@ int main(int argc, char **argv)
             game.targets[i] = (ParkTarget){v->x - 99 + 66*i, v->y - 85 - 60*i, h, type + (i&1), 1};
         }
         const ParkPlay *play = v->mode == FREE_WALK ? NULL : &game;
-        unsigned stage = v->dusk && v->mode == FREE_WALK ? HOOF_CALL_EN_ROUTE : 0;
+        int story = !strcmp(v->name, "bell");
+        unsigned stage = story ? HOOF_BELL_CLEAR : v->dusk && v->mode == FREE_WALK ? HOOF_CALL_EN_ROUTE : 0;
         hoof_park_phase(8);
-        hoof_park_view(v->x, v->y, body, 0, 0, stage, 0, 0, v->x < 400 && v->y > 800 ? body : NULL, play, 0);
+        hoof_park_view(v->x, v->y, body, story, story ? HOOF_ROUTE_CHALK : 0, stage, 0, 0, v->x < 400 && v->y > 800 ? body : NULL, play, 0);
         hud(v->name);
         /* Old: the indexed frame at 2x, integer fit with the matte. */
         for (int y = 0; y < H3_H; ++y) for (int x = 0; x < H3_W; ++x) {
@@ -87,7 +89,7 @@ int main(int argc, char **argv)
         /* New: the GS field, then the HUD bars at 2x over full-width ink. */
         H3Packet p;
         h3_packet_reset(&p, packet, sizeof packet / sizeof packet[0]);
-        H3View hv = {v->x, v->y, 0, 0, v->dusk, 0, 0, 0, stage, 40, body,
+        H3View hv = {v->x, v->y, 0, 0, v->dusk, 0, story, story ? HOOF_ROUTE_CHALK : 0, stage, 40, body,
                      v->x < 400 && v->y > 800 ? body : NULL, play};
         H3Stats st;
         h3_field_frame(&p, &hv, &st);

@@ -83,7 +83,9 @@ static void hud_pal(HudPal *p)
         p->fill_lo = PAL_RAMP(RAMP_PASTEL_PINK, 4);
         p->outline = PAL_UI_PINK_D;
         p->text = PAL_WHITE;
-        p->text_out = PAL_UI_PINK_D;
+        /* Dark raspberry keeps the score and objective legible even
+         * when a bright sky or a striped ceiling passes behind them. */
+        p->text_out = PAL_RAMP(RAMP_PASTEL_PINK, 0);
         p->accent = PAL_PAINT(PAINT_CHERRY, 1);
         p->accent2 = PAL_UI_MINT;
         p->dim = PAL_RAMP(RAMP_PASTEL_PINK, 2);

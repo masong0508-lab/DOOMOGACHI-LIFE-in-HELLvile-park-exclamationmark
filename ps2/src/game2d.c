@@ -19,6 +19,14 @@
 #include "hoof3d/h3_hook.h"
 void ps2_h3_draw(GSGLOBAL *gs, int new_frame);
 #endif
+#if defined(PS2_TOWN_GS) && !defined(DOOMO_HOOF_SLICE)
+#define TOWN_GS 1
+#include "town3d/t3_hook.h"
+void ps2_town_draw(GSGLOBAL *gs, int new_frame, unsigned hud_tbp, unsigned hud_tbw);
+/* Keep 0 (transparent) and 1 (black) distinct to the changed-row scanner
+ * even on a transition out of an all-black menu. No bit 15 in RGB555. */
+static uint16_t upload_palette[256];
+#endif
 
 enum { W=PS2_GAME_W, H=PS2_GAME_H };
 uint8_t ps2_indexed_fb[W*H] __attribute__((aligned(64)));
@@ -55,6 +63,9 @@ void plat_end_frame(void){
     drawing=0; frame_ticks++;
 }
 void plat_clear(uint8_t c){
+#ifdef TOWN_GS
+    ps2_town_pending=0;
+#endif
     memset(fb,c,sizeof fb);
 #ifdef HOOF_PS2_NATIVE
     hoof_gs_reset();
@@ -102,6 +113,11 @@ void plat_shade_rect(int x,int y,int w,int h,int level)
     if(level<0)level=0;
     if(level>=DOOMO_LIGHT_LEVELS)level=DOOMO_LIGHT_LEVELS-1;
     map=doomo_colormap[level];
+#ifdef TOWN_GS
+    /* Index 0 (the GS town showing through) stays 0; the GS darkens the
+     * town under the same rectangle. */
+    ps2_town_note_shade(x,y,w,h,level);
+#endif
     if(x<0){w+=x;x=0;}if(y<0){h+=y;y=0;}
     if(w>W-x)w=W-x;
     if(h>H-y)h=H-y;
@@ -258,6 +274,10 @@ int ps2_game2d_init(GSGLOBAL *gs)
     if(picture.VramClut==GSKIT_ALLOC_ERROR)return 0;
     for(i=0;i<256;i++)clut[ps2_csm1_slot(i)]=ps2_clut_rgba(doomo_palette[i]);
     gsKit_texture_send(clut,16,16,picture.VramClut,picture.ClutPSM,1,GS_CLUT_PALLETE);
+#ifdef TOWN_GS
+    memcpy(upload_palette,doomo_palette,sizeof upload_palette);
+    upload_palette[0]=0x8000u;
+#endif
     gsKit_set_clamp(gs,GS_CMODE_CLAMP);
     return 1;
 }
@@ -302,7 +322,12 @@ void ps2_game2d_present(GSGLOBAL *gs, int upload_frame)
 {
     u64 tint=GS_SETREG_RGBAQ(0x80,0x80,0x80,0x80,0);
     if(upload_frame){
-        Ps2TextureRows changed=ps2_indexed_changed_rows(fb,previous,W,H,doomo_palette,resident);
+#ifdef TOWN_GS
+        const uint16_t *palette=upload_palette;
+#else
+        const uint16_t *palette=doomo_palette;
+#endif
+        Ps2TextureRows changed=ps2_indexed_changed_rows(fb,previous,W,H,palette,resident);
         if(changed.rows){
             send_indexed_rows(changed);
             resident=1;
@@ -327,6 +352,16 @@ void ps2_game2d_present(GSGLOBAL *gs, int upload_frame)
                                   (float)W, 15.0f, 1, tint);
         gsKit_prim_sprite_texture(gs, &picture, left, (float)H3_VIEW_BOTTOM, 0.0f, 124.0f, left + 2 * W,
                                   (float)H3_VIEW_BOTTOM + 72.0f, (float)W, (float)H, 1, tint);
+        return;
+    }
+#endif
+#ifdef TOWN_GS
+    /* A town frame: the GS draws the town at 2x and the indexed HUD is
+     * composited over it with index 0 clear (town3d/t3_ps2.c). */
+    static int town_mode;
+    if (upload_frame) { town_mode = ps2_town_pending; ps2_town_pending = 0; }
+    if (town_mode) {
+        ps2_town_draw(gs, upload_frame, picture.Vram / 256, picture.TBW);
         return;
     }
 #endif

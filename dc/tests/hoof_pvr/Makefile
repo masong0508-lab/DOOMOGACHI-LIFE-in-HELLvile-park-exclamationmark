@@ -14,6 +14,7 @@ test: check-mesh-ram $(BUILD)/vertex $(BUILD)/field
 	$(BUILD)/field 0
 	$(BUILD)/field 8
 	$(BUILD)/field 18
+	$(BUILD)/field 19
 
 $(BUILD)/vertex: test_vertex.c $(HEADERS)
 	@mkdir -p $(BUILD)

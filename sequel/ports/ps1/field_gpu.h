@@ -22,5 +22,6 @@ void hoof_ps1_gpu_atlas(uint16_t *out);
 /* Defined by the disc host. The other ports don't use these entry points. */
 void hoof_ps1_field_begin(void);
 void hoof_ps1_field_end(void);
+int hoof_ps1_field_blend(int x, int y, int w, int h, uint8_t a, uint8_t b);
 int hoof_ps1_field_quad(const HoofPs1Vertex *v, uint8_t color, unsigned material);
 #endif

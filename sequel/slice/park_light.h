@@ -142,6 +142,13 @@ static inline uint8_t park_surface_ink(unsigned material, int depth)
 {
     return park_light_rows[depth >= 512][material];
 }
+/* Between 448 and 576 units the two banks meet. A surface there is drawn
+ * as a 50% dither of both, so the far bank fades in instead of switching
+ * at one line. Returns the other bank's paint, or 0 outside the band. */
+static inline uint8_t park_band_ink(unsigned material, int depth)
+{
+    return depth >= 448 && depth < 576 ? park_light_rows[depth < 512][material] : 0;
+}
 
 /* Sprites retain lighter skin and clothing values than the surroundings.
  * The first two entries keep both transparency and the ink outline intact. */

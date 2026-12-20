@@ -1,6 +1,6 @@
 # Hoof field study on PlayStation
 
-This standalone NTSC disc plays the two-resident field study in the shared sequel model. Walk from the house to the footprint, collect a specimen, deliver it to the lab and file the report as either resident. The 240×160 field and notebook are drawn 1:1 on a 320×240 display with a dark matte.
+This standalone NTSC disc plays the two-resident field study in the shared sequel model. Walk from the house to the footprint, collect a specimen, deliver it to the lab and file the report as either resident. The 240×160 field and notebook are drawn 1:1 in the centre of a 320×240 display, on a matte RGB 12,9,20 border. That is already a whole-number scale. A 2x picture in 640×480 interlaced mode was tried and covers exactly the same screen area, so the disc keeps 320×240.
 
 | Controller | In the field |
 | --- | --- |

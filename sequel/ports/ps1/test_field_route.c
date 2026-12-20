@@ -50,6 +50,16 @@ int main(void)
     for (unsigned i=0;i<sizeof art;i++) art[i]=(i%7==0 ? 0 : 136+(i%13));
     const DoomoImage resident={16,24,art,1}, housemate={16,24,art,2};
     unsigned maxwords=0,maxquads=0,views=0,overruns=0,empty=0;
+    hoof_ps1_field_begin();
+    assert(hoof_ps1_field_blend(4,24,210,40,140,157));
+    assert(field_gpu.used==4 && !field_gpu.overflow);
+    for (int k=0;k<3;k++) {
+        unsigned a=(doomo_palette[140]>>(k*5))&31u;
+        unsigned b=(doomo_palette[157]>>(k*5))&31u;
+        assert(((field_words[1]>>(k*8))&255u)==((a+b)/2)*8u);
+    }
+    hoof_ps1_field_end();
+    assert(!hoof_ps1_field_blend(4,24,210,40,140,157));
     hoof_park_prepare();
     for (int dusk=0;dusk<=1;dusk++) {
         for (int y=32;y<(int)HOOF_SLICE_H*HOOF_SLICE_CELL;y+=64)

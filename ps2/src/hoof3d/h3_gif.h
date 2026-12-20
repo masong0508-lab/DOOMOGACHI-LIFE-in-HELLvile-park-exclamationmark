@@ -65,10 +65,13 @@ static inline void h3_ad(H3Packet *p, unsigned reg, uint64_t value)
 /* Begin a run of independent primitives with one PRIM value. */
 static inline void h3_begin(H3Packet *p, unsigned prim)
 {
-    h3_close(p);
+    /* PRE only establishes PRIM on a PACKED tag. Write it explicitly
+     * before REGLIST so hardware and the packet viewer start each batch
+     * with the same triangle/sprite type, blending and texture state. */
+    h3_ad(p, H3_PRIM, prim);
     if (p->used + 1 > p->cap) { p->overflow = 1; return; }
     p->tag = &p->q[p->used++];
-    p->tag->lo = h3_gif_tag(0, 0, 1, prim, 1, 4);
+    p->tag->lo = h3_gif_tag(0, 0, 0, prim, 1, 4);
     p->tag->hi = (uint64_t)H3_ST | ((uint64_t)H3_RGBAQ << 4) |
                  ((uint64_t)H3_XYZF2 << 8) | ((uint64_t)H3_NOP << 12);
     p->tag_loops = 0;

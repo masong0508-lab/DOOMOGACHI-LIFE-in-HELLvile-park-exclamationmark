@@ -3,8 +3,9 @@
 #include <stdint.h>
 
 /* Handheld and PS1 present only the completed tick. Host tests exercise
- * the two-refresh path shared by PS2 and NTSC Dreamcast. */
-#if !defined(DOOMO_PLATFORM_GBA) && !defined(DOOMO_PLATFORM_PS1)
+ * the two-refresh path shared by indexed PS2 and NTSC Dreamcast.
+ * Native PVR submits one complete pose per tick and still polls twice. */
+#if !defined(DOOMO_PLATFORM_GBA) && !defined(DOOMO_PLATFORM_PS1) && !defined(HOOF_PVR_FIELD)
 #define HOOF_TWO_REFRESHES 1
 #endif
 void hoof_game_init(void);

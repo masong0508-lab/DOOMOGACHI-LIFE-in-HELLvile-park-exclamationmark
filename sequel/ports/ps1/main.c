@@ -41,6 +41,17 @@ int hoof_ps1_field_quad(const HoofPs1Vertex *v,uint8_t color,unsigned material)
     return field_capture && hoof_ps1_gpu_quad(&field_gpu,v,doomo_palette[color],material);
 }
 
+/* A blended span is a single native RGB555 tile. Emitting one command
+ * per checker pixel can exhaust the list even on an ordinary wall. */
+int hoof_ps1_field_blend(int x, int y, int w, int h, uint8_t a, uint8_t b)
+{
+    if (!field_capture) return 0;
+    unsigned ca=doomo_palette[a], cb=doomo_palette[b];
+    unsigned rgb=(ca & cb) + (((ca ^ cb) & 0x7bdeu) >> 1);
+    hoof_ps1_gpu_rect(&field_gpu,x,y,w,h,(uint16_t)rgb);
+    return 1;
+}
+
 static void field_upload_atlas(void)
 {
     uint16_t atlas[HOOF_GPU_ATLAS_W*HOOF_GPU_ATLAS_H] __attribute__((aligned(4)));
@@ -55,8 +66,8 @@ static void field_present(int page_y)
     if (!field_gpu.used || field_gpu.overflow) return;
     DRAWENV draw;
     SetDefDrawEnv(&draw,40,page_y+HOOF_GPU_TOP,W,HOOF_GPU_END-HOOF_GPU_TOP);
-    /* Offset is the logical image origin, not the top of the field scissor. */
-    draw.ofs[1]=page_y;
+    /* PSn00bSDK adds the clip origin to ofs. Keep both pages in field coordinates. */
+    draw.ofs[1]=-HOOF_GPU_TOP;
     draw.dtd=0;
     draw.isbg=0;
     PutDrawEnv(&draw);
@@ -237,8 +248,9 @@ int main(void)
     StartCARD();
     ResetGraph(0);
     SetVideoMode(MODE_NTSC);
-    /* The saved sprite WIP reverted 640x480 interlace: keep its final
-     * 320x240 matte and 1:1 logical picture. */
+    /* Both display pages start as the matte border (RGB 12,9,20, as on
+     * PS2); each frame then replaces only its 240x160 centre. The picture
+     * stays 1:1: a 2x mode in 640x480 would cover the same screen area. */
     DRAWENV border;
     SetDefDrawEnv(&border,0,0,320,480);
     border.isbg=1;

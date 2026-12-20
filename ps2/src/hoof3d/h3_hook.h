@@ -1,5 +1,5 @@
 /* The GS field replaces park_view.c's indexed field on PS2 builds made
- * with PS2_FIELD=gs (the default). park_view.c is compiled with its entry
+ * with PS2_FIELD=gs (opt-in). park_view.c is compiled with its entry
  * points renamed *_soft; these wrappers keep the shared calls working,
  * record the view for the GS and leave the HUD rows of the indexed frame
  * to the game. With the GS field unavailable they draw the old field. */

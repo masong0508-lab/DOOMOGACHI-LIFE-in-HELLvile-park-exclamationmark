@@ -14,6 +14,28 @@ the frames. The full PCSX2 and physical-console walkthroughs remain open.
 
 In Hellvile Park, enter Story and walk from the fountain toward a shop or out to the pier. The town uses the same 832-world-unit follow distance as the PlayStation and Dreamcast polygon views. The Emotion Engine projects textured roofs, terrain, wall faces and upright sprites into the 320×240 game surface. A 16-bit depth buffer allows a roof to hide the feet of someone behind it. The camera follows the resident to the shoreline. The Graphics Synthesizer presents the indexed scene and HUD in both supported video modes.
 
+For an experimental 640×480 version of Story, run
+`make -C ps2 disc PS2_TOWN=gs`. This writes
+`ps2/build/doomogachi_ps2_game_gstown.iso`. Add `PS2_VIDEO=480p` for
+`ps2/build/doomogachi_ps2_game_480p_gstown.iso`. The standard disc retains
+the indexed renderer while console timing and gameplay checks are pending.
+The two builds share the same save format.
+
+In the GS build, walk around the plaza fountain, follow the shop awnings
+to the houses and visit the pier at dusk. Street lights, windows and
+cloud shadows follow the town clock. The GS draws roofs, trees, benches,
+lamps and water around the original character art. The HUD stays on the
+320×240 grid at 2× scale. If the depth buffer or texture allocation fails,
+or a frame needs more texture slots or packet space, the indexed renderer
+draws the town for that frame.
+
+Run `make -C ps2 test-town` to check occlusion, viewport clipping, fades,
+atlas pressure and HUD transfers against the host GS and DMA mocks.
+`make -C ps2 -j4 town-preview` writes nine comparison images under
+`ps2/build/town/` with indexed rendering at left and the host GS at right.
+Each pair uses the same map, camera and staged cast. These are
+renderer tests. Frame times on the host cannot establish PS2 performance.
+
 Hoof's PS2 GS field (`src/hoof3d/`, opt-in with `make -C ps2 hoof-disc PS2_FIELD=gs`, which writes
 `hoof_ps2_gs.iso`) uses the same chase camera and
 the same district as the other builds, at the full 640-pixel width with a 16-bit Z buffer, dithered 16-bit

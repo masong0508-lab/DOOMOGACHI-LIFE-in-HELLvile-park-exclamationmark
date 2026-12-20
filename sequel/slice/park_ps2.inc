@@ -49,8 +49,7 @@ static void ps2_organ_wing(int x, int y, int side)
 {
     int depth=camera_y-y, cx=x+side*64;
     if (depth<NEAR_Z || depth>510 || cx+23<camera_x-depth || cx-23>camera_x+depth) return;
-    int walker_x=camera_x-SHOULDER;
-    if (camera_y-ARM<y+4 && walker_x>cx-24 && walker_x<cx+24) return;
+    if (walker_y<y+4 && walker_x>cx-24 && walker_x<cx+24) return;
     box(cx-19,cx+19,y-13,y+4,1,11,COL(WOOD,5),COL(WOOD,4),COL(WOOD,2));
     box(cx-17,cx+17,y-11,y+2,11,24,COL(WOOD,4),COL(MINT,2),COL(WOOD,3));
     for (int i=0;i<4;++i) {

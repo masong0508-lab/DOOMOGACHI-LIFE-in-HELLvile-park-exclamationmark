@@ -93,32 +93,32 @@ static void t_path(ArtImg *im, int f, int n)
     }
 }
 
+/* Worn granite setts. The broad bevels and roughly equal stone values
+ * keep receding paving legible without the bright confetti of tiny chips. */
 static void t_cobble(ArtImg *im, int f, int n)
 {
-    static const int ramps[10] = {RAMP_STONE, RAMP_STONE, RAMP_STONE, RAMP_STONE, RAMP_STONE,
-                                  RAMP_STONE, RAMP_PASTEL_PINK, RAMP_PEACH, RAMP_STONE, RAMP_VAPE};
     int x, y;
     (void)f; (void)n;
     for (y = 0; y < 64; y++)
         for (x = 0; x < 64; x++) {
-            ArtCell c;
-            int edge, dx, dy, base, s, ramp;
-            art_worley_j(x, y, 5, 64, 0xC0B1u, 10, &c);
-            edge = c.d2 - c.d1;
-            if (edge < 22) {
-                /* soft mortar with a little moss */
-                int m = art_noise(x, y, 16, 64, 0xC0B2u);
-                PX(x, y, m > 150 ? RP(RAMP_MINT, 4) : RP(RAMP_STONE, 4));
-                continue;
-            }
-            ramp = ramps[(c.id >> 3) % 10u];
-            base = ramp == RAMP_STONE ? 5 + (int)((c.id >> 7) % 2u) : (ramp == RAMP_VAPE ? 6 : 5);
-            dx = x - c.fx; dy = y - c.fy;
-            s = base;
-            if (edge < 40) s += (dx + dy < 0) ? 1 : -1;
-            else if (dx + dy < -5 && dx + dy > -9 && art_abs(dx - dy) < 4) s = base + 1;
-            if (edge >= 40 && dx + dy < -6 && dx + dy > -8 && art_abs(dx - dy) < 2) s = base + 2;
-            PX(x, y, RP(ramp, s));
+            TxCell c;
+            int u, v, edge, base;
+            uint8_t ink;
+            tx_brick(x, y, 32, 16, 16, 1, &c);
+            u = DOOMO_MIN(c.lx, 31 - c.lx);
+            v = DOOMO_MIN(c.ly, 15 - c.ly);
+            edge = DOOMO_MIN(u, v);
+            if (u + v < 4) edge = 0;
+            base = (c.id & 1u) ? 5 : 6;
+            ink = RP(RAMP_STONE, base);
+            if (edge == 0) ink = RP(RAMP_STONE, 3);
+            else if (edge <= 2) {
+                int lit = u < v ? c.lx < 16 : c.ly < 8;
+                ink = RP(RAMP_STONE, base + (lit ? 1 : -1));
+            } else if (c.lx + c.ly < 14 && (c.id & 2u)) ink = RP(RAMP_STONE, base + 1);
+            else if (c.lx + c.ly > 29 && (c.id & 4u)) ink = RP(RAMP_STONE, base - 1);
+            if (u + v < 4 && (c.id & 8u)) ink = RP(RAMP_MINT, 3);
+            PX(x, y, ink);
         }
 }
 
@@ -202,22 +202,27 @@ static void t_pastel_brick(ArtImg *im, int f, int n)
     img_vline(im, 22, 44, 4, RP(RAMP_BONE, 4));
 }
 
+/* A strawberry and cream twist cast into a gilded sugar panel. This
+ * material covers whole ceilings as well as pillars. One broad twist per
+ * panel avoids the four competing, high-contrast stripes at the horizon. */
 static void t_candy_stripe(ArtImg *im, int f, int n)
 {
     int x, y;
     (void)f; (void)n;
     for (y = 0; y < 64; y++)
         for (x = 0; x < 64; x++) {
-            int d = art_wrap(x + y, 16);
-            int s = art_cos((x - 22) * ART_TURN / 64);      /* pillar light */
-            int shade = s > 1800 ? 2 : (s > -2200 ? 1 : 0);
-            uint8_t c;
-            if (d < 7) c = PP(PAINT_CHERRY, shade);
-            else if (d == 7 || d == 15) c = PP(PAINT_ROSE, shade);
-            else c = PP(PAINT_WHITE, shade);
-            /* glossy highlight streak */
-            if (x >= 15 && x <= 17) c = d < 7 ? PP(PAINT_ROSE, 2) : PAL_WHITE;
-            if (x == 18 && d >= 8) c = PAL_WHITE;
+            int dx = DOOMO_MIN(x, 63 - x), dy = DOOMO_MIN(y, 63 - y);
+            int edge = DOOMO_MIN(DOOMO_MIN(dx, dy), (dx + dy - 5) / 2);
+            int lit = dx < dy ? x < 32 : y < 32;
+            int d = (x + y + 12) % 64;
+            int sheen = (x > 12 && x < 24) - (x > 41);
+            uint8_t c = RP(RAMP_PASTEL_PINK, (d < 23 ? 4 : 6) + sheen);
+            if (d == 0 || d == 22) c = RP(RAMP_PASTEL_PINK, 5 + sheen);
+            if (edge < 1) c = RP(RAMP_PASTEL_PINK, 2);
+            else if (edge <= 4) c = RP(RAMP_PASTEL_PINK, lit ? 6 : 3);
+            else if (edge <= 6) c = RP(RAMP_CANDY, lit ? 6 : 4);
+            else if (edge <= 9 && lit) c = art_darker(c, 1);
+            else if (edge == 10 && !lit) c = art_lighter(c, 1);
             PX(x, y, c);
         }
 }
@@ -650,25 +655,36 @@ static void t_carpet(ArtImg *im, int f, int n)
     img_heart(im, 48, 0, 2, RP(RAMP_CANDY, 6));
 }
 
+/* Heart damask above a raised dado rail and paired recessed panels.
+ * The bottom of each course meets the cornice of the next at the seam. */
 static void t_wallpaper_hearts(ArtImg *im, int f, int n)
 {
-    int x, y, i, j;
+    int x, y, i;
     (void)f; (void)n;
     for (y = 0; y < 64; y++)
         for (x = 0; x < 64; x++) {
-            int lx = x % 16;
-            uint8_t c = lx < 8 ? RP(RAMP_PASTEL_PINK, 6) : RP(RAMP_PASTEL_PINK, 7);
-            if (lx == 0 || lx == 8) c = RP(RAMP_PASTEL_PINK, 5);
-            if ((lx == 3 || lx == 4) && (y & 3) == 0) c = RP(RAMP_PASTEL_PINK, 5);
-            PX(x, y, c);
+            int u = x % 32, s = (u < 8 || u >= 24) ? 6 : 7;
+            if (u == 8 || u == 23) s = 5;
+            if (y < 4) s -= 4 - y;
+            if (y >= 41) {
+                int bevel = tx_bevel(u, y - 41, 32, 23, 3);
+                s = 3 + bevel;
+                if (u >= 5 && u < 27 && y >= 46 && y < 59)
+                    s = 4 - tx_bevel(u - 5, y - 46, 22, 13, 2);
+            }
+            PX(x, y, RP(RAMP_PASTEL_PINK, s));
         }
-    for (j = 0; j < 4; j++)
-        for (i = 0; i < 4; i++) {
-            int hx = i * 16 + 12 - ((j & 1) ? 8 : 0), hy = j * 16 + 8;
-            int pal = (i + j) & 1 ? PAINT_ROSE : PAINT_BUBBLEGUM;
-            img_heart_px(im, hx + 1, hy + 1, 1, RP(RAMP_PASTEL_PINK, 5), RP(RAMP_PASTEL_PINK, 5), 0);
-            img_heart_px(im, hx, hy, 1, PP(pal, 1), PP(pal, 0), PAL_WHITE);
-        }
+    for (i = 0; i < 2; i++) {
+        int cx = 16 + i * 32;
+        img_vline(im, cx, 4, 10, RP(RAMP_PASTEL_PINK, 5));
+        img_heart(im, cx, 18, 6, RP(RAMP_PASTEL_PINK, 3));
+        img_heart(im, cx - 1, 17, 5, RP(RAMP_PASTEL_PINK, 4));
+        img_hline(im, cx - 4, 15, 2, PAL_WHITE);
+        img_heart(im, cx, 29, 2, RP(RAMP_CANDY, 4));
+    }
+    img_rect(im, 0, 35, 64, 2, RP(RAMP_BONE, 7));
+    img_rect(im, 0, 37, 64, 2, RP(RAMP_CANDY, 4));
+    img_rect(im, 0, 39, 64, 2, RP(RAMP_PASTEL_PINK, 1));
 }
 
 static void t_cloud_puff(ArtImg *im, int f, int n)
