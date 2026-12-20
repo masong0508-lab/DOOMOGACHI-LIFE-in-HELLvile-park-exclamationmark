@@ -95,9 +95,9 @@ GAME_CADENCE_FLAGS := -DPS2_CADENCE=1
 else ifneq ($(PS2_CADENCE),0)
 $(error PS2_CADENCE must be 0 or 1)
 endif
-# PS2_TOWN=gs (default) draws the Story town with the GS renderer in
-# src/town3d; PS2_TOWN=soft keeps the EE indexed town (ref_overworld.c).
-PS2_TOWN ?= gs
+# PS2_TOWN=gs (opt-in until its speed is measured on Play!, as the Hoof GS field) draws the Story town with the GS renderer in
+# src/town3d; PS2_TOWN=soft (default) keeps the EE indexed town (ref_overworld.c).
+PS2_TOWN ?= soft
 ifeq ($(PS2_TOWN),soft)
 GAME_SUFFIX := $(GAME_SUFFIX)_softtown
 TOWN_FLAGS :=
@@ -207,20 +207,30 @@ build/ref_view3d.o: src/ref_view3d.c src/frame_ref.h src/game2d.h
 # Its 240x160 surface, memory-card transport and game entry are separate objects.
 include tests/hoof.mk
 HOOF_SRCS := $(addprefix prototype/,$(HOOF_MODEL)) slice/game slice/slice slice/slice_save slice/park_view slice/peg_watch slice/score slice/studio prototype/rehearsal ports/ground
+HOOF_NATIVE_SUFFIX := $(if $(filter 1,$(HOOF_NATIVE)),_native)
+HOOF_NATIVE_FLAGS := $(if $(HOOF_NATIVE_SUFFIX),-DHOOF_PS2_NATIVE=1 -DHOOF_PS2_POLYGON_PREVIEW=1)
+HOOF_DIR := build/hoof$(HOOF_NATIVE_SUFFIX)
 HOOF_VIDEO_SUFFIX := $(if $(filter 480p,$(PS2_VIDEO)),_480p)
-# PS2_FIELD=gs (default) draws the field with the GS renderer in src/hoof3d;
-# PS2_FIELD=soft keeps the indexed park_view.c field for one release.
-PS2_FIELD ?= gs
-HOOF_FIELD_SUFFIX := $(if $(filter soft,$(PS2_FIELD)),_soft)
-HOOF_FIELD_FLAGS := $(if $(filter soft,$(PS2_FIELD)),,-DHOOF_GS_FIELD=1)
+# PS2_FIELD=soft (default) keeps the indexed park_view.c field, which holds
+# 30 game ticks a second. PS2_FIELD=gs draws the field with the GS renderer in
+# src/hoof3d and builds separate _gs files. It stays opt-in, as on Dreamcast
+# (DC_HOOF_FIELD=pvr) and PS1, until it holds 30 ticks a second: on Play! it
+# ran the game at about half speed (Dec 19). HOOF_NATIVE=1 is a separate
+# opt-in: GS terrain under the indexed field, so it needs PS2_FIELD=soft.
+PS2_FIELD ?= soft
+ifeq ($(PS2_FIELD)$(HOOF_NATIVE),gs1)
+$(error HOOF_NATIVE=1 draws terrain under the indexed field; build it with PS2_FIELD=soft)
+endif
+HOOF_FIELD_SUFFIX := $(if $(filter gs,$(PS2_FIELD)),_gs)
+HOOF_FIELD_FLAGS := $(if $(filter gs,$(PS2_FIELD)),-DHOOF_GS_FIELD=1)
 HOOF_PARK_RENAME := -Dhoof_park_view=hoof_park_view_soft -Dhoof_park_prepare=hoof_park_prepare_soft \
                     -Dhoof_park_ps2_tick=hoof_park_ps2_tick_soft
-HOOF_GS_OBJS := $(if $(filter soft,$(PS2_FIELD)),,$(addprefix build/hoof/hoof3d/,h3_field.o h3_tex.o h3_hook.o h3_ps2.o))
-HOOF_MAIN := build/hoof/game_main$(HOOF_VIDEO_SUFFIX)$(HOOF_FIELD_SUFFIX).o
-HOOF_OBJS := $(addprefix build/hoof/sequel/,$(addsuffix .o,$(filter-out slice/park_view,$(HOOF_SRCS)))) \
-             build/hoof/sequel/slice/park_view$(HOOF_FIELD_SUFFIX).o $(HOOF_GS_OBJS) \
-             $(HOOF_MAIN) $(addprefix build/hoof/,game2d$(HOOF_FIELD_SUFFIX).o memcard.o) build/audio.o build/synth.o build/padmap.o $(GAME_CORE_OBJS)
-HOOF_BIN := build/hoof_ps2$(HOOF_VIDEO_SUFFIX)$(HOOF_FIELD_SUFFIX).elf
+HOOF_GS_OBJS := $(if $(filter gs,$(PS2_FIELD)),$(addprefix $(HOOF_DIR)/hoof3d/,h3_field.o h3_tex.o h3_hook.o h3_ps2.o))
+HOOF_MAIN := $(HOOF_DIR)/game_main$(HOOF_VIDEO_SUFFIX)$(HOOF_FIELD_SUFFIX).o
+HOOF_OBJS := $(addprefix $(HOOF_DIR)/sequel/,$(addsuffix .o,$(filter-out slice/park_view,$(HOOF_SRCS)))) \
+             $(HOOF_DIR)/sequel/slice/park_view$(HOOF_FIELD_SUFFIX).o $(HOOF_GS_OBJS) \
+             $(HOOF_MAIN) $(addprefix $(HOOF_DIR)/,game2d$(HOOF_FIELD_SUFFIX).o memcard.o) build/audio.o build/synth.o build/padmap.o $(GAME_CORE_OBJS)
+HOOF_BIN := build/hoof_ps2$(HOOF_NATIVE_SUFFIX)$(HOOF_VIDEO_SUFFIX)$(HOOF_FIELD_SUFFIX).elf
 .PHONY: hoof
 hoof: $(HOOF_BIN)
 
@@ -228,28 +238,28 @@ $(HOOF_BIN): $(HOOF_OBJS)
 	$(EE_CC) -T$(EE_LINKFILE) $(EE_OPTFLAGS) -o $@ $^ $(EE_LDFLAGS) $(EXTRA_LDFLAGS) $(GAME_LIBS)
 $(HOOF_MAIN): src/game_main.c src/game2d.h src/padmap.h
 	@mkdir -p $(@D)
-	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) $(GAME_VIDEO_FLAGS) $(HOOF_FIELD_FLAGS) -DDOOMO_HOOF_SLICE=1 -c $< -o $@
-build/hoof/sequel/slice/park_view.o: ../sequel/slice/park_view.c
+	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) $(GAME_VIDEO_FLAGS) $(HOOF_FIELD_FLAGS) -DDOOMO_HOOF_SLICE=1 $(HOOF_NATIVE_FLAGS) -c $< -o $@
+$(HOOF_DIR)/sequel/slice/park_view_gs.o: ../sequel/slice/park_view.c
 	@mkdir -p $(@D)
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 $(HOOF_PARK_RENAME) -c $< -o $@
-build/hoof/sequel/slice/park_view_soft.o: ../sequel/slice/park_view.c
+$(HOOF_DIR)/sequel/slice/park_view.o: ../sequel/slice/park_view.c
 	@mkdir -p $(@D)
-	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 -c $< -o $@
-build/hoof/game2d.o: src/game2d.c src/game2d.h src/hoof3d/h3_hook.h
+	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 $(HOOF_NATIVE_FLAGS) -c $< -o $@
+$(HOOF_DIR)/game2d_gs.o: src/game2d.c src/game2d.h src/hoof3d/h3_hook.h
 	@mkdir -p $(@D)
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 -DHOOF_GS_FIELD=1 -c $< -o $@
-build/hoof/game2d_soft.o: src/game2d.c src/game2d.h
+$(HOOF_DIR)/game2d.o: src/game2d.c src/game2d.h
+	@mkdir -p $(@D)
+	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 $(HOOF_NATIVE_FLAGS) -c $< -o $@
+$(HOOF_DIR)/hoof3d/%.o: src/hoof3d/%.c src/hoof3d/h3_gif.h src/hoof3d/h3_field.h
 	@mkdir -p $(@D)
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 -c $< -o $@
-build/hoof/hoof3d/%.o: src/hoof3d/%.c src/hoof3d/h3_gif.h src/hoof3d/h3_field.h
+$(HOOF_DIR)/sequel/%.o: ../sequel/%.c
 	@mkdir -p $(@D)
-	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 -c $< -o $@
-build/hoof/sequel/%.o: ../sequel/%.c
+	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 $(HOOF_NATIVE_FLAGS) -c $< -o $@
+$(HOOF_DIR)/%.o: src/%.c
 	@mkdir -p $(@D)
-	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 -c $< -o $@
-build/hoof/%.o: src/%.c
-	@mkdir -p $(@D)
-	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 -c $< -o $@
+	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 $(HOOF_NATIVE_FLAGS) -c $< -o $@
 -include $(HOOF_OBJS:.o=.d)
 
 # PS2-4 CD image for PCSX2 / PS2 homebrew disc launch. The English
@@ -268,9 +278,9 @@ PS2_ZSTD_LEVEL ?= 15
 
 # Both discs may be built together. The BOOT2 filename follows SYSTEM.CNF
 # inside each ISO, while the volume, executable and card identities differ.
-HOOF_DISC_ROOT := build/hoof-disc$(HOOF_VIDEO_SUFFIX)
+HOOF_DISC_ROOT := build/hoof-disc$(HOOF_NATIVE_SUFFIX)$(HOOF_VIDEO_SUFFIX)$(HOOF_FIELD_SUFFIX)
 HOOF_DISC_BIN := $(HOOF_DISC_ROOT)/DOOMOG.ELF
-HOOF_ISO := build/hoof_ps2$(HOOF_VIDEO_SUFFIX).iso
+HOOF_ISO := build/hoof_ps2$(HOOF_NATIVE_SUFFIX)$(HOOF_VIDEO_SUFFIX)$(HOOF_FIELD_SUFFIX).iso
 
 .PHONY: hoof-disc
 hoof-disc: $(HOOF_ISO)

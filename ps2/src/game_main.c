@@ -18,6 +18,7 @@
 #include "padmap.h"
 #ifdef HOOF_GS_FIELD
 int ps2_h3_init(GSGLOBAL *gs);
+extern int h3_gs_ready;
 #endif
 #if defined(PS2_TOWN_GS) && !defined(DOOMO_HOOF_SLICE)
 #define TOWN_GS 1
@@ -375,6 +376,12 @@ int main(void)
                 printf("PS2_FRAME_HEARTBEAT tick=%lu gs_uploads=%lu indexed_fnv=%08lx\n",
                        (unsigned long)ticks,(unsigned long)uploads,
                        (unsigned long)hash);
+#ifdef HOOF_PS2_NATIVE
+                HoofPs2NativeStats h=ps2_hoof_native_stats();
+                printf("PS2_HOOF_NATIVE status=%d triangles=%d crowns=%d overlays=%d active=%lu terrain_fallbacks=%lu overlay_fallbacks=%lu\n",
+                       h.status,h.triangles,h.crown_triangles,h.overlay_runs,
+                       h.active_frames,h.terrain_fallbacks,h.overlay_fallbacks);
+#endif
             }
 #endif
         }else{
@@ -382,8 +389,22 @@ int main(void)
             /* Collision and button edges were committed on the previous
              * field. Only motion needs a second scene draw. */
             hoof_game_sample(read_pad());
+#ifdef HOOF_GS_FIELD
+            if(h3_gs_ready){
+                /* One GS packet per tick: the odd field resends it. Skipping
+                 * a late odd field instead (Dec 20) reached full speed but
+                 * Play! then showed a nearly flat picture after the walk. */
+                ps2_game2d_present(gs,0);
+            }else
+#endif
             if(hoof_game_needs_endpoint()){
+#ifdef HOOF_PS2_NATIVE
+                ps2_hoof_native_endpoint_begin();
+#endif
                 hoof_game_draw(0);
+#ifdef HOOF_PS2_NATIVE
+                ps2_hoof_native_endpoint_end();
+#endif
                 ps2_game2d_present(gs,1);
             }else{
                 ps2_game2d_present(gs,0);

@@ -19,6 +19,17 @@ enum { H3_TRI=3, H3_SPRITE=6, H3_IIP=1<<3, H3_TME=1<<4, H3_FGE=1<<5, H3_ABE=1<<6
 enum { H3_W=640, H3_H=480, H3_VIEW_TOP=46, H3_VIEW_BOTTOM=392 };
 #define H3_OFFSET 2048
 
+/* A projected vertex. s,t are already divided by w (q=1/w). */
+typedef struct { float x, y, s, t, q; uint32_t z; uint8_t r, g, b, a, fog; } H3Vert;
+
+#ifdef HOOF_PVR_FIELD
+/* A second frontend consumes the scene's projected primitives and material
+ * state directly. No GIF packets are created or replayed on Dreamcast. */
+typedef struct { unsigned used, overflow; } H3Packet;
+void h3_ad(H3Packet *, unsigned reg, uint64_t value);
+void h3_begin(H3Packet *, unsigned prim);
+void h3_vert(H3Packet *, const H3Vert *);
+#else
 typedef struct { uint64_t lo, hi; } H3Qword;
 typedef struct {
     H3Qword *q;
@@ -26,9 +37,6 @@ typedef struct {
     H3Qword *tag;            /* open REGLIST tag, or 0 */
     unsigned tag_loops;
 } H3Packet;
-
-/* A projected vertex. s,t are already divided by w (q=1/w). */
-typedef struct { float x, y, s, t, q; uint32_t z; uint8_t r, g, b, a, fog; } H3Vert;
 
 static inline uint64_t h3_gif_tag(unsigned nloop, unsigned eop, unsigned pre,
                                   unsigned prim, unsigned flg, unsigned nreg)
@@ -89,6 +97,8 @@ static inline void h3_finish(H3Packet *p)
     h3_close(p);
     if (p->used >= 2 && !p->overflow) p->q[p->used-2].lo |= (uint64_t)1 << 15;
 }
+
+#endif /* HOOF_PVR_FIELD */
 
 /* Register values. */
 static inline uint64_t h3_tex0(unsigned tbp, unsigned tbw, unsigned tw, unsigned th, unsigned tcc)

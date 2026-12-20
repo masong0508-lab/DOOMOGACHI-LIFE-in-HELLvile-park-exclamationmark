@@ -56,3 +56,39 @@ and `home-day-state.json` collect the observed state. A physical console,
 physical card removal during a write and PAL timing remain unverified.
 
 PCSX-Redux build 516 with its bundled OpenBIOS measured 30.00 presented frames per second at home, on the overview, walking east along the avenue, and in the notebook. Each 90-frame window (96 on the avenue) displayed one game frame every two NTSC refreshes. These measurements cover active play and exclude synchronous card access and disc boot. Each run records its FPS samples and longest display interval in `tty.log`.
+
+
+## Experimental PS1 field renderer
+
+Configure a separate build directory with the same toolchain flags plus
+`-DHOOF_PS1_FIELD=gpu`. The default `soft` keeps the indexed field draws.
+The new renderer keeps the authored projection, silhouettes and painter order,
+but replaces eligible stone, timber, lawn and roof faces with native PS1
+Gouraud-textured triangles. Scissor bounds protect the two HUD strips. Skyline
+and non-field screens stay on the original path, and intricate surfaces or
+near-plane crossings retain the original span edges. An oversized command
+list triggers a complete software redraw of the same game state before
+presentation. The renderer does not change controls, saves or simulation.
+
+Run the same `test_card.py` route twice with distinct output directories;
+`python3 sequel/ports/ps1/check_field_capture.py SOFT_JOURNEY GPU_JOURNEY`
+then checks that the home field changed, its HUD and matte did not, and the
+overview and notebook still match. Keep both pacing logs; the host command
+checks below do not measure PS1 emulator, physical hardware or display FPS.
+
+Host command checks from the repository root (the second uses the same pinned
+PSn00bSDK headers as the disc build):
+
+```sh
+cc -std=c99 -O2 -Wall -Wextra -Werror -fsanitize=undefined \
+  sequel/ports/ps1/test_field_gpu.c sequel/ports/ps1/field_gpu.c -o /tmp/hoof-ps1-packets
+/tmp/hoof-ps1-packets
+cc -std=c99 -O2 -Wall -Wextra -Werror -ffunction-sections -fdata-sections \
+  -DHOOF_PS1_FIELD_NATIVE=1 -Icore/include \
+  -idirafter "$PSN00BSDK_LIBS/../../include/libpsn00b" \
+  -fsanitize=undefined -fno-sanitize-recover=all \
+  sequel/ports/ps1/test_field_route.c sequel/ports/ps1/field_gpu.c \
+  sequel/slice/park_view.c sequel/slice/slice.c core/src/font.c core/src/palette.c \
+  -Wl,--gc-sections -o /tmp/hoof-ps1-field-route
+/tmp/hoof-ps1-field-route
+```

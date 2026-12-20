@@ -1,7 +1,7 @@
 From f9d821933721898b0853d6efbf75e6e3415d2376 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 19:35:43 +0000
-Subject: [PATCH 1/2] Hoof PS1: draw the shared plat_checker dither
+Subject: [PATCH 1/4] Hoof PS1: draw the shared plat_checker dither
  (park_view's sky bands needed it to link)
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -41,7 +41,7 @@ index 08f7ec18..45be6657 100644
 From 5ce44c30d8ef452459214bbb441f2c927ed607f9 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 00:34:48 +0000
-Subject: [PATCH 2/2] Hoof PS1: GPU field (GTE, ordering-table layers, CLUT
+Subject: [PATCH 2/4] Hoof PS1: GPU field (GTE, ordering-table layers, CLUT
  skins, instanced trees) behind HOOF_PS1_FIELD=gpu
 
 First cut: world builder in integer maths, texture window wrap, fog via
@@ -2656,6 +2656,1021 @@ index 45be6657..3fc697d6 100644
          DrawSync(0);
          VSync(2);
          PutDispEnv(&display[page]);
+-- 
+2.43.0
+
+
+From e4ebca5a3974c489bf7564598e216987b235857f Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 08:40:03 +0000
+Subject: [PATCH 3/4] Hoof PS1 GPU field: fogged CLUT steps, LOD for
+ buildings/trees/kerbs, shared grid vertices, GTE-turned mill wheel
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ sequel/ports/ps1/CMakeLists.txt     |   2 +-
+ sequel/ports/ps1/field3d/p3.h       |  28 ++-
+ sequel/ports/ps1/field3d/p3_gpu.c   | 226 +++++++++++----------
+ sequel/ports/ps1/field3d/p3_world.c | 296 +++++++++++++++++++++-------
+ 4 files changed, 361 insertions(+), 191 deletions(-)
+
+diff --git a/sequel/ports/ps1/CMakeLists.txt b/sequel/ports/ps1/CMakeLists.txt
+index e7e37fd1..f870db62 100644
+--- a/sequel/ports/ps1/CMakeLists.txt
++++ b/sequel/ports/ps1/CMakeLists.txt
+@@ -45,7 +45,7 @@ endif()
+ set_target_properties(hoof PROPERTIES PSN00BSDK_TARGET_TYPE EXECUTABLE_GPREL SUFFIX ".elf")
+ target_link_libraries(hoof PRIVATE hoof_art ${PSN00BSDK_EXECUTABLE_LINK_LIBRARIES})
+ target_link_options(hoof PRIVATE -T${PSN00BSDK_LDSCRIPTS}/exe.ld)
+-target_compile_options(hoof PRIVATE -O2 -ffunction-sections -fdata-sections)
++target_compile_options(hoof PRIVATE -O2 -g -ffunction-sections -fdata-sections)
+ target_link_options(hoof PRIVATE -Wl,--gc-sections)
+ find_package(Python3 REQUIRED COMPONENTS Interpreter)
+ add_custom_command(TARGET hoof POST_BUILD
+diff --git a/sequel/ports/ps1/field3d/p3.h b/sequel/ports/ps1/field3d/p3.h
+index 56c81cc0..97556fc9 100644
+--- a/sequel/ports/ps1/field3d/p3.h
++++ b/sequel/ports/ps1/field3d/p3.h
+@@ -35,7 +35,8 @@ typedef struct { int16_t x, y, z; uint8_t c[2][3]; } __attribute__((aligned(4)))
+ /* Poly flags: a quad (else a triangle), two-sided, and drawn just in front
+  * of its neighbours (a decal painted on a face: glass, signs). */
+ enum { P3F_QUAD = 1, P3F_TWO = 2, P3F_NEAR = 4 };
+-typedef struct { uint16_t v[4]; uint8_t uv[4][2]; uint8_t skin, flags; } P3Poly;
++/* 20 bytes, word aligned so the draw loop reads it as five words. */
++typedef struct { uint16_t v[4]; uint8_t uv[4][2]; uint8_t skin, flags; uint16_t pad; } __attribute__((aligned(4))) P3Poly;
+ /* Draw layers, back to front. Ground is drawn before everything standing
+  * on it (the park only dips), so the sort cannot bury a wall in a lawn. */
+ enum { L_SKY, L_UNDER, L_WATER, L_GROUND, L_FLAT, L_SHADOW, L_POOL, L_OBJ, L_GLOW, L_LAYERS };
+@@ -45,20 +46,26 @@ typedef struct {
+     int16_t x0, y0, x1, y1, z1;
+     uint8_t kind, layer;
+     uint16_t v0, vn, p0, pn;
+-    uint8_t hidden, coarse;    /* coarse: the last poly is a one-quad LOD */
++    uint8_t hidden, coarse;    /* coarse: the last poly (on the last four
++                                * vertices) is a one-quad LOD */
+     int16_t ox, oy, oz;        /* an instance of a model: drawn moved by this */
++    uint8_t near_max8, far_min8;  /* level of detail: shown only nearer than
++                                   * near_max8*8 / farther than far_min8*8 */
++    uint8_t spin, pad;         /* 1: turns by p3_wheel_angle about the y axis, 2: backwards */
+ } P3Object;
++extern int p3_wheel_angle;     /* 4096 = one turn */
+ 
+-/* Skins: a texture with a palette paint baked into its CLUT, or a flat
+- * paint (tex = P3T_NONE: vertex colours already carry the paint). */
++/* Skins: a texture with a palette paint baked into its CLUTs. Each skin has
++ * 32 CLUTs side by side: 16 fog steps towards the day fog colour, then 16
++ * towards the dusk one, so fog costs a CLUT choice per polygon. Plain
++ * paints use the SOLID texture. P3T_NONE marks the untextured raw layers
++ * (water, shadows, glows) whose vertex colours are final. */
+ enum { P3T_GRASS, P3T_PAVE, P3T_GRAVEL, P3T_SOIL, P3T_SAND, P3T_PLASTER, P3T_WOOD,
+-       P3T_ROOF, P3T_STONE, P3T_LEAF, P3T_BARK, P3T_GLASS, P3T_SIGN, P3T_RES0, P3T_RES1,
++       P3T_ROOF, P3T_STONE, P3T_LEAF, P3T_BARK, P3T_GLASS, P3T_SIGN, P3T_SOLID, P3T_RES0, P3T_RES1,
+        P3T_COUNT, P3T_NONE = 255 };
+ typedef struct {
+     uint8_t tex, paint;
+     uint16_t tpage, clut;
+-    uint8_t avg[3];            /* mean texel colour with the paint */
+-    uint8_t fogmod[2][3];      /* vertex colour that turns avg into the fog colour */
+ } P3Skin;
+ enum { P3_SKINS = 160 };
+ 
+@@ -71,8 +78,8 @@ extern const uint8_t p3_fog_rgb[2][3];
+ 
+ /* Camera (park_view.c's PS2 lens: arm 196 behind, 102 up, 64 right). */
+ enum { P3_ARM = 196, P3_CAM_H = 102, P3_SHOULDER = 64, P3_FOCAL = 156,
+-       P3_CX = 196, P3_HY = 67, P3_NEAR = 28, P3_FAR = 1150,
+-       P3_FOG_START = 300, P3_FOG_END = 1100 };
++       P3_CX = 196, P3_HY = 67, P3_NEAR = 28, P3_FAR = 960,
++       P3_FOG_START = 260, P3_FOG_END = 920 };
+ 
+ void p3_world_build(void);
+ /* Rebuild the per-frame objects after the static ones and mark hidden
+@@ -94,7 +101,8 @@ extern P3View p3_last_view;
+ void p3_init(void);
+ /* VRAM slots the world builder asks for while making skins. */
+ uint16_t p3_tex_tpage(int tex);
+-uint16_t p3_make_clut(const uint16_t rgb555[16]);
++/* Upload a skin's 32 fogged CLUTs from its 16 colours (0 = clear). */
++uint16_t p3_make_cluts(const uint8_t rgb[16][3]);
+ void p3_upload_resident(int slot, const uint8_t *pix32x48);
+ /* Build the frame's ordering table for draw buffer `page`; the HUD bars of
+  * `hud` (the 240x160 RGB555 frame) are copied to VRAM and drawn on top.
+diff --git a/sequel/ports/ps1/field3d/p3_gpu.c b/sequel/ports/ps1/field3d/p3_gpu.c
+index 1fef7abe..6dc0ee70 100644
+--- a/sequel/ports/ps1/field3d/p3_gpu.c
++++ b/sequel/ports/ps1/field3d/p3_gpu.c
+@@ -4,7 +4,7 @@
+  * VRAM (1024x512 16-bit units):
+  *   (0,0) and (0,240)   320x240 display/draw pages
+  *   (0,480)             the game palette as an 8-bit CLUT (residents)
+- *   (0..319,481..511)   16-entry CLUTs, one per skin (texture x paint)
++ *   (320..831,320..)    32 fogged 16-entry CLUTs per skin, one row each
+  *   (320+64k, 0|256)    one 64x64 texture at the origin of each texture
+  *                       page, so one 64x64 texture window wraps them all
+  *   (320,64) 240x51     the HUD bars of the CPU frame, drawn as sprites
+@@ -22,7 +22,7 @@ int p3_ready, p3_view_pending;
+ P3View p3_last_view;
+ uint16_t p3_res_clut;
+ 
+-enum { TEX_X = 320, HUD_X = 320, HUD_Y = 64, CLUT_Y = 481 };
++enum { TEX_X = 320, HUD_X = 320, HUD_Y = 64, CLUT_X = 320, CLUT_Y = 320 };
+ 
+ /* ---- VRAM ------------------------------------------------------------- */
+ static int slot_x(int s) { return TEX_X + 64 * (s % 11); }
+@@ -32,17 +32,28 @@ uint16_t p3_tex_tpage(int tex)
+     return (uint16_t)getTPage(tex >= P3T_RES0 ? 1 : 0, 0, slot_x(tex), slot_y(tex));
+ }
+ static unsigned clut_n;
+-uint16_t p3_make_clut(const uint16_t rgb[16])
++uint16_t p3_make_cluts(const uint8_t rgb[16][3])
+ {
+-    static uint16_t row[16] __attribute__((aligned(4)));
+-    int x = (int)(clut_n % 20) * 16, y = CLUT_Y + (int)(clut_n / 20);
+-    if (y > 511) return getClut(0, CLUT_Y);
++    static uint16_t row[32 * 16] __attribute__((aligned(4)));
++    int y = CLUT_Y + (int)clut_n;
++    if (y > 511) return getClut(CLUT_X, CLUT_Y);
+     ++clut_n;
+-    memcpy(row, rgb, sizeof row);
+-    RECT r = {(int16_t)x, (int16_t)y, 16, 1};
++    for (int d = 0; d < 2; ++d) for (int step = 0; step < 16; ++step) {
++        int f = step * 256 / 15;
++        uint16_t *c = &row[(d * 16 + step) * 16];
++        c[0] = 0;
++        for (int i = 1; i < 16; ++i) {
++            int r = rgb[i][0] + ((p3_fog_rgb[d][0] - rgb[i][0]) * f >> 8);
++            int g = rgb[i][1] + ((p3_fog_rgb[d][1] - rgb[i][1]) * f >> 8);
++            int b = rgb[i][2] + ((p3_fog_rgb[d][2] - rgb[i][2]) * f >> 8);
++            uint16_t v = (uint16_t)((r >> 3) | (g >> 3) << 5 | (b >> 3) << 10);
++            c[i] = v ? v : 0x8000;   /* 0x0000 would be clear */
++        }
++    }
++    RECT r = {CLUT_X, (int16_t)y, 512, 1};
+     LoadImage(&r, (const uint32_t *)row);
+     DrawSync(0);
+-    return (uint16_t)getClut(x, y);
++    return (uint16_t)getClut(CLUT_X, y);
+ }
+ static void upload_texture(int tex, const P3Texture *t)
+ {
+@@ -50,12 +61,9 @@ static void upload_texture(int tex, const P3Texture *t)
+     LoadImage(&r, (const uint32_t *)t->pix);
+     DrawSync(0);
+ }
+-static const uint8_t *res_src[2];
+ static uint8_t res_pix[2][32*48] __attribute__((aligned(4)));
+ void p3_upload_resident(int slot, const uint8_t *pix)
+ {
+-    if (res_src[slot] && !memcmp(res_pix[slot], pix, sizeof res_pix[slot])) return;
+-    res_src[slot] = pix;
+     memcpy(res_pix[slot], pix, sizeof res_pix[slot]);
+     RECT r = {(int16_t)slot_x(P3T_RES0 + slot), (int16_t)slot_y(P3T_RES0 + slot), 16, 48};
+     LoadImage(&r, (const uint32_t *)res_pix[slot]);
+@@ -69,7 +77,7 @@ static const uint8_t layer_shift[L_LAYERS] = {0, 4, 4, 3, 4, 4, 4, 2, 4};
+ enum { FRONT = 8, OT_LEN = FRONT + 1 + 8+48+16+192+64+64+16+384+48 + L_LAYERS };
+ static uint16_t layer_base[L_LAYERS];
+ static uint32_t ot[2][OT_LEN];
+-enum { PRIM_BYTES = 110 * 1024 };
++enum { PRIM_BYTES = 88 * 1024 };
+ static uint8_t prims[2][PRIM_BYTES] __attribute__((aligned(4)));
+ static uint8_t *next, *limit;
+ static uint32_t *cur_ot;
+@@ -99,12 +107,7 @@ static void layer_blend(int layer, int abr)
+ 
+ /* ---- Fog ------------------------------------------------------------------ */
+ static uint8_t fog_of[256];       /* by screen z / 8 */
+-static inline int fog_z(int z) { z >>= 3; return fog_of[z > 255 ? 255 : z]; }
+ static inline uint32_t rgb(int r, int g, int b) { return (uint32_t)r | (uint32_t)g << 8 | (uint32_t)b << 16; }
+-static inline uint32_t mixc(const uint8_t *c, const uint8_t *t, int f)
+-{
+-    return rgb(c[0] + ((t[0] - c[0]) * f >> 8), c[1] + ((t[1] - c[1]) * f >> 8), c[2] + ((t[2] - c[2]) * f >> 8));
+-}
+ 
+ /* ---- Init ----------------------------------------------------------------- */
+ void p3_init(void)
+@@ -134,125 +137,125 @@ void p3_init(void)
+ }
+ 
+ /* ---- Transform and emit ----------------------------------------------------- */
+-enum { VIS_MAX = 7000 };
+-static uint32_t sxy[VIS_MAX];
+-static uint16_t szs[VIS_MAX];
++/* An object's vertices go to the scratchpad when they fit, else to RAM:
++ * screen xy, screen z and the fogged vertex colour. */
++enum { PAD_VERTS = 80, RAM_VERTS = 1400 };
++static uint32_t ram_xy[RAM_VERTS], ram_z[RAM_VERTS], ram_c[RAM_VERTS];
++#define PAD ((uint32_t *)0x1f800000)
++static uint32_t *vxy, *vz, *vc;
+ static int dusk;
+ static P3Stats *st;
+ 
+-static void transform(const P3Vtx *v, unsigned n, unsigned out)
++/* RGB moved towards the GTE far colour by f/4096 (DPCS). */
++static inline uint32_t gte_fade(uint32_t rgb_word, int f)
++{
++    uint32_t out;
++    __asm__ volatile ("mtc2 %1, $6\n\tmtc2 %2, $8\n\tnop\n\tnop\n\tcop2 0x0780010\n\tmfc2 %0, $22\n\tnop"
++                      : "=r"(out) : "r"(rgb_word), "r"(f));
++    return out & 0xffffffu;
++}
++
++static __attribute__((noinline)) void transform(const P3Vtx *v, unsigned n, int layer)
+ {
+     unsigned i = 0;
+-    int32_t z[3];
+     for (; i + 2 < n; i += 3) {
+         gte_ldv3(&v[i], &v[i+1], &v[i+2]);
+         gte_rtpt();
+-        gte_stsxy3(&sxy[out+i], &sxy[out+i+1], &sxy[out+i+2]);
+-        gte_stsz3(&z[0], &z[1], &z[2]);
+-        szs[out+i] = (uint16_t)z[0]; szs[out+i+1] = (uint16_t)z[1]; szs[out+i+2] = (uint16_t)z[2];
++        gte_stsxy3(&vxy[i], &vxy[i+1], &vxy[i+2]);
++        gte_stsz3(&vz[i], &vz[i+1], &vz[i+2]);
+     }
+     for (; i < n; ++i) {
+         gte_ldv0(&v[i]);
+         gte_rtps();
+-        gte_stsxy(&sxy[out+i]);
+-        gte_stsz(&z[0]);
+-        szs[out+i] = (uint16_t)z[0];
++        gte_stsxy(&vxy[i]);
++        gte_stsz(&vz[i]);
++    }
++    /* Fog: textured surfaces take a fogged CLUT step per polygon; raw
++     * layers fade to the fog colour (water) or to nothing (shadows and
++     * glows, which blend) per vertex. */
++    if (layer == L_WATER || layer == L_UNDER) gte_SetFarColor(p3_fog_rgb[dusk][0], p3_fog_rgb[dusk][1], p3_fog_rgb[dusk][2]);
++    else if (layer == L_SHADOW || layer == L_POOL || layer == L_GLOW) gte_SetFarColor(0, 0, 0);
++    else return;
++    for (i = 0; i < n; ++i) {
++        const uint32_t *w = (const uint32_t *)&v[i];
++        uint32_t c = dusk ? w[2] >> 8 : (w[1] >> 16) | (w[2] & 0xffu) << 16;
++        unsigned z = vz[i] >> 3;
++        int f = fog_of[z > 255 ? 255 : z];
++        vc[i] = f ? gte_fade(c, f << 4) : c;
+     }
+ }
+ 
+ #define SX(w) ((int)(int16_t)(w))
+ #define SY(w) ((int)(int16_t)((w) >> 16))
+ 
+-static void draw_object(const P3Object *o, unsigned base, int lod)
++static __attribute__((noinline)) void draw_object(const P3Object *o, unsigned v0, int lod)
+ {
+     const int layer = o->layer, shift = layer_shift[layer], depth = layer_depth[layer];
+     uint32_t *lot = cur_ot + layer_base[layer];
+     const int raw = layer == L_WATER || layer == L_SHADOW || layer == L_POOL || layer == L_GLOW || layer == L_UNDER;
+-    const int semi = layer != L_UNDER && raw;
+-    const uint8_t *fog = p3_fog_rgb[dusk];
++    const uint32_t semi = (layer != L_UNDER && raw) ? 2u << 24 : 0;
++    const uint32_t *xy = vxy - v0, *zs = vz - v0, *cs = vc - v0;
+     unsigned first = o->p0, last = o->p0 + o->pn;
+     if (o->coarse) { if (lod) first = last - 1; else last--; }
+     for (unsigned pi = first; pi < last; ++pi) {
+-        const P3Poly *p = &p3_poly[pi];
+-        const int quad = p->flags & P3F_QUAD;
+-        unsigned a = base + p->v[0], b = base + p->v[1], c = base + p->v[2], d = base + p->v[3];
+-        int za = szs[a], zb = szs[b], zc = szs[c], zd = szs[d];
++        const uint32_t *pw = (const uint32_t *)&p3_poly[pi];
++        const uint32_t v01 = pw[0], v23 = pw[1], sf = pw[4];
++        const unsigned flags = (sf >> 8) & 255u;
++        const int quad = flags & P3F_QUAD;
++        unsigned a = v01 & 0xffffu, b = v01 >> 16, c = v23 & 0xffffu, d = v23 >> 16;
++        int za = (int)zs[a], zb = (int)zs[b], zc = (int)zs[c], zd = (int)zs[d];
+         if (za < P3_NEAR || zb < P3_NEAR || zc < P3_NEAR || zd < P3_NEAR) continue;
+-        uint32_t wa = sxy[a], wb = sxy[b], wc = sxy[c], wd = sxy[d];
++        uint32_t wa = xy[a], wb = xy[b], wc = xy[c], wd = xy[d];
+         int ax = SX(wa), ay = SY(wa), bx = SX(wb), by = SY(wb), cx = SX(wc), cy = SY(wc), dx = SX(wd), dy = SY(wd);
+-        int minx = ax, maxx = ax, miny = ay, maxy = ay;
+-        if (bx < minx) minx = bx; if (bx > maxx) maxx = bx; if (by < miny) miny = by; if (by > maxy) maxy = by;
+-        if (cx < minx) minx = cx; if (cx > maxx) maxx = cx; if (cy < miny) miny = cy; if (cy > maxy) maxy = cy;
+-        if (dx < minx) minx = dx; if (dx > maxx) maxx = dx; if (dy < miny) miny = dy; if (dy > maxy) maxy = dy;
+-        if (maxx < 0 || minx >= P3_W || maxy < P3_TOP || miny >= P3_BOTTOM) continue;
+-        if (maxx - minx > 1000 || maxy - miny > 500) continue;
+-        if (!(p->flags & P3F_TWO) && (bx - ax) * (cy - ay) - (cx - ax) * (by - ay) <= 0) { st->culled_back++; continue; }
++        if (ax < 0 && bx < 0 && cx < 0 && dx < 0) continue;
++        if (ax >= P3_W && bx >= P3_W && cx >= P3_W && dx >= P3_W) continue;
++        if (ay < P3_TOP && by < P3_TOP && cy < P3_TOP && dy < P3_TOP) continue;
++        if (ay >= P3_BOTTOM && by >= P3_BOTTOM && cy >= P3_BOTTOM && dy >= P3_BOTTOM) continue;
++        if (!(flags & P3F_TWO) && (bx - ax) * (cy - ay) - (cx - ax) * (by - ay) <= 0) { st->culled_back++; continue; }
++        if ((unsigned)(ax - bx + 1000) > 2000 || (unsigned)(ax - cx + 1000) > 2000 ||
++            (unsigned)(ay - by + 480) > 960 || (unsigned)(ay - cy + 480) > 960) continue;
+         int otz = quad ? (za + zb + zc + zd) >> 2 : (za + zb + zc + zc) >> 2;
+-        if (p->flags & P3F_NEAR) otz -= 6;
++        if (flags & P3F_NEAR) otz -= 6;
+         int k = otz >> shift;
+         uint32_t *slot = lot + (k < 0 ? 0 : k >= depth ? depth - 1 : k);
+-        const P3Skin *s = &p3_skin[p->skin];
+-        /* p->v[] hold absolute vertex indices; base maps them to the
+-         * transformed copies. */
+-        const P3Vtx *va = &p3_vtx[p->v[0]], *vb = &p3_vtx[p->v[1]], *vc = &p3_vtx[p->v[2]], *vd = &p3_vtx[p->v[3]];
+-        int fa = fog_z(za), fb = fog_z(zb), fc = fog_z(zc), fd = fog_z(zd);
+         uint32_t ca, cb, cc, cd;
+-        if (raw) {
+-            if (layer == L_WATER || layer == L_UNDER) {
+-                ca = mixc(va->c[dusk], fog, fa); cb = mixc(vb->c[dusk], fog, fb);
+-                cc = mixc(vc->c[dusk], fog, fc); cd = mixc(vd->c[dusk], fog, fd);
+-            } else {
+-                static const uint8_t black[3] = {0, 0, 0};
+-                ca = mixc(va->c[dusk], black, fa); cb = mixc(vb->c[dusk], black, fb);
+-                cc = mixc(vc->c[dusk], black, fc); cd = mixc(vd->c[dusk], black, fd);
+-            }
+-        } else if (s->tex != P3T_NONE) {
+-            int fmax = fa > fb ? fa : fb;
+-            if (fc > fmax) fmax = fc;
+-            if (quad && fd > fmax) fmax = fd;
+-            if (fmax < 150) {
+-                const uint8_t *t = s->fogmod[dusk];
+-                ca = mixc(va->c[dusk], t, fa); cb = mixc(vb->c[dusk], t, fb);
+-                cc = mixc(vc->c[dusk], t, fc); cd = mixc(vd->c[dusk], t, fd);
+-                uint32_t uv0 = p->uv[0][0] | p->uv[0][1] << 8, uv1 = p->uv[1][0] | p->uv[1][1] << 8;
+-                uint32_t uv2 = p->uv[2][0] | p->uv[2][1] << 8, uv3 = p->uv[3][0] | p->uv[3][1] << 8;
+-                uint32_t *w = alloc_prim(quad ? 13 : 10);
+-                if (!w) return;
+-                if (quad) {
+-                    w[1] = ca | 0x3cu << 24; w[2] = wa; w[3] = uv0 | (uint32_t)s->clut << 16;
+-                    w[4] = cb; w[5] = wb; w[6] = uv1 | (uint32_t)s->tpage << 16;
+-                    w[7] = cd; w[8] = wd; w[9] = uv3;
+-                    w[10] = cc; w[11] = wc; w[12] = uv2;
+-                } else {
+-                    w[1] = ca | 0x34u << 24; w[2] = wa; w[3] = uv0 | (uint32_t)s->clut << 16;
+-                    w[4] = cb; w[5] = wb; w[6] = uv1 | (uint32_t)s->tpage << 16;
+-                    w[7] = cc; w[8] = wc; w[9] = uv2;
+-                }
+-                add(slot, w);
+-                st->polys++;
+-                continue;
++        if (!raw) {
++            const uint32_t *ta = (const uint32_t *)&p3_vtx[a], *tb = (const uint32_t *)&p3_vtx[b];
++            const uint32_t *tc = (const uint32_t *)&p3_vtx[c], *td = (const uint32_t *)&p3_vtx[d];
++            if (dusk) { ca = ta[2] >> 8; cb = tb[2] >> 8; cc = tc[2] >> 8; cd = td[2] >> 8; }
++            else {
++                ca = (ta[1] >> 16) | (ta[2] & 0xffu) << 16; cb = (tb[1] >> 16) | (tb[2] & 0xffu) << 16;
++                cc = (tc[1] >> 16) | (tc[2] & 0xffu) << 16; cd = (td[1] >> 16) | (td[2] & 0xffu) << 16;
+             }
+-            /* Far: the skin's mean colour, lit and fogged, untextured. */
+-            uint8_t t[4][3];
+-            const P3Vtx *vv[4] = {va, vb, vc, vd};
+-            for (int i = 0; i < 4; ++i) for (int j = 0; j < 3; ++j) {
+-                int v = vv[i]->c[dusk][j] * s->avg[j] >> 7;
+-                t[i][j] = (uint8_t)(v > 255 ? 255 : v);
++            const P3Skin *s = &p3_skin[sf & 255u];
++            unsigned fz = (unsigned)otz >> 3;
++            unsigned clut = s->clut;
++            if (s->tex < P3T_RES0) clut += (unsigned)dusk * 16 + (fog_of[fz > 255 ? 255 : fz] * 15 + 128 >> 8);
++            const uint32_t uv01 = pw[2], uv23 = pw[3];
++            uint32_t *w = alloc_prim(quad ? 13 : 10);
++            if (!w) return;
++            if (quad) {
++                w[1] = ca | 0x3cu << 24; w[2] = wa; w[3] = (uv01 & 0xffffu) | clut << 16;
++                w[4] = cb; w[5] = wb; w[6] = (uv01 >> 16) | (uint32_t)s->tpage << 16;
++                w[7] = cd; w[8] = wd; w[9] = uv23 >> 16;
++                w[10] = cc; w[11] = wc; w[12] = uv23 & 0xffffu;
++            } else {
++                w[1] = ca | 0x34u << 24; w[2] = wa; w[3] = (uv01 & 0xffffu) | clut << 16;
++                w[4] = cb; w[5] = wb; w[6] = (uv01 >> 16) | (uint32_t)s->tpage << 16;
++                w[7] = cc; w[8] = wc; w[9] = uv23 & 0xffffu;
+             }
+-            ca = mixc(t[0], fog, fa); cb = mixc(t[1], fog, fb); cc = mixc(t[2], fog, fc); cd = mixc(t[3], fog, fd);
+-            st->fogged++;
+-        } else {
+-            ca = mixc(va->c[dusk], fog, fa); cb = mixc(vb->c[dusk], fog, fb);
+-            cc = mixc(vc->c[dusk], fog, fc); cd = mixc(vd->c[dusk], fog, fd);
++            add(slot, w);
++            st->polys++;
++            continue;
+         }
+-        uint32_t code = semi ? 2u << 24 : 0;
++        ca = cs[a]; cb = cs[b]; cc = cs[c]; cd = cs[d];
+         uint32_t *w = alloc_prim(quad ? 9 : 7);
+         if (!w) return;
+         if (quad) {
+-            w[1] = ca | code | 0x38u << 24; w[2] = wa; w[3] = cb; w[4] = wb;
++            w[1] = ca | semi | 0x38u << 24; w[2] = wa; w[3] = cb; w[4] = wb;
+             w[5] = cd; w[6] = wd; w[7] = cc; w[8] = wc;
+         } else {
+-            w[1] = ca | code | 0x30u << 24; w[2] = wa; w[3] = cb; w[4] = wb; w[5] = cc; w[6] = wc;
++            w[1] = ca | semi | 0x30u << 24; w[2] = wa; w[3] = cb; w[4] = wb; w[5] = cc; w[6] = wc;
+         }
+         add(slot, w);
+         st->polys++;
+@@ -293,7 +296,7 @@ static int sinb(int a) /* a in 1/256 turns -> -127..127 */
+     int i = (a & 63) >> 2, v = (a & 64) ? q[16 - i] : q[i];
+     return a & 128 ? -v : v;
+ }
+-static void sky(const P3View *v, int cam_x)
++static __attribute__((noinline)) void sky(const P3View *v, int cam_x)
+ {
+     static const uint8_t top[2][3] = {{92, 150, 214}, {58, 44, 104}};
+     static const uint8_t mid[2][3] = {{150, 196, 236}, {200, 104, 132}};
+@@ -403,21 +406,30 @@ uint32_t *p3_build(int page, const uint16_t *hud, P3Stats *stats)
+     layer_blend(L_GLOW, 1);
+     layer_blend(L_UNDER, 0);
+     layer_blend(L_GROUND, 0);
+-    unsigned out = 0;
++    unsigned verts = 0;
+     for (unsigned i = 0; i < p3_obj_n; ++i) {
+         const P3Object *o = &p3_obj[i];
+         if (o->hidden || !o->pn) continue;
+-        if (out + o->vn > VIS_MAX) break;
++        int lod = o->coarse && cam_y - o->y1 > 420;
++        unsigned v0 = lod ? o->v0 + o->vn - 4u : o->v0, vn = lod ? 4u : o->coarse ? o->vn - 4u : o->vn;
++        if (vn > RAM_VERTS) continue;
++        if (vn <= PAD_VERTS) { vxy = PAD; vz = PAD + PAD_VERTS; vc = PAD + 2 * PAD_VERTS; }
++        else { vxy = ram_xy; vz = ram_z; vc = ram_c; }
+         m.t[0] = o->ox - cam_x; m.t[1] = cam_z - o->oz; m.t[2] = cam_y - o->oy;
+         gte_SetTransMatrix(&m);
+-        transform(&p3_vtx[o->v0], o->vn, out);
+-        int lod = o->coarse && cam_y - o->y1 > 420;
+-        /* Vertex indices are absolute: shift so v0 maps to `out`. */
+-        draw_object(o, out - o->v0, lod);
+-        out += o->vn;
++        if (o->spin) {
++            /* Camera times a turn about y: x' = cx - sz, z' = sx + cz. */
++            int a = o->spin == 2 ? -p3_wheel_angle : p3_wheel_angle, c = icos(a), sn = isin(a);
++            MATRIX r = {{{(int16_t)c, 0, (int16_t)-sn}, {(int16_t)-sn, 0, (int16_t)-c}, {0, -4096, 0}}, {0, 0, 0}};
++            gte_SetRotMatrix(&r);
++        }
++        transform(&p3_vtx[v0], vn, o->layer);
++        if (o->spin) gte_SetRotMatrix(&m);
++        draw_object(o, v0, lod);
++        verts += vn;
+         st->objects++;
+     }
+-    st->verts = out;
++    st->verts = verts;
+     hud_bars(hud);
+     st->bytes = (unsigned)(next - prims[page]);
+     return &cur_ot[OT_LEN - 1];
+diff --git a/sequel/ports/ps1/field3d/p3_world.c b/sequel/ports/ps1/field3d/p3_world.c
+index 6e83af0f..ce02600b 100644
+--- a/sequel/ports/ps1/field3d/p3_world.c
++++ b/sequel/ports/ps1/field3d/p3_world.c
+@@ -16,8 +16,8 @@ enum { CELL = HOOF_SLICE_CELL, MW = HOOF_SLICE_W, MH = HOOF_SLICE_H };
+ #define RAMP(r,s) PAL_RAMP(RAMP_##r, s)
+ 
+ #ifndef P3_VMAX
+-#define P3_VMAX 14000
+-#define P3_PMAX 8600
++#define P3_VMAX 14500
++#define P3_PMAX 8400
+ #define P3_OMAX 1100
+ #endif
+ enum { VMAX = P3_VMAX, PMAX = P3_PMAX, OMAX = P3_OMAX };
+@@ -76,6 +76,7 @@ static int iabs(int v) { return v < 0 ? -v : v; }
+ static int cur_skin, cur_emit, uv_scale = 64, base_z = -1000, mirror, textured;
+ static int albedo[3];
+ static unsigned cur_obj;
++static int band_near, band_far;   /* level-of-detail range for new objects (/8) */
+ static int raw_mode;           /* vertex colours given directly (shadows, glows) */
+ static int raw_c[3];
+ static int near_bias;          /* P3F_NEAR while painting a decal on a face */
+@@ -89,7 +90,6 @@ static void rgb_of(uint8_t index, int out[3])
+ }
+ 
+ static uint8_t tex_level[P3T_COUNT][16][3];
+-static uint8_t tex_avg[P3T_COUNT][3];
+ 
+ static int skin_for(int tex, uint8_t paint)
+ {
+@@ -97,36 +97,27 @@ static int skin_for(int tex, uint8_t paint)
+         if (p3_skin[i].tex == tex && (tex >= P3T_RES0 || p3_skin[i].paint == paint)) return (int)i;
+     if (p3_skin_n >= P3_SKINS) return 0;
+     P3Skin *s = &p3_skin[p3_skin_n];
+-    int a[3];
+-    rgb_of(paint, a);
+     s->tex = (uint8_t)tex; s->paint = paint;
+     if (tex == P3T_NONE) {
+-        for (int k = 0; k < 3; ++k) s->avg[k] = (uint8_t)a[k];
++        s->tpage = 0; s->clut = 0;
+     } else if (tex >= P3T_RES0) {
+         s->tpage = p3_tex_tpage(tex); s->clut = p3_res_clut;
+-        s->avg[0] = s->avg[1] = s->avg[2] = 128;
+     } else {
+-        uint16_t clut[16];
+-        clut[0] = 0;
+-        for (int i = 1; i < 16; ++i) {
+-            int r = tex_level[tex][i][0] * a[0] / 255, g = tex_level[tex][i][1] * a[1] / 255;
+-            int b = tex_level[tex][i][2] * a[2] / 255;
+-            uint16_t c = (uint16_t)((r >> 3) | (g >> 3) << 5 | (b >> 3) << 10);
+-            clut[i] = c ? c : 0x8000;   /* 0x0000 would be transparent */
+-        }
+-        for (int k = 0; k < 3; ++k) s->avg[k] = (uint8_t)(tex_avg[tex][k] * a[k] / 255);
++        int a[3];
++        uint8_t c[16][3];
++        rgb_of(paint, a);
++        for (int i = 0; i < 16; ++i) for (int k = 0; k < 3; ++k) c[i][k] = (uint8_t)(tex_level[tex][i][k] * a[k] / 255);
+         s->tpage = p3_tex_tpage(tex);
+-        s->clut = p3_make_clut(clut);
++        s->clut = p3_make_cluts(c);
+     }
+-    for (int d = 0; d < 2; ++d) for (int k = 0; k < 3; ++k)
+-        s->fogmod[d][k] = (uint8_t)clamp(p3_fog_rgb[d][k] * 128 / (s->avg[k] + 4), 0, 255);
+     return (int)p3_skin_n++;
+ }
+ 
+ static void material(int tex, uint8_t paint, int scale)
+ {
++    if (tex == P3T_NONE) tex = P3T_SOLID;
+     cur_skin = skin_for(tex, paint);
+-    textured = tex != P3T_NONE;
++    textured = 1;
+     uv_scale = scale; cur_emit = 0; raw_mode = 0;
+     rgb_of(paint, albedo);
+ }
+@@ -138,6 +129,7 @@ static void begin_object(int kind, int layer)
+     memset(o, 0, sizeof *o);
+     o->x0 = 32767; o->y0 = 32767; o->x1 = -32768; o->y1 = -32768; o->z1 = -32768;
+     o->kind = (uint8_t)kind; o->layer = (uint8_t)layer;
++    o->near_max8 = (uint8_t)band_near; o->far_min8 = (uint8_t)band_far;
+     o->v0 = (uint16_t)p3_vtx_n; o->p0 = (uint16_t)p3_poly_n;
+     cur_obj = p3_obj_n++;
+ }
+@@ -272,34 +264,45 @@ static void planar(P3 p, const int n[3], int uv[2])
+ static int dist3(P3 a, P3 b) { return isqrt((a.x-b.x)*(a.x-b.x) + (a.y-b.y)*(a.y-b.y) + (a.z-b.z)*(a.z-b.z)); }
+ static P3 mid(P3 a, P3 b) { return (P3){(a.x + b.x) / 2, (a.y + b.y) / 2, (a.z + b.z) / 2}; }
+ 
+-static int MAXE = 72;
++static int MAXE = 96;
++/* A flat quad cut into a grid of pieces no longer than MAXE whose UVs
++ * stay inside one byte; the pieces share their vertices. */
++static P3 bilerp(P3 a, P3 b, P3 c, P3 d, int i, int nu, int j, int nv)
++{
++    int ux0 = a.x + (b.x - a.x) * i / nu, uy0 = a.y + (b.y - a.y) * i / nu, uz0 = a.z + (b.z - a.z) * i / nu;
++    int ux1 = d.x + (c.x - d.x) * i / nu, uy1 = d.y + (c.y - d.y) * i / nu, uz1 = d.z + (c.z - d.z) * i / nu;
++    return (P3){ux0 + (ux1 - ux0) * j / nv, uy0 + (uy1 - uy0) * j / nv, uz0 + (uz1 - uz0) * j / nv};
++}
+ static void quad_flat(P3 a, P3 b, P3 c, P3 d, const int n[3], int ao, int flags, int depth)
+ {
++    (void)depth;
+     P3 q[4] = {a, b, c, d};
+-    int uv[4][2], span_u = 0, span_v = 0;
++    int uv[4][2], su = 0, sv = 0;
+     for (int i = 0; i < 4; ++i) planar(q[i], n, uv[i]);
+-    for (int i = 0; i < 4; ++i) for (int j = 0; j < 4; ++j) {
+-        if (uv[i][0] - uv[j][0] > span_u) span_u = uv[i][0] - uv[j][0];
+-        if (uv[i][1] - uv[j][1] > span_v) span_v = uv[i][1] - uv[j][1];
+-    }
+     int l01 = dist3(a, b), l03 = dist3(a, d);
+-    int big = textured && (span_u > 180 || span_v > 180);
+-    if (depth < 6 && (l01 > MAXE || l03 > MAXE || big)) {
+-        if (l01 >= l03) {
+-            P3 m = mid(a, b), k = mid(d, c);
+-            quad_flat(a, m, k, d, n, ao, flags, depth + 1);
+-            quad_flat(m, b, c, k, n, ao, flags, depth + 1);
+-        } else {
+-            P3 m = mid(a, d), k = mid(b, c);
+-            quad_flat(a, b, k, m, n, ao, flags, depth + 1);
+-            quad_flat(m, k, c, d, n, ao, flags, depth + 1);
+-        }
+-        return;
++    int du01 = iabs(uv[1][0] - uv[0][0]) + iabs(uv[1][1] - uv[0][1]);
++    int du03 = iabs(uv[3][0] - uv[0][0]) + iabs(uv[3][1] - uv[0][1]);
++    int nu = (l01 + MAXE - 1) / MAXE, nv = (l03 + MAXE - 1) / MAXE;
++    while (du01 / (nu ? nu : 1) > 160) ++nu;
++    while (du03 / (nv ? nv : 1) > 160) ++nv;
++    if (nu < 1) nu = 1;
++    if (nv < 1) nv = 1;
++    if (nu > 8) nu = 8;
++    if (nv > 8) nv = 8;
++    (void)su; (void)sv;
++    int grid[9][9], guv[9][9][2];
++    for (int j = 0; j <= nv; ++j) for (int i = 0; i <= nu; ++i) {
++        P3 p = bilerp(a, b, c, d, i, nu, j, nv);
++        grid[j][i] = vtx(p.x, p.y, p.z, n, ao);
++        planar(p, n, guv[j][i]);
+     }
+-    int idx[4];
+-    for (int i = 0; i < 4; ++i) idx[i] = vtx(q[i].x, q[i].y, q[i].z, n, ao);
+     set_normal(n);
+-    emit(idx, 4, uv, flags);
++    for (int j = 0; j < nv; ++j) for (int i = 0; i < nu; ++i) {
++        int idx[4] = {grid[j][i], grid[j][i+1], grid[j+1][i+1], grid[j+1][i]};
++        int puv[4][2] = {{guv[j][i][0], guv[j][i][1]}, {guv[j][i+1][0], guv[j][i+1][1]},
++                         {guv[j+1][i+1][0], guv[j+1][i+1][1]}, {guv[j+1][i][0], guv[j+1][i][1]}};
++        emit(idx, 4, puv, flags);
++    }
+     have_n = 0;
+ }
+ static void tri_flat(P3 a, P3 b, P3 c, const int n[3], int ao, int flags, int depth)
+@@ -616,8 +619,16 @@ static void terrain_cell(int col, int row)
+         ++emitted;
+     }
+     if (uniform && emitted) {
++        /* The LOD quad owns the last four vertices, so a far cell
++         * transforms only those. */
+         cur_skin = sk_main;
+-        int idx[4] = {grid[0][0], grid[0][sub], grid[sub][sub], grid[sub][0]};
++        int idx[4];
++        const int corner[4][2] = {{0, 0}, {0, sub}, {sub, sub}, {sub, 0}};
++        for (int k = 0; k < 4; ++k) {
++            const P3Vtx *g = &p3_vtx[grid[corner[k][0]][corner[k][1]]];
++            idx[k] = (int)p3_vtx_n;
++            if (p3_vtx_n < VMAX) p3_vtx[p3_vtx_n++] = *g;
++        }
+         int uv[4][2] = {{0, 0}, {64, 0}, {64, 64}, {0, 64}};
+         emit(idx, 4, uv, 0);
+         p3_obj[cur_obj].coarse = 1;
+@@ -646,7 +657,12 @@ static void outer_ground(void)
+             ++any;
+         }
+         if (any == 16) {
+-            int idx[4] = {grid[0][0], grid[0][4], grid[4][4], grid[4][0]};
++            int idx[4];
++            const int corner[4][2] = {{0, 0}, {0, 4}, {4, 4}, {4, 0}};
++            for (int k = 0; k < 4; ++k) {
++                idx[k] = (int)p3_vtx_n;
++                if (p3_vtx_n < VMAX) p3_vtx[p3_vtx_n++] = p3_vtx[grid[corner[k][0]][corner[k][1]]];
++            }
+             int uv[4][2] = {{0, 0}, {255, 0}, {255, 255}, {0, 255}};
+             emit(idx, 4, uv, 0);
+             p3_obj[cur_obj].coarse = 1;
+@@ -673,9 +689,10 @@ static void outer_ground(void)
+ static void kerbs(void)
+ {
+     int up[3] = {0, 0, 4096};
+-    for (int row = 0; row < MH; ++row) {
++    band_near = 520 / 8;
++    for (int row = 0; row < MH; ++row) for (int chunk = 0; chunk < MW; chunk += 4) {
+         begin_object(O_GROUND, L_FLAT);
+-        for (int col = 0; col < MW; ++col) {
++        for (int col = chunk; col < chunk + 4 && col < MW; ++col) {
+             char t = tile[row][col];
+             if (!is_path(t)) continue;
+             material(P3T_STONE, t == ':' ? RAMP(STONE,4) : RAMP(PEACH,4), 16);
+@@ -695,6 +712,7 @@ static void kerbs(void)
+         }
+         end_object();
+     }
++    band_near = 0;
+ }
+ 
+ /* ---- Objects ------------------------------------------------------------ */
+@@ -787,21 +805,24 @@ static void tree_model(int x, int y, int z, int variation)
+ /* Trees are instances of eight models (four kinds, near and far), their
+  * pond reflections of four more, so the park's ninety trees cost the
+  * memory of twelve. */
++enum { TREE_LOD = 400, BUILDING_LOD = 440 };
+ static unsigned tree_near[4], tree_farm[4], tree_mirror[4], tree_shadow[2];
+ static int ground(int x, int y);
+ static void tree_models(void)
+ {
+     for (int v = 0; v < 4; ++v) {
+-        tree_farm[v] = p3_obj_n; tree_far_model(0, 0, 0, v);
+-        tree_near[v] = p3_obj_n; tree_model(0, 0, 0, v);
+-        mirror = 1; tree_mirror[v] = p3_obj_n; tree_model(0, 0, 0, v); mirror = 0;
++        band_far = TREE_LOD / 8; tree_farm[v] = p3_obj_n; tree_far_model(0, 0, 0, v); band_far = 0;
++        band_near = TREE_LOD / 8; tree_near[v] = p3_obj_n; tree_model(0, 0, 0, v); band_near = 0;
++        band_near = 700 / 8; mirror = 1; tree_mirror[v] = p3_obj_n; tree_model(0, 0, 0, v); mirror = 0; band_near = 0;
+     }
++    band_near = 600 / 8;
+     for (int oak = 0; oak < 2; ++oak) {
+         tree_shadow[oak] = p3_obj_n;
+         begin_object(O_MODEL, L_SHADOW);
+-        shadow_fan(16, -12, oak ? 34 : 26, oak ? 24 : 20, 70, 10);
++        shadow_fan(16, -12, oak ? 34 : 26, oak ? 24 : 20, 70, 8);
+         end_object();
+     }
++    band_near = 0;
+ }
+ static void tree(int x, int y, int z, int variation)
+ {
+@@ -826,7 +847,7 @@ static void hedge(int west, int east, int row)
+     material(P3T_LEAF, RAMP(GRASS,4), 32);
+     quad_n((P3){l,front-3,z+9}, (P3){r,front-3,z+9}, (P3){r,front-9,z+15}, (P3){l,front-9,z+15}, 0, 2896, 2896);
+     quad_n((P3){l,back+9,z+15}, (P3){r,back+9,z+15}, (P3){r,front-9,z+15}, (P3){l,front-9,z+15}, 0, 0, 1);
+-    MAXE = 72;
++    MAXE = 96;
+     end_object();
+ }
+ 
+@@ -835,7 +856,6 @@ static void window_pane(int x0, int x1, int y, int z0, int z1)
+     material(P3T_WOOD, RAMP(BONE,7), 32);
+     quad_n((P3){x0-3,y+2,z0-3}, (P3){x1+3,y+2,z0-3}, (P3){x1+3,y+2,z1+3}, (P3){x0-3,y+2,z1+3}, 0, 1, 0);
+     quad_n((P3){x0-5,y+5,z0-2}, (P3){x1+5,y+5,z0-2}, (P3){x1+5,y-1,z0-2}, (P3){x0-5,y-1,z0-2}, 0, 0, 1);
+-    quad_n((P3){x0-5,y+5,z0-5}, (P3){x1+5,y+5,z0-5}, (P3){x1+5,y+5,z0-2}, (P3){x0-5,y+5,z0-2}, 0, 1, 0);
+     material(P3T_GLASS, RAMP(BONE,7), 32);
+     cur_emit = 256;
+     near_bias = P3F_NEAR;
+@@ -1102,7 +1122,9 @@ static void market(void)
+         material(P3T_WOOD, RAMP(WOOD,5), 24);
+         box(x, x + 22, front + 5, outer - 5, 18, 22);
+         material(P3T_NONE, produce[i], 24);
+-        for (int k = 0; k < 3; ++k) blob(x + 5 + k * 6, front + 9 + (k & 1) * 3, 24, 4, 3, 4, 150);
++        blob_rings = 2;
++        blob(x + 11, front + 10, 24, 9, 4, 5, 150);
++        blob_rings = 3;
+     }
+     for (int i = 0; i < 7; ++i) {
+         int x0 = left - 5 + i * 18, x1 = x0 + 18;
+@@ -1149,7 +1171,7 @@ static void bandstand(void)
+         material(P3T_STONE, RAMP(CANDY,5), 32);
+         for (int i = 0; i < 4; ++i) {
+             int pxx = cx + side * (12 - 8 * i), pyy = y - 3 - i, h = 46 + 10 * i;
+-            cylinder(pxx, pyy, 23, h, 48, 48, 5, 1);
++            cylinder(pxx, pyy, 23, h, 48, 48, 4, 0);
+         }
+     }
+     material(P3T_WOOD, RAMP(WOOD,5), 24);
+@@ -1196,6 +1218,111 @@ static void bandstand(void)
+     end_object();
+ }
+ 
++
++/* Far models of the buildings: the same masses with painted windows,
++ * a tenth of the vertices. */
++static void flat_quad(int x0, int x1, int y, int z0, int z1)
++{
++    near_bias = P3F_NEAR;
++    quad_n((P3){x0,y,z0}, (P3){x1,y,z0}, (P3){x1,y,z1}, (P3){x0,y,z1}, 0, 1, 0);
++    near_bias = 0;
++}
++static void buildings_far(void)
++{
++    band_far = BUILDING_LOD / 8;
++    MAXE = 400;
++    {   /* home */
++        int door = anchor[HOOF_PLACE_HOME][0];
++        int front = anchor[HOOF_PLACE_HOME][1] - CELL/2, left = 2*CELL + 5, right = left + 3*CELL - 10;
++        int back = front - 2*CELL + 5, ridge = (back + front) / 2;
++        begin_object(O_HOME, L_OBJ);
++        material(P3T_PLASTER, RAMP(BONE,6), 32);
++        box(left, right, back, front, 0, 66);
++        gable_ends_x(left, right, back, front, 66, 98);
++        material(P3T_ROOF, RAMP(PASTEL_PINK,3), 28);
++        gable_x(left, right, back, front, 66, 98, 7);
++        material(P3T_STONE, RAMP(STONE,4), 20);
++        box(left + 20, left + 35, ridge - 5, ridge + 14, 80, 116);
++        material(P3T_GLASS, RAMP(BONE,7), 32);
++        cur_emit = 256;
++        flat_quad(left + 20, left + 46, front + 1, 23, 45);
++        flat_quad(right - 43, right - 17, front + 1, 23, 45);
++        cur_emit = 0;
++        material(P3T_WOOD, RAMP(MINT,3), 24);
++        flat_quad(door - 11, door + 11, front + 1, 0, 44);
++        material(P3T_ROOF, RAMP(PASTEL_PINK,3), 28);
++        quad_auto((P3){door-30,front-26,49}, (P3){door,front-26,79}, (P3){door,front+19,79}, (P3){door-30,front+19,49}, 0);
++        quad_auto((P3){door,front-26,79}, (P3){door+30,front-26,49}, (P3){door+30,front+19,49}, (P3){door,front+19,79}, 0);
++        end_object();
++    }
++    {   /* laboratory */
++        int door = anchor[HOOF_PLACE_LAB][0];
++        int front = anchor[HOOF_PLACE_LAB][1] - CELL/2, left = 19*CELL + 5, right = left + 3*CELL - 10;
++        int back = front - 2*CELL + 5;
++        begin_object(O_LAB, L_OBJ);
++        material(P3T_PLASTER, RAMP(MINT,6), 32);
++        box(left, right, back, front, 0, 60);
++        material(P3T_STONE, RAMP(STEEL,5), 32);
++        box(left - 5, right + 5, back - 3, front + 4, 60, 69);
++        material(P3T_GLASS, RAMP(BONE,7), 24);
++        cur_emit = 256;
++        flat_quad(door + 32, right - 7, front + 1, 20, 43);
++        cylinder(right - 53, front - 46, 70, 100, 480, 2, 4, 0);
++        cur_emit = 0;
++        material(P3T_STONE, RAMP(STEEL,2), 24);
++        flat_quad(door - 16, door + 16, front + 1, 0, 44);
++        end_object();
++    }
++    {   /* market */
++        int door = anchor[HOOF_PLACE_MARKET][0];
++        int front = anchor[HOOF_PLACE_MARKET][1] - CELL/2;
++        int left = 9*CELL + 5, right = 11*CELL - 5, back = 9*CELL + 5, outer = front + 21;
++        int cy = front - 18, cb = cy - 34, py = cy - 17;
++        begin_object(O_MARKET, L_OBJ);
++        material(P3T_PLASTER, RAMP(PEACH,5), 32);
++        box(left, right, back, front, 0, 62);
++        material(P3T_PLASTER, RAMP(PEACH,3), 32);
++        quad_auto((P3){left-5,front-1,59}, (P3){right+5,front-1,59}, (P3){right+5,outer,44}, (P3){left-5,outer,44}, 0);
++        material(P3T_WOOD, RAMP(WOOD,4), 24);
++        box(left + 8, right - 8, front + 1, outer - 3, 0, 18);
++        material(P3T_PLASTER, RAMP(BONE,6), 24);
++        box(door - 19, door + 19, cb, cy, 64, 91);
++        material(P3T_ROOF, RAMP(MINT,4), 20);
++        tri_auto((P3){door-24,cy+5,92}, (P3){door,py,112}, (P3){door+24,cy+5,92}, 1, 0);
++        tri_auto((P3){door-24,cb-5,92}, (P3){door,py,112}, (P3){door-24,cy+5,92}, 1, 0);
++        tri_auto((P3){door+24,cy+5,92}, (P3){door,py,112}, (P3){door+24,cb-5,92}, 1, 0);
++        end_object();
++    }
++    {   /* bandstand */
++        int x = HOOF_BANDSTAND_X, front = HOOF_BANDSTAND_Y - 30, back = front - 34;
++        int eave = 47, crown = 74, lip = front + 5;
++        begin_object(O_BANDSTAND, L_OBJ);
++        material(P3T_WOOD, RAMP(WOOD,5), 24);
++        box(x - 48, x + 48, back - 3, front + 3, 0, 7);
++        material(P3T_WOOD, RAMP(MINT,2), 24);
++        box(x - 81, x - 47, back + 1, back + 14, 0, 24);
++        box(x + 47, x + 81, back + 1, back + 14, 0, 24);
++        material(P3T_STONE, RAMP(CANDY,5), 32);
++        flat_quad(x - 80, x - 48, back + 15, 24, 60);
++        flat_quad(x + 48, x + 80, back + 15, 24, 60);
++        material(P3T_WOOD, RAMP(MINT,2), 24);
++        flat_quad(x - 43, x - 39, front, 7, 47);
++        flat_quad(x + 39, x + 43, front, 7, 47);
++        P3 ridge = {x, back + 11, crown};
++        P3 west = {x - 55, front - 12, eave}, east = {x + 55, front - 12, eave};
++        P3 l = {x - 40, lip, eave}, r = {x + 40, lip, eave};
++        material(P3T_ROOF, RAMP(MINT,3), 22);
++        tri_auto((P3){x - 48, back - 5, eave}, ridge, west, 1, 0);
++        tri_auto(east, ridge, (P3){x + 48, back - 5, eave}, 1, 0);
++        tri_auto(west, ridge, l, 1, 0);
++        tri_auto(r, ridge, east, 1, 0);
++        tri_auto(l, ridge, r, 1, 0);
++        end_object();
++    }
++    MAXE = 96;
++    band_far = 0;
++}
++
+ static void mill_house(void)
+ {
+     begin_object(O_BUILDING, L_OBJ);
+@@ -1395,10 +1522,14 @@ void p3_world_build(void)
+     for (int c = 1; c <= 4; ++c) tree(c*CELL + CELL/2, CELL/2, 0, c & 3);
+     mirror = 0;
+     mill_house();
++    waterwheel_models();
++    buildings_far();
++    band_near = BUILDING_LOD / 8;
+     field_station();
+     laboratory();
+     market();
+     bandstand();
++    band_near = 0;
+     avenue_fixtures();
+     pegs();
+     static_vtx_n = p3_vtx_n; static_poly_n = p3_poly_n; p3_static_obj_n = p3_obj_n;
+@@ -1418,34 +1549,45 @@ static void billboard(int tex, int x, int y, int z, int w, int h)
+     raw_mode = 0;
+ }
+ 
+-static void waterwheel(unsigned clock)
++/* The mill wheel is built once around its hub and turned by the GTE
++ * (p3_wheel_angle); its reflection turns the other way. */
++int p3_wheel_angle;
++static void waterwheel_models(void)
+ {
+-    enum { BACK = 294, FRONT = 310, R = 32 };
+-    int phase = (int)((clock >> 1) & 63u) * 64;
++    enum { BACK = 294 - 310, FRONT = 0, R = 32 };
+     for (int m = 0; m < 2; ++m) {
+         mirror = m;
++        band_near = m ? 700 / 8 : 0;
+         begin_object(m ? O_MIRROR : O_BUILDING, m ? L_UNDER : L_OBJ);
+         material(P3T_WOOD, RAMP(WOOD,4), 24);
+         for (int j = 0; j < 12; ++j) {
+-            int a0 = phase + j * 341, a1 = a0 + 341;
+-            P3 p0 = {145 + (c12(a0)*R >> 12), FRONT, 28 + (s12(a0)*R >> 12)}, p1 = {145 + (c12(a1)*R >> 12), FRONT, 28 + (s12(a1)*R >> 12)};
+-            P3 q0 = {145 + (c12(a0)*(R-4) >> 12), FRONT, 28 + (s12(a0)*(R-4) >> 12)}, q1 = {145 + (c12(a1)*(R-4) >> 12), FRONT, 28 + (s12(a1)*(R-4) >> 12)};
++            int a0 = j * 341, a1 = a0 + 341;
++            P3 p0 = {c12(a0)*R >> 12, FRONT, s12(a0)*R >> 12}, p1 = {c12(a1)*R >> 12, FRONT, s12(a1)*R >> 12};
++            P3 q0 = {c12(a0)*(R-4) >> 12, FRONT, s12(a0)*(R-4) >> 12}, q1 = {c12(a1)*(R-4) >> 12, FRONT, s12(a1)*(R-4) >> 12};
+             quad_n(p0, p1, q1, q0, 0, 1, 0);
+             if (!(j & 1)) {
+                 material(P3T_WOOD, RAMP(WOOD,5), 24);
+-                P3 a = {145 + (c12(a0)*(R+2) >> 12), BACK, 28 + (s12(a0)*(R+2) >> 12)}, b = {a.x, FRONT, a.z};
+-                P3 c = {145 + (c12(a0+180)*(R-7) >> 12), FRONT, 28 + (s12(a0+180)*(R-7) >> 12)}, d = {c.x, BACK, c.z};
++                P3 a = {c12(a0)*(R+2) >> 12, BACK, s12(a0)*(R+2) >> 12}, b = {a.x, FRONT, a.z};
++                P3 c = {c12(a0+180)*(R-7) >> 12, FRONT, s12(a0+180)*(R-7) >> 12}, d = {c.x, BACK, c.z};
+                 quad_auto(a, b, c, d, P3F_TWO);
+-                P3 h0 = {145, FRONT, 28}, s1 = {145 + (c12(a0+60)*(R-3) >> 12), FRONT, 28 + (s12(a0+60)*(R-3) >> 12)};
++                P3 h0 = {0, FRONT, 0}, s1 = {c12(a0+60)*(R-3) >> 12, FRONT, s12(a0+60)*(R-3) >> 12};
+                 tri_auto(h0, s1, q0, 0, P3F_TWO);
+                 material(P3T_WOOD, RAMP(WOOD,4), 24);
+             }
+         }
+         material(P3T_NONE, RAMP(CANDY,6), 24);
+-        box(140, 150, FRONT, FRONT + 4, 23, 33);
++        box(-5, 5, FRONT, FRONT + 4, -5, 5);
+         end_object();
++        P3Object *o = &p3_obj[cur_obj];
++        /* Place it: hub at (145, 310, 28); the mirror image hangs below. */
++        o->ox = 145; o->oy = 310; o->oz = (int16_t)(m ? -28 : 28);
++        o->x0 = (int16_t)(o->x0 + 145); o->x1 = (int16_t)(o->x1 + 145);
++        o->y0 = (int16_t)(o->y0 + 310); o->y1 = (int16_t)(o->y1 + 310);
++        o->z1 = (int16_t)(o->z1 + o->oz);
++        o->spin = (uint8_t)(m ? 2 : 1);
+     }
+     mirror = 0;
++    band_near = 0;
+ }
+ 
+ static void pennant(unsigned clock)
+@@ -1520,13 +1662,21 @@ static void targets(const ParkPlay *pl)
+ }
+ 
+ static int dyn_cam_y;
++static void resident_texture(int slot, const DoomoImage *img)
++{
++    static const DoomoImage *last[2];
++    static uint32_t uid[2];
++    if (img == last[slot] && img->uid == uid[slot]) return;
++    last[slot] = img; uid[slot] = img->uid;
++    p3_upload_resident(slot, p3_resident_pixels(img));
++}
+ static void figures(const P3View *v)
+ {
+     int w = 20, h = 30;
+     if (v->housemate) {
+         int hx = anchor[HOOF_PLACE_HOME][0] + 37, hy = anchor[HOOF_PLACE_HOME][1] - 22;
+         if (dyn_cam_y - hy > P3_NEAR) {
+-            p3_upload_resident(1, p3_resident_pixels(v->housemate));
++            resident_texture(1, v->housemate);
+             begin_object(O_DYN, L_SHADOW); shadow_fan(hx + 2, hy - 1, 9, 5, 80, 8); end_object();
+             begin_object(O_DYN, L_OBJ); billboard(P3T_RES1, hx, hy, ground(hx, hy), w, h); end_object();
+         }
+@@ -1534,7 +1684,7 @@ static void figures(const P3View *v)
+     int lift = v->lift;
+     begin_object(O_DYN, L_SHADOW); shadow_fan(v->x + 2, v->y - 1, 9 - lift / 10, 5 - lift / 16, 90, 8); end_object();
+     if (v->resident) {
+-        p3_upload_resident(0, p3_resident_pixels(v->resident));
++        resident_texture(0, v->resident);
+         begin_object(O_DYN, L_OBJ);
+         billboard(P3T_RES0, v->x, v->y, ground(v->x, v->y) + lift, w, h);
+         end_object();
+@@ -1611,11 +1761,10 @@ static void cull(int walker_x, int walker_y, int cam_x, int cam_y)
+             walker_y < o->y0 + 14 && walker_x >= o->x0 && walker_x <= o->x1) hide = 1;
+         if (!hide && (o->kind == O_TREE || o->kind == O_LAMP || o->kind == O_BENCH) &&
+             o->y0 > walker_y + 4 && o->x0 < walker_x + 30 && o->x1 > walker_x - 30 && o->z1 > 20) hide = 1;
+-        if (!hide && o->kind == O_TREE && near_d > 560) hide = 1;
++        if (!hide && o->near_max8 && near_d > o->near_max8 * 8) hide = 1;
++        if (!hide && o->far_min8 && near_d <= o->far_min8 * 8) hide = 1;
+         if (!hide && (o->kind == O_TREE || o->kind == O_TREE_FAR || o->kind == O_MIRROR) && near_d < P3_ARM - 20 &&
+             o->x0 < cam_x + 60 && o->x1 > cam_x - P3_SHOULDER - 90 && o->z1 > 12) hide = 1;
+-        if (!hide && o->kind == O_TREE_FAR && near_d <= 560) hide = 1;
+-        if (!hide && o->kind == O_MIRROR && near_d > 700) hide = 1;
+         if (o->kind == O_MODEL) hide = 1;
+         o->hidden = (uint8_t)hide;
+     }
+@@ -1627,7 +1776,7 @@ void p3_world_frame(const P3View *v, int cam_x, int cam_y, int cam_z)
+     p3_vtx_n = static_vtx_n; p3_poly_n = static_poly_n; p3_obj_n = p3_static_obj_n;
+     dyn_cam_y = cam_y;
+     figures(v);
+-    waterwheel(v->clock);
++    p3_wheel_angle = (int)((v->clock >> 1) & 63u) * 64;
+     pennant(v->clock);
+     if (v->dusk) lamps_at_dusk();
+     cull(v->x, v->y, cam_x, cam_y);
+@@ -1731,6 +1880,9 @@ static void gen(int tex, int w)
+         case P3T_SIGN:
+             c = mix(RAMP(MINT,1), RAMP(MINT,1), 0, 128);
+             break;
++        case P3T_SOLID:
++            c = pack(255, 255, 255, 1);
++            break;
+         }
+         gbuf[y*64 + x] = c;
+     }
+@@ -1798,11 +1950,9 @@ static void quantise(int tex, P3Texture *t)
+         }
+         t->pix[i >> 1] |= (uint8_t)(lv << ((i & 1) * 4));
+     }
+-    uint32_t avg[3] = {0, 0, 0};
+     memset(t->level, 0, sizeof t->level);
+     for (int lv = 1; lv < 16; ++lv) if (count[lv])
+-        for (int k = 0; k < 3; ++k) { t->level[lv][k] = (uint8_t)(sum[lv][k] / count[lv]); avg[k] += sum[lv][k]; }
+-    for (int k = 0; k < 3; ++k) tex_avg[tex][k] = (uint8_t)(opaque ? avg[k] / (uint32_t)opaque : 0);
++        for (int k = 0; k < 3; ++k) t->level[lv][k] = (uint8_t)(sum[lv][k] / count[lv]);
+     memcpy(tex_level[tex], t->level, sizeof t->level);
+     t->alpha = opaque < 64*64;
+ }
+@@ -1810,7 +1960,7 @@ static void quantise(int tex, P3Texture *t)
+ void p3_textures_build(P3Texture *scratch, void (*upload)(int tex, const P3Texture *))
+ {
+     static uint32_t buffer[64*64];
+-    static const uint8_t size[P3T_RES0] = {64, 64, 32, 32, 32, 32, 64, 64, 64, 64, 32, 32, 64};
++    static const uint8_t size[P3T_RES0] = {64, 64, 32, 32, 32, 32, 64, 64, 64, 64, 32, 32, 64, 64};
+     gbuf = buffer;
+     for (int tex = 0; tex < P3T_RES0; ++tex) {
+         memset(buffer, 0, sizeof buffer);
+-- 
+2.43.0
+
+
+From 7c34546001db8b1df0f1521e8cdce4a73634583d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 08:43:43 +0000
+Subject: [PATCH 4/4] Hoof PS1 GPU field: declare the wheel models before use
+ (20-30 fps in the tour)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ sequel/ports/ps1/field3d/p3_world.c | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/sequel/ports/ps1/field3d/p3_world.c b/sequel/ports/ps1/field3d/p3_world.c
+index ce02600b..8c200ac1 100644
+--- a/sequel/ports/ps1/field3d/p3_world.c
++++ b/sequel/ports/ps1/field3d/p3_world.c
+@@ -1483,6 +1483,7 @@ static void woodland(void)
+     }
+ }
+ 
++static void waterwheel_models(void);
+ void p3_world_build(void)
+ {
+     for (int y = 0; y < MH; ++y) for (int x = 0; x < MW; ++x) tile[y][x] = hoof_slice_tile((unsigned)x, (unsigned)y);
 -- 
 2.43.0
 

@@ -30,9 +30,22 @@ typedef struct {
     unsigned start[BUCKETS + 1];
 } Pool;
 enum { STATIC_TRIS = 32000, DYN_TRIS = 3000, OBJECTS = 900 };
-static WV static_v[STATIC_TRIS*3], sort_v[(STATIC_TRIS+DYN_TRIS)*3];
-static uint8_t static_b[STATIC_TRIS], sort_b[STATIC_TRIS+DYN_TRIS];
-static uint16_t static_o[STATIC_TRIS], sort_o[STATIC_TRIS+DYN_TRIS];
+static WV sort_v[(STATIC_TRIS+DYN_TRIS)*3];
+static uint8_t sort_b[STATIC_TRIS+DYN_TRIS];
+static uint16_t sort_o[STATIC_TRIS+DYN_TRIS];
+#ifdef HOOF_PVR_FIELD
+/* Dreamcast builds the static mesh in its final storage. It only needs
+ * a boot-time triangle permutation, not a second full copy of the mesh. */
+typedef char static_tri_index_fits_u16[STATIC_TRIS <= UINT16_MAX ? 1 : -1];
+static uint16_t sort_destination[STATIC_TRIS];
+#define static_v sort_v
+#define static_b sort_b
+#define static_o sort_o
+#else
+static WV static_v[STATIC_TRIS*3];
+static uint8_t static_b[STATIC_TRIS];
+static uint16_t static_o[STATIC_TRIS];
+#endif
 static WV dyn_v[DYN_TRIS*3];
 static uint8_t dyn_b[DYN_TRIS];
 static uint16_t dyn_o[DYN_TRIS];
@@ -40,7 +53,8 @@ static Pool world = {static_v, static_b, static_o, 0, STATIC_TRIS, {0}};
 static Pool dyn = {dyn_v, dyn_b, dyn_o, 0, DYN_TRIS, {0}};
 static Pool *pool = &world;
 
-typedef struct { float x0, y0, x1, y1, z1; uint8_t kind, hidden; } Object;
+/* inside: every triangle of the object passes every clip plane this frame. */
+typedef struct { float x0, y0, x1, y1, z0, z1; uint8_t kind, hidden, inside; } Object;
 enum { O_GROUND, O_TREE, O_TREE_FAR, O_BUILDING, O_HOME, O_LAB, O_MARKET, O_BANDSTAND, O_LAMP, O_BENCH, O_MIRROR, O_SKY };
 static Object objects[OBJECTS];
 static unsigned object_count;
@@ -57,7 +71,7 @@ static int dusk_now;
 static void begin_object(int kind, float x0, float y0, float x1, float y1, float z1)
 {
     if (object_count >= OBJECTS) { cur_obj = OBJECTS - 1; return; }
-    objects[object_count] = (Object){x0, y0, x1, y1, z1, (uint8_t)kind, 0};
+    objects[object_count] = (Object){x0, y0, x1, y1, z1, z1, (uint8_t)kind, 0, 0};
     cur_obj = object_count++;
 }
 static void grow(float x, float y, float z)
@@ -67,6 +81,7 @@ static void grow(float x, float y, float z)
     if (x > o->x1) o->x1 = x;
     if (y < o->y0) o->y0 = y;
     if (y > o->y1) o->y1 = y;
+    if (z < o->z0) o->z0 = z;
     if (z > o->z1) o->z1 = z;
 }
 
@@ -1054,6 +1069,30 @@ static void sort_pool(Pool *pl, WV *tv, uint8_t *tb, uint16_t *to)
     for (unsigned i = 0; i < pl->n; ++i) count[pl->bucket[i] + 1]++;
     for (int b = 0; b < BUCKETS; ++b) count[b + 1] += count[b];
     memcpy(pl->start, count, sizeof pl->start);
+#ifdef HOOF_PVR_FIELD
+    if (pl == &world) {
+        /* Compute every destination before moving anything. Assigning
+         * slots in emission order keeps the original stable bucket order. */
+        for (unsigned i = 0; i < pl->n; ++i)
+            sort_destination[i] = (uint16_t)count[pl->bucket[i]]++;
+        for (unsigned i = 0; i < pl->n; ++i) {
+            unsigned d;
+            while ((d = sort_destination[i]) != i) {
+                WV tri[3];
+                uint8_t b = tb[i];
+                uint16_t o = to[i];
+                memcpy(tri, &tv[i*3], sizeof tri);
+                memcpy(&tv[i*3], &tv[d*3], sizeof tri);
+                memcpy(&tv[d*3], tri, sizeof tri);
+                tb[i] = tb[d]; tb[d] = b;
+                to[i] = to[d]; to[d] = o;
+                sort_destination[i] = sort_destination[d];
+                sort_destination[d] = (uint16_t)d;
+            }
+        }
+        return;
+    }
+#endif
     for (unsigned i = 0; i < pl->n; ++i) {
         unsigned d = count[pl->bucket[i]]++;
         memcpy(&tv[d*3], &pl->v[i*3], sizeof(WV) * 3);
@@ -1125,16 +1164,17 @@ typedef struct { float vx, vy, d, u, v; uint8_t c[4]; } CV;
 static void project(H3Packet *p, const CV *c, int textured)
 {
     H3Vert o;
-    float q = 1.0f / c->d;
-    o.x = CX + c->vx * FOCAL * q;
-    o.y = HY + c->vy * FOCAL * q;
+    float q = 1.0f / c->d, fq = FOCAL * q;
+    o.x = CX + c->vx * fq;
+    o.y = HY + c->vy * fq;
     o.q = q; o.s = c->u * q; o.t = c->v * q;
     float z = NEAR * 60000.0f * q;
     o.z = z > 65535 ? 65535 : (uint32_t)z;
     o.r = c->c[0]; o.g = c->c[1]; o.b = c->c[2]; o.a = c->c[3];
-    float f = (c->d - FOG_START) / (FOG_END - FOG_START);
+    /* No divide per vertex: the EE's divider stalls the FPU. */
+    float f = (c->d - FOG_START) * (1.0f / (FOG_END - FOG_START));
     f = f < 0 ? 0 : f > 1 ? 1 : f;
-    o.fog = (uint8_t)(255 - f * f * 0 - f * 215);
+    o.fog = (uint8_t)(255 - f * 215);
     (void)textured;
     h3_vert(p, &o);
     stats->vertices++;
@@ -1151,31 +1191,40 @@ static CV lerp_cv(const CV *a, const CV *b, float t)
 /* Plane value >= 0 is inside: near, then the four guard-band sides. */
 static float plane(const CV *c, int k)
 {
-    const float G = 1000.0f;  /* keeps x+2048 and y+2048 inside 4096 */
+#ifdef HOOF_PVR_FIELD
+    /* PVR only needs the matte's visible field. Clip before binning so
+     * off-screen strips don't eat the tile accelerator's object lists. */
+    const float G = 0.0f, top = H3_VIEW_TOP, bottom = H3_VIEW_BOTTOM;
+#else
+    const float G = 1000.0f, top = 0.0f, bottom = H3_H;
+#endif
+    /* Constant slopes: a multiply per plane, not a divide. */
     switch (k) {
     case 0: return c->d - NEAR;
-    case 1: return (G + CX) * c->d / FOCAL + c->vx;
-    case 2: return (G + H3_W - CX) * c->d / FOCAL - c->vx;
-    case 3: return (G + HY) * c->d / FOCAL + c->vy;
-    default: return (G + H3_H - HY) * c->d / FOCAL - c->vy;
+    case 1: return ((G + CX) * (1.0f / FOCAL)) * c->d + c->vx;
+    case 2: return ((G + H3_W - CX) * (1.0f / FOCAL)) * c->d - c->vx;
+    case 3: return ((G + HY - top) * (1.0f / FOCAL)) * c->d + c->vy;
+    default: return ((G + bottom - HY) * (1.0f / FOCAL)) * c->d - c->vy;
     }
 }
 
-static void draw_tri(H3Packet *p, const WV *w, int textured)
+static void draw_tri(H3Packet *p, const WV *w, int textured, int inside)
 {
     CV c[3];
-    int inside = 1;
     for (int i = 0; i < 3; ++i) {
         c[i].vx = w[i].x - cam_x; c[i].vy = cam_z - w[i].z; c[i].d = cam_y - w[i].y;
         c[i].u = w[i].u; c[i].v = w[i].v;
         memcpy(c[i].c, w[i].c[dusk_now], 4);
     }
     if (c[0].d > FAR && c[1].d > FAR && c[2].d > FAR) return;
-    for (int k = 0; k < 5 && inside; ++k) {
-        int out = 0;
-        for (int i = 0; i < 3; ++i) out += plane(&c[i], k) < 0;
-        if (out == 3) return;
-        if (out) inside = 0;
+    if (!inside) {
+        inside = 1;
+        for (int k = 0; k < 5 && inside; ++k) {
+            int out = 0;
+            for (int i = 0; i < 3; ++i) out += plane(&c[i], k) < 0;
+            if (out == 3) return;
+            if (out) inside = 0;
+        }
     }
     if (inside) {
 #ifdef H3_DEBUG
@@ -1247,15 +1296,33 @@ static void draw_pool(H3Packet *p, const Pool *pl, int mode_from, int mode_to)
         unsigned s = pl->start[b], e = pl->start[b + 1];
         int open = 0;
         for (unsigned i = s; i < e; ++i) {
-            if (objects[pl->obj[i]].hidden) continue;
+            const Object *o = &objects[pl->obj[i]];
+            if (o->hidden) continue;
             if (!open) { bucket_state(p, b); open = 1; }
-            draw_tri(p, &pl->v[i*3], b % (H3T_COUNT + 1) != H3T_NONE);
+            draw_tri(p, &pl->v[i*3], b % (H3T_COUNT + 1) != H3T_NONE, pl == &world && o->inside);
         }
     }
 }
 
 /* Objects outside the view, or between the lens and the walker (the
  * park_view rules for buildings, trees and avenue lamps) are skipped. */
+/* An object whose whole box is a clear unit inside every clip plane needs
+ * no per-triangle plane tests: each test would pass. The planes are linear
+ * in the camera-space corner, so the eight corners bound them. */
+static int box_inside(const Object *o)
+{
+    if (o->z0 > o->z1) return 0;
+    for (int k = 0; k < 8; ++k) {
+        CV c;
+        c.vx = (k & 1 ? o->x1 : o->x0) - cam_x;
+        c.d = cam_y - (k & 2 ? o->y1 : o->y0);
+        c.vy = cam_z - (k & 4 ? o->z1 : o->z0);
+        for (int pl = 0; pl < 5; ++pl)
+            if (plane(&c, pl) < 1.0f) return 0;
+    }
+    return 1;
+}
+
 static void cull(int walker_x, int walker_y)
 {
     for (unsigned i = 0; i < object_count; ++i) {
@@ -1278,6 +1345,7 @@ static void cull(int walker_x, int walker_y)
         if (!hide && o->kind == O_TREE_FAR && near_d <= 560) hide = 1;
         if (!hide && o->kind == O_MIRROR && near_d > 700) hide = 1;
         o->hidden = (uint8_t)hide;
+        o->inside = !hide && box_inside(o);
     }
 }
 

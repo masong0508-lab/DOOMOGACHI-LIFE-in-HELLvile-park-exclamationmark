@@ -38,15 +38,41 @@ static int picture_left, picture_top, picture_right, picture_bottom;
 static uint32_t frame_ticks;
 static uint32_t gs_upload_count;
 static uint8_t drawing;
+#ifdef HOOF_PS2_NATIVE
+#include "hoof_gs.inc"
+void ps2_hoof_native_endpoint_begin(void) { hoof_gs_reset(); }
+void ps2_hoof_native_endpoint_end(void) { hoof_gs_finish(); }
+void ps2_hoof_index_span(int x,int y,int n) { hoof_gs_mark(x,y,n); }
+#else
+#define hoof_gs_mark(x,y,n) ((void)0)
+#endif
 
 int plat_screen_w(void){return W;}
 int plat_screen_h(void){return H;}
-void plat_begin_frame(void){ drawing=1; }
-void plat_end_frame(void){ drawing=0; frame_ticks++; }
-void plat_clear(uint8_t c){memset(fb,c,sizeof fb);}
+void plat_begin_frame(void){
+    drawing=1;
+#ifdef HOOF_PS2_NATIVE
+    hoof_gs_reset();
+#endif
+}
+void plat_end_frame(void){
+#ifdef HOOF_PS2_NATIVE
+    hoof_gs_finish();
+#endif
+    drawing=0; frame_ticks++;
+}
+void plat_clear(uint8_t c){
+    memset(fb,c,sizeof fb);
+#ifdef HOOF_PS2_NATIVE
+    hoof_gs_reset();
+#endif
+}
 static void pix(int x,int y,uint8_t c)
 {
-    if((unsigned)x<(unsigned)W && (unsigned)y<(unsigned)H) fb[y*W+x]=c;
+    if((unsigned)x<(unsigned)W && (unsigned)y<(unsigned)H) {
+        fb[y*W+x]=c;
+        hoof_gs_mark(x,y,1);
+    }
 }
 void plat_rect(int x,int y,int w,int h,uint8_t c)
 {
@@ -56,7 +82,10 @@ void plat_rect(int x,int y,int w,int h,uint8_t c)
     if(w>W-x) w=W-x;
     if(h>H-y) h=H-y;
     if(w<=0 || h<=0) return;
-    for(row=0;row<h;row++)memset(fb+(y+row)*W+x,c,(size_t)w);
+    for(row=0;row<h;row++){
+        memset(fb+(y+row)*W+x,c,(size_t)w);
+        hoof_gs_mark(x,y+row,w);
+    }
 }
 void plat_line(int x0,int y0,int x1,int y1,uint8_t c)
 {
@@ -92,6 +121,7 @@ void plat_shade_rect(int x,int y,int w,int h,int level)
     for(row=0;row<h;row++){
         uint8_t *p=fb+(y+row)*W+x;
         for(col=0;col<w;col++)p[col]=map[p[col]];
+        hoof_gs_mark(x,y+row,w);
     }
 }
 /* The HUD repeats every field. Cache just the ink offsets of each
@@ -124,7 +154,11 @@ void plat_text(int x,int y,const char *s,uint8_t c)
                 ink->ready=1;
             }
             uint8_t *dst=fb+y*W+x;
-            for(int k=0;k<ink->count;++k)dst[ink->offset[k]]=c;
+            for(int k=0;k<ink->count;++k){
+                unsigned off=ink->offset[k];
+                dst[off]=c;
+                hoof_gs_mark(x+(int)(off%W),y+(int)(off/W),1);
+            }
         } else if (x>-5 && y>-8 && x<W && y<H) {
             for(col=0;col<5;col++){
                 uint8_t bits=glyph[col];
@@ -161,6 +195,7 @@ static void blit_pass(int x,int y,const DoomoImage *img,int scale,int flags,
             if(flags&IMG_SILHOUETTE)c=color;
             for(int dy=y0;dy<y1;dy++){
                 uint8_t *dst=fb+dy*W+x0;
+                hoof_gs_mark(x0,dy,x1-x0);
                 if(shade){
                     for(int j=0;j<x1-x0;j++)dst[j]=shade[dst[j]];
                 }else{
@@ -181,7 +216,11 @@ void plat_image(int x,int y,const DoomoImage *img,int scale,int flags,uint8_t co
     if(scale>4)scale=4;
     if(flags&IMG_SHADOW)
         blit_pass(x+scale,y+scale,img,scale,flags,color,doomo_colormap[5]);
-    if(scale==1 && ps2_blit_visible_1x(fb,W,H,x,y,img->pix,img->w,img->h,
+    if(scale==1 &&
+#ifdef HOOF_PS2_NATIVE
+       !gs_mask &&
+#endif
+       ps2_blit_visible_1x(fb,W,H,x,y,img->pix,img->w,img->h,
                                        (flags&IMG_FLIPX)!=0,(flags&IMG_SILHOUETTE)!=0,color))
         return;
     blit_pass(x,y,img,scale,flags,color,NULL);
@@ -197,14 +236,21 @@ void plat_checker(int x,int y,int w,int h,uint8_t c)
  * TBW is rounded to an even number of 64-texel units (a full GS page).
  * The picture uses the largest whole-number scale that fits the frame,
  * so nearest sampling gives every texel the same number of GS pixels. */
-int ps2_game2d_init(GSGLOBAL *gs)
+static void fit_picture(GSGLOBAL *gs)
 {
-    unsigned i;
     Ps2Fit fit = ps2_integer_fit(gs->Width, gs->Height, W, H);
     picture_left = fit.left;
     picture_right = fit.left + fit.width;
     picture_top = fit.top;
     picture_bottom = fit.top + fit.height;
+}
+#ifdef HOOF_PS2_NATIVE_TEST
+void ps2_hoof_test_fit(GSGLOBAL *gs) { fit_picture(gs); }
+#endif
+int ps2_game2d_init(GSGLOBAL *gs)
+{
+    unsigned i;
+    fit_picture(gs);
     memset(&picture,0,sizeof picture);
     gs_upload_count=0;
     resident=0;
@@ -329,6 +375,9 @@ void ps2_game2d_present(GSGLOBAL *gs, int upload_frame)
         gsKit_prim_sprite(gs,r,t,fw,b,0,matte);
     }
     gsKit_prim_sprite_texture(gs,&picture,l,t,0.0f,0.0f,r,b,(float)W,(float)H,1,tint);
+#ifdef HOOF_PS2_NATIVE
+    hoof_gs_draw(gs,l,t,(r-l)/W,(b-t)/H,tint);
+#endif
 }
 
 /* Sparse emulator diagnostics: a framebuffer checksum plus the true

@@ -1,6 +1,9 @@
 #include "game.h"
 #include "hoof_dc.h"
 #include "doomo/platform.h"
+#ifdef HOOF_PVR_FIELD
+#include "pvr_field.h"
+#endif
 
 /* The 240 x 160 field and notebook at a whole 2x: one logical pixel of the
  * 320 x 240 canvas is 2 x 2 screen pixels, so the picture is 480 x 320,
@@ -20,6 +23,9 @@ void dc_hoof_present(void)
 
 void dc_hoof_draw(int halfway)
 {
+#ifdef HOOF_PVR_FIELD
+    dc_hoof_pvr_reset();
+#endif
     hoof_game_draw(halfway);
     dc_hoof_present();
 }

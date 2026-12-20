@@ -1,7 +1,7 @@
 From dda167da392bdf617a80ea3149d32f3568c7d502 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 19:38:53 +0000
-Subject: [PATCH 1/4] Shared 3D field: move the PS2 GS world to
+Subject: [PATCH 1/8] Shared 3D field: move the PS2 GS world to
  sequel/slice/field3d
 
 The world, light, textures and per-frame culling and clipping of the
@@ -1842,7 +1842,7 @@ index 00000000..e4177c2c
 From afef870454986f2f5d8c3fb92432c7bb56d8dab7 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 00:34:56 +0000
-Subject: [PATCH 2/4] Hoof on Dreamcast: first PVR 3D field (work in progress)
+Subject: [PATCH 2/8] Hoof on Dreamcast: first PVR 3D field (work in progress)
 
 The shared field3d world drawn by the PVR (dc/hoof/f3_pvr.c): opaque,
 punch-through and translucent lists, mipmapped filtered textures, the
@@ -2645,7 +2645,7 @@ index 32656cff..7734d77f 100644
 From c7254201c441284531f2ed746b87fa3f56729bed Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 00:36:26 +0000
-Subject: [PATCH 3/4] Hoof DC PVR field: write depth on opaque and
+Subject: [PATCH 3/8] Hoof DC PVR field: write depth on opaque and
  punch-through polygons
 
 KOS stores pvr_poly_cxt_t.depth.write as the header's 'depth write
@@ -2745,7 +2745,7 @@ index 517ab581..15b1eb79 100644
 From 3899768fe029b9c0a48893b6c169ef5a951be994 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 00:44:44 +0000
-Subject: [PATCH 4/4] Hoof DC PVR field: cut the SH4 time per frame from 65 to
+Subject: [PATCH 4/8] Hoof DC PVR field: cut the SH4 time per frame from 65 to
  about 25 ms
 
 Shared field3d (PS2 previews still hash identically): objects whose box
@@ -3407,6 +3407,717 @@ index 15b1eb79..312bff41 100644
      }
  }
  
+-- 
+2.43.0
+
+
+From 3920e2369fe2cefc1fd33418151f1d4ddbc7021e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 08:40:04 +0000
+Subject: [PATCH 5/8] Hoof DC: field view tour build (make -C dc hoof-tour),
+ work in progress
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ dc/Makefile           |  27 +++++++++++
+ dc/hoof/console.c     |   5 +-
+ dc/hoof/tour.c        | 107 ++++++++++++++++++++++++++++++++++++++++++
+ dc/hoof/tour.txt      |  51 ++++++++++++++++++++
+ dc/hoof/tour_sheet.py |  39 +++++++++++++++
+ 5 files changed, 228 insertions(+), 1 deletion(-)
+ create mode 100644 dc/hoof/tour.c
+ create mode 100644 dc/hoof/tour.txt
+ create mode 100644 dc/hoof/tour_sheet.py
+
+diff --git a/dc/Makefile b/dc/Makefile
+index e29a3a0b..ccff2aae 100644
+--- a/dc/Makefile
++++ b/dc/Makefile
+@@ -167,6 +167,18 @@ ifeq ($(DC_FIELD),pvr)
+ CFLAGS += -DHOOF_PVR_FIELD=1 -DF3_GUARD=64.0f -DF3_LITE_VERTS=1 -DF3_LOD=1 -DF3_OUTER_TILE=1300 -DF3_CULL_BACK=1
+ HOOF_GAME_SRCS += $(addprefix $(ROOT)/sequel/slice/field3d/,f3_field.c f3_tex.c f3_hook.c)
+ DC_OBJS += $(call dc_obj,$(DC)/hoof/f3_pvr.c)
++# DC_TOUR=1 (make -C dc hoof-tour): the disc shows the field view tour
++# (dc/hoof/tour.c) instead of the game, in a build directory of its own.
++ifeq ($(DC_TOUR),1)
++CFLAGS += -DHOOF_DC_TOUR=1
++BUILD := $(DC)/build/hoof-tour
++OBJ := $(BUILD)/obj
++ELF := $(BUILD)/hoof.elf
++MAP := $(BUILD)/hoof.map
++CDI := $(BUILD)/hoof.cdi
++LDFLAGS := -Wl,-Map,$(MAP)
++DC_OBJS := $(call dc_obj,$(filter-out $(DC)/src/vmusave.c,$(DC_SRCS)) $(addprefix $(DC)/hoof/,console.c frame.c card.c f3_pvr.c tour.c))
++endif
+ HOOF_PARK_RENAME := -Dhoof_park_view=hoof_park_view_soft -Dhoof_park_prepare=hoof_park_prepare_soft
+ $(OBJ)/sequel/slice/park_view.o: CFLAGS += $(HOOF_PARK_RENAME)
+ # The SH4 has no fast divide: let the field's divisions by constants be
+@@ -193,6 +205,21 @@ endif
+ hoof:
+ 	@$(MAKE) --no-print-directory -f $(DC)/Makefile HOOF_SLICE=1 all-disc
+ 
++# The field view tour on Flycast: twelve views, the 2x field then the PVR
++# field, shots in build/hoof-tour/shots, a side-by-side sheet and the
++# frame times (dc/hoof/tour.c).
++.PHONY: hoof-tour
++hoof-tour:
++	@$(MAKE) --no-print-directory -f $(DC)/Makefile HOOF_SLICE=1 DC_TOUR=1 all-disc
++	@test -f "$(FLYCAST)" || { echo "hoof-tour requires Flycast" >&2; exit 1; }
++	$(MAKE) -C $(HARNESS)
++	@mkdir -p $(DC)/build/hoof-tour/shots
++	$(DCRUN) $(FLYCAST) $(DC)/build/hoof-tour/hoof.cdi --nm $(DC)/build/hoof-tour/hoof.elf --fresh \
++	    --run-dir $(DC)/build/hoof-tour/run --script $(DC)/hoof/tour.txt --shots $(DC)/build/hoof-tour/shots \
++	    --timeout 600 --verbose >$(DC)/build/hoof-tour/tour.log 2>&1
++	@grep "TOUR time" $(DC)/build/hoof-tour/tour.log
++	$(PYTHON) $(DC)/hoof/tour_sheet.py $(DC)/build/hoof-tour/shots $(DC)/build/hoof-tour/tour.log
++
+ .PHONY: all elf disc all-disc test check-elf check-packdisc check-talkdisc talk-test talk-speed host-test harness-test ui-compare bone-test vmu-test disc-test audio-test ow-test room-test v3d-test family-test family-test2 sizes clean
+ .DEFAULT_GOAL := all
+ 
+diff --git a/dc/hoof/console.c b/dc/hoof/console.c
+index a59c6be0..8f674161 100644
+--- a/dc/hoof/console.c
++++ b/dc/hoof/console.c
+@@ -95,10 +95,13 @@ void dc_hoof_run(void)
+     dc_audio_init();
+     dc_pad_init();
+     dc_hoof_card_init();
+-    hoof_game_init();
+ #ifdef HOOF_PVR_FIELD
+     if (!dc_f3_init()) dc_log("Hoof 3D: PVR field unavailable, using the 2x field");
+ #endif
++#ifdef HOOF_DC_TOUR
++    { void dc_hoof_tour(void); dc_hoof_tour(); }
++#endif
++    hoof_game_init();
+     dc_pacing_reset();
+     for (;;) {
+         dc_harness_hold();
+diff --git a/dc/hoof/tour.c b/dc/hoof/tour.c
+new file mode 100644
+index 00000000..d5c64510
+--- /dev/null
++++ b/dc/hoof/tour.c
+@@ -0,0 +1,107 @@
++/* tour.c - Hoof's field view tour (make -C dc hoof-tour; HOOF_DC_TOUR).
++ *
++ * Instead of the game, the disc shows the twelve views of the PS2 GS
++ * preview (ps2/tests/hoof3d_preview.c: same walker positions, dusk, park
++ * games and HUD bars), each first with the 2x indexed field and then with
++ * the PVR field, and logs the time each frame took:
++ *   "TOUR ready old|new NAME"   the view is on screen (a harness shot)
++ *   "TOUR time NAME ..."        the PVR field's frames: SH4 work per frame
++ *                               (mean, max), the field's own prepare and
++ *                               send time, triangles, the PVR's render time
++ * dc/hoof/tour.txt drives it in Flycast; tools/tour_sheet.py pairs the shots. */
++#ifdef HOOF_DC_TOUR
++#include <kos.h>
++#include <string.h>
++#include "dc_plat.h"
++#include "hoof_dc.h"
++#include "f3_pvr.h"
++#include "park_view.h"
++#include "slice.h"
++#include "doomo/palette.h"
++#include "doomo/sprites.h"
++#include "game.h"
++
++typedef struct { const char *name; int x, y, dusk, mode; } View;
++static const View views[] = {
++    {"home", 224, 905, 0, FREE_WALK}, {"avenue", 470, 880, 0, FREE_WALK},
++    {"bandstand", 768, 930, 0, FREE_WALK}, {"market", 640, 790, 0, FREE_WALK},
++    {"lab", 1240, 905, 0, FREE_WALK}, {"basin", 1120, 470, 0, FREE_WALK},
++    {"pond", 168, 404, 0, FREE_WALK}, {"dusk", 640, 900, 1, FREE_WALK},
++    {"slalom", 1120, 920, 0, SLALOM}, {"fireflies", 610, 292, 1, FIREFLIES},
++    {"starfall", 1120, 510, 0, STARFALL}, {"southpond", 520, 930, 0, FREE_WALK},
++};
++
++static void hud(const char *place)
++{
++    plat_rect(0, 0, 240, 15, PAL_RAMP(RAMP_SKY, 1));
++    plat_text(6, 4, place, PAL_RAMP(RAMP_MINT, 6));
++    plat_text(122, 4, "Riley", PAL_UI_CREAM);
++    plat_rect(0, 124, 240, 36, PAL_RAMP(RAMP_SKY, 1));
++    plat_rect(0, 124, 240, 1, PAL_RAMP(RAMP_MINT, 6));
++    plat_text(5, 129, "NEXT", PAL_RAMP(RAMP_CANDY, 7));
++    plat_text(35, 129, "Walk the park", PAL_UI_CREAM);
++}
++
++static void frame(const View *v, int pvr, unsigned tick, uint32_t *work)
++{
++    static ParkPlay game;
++    const DoomoImage *body = &doomo_art_frames[173];
++    memset(&game, 0, sizeof game);
++    game.mode = v->mode; game.dash = 1; game.dx = 8; game.ticks = (int)tick;
++    if (v->mode != FREE_WALK) for (int i = 0; i < 4; ++i) {
++        int type = v->mode == SLALOM ? GATE : v->mode == FIREFLIES ? FLY : STAR;
++        int h = v->mode == SLALOM ? 16 : v->mode == FIREFLIES ? 14 + 31*(i&1) : 80 - 15*i;
++        game.targets[i] = (ParkTarget){v->x - 99 + 66*i, v->y - 85 - 60*i, h, type + (i&1), 1};
++    }
++    unsigned stage = v->dusk && v->mode == FREE_WALK ? HOOF_CALL_EN_ROUTE : 0;
++    uint32_t n0 = dc_mailbox.work_n, s0 = dc_mailbox.work_sum;
++    plat_begin_frame();
++    f3_hook_tick(); f3_hook_tick();
++    plat_clear(PAL_BLACK);
++    f3_ready = pvr;
++    hoof_park_phase(8);
++    hoof_park_view(v->x, v->y, body, 0, 0, stage, 0, 0, v->x < 400 && v->y > 800 ? body : NULL,
++                   v->mode == FREE_WALK ? NULL : &game, 0);
++    hud(v->name);
++    dc_hoof_present();
++    plat_end_frame();
++    /* The tick's work up to its submission (main.c submit_frame). */
++    uint32_t dn = dc_mailbox.work_n - n0;
++    if (work) *work = dn ? (dc_mailbox.work_sum - s0) / dn : 0;
++}
++
++void dc_hoof_tour(void)
++{
++    enum { OLD_TICKS = 24, NEW_TICKS = 60 };
++    int ready = f3_ready;
++    hoof_game_init();
++    dc_pacing_reset();
++    dc_log("TOUR start");
++    for (unsigned n = 0; n < sizeof views / sizeof views[0]; ++n) {
++        const View *v = &views[n];
++        for (unsigned t = 0; t < OLD_TICKS; ++t) {
++            frame(v, 0, t, NULL);
++            if (t == 8) dc_logf("TOUR ready old %s", v->name);
++        }
++        uint32_t sum = 0, max = 0, prep = 0, emit = 0, rnd = 0, tris = 0, count = 0;
++        for (unsigned t = 0; t < NEW_TICKS; ++t) {
++            uint32_t w;
++            frame(v, ready, t, &w);
++            if (t >= 8) {
++                pvr_stats_t ps;
++                pvr_get_stats(&ps);
++                sum += w; if (w > max) max = w;
++                prep += f3_pvr_stats.prepare_us; emit += f3_pvr_stats.emit_us;
++                rnd += (uint32_t)(ps.rnd_last_time / 1000); tris += f3_pvr_stats.field.triangles;
++                ++count;
++            }
++            if (t == 30) dc_logf("TOUR ready new %s", v->name);
++        }
++        dc_logf("TOUR time %s work mean %u us max %u us; field prepare %u us send %u us; %u triangles; "
++                "PVR render %u us", v->name, (unsigned)(sum / count), (unsigned)max, (unsigned)(prep / count),
++                (unsigned)(emit / count), (unsigned)(tris / count), (unsigned)(rnd / count));
++    }
++    dc_log("TOUR done");
++    for (;;) frame(&views[0], ready, 0, NULL);
++}
++#endif
+diff --git a/dc/hoof/tour.txt b/dc/hoof/tour.txt
+new file mode 100644
+index 00000000..1d06b7bc
+--- /dev/null
++++ b/dc/hoof/tour.txt
+@@ -0,0 +1,51 @@
++# The field view tour (dc/hoof/tour.c): each view old (2x field), then new (PVR field).
++wait-log 3000 TOUR start
++wait-log 3000 TOUR ready old home
++shot old-home
++wait-log 3000 TOUR ready new home
++shot new-home
++wait-log 3000 TOUR ready old avenue
++shot old-avenue
++wait-log 3000 TOUR ready new avenue
++shot new-avenue
++wait-log 3000 TOUR ready old bandstand
++shot old-bandstand
++wait-log 3000 TOUR ready new bandstand
++shot new-bandstand
++wait-log 3000 TOUR ready old market
++shot old-market
++wait-log 3000 TOUR ready new market
++shot new-market
++wait-log 3000 TOUR ready old lab
++shot old-lab
++wait-log 3000 TOUR ready new lab
++shot new-lab
++wait-log 3000 TOUR ready old basin
++shot old-basin
++wait-log 3000 TOUR ready new basin
++shot new-basin
++wait-log 3000 TOUR ready old pond
++shot old-pond
++wait-log 3000 TOUR ready new pond
++shot new-pond
++wait-log 3000 TOUR ready old dusk
++shot old-dusk
++wait-log 3000 TOUR ready new dusk
++shot new-dusk
++wait-log 3000 TOUR ready old slalom
++shot old-slalom
++wait-log 3000 TOUR ready new slalom
++shot new-slalom
++wait-log 3000 TOUR ready old fireflies
++shot old-fireflies
++wait-log 3000 TOUR ready new fireflies
++shot new-fireflies
++wait-log 3000 TOUR ready old starfall
++shot old-starfall
++wait-log 3000 TOUR ready new starfall
++shot new-starfall
++wait-log 3000 TOUR ready old southpond
++shot old-southpond
++wait-log 3000 TOUR ready new southpond
++shot new-southpond
++wait-log 3000 TOUR done
+diff --git a/dc/hoof/tour_sheet.py b/dc/hoof/tour_sheet.py
+new file mode 100644
+index 00000000..f1cdefdc
+--- /dev/null
++++ b/dc/hoof/tour_sheet.py
+@@ -0,0 +1,39 @@
++"""Pair the field tour's shots (old 2x field left, PVR field right) and
++list the frame times: tour_sheet.py SHOTS LOG [SHEET.png]."""
++import re
++import sys
++from pathlib import Path
++
++from PIL import Image
++
++VIEWS = ["home", "avenue", "bandstand", "market", "lab", "basin", "pond", "dusk",
++         "slalom", "fireflies", "starfall", "southpond"]
++
++
++def main(shots, log, sheet=None):
++    shots = Path(shots)
++    pairs = []
++    for name in VIEWS:
++        old, new = shots / f"old-{name}.png", shots / f"new-{name}.png"
++        if not old.exists() or not new.exists():
++            raise SystemExit(f"missing shots for {name}")
++        im = Image.new("RGB", (1280, 480))
++        im.paste(Image.open(old).convert("RGB"), (0, 0))
++        im.paste(Image.open(new).convert("RGB"), (640, 0))
++        im.save(shots / f"pair-{name}.png")
++        pairs.append(im)
++    grid = Image.new("RGB", (1280 * 2, 480 * 6))
++    for i, im in enumerate(pairs):
++        grid.paste(im, ((i % 2) * 1280, (i // 2) * 480))
++    grid = grid.resize((1280, 1440))
++    grid.save(sheet or shots / "sheet.png")
++    worst = 0
++    for line in Path(log).read_text(errors="replace").splitlines():
++        m = re.search(r"TOUR time (\S+) work mean (\d+) us max (\d+) us", line)
++        if m:
++            worst = max(worst, int(m.group(3)))
++    print(f"tour sheet: {len(pairs)} views, worst field frame {worst} us of SH4 work")
++
++
++if __name__ == "__main__":
++    main(*sys.argv[1:])
+-- 
+2.43.0
+
+
+From 8e35381f2eb9cb499c9e9ccc3ebc2bd85863234e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 08:44:10 +0000
+Subject: [PATCH 6/8] Hoof DC field tour runs on Flycast; faster per-triangle
+ path
+
+make -C dc hoof-tour shows the PS2 preview's twelve views with the old
+2x field and the PVR field and logs their frame times (all under
+30 ms of SH4 work). Shared field3d: whole triangles inside the clip
+planes are projected straight from the world vertex (same arithmetic,
+PS2 previews identical); colours copied without memcpy. The PVR backend
+writes each triangle straight into the store queues.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ dc/Makefile                     |  3 +-
+ dc/hoof/f3_pvr.c                | 13 +++++++++
+ dc/hoof/tour.txt                | 52 ++++++++++++++++-----------------
+ sequel/slice/field3d/f3_field.c | 51 +++++++++++++++++++++++++++-----
+ 4 files changed, 84 insertions(+), 35 deletions(-)
+
+diff --git a/dc/Makefile b/dc/Makefile
+index ccff2aae..72228842 100644
+--- a/dc/Makefile
++++ b/dc/Makefile
+@@ -214,7 +214,8 @@ hoof-tour:
+ 	@test -f "$(FLYCAST)" || { echo "hoof-tour requires Flycast" >&2; exit 1; }
+ 	$(MAKE) -C $(HARNESS)
+ 	@mkdir -p $(DC)/build/hoof-tour/shots
+-	$(DCRUN) $(FLYCAST) $(DC)/build/hoof-tour/hoof.cdi --nm $(DC)/build/hoof-tour/hoof.elf --fresh \
++	$(NM) $(DC)/build/hoof-tour/hoof.elf >$(DC)/build/hoof-tour/hoof.nm
++	$(DCRUN) $(FLYCAST) $(DC)/build/hoof-tour/hoof.cdi --nm $(DC)/build/hoof-tour/hoof.nm --fresh \
+ 	    --run-dir $(DC)/build/hoof-tour/run --script $(DC)/hoof/tour.txt --shots $(DC)/build/hoof-tour/shots \
+ 	    --timeout 600 --verbose >$(DC)/build/hoof-tour/tour.log 2>&1
+ 	@grep "TOUR time" $(DC)/build/hoof-tour/tour.log
+diff --git a/dc/hoof/f3_pvr.c b/dc/hoof/f3_pvr.c
+index 8c9eaf85..0a15404e 100644
+--- a/dc/hoof/f3_pvr.c
++++ b/dc/hoof/f3_pvr.c
+@@ -362,8 +362,21 @@ static inline void convert(const F3Vert *v, pvr_vertex_t *o)
+ void f3b_tri(const F3Vert v[3])
+ {
+     if (!cur_ok) return;
++    if (bytes + 96 > FIELD_BUDGET) { f3_pvr_stats.dropped++; return; }
++#ifdef F3_PVR_PAIRS
+     convert(&v[0], &tri[0]); convert(&v[1], &tri[1]); convert(&v[2], &tri[2]);
+     triangle();
++#else
++    /* Straight into the store queues as a 3-vertex strip: no copies. */
++    for (int k = 0; k < 3; ++k) {
++        pvr_vertex_t *d = pvr_dr_target();
++        convert(&v[k], d);
++        d->flags = k == 2 ? PVR_CMD_VERTEX_EOL : PVR_CMD_VERTEX;
++        pvr_dr_commit(d);
++    }
++    bytes += 96;
++    f3_pvr_stats.strips++;
++#endif
+ }
+ 
+ void f3b_vert(const F3Vert *v)
+diff --git a/dc/hoof/tour.txt b/dc/hoof/tour.txt
+index 1d06b7bc..6fb496e0 100644
+--- a/dc/hoof/tour.txt
++++ b/dc/hoof/tour.txt
+@@ -1,51 +1,51 @@
+ # The field view tour (dc/hoof/tour.c): each view old (2x field), then new (PVR field).
+-wait-log 3000 TOUR start
+-wait-log 3000 TOUR ready old home
++wait-log 6000 TOUR start
++wait-log 6000 TOUR ready old home
+ shot old-home
+-wait-log 3000 TOUR ready new home
++wait-log 6000 TOUR ready new home
+ shot new-home
+-wait-log 3000 TOUR ready old avenue
++wait-log 6000 TOUR ready old avenue
+ shot old-avenue
+-wait-log 3000 TOUR ready new avenue
++wait-log 6000 TOUR ready new avenue
+ shot new-avenue
+-wait-log 3000 TOUR ready old bandstand
++wait-log 6000 TOUR ready old bandstand
+ shot old-bandstand
+-wait-log 3000 TOUR ready new bandstand
++wait-log 6000 TOUR ready new bandstand
+ shot new-bandstand
+-wait-log 3000 TOUR ready old market
++wait-log 6000 TOUR ready old market
+ shot old-market
+-wait-log 3000 TOUR ready new market
++wait-log 6000 TOUR ready new market
+ shot new-market
+-wait-log 3000 TOUR ready old lab
++wait-log 6000 TOUR ready old lab
+ shot old-lab
+-wait-log 3000 TOUR ready new lab
++wait-log 6000 TOUR ready new lab
+ shot new-lab
+-wait-log 3000 TOUR ready old basin
++wait-log 6000 TOUR ready old basin
+ shot old-basin
+-wait-log 3000 TOUR ready new basin
++wait-log 6000 TOUR ready new basin
+ shot new-basin
+-wait-log 3000 TOUR ready old pond
++wait-log 6000 TOUR ready old pond
+ shot old-pond
+-wait-log 3000 TOUR ready new pond
++wait-log 6000 TOUR ready new pond
+ shot new-pond
+-wait-log 3000 TOUR ready old dusk
++wait-log 6000 TOUR ready old dusk
+ shot old-dusk
+-wait-log 3000 TOUR ready new dusk
++wait-log 6000 TOUR ready new dusk
+ shot new-dusk
+-wait-log 3000 TOUR ready old slalom
++wait-log 6000 TOUR ready old slalom
+ shot old-slalom
+-wait-log 3000 TOUR ready new slalom
++wait-log 6000 TOUR ready new slalom
+ shot new-slalom
+-wait-log 3000 TOUR ready old fireflies
++wait-log 6000 TOUR ready old fireflies
+ shot old-fireflies
+-wait-log 3000 TOUR ready new fireflies
++wait-log 6000 TOUR ready new fireflies
+ shot new-fireflies
+-wait-log 3000 TOUR ready old starfall
++wait-log 6000 TOUR ready old starfall
+ shot old-starfall
+-wait-log 3000 TOUR ready new starfall
++wait-log 6000 TOUR ready new starfall
+ shot new-starfall
+-wait-log 3000 TOUR ready old southpond
++wait-log 6000 TOUR ready old southpond
+ shot old-southpond
+-wait-log 3000 TOUR ready new southpond
++wait-log 6000 TOUR ready new southpond
+ shot new-southpond
+-wait-log 3000 TOUR done
++wait-log 6000 TOUR done
+diff --git a/sequel/slice/field3d/f3_field.c b/sequel/slice/field3d/f3_field.c
+index 312bff41..bf4e1f1d 100644
+--- a/sequel/slice/field3d/f3_field.c
++++ b/sequel/slice/field3d/f3_field.c
+@@ -1241,24 +1241,59 @@ static float plane(const CV *c, int k)
+     }
+ }
+ 
++/* project() straight from a world vertex (the same arithmetic). */
++static inline void project_w(const WV *w, float d, F3Vert *o)
++{
++    float q = 1.0f / d;
++    float vx = w->x - cam_x, vy = cam_z - w->z;
++    o->x = CX + vx * FOCAL * q;
++    o->y = HY + vy * FOCAL * q;
++    o->q = q;
++    o->u = w->u; o->v = w->v;
++    const uint8_t *c = w->c[dusk_now];
++    o->r = c[0]; o->g = c[1]; o->b = c[2]; o->a = c[3];
++#ifndef F3_LITE_VERTS
++    o->s = w->u * q; o->t = w->v * q;
++    float z = NEAR * 60000.0f * q;
++    o->z = z > 65535 ? 65535 : (uint32_t)z;
++    float f = (d - FOG_START) / (FOG_END - FOG_START);
++    f = f < 0 ? 0 : f > 1 ? 1 : f;
++    o->fog = (uint8_t)(255 - f * f * 0 - f * 215);
++#endif
++}
++
+ static void draw_tri(const WV *w, int all_inside)
+ {
+-    CV c[3];
+-    int inside = 1;
+-    for (int i = 0; i < 3; ++i) {
+-        c[i].vx = w[i].x - cam_x; c[i].vy = cam_z - w[i].z; c[i].d = cam_y - w[i].y;
+-        c[i].u = w[i].u; c[i].v = w[i].v;
+-        memcpy(c[i].c, w[i].c[dusk_now], 4);
++    float d[3] = {cam_y - w[0].y, cam_y - w[1].y, cam_y - w[2].y};
++    if (d[0] > FAR && d[1] > FAR && d[2] > FAR) return;
++    if (!all_inside) {
++        /* Quick accept: every vertex clearly inside every plane (the exact
++         * test below would find the same, so nothing it draws changes). */
++        const float kl = (F3_GUARD + CX) / FOCAL, kr = (F3_GUARD + F3_W - CX) / FOCAL;
++        const float kt = (F3_GUARD + HY) / FOCAL, kb = (F3_GUARD + F3_H - HY) / FOCAL;
++        all_inside = 1;
++        for (int i = 0; i < 3 && all_inside; ++i) {
++            float x = w[i].x - cam_x, y = cam_z - w[i].z;
++            all_inside = d[i] - NEAR > 1.0f && kl * d[i] + x > 1.0f && kr * d[i] - x > 1.0f &&
++                         kt * d[i] + y > 1.0f && kb * d[i] - y > 1.0f;
++        }
+     }
+-    if (c[0].d > FAR && c[1].d > FAR && c[2].d > FAR) return;
+     if (all_inside) {
+         F3Vert o[3];
+-        for (int i = 0; i < 3; ++i) project(&c[i], &o[i]);
++        project_w(&w[0], d[0], &o[0]); project_w(&w[1], d[1], &o[1]); project_w(&w[2], d[2], &o[2]);
+         f3b_tri(o);
+         stats->vertices += 3;
+         stats->triangles++;
+         return;
+     }
++    CV c[3];
++    int inside = 1;
++    for (int i = 0; i < 3; ++i) {
++        c[i].vx = w[i].x - cam_x; c[i].vy = cam_z - w[i].z; c[i].d = d[i];
++        c[i].u = w[i].u; c[i].v = w[i].v;
++        const uint8_t *wc = w[i].c[dusk_now];
++        c[i].c[0] = wc[0]; c[i].c[1] = wc[1]; c[i].c[2] = wc[2]; c[i].c[3] = wc[3];
++    }
+     for (int k = 0; k < 5 && inside; ++k) {
+         int out = 0;
+         for (int i = 0; i < 3; ++i) out += plane(&c[i], k) < 0;
+-- 
+2.43.0
+
+
+From da4fe29bb266a00b522442122791f782f05c89d1 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 08:48:48 +0000
+Subject: [PATCH 7/8] Hoof DC PVR field: working fog table, drifting pond
+ ripples, far trees
+
+KOS scales a custom fog table by the fog colour's alpha, which was still
+0, so the table was empty: set the colour first. dcrun pins Flycast's
+fog option on, as on the console. The pond's ripples drift (PVR only).
+Far trees stay to the fog line (they hide the clouds under the hills).
+dc/Makefile rebuilds the field when its build options change.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ dc/Makefile        |  4 +++-
+ dc/harness/dcrun.c |  1 +
+ dc/hoof/f3_pvr.c   | 13 ++++++++++++-
+ 3 files changed, 16 insertions(+), 2 deletions(-)
+
+diff --git a/dc/Makefile b/dc/Makefile
+index 72228842..5f0448a4 100644
+--- a/dc/Makefile
++++ b/dc/Makefile
+@@ -164,7 +164,7 @@ DC_OBJS := $(call dc_obj,$(filter-out $(DC)/src/vmusave.c,$(DC_SRCS)) $(addprefi
+ # DC_FIELD=soft keeps the 2x indexed field.
+ DC_FIELD ?= pvr
+ ifeq ($(DC_FIELD),pvr)
+-CFLAGS += -DHOOF_PVR_FIELD=1 -DF3_GUARD=64.0f -DF3_LITE_VERTS=1 -DF3_LOD=1 -DF3_OUTER_TILE=1300 -DF3_CULL_BACK=1
++CFLAGS += -DHOOF_PVR_FIELD=1 -DF3_GUARD=64.0f -DF3_LITE_VERTS=1 -DF3_LOD=1 -DF3_OUTER_TILE=1300 -DF3_CULL_BACK=1 -DF3_LOD_TREE_FAR=1500.0f
+ HOOF_GAME_SRCS += $(addprefix $(ROOT)/sequel/slice/field3d/,f3_field.c f3_tex.c f3_hook.c)
+ DC_OBJS += $(call dc_obj,$(DC)/hoof/f3_pvr.c)
+ # DC_TOUR=1 (make -C dc hoof-tour): the disc shows the field view tour
+@@ -184,6 +184,8 @@ $(OBJ)/sequel/slice/park_view.o: CFLAGS += $(HOOF_PARK_RENAME)
+ # The SH4 has no fast divide: let the field's divisions by constants be
+ # multiplies (the PS2 build keeps its exact arithmetic).
+ $(OBJ)/sequel/slice/field3d/f3_field.o: CFLAGS += -freciprocal-math -fno-math-errno
++# Its build options live in this file: rebuild the field when they change.
++$(OBJ)/sequel/slice/field3d/f3_field.o $(OBJ)/dc/hoof/f3_pvr.o: $(DC)/Makefile
+ else
+ # The fallback builds apart, so switching DC_FIELD never mixes objects.
+ BUILD := $(DC)/build/hoof-soft
+diff --git a/dc/harness/dcrun.c b/dc/harness/dcrun.c
+index 5d7da8b2..4d2e0135 100644
+--- a/dc/harness/dcrun.c
++++ b/dc/harness/dcrun.c
+@@ -130,6 +130,7 @@ static const char *pinned_opts[][2] = {
+     { "reicast_threaded_rendering", "disabled" }, /* frames repeat          */
+     { "reicast_frame_skipping", "disabled" },
+     { "reicast_texupscale", "disabled" },
++    { "reicast_fog", "enabled" },                /* the PVR fog table, as on the console */
+     { "reicast_gdrom_fast_loading", "disabled" },
+     { "reicast_enable_purupuru", "enabled" },    /* rumble pack in slot 2   */
+     { "reicast_per_content_vmus", "disabled" },  /* system/dc/vmu_save_*.bin */
+diff --git a/dc/hoof/f3_pvr.c b/dc/hoof/f3_pvr.c
+index 0a15404e..5d15afba 100644
+--- a/dc/hoof/f3_pvr.c
++++ b/dc/hoof/f3_pvr.c
+@@ -51,6 +51,7 @@ static uint16_t scratch[128 * 128 * 4 / 3 + 64] __attribute__((aligned(32)));
+ static uint32_t level_a[64 * 64], level_b[32 * 32];
+ 
+ F3PvrStats f3_pvr_stats;
++static float uv_du, uv_dv;     /* the water's drift this frame */
+ 
+ /* ---- textures ---------------------------------------------------------------------------- */
+ static uint32_t spread(uint32_t v)
+@@ -179,6 +180,8 @@ static void fog_init(void)
+         table[i] = f * 215.0f / 255.0f;
+     }
+     pvr_fog_far_depth(FOG_FAR);
++    /* KOS scales the table by the fog colour's alpha: set it first. */
++    pvr_fog_table_color(1.0f, 0.77f, 0.84f, 0.90f);
+     pvr_fog_table_custom(table);
+ }
+ 
+@@ -338,6 +341,14 @@ void f3b_state(const F3State *s)
+     /* The sky sits just in front of the background plane (z 0.0001) and
+      * behind the farthest field vertex: bands, then glow and clouds, then
+      * the hills in front of them. */
++    /* Beyond the GS: the pond's ripples drift slowly (the texture
++     * repeats, so the offset wraps without a seam). */
++    uv_du = uv_dv = 0;
++    if (s->mode == F3M_WATER) {
++        unsigned c = f3_last_view.clock;
++        uv_du = (float)(c % 1024u) / 1024.0f;
++        uv_dv = (float)(c % 1536u) / 1536.0f * 2.0f;
++    }
+     off_cur = s->tex < F3T_COUNT ? (const uint32_t (*)[256])off_tab[s->tex] : NULL;
+     sky_z = 0;
+     if (s->mode == F3M_SKY) sky_z = sky_count++ ? 0.000140f : 0.000110f;
+@@ -349,7 +360,7 @@ void f3b_state(const F3State *s)
+ static inline void convert(const F3Vert *v, pvr_vertex_t *o)
+ {
+     o->x = v->x; o->y = v->y; o->z = v->q;
+-    o->u = v->u; o->v = v->v;
++    o->u = v->u + uv_du; o->v = v->v + uv_dv;
+     if (off_cur) {
+         o->argb = base_tab[0][v->a] | base_tab[1][v->r] | base_tab[2][v->g] | base_tab[3][v->b];
+         o->oargb = off_cur[0][v->r] | off_cur[1][v->g] | off_cur[2][v->b];
+-- 
+2.43.0
+
+
+From aed94dc4b7eb282bbbae5f956facb4e6eb4d7817 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 08:49:32 +0000
+Subject: [PATCH 8/8] Hoof DC PVR field: give back 1.9 MB of video RAM
+
+The field's vertex budget is the whole buffer less the frame's 2D list,
+so it needs only 512 KB more of it; opaque bins back to 16 words. The
+twelve tour views render identically; 2.3 MB of video RAM stays free.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ dc/hoof/f3_pvr.c | 10 +++++++---
+ dc/hoof/f3_pvr.h |  7 ++++---
+ dc/src/pvr2d.c   |  8 ++++----
+ 3 files changed, 15 insertions(+), 10 deletions(-)
+
+diff --git a/dc/hoof/f3_pvr.c b/dc/hoof/f3_pvr.c
+index 5d15afba..a8686ba3 100644
+--- a/dc/hoof/f3_pvr.c
++++ b/dc/hoof/f3_pvr.c
+@@ -35,9 +35,12 @@
+ #include "f3_pvr.h"
+ #include "doomo/palette.h"
+ 
+-/* Bytes of TA vertex data the field may send in one frame (its part of
+- * the vertex buffer; the 2D layer budgets its own, DC2D_VBUF_BUDGET). */
+-#define FIELD_BUDGET (F3_PVR_VBUF - 32u * 1024u)
++/* Bytes of TA vertex data the field may send in one frame: the vertex
++ * buffer (the 2D layer's size plus F3_PVR_VBUF) less this frame's 2D list
++ * (dc2d_stats.vbytes, known before the scene is sent) and a margin for the
++ * TA's own list overhead. */
++static uint32_t field_budget;
++#define FIELD_BUDGET field_budget
+ 
+ typedef struct {
+     pvr_ptr_t ptr[2];
+@@ -450,6 +453,7 @@ void dc_f3_list(int list)
+         const uint8_t *fog = f3_fog_rgb(f3_last_view.dusk);
+         pvr_fog_table_color(1.0f, fog[0] / 255.0f, fog[1] / 255.0f, fog[2] / 255.0f);
+         bytes = 0;
++        field_budget = DC2D_VBUF_SIZE + F3_PVR_VBUF - dc2d_stats.vbytes - 64u * 1024u;
+         f3_pvr_stats.strips = f3_pvr_stats.headers = f3_pvr_stats.dropped = 0;
+         f3_pvr_stats.emit_us = 0;
+     }
+diff --git a/dc/hoof/f3_pvr.h b/dc/hoof/f3_pvr.h
+index c819c18b..9f507278 100644
+--- a/dc/hoof/f3_pvr.h
++++ b/dc/hoof/f3_pvr.h
+@@ -4,9 +4,10 @@
+ #include <stdint.h>
+ #include "field3d/f3.h"
+ 
+-/* The field's share of each PVR vertex buffer (pvr2d.c adds it to the 2D
+- * layer's own when Hoof is built with the PVR field). */
+-#define F3_PVR_VBUF (1280u * 1024u)
++/* What the field adds to each PVR vertex buffer (pvr2d.c, Hoof built with
++ * the PVR field). A field frame's small HUD leaves the field most of the
++ * 2D layer's share too: about 1.4 MB, some 14000 triangles. */
++#define F3_PVR_VBUF (512u * 1024u)
+ 
+ typedef struct {
+     F3Stats field;               /* triangles, clipped, vertices          */
+diff --git a/dc/src/pvr2d.c b/dc/src/pvr2d.c
+index 7734d77f..dc80cd50 100644
+--- a/dc/src/pvr2d.c
++++ b/dc/src/pvr2d.c
+@@ -40,10 +40,10 @@ void dc2d_be_init(void)
+ {
+     pvr_init_params_t params = {
+ #ifdef HOOF_PVR_FIELD
+-        /* Hoof's 3D field (dc/hoof/f3_pvr.c): bigger opaque bins, the
+-         * punch-through list for its leaf cards and its own share of the
+-         * vertex buffer next to the 2D layer's. */
+-        .opb_sizes = { PVR_BINSIZE_32, PVR_BINSIZE_0, PVR_BINSIZE_32, PVR_BINSIZE_0, PVR_BINSIZE_16 },
++        /* Hoof's 3D field (dc/hoof/f3_pvr.c): the punch-through list for
++         * its leaf cards and its own share of the vertex buffer next to
++         * the 2D layer's. */
++        .opb_sizes = { PVR_BINSIZE_16, PVR_BINSIZE_0, PVR_BINSIZE_32, PVR_BINSIZE_0, PVR_BINSIZE_16 },
+         .vertex_buf_size = DC2D_VBUF_SIZE + F3_PVR_VBUF,
+ #else
+         .opb_sizes = { PVR_BINSIZE_16, PVR_BINSIZE_0, PVR_BINSIZE_32, PVR_BINSIZE_0, PVR_BINSIZE_0 },
 -- 
 2.43.0
 
