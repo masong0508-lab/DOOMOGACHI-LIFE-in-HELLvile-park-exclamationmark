@@ -67,3 +67,10 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
   hedges, buildings, `park_ps2.inc` waterwheel) now uses the walker position `walker_x/walker_y`
   instead of camera minus the arm. `ps2/tests/hoof_field_test.c` lets the camera settle for
   eight frames per step in its lamp sight-line check. No scene data changed.
+* 2026-12-20 (Claude, PS2 GS town): the original game's Story town on PS2 is drawn by the GS
+  (`ps2/src/town3d/`). It reuses `ps2/src/hoof3d/h3_gif.h` (packet builder) and the host
+  `ps2/tests/h3_soft_gs.c` unchanged; neither file was edited. `game2d.c` and `game_main.c` gained
+  `PS2_TOWN_GS` blocks (Z buffer on, keyed HUD CLUT, the town packet chained before the HUD);
+  `PS2_TOWN=soft` keeps the EE town. Billboards keep their flags; the story's tree, lamp, bench and
+  fountain props are recognised by their sprite images and drawn as models. Contact shadows use
+  `ow_contact_radius` as before. When the shared field3d layer lands, the town should move to it.
