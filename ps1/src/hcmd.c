@@ -55,6 +55,7 @@ extern int lang_find(const char *code) WEAKFN;
 extern int lang_get(void) WEAKFN;
 extern void opt_set(int opt, int value) WEAKFN;
 extern uint32_t story_fingerprint(void) WEAKFN;
+extern void ow_debug_place(int cx, int cy) WEAKFN;   /* roofs: warp */
 extern void ui_dialog_debug(UiDialogDebug *o) WEAKFN;
 #endif
 /* `seed N` pins plat_entropy() (main.c) so the next town_new() is the
@@ -366,6 +367,10 @@ static void run(void)
     } else if (!strcmp(c, "money")) {
         doomo_town.money = (uint32_t)n;
         reply(1, "money", a);
+    } else if (!strcmp(c, "warp")) {
+        /* (roofs) the native runner's "warp CX CY": n = CX * 256 + CY */
+        if (HAVE(ow_debug_place)) ow_debug_place(n >> 8, n & 255);
+        reply(HAVE(ow_debug_place), "warp", a);
     /* --- end H3 --- */
     } else if (run_m0(c, a)) {
         /* answered */
