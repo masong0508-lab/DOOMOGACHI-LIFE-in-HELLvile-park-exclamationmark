@@ -405,7 +405,7 @@ int main(void)
             if(h3_gs_ready){
                 /* One GS packet per tick: resend it. If this tick's frame
                  * already ran past the odd vblank, give the field up. */
-                if(gs_vblank_handler>=0 && gs_vblanks-tick_vblank>=2u){
+                if(0 && gs_vblank_handler>=0 && gs_vblanks-tick_vblank>=2u){
                     field++;
                     continue;
                 }
