@@ -41,6 +41,17 @@ int hoof_ps1_field_quad(const HoofPs1Vertex *v,uint8_t color,unsigned material)
     return field_capture && hoof_ps1_gpu_quad(&field_gpu,v,doomo_palette[color],material);
 }
 
+/* A blended span is a single native RGB555 tile. Emitting one command
+ * per checker pixel can exhaust the list even on an ordinary wall. */
+int hoof_ps1_field_blend(int x, int y, int w, int h, uint8_t a, uint8_t b)
+{
+    if (!field_capture) return 0;
+    unsigned ca=doomo_palette[a], cb=doomo_palette[b];
+    unsigned rgb=(ca & cb) + (((ca ^ cb) & 0x7bdeu) >> 1);
+    hoof_ps1_gpu_rect(&field_gpu,x,y,w,h,(uint16_t)rgb);
+    return 1;
+}
+
 static void field_upload_atlas(void)
 {
     uint16_t atlas[HOOF_GPU_ATLAS_W*HOOF_GPU_ATLAS_H] __attribute__((aligned(4)));

@@ -18,6 +18,11 @@ script s34_fountain
   say nar "The Giggling Fountain cracks / down the middle. It stops / giggling."
   [R8]
   say nar "Under it: pipes. Purple / sludge pumps through them, / south, under the Wall."
+  native CB_C12 C12A_CLUES
+  jlt v2 3 pipes
+  say nar "Bloom lays her map on / the rim. The pipes fit / your pencil lines."
+  say bloom SAD "I thought it was the / wind. We've been standing / on it."
+pipes:
   [R8]
   say nar "A note on the rim, in Dr. / Quark's writing: 'TWO-WAY? / CHECK THE VALVES.'"
   [R8]
@@ -61,6 +66,8 @@ script s34_confess
   say bloom SAD "I've been here ten years. / I was too scared to say." [HEART]
   [R21]
   say nar "(Nana takes her hand. Nobody / says anything. It's the / right thing to say.)"
+  say nar "(A laugh from the cafe. / A whistle from the garden. / Both a beat late.)"
+  say fuzz NEUTRAL "Hattie and Grampy. Now. / The nests can't hold on / to them anymore."
 end
 
 # F3 "The Plumber's Order" (40 s, sepia; CUT_F3): ten years ago
@@ -153,7 +160,7 @@ go:
   jlt v0 1 holds
   setf 41
   befriend grampy 3
-  say grampy HAPPY "Sunny! You're Sunny! I / remember everything! {..} / Where are my glasses?"
+  say grampy HAPPY "@P! I remember! / Every last thing! {..}Now / where are my glasses?"
   [R8]
   say grampy HAPPY "Back in '74 I was possessed / for a weekend. {.}Best / weekend of my LIFE."
   [R8]

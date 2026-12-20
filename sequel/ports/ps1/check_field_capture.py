@@ -9,15 +9,26 @@ HOME_ROOF = (90, 60, 230, 100)
 
 
 def home_roof_mask(frame):
-    return {i for i, (r, g, b) in enumerate(frame.crop(HOME_ROOF).getdata())
-            if r > 140 and r * 4 > g * 5 and b > 90 and b > g}
+    # Compare the roof silhouette. The native dormer, chimney and gable
+    # replace parts of each row. Bridge enclosed gaps up to one dormer
+    # wide, never a missing edge or a gap across the whole roof.
+    roof = frame.crop(HOME_ROOF)
+    mask = set()
+    for y in range(roof.height):
+        last = None
+        for x in range(roof.width):
+            r, g, b = roof.getpixel((x, y))
+            if r > 140 and r * 4 > g * 5 and b > 90 and b > g:
+                if last is not None and x - last <= 21:
+                    mask.update((u, y) for u in range(last + 1, x))
+                mask.add((x, y))
+                last = x
+    return mask
 
 
 def check_home_anchor(soft, gpu):
     expected, candidate = home_roof_mask(soft), home_roof_mask(gpu)
     overlap = len(expected & candidate)
-    # Native materials may change the grass and path, but the untextured
-    # pink cottage roof must remain at the same projected screen height.
     assert len(expected) >= 400, "indexed field lacks the required pink roof landmark"
     assert overlap * 10 >= 9 * len(expected | candidate), (
         f"PS1 GPU home roof is missing or displaced: "
@@ -41,7 +52,8 @@ def check(software, native):
     assert changed is not None, "native field matched software exactly"
     assert x0 <= changed[0] < changed[2] <= x1 and y0 <= changed[1] < changed[3] <= y1,         f"matte or HUD changed outside the field: {changed}"
     overlap = check_home_anchor(soft, gpu)
-    differences = sum(pixel != (0, 0, 0) for pixel in delta.getdata())
+    pixels = getattr(delta, "get_flattened_data", delta.getdata)
+    differences = sum(pixel != (0, 0, 0) for pixel in pixels())
     assert differences >= 100, f"native field only changed {differences} pixels"
     for path in ("collect/overview.png", "resume/notebook.png"):
         assert ImageChops.difference(image(software, path), image(native, path)).getbbox() is None,             f"{path} changed outside native field mode"

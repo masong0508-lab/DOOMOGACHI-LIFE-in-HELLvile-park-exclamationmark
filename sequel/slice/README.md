@@ -448,6 +448,66 @@ request (5) or the cleared lane (6). The score, signatures and 512-byte size
 stay intact. Saves through the signed delivery still use HFX7. Earlier builds
 treat the new extension as foreign. Keep a backup before switching versions.
 
+### The Quiet Beat
+
+After the second bell, take either resident to **Park Lab** and press **R**
+(**R1** on PlayStation). Someone heard your sealed jar rattle after the cart
+was gone. Press **A** (**Cross**) to take a recorder. Follow the field
+bearing to the **south peg** and press **R**. Compare the two rows with
+**Left** and **Right**. Mark the tug that came after both wheels passed.
+The previous choice of chalk or map changes the trace. The moving line is
+a guide. You can take your time and try again at no cost.
+
+The evidence settles the fill order and leaves the shovel shed empty.
+Compare two plans with **Left** and **Right**. **A signs the highlighted
+plan permanently.** You can leave before signing and return to the peg.
+Either resident can take the key to the new premises. Press **R**, then
+**A**, to open the door and unlock the benefit.
+
+- The **morning kitchen** at the market pays three pantry portions for
+  stocking shelves. Leave room for all three.
+- The **listening room** at Park Lab pays eight funds for cataloging
+  samples. Other lab wages stay the same.
+
+Your route notes keep the signer's name. Revisit the door to see the
+ending again. Only regular workdays pay the new rates.
+
+#### Answer the jar
+
+The tapping continues after the door opens. Press **R** on the signed
+opening card to answer it. Either resident can play. The resident who
+signed the plan sets the four notes. Each readout shows your current
+level followed by the target, also marked by a gold line.
+
+- In the kitchen, move **Left** or **Right** to select two neighboring
+  bowls. **Up** pours one measure to the left. **Down** pours one to the
+  right. You have eight measures in all.
+- In the listening room, select a needle with **Left** or **Right**.
+  Adjust its height with **Up** or **Down**.
+
+Press **A** to sound the call. If a level is off, the cursor points you
+back to it. Watch the two sets of prints as the answer comes in. Press
+**A** again to see what changes at the bend the next morning.
+
+**B** leaves the shed. The puzzle starts fresh each visit. Saving keeps
+your signed plan and work benefits. Playing costs no household time.
+
+Back up your save before changing versions or trying both outcomes.
+Reading the invitation keeps HFX8. Saving after accepting the recorder
+uses HFXQ in the same 512 bytes. Byte 503 keeps the cleared bell in bits
+0–2, the chapter stage in bits 3–5 and the signer in bits 6–7. Older
+readers treat HFXQ as foreign and block saving.
+
+After the standard GBA journey, replay both branches on copies of its
+checkpoint with this command from the repository root. Add
+`--older-rom path/to/prior.gba` to check protection in an HFX8 build.
+
+```sh
+python3 sequel/slice/test_quiet_gba.py --rom gba/build/hoof.gba \
+  --harness gba/build/harness --save gba/build/hoof-journey/rim-path.sav \
+  --out gba/build/hoof-quiet
+```
+
 ### Saving and recovery
 
 Saving is manual. The game reads both flash regions and writes the next generation to the other region. A checkpoint contains an exact 512-byte `HFS1` payload, including the 432-byte two-resident `HFW1` world, position, completed activities, specimen provenance and a CRC32. A tagged `HFX1` extension uses 24 of the original 48 spare bytes for field credits and the household score. Signing the peg tracing writes an `HFX2` extension with the witness in byte 467. This unlocks five field lyrics for the household (13 phrases total). The original tracing retains its lyric ID, and the four new IDs are appended; the score and checkpoint sizes are unchanged. A custom drum pattern uses the `HFX3` extension. Bytes 484–487 each store one passage, with the first beat in the low two bits. A second witness or an appended lyric uses `HFX4`, including the complete score and byte 488 (0 or 1) for corroboration. Older readers recognize the new tag as foreign rather than overwriting it; the new reader also loads expanded lyrics from the earlier HFX2/HFX3 builds. The relief order uses a separate `HFX5` extension: bytes 489–491 store stage, courier and receipt filer. It retains the first witness and the full score. The record remains 512 bytes, and readers from before this mission protect the new tag as foreign. With no expanded lyric, second witness or relief order, the original HFX1–HFX3 encodings are unchanged. All four consoles also read checkpoints from before the studio was introduced. The kit, rubbing and soil card retain their collected status and display as unsigned when the older checkpoint lacked a contributor. The recorded specimen collector keeps the credit. The cartridge commits the 12-byte `HFSV` flash trailer after writing the payload. It advances the running generation only after reading the complete record back, comparing its bytes and decoding it successfully.
@@ -468,3 +528,21 @@ remain development goals. The Parkship transition is targeted for 80–140 hours
 ## Workshop and park performance
 
 The GBA gallery draws the selected part first and keeps responding while other parts fill in. PS2 and NTSC Dreamcast can draw intermediate movement during the three park games and free jumps. [See the frame timings and regression tests](../../docs/benchmarks/hoof-frame-pacing.md).
+
+## Last Light Relay
+
+From the title, press L (L1 on PlayStation) to enter the park games,
+then Start for the relay and A (Cross) to run. Clear nine gates, catch
+six fireflies and collect eight stars before a shared 70 seconds runs out.
+Rain breaks the streak. The clock stops between events. Continue with A
+to carry the combo forward, or pass to your housemate with R (R1) for
+five more seconds and a fresh combo. Finish with time left for a bonus.
+A on the results screen offers another attempt. B leaves the relay.
+
+The best relay score lasts for this session. Playing leaves the household,
+story, rival challenges and solo records alone.
+
+Before the first leg, press Left or Right to choose Storm. The west
+line runs the other way, leaving 45 seconds to light the last bus stop.
+Pink rain costs two seconds per hit and falls more often. You can still
+switch runners between legs. Each course tracks its own session best.

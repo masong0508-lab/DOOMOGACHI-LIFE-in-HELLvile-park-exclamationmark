@@ -77,6 +77,12 @@ static int bone_readability_map(const DoomoMapDef *def)
            def == doomo_maps[MAPID_BONE_CATHEDRAL];
 }
 
+static int night_street(const DoomoMapDef *def)
+{
+    return def == doomo_maps[MAPID_GRAVEYARD_SHIFT] ||
+           def == doomo_maps[MAPID_HELLVILE_UNDERBELLY];
+}
+
 static int room_quality(const DoomoView3D *v)
 {
     int cx = v->x >> 22, cy = v->y >> 22;
@@ -331,6 +337,7 @@ static void setup_fade(int amb, const DoomoMapDef *def)
      * no extra ray steps, per-pixel instructions, or framebuffer RAM. */
     const int cathedral = def == doomo_maps[MAPID_BONE_CATHEDRAL];
     const int capital = def == doomo_maps[MAPID_BONE_CAPITAL];
+    const int street = night_street(def);
     /* Distance fade (reference semantics): one light level per 128 world
      * units. One bucket = 32 units. The Cathedral's dark, narrow aisles
      * need two additional retained light levels at far range to expose
@@ -345,6 +352,11 @@ static void setup_fade(int amb, const DoomoMapDef *def)
             int far_cap = cathedral ? 5 : 6; /* Capital far facades stay distinguishable too; LUT only */
             f = 5 + ((f - 5) >> 1);
             if (f > far_cap) f = far_cap;
+        } else if (street && f > 2) {
+            /* The moonlit roads start near level 8. Let the last four
+             * shades separate distant headstones and shop entrances. */
+            f = 2 + ((f - 2) >> 1);
+            if (f > 4) f = 4;
         }
         r3d_fade[b] = (uint8_t)(f > 15 ? 15 : f);
     }
@@ -492,7 +504,7 @@ void r3d_draw_sprite(const R3DSprite *s)
  * records, clips and work arena retain their existing size/layout.
  * Keep the exact dot/scale rounding, including negative coordinates. */
 __attribute__((target("arm"), noinline))
-static void draw_sprites(const DoomoView3D *v, int bone, const uint16_t *bins, unsigned far)
+static void draw_sprites(const DoomoView3D *v, int fill, const uint16_t *bins, unsigned far)
 {
     uint8_t order[R3D_MAXSPR];
     int i, n = 0, count = v->sprite_count;
@@ -610,12 +622,9 @@ static void draw_sprites(const DoomoView3D *v, int bone, const uint16_t *bins, u
             level = l - r3d_fade[bk < R3D_FADE_N ? bk : R3D_FADE_N - 1];
             if (level < 1) level = 1;
             level += b->light;
-            /* Bone readability: retain the actor's existing sprite and
-             * colour palette, but keep it discernible against the newly
-             * illuminated skull/stone walls and lava. Only a per-billboard
-             * clamp; no silhouette outline, pixel pass, asset or heap RAM.
-             * Fullbright sprites and normal maps are unchanged. */
-            if (level < 8 && bone) level = 8;
+            /* Lift the dark end on Bone stonework and moonlit streets.
+             * Fullbright sprites retain their own lighting. */
+            if (level < 8 && fill) level = 8;
         }
         s.level = (uint8_t)(level < 1 ? 1 : (level > 15 ? 15 : level));
         s.flags = b->flags;
@@ -1095,7 +1104,7 @@ void plat_view3d(const DoomoView3D *v)
     const uint16_t *opaque_bins = NULL;
     unsigned far = UINT16_MAX;
     int vx, vy, vw, vh, detail = 0;
-    int a, bone;
+    int a, bone, street;
     const DoomoMap *m;
     ViewQuality *q;
     if (gba_nodraw == 1 || !v || !v->map) return;
@@ -1110,6 +1119,7 @@ void plat_view3d(const DoomoView3D *v)
     t0 = gba_cycles();
     m = v->map;
     bone = bone_readability_map(m->def);
+    street = night_street(m->def);
     r3f.indoors = (uint8_t)(bone && doomo_view_under_roof(v));
     r3f.interior_quality = (uint8_t)(r3f.indoors && room_quality(v));
     q = &view_quality[r3f.interior_quality];
@@ -1156,10 +1166,10 @@ void plat_view3d(const DoomoView3D *v)
         if (full) gba_r3d_floor_status |= (uint8_t)r3d_quality_observation(vw, vh);
     }
     gba_view3d_frame = (uint8_t)(detail + 1);
-    /* Balanced half-size renders both wall samples on each ray. Retain
-     * existing Bone and high-tier sampling and the manual Smooth mode. */
-    r3f.pair_wall = bone || detail == 5 ||
-                    (detail == 1 && opt_get(OPT_3D_FAST) == OPT3D_BALANCED);
+    /* A promotion to full resolution must not collapse two wall
+     * samples into one. Preserve both texels at every Balanced and
+     * Max tier, and keep Smooth's original low-cost sampling. */
+    r3f.pair_wall = bone || detail == 5 || opt_get(OPT_3D_FAST) != OPT3D_SMOOTH;
     {
         int fov = opt_get(OPT_FOV);
         if (vw != cache_vw || vh != cache_vh || fov != cache_fov) setup_viewport(vw, vh, fov);
@@ -1265,15 +1275,11 @@ void plat_view3d(const DoomoView3D *v)
     r3f.frame = ++frame_no;
     r3f.cp_over = 0;
 
-    /* The low-resolution Bone tiers use the average-colour floor beyond
-     * a minification cutoff: this prevents checkerboard shimmer near the
-     * horizon. Preserve recognisable carpet/road texture a little farther
-     * (768 rather than 640 world units) before switching to the average.
-     * Full resolution, other levels and view distance stay untouched.
-     * No extra rays, textures or allocations; reassess the extra floor
-     * sampling in the GBA emulator census before increasing it further. */
-    FL.far = (detail == 1 && bone &&
-              opt_get(OPT_3D_FAST) == OPT3D_BALANCED ? 768u : 1400u) << 8;
+    /* On half resolution, distant paving collapses to a few rows.
+     * Use its average colour beyond twelve cells to avoid shimmer.
+     * The ray and sprite horizons are unchanged. */
+    FL.far = (detail == 1 && (street || (bone && opt_get(OPT_3D_FAST) == OPT3D_BALANCED))
+              ? 768u : 1400u) << 8;
     setup_ray_start(&start);
     draw_columns(&start, detail);
     t1 = gba_cycles();
@@ -1294,7 +1300,7 @@ void plat_view3d(const DoomoView3D *v)
         collect_cycles = gba_cycles() - start;
         v = &resolved;
     }
-    draw_sprites(v, bone, opaque_bins, far);
+    draw_sprites(v, bone || street, opaque_bins, far);
     if (v->tint > TINT_NONE && v->tint < TINT_COUNT && v->tint_level > 0) {
         /* Unlike the old 4x4 per-pixel ordered dither, a subtle palette
          * lerp never paints isolated red/purple dots over stonework when

@@ -228,6 +228,7 @@ void combat_select_weapon(int slot)
     if (!weapon_valid(slot)) return;
     if (slot == doomo_player.weapon_slot && combat_px.switch_to < 0) return;
     combat_px.switch_to = slot;
+    combat_px.fire_buf = 0;
     combat_px.reload_t = 0;
     combat_px.charge_t = 0;
     combat_px.burst_left = 0;
@@ -1140,10 +1141,11 @@ static void weapon_tick(const CombatCtl *c)
 {
     const DoomoWeaponStats *s = &combat_ws;
     int slot = doomo_player.weapon_slot;
-    int feel = input_feel();
-    /* trigger buffer (feel): a press just before the gun is ready still fires */
+    int feel = !combat_bot_fn || input_feel();
+    /* Keep real trigger edges across short refire gaps on digital pads
+     * too. Scripted demos retain their existing timing. */
     if (feel) {
-        if (c->fire_pressed) combat_px.fire_buf = 6;
+        if (c->fire_pressed) combat_px.fire_buf = ACTION_BUFFER;
         else if (combat_px.fire_buf > 0) combat_px.fire_buf--;
     }
     /* switching: lower, swap, raise */
@@ -1166,8 +1168,19 @@ static void weapon_tick(const CombatCtl *c)
     }
     if (doomo_player.refire) doomo_player.refire--;
     if (combat_px.reload_t) {
-        if (--combat_px.reload_t == 0) finish_reload();
-        return;
+        if (!combat_bot_fn && c->fire_pressed && combat_px.reload_t <= combat_reload_window()) {
+            /* A timed press seats the magazine and continues through
+             * the normal weapon rules, including charge and spin-up. */
+            combat_px.reload_t = 0;
+            finish_reload();
+        } else if (!combat_bot_fn && c->fire_pressed && combat_px.mag[slot] >= s->ammo_use) {
+            /* Interrupt an idle top-up. No reserve rounds have moved. */
+            combat_px.reload_t = 0;
+        } else {
+            if (--combat_px.reload_t == 0) finish_reload();
+            return;
+        }
+        combat_px.stand_still = 0;
     }
     /* minigun spin */
     if (s->spin_up) {
@@ -1486,6 +1499,16 @@ static void update_lock(const CombatCtl *c)
     }
 }
 
+static void queue_roll(const CombatCtl *c)
+{
+    int dir = doomo_player.angle;
+    if (c->roll_dir == -1 || (c->roll_dir == 0 && c->strafe < 0)) dir += 3072;
+    else if (c->roll_dir == 1 || (c->roll_dir == 0 && c->strafe > 0)) dir += 1024;
+    else if (c->roll_dir == 2 || (c->roll_dir == 0 && c->move < 0)) dir += 2048;
+    combat_px.roll_angle = dir & DOOMO_ANG_MASK;
+    combat_px.roll_buf = combat_bot_fn ? 1 : ACTION_BUFFER;
+}
+
 static void player_tick(const CombatCtl *c)
 {
     fix16 wishx = 0, wishy = 0, speed, accel, fwdx, fwdy;
@@ -1545,18 +1568,16 @@ static void player_tick(const CombatCtl *c)
     }
     /* dodge-roll */
     if (combat_px.roll_cool) combat_px.roll_cool--;
-    if (c->roll && !doomo_player.roll_timer && !combat_px.roll_cool && doomo_player.on_ground) {
-        int dir = doomo_player.angle;
-        if (c->roll_dir == -1 || (c->roll_dir == 0 && c->strafe < 0)) dir += 3072;
-        else if (c->roll_dir == 1 || (c->roll_dir == 0 && c->strafe > 0)) dir += 1024;
-        else if (c->roll_dir == 2 || (c->roll_dir == 0 && c->move < 0)) dir += 2048;
-        dir &= DOOMO_ANG_MASK;
+    if (c->roll) queue_roll(c);
+    if (combat_px.roll_buf && !doomo_player.roll_timer && !combat_px.roll_cool && doomo_player.on_ground) {
+        int dir = combat_px.roll_angle;
+        combat_px.roll_buf = 0;
         doomo_player.roll_timer = 12;
         combat_px.roll_dx = fx_cos(dir);
         combat_px.roll_dy = fx_sin(dir);
-        combat_px.roll_cool = 26;
+        combat_px.roll_cool = ROLL_RECOVERY;
         audio_sfx(SFX_CURSOR);
-    }
+    } else if (combat_px.roll_buf) combat_px.roll_buf--;
     if (doomo_player.roll_timer) {
         doomo_player.roll_timer--;
         combat_px.invuln = doomo_player.roll_timer >= 3 && doomo_player.roll_timer <= 10 ? 1 : 0;
@@ -1755,10 +1776,17 @@ void combat_tick(void)
     if (combat_bot_fn) combat_bot_fn(c);
     else read_controls(c);
     if (combat_px.hitstop > 0) {
+        /* Only physical input advances during a hit freeze. Deliver an
+         * edge once, on the next simulation tick. */
+        if (!combat_bot_fn) {
+            if (c->roll) queue_roll(c);
+            if (c->fire_pressed) combat_px.fire_buf = ACTION_BUFFER + 1;
+        }
         combat_px.hitstop--;
         session_timers();
         return;
     }
+    if (!combat_bot_fn && combat_px.fire_buf > ACTION_BUFFER) c->fire_pressed = 1;
     combat_st.ticks++;
     player_tick(c);
     if (doomo_player.hp > 0) weapon_tick(c);

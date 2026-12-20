@@ -24,7 +24,12 @@ static const float FOG_START = 330.0f, FOG_END = 1400.0f, FAR = 1500.0f;
 /* ---- Pools ------------------------------------------------------------ */
 enum { M_OPAQUE, M_CUTOUT, M_DECAL, M_WATER, M_ADD, M_MODES };
 enum { BUCKETS = M_MODES * (H3T_COUNT + 1) };
+#ifdef HOOF_PVR_FIELD
+#include "../../../dc/hoof/pvr_mesh.h"
+typedef HoofMeshVertex WV;
+#else
 typedef struct { float x, y, z, u, v; uint8_t c[2][4]; } WV;
+#endif
 typedef struct {
     WV *v; uint8_t *bucket; uint16_t *obj;
     unsigned n, cap;
@@ -250,7 +255,7 @@ static void blob(float x, float y, float z, float rx, float rz, int seg, float a
         }
     }
     for (int r = 0; r < RINGS; ++r) for (int s = 0; s < seg; ++s) {
-        emit_tri(&ring[r][s], &ring[r+1][s], &ring[r+1][s+1]);
+        if (r+1 < RINGS) emit_tri(&ring[r][s], &ring[r+1][s], &ring[r+1][s+1]);
         if (r) emit_tri(&ring[r][s], &ring[r+1][s+1], &ring[r][s+1]);
     }
 }
@@ -407,6 +412,16 @@ static void terrain_cell(int col, int row)
         if (rr >= 0 && cc >= 0 && rr < MH && cc < MW && tile[rr][cc] == '~') sub = 4;
     }
     if (t == '~') sub = 6;
+#ifdef HOOF_PVR_FIELD
+    /* Retain the shore grid. Only flat cells can share their whole face. */
+    if (sub == 2) {
+        float x = col*CELL, y = row*CELL, z = ground(x, y);
+        int flat = 1;
+        for (int a = 0; a <= 2; ++a) for (int b = 0; b <= 2; ++b)
+            if (ground(x + a*CELL/2, y + b*CELL/2) != z) flat = 0;
+        if (flat) sub = 1;
+    }
+#endif
     float step = (float)CELL / sub;
     begin_object(O_GROUND, col*CELL, row*CELL, (col+1)*CELL, (row+1)*CELL, 0);
     uint8_t base = tile_paint(t);
@@ -509,11 +524,31 @@ static void tree_far(float x, float y, float z, int variation)
     int oak = variation & 1;
     float h = 58 + variation * 6;
     begin_object(O_TREE_FAR, x - 40, y - 40, x + 40, y + 40, z + h + 30);
+#ifdef HOOF_PVR_FIELD
+    /* The camera never yaws. Beyond the near tree ring a trunk is at
+     * most four pixels wide. Keep a faceted crown over one shaded trunk. */
+    material(H3T_BARK, M_OPAQUE, RAMP(WOOD,3), 24);
+    quad_n((P3){x-5,y,z},(P3){x+5,y,z},(P3){x+3,y,z+h*.6f},(P3){x-3,y,z+h*.6f},0,1,0);
+    material(H3T_LEAF, M_OPAQUE, oak ? RAMP(GRASS,5) : RAMP(MINT,4), 48);
+    float mid = z + (oak ? h*.55f+14 : 18);
+    P3 l={x-25,y,mid}, r={x+25,y,mid}, f={x,y+22,mid};
+    P3 peak={x+2,y,oak ? mid+22 : z+h+8};
+    if (oak) {
+        P3 low={x,y,mid-22};
+        tri_auto(l,low,f,0); tri_auto(f,low,r,0);
+        P3 shoulder={x-13,y,mid+16},rim={x+16,y,mid+15};
+        tri_auto(l,f,shoulder,1); tri_auto(shoulder,f,peak,1);
+        tri_auto(peak,f,rim,1); tri_auto(rim,f,r,1);
+    } else {
+        tri_auto(l,f,peak,1); tri_auto(peak,f,r,1);
+    }
+#else
     material(H3T_BARK, M_OPAQUE, RAMP(WOOD,3), 24);
     cylinder(x, y, z, z + h * 0.6f, 5, 3, 4, 0);
     material(H3T_LEAF, M_OPAQUE, oak ? RAMP(GRASS,5) : RAMP(MINT,4), 48);
     if (oak) blob(x, y, z + h * 0.55f + 14, 26, 22, 6, 0.6f);
     else cylinder(x, y, z + 18, z + h + 8, 24, 0, 6, 0);
+#endif
 }
 static void tree(float x, float y, float z, int variation)
 {
@@ -1182,6 +1217,19 @@ unsigned h3_field_init(unsigned tbp_base, uint64_t zbuf_reg)
     pegs();
     sort_pool(&world, sort_v, sort_b, sort_o);
     world.v = sort_v; world.bucket = sort_b; world.obj = sort_o;
+#ifdef HOOF_PVR_FIELD
+    /* Reuse the now-dead permutation for the end of each material/object
+     * run. Mark only exact ABC, ACD pairs with identical UVs and lighting. */
+    for (unsigned i = world.n; i-- > 0;) {
+        int same = i+1 < world.n && sort_b[i] == sort_b[i+1] && sort_o[i] == sort_o[i+1];
+        sort_destination[i] = same ? sort_destination[i+1] : (uint16_t)(i+1);
+    }
+    for (unsigned i = 0; i < world.n; ++i) {
+        int same = sort_destination[i] > i+1;
+        WV *v = &sort_v[3*i];
+        sort_b[i] = same && !memcmp(v, v+3, sizeof *v) && !memcmp(v+2,v+4,sizeof *v);
+    }
+#endif
     return end;
 }
 
@@ -1251,6 +1299,21 @@ static void draw_tri(H3Packet *p, const WV *w, int textured, int inside)
     }
     if (c[0].d > FAR && c[1].d > FAR && c[2].d > FAR) return;
     if (!inside) {
+#ifndef HOOF_PVR_FIELD
+        /* A GS guard band protects the coordinate conversion, but is much
+         * wider than the field. Reject fully off-screen faces before sending
+         * any vertices. Near-plane crossings still go through clipping. */
+        unsigned outside = 15;
+        for (int i = 0; i < 3 && outside; ++i) {
+            float d = c[i].d;
+            unsigned mask = (c[i].vx < d * (-(CX+1)/FOCAL)) |
+                ((c[i].vx > d * ((H3_W-CX+1)/FOCAL)) << 1) |
+                ((c[i].vy < d * ((H3_VIEW_TOP-HY-1)/FOCAL)) << 2) |
+                ((c[i].vy > d * ((H3_VIEW_BOTTOM-HY+1)/FOCAL)) << 3);
+            outside &= mask;
+        }
+        if (outside) return;
+#endif
         inside = 1;
         for (int k = 0; k < 5 && inside; ++k) {
             int out = 0;
@@ -1323,6 +1386,25 @@ static void bucket_state(H3Packet *p, int bucket)
     h3_begin(p, prim);
 }
 
+#ifdef HOOF_PVR_FIELD
+/* When a tree or station straddles the border, most of its individual
+ * faces are still wholly inside or wholly outside the screen. Keep the
+ * full polygon clipper only for genuine crossings. */
+static int classify(const WV *v, int quad)
+{
+    unsigned any=0, common=63;
+    for (int i=0; i<3+quad; ++i) {
+        const WV *a=v+(i==3 ? 5 : i);
+        float d=cam_y-a->y, x=a->x-cam_x, y=cam_z-a->z;
+        unsigned code=(d < NEAR) | ((d > FAR)<<1) |
+            ((x < -(CX/FOCAL)*d)<<2) | ((x > ((H3_W-CX)/FOCAL)*d)<<3) |
+            ((y < ((H3_VIEW_TOP-HY)/FOCAL)*d)<<4) | ((y > ((H3_VIEW_BOTTOM-HY)/FOCAL)*d)<<5);
+        common &= code; any |= code;
+    }
+    return common ? -1 : any ? 0 : 1;
+}
+#endif
+
 static void draw_pool(H3Packet *p, const Pool *pl, int mode_from, int mode_to)
 {
     for (int b = mode_from * (H3T_COUNT + 1); b < (mode_to + 1) * (H3T_COUNT + 1); ++b) {
@@ -1330,15 +1412,44 @@ static void draw_pool(H3Packet *p, const Pool *pl, int mode_from, int mode_to)
         int open = 0;
         for (unsigned i = s; i < e; ++i) {
             const Object *o = &objects[pl->obj[i]];
-            if (o->hidden) continue;
+            if (o->hidden) {
+#ifdef HOOF_PVR_FIELD
+                if (pl == &world) i = sort_destination[i]-1;
+#endif
+                continue;
+            }
             if (!open) { bucket_state(p, b); open = 1; }
-            draw_tri(p, &pl->v[i*3], b % (H3T_COUNT + 1) != H3T_NONE, pl == &world && o->inside);
+            const WV *w = &pl->v[i*3];
+            const int textured = b % (H3T_COUNT + 1) != H3T_NONE;
+#ifdef HOOF_PVR_FIELD
+            if (pl == &world && o->inside) {
+                unsigned end = sort_destination[i];
+                dc_hoof_mesh_run(p, w, &sort_b[i], end-i, dusk_now, cam_x, cam_y, cam_z);
+                i = end-1;
+            } else {
+                uint8_t quad = pl == &world ? sort_b[i] : 0;
+                int test = classify(w, quad);
+                if (test>0) dc_hoof_mesh_run(p,w,&quad,1+quad,dusk_now,cam_x,cam_y,cam_z);
+                else if (!test) {
+                    draw_tri(p,w,textured,0);
+                    if (quad) draw_tri(p,w+3,textured,0);
+                }
+                i += quad;
+            }
+#else
+            if (pl == &world && o->inside) {
+                for (int j=0; j<3; ++j) {
+                    CV v = {w[j].x - cam_x, cam_z - w[j].z, cam_y - w[j].y, w[j].u, w[j].v, {0}};
+                    memcpy(v.c, w[j].c[dusk_now], 4);
+                    project(p, &v, textured);
+                }
+                stats->triangles++;
+            } else draw_tri(p, w, textured, 0);
+#endif
         }
     }
 }
 
-/* Objects outside the view, or between the lens and the walker (the
- * park_view rules for buildings, trees and avenue lamps) are skipped. */
 /* An object whose whole box is a clear unit inside every clip plane needs
  * no per-triangle plane tests: each test would pass. The planes are linear
  * in the camera-space corner, so the eight corners bound them. */
@@ -1357,14 +1468,25 @@ static int box_inside(const Object *o)
     return 1;
 }
 
+/* Objects outside the view, or between the lens and the walker (the
+ * park_view rules for buildings, trees and avenue lamps) are skipped. */
+
 static void cull(int walker_x, int walker_y)
 {
+#ifdef HOOF_PVR_FIELD
+    const int tree_range = 430;
+#else
+    const int tree_range = 560;
+#endif
     for (unsigned i = 0; i < object_count; ++i) {
         Object *o = &objects[i];
         float near_d = cam_y - o->y1, far_d = cam_y - o->y0;
         int hide = far_d < NEAR || near_d > FAR;
-        float reach = far_d * (H3_W - CX + 120) / FOCAL;
-        float reach_l = far_d * (CX + 120) / FOCAL;
+        /* Bounds already include every static vertex. Keep a two-pixel
+         * guard at the edges and reject geometry fully below the HUD. */
+        if (cam_z > o->z1 && (cam_z-o->z1)*FOCAL > (H3_VIEW_BOTTOM-HY+2)*far_d) hide = 1;
+        float reach = far_d * ((H3_W - CX + 2) / FOCAL);
+        float reach_l = far_d * ((CX + 2) / FOCAL);
         if (!hide && (o->x0 > cam_x + reach || o->x1 < cam_x - reach_l)) hide = 1;
         if (!hide && o->kind >= O_HOME && o->kind <= O_BANDSTAND &&
             walker_y < o->y0 + 14 && walker_x >= o->x0 && walker_x <= o->x1 && o->kind != O_BANDSTAND)
@@ -1372,14 +1494,16 @@ static void cull(int walker_x, int walker_y)
         if (!hide && (o->kind == O_TREE || o->kind == O_LAMP || o->kind == O_BENCH) && o->kind != O_GROUND &&
             o->y0 > walker_y + 4 && o->x0 < walker_x + 30 && o->x1 > walker_x - 30 && o->z1 > 20)
             hide = 1;
-        if (!hide && o->kind == O_TREE && near_d > 560) hide = 1;
+        if (!hide && o->kind == O_TREE && near_d > tree_range) hide = 1;
         /* Nothing tall may stand between the lens and the walker. */
         if (!hide && (o->kind == O_TREE || o->kind == O_TREE_FAR || o->kind == O_MIRROR) && near_d < ARM - 20 &&
             o->x0 < cam_x + 60 && o->x1 > cam_x - SHOULDER - 90) hide = 1;
-        if (!hide && o->kind == O_TREE_FAR && near_d <= 560) hide = 1;
+        if (!hide && o->kind == O_TREE_FAR && near_d <= tree_range) hide = 1;
         if (!hide && o->kind == O_MIRROR && near_d > 700) hide = 1;
         o->hidden = (uint8_t)hide;
-        o->inside = !hide && box_inside(o);
+        /* A bounding box is strictly inside when even its nearest face
+         * fits the frustum. Dynamic objects bypass this frame's bounds. */
+        o->inside = !hide && far_d < FAR && box_inside(o);
     }
 }
 
@@ -1411,7 +1535,7 @@ static void sky(H3Packet *p, const H3View *v)
     h3_ad(p, H3_CLAMP, 5);
     h3_ad(p, H3_ALPHA, h3_alpha(0, 2, 0, 1, 0));
     h3_begin(p, H3_SPRITE | H3_TME | H3_ABE);
-    float sx = 470 - cam_x / 28.0f, sy = dusk ? HY - 16 : HY - 64, r = dusk ? 60 : 44;
+    float sx = 470 - cam_x / 28.0f, sy = dusk ? HY - 24 : HY - 62, r = dusk ? 44 : 27;
     H3Vert s0 = {sx - r, sy - r, 0, 0, 1, 1, dusk ? 255 : 200, dusk ? 150 : 190, dusk ? 90 : 150, 128, 255};
     H3Vert s1 = s0; s1.x = sx + r; s1.y = sy + r; s1.s = 1; s1.t = 1;
     h3_vert(p, &s0); h3_vert(p, &s1);
@@ -1424,7 +1548,7 @@ static void sky(H3Packet *p, const H3View *v)
         float x = h3_cloud_x((unsigned)i, v->clock, cam_x);
         if (x >= H3_W || x + w <= 0.0f) continue;
         float y = H3_VIEW_TOP + 6 + (i * 37 % 52);
-        H3Vert a = {x, y, 0, 0, 1, 0, dusk ? 230 : 128, dusk ? 140 : 128, dusk ? 170 : 132, 128, 255};
+        H3Vert a = {x, y, 0, 0, 1, 0, dusk ? 131 : 123, dusk ? 82 : 127, dusk ? 104 : 130, dusk ? 78 : 98, 255};
         H3Vert b = a; b.x = x + w; b.y = y + h; b.s = 1; b.t = 1;
         h3_vert(p, &a); h3_vert(p, &b);
     }
@@ -1799,13 +1923,19 @@ static void grass_detail(const H3View *v)
         float d = cam_y - y, half = d * (CX + 40) / FOCAL;
         for (int x = (int)(cam_x - half) / STEP * STEP; x <= cam_x + half * 0.7f && n < MAX_TUFTS; x += STEP) {
             uint32_t h = mixhash(x, y);
-            if ((h & 3u) == 0) continue;
+            if ((h & 3u) < 2) continue;
             float tx = x + (float)(h >> 8 & 15) * 1.6f, ty = y + (float)(h >> 12 & 15) * 1.6f;
             int c = (int)tx / CELL, r = (int)ty / CELL;
             if (c < 0 || r < 0 || c >= MW || r >= MH || tile[r][c] != '.') continue;
             if (water_depth(tx, ty) > -14) continue;
             if (fabsf(tx - v->x) < 12 && fabsf(ty - v->y) < 10) continue;
-            float s = 9 + (float)(h >> 16 & 7), z = ground(tx, ty);
+            float s = 7 + (float)(h >> 16 & 7), z = ground(tx, ty);
+            /* Fade the tips into the soil at the edge of the patch. */
+            float reach = cam_y - ty;
+            if (reach > 235) {
+                if (reach >= 270) continue;
+                s *= (270 - reach) / 35;
+            }
             float sway = sinf((float)v->clock * 0.15f + tx * 0.05f) * 1.5f;
             cur_tex = H3T_TUFT; cur_mode = M_CUTOUT;
             int lit = v->dusk ? 84 : 112 + (int)(h >> 20 & 15);
@@ -1898,7 +2028,12 @@ void h3_field_frame(H3Packet *p, const H3View *v, H3Stats *st)
     /* Dynamic geometry: lit live, sorted into the same buckets. */
     pool = &dyn; dyn.n = 0;
     figures(v);
-    waterwheel(v->clock);
+    /* The mill and its reflection fit this one box. Building all rim
+     * segments for the opposite end of the park costs a full dynamic sort. */
+    float mill_far = cam_y - 258;
+    if (mill_far > NEAR && cam_x - 190 <= mill_far * (CX/FOCAL) &&
+        100 - cam_x <= mill_far * ((H3_W-CX)/FOCAL))
+        waterwheel(v->clock);
     pennant(v->clock);
     stage_props(v);
     grass_detail(v);

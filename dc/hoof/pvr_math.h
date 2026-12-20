@@ -12,25 +12,35 @@ static inline uint16_t dc_hoof_argb4444(uint32_t c)
     return (uint16_t)((dc_hoof_double(c >> 24) >> 4) << 12 |
                       (c & 0xf0) << 4 | (c >> 8 & 0xf0) | (c >> 20 & 15));
 }
+/* Round c*f/255 to the nearest byte. The unused byte between red and
+ * blue keeps those two products independent on the SH-4. */
+static inline uint32_t dc_hoof_modulate(uint32_t rgb, unsigned f)
+{
+    unsigned rb = ((rgb & 0xff00ff) * f + 0x800080);
+    unsigned g = (rgb & 0xff00) * f + 0x8000;
+    return (((rb + ((rb>>8) & 0xff00ff)) >> 8) & 0xff00ff) |
+           (((g + (g>>8)) >> 8) & 0xff00);
+}
+/* Common scale for directly submitted strips and clipped triangles.
+ * Scale depth only. S and T still use the original reciprocal. */
+static inline float dc_hoof_z(float q) { return 64.0f*q; }
 static inline DcHoofPV dc_hoof_vertex(const H3Vert *v, int textured, int fogged,
                                       uint32_t fog_rgb, unsigned sky_layer)
 {
     float q = v->q;
     unsigned fog = fogged ? v->fog : 255, inv = 255-fog;
-    uint32_t rgb = 0, off = 0;
-    for (unsigned s = 0; s <= 16; s += 8) {
-        unsigned c = s == 16 ? v->r : s == 8 ? v->g : v->b;
-        if (textured) c = dc_hoof_double(c);
-        rgb |= ((c * fog + 127) / 255) << s;
-        off |= ((((fog_rgb >> s) & 255) * inv + 127) / 255) << s;
+    unsigned r=v->r, g=v->g, b=v->b;
+    if (textured) { r=dc_hoof_double(r); g=dc_hoof_double(g); b=dc_hoof_double(b); }
+    uint32_t rgb=(r<<16)|(g<<8)|b, off=0;
+    if (inv) {
+        rgb=dc_hoof_modulate(rgb,fog);
+        off=dc_hoof_modulate(fog_rgb,inv);
     }
     return (DcHoofPV){
         2*HOOF_DC_X + v->x * (480.0f/H3_W),
         2*(HOOF_DC_Y+15) + (v->y-H3_VIEW_TOP) * (218.0f/(H3_VIEW_BOTTOM-H3_VIEW_TOP)),
-        /* Match dc3d depth normalization. The KOS background sits at
-         * 0.0001; never put sky behind it or world below the HUD. Scale
-         * only emitted depth, not the reciprocal used to undo GS S/T. */
-        fogged ? 64.0f * q : 0.0002f + sky_layer * 0.00004f,
+        /* Keep the sky clear of the backdrop and behind the far plane. */
+        fogged ? dc_hoof_z(q) : 0.0002f + sky_layer * 0.00004f,
         textured ? v->s / q : 0, textured ? v->t / q : 0,
         dc_hoof_double(v->a) << 24 | rgb, off
     };

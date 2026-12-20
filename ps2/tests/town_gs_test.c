@@ -4,7 +4,7 @@
  * billboard's clear margins stay clear and its edge is not darkened; the
  * camera follows to every shore and the town fills its viewport there;
  * day, dusk and night views stay inside the triangle and packet budgets;
- * the HUD composite's T8 TEX0 has the fields the GS expects. */
+ * the HUD composite itself is covered by town_present_test.c. */
 #include <stdio.h>
 #include <string.h>
 #include "h3_soft_gs.h"
@@ -136,12 +136,6 @@ int main(void)
         v.daylight = (uint8_t)d; v.tint = (uint8_t)(t == 1 ? TINT_PURPLE : t == 2 ? TINT_RED : 0); v.tint_level = 4;
         draw(&v);
     }
-    /* The HUD over the town: T8 (0x13), the keyed CLUT CT32, CLD=1. */
-    uint64_t tex0 = (uint64_t)0x1234 | (uint64_t)6 << 14 | (uint64_t)0x13 << 20 | (uint64_t)9 << 26 |
-                    (uint64_t)8 << 30 | (uint64_t)1 << 34 | (uint64_t)0x3210 << 37 | (uint64_t)1 << 61;
-    check(((tex0 >> 20) & 63) == 0x13 && ((tex0 >> 37) & 0x3fff) == 0x3210 && ((tex0 >> 51) & 15) == 0 &&
-          ((tex0 >> 61) & 7) == 1 && (1u << ((tex0 >> 26) & 15)) >= W && (1u << ((tex0 >> 30) & 15)) >= H,
-          "HUD TEX0 fields");
     printf("PS2 GS town: %d checks, %d failures (resident %d px, behind the roof %d px)\n", checks, failures, whole, hidden);
     return failures != 0;
 }

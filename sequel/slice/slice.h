@@ -42,6 +42,13 @@ typedef struct {
     uint8_t stage, phrase, root, caller, escort;
 } HoofNightCall;
 
+/* The Quiet Beat starts only after the carts have passed at the bend.
+ * The resident who proposed the new use of the shed keeps the byline. */
+enum { HOOF_QUIET_OFFER, HOOF_QUIET_TRACE, HOOF_QUIET_VOTE, HOOF_QUIET_MARKET,
+       HOOF_QUIET_LAB, HOOF_QUIET_KITCHEN, HOOF_QUIET_LISTEN };
+enum { HOOF_QUIET_BEATS = 8, HOOF_QUIET_PAY = 4 };
+typedef struct { uint8_t stage, proposer; } HoofQuiet;
+
 typedef struct {
     HoofWorld world;
     HoofResident people[HOOF_SLICE_PEOPLE];
@@ -61,6 +68,7 @@ typedef struct {
     HoofRelief relief;
     HoofPlates plates;
     HoofNightCall call;
+    HoofQuiet quiet;
     /* Per resident: hat in bits 0..1, dye in 2..3, style in 4..5. */
     uint8_t wardrobe[HOOF_SLICE_PEOPLE];
     HoofProfile profile[HOOF_SLICE_PEOPLE];
@@ -98,6 +106,11 @@ int hoof_call_deliver(HoofSlice *s);
 enum { HOOF_BEND_TICKS = 90 };
 int hoof_bell_ring(HoofSlice *s, unsigned rings, unsigned watched);
 const char *hoof_call_bearing(const HoofSlice *s);
+HoofSlicePlace hoof_quiet_place(const HoofSlice *s);
+const char *hoof_quiet_bearing(const HoofSlice *s);
+/* Bit 0 is a wheel impact. Bit 1 is a tug on the survey cord. */
+unsigned hoof_quiet_trace(const HoofSlice *s, unsigned beat);
+int hoof_quiet_act(HoofSlice *s, unsigned stage, unsigned answer, uint32_t serial);
 /* For the kit, rim rubbing, soil card and specimen, HOOF_NONE denotes
  * unknown credit. The completion flags determine whether the item exists. */
 uint32_t hoof_slice_credit(const HoofSlice *s, HoofSliceAction action);

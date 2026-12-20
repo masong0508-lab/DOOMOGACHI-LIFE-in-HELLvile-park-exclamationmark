@@ -393,27 +393,32 @@ static void t_skull_mosaic(ArtImg *im, int f, int n)
         "gggggggggggggggg"};
     int x, y;
     (void)f; (void)n;
+    /* Carve the tesserae in one relief. A black line around every
+     * four-pixel square aliases badly on the vaulted ceilings. A common
+     * frame and the cast shadow on the lower edge survive minification. */
     for (y = 0; y < 64; y++)
         for (x = 0; x < 64; x++) {
-            int tx = x / 4, ty = y / 4, lx = x % 4, ly = y % 4, s;
+            int tx = x / 4, ty = y / 4;
+            int border = DOOMO_MIN(DOOMO_MIN(x, 63 - x), DOOMO_MIN(y, 63 - y));
+            int lit = x + y < 64;
             char k = bm[ty][tx];
-            int ramp, base;
-            uint32_t h = art_hash((uint32_t)tx, (uint32_t)ty, 0x5C11u);
-            if (lx == 3 || ly == 3) { PX(x, y, RP(RAMP_STONE, 0)); continue; }
-            switch (k) {
-            case 'X': ramp = RAMP_BONE; base = 5 + (int)(h % 4u == 0) - (int)(tx >= 10); break;
-            case 'T': ramp = RAMP_BONE; base = 7; break;
-            case 'D': ramp = RAMP_BONE; base = 1; break;
-            case 'E': ramp = RAMP_BLOOD; base = 1; break;
-            case 'R': ramp = RAMP_LAVA; base = 5; break;
-            case 'N': ramp = RAMP_BONE; base = 1; break;
-            case 'g': ramp = RAMP_CANDY; base = 3; break;
-            default: ramp = RAMP_BLOOD; base = 2 + (int)(h % 3u == 0); break;
+            uint8_t ink;
+            if (border < 2) ink = RP(RAMP_STONE, 1);
+            else if (border < 4) ink = RP(RAMP_BONE, lit ? 5 : 3);
+            else if (k == 'R') ink = RP(RAMP_LAVA, y % 4 < 2 ? 6 : 4);
+            else if (k == 'E' || k == 'N' || k == 'D') ink = RP(RAMP_STONE, 0);
+            else if (k == 'T') ink = RP(RAMP_BONE, 6);
+            else if (k == 'X') {
+                int tone = x + y < 38 ? 6 : x + y < 72 ? 5 : 4;
+                if (y % 4 == 0 && bm[ty - 1][tx] != 'X') tone++;
+                if (x % 4 >= 2 && bm[ty][tx + 1] == '.') tone -= 2;
+                if (y % 4 >= 2 && bm[ty + 1][tx] == '.') tone -= 2;
+                ink = RP(RAMP_BONE, tone);
+            } else {
+                ink = RP(RAMP_STONE, y < 48 ? 2 : 1);
+                if (x > 7 && bm[ty][tx - 1] == 'X') ink = RP(RAMP_STONE, 0);
             }
-            s = base;
-            if (lx == 0 && ly == 0) s = base + 1;
-            else if (lx == 2 && ly == 2) s = base - 1;
-            PX(x, y, RP(ramp, s));
+            PX(x, y, ink);
         }
 }
 
@@ -611,65 +616,32 @@ static void t_hell_rock(ArtImg *im, int f, int n)
 }
 
 /* ---- gore floor ---------------------------------------------------------------------- */
-static void gut(ArtImg *im, int x0, int y0, int len, uint32_t seed)
-{
-    ArtMat m = art_mat5(RP(RAMP_FLESH, 3), RP(RAMP_FLESH, 4), RP(RAMP_FLESH, 5), RP(RAMP_FLESH, 6),
-                        RP(RAMP_FLESH, 7));
-    int i, a = (int)(seed & 4095u), x = x0 * 16, y = y0 * 16;
-    for (i = 0; i < len; i++) {
-        a += art_sin(i * 600 + (int)seed) / 6;
-        x += art_cos(a) * 2 * 16 / Q12;
-        y += art_sin(a) * 2 * 16 / Q12;
-        img_ball(im, x / 16, y / 16, 2, 2, &m, 0);
-    }
-}
-
+/* The nave runs along this dark red paving. Wide stepped joints
+ * describe the floor plane even in half-resolution views. Keep the
+ * pooling blood low in contrast so it can't be mistaken for pickups. */
 static void t_gore_floor(ArtImg *im, int f, int n)
 {
-    int x, y, i;
+    int x, y;
     (void)f; (void)n;
     for (y = 0; y < 64; y++)
         for (x = 0; x < 64; x++) {
-            ArtCell c;
-            int v = art_fbm(x, y, 16, 3, 64, 0x60E1u);
-            int pool = art_fbm(x, y, 32, 2, 64, 0x60E2u);
-            int s;
-            /* meaty lumps */
-            art_worley_j(x, y, 6, 64, 0x60E6u, 14, &c);
-            s = (x - c.fx + y - c.fy < -1) ? 3 : 2;
-            if (c.d2 - c.d1 < 18) s = 1;
-            if (v > 160) s++;
-            PX(x, y, RP(RAMP_FLESH, s));
-            if (pool > 146) {
-                int ps = pool > 172 ? 2 : 3;
-                if (pool < 152) ps = 4;
-                PX(x, y, RP(RAMP_BLOOD, ps));
+            TxCell c;
+            int pool, tone;
+            uint8_t ink;
+            tx_brick(x, y, 32, 16, 16, 2, &c);
+            tone = c.id & 1u ? 3 : 4;
+            if (c.mortar) tone = 1;
+            else if (c.ly < 4 || c.lx == 2) tone++;
+            else if (c.ly >= 14 || c.lx >= 30) tone--;
+            ink = RP(RAMP_FLESH, tone);
+            pool = art_fbm(x, y, 32, 2, 64, 0x60E2u);
+            if (pool > 153) {
+                int wet = pool > 178 ? 2 : 3;
+                if (pool < 158 && c.ly > 3) wet = 4;
+                ink = RP(RAMP_BLOOD, c.mortar ? 1 : wet);
             }
+            PX(x, y, ink);
         }
-    /* gloss streaks on the pools */
-    for (y = 0; y < 64; y++)
-        for (x = 0; x < 64; x++) {
-            uint8_t c = GX(x, y), up = GX(x, y - 1);
-            if (c == RP(RAMP_BLOOD, 2) && up == RP(RAMP_BLOOD, 3) && (art_hash((uint32_t)x, (uint32_t)y, 0x60E3u) % 3u) == 0)
-                PX(x, y, RP(RAMP_BLOOD, 6));
-        }
-    gut(im, 12, 40, 9, 0x111u);
-    gut(im, 44, 14, 7, 0x777u);
-    for (i = 0; i < 5; i++) {
-        uint32_t h = art_hash((uint32_t)i, 0u, 0x60E4u);
-        int bx = (int)(h % 64u), by = (int)((h >> 8) % 64u);
-        /* bone shard with knobs */
-        PX(bx, by, RP(RAMP_BONE, 7)); PX(bx + 1, by, RP(RAMP_BONE, 6)); PX(bx + 2, by + 1, RP(RAMP_BONE, 5));
-        PX(bx + 3, by + 1, RP(RAMP_BONE, 6)); PX(bx + 4, by + 2, RP(RAMP_BONE, 7));
-        PX(bx + 1, by + 1, RP(RAMP_BONE, 3)); PX(bx + 3, by + 2, RP(RAMP_BONE, 3));
-        PX(bx + 2, by + 2, RP(RAMP_BLOOD, 1)); PX(bx + 4, by + 3, RP(RAMP_BLOOD, 1));
-    }
-    for (i = 0; i < 7; i++) {
-        uint32_t h = art_hash((uint32_t)i, 1u, 0x60E5u);
-        int tx = (int)(h % 64u), ty = (int)((h >> 8) % 64u);
-        PX(tx, ty, RP(RAMP_BONE, 7));               /* teeth */
-        PX(tx, ty + 1, RP(RAMP_BONE, 4));
-    }
 }
 
 static void t_metal_floor(ArtImg *im, int f, int n)

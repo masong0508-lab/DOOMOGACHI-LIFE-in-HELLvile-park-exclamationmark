@@ -232,3 +232,55 @@ TEST(story_festival_attendance_refreshes_when_the_finale_speech_begins)
         story_debug_autowin(0);
     }
 }
+
+TEST(story_festival_the_fish_can_escape_without_blocking_the_finale)
+{
+    int win;
+    for (win = 0; win <= 1; win++) {
+        int i, played = 0, line = 0, before;
+        festival(0, 0);
+        CHECK(dialogue(NULL, 0));
+        before = town_res(ID_WHEEZLE)->level;
+        story_debug_autowin(win);
+        story_interact_npc(ID_WHEEZLE);
+        for (i = 0; i < 1000 && story_talking(); i++) {
+            UiDialogDebug d;
+            if (scene_top() == &SCENE_STORY_MG) played++;
+            ui_dialog_debug(&d);
+            if (d.text && strstr(d.text, win ? "reel in Gerald" : "steals the bait")) line = 1;
+            press(BTN_A);                    /* early pulls spook Gerald */
+        }
+        CHECK(i < 1000 && line);
+        CHECK_EQ(played > 0, !win);
+        CHECK(story_step() & (1 << C34_ST_FISH));
+        CHECK_EQ(town_res(ID_WHEEZLE)->level, before + 2 * win);
+        story_interact_npc(ID_WHEEZLE);      /* the completed stall pays only once */
+        CHECK(dialogue(NULL, 0));
+        CHECK_EQ(town_res(ID_WHEEZLE)->level, before + 2 * win);
+        story_debug_autowin(0);
+    }
+}
+
+TEST(story_festival_photographer_can_join_both_versions_of_the_group)
+{
+    int home;
+    for (home = 0; home <= 1; home++) {
+        int before;
+        char trace[2400];
+        festival(0, 0);
+        CHECK(dialogue(NULL, 0));
+        before = town_res(ID_SHUTTERBUG)->level;
+        story_side2_set_state(33, home ? 3 : 0);
+        story_interact_npc(ID_SHUTTERBUG);
+        CHECK(dialogue(trace, sizeof(trace)));
+        CHECK_MSG(strstr(trace, "IN this one"), "%.700s", trace);
+        CHECK_MSG(strstr(trace, home ? "heart balloon" : "little soul"), "%.700s", trace);
+        CHECK_EQ(town_res(ID_SHUTTERBUG)->level, before + 2);
+        CHECK(story_step() & (1 << C34_ST_PHOTO));
+        scene_push(&SCENE_QUESTLOG, 0);
+        frames(20);
+        capture("stall-list");
+        press(BTN_B);
+        story_debug_autowin(0);
+    }
+}

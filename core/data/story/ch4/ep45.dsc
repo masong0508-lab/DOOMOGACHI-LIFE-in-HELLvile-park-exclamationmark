@@ -94,10 +94,43 @@ script s45_bottom
   [R5]
   say nar "???: {d}Hee. Hee. They'll / never forgive you."
   [R13]
-  say nar "PET CARE ALERT! It hurts. / Feed it. Hold it. Play. / Dodge what the fear throws."
+  say nar "Move the heart left or / right to BLOCK the skulls. / Press A when @E calls."
+  say rivet NEUTRAL "Fill that bar. I'll hold / the pipe. If you need a / hand, I've got another."
 end
 
+# v1 is the care result, handed straight back by the pet scene.
 script s45_turn
+  jlt v1 1 help
+  say nar "The meter fills. / @E nudges your thumb / off the button."
+  [R8]
+  say nar "A little paw presses A. / You get fed a crumb."
+  say nar "PLAYER CARE. / Apparently you needed it."
+  befriend mayor 1
+  jmp turn
+help:
+  say nar "Your thumb slips. / The meter sticks. / Someone takes your elbow."
+  jifn SF_HOUSE_HELD rivet
+  say nar "Four knocks travel down / the pipe. The four guests / you kept safe at home."
+  say nana NEUTRAL "A spoon for you. One / for me. Leave a gap / for the little one."
+  sfx SFX_TINK
+  choice nar "Nana leaves a gap." { "Tap the pipe" ; "Let the pet answer" -> answer }
+  sfx SFX_TINK
+  say nar "You tap once. Upstairs, / four spoons go flying."
+  jmp together
+answer:
+  sfx SFX_BEEP
+  say nar "A single beep. A very / long way up, Nana laughs."
+  jmp together
+rivet:
+  say rivet NEUTRAL "Take my hand. / No, the other one. / That one's a spanner."
+  choice nar "Rivet braces the pipe." { "Cup the little paws" ; "Offer your hand" -> offer }
+  say nar "Two paws in your hands. / One of Rivet's round / both of yours."
+  jmp together
+offer:
+  say nar "You wait. One little / paw. Then the other."
+together:
+  say nar "The meter starts moving / again. This time nobody / looks at it."
+turn:
   [MUTE 26]
   say nar "The fear speaks in the / Mayor's voice. @E looks / at it. Then at you."
   [R5]

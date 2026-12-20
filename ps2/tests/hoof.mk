@@ -4,7 +4,7 @@ HOOF_MODEL := aging campaign control household life_ledger research resident suc
 .PHONY: test-hoof
 HOOF_HOST_FLAGS := -std=c99 -O2 -Wall -Wextra -Werror -DDOOMO_HOOF_SLICE=1 \
                    -DDOOMO_PLATFORM_PS2=1 -Itests/mock -Isrc -I../core/include
-test-hoof:
+test-hoof: test-hoof-gs
 	@mkdir -p build/hoof/tests
 	$(CC) $(HOOF_HOST_FLAGS) tests/hoof_sky_test.c -lm -o build/hoof/tests/sky
 	build/hoof/tests/sky
@@ -47,11 +47,21 @@ test-hoof:
 		../sequel/slice/park_view.c ../sequel/slice/slice.c \
 		../core/src/font.c ../core/src/game.c ../core/src/palette.c ../core/gen/art_data.c -o build/hoof/tests/native-gs
 	build/hoof/tests/native-gs
+
+.PHONY: test-hoof-gs
+test-hoof-gs:
 	@# The GS field: every view's GIF packet parses on the host GS and fits
 	@# the triangle and packet budgets; previews go to build/hoof/tests/gs.
 	@mkdir -p build/hoof/tests/gs
-	$(CC) $(HOOF_HOST_FLAGS) -ffunction-sections -fdata-sections -Wl,--gc-sections \
-		tests/hoof3d_preview.c tests/h3_soft_gs.c src/hoof3d/h3_field.c src/hoof3d/h3_tex.c \
-		../sequel/slice/park_view.c ../sequel/slice/slice.c ../core/src/font.c ../core/src/game.c \
+	$(CC) $(HOOF_HOST_FLAGS) -ffunction-sections -fdata-sections \
+		-Dhoof_park_view=hoof_park_view_soft -Dhoof_park_prepare=hoof_park_prepare_soft \
+		-Dhoof_park_ps2_tick=hoof_park_ps2_tick_soft -c ../sequel/slice/park_view.c \
+		-o build/hoof/tests/gs_park.o
+	$(CC) $(HOOF_HOST_FLAGS) -I../core/gen -ffunction-sections -fdata-sections -Wl,--gc-sections \
+		tests/hoof3d_preview.c tests/hoof_preview_poses.c tests/h3_soft_gs.c src/hoof3d/h3_hook.c \
+		src/hoof3d/h3_field.c src/hoof3d/h3_tex.c build/hoof/tests/gs_park.o \
+		../sequel/slice/slice.c ../core/src/font.c ../core/src/game.c \
+		../core/src/portrait*.c ../core/src/catalog.c ../core/src/part_meta.c \
+		../core/gen/part_meta_data.c ../core/gen/parts_*.c ../core/src/resident.c ../core/src/look_pool.c ../core/src/options_store.c \
 		../core/src/palette.c ../core/gen/art_data.c src/game2d.c -lm -o build/hoof/tests/gs_field
 	build/hoof/tests/gs_field build/hoof/tests/gs

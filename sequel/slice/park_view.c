@@ -10,6 +10,10 @@
 #include "../ports/ps1/field_gpu.h"
 #endif
 
+#if defined(HOOF_PS1_FIELD_NATIVE) || defined(DOOMO_PLATFORM_GBA)
+#define PARK_STATION_DETAIL 1
+#endif
+
 #ifdef DOOMO_PLATFORM_GBA
 #include "video_int.h"
 #include "iwram_ovl.h"
@@ -291,6 +295,9 @@ static inline __attribute__((always_inline)) uint32_t ink_word(uint8_t color)
  * row starts on an even cell and both readings agree. */
 static void pair_rect(int x, int y, int w, int h, uint8_t color)
 {
+#ifdef HOOF_PS1_FIELD_NATIVE
+    if (pair_ink && pair_ink != color && hoof_ps1_field_blend(x,y,w,h,color,pair_ink)) return;
+#endif
     plat_rect(x, y, w, h, color);
     if (!pair_ink || pair_ink == color) return;
     for (int j = 0; j < h; ++j) {
@@ -425,7 +432,14 @@ static int ps1_quad(const Point *p, int z0, int z1, int z2, int z3, unsigned col
     case RAMP_STONE: case RAMP_STEEL: material=HOOF_GPU_STONE; break;
     case RAMP_WOOD: material=HOOF_GPU_WOOD; break;
     case RAMP_GRASS: material=HOOF_GPU_GRASS; break;
-    case RAMP_PEACH: material=HOOF_GPU_ROOF; break;
+    case RAMP_PEACH: material=HOOF_GPU_STONE; break;
+    case RAMP_PASTEL_PINK: material=HOOF_GPU_ROOF; break;
+    case RAMP_BONE:
+        // Keep the white trim crisp. Only broad upright plaster faces
+        // have room for a siding pattern between the sills and eaves.
+        if (z0!=z2 || p[1].x-p[0].x<26 || p[2].y-p[0].y<18) return 0;
+        material=HOOF_GPU_SIDING;
+        break;
     default: return 0;
     }
     const HoofPs1Vertex v[]={{p[0].x,p[0].y,z0},{p[1].x,p[1].y,z1},
@@ -582,6 +596,10 @@ static void bake_sky(int dusk)
                 if ((y==4 && cloud>5 && cloud<30) || (y==5 && cloud<45) ||
                     (y==10 && cloud>27 && cloud<58))
                     ink=dusk ? COL(PASTEL_PINK,5) : COL(BONE,7);
+#ifdef PARK_STATION_DETAIL
+                /* The lamps and stars scroll with the baked skyline. */
+                if (dusk && y<5 && ((wx+43*y)&63)==11) ink=COL(BONE,7);
+#endif
                 if (y>=distant) {
                     ink=dusk ? COL(VAPE,3) : PAL_PAINT(PAINT_SKY,2);
                     if (far[nk]>far[k] && y>distant+1) ink=dusk ? COL(VAPE,2) : COL(SKY,6);
@@ -591,6 +609,17 @@ static void bake_sky(int dusk)
                 if (y>=middle)
                     ink=dusk ? (y<spur && near[nk]>near[k] ? COL(SKY,2) : COL(VAPE,3)) :
                         (y<spur && near[nk]>near[k] ? COL(MINT,4) : COL(MINT,5));
+                /* Small groups of lit ridge houses. Bake into the
+                 * scroll strips once, with no extra per-frame draws. */
+                int block=(wx/37)*37, sx=wx-block, base=21-((block/37)&3);
+                if (sx>=4 && sx<=12 && y>=base-6 && y<=base) {
+                    int roof=(sx<8 ? 8-sx : sx-8)/2;
+                    if (y>=base-4) {
+                        ink=dusk ? COL(VAPE,1) : COL(MINT,4);
+                        if ((sx==6 || sx==9) && y==base-3)
+                            ink=dusk ? COL(CANDY,6) : COL(SKY,7);
+                    } else if (y>=base-6+roof) ink=dusk ? COL(SKY,1) : COL(MINT,3);
+                }
                 if (y>=tip) ink=dusk ? COL(SKY,1) : COL(MINT,3);
                 if (y>=foot+1) ink=dusk ? COL(MINT,1) : COL(MINT,4);
 #ifdef DOOMO_PLATFORM_GBA
@@ -885,6 +914,16 @@ static void terrain(int x, int end, int y, int near_y)
         color = b < a || d < a ? COL(GRASS,3) : COL(GRASS,5);
     }
     int wx1 = (end+1)*CELL;
+#ifdef HOOF_PS1_FIELD_NATIVE
+    /* The avenue can run across an entire district in one strip. A single
+     * affine quad stretches the paving blocks past the walker. Use tile
+     * seams near the camera, keeping the distant strip cheap. */
+    if (y==13 && color==COL(PEACH,6) && camera_y-wy<400 &&
+        a==b && a==c && a==d && end>x) {
+        for (int i=x;i<=end;++i)
+            horizontal(i*CELL,wy,(i+1)*CELL,n,a,color);
+    } else
+#endif
     if (a==b && a==c && a==d)
         horizontal(wx,wy,wx1,n,a,color);
     else
@@ -930,6 +969,13 @@ static void window(int x, int y, int z, int w)
     facade(x-3,x+w+3,y,z-3,z+25,COL(WOOD,3));
     facade(x,x+w,y,z,z+22,park_glass_ink(COL(SKY,4)));
     facade(x+2,x+w-2,y,z+13,z+20,park_glass_ink(COL(SKY,6)));
+    /* Inset panes catch a narrow diagonal reflection. Keep distant
+     * windows simple and leave the warm night lighting unobstructed. */
+    if (camera_y-y < 335 && !park_is_evening()) {
+        facade(x+3,x+7,y,z+3,z+7,COL(SKY,6));
+        facade(x+7,x+10,y,z+7,z+11,COL(SKY,6));
+        facade(x+w-9,x+w-5,y,z+15,z+19,COL(SKY,7));
+    }
     facade(x+w/2-1,x+w/2+2,y,z,z+22,COL(BONE,7));
     facade(x,x+w,y,z+11,z+14,COL(BONE,7));
     facade(x-5,x+w+5,y,z-4,z-1,COL(BONE,7));
@@ -958,6 +1004,29 @@ static void signboard(int x, int y, int z, int half, int reach, const char *name
     plat_text(sign.x-half+2,sign.y,name,dusk ? COL(CANDY,6) : PAL_UI_CREAM);
 }
 
+#ifdef PARK_STATION_DETAIL
+/* A small, forward-facing dormer grows out of the pitched station roof.
+ * Build it in the same world coordinates as the eaves so the cheek and
+ * the glass stay attached when passing along either side of the house. */
+static void station_dormer(int x, int y, int z)
+{
+    if (camera_y-y<NEAR_Z || camera_y-y>375) return;
+    int cheek = camera_x<x ? -1 : 1;
+    int side = x+cheek*15;
+    wall_side(side,y-22,y,z,z+13,COL(PEACH,4));
+    facade(x-15,x+15,y,z,z+13,COL(BONE,6));
+    World apex={x,y,z+24}, rim={x+cheek*19,y,z+12};
+    face((World){x,y-28,z+24},(World){rim.x,y-28,rim.z},rim,apex,COL(PASTEL_PINK,2));
+    triangle((World){x-19,y,z+12},apex,(World){x+19,y,z+12},COL(WOOD,2));
+    triangle((World){x-12,y,z+12},(World){x,y,z+20},(World){x+12,y,z+12},COL(BONE,7));
+    facade(x-10,x+10,y,z+1,z+13,COL(WOOD,2));
+    facade(x-8,x+8,y,z+3,z+11,park_glass_ink(COL(SKY,4)));
+    facade(x-7,x+8,y,z+8,z+11,park_glass_ink(COL(SKY,6)));
+    facade(x-1,x+1,y,z+3,z+11,COL(BONE,7));
+    facade(x-17,x+17,y,z-2,z+1,COL(WOOD,3));
+}
+#endif
+
 /* The field station has a cross gable over its porch. Its ridge runs
  * north/south, perpendicular to the long main roof. */
 static void porch(int door, int front, int z)
@@ -978,6 +1047,19 @@ static void porch(int door, int front, int z)
     triangle((World){left+3,y,z+51},(World){door,y,z+73},
              (World){right-3,y,z+51},COL(BONE,6));
     facade(left-3,right+3,y,z+47,z+51,COL(BONE,7));
+#ifdef PARK_STATION_DETAIL
+    if (camera_y-y < 320) {
+        /* Recessed attic vent, fluted posts and projecting stone bases. */
+        facade(door-6,door+6,y,z+62,z+66,COL(WOOD,3));
+        facade(door-4,door+4,y,z+64,z+65,COL(WOOD,5));
+        for (int i=-1;i<=1;i+=2) {
+            int px=door+i*22;
+            facade(px+1,px+3,y,z+4,z+47,COL(PEACH,4));
+            facade(px-4,px+4,y,z+4,z+11,COL(WOOD,4));
+            facade(px-4,px+4,y,z+10,z+13,COL(BONE,7));
+        }
+    }
+#endif
     signboard(door,y,z+53,14,355,"HOME");
 }
 
@@ -995,17 +1077,46 @@ static void field_station(int left, int right, int back, int front, int door, in
             wall_side(side,wy+4,wy+23,z+35,z+43,park_glass_ink(COL(SKY,6)));
         }
     }
+    /* Eaves cast a two-tone shadow. Sill depth and the door panels
+     * fall away once their width approaches a single pixel. */
+    if (camera_y-front < 410) {
+        facade(left,right,front,z+55,z+63,COL(PEACH,5));
+        facade(left,right,front,z+59,z+63,COL(WOOD,4));
+        facade(left,left+5,front,z+9,z+59,COL(BONE,7));
+        facade(right-5,right,front,z+9,z+59,COL(PEACH,4));
+    }
     facade(left,right,front,z,z+9,COL(WOOD,4));
     wall_foot(left,right,front,z,COL(WOOD,4));
     for (int i = 0; i < 2; ++i) {
         int wx = i ? right-43 : left+20;
         facade(wx-10,wx-4,front,z+19,z+47,COL(MINT,3));
         facade(wx+29,wx+35,front,z+19,z+47,COL(MINT,3));
+        if (camera_y-front < 335) {
+            facade(wx-4,wx+32,front,z+15,z+21,COL(PEACH,4));
+            facade(wx-10,wx-8,front,z+19,z+47,COL(MINT,5));
+        }
         window(wx,front,z+23,26);
+#ifdef PARK_STATION_DETAIL
+        if (camera_y-front<310) {
+            // A projecting window box casts a lip shadow on the siding.
+            box(wx-3,wx+29,front,front+5,z+12,z+18,COL(MINT,3),COL(WOOD,4),COL(WOOD,2));
+            facade(wx-4,wx+30,front+5,z+16,z+18,COL(WOOD,6));
+            facade(wx-1,wx+27,front+5,z+18,z+21,COL(GRASS,3));
+            for (int j=0;j<3;j++) {
+                int stem=wx+3+9*j;
+                facade(stem,stem+4,front+5,z+19,z+23-j%2,
+                       j==1 ? COL(CANDY,6) : COL(PASTEL_PINK,4));
+            }
+        }
+#endif
     }
     facade(door-15,door+15,front,z,z+44,COL(WOOD,2));
     facade(door-11,door+11,front,z,z+40,COL(MINT,3));
     facade(door-7,door+7,front,z+22,z+35,park_glass_ink(COL(SKY,5)));
+    if (camera_y-front < 300) {
+        facade(door-8,door+8,front,z+5,z+19,COL(MINT,2));
+        facade(door-6,door+6,front,z+6,z+16,COL(MINT,4));
+    }
     facade(door+6,door+9,front,z+15,z+19,COL(CANDY,7));
 
     triangle((World){edge,back-4,z+66},(World){edge,ridge,z+98},
@@ -1025,6 +1136,9 @@ static void field_station(int left, int right, int back, int front, int door, in
         ps2_dormer(left+36,front-20,z+78);
         ps2_bay_window(right-30,front,z);
     }
+#endif
+#ifdef PARK_STATION_DETAIL
+    station_dormer(right-42,front-17,z+76);
 #endif
     porch(door,front,z);
 }
@@ -1061,6 +1175,13 @@ static void laboratory(int left, int right, int back, int front, int door, int z
     for (int i = a+12; i < b; i += 18)
         facade(i,i+3,front,z+19,z+45,COL(BONE,7));
     facade(a-5,b+5,front,z+14,z+18,COL(STEEL,5));
+#ifdef PARK_STATION_DETAIL
+    if (camera_y-front<360) {
+        box(a-8,b+8,front,front+10,z+46,z+50,COL(MINT,5),COL(MINT,3),COL(MINT,2));
+        facade(a-8,b+8,front+10,z+49,z+51,COL(BONE,7));
+        facade(a-8,b+8,front,z+44,z+46,COL(MINT,2));
+    }
+#endif
     signboard(door,front,z+60,12,355,"LAB");
 }
 
@@ -1355,6 +1476,14 @@ static void tree(int x, int y, int z, int variation)
             Point p[]={{cx,t},{cx+r*2/3,m},{cx+r/3,m},{cx+r,b},
                        {cx-r,b},{cx-r/3,m},{cx-r*2/3,m}};
             polygon(p,7,park_surface_ink(COL(MINT,3),depth));
+        }
+        /* A west-facing cluster and a shaded trunk break up flat
+         * silhouettes without tessellating the distant canopy. */
+        if (depth<560 && r>=6 && t>=TOP && m+2<BOTTOM) {
+            int left=cx-r/2;
+            uint8_t sun=park_surface_ink(oak ? COL(GRASS,5) : COL(MINT,5),depth);
+            plat_rect(oak ? left : cx-r/4,t+(m-t)/2,oak ? r/2 : r/4,2,sun);
+            plat_rect(left,m,r/2,1,sun);
         }
         if (b<base.y) facade(x-3,x+4,y,z,z+16,COL(WOOD,3));
         return;
