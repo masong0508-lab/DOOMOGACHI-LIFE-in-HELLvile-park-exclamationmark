@@ -6,6 +6,7 @@
 #include <string.h>
 #include "f3.h"
 #include "../park_view.h"
+#include "../park_camera.h"
 #include "../slice.h"
 
 void hoof_park_prepare_soft(void);
@@ -28,6 +29,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int supplied, unsi
                     unsigned call_stage, int escorting, int facing, const DoomoImage *housemate,
                     const ParkPlay *play, int lift)
 {
+    hoof_camera_free = f3_ready;   /* the 3D field's camera orbits */
     if (!f3_ready) {
         hoof_park_view_soft(x, y, resident, supplied, route_stage, call_stage, escorting, facing,
                             housemate, play, lift);
@@ -40,6 +42,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int supplied, unsi
         housemate = hoof_park_evening_pose(housemate);
     }
     f3_last_view = (F3View){x, y, lift, facing, dusk, escorting, supplied, route_stage, call_stage,
-                            clock, resident, housemate, play};
+                            clock, resident, housemate, play,
+                            hoof_camera.yaw, hoof_camera.tilt, hoof_camera.zoom};
     f3_view_pending = 1;
 }

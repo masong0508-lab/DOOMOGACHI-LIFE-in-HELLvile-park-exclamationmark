@@ -13,6 +13,7 @@
 #include "../src/hoof3d/h3_hook.h"
 #include "../../sequel/slice/park_view.h"
 #include "../../sequel/slice/slice.h"
+#include "../../sequel/slice/park_camera.h"
 #include "doomo/palette.h"
 #include "doomo/portrait.h"
 #include "doomo/doomo.h"
@@ -43,18 +44,36 @@ static void hud(const char *place)
     plat_text(35, 129, "Walk the park", PAL_UI_CREAM);
 }
 
-typedef struct { const char *name; int x, y, dusk, mode; } View;
+typedef struct { const char *name; int x, y, dusk, mode, yaw, tilt, zoom; } View;
 
 int main(int argc, char **argv)
 {
     static const View views[] = {
-        {"home", 224, 905, 0, FREE_WALK}, {"avenue", 470, 880, 0, FREE_WALK},
-        {"bandstand", 768, 930, 0, FREE_WALK}, {"market", 640, 790, 0, FREE_WALK},
-        {"lab", 1240, 905, 0, FREE_WALK}, {"basin", 1120, 470, 0, FREE_WALK},
-        {"pond", 168, 404, 0, FREE_WALK}, {"dusk", 640, 900, 1, FREE_WALK},
-        {"slalom", 1120, 920, 0, SLALOM}, {"fireflies", 610, 292, 1, FIREFLIES},
-        {"starfall", 1120, 510, 0, STARFALL}, {"southpond", 520, 930, 0, FREE_WALK},
-        {"bell", 700, 900, 0, FREE_WALK},
+        {"home", 224, 905, 0, FREE_WALK, 0, 0, 0}, {"avenue", 470, 880, 0, FREE_WALK, 0, 0, 0},
+        {"bandstand", 768, 930, 0, FREE_WALK, 0, 0, 0}, {"market", 640, 790, 0, FREE_WALK, 0, 0, 0},
+        {"lab", 1240, 905, 0, FREE_WALK, 0, 0, 0}, {"basin", 1120, 470, 0, FREE_WALK, 0, 0, 0},
+        {"pond", 168, 404, 0, FREE_WALK, 0, 0, 0}, {"dusk", 640, 900, 1, FREE_WALK, 0, 0, 0},
+        {"slalom", 1120, 920, 0, SLALOM, 0, 0, 0}, {"fireflies", 610, 292, 1, FIREFLIES, 0, 0, 0},
+        {"starfall", 1120, 510, 0, STARFALL, 0, 0, 0}, {"southpond", 520, 930, 0, FREE_WALK, 0, 0, 0},
+        {"bell", 700, 900, 0, FREE_WALK, 0, 0, 0},
+        /* The orbit camera (park_camera.h): turned, tilted and zoomed
+         * views of the same places, and the park's edges seen from inside. */
+        {"home-east", 224, 905, 0, FREE_WALK, 1024, 0, 0},
+        {"home-low", 224, 905, 0, FREE_WALK, 0, -256, 0},
+        {"home-high", 224, 905, 0, FREE_WALK, 0, 256, 0},
+        {"avenue-south", 470, 880, 0, FREE_WALK, 2048, 0, 0},
+        {"avenue-west-low", 470, 880, 0, FREE_WALK, 3072, -200, -120},
+        {"bandstand-orbit", 768, 930, 0, FREE_WALK, 600, 80, 0},
+        {"bandstand-near", 768, 930, 0, FREE_WALK, 3500, -100, -256},
+        {"market-far", 640, 790, 0, FREE_WALK, 300, 160, 256},
+        {"lab-west", 1240, 905, 0, FREE_WALK, 3072, 0, 0},
+        {"basin-high", 1120, 470, 0, FREE_WALK, 1700, 256, 256},
+        {"pond-low", 168, 404, 0, FREE_WALK, 3400, -256, 0},
+        {"dusk-south", 640, 900, 1, FREE_WALK, 2048, -120, 0},
+        {"edge-south", 700, 1100, 0, FREE_WALK, 2048, -256, 0},
+        {"edge-east", 1480, 600, 0, FREE_WALK, 1024, -256, 0},
+        {"edge-west", 60, 600, 0, FREE_WALK, 3072, -256, 0},
+        {"edge-north", 700, 60, 0, FREE_WALK, 0, -256, 0},
     };
     const char *out = argc > 1 ? argv[1] : ".";
     int only = argc > 2 ? atoi(argv[2]) : (int)(sizeof views / sizeof views[0]);
@@ -87,6 +106,7 @@ int main(int argc, char **argv)
         /* Pass identical inputs through the production indexed fallback
          * and GS path, including the latter's dusk recolouring. */
         hoof_park_phase(stride);
+        hoof_camera = (HoofCamera){0, v->yaw, v->tilt, v->zoom};
         for (int native = 0; native < 2; ++native) {
             h3_gs_ready = native;
             hoof_park_view(v->x, v->y, body, story, story ? HOOF_ROUTE_CHALK : 0,

@@ -77,6 +77,7 @@ typedef struct {
     unsigned route_stage, call_stage, clock;
     const DoomoImage *resident, *housemate;
     const ParkPlay *play;
+    int yaw, tilt, zoom;   /* the orbit camera (park_camera.h); 0 = chase */
 } F3View;
 typedef struct { unsigned triangles, clipped, vertices, qwords; } F3Stats;
 

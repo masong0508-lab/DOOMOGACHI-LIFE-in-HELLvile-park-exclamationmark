@@ -1315,6 +1315,27 @@ unsigned f3_field_objects(void) { return object_count; }
 
 /* ---- Per frame --------------------------------------------------------- */
 static float cam_x, cam_y, cam_z;
+/* The orbit camera (park_camera.h): vx = rx.(P-C), vy = ry.(P-C) and
+ * d = rd.(P-C) for the camera C. With no yaw and no pitch (cam_axis, the
+ * chase camera) the rows are unit axes and every test below keeps its
+ * old north-up arithmetic exactly. fwd is the horizontal forward. */
+static int cam_axis = 1;
+static float rx[3] = {1, 0, 0}, ry[3] = {0, 0, -1}, rd[3] = {0, -1, 0};
+static float fwd_x = 0, fwd_y = -1, arm_h = ARM, horizon_y = HY, view_turn, cloud_turn;
+static float walker[3];
+static inline void cam_point(float x, float y, float z, float *vx, float *vy, float *d)
+{
+    if (cam_axis) { *vx = x - cam_x; *vy = cam_z - z; *d = cam_y - y; return; }
+    float dx = x - cam_x, dy = y - cam_y, dz = z - cam_z;
+    *vx = rx[0] * dx + rx[1] * dy;
+    *vy = ry[0] * dx + ry[1] * dy + ry[2] * dz;
+    *d = rd[0] * dx + rd[1] * dy + rd[2] * dz;
+}
+/* Horizontal distance ahead of the lens (level of detail, ranges). */
+static inline float depth_h(float x, float y)
+{
+    return cam_axis ? cam_y - y : (x - cam_x) * fwd_x + (y - cam_y) * fwd_y;
+}
 static F3Stats *stats;
 static const uint8_t fog_rgb[2][3] = {{196, 214, 230}, {150, 112, 160}};
 const uint8_t *f3_fog_rgb(int dusk) { return fog_rgb[dusk ? 1 : 0]; }
@@ -1374,10 +1395,9 @@ static float plane(const CV *c, int k)
 }
 
 /* project() straight from a world vertex (the same arithmetic). */
-static inline void project_w(const WV *w, float d, F3Vert *o)
+static inline void project_w(const WV *w, float vx, float vy, float d, F3Vert *o)
 {
     float q = 1.0f / d, fq = FOCAL * q;
-    float vx = w->x - cam_x, vy = cam_z - w->z;
     o->x = CX + vx * fq;
     o->y = HY + vy * fq;
     o->q = q;
@@ -1396,7 +1416,8 @@ static inline void project_w(const WV *w, float d, F3Vert *o)
 
 static void draw_tri(const WV *w, int all_inside)
 {
-    float d[3] = {cam_y - w[0].y, cam_y - w[1].y, cam_y - w[2].y};
+    float d[3], vx[3], vy[3];
+    for (int i = 0; i < 3; ++i) cam_point(w[i].x, w[i].y, w[i].z, &vx[i], &vy[i], &d[i]);
     if (d[0] > FAR && d[1] > FAR && d[2] > FAR) return;
     if (!all_inside) {
         /* Quick accept: every vertex clearly inside every plane (the exact
@@ -1405,7 +1426,7 @@ static void draw_tri(const WV *w, int all_inside)
         const float kt = (F3_GUARD + HY) / FOCAL, kb = (F3_GUARD + F3_H - HY) / FOCAL;
         all_inside = 1;
         for (int i = 0; i < 3 && all_inside; ++i) {
-            float x = w[i].x - cam_x, y = cam_z - w[i].z;
+            float x = vx[i], y = vy[i];
             all_inside = d[i] - NEAR > 1.0f && kl * d[i] + x > 1.0f && kr * d[i] - x > 1.0f &&
                          kt * d[i] + y > 1.0f && kb * d[i] - y > 1.0f;
         }
@@ -1415,18 +1436,18 @@ static void draw_tri(const WV *w, int all_inside)
          * the view band before any work. Near-plane crossings still clip. */
         unsigned outside = 15;
         for (int i = 0; i < 3 && outside; ++i) {
-            float vx = w[i].x - cam_x, vy = cam_z - w[i].z;
-            unsigned mask = (vx < d[i] * (-(CX+1)/FOCAL)) |
-                ((vx > d[i] * ((F3_W-CX+1)/FOCAL)) << 1) |
-                ((vy < d[i] * ((F3_VIEW_TOP-HY-1)/FOCAL)) << 2) |
-                ((vy > d[i] * ((F3_VIEW_BOTTOM-HY+1)/FOCAL)) << 3);
+            unsigned mask = (vx[i] < d[i] * (-(CX+1)/FOCAL)) |
+                ((vx[i] > d[i] * ((F3_W-CX+1)/FOCAL)) << 1) |
+                ((vy[i] < d[i] * ((F3_VIEW_TOP-HY-1)/FOCAL)) << 2) |
+                ((vy[i] > d[i] * ((F3_VIEW_BOTTOM-HY+1)/FOCAL)) << 3);
             outside &= mask;
         }
         if (outside) return;
     }
     if (all_inside) {
         F3Vert o[3];
-        project_w(&w[0], d[0], &o[0]); project_w(&w[1], d[1], &o[1]); project_w(&w[2], d[2], &o[2]);
+        project_w(&w[0], vx[0], vy[0], d[0], &o[0]); project_w(&w[1], vx[1], vy[1], d[1], &o[1]);
+        project_w(&w[2], vx[2], vy[2], d[2], &o[2]);
         f3b_tri(o);
         stats->vertices += 3;
         stats->triangles++;
@@ -1435,7 +1456,7 @@ static void draw_tri(const WV *w, int all_inside)
     CV c[3];
     int inside = 1;
     for (int i = 0; i < 3; ++i) {
-        c[i].vx = w[i].x - cam_x; c[i].vy = cam_z - w[i].z; c[i].d = d[i];
+        c[i].vx = vx[i]; c[i].vy = vy[i]; c[i].d = d[i];
         c[i].u = w[i].u; c[i].v = w[i].v;
         const uint8_t *wc = w[i].c[dusk_now];
         c[i].c[0] = wc[0]; c[i].c[1] = wc[1]; c[i].c[2] = wc[2]; c[i].c[3] = wc[3];
@@ -1555,9 +1576,73 @@ static void draw_pool(const Pool *pl, int mode_from, int mode_to)
 /* An object whose whole box is a clear unit inside every clip plane needs
  * no per-triangle plane tests: each test would pass. The planes are linear
  * in the camera-space corner, so the eight corners bound them. */
+/* The orbiting camera's frustum in world rows: the five clip planes
+ * (plane(), as linear functions of P - C) and the cull's view edges. */
+static float clip_w[5][3], clip_c[5];
+static float edge_w[5][3];
+/* The least value of row a.(P - C) over an object's box. */
+static inline float box_min(const Object *o, const float a[3])
+{
+    float zlo = o->z0 > o->z1 ? o->z1 - 200 : o->z0;
+    return a[0] * ((a[0] > 0 ? o->x0 : o->x1) - cam_x) + a[1] * ((a[1] > 0 ? o->y0 : o->y1) - cam_y) +
+           a[2] * ((a[2] > 0 ? zlo : o->z1) - cam_z);
+}
+/* The least value of ax*(x - ox) + ay*(y - oy) over the box's footprint. */
+static inline float rect_min(const Object *o, float ax, float ay, float ox, float oy)
+{
+    return ax * ((ax > 0 ? o->x0 : o->x1) - ox) + ay * ((ay > 0 ? o->y0 : o->y1) - oy);
+}
+static void camera_rows(void)
+{
+    const float G = F3_GUARD;
+    const float k[5] = {0, (G + CX) / FOCAL, (G + F3_W - CX) / FOCAL, (G + HY) / FOCAL, (G + F3_H - HY) / FOCAL};
+    for (int i = 0; i < 3; ++i) {
+        clip_w[0][i] = rd[i];
+        clip_w[1][i] = k[1] * rd[i] + rx[i];
+        clip_w[2][i] = k[2] * rd[i] - rx[i];
+        clip_w[3][i] = k[3] * rd[i] + ry[i];
+        clip_w[4][i] = k[4] * rd[i] - ry[i];
+        /* An object is off the view when one of these is > 0 over its box:
+         * right of, left of, below or above the band (2 px guard), or
+         * wholly behind the near plane. */
+        edge_w[0][i] = rx[i] - (F3_W - CX + 2) / FOCAL * rd[i];
+        edge_w[1][i] = -rx[i] - (CX + 2) / FOCAL * rd[i];
+        edge_w[2][i] = FOCAL * ry[i] - (F3_VIEW_BOTTOM - HY + 2) * rd[i];
+        edge_w[3][i] = -FOCAL * ry[i] - (HY - F3_VIEW_TOP + 2) * rd[i];
+        edge_w[4][i] = -rd[i];
+    }
+    clip_c[0] = -NEAR; clip_c[1] = clip_c[2] = clip_c[3] = clip_c[4] = 0;
+}
+
+/* Whether the segment a-b passes through the object's box (padded). */
+static int segment_hits(const Object *o, const float a[3], const float b[3], float pad)
+{
+    float lo[3] = {o->x0 - pad, o->y0 - pad, (o->z0 > o->z1 ? o->z1 - 200 : o->z0) - pad};
+    float hi[3] = {o->x1 + pad, o->y1 + pad, o->z1 + pad};
+    float t0 = 0, t1 = 1;
+    for (int k = 0; k < 3; ++k) {
+        float d = b[k] - a[k];
+        if (d > -1e-4f && d < 1e-4f) {
+            if (a[k] < lo[k] || a[k] > hi[k]) return 0;
+            continue;
+        }
+        float ta = (lo[k] - a[k]) / d, tb = (hi[k] - a[k]) / d;
+        if (ta > tb) { float t = ta; ta = tb; tb = t; }
+        if (ta > t0) t0 = ta;
+        if (tb < t1) t1 = tb;
+        if (t0 > t1) return 0;
+    }
+    return 1;
+}
+
 static int box_inside(const Object *o)
 {
     if (o->z0 > o->z1) return 0;
+    if (!cam_axis) {
+        for (int k = 0; k < 5; ++k)
+            if (box_min(o, clip_w[k]) + clip_c[k] < 1.0f) return 0;
+        return 1;
+    }
     /* All four side planes have positive depth coefficients on both
      * backends. Test their minimum support corners at the nearest depth.
      * Choose the low/high x or z by the sign of that plane's axis term. */
@@ -1573,13 +1658,60 @@ static int box_inside(const Object *o)
 /* Objects outside the view, or between the lens and the walker (the
  * park_view rules for buildings, trees and avenue lamps) are skipped. */
 
+#ifdef F3_LOD
+static const int tree_range = 430;      /* near trees end sooner on the PVR */
+#else
+static const int tree_range = 560;
+#endif
+
+/* The orbiting camera's cull: the same rules turned with the camera.
+ * Off-view boxes drop; near trees, far trees and ground swap by their
+ * horizontal distance ahead of the lens; and nothing solid may stand
+ * between the lens and the walker (from the lens to the walker's feet
+ * or head), nor may the lens sit inside it. */
+static void cull_orbit(void)
+{
+    const float head[3] = {walker[0], walker[1], walker[2] + 28};
+    const float feet[3] = {walker[0], walker[1], walker[2] + 4};
+    const float lens[3] = {cam_x, cam_y, cam_z};
+    const float sx = rx[0], sy = rx[1];
+    for (unsigned i = 0; i < object_count; ++i) {
+        Object *o = &objects[i];
+        int hide = box_min(o, edge_w[4]) > -NEAR || box_min(o, rd) > FAR;
+        for (int k = 0; k < 4 && !hide; ++k) if (box_min(o, edge_w[k]) > 0) hide = 1;
+        float near_d = rect_min(o, fwd_x, fwd_y, cam_x, cam_y);
+        int k = o->kind;
+        int solid = (k >= O_BUILDING && k <= O_MARKET) ||
+                    ((k == O_TREE || k == O_TREE_FAR || k == O_LAMP || k == O_BENCH) && o->z1 > 20);
+        if (!hide && solid) {
+            if (cam_x > o->x0 - 10 && cam_x < o->x1 + 10 && cam_y > o->y0 - 10 && cam_y < o->y1 + 10 &&
+                cam_z < o->z1 + 10)
+                hide = 1;
+            else if (segment_hits(o, lens, feet, k >= O_BUILDING ? 4 : 8) ||
+                     segment_hits(o, lens, head, k >= O_BUILDING ? 4 : 8))
+                hide = 1;
+        }
+        if (!hide && o->kind == O_TREE && near_d > tree_range) hide = 1;
+        /* Nothing tall may stand just in front of the lens. */
+        if (!hide && (o->kind == O_TREE || o->kind == O_TREE_FAR || o->kind == O_MIRROR) && near_d < arm_h - 20 &&
+            rect_min(o, sx, sy, cam_x, cam_y) < 60 && -rect_min(o, -sx, -sy, cam_x, cam_y) > -SHOULDER - 90)
+            hide = 1;
+        if (!hide && o->kind == O_TREE_FAR && near_d <= tree_range) hide = 1;
+        if (!hide && o->kind == O_MIRROR && near_d > 700) hide = 1;
+#ifdef F3_LOD
+        if (!hide && o->kind == O_GROUND_NEAR && near_d > F3_LOD_GROUND) hide = 1;
+        if (!hide && o->kind == O_GROUND_FAR && near_d <= F3_LOD_GROUND) hide = 1;
+        if (!hide && o->kind == O_KERB && near_d > F3_LOD_KERB) hide = 1;
+        if (!hide && o->kind == O_TREE_FAR && near_d > F3_LOD_TREE_FAR) hide = 1;
+#endif
+        o->hidden = (uint8_t)hide;
+        o->inside = !hide && box_min(o, edge_w[4]) > -FAR && box_inside(o);
+    }
+}
+
 static void cull(int walker_x, int walker_y)
 {
-#ifdef F3_LOD
-    const int tree_range = 430;      /* near trees end sooner on the PVR */
-#else
-    const int tree_range = 560;
-#endif
+    if (!cam_axis) { cull_orbit(); return; }
     for (unsigned i = 0; i < object_count; ++i) {
         Object *o = &objects[i];
         float near_d = cam_y - o->y1, far_d = cam_y - o->y0;
@@ -1636,9 +1768,14 @@ static void sky(const F3View *v, unsigned passes)
     const uint8_t *fog = fog_rgb[dusk];
     if (passes & F3_PASS_OPAQUE) {
         sky_state(F3_TRIS, F3T_NONE, F3M_SKY, F3F_GOURAUD);
-        float ys[4] = {F3_VIEW_TOP, HY - 34, HY + 2, F3_VIEW_BOTTOM};
+        /* Pitch moves the horizon (horizon_y; HY on the chase camera). */
+        float h1 = horizon_y - 34, h2 = horizon_y + 2;
+        h1 = h1 < F3_VIEW_TOP ? F3_VIEW_TOP : h1 > F3_VIEW_BOTTOM ? F3_VIEW_BOTTOM : h1;
+        h2 = h2 < h1 ? h1 : h2 > F3_VIEW_BOTTOM ? F3_VIEW_BOTTOM : h2;
+        float ys[4] = {F3_VIEW_TOP, h1, h2, F3_VIEW_BOTTOM};
         const uint8_t *cols[4] = {top[dusk], mid[dusk], fog, fog};
         for (int band = 0; band < 3; ++band) {
+            if (ys[band + 1] <= ys[band]) continue;
             F3Vert a = {0, ys[band], 0, 0, 1, 0, cols[band][0], cols[band][1], cols[band][2], 128, 255, 0, 0};
             F3Vert b = a; b.x = F3_W;
             F3Vert c = {F3_W, ys[band+1], 0, 0, 1, 0, cols[band+1][0], cols[band+1][1], cols[band+1][2], 128, 255, 0, 0};
@@ -1650,16 +1787,18 @@ static void sky(const F3View *v, unsigned passes)
     if (passes & F3_PASS_BLEND) {
         /* Sun glow and drifting clouds, both scrolling with the camera. */
         sky_state(F3_SPRITES, F3T_GLOW, F3M_SKY_ADD, F3F_CLAMP);
-        float sx = 470 - cam_x / 28.0f, sy = dusk ? HY - 24 : HY - 62, r = dusk ? 44 : 27;
+        /* view_turn: the yaw in screen pixels at the horizon (FOCAL a radian). */
+        float sx = 470 - cam_x / 28.0f - view_turn, sy = dusk ? horizon_y - 24 : horizon_y - 62, r = dusk ? 44 : 27;
         F3Vert s0 = {sx - r, sy - r, 0, 0, 1, 1, dusk ? 255 : 200, dusk ? 150 : 190, dusk ? 90 : 150, 128, 255, 0, 0};
         F3Vert s1 = s0; s1.x = sx + r; s1.y = sy + r; s1.s = 1; s1.t = 1;
         sky_vert(&s0); sky_vert(&s1);
         sky_state(F3_SPRITES, F3T_CLOUD, F3M_SKY_BLEND, F3F_CLAMP);
         for (int i = 0; i < 7; ++i) {
             float w = f3_cloud_width((unsigned)i), h = w * 0.36f;
-            float x = f3_cloud_x((unsigned)i, v->clock, cam_x);
+            float x = f3_cloud_x((unsigned)i, v->clock, cam_x + cloud_turn * (10.0f + i * 3.0f));
             if (x >= F3_W || x + w <= 0.0f) continue;
-            float y = F3_VIEW_TOP + 6 + (i * 37 % 52);
+            float y = F3_VIEW_TOP + 6 + (i * 37 % 52) + (horizon_y - HY);
+            if (y >= horizon_y) continue;
             F3Vert a = {x, y, 0, 0, 1, 0, dusk ? 131 : 123, dusk ? 82 : 127, dusk ? 104 : 130, dusk ? 78 : 98, 255, 0, 0};
             F3Vert b = a; b.x = x + w; b.y = y + h; b.s = 1; b.t = 1;
             sky_vert(&a); sky_vert(&b);
@@ -1669,7 +1808,7 @@ static void sky(const F3View *v, unsigned passes)
     /* Two ranges of hills, far and near, with parallax. */
     sky_state(F3_TRIS, F3T_NONE, F3M_SKY, F3F_GOURAUD);
     for (int layer = 0; layer < 2; ++layer) {
-        float shift = cam_x / (layer ? 9.0f : 22.0f);
+        float shift = cam_x / (layer ? 9.0f : 22.0f) + view_turn;
         uint8_t hc[3], lc[3];
         for (int k = 0; k < 3; ++k) {
             int far_col = dusk ? (layer ? 96 : 120) : (layer ? 130 : 160);
@@ -1677,11 +1816,13 @@ static void sky(const F3View *v, unsigned passes)
             lc[k] = (uint8_t)((fog[k] * 6 + hc[k] * 2) / 8);
         }
         float origin = -16 + shift;
-        float h0 = (layer ? 18 : 30) + (layer ? 10 : 16) * sinf(origin * (layer ? 0.011f : 0.006f)) + 7 * sinf(origin * 0.029f + layer);
+        /* Whole waves per turn (n / FOCAL a pixel), so an orbit wraps seamlessly. */
+        const float f1 = (layer ? 3.0f : 2.0f) / FOCAL, f2 = 9.0f / FOCAL;
+        float h0 = (layer ? 18 : 30) + (layer ? 10 : 16) * sinf(origin * f1) + 7 * sinf(origin * f2 + layer);
         for (int x = -16; x < F3_W + 16; x += 16) {
             float wx1 = x + 16 + shift;
-            float h1 = (layer ? 18 : 30) + (layer ? 10 : 16) * sinf(wx1 * (layer ? 0.011f : 0.006f)) + 7 * sinf(wx1 * 0.029f + layer);
-            float base = HY + 3;
+            float h1 = (layer ? 18 : 30) + (layer ? 10 : 16) * sinf(wx1 * f1) + 7 * sinf(wx1 * f2 + layer);
+            float base = horizon_y + 3;
             F3Vert a = {(float)x, base - h0, 0, 0, 1, 1, hc[0], hc[1], hc[2], 128, 255, 0, 0};
             F3Vert b = {(float)x + 16, base - h1, 0, 0, 1, 1, hc[0], hc[1], hc[2], 128, 255, 0, 0};
             F3Vert c2 = {(float)x + 16, base, 0, 0, 1, 1, lc[0], lc[1], lc[2], 128, 255, 0, 0};
@@ -1733,8 +1874,10 @@ static void dyn_light(uint8_t c[2][4], int r, int g, int b, int a)
 static void billboard(int tex, float x, float y, float z, float w, float h, float v1, int r, int g, int b, int a)
 {
     cur_tex = tex; cur_mode = (tex == F3T_GLOW) ? M_ADD : M_CUTOUT;
-    WV p[4] = {{x - w/2, y, z, 0, v1, {{0}}}, {x + w/2, y, z, 1, v1, {{0}}},
-               {x + w/2, y, z + h, 1, 0, {{0}}}, {x - w/2, y, z + h, 0, 0, {{0}}}};
+    /* Across the view: x on the chase camera, turned with an orbit. */
+    float ax = rx[0] * w / 2, ay = rx[1] * w / 2;
+    WV p[4] = {{x - ax, y - ay, z, 0, v1, {{0}}}, {x + ax, y + ay, z, 1, v1, {{0}}},
+               {x + ax, y + ay, z + h, 1, 0, {{0}}}, {x - ax, y - ay, z + h, 0, 0, {{0}}}};
     for (int i = 0; i < 4; ++i) dyn_light(p[i].c, r, g, b, a);
     emit_tri(&p[0], &p[1], &p[2]); emit_tri(&p[0], &p[2], &p[3]);
 }
@@ -1882,7 +2025,7 @@ static void figures(const F3View *v)
     objects[cur_obj].hidden = 0;
     if (v->housemate) {
         float hx = anchor[HOOF_PLACE_HOME][0] + 37, hy = anchor[HOOF_PLACE_HOME][1] - 22;
-        if (cam_y - hy > NEAR) {
+        if (depth_h(hx, hy) > NEAR) {
             upload_resident(1, v->housemate);
             blob_shadow(hx + 2, hy - 1, 9, 5, 80);
             billboard(F3T_RES1, hx, hy, ground(hx, hy), w, h, 0.75f, light, light, light, 128);
@@ -1967,7 +2110,10 @@ static void stage_props(const F3View *v)
     hoof_park_site(HOOF_SITE_BANDSTAND, &b);
     hoof_park_site(HOOF_SITE_MARKET, &m);
     float x = b.door, front = b.front, back = b.back;
-    if (cam_y - back < NEAR || cam_y - front > 900) return;
+    if (cam_axis ? cam_y - back < NEAR || cam_y - front > 900 :
+        fmaxf(fmaxf(depth_h(b.left, back), depth_h(b.right, back)), fmaxf(depth_h(b.left, front), depth_h(b.right, front))) < NEAR ||
+        fminf(fminf(depth_h(b.left, back), depth_h(b.right, back)), fminf(depth_h(b.left, front), depth_h(b.right, front))) > 900)
+        return;
     if (v->supplied) {
         /* Stacked clean linen on the shelter table, a folded teal hem. */
         material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 16);
@@ -2025,39 +2171,67 @@ static uint32_t mixhash(int x, int y)
     return h;
 }
 
+enum { TUFT_STEP = 30, MAX_TUFTS = 240 };
+static void tuft(const F3View *v, int x, int y, unsigned *n)
+{
+    uint32_t h = mixhash(x, y);
+    if ((h & 3u) < 2) return;
+    float tx = x + (float)(h >> 8 & 15) * 1.6f, ty = y + (float)(h >> 12 & 15) * 1.6f;
+    int c = (int)tx / CELL, r = (int)ty / CELL;
+    if (c < 0 || r < 0 || c >= MW || r >= MH || tile[r][c] != '.') return;
+    if (water_depth(tx, ty) > -14) return;
+    if (fabsf(tx - v->x) < 12 && fabsf(ty - v->y) < 10) return;
+    float s = 7 + (float)(h >> 16 & 7), z = ground(tx, ty);
+    /* Fade the tips into the soil at the edge of the patch. */
+    float reach = depth_h(tx, ty);
+    if (reach > 235) {
+        if (reach >= 270) return;
+        s *= (270 - reach) / 35;
+    }
+    float sway = sinf((float)v->clock * 0.15f + tx * 0.05f) * 1.5f;
+    float ax = rx[0] * s / 2, ay = rx[1] * s / 2, wx = rx[0] * sway, wy = rx[1] * sway;
+    cur_tex = F3T_TUFT; cur_mode = M_CUTOUT;
+    int lit = v->dusk ? 84 : 112 + (int)(h >> 20 & 15);
+    WV p[4] = {{tx - ax, ty - ay, z - 0.5f, 0, 1, {{0}}}, {tx + ax, ty + ay, z - 0.5f, 1, 1, {{0}}},
+               {tx + ax + wx, ty + ay + wy, z + s * 0.8f, 1, 0, {{0}}}, {tx - ax + wx, ty - ay + wy, z + s * 0.8f, 0, 0, {{0}}}};
+    for (int i = 0; i < 4; ++i) dyn_light(p[i].c, lit * (v->dusk ? 100 : 108) / 128, lit, lit * (v->dusk ? 128 : 96) / 128, 128);
+    emit_tri(&p[0], &p[1], &p[2]); emit_tri(&p[0], &p[2], &p[3]);
+    ++*n;
+}
+
 /* Grass tufts near the lens: camera-facing cut-out cards on a jittered
  * lattice over the lawn, swaying a little with the field clock. */
 static void grass_detail(const F3View *v)
 {
-    enum { STEP = 30, MAX_TUFTS = 240 };
     unsigned n = 0;
-    int y1 = (int)cam_y - 24, y0 = (int)cam_y - 300;
-    for (int y = y1 - y1 % STEP; y >= y0 && n < MAX_TUFTS; y -= STEP) {
-        float d = cam_y - y, half = d * (CX + 40) / FOCAL;
-        for (int x = (int)(cam_x - half) / STEP * STEP; x <= cam_x + half * 0.7f && n < MAX_TUFTS; x += STEP) {
-            uint32_t h = mixhash(x, y);
-            if ((h & 3u) < 2) continue;
-            float tx = x + (float)(h >> 8 & 15) * 1.6f, ty = y + (float)(h >> 12 & 15) * 1.6f;
-            int c = (int)tx / CELL, r = (int)ty / CELL;
-            if (c < 0 || r < 0 || c >= MW || r >= MH || tile[r][c] != '.') continue;
-            if (water_depth(tx, ty) > -14) continue;
-            if (fabsf(tx - v->x) < 12 && fabsf(ty - v->y) < 10) continue;
-            float s = 7 + (float)(h >> 16 & 7), z = ground(tx, ty);
-            /* Fade the tips into the soil at the edge of the patch. */
-            float reach = cam_y - ty;
-            if (reach > 235) {
-                if (reach >= 270) continue;
-                s *= (270 - reach) / 35;
-            }
-            float sway = sinf((float)v->clock * 0.15f + tx * 0.05f) * 1.5f;
-            cur_tex = F3T_TUFT; cur_mode = M_CUTOUT;
-            int lit = v->dusk ? 84 : 112 + (int)(h >> 20 & 15);
-            WV p[4] = {{tx - s/2, ty, z - 0.5f, 0, 1, {{0}}}, {tx + s/2, ty, z - 0.5f, 1, 1, {{0}}},
-                       {tx + s/2 + sway, ty, z + s * 0.8f, 1, 0, {{0}}}, {tx - s/2 + sway, ty, z + s * 0.8f, 0, 0, {{0}}}};
-            for (int i = 0; i < 4; ++i) dyn_light(p[i].c, lit * (v->dusk ? 100 : 108) / 128, lit, lit * (v->dusk ? 128 : 96) / 128, 128);
-            emit_tri(&p[0], &p[1], &p[2]); emit_tri(&p[0], &p[2], &p[3]);
-            ++n;
+    if (cam_axis) {
+        int y1 = (int)cam_y - 24, y0 = (int)cam_y - 300;
+        for (int y = y1 - y1 % TUFT_STEP; y >= y0 && n < MAX_TUFTS; y -= TUFT_STEP) {
+            float d = cam_y - y, half = d * (CX + 40) / FOCAL;
+            for (int x = (int)(cam_x - half) / TUFT_STEP * TUFT_STEP; x <= cam_x + half * 0.7f && n < MAX_TUFTS; x += TUFT_STEP)
+                tuft(v, x, y, &n);
         }
+        return;
+    }
+    /* Turned: the same patch ahead of the lens (24 to 300 units, the
+     * view's width), walked over the world lattice nearest rows first. */
+    const float k = (CX + 40) / FOCAL;
+    float lo_x = 1e9f, lo_y = 1e9f, hi_x = -1e9f, hi_y = -1e9f;
+    for (int i = 0; i < 4; ++i) {
+        float d = i < 2 ? 24 : 300, l = (i & 1) ? d * k * 0.7f : -d * k;
+        float x = cam_x + fwd_x * d + rx[0] * l, y = cam_y + fwd_y * d + rx[1] * l;
+        lo_x = fminf(lo_x, x); hi_x = fmaxf(hi_x, x); lo_y = fminf(lo_y, y); hi_y = fmaxf(hi_y, y);
+    }
+    for (int band = 0; band < 10 && n < MAX_TUFTS; ++band) {
+        float d0 = 24 + band * 27.6f, d1 = d0 + 27.6f;
+        for (int y = (int)floorf(lo_y / TUFT_STEP) * TUFT_STEP; y <= hi_y && n < MAX_TUFTS; y += TUFT_STEP)
+            for (int x = (int)floorf(lo_x / TUFT_STEP) * TUFT_STEP; x <= hi_x && n < MAX_TUFTS; x += TUFT_STEP) {
+                float d = depth_h((float)x, (float)y);
+                if (d < d0 || d >= d1) continue;
+                float l = (x - cam_x) * rx[0] + (y - cam_y) * rx[1];
+                if (l < -d * k || l > d * k * 0.7f) continue;
+                tuft(v, x, y, &n);
+            }
     }
 }
 
@@ -2075,7 +2249,7 @@ static void water_glints(unsigned clock)
             float x = s->l + 10 + (s->r - s->l - 20) * t, y = s->y;
             float phase = (float)((clock + (h >> 16)) % 48) / 48.0f;
             float a = phase < 0.5f ? phase * 2 : (1 - phase) * 2;
-            if (cam_y - y < NEAR + 20 || water_depth(x, y) < 8) continue;
+            if (depth_h(x, y) < NEAR + 20 || water_depth(x, y) < 8) continue;
             billboard(F3T_GLOW, x + phase * 6, y, -4.5f, 9, 4, 1, 255, 250, 220, (int)(a * 90));
         }
     }
@@ -2086,7 +2260,7 @@ static void dusk_bloom(void)
 {
     for (unsigned i = 0; i < glow_count; ++i) {
         float x = glow_at[i][0], y = glow_at[i][1], z = glow_at[i][2], s = glow_at[i][3];
-        if (cam_y - y < NEAR + 10 || cam_y - y > 800) continue;
+        if (depth_h(x, y) < NEAR + 10 || depth_h(x, y) > 800) continue;
         billboard(F3T_GLOW, x, y + 2, z - s / 2, s, s, 1, 255, 170, 90, 54);
     }
     cur_tex = F3T_NONE; cur_mode = M_ADD;
@@ -2094,7 +2268,7 @@ static void dusk_bloom(void)
         for (unsigned i = 0; i < hoof_park_lamp_count(south); ++i) {
             int x, y, bench;
             hoof_park_lamp(south, i, &x, &y, &bench);
-            if (cam_y - y < NEAR + 10 || cam_y - y > 700) continue;
+            if (depth_h(x, y) < NEAR + 10 || depth_h(x, y) > 700) continue;
             /* A soft cone from the lantern glass to the paving. */
             for (int k = 0; k < 6; ++k) {
                 float a0 = 6.2831853f * k / 6, a1 = 6.2831853f * (k + 1) / 6;
@@ -2115,7 +2289,7 @@ static void lamps_at_dusk(void)
         for (unsigned i = 0; i < hoof_park_lamp_count(south); ++i) {
             int x, y, bench;
             hoof_park_lamp(south, i, &x, &y, &bench);
-            if (cam_y - y < NEAR || cam_y - y > 900) continue;
+            if (depth_h(x, y) < NEAR || depth_h(x, y) > 900) continue;
             light_pool(x, y, 44, 80);
             billboard(F3T_GLOW, x, y + 1, 36, 20, 20, 1, 255, 190, 110, 80);
         }
@@ -2125,6 +2299,63 @@ static void lamps_at_dusk(void)
     light_pool(HOOF_BANDSTAND_X + 29, HOOF_BANDSTAND_Y - 10, 50, 80);
     light_pool(anchor[HOOF_PLACE_HOME][0], anchor[HOOF_PLACE_HOME][1] - 6, 40, 70);
     light_pool(anchor[HOOF_PLACE_LAB][0], anchor[HOOF_PLACE_LAB][1] - 10, 40, 70);
+}
+
+/* The lens for this frame. yaw, tilt and zoom 0 (park_camera.h) are the
+ * chase camera: 196 behind, 102 up, 64 right of the walker. An orbit
+ * turns it about the walker; tilt raises it (to 55 degrees above the
+ * walker, 1.15x as far) or lowers it (to 9 degrees, 0.7x as far, over
+ * the shoulder); zoom scales the arm from 0.65x to 1.5x. The lens
+ * pitches with the elevation, so the walker keeps its place on screen.
+ * The lens stays 16 units over the ground under it. */
+/* The mill and its reflection, for a turned lens: a box test. */
+static int mill_in_view(void)
+{
+    Object box = {60, 240, 200, 330, 90, -60, O_BUILDING, 0, 0};
+    if (box_min(&box, edge_w[4]) > -NEAR || box_min(&box, rd) > FAR) return 0;
+    for (int k = 0; k < 4; ++k) if (box_min(&box, edge_w[k]) > 0) return 0;
+    return 1;
+}
+
+static void camera(const F3View *v)
+{
+    float gz = (float)hoof_slice_ground(v->x, v->y);
+    walker[0] = (float)v->x; walker[1] = (float)v->y; walker[2] = gz;
+    cam_axis = !v->yaw && !v->tilt && !v->zoom;
+    if (cam_axis) {
+        cam_x = (float)(v->x + SHOULDER);
+        cam_y = (float)(v->y + ARM);
+        cam_z = gz + CAM_H;
+        rx[0] = 1; rx[1] = 0; rx[2] = 0;
+        ry[0] = 0; ry[1] = 0; ry[2] = -1;
+        rd[0] = 0; rd[1] = -1; rd[2] = 0;
+        fwd_x = 0; fwd_y = -1; arm_h = ARM;
+        horizon_y = HY; view_turn = cloud_turn = 0;
+        return;
+    }
+    const float PI = 3.14159265f;
+    float t = (float)v->tilt / 256.0f, z = (float)v->zoom / 256.0f;
+    float e0 = atan2f((float)CAM_H, (float)ARM), dist0 = sqrtf((float)(ARM * ARM + CAM_H * CAM_H));
+    float elev = t >= 0 ? e0 + t * (55.0f * PI / 180 - e0) : e0 + t * (e0 - 9.0f * PI / 180);
+    float dist = dist0 * (t >= 0 ? 1 + 0.15f * t : 1 + 0.3f * t) * (z >= 0 ? 1 + 0.5f * z : 1 + 0.35f * z);
+    float yaw = (float)(v->yaw & 4095) * (2 * PI / 4096);
+    if (yaw > PI) yaw -= 2 * PI;
+    float sy = sinf(yaw), cy = cosf(yaw);
+    fwd_x = sy; fwd_y = -cy;
+    arm_h = dist * cosf(elev);
+    cam_x = v->x - fwd_x * arm_h + cy * SHOULDER;
+    cam_y = v->y - fwd_y * arm_h + sy * SHOULDER;
+    cam_z = gz + dist * sinf(elev);
+    float under = (float)hoof_slice_ground((int)cam_x, (int)cam_y) + 16;
+    if (cam_z < under) cam_z = under;
+    float pitch = elev - e0, sp = sinf(pitch), cp = cosf(pitch);
+    rx[0] = cy; rx[1] = sy; rx[2] = 0;
+    rd[0] = cp * sy; rd[1] = -cp * cy; rd[2] = -sp;
+    ry[0] = -sp * sy; ry[1] = sp * cy; ry[2] = -cp;
+    horizon_y = HY - FOCAL * tanf(pitch);
+    view_turn = yaw * FOCAL;
+    cloud_turn = yaw * (2.0f * F3_CLOUD_PERIOD / (2 * PI));
+    camera_rows();
 }
 
 static Pool dyn_sorted;
@@ -2138,9 +2369,7 @@ void f3_field_prepare(const F3View *v, F3Stats *st)
     memset(stats, 0, sizeof *stats);
     frame_view = v;
     dusk_now = v->dusk ? 1 : 0;
-    cam_x = (float)(v->x + SHOULDER);
-    cam_y = (float)(v->y + ARM);
-    cam_z = (float)hoof_slice_ground(v->x, v->y) + CAM_H;
+    camera(v);
     cull(v->x, v->y);
     saved_objects = object_count;
     /* Dynamic geometry: lit live, sorted into the same buckets. */
@@ -2149,8 +2378,8 @@ void f3_field_prepare(const F3View *v, F3Stats *st)
     /* The mill and its reflection fit this one box. Building all rim
      * segments for the opposite end of the park costs a full dynamic sort. */
     float mill_far = cam_y - 258;
-    if (mill_far > NEAR && cam_x - 190 <= mill_far * (CX/FOCAL) &&
-        100 - cam_x <= mill_far * ((F3_W-CX)/FOCAL))
+    if (cam_axis ? mill_far > NEAR && cam_x - 190 <= mill_far * (CX/FOCAL) &&
+                   100 - cam_x <= mill_far * ((F3_W-CX)/FOCAL) : mill_in_view())
         waterwheel(v->clock);
     pennant(v->clock);
     stage_props(v);
