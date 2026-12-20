@@ -51,7 +51,8 @@ typedef struct {
     int16_t ox, oy, oz;        /* an instance of a model: drawn moved by this */
     uint8_t near_max8, far_min8;  /* level of detail: shown only nearer than
                                    * near_max8*8 / farther than far_min8*8 */
-    uint8_t spin, pad;         /* 1: turns by p3_wheel_angle about the y axis, 2: backwards */
+    uint8_t spin;              /* 1: turns by p3_wheel_angle about the y axis, 2: backwards */
+    uint8_t dusk_only;         /* lamp light: drawn only at dusk */
 } P3Object;
 extern int p3_wheel_angle;     /* 4096 = one turn */
 

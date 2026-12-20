@@ -248,7 +248,7 @@ int main(void)
         matte_env[i].isbg=1;
         setRGB0(&matte_env[i],12,9,20);
     }
-    int was_field[2]={1,1};
+    int was_field[2]={1,1}, shown_pending=0;
     p3_init();
     printf("Hoof PS1: GPU field ready, %u static polys, %u vertices, %u skins\n",
            p3_poly_n,p3_vtx_n,p3_skin_n);
@@ -266,32 +266,43 @@ int main(void)
 #endif
         page ^= 1;
 #ifdef HOOF_PS1_GPU_FIELD
+        /* Field frames overlap: the GPU draws this frame's ordering table
+         * while the CPU runs the next game frame; the page is shown one
+         * frame later, once DrawSync says it is complete. */
         if (p3_view_pending) {
             static P3Stats stats;
             static uint32_t last_report;
             p3_view_pending=0;
-            DrawSync(0);
             uint32_t *ot=p3_build((int)page,&frame[0][0],&stats);
+            DrawSync(0);
+            VSync(2);
+            if (shown_pending) PutDispEnv(&display[page^1]);
             PutDrawEnv(&field_env[page]);
             DrawOTag(ot);
+            shown_pending=1;
             was_field[page]=1;
             if (g_loop_frames-last_report>=60) {
                 last_report=g_loop_frames;
-                printf("Hoof PS1 field: polys %u objects %u verts %u back %u far %u bytes %u\n",
-                       stats.polys,stats.objects,stats.verts,stats.culled_back,stats.fogged,stats.bytes);
+                printf("Hoof PS1 field: polys %u objects %u verts %u back %u bytes %u\n",
+                       stats.polys,stats.objects,stats.verts,stats.culled_back,stats.bytes);
             }
         } else {
+            DrawSync(0);
+            if (shown_pending) { PutDispEnv(&display[page^1]); shown_pending=0; }
             if (was_field[page]) { PutDrawEnv(&matte_env[page]); was_field[page]=0; }
             RECT dst={40,40+240*page,W,H};
             LoadImage(&dst,(const uint32_t *)frame);
+            DrawSync(0);
+            VSync(2);
+            PutDispEnv(&display[page]);
         }
 #else
         RECT dst={40,40+240*page,W,H};
         LoadImage(&dst,(const uint32_t *)frame);
-#endif
         DrawSync(0);
         VSync(2);
         PutDispEnv(&display[page]);
+#endif
         g_loop_frames++;
     }
 }

@@ -410,7 +410,7 @@ uint32_t *p3_build(int page, const uint16_t *hud, P3Stats *stats)
     for (unsigned i = 0; i < p3_obj_n; ++i) {
         const P3Object *o = &p3_obj[i];
         if (o->hidden || !o->pn) continue;
-        int lod = o->coarse && cam_y - o->y1 > 420;
+        int lod = o->coarse && cam_y - o->y1 > 300;
         unsigned v0 = lod ? o->v0 + o->vn - 4u : o->v0, vn = lod ? 4u : o->coarse ? o->vn - 4u : o->vn;
         if (vn > RAM_VERTS) continue;
         if (vn <= PAD_VERTS) { vxy = PAD; vz = PAD + PAD_VERTS; vc = PAD + 2 * PAD_VERTS; }
