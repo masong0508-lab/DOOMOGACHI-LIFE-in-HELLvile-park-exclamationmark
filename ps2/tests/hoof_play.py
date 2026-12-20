@@ -122,7 +122,23 @@ def field_sample(png):
     return list(zip(rgb[::3], rgb[1::3], rgb[2::3]))
 
 
+def dump_thumbnails(out):
+    # Probe only: print small PNGs as base64 so the pictures can be read from the log.
+    import base64, os
+    if not os.environ.get("HOOF_DUMP_SHOTS"):
+        return
+    for stage in ("field", "walk"):
+        png = out / f"first-{stage}.png"
+        small = subprocess.check_output(["convert", str(png), "-resize", "200x", "png:-"])
+        print(f"SHOT-{stage}-BEGIN")
+        data = base64.b64encode(small).decode()
+        for i in range(0, len(data), 200):
+            print(data[i:i + 200])
+        print(f"SHOT-{stage}-END", flush=True)
+
+
 def verify_field(out):
+    dump_thumbnails(out)
     title, home, walk = [field_sample(out / f"first-{stage}.png")
                          for stage in ("title", "field", "walk")]
     for name, before, after in (("title->field", title, home), ("field->walk", home, walk)):
