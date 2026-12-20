@@ -101,17 +101,23 @@ GAME_CADENCE_FLAGS := -DPS2_CADENCE=1
 else ifneq ($(PS2_CADENCE),0)
 $(error PS2_CADENCE must be 0 or 1)
 endif
-# Story's full-resolution GS town is opt-in pending emulator and hardware
-# timing. Preserve the default indexed build and its artifact names.
-PS2_TOWN ?= soft
+# Story's town: gs (default since Dec 20) draws it in 3D with the GS at
+# full resolution, with the indexed town as its fallback when the GS town
+# cannot start; Play! holds 30 ticks a second in a walked town
+# (PS2_TOWN_BENCH). soft keeps the indexed (EE) town only and adds
+# "_softtown" to the file names.
+PS2_TOWN ?= gs
 ifeq ($(PS2_TOWN),soft)
+TOWN_SUFFIX := _softtown
+GAME_SUFFIX := $(GAME_SUFFIX)$(TOWN_SUFFIX)
 TOWN_FLAGS :=
 TOWN_OBJS := build/ref_overworld.o
+GAME2D_OBJ := build/game2d.o
 else ifeq ($(PS2_TOWN),gs)
-TOWN_SUFFIX := _gstown
-GAME_SUFFIX := $(GAME_SUFFIX)$(TOWN_SUFFIX)
+TOWN_SUFFIX :=
 TOWN_FLAGS := -DPS2_TOWN_GS=1
 TOWN_OBJS := build/ref_overworld_soft.o build/town_gs.o build/town3d/t3_town.o build/town3d/t3_tex.o build/town3d/t3_ps2.o
+GAME2D_OBJ := build/game2d_gstown.o
 else
 $(error PS2_TOWN must be gs or soft)
 endif
@@ -125,7 +131,6 @@ else ifneq ($(PS2_TOWN_BENCH),0)
 $(error PS2_TOWN_BENCH must be 0 or 1)
 endif
 GAME_MAIN := build/game_main$(GAME_SUFFIX).o
-GAME2D_OBJ := build/game2d$(TOWN_SUFFIX).o
 GAME_OBJS := $(GAME_MAIN) $(GAME2D_OBJ) build/memcard.o build/audio.o build/synth.o build/talkdisc.o $(TOWN_OBJS) build/ref_view3d.o build/padmap.o $(GAME_CORE_OBJS)
 GAME_LIBS := $(EE_LIBS) -laudsrv
 GAME_BIN := build/doomogachi_ps2_game$(GAME_SUFFIX).elf

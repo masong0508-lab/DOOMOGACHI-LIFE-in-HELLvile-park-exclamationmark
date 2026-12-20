@@ -82,6 +82,10 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
   `PS2_TOWN=soft` keeps the EE town. Billboards keep their flags; the story's tree, lamp, bench and
   fountain props are recognised by their sprite images and drawn as models. Contact shadows use
   `ow_contact_radius` as before. When the shared field3d layer lands, the town should move to it.
+* 2026-12-20 (Claude, PS2 town default): `PS2_TOWN=gs` is now the default PS2 game disc. A CI-only
+  disc (`PS2_TOWN_BENCH=1`) opens a story town and walks a square; in Play! both towns hold 30 ticks a
+  second (GS town: update+draw 12 to 16 ms, about one late refresh per 4 s; indexed town 8 to 10 ms).
+  `PS2_TOWN=soft` builds the indexed town as `doomogachi_ps2_game_softtown.iso`.
 * 2026-12-20 (Claude, PS1 3D field): `sequel/ports/ps1/field3d/` draws Hoof's park as a GTE/GPU 3D scene
   (opt-in `-DHOOF_PS1_FIELD=gte3d`; `soft` stays the default and `gpu` is the other session's native list).
   It links park_view.c with its entry points renamed `*_soft` (as the PS2 GS field does) and reads the same
