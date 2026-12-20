@@ -75,9 +75,9 @@ TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTZZffffff
 TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTZZffffff
 TT..................:::.,,========,,.AAAAAAAAA*.~~......ZZffffff
 TT.####.WWWW..####..:::.,,UUUUUUUU,,.AAAAAAAAA..~~......ZZffffff
-TT.####FWWWWF.####..:::.,,UUUUUUUU,,.AAAAAAAAA..~~......ZZffffff
-TT.####FWWWWF.####..:::.==UUUUUUUU==.AAAAAAAAA..~~......ZZffffff
-TT.#0##FWeWWF.#d##..:::===UUU11UUU==.AAAAAAAAA..~~.RRRR.ZZffffff
+TT.####.WWWW..####..:::.,,UUUUUUUU,,.AAAAAAAAA..~~......ZZffffff
+TT.####.WWWW..####..:::.==UUUUUUUU==.AAAAAAAAA..~~......ZZffffff
+TT.#0##.WeWW..#d##..:::===UUU11UUU==.AAAAAAAAA..~~.RRRR.ZZffffff
 TT..................:::=============.AAAA7AAAA..~~.RRRR.ZZffffff
 TT:::::::::::::::::::::.========================~~.RRRR.ZZffffff
 TT:::::::::::::::::::::.HHHHH==HHHHH============~~.R6RR.ZZffffff

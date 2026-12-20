@@ -156,6 +156,7 @@
 #include "doomo/talk.h"             /* T8: talk-* (SCENE_TALK) */
 #include "doomo/plat_ext.h"           /* CL2: first-boot (the config record) */
 #include "doomo/options_store.h"
+void ow_debug_place(int cx, int cy);      /* roofs: "warp" (core/src/overworld.c) */
 void story_verbs_cell(int cx, int cy);    /* S4: "cell", "skip-talk" (core/src/story_int.h) */
 int  story_talking(void);
 void home_move_in(void);                  /* H4: "home-room" (core/src/home_int.h) */
@@ -266,7 +267,7 @@ static int jr_setup_cmd(const char *cmd)
 {
     static const char *const setup[] = {
         "scene", "push", "save", "load", "seed", "lang", "story-fp", "side",
-        "talk", "cell", "home-room", "clock", "money", "item", "problem",
+        "talk", "cell", "warp", "home-room", "clock", "money", "item", "problem",
         "first-boot", "tips", "talk-enter", "talk-party", "story-welcome-home",
     };
     size_t k;
@@ -1088,6 +1089,9 @@ static void run_line(char *line)
             step(10);
         }
         if (story_talking() || scene_top() != &SCENE_STORY) fail("the conversation never ended", "");
+    } else if (strcmp(cmd, "warp") == 0) {
+        /* (roofs) stand the player on cell CX CY of the overworld */
+        ow_debug_place(argc > 1 ? atoi(argv[1]) : 0, argc > 2 ? atoi(argv[2]) : 0);
     } else if (strcmp(cmd, "cell") == 0) {
         story_verbs_cell(argc > 1 ? atoi(argv[1]) : 0, argc > 2 ? atoi(argv[2]) : 0);
     } else if (strcmp(cmd, "skip-to") == 0 || strcmp(cmd, "skip-to-scene") == 0) {

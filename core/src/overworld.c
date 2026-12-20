@@ -200,6 +200,13 @@ static void place_player(int32_t x, int32_t y)
     ow.last_cy = (int8_t)(y / OW_CELL);
 }
 
+/* (roofs, test runners) stand the player on a cell's centre: the native
+ * runner's "warp CX CY", to shoot a building from where it is seen */
+void ow_debug_place(int cx, int cy)
+{
+    place_player((int32_t)cx * OW_CELL + OW_CELL / 2, (int32_t)cy * OW_CELL + OW_CELL / 2);
+}
+
 static void load_map_only(int map_id)
 {
     plat_loading();                                /* SP5 G-LD: a map load can take a while */

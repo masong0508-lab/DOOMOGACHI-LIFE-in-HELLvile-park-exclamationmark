@@ -95,8 +95,8 @@ static inline int doomo_roof_at(const DoomoMap *m, int cx, int cy, DoomoRoof *r)
      * a cell edge, as it always does for an east-west ridge drawn flat) */
     r->kind = (w < h && !(w & 1)) ? OWROOF_GABLE_Y : OWROOF_GABLE_X;
     half = (r->kind == OWROOF_GABLE_X ? h : w) * DOOMO_CELL_UNITS / 2;
-    /* a 30-degree-ish pitch (rise = 0.55 run), at most 80 units */
-    r->rise = (int16_t)DOOMO_MIN(half * 9 / 16, 80);
+    /* a 37-degree pitch (rise = 0.75 run), at most 96 units */
+    r->rise = (int16_t)DOOMO_MIN(half * 3 / 4, 96);
     return r->kind;
 }
 

@@ -59,7 +59,7 @@ TEST(ow_roof_gables_are_clean_rectangles)
                     printf("map %d: ragged roof at (%d,%d) span %d..%d x %d..%d",
                               town_maps[i], x, y, r.x0, r.x1, r.y0, r.y1), printf("\n");
                 CHECK(doomo_roof_exact(m, &r));
-                CHECK(r.rise > 0 && r.rise <= 80);
+                CHECK(r.rise > 0 && r.rise <= 96);
                 /* the surface: the eaves at 0, the ridge at the rise */
                 if (r.kind == OWROOF_GABLE_X) {
                     CHECK_EQ(doomo_roof_z(&r, x * 64, r.y0 * 64), 0);
