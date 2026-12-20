@@ -201,7 +201,8 @@ static int vtx(int x, int y, int z, const int n[3], int ao)
     if (base_z > -999 && z - base_z < 30) ao = ao * (154 + 102 * clamp(z - base_z, 0, 30) / 30) >> 8;
     if (mirror) { z = -8 - z; nn[2] = -nn[2]; ao = ao * 205 >> 8; }
     v->x = (int16_t)x; v->y = (int16_t)y; v->z = (int16_t)z;
-    if (raw_mode) for (int d = 0; d < 2; ++d) for (int k = 0; k < 3; ++k) v->c[d][k] = (uint8_t)raw_c[k];
+    /* raw_mode 2: a shadow, half as strong in the dim dusk light. */
+    if (raw_mode) for (int d = 0; d < 2; ++d) for (int k = 0; k < 3; ++k) v->c[d][k] = (uint8_t)(d && raw_mode == 2 ? raw_c[k] / 2 : raw_c[k]);
     else light(nn, ao, v->c);
     grow(x, y, z);
     return (int)p3_vtx_n++;
@@ -754,7 +755,7 @@ static void kerbs(void)
 static void shadow_fan(int x, int y, int rx, int ry, int dark, int segs)
 {
     /* A soft blob for the subtractive shadow layer: dark centre, clear rim. */
-    raw_mode = 1; cur_skin = skin_for(P3T_NONE, 0); textured = 0;
+    raw_mode = 2; cur_skin = skin_for(P3T_NONE, 0); textured = 0;
     int up[3] = {0, 0, 4096};
     raw_c[0] = dark; raw_c[1] = dark * 15 / 16; raw_c[2] = dark * 3 / 4;
     int c = vtx(x, y, ground(x, y), up, 256);
@@ -954,7 +955,7 @@ static void sign(int x, int y, int z, int half, int word)
 static void cast_shadow(int x0, int x1, int y0, int y1, int h)
 {
     begin_object(O_GROUND, L_SHADOW);
-    raw_mode = 1; cur_skin = skin_for(P3T_NONE, 0); textured = 0;
+    raw_mode = 2; cur_skin = skin_for(P3T_NONE, 0); textured = 0;
     int dx = h * 52 / 100, dy = -h * 62 / 100;
     P3 hull[6] = {{x0,y1,0}, {x1,y1,0}, {x1+dx,y1+dy,0}, {x1+dx,y0+dy,0}, {x0+dx,y0+dy,0}, {x0,y0,0}};
     int up[3] = {0, 0, 4096};
