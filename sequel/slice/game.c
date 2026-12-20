@@ -10,6 +10,7 @@
 #include "relief_story.h"
 #include "home_day.h"
 #include "park_view.h"
+#include "park_camera.h"
 #include "peg_watch.h"
 #include "slice_save.h"
 #include "hoof_platform.h"
@@ -82,6 +83,9 @@ static const char *const objectives[] = {
 enum NotebookPage { CASE_FILE, COLLECTION, WORK_ORDER, RELIEF_ORDER, HOUSEHOLD_NOTES, PLATE_NOTES };
 static enum NotebookPage notebook_page;
 static int overview;
+static int walk_dir = -1, walk_quarter;
+static const int8_t walk_dx[4] = {0, 4, 0, -4}, walk_dy[4] = {-4, 0, 4, 0};
+static const uint8_t walk_facing[4] = {3, 2, 0, 1};   /* N E S W -> facing */
 
 static uint32_t actor(void) { return game.world.campaign.life.actor; }
 
@@ -878,7 +882,10 @@ static void field(int x, int y, int lift)
     int stage = at_bandstand(p);
     HoofCaseStep step = hoof_case_step(&game);
     int sing = game.watch_signature && field_verse_ready();
-    const DoomoImage *body = &bodies[(actor() * 4 + facing) * 4 + (field_air ? 1 : (stride / 8) & 3)];
+    /* The pose faces the way the walker goes as the camera sees it. */
+    static const uint8_t world_dir[4] = {2, 3, 1, 0};   /* facing -> N E S W */
+    int shown = walk_facing[(world_dir[facing & 3] - hoof_camera_quarter(hoof_camera.yaw)) & 3];
+    const DoomoImage *body = &bodies[(actor() * 4 + shown) * 4 + (field_air ? 1 : (stride / 8) & 3)];
     if (overview) field_map(body);
     else {
         static ParkPlay motion;
@@ -995,7 +1002,8 @@ static void field(int x, int y, int lift)
         plat_text(5, 140, p == HOOF_PLACE_HOME ? "Household field station" : HOOF_A_KEY " Jump  " HOOF_R_KEY " Dash  D-pad Walk", PAPER);
     }
     plat_text(5, 151, p == HOOF_PLACE_HOME ? HOOF_L_KEY " Switch  " HOOF_R_KEY " Day START Save" : "START Save", PAPER);
-    plat_text(186, 151, overview ? HOOF_VIEW_KEY " 3D" : HOOF_VIEW_KEY " Map", MINT);
+    plat_text(186, 151, overview ? HOOF_VIEW_KEY " 3D" :
+              !hoof_camera_free && !hoof_camera.lower ? HOOF_VIEW_KEY " Low" : HOOF_VIEW_KEY " Map", MINT);
 }
 
 static const char *rejection(int a, HoofSlicePlace p)
@@ -1947,13 +1955,27 @@ void hoof_game_init(void)
     load();
 }
 
+/* Walking is camera-relative: Up walks away from the camera. The park is
+ * walked on its four axes, so the pad turns by the quarter the camera
+ * faces. The quarter is kept while a direction is held, and only follows
+ * an orbit that passes it by 56 degrees, so a slow orbit never swaps the
+ * walker's axis mid-step. The software field never turns (quarter 0). */
 static void walk(uint32_t pad)
 {
-    int dx = 0, dy = 0;
-    if (pad & BTN_UP) { dy = -4; facing = 3; }
-    else if (pad & BTN_DOWN) { dy = 4; facing = 0; }
-    else if (pad & BTN_LEFT) { dx = -4; facing = 1; }
-    else if (pad & BTN_RIGHT) { dx = 4; facing = 2; }
+    int dx = 0, dy = 0, dir = -1;
+    if (pad & BTN_UP) dir = 0;
+    else if (pad & BTN_DOWN) dir = 2;
+    else if (pad & BTN_LEFT) dir = 3;
+    else if (pad & BTN_RIGHT) dir = 1;
+    int off = ((hoof_camera.yaw - walk_quarter * (HOOF_CAM_TURN / 4)) & (HOOF_CAM_TURN - 1));
+    if (off > HOOF_CAM_TURN / 2) off = HOOF_CAM_TURN - off;
+    if (dir != walk_dir || off > HOOF_CAM_TURN * 56 / 360)
+        walk_quarter = hoof_camera_quarter(hoof_camera.yaw);
+    walk_dir = dir;
+    if (dir >= 0) {
+        int w = (dir + walk_quarter) & 3;
+        dx = walk_dx[w]; dy = walk_dy[w]; facing = walk_facing[w];
+    }
     int old_x = game.x, old_y = game.y;
     if ((dx || dy) && hoof_slice_move(&game, dx, dy)) {
         if (field_dash) (void)hoof_slice_move(&game,dx,dy);
@@ -1961,6 +1983,74 @@ static void walk(uint32_t pad)
         step_x = game.x - old_x;
         step_y = game.y - old_y;
     } else stride = 0;
+}
+
+/* The 3D fields' camera (park_camera.h). The right stick and L2 / R2
+ * orbit; holding the camera button (BTN_X: Square, Dreamcast X) turns the
+ * D-pad into orbit (Left / Right) and tilt (Up looks up, Down looks
+ * down) and L / R into zoom; a tap of it, or R3, swings the camera back
+ * behind the walker at the chase height. Speeds ease in and out, so a
+ * tap nudges and a hold sweeps. Returns 1 while the camera button holds
+ * the pad, so nothing else reads it. */
+static int cam_turn, cam_lift, cam_reach, cam_button, cam_used, cam_homing, cam_home_yaw;
+static int ease_speed(int speed, int want)
+{
+    if (want > speed) return speed + (want - speed + 3) / 4;
+    if (want < speed) return speed - (speed - want + 3) / 4;
+    return speed;
+}
+static int camera_input(uint32_t held, uint32_t pressed)
+{
+    HoofCamera *c = &hoof_camera;
+    int turn = 0, lift = 0, reach = 0;
+    int took = (held & BTN_X) != 0;
+    int rx = hoof_camera_rx, ry = hoof_camera_ry;
+    rx = rx > 24 ? rx - 24 : rx < -24 ? rx + 24 : 0;   /* dead zone of 24 of 128 */
+    ry = ry > 24 ? ry - 24 : ry < -24 ? ry + 24 : 0;
+    turn += rx * 56 / 104;
+    lift += ry * 14 / 104;
+    if (held & BTN_L2) turn -= 48;
+    if (held & BTN_R2) turn += 48;
+    if (took) {
+        if (held & BTN_LEFT) turn -= 48;
+        if (held & BTN_RIGHT) turn += 48;
+        if (held & BTN_UP) lift -= 14;
+        if (held & BTN_DOWN) lift += 14;
+        if (held & BTN_L) reach -= 14;
+        if (held & BTN_R) reach += 14;
+        if (held & (BTN_UP|BTN_DOWN|BTN_LEFT|BTN_RIGHT|BTN_L|BTN_R|BTN_L2|BTN_R2)) cam_used = 1;
+    }
+    if (pressed & BTN_X) cam_used = 0;
+    int home = (pressed & BTN_R3) || (cam_button && !took && !cam_used);
+    cam_button = took;
+    if (home) {
+        static const uint8_t world_dir[4] = {2, 3, 1, 0};
+        cam_homing = 1;
+        cam_home_yaw = world_dir[facing & 3] * (HOOF_CAM_TURN / 4);
+    }
+    if (turn || lift || reach) cam_homing = 0;
+    cam_turn = ease_speed(cam_turn, turn);
+    cam_lift = ease_speed(cam_lift, lift);
+    cam_reach = ease_speed(cam_reach, reach);
+    if (cam_homing) {
+        int gap = ((cam_home_yaw - c->yaw + HOOF_CAM_TURN / 2) & (HOOF_CAM_TURN - 1)) - HOOF_CAM_TURN / 2;
+        int step = gap / 5 + (gap > 0 ? 8 : gap < 0 ? -8 : 0);
+        if (gap > 0 ? step > gap : step < gap) step = gap;
+        c->yaw += step;
+        c->tilt -= c->tilt / 5 + (c->tilt > 0 ? 2 : c->tilt < 0 ? -2 : 0);
+        if (c->tilt > -3 && c->tilt < 3) c->tilt = 0;
+        c->zoom -= c->zoom / 5 + (c->zoom > 0 ? 2 : c->zoom < 0 ? -2 : 0);
+        if (c->zoom > -3 && c->zoom < 3) c->zoom = 0;
+        if (!gap && !c->tilt && !c->zoom) cam_homing = 0;
+    }
+    c->yaw = (c->yaw + cam_turn) & (HOOF_CAM_TURN - 1);
+    c->tilt += cam_lift;
+    c->zoom += cam_reach;
+    if (c->tilt < -HOOF_CAM_RANGE) c->tilt = -HOOF_CAM_RANGE;
+    if (c->tilt > HOOF_CAM_RANGE) c->tilt = HOOF_CAM_RANGE;
+    if (c->zoom < -HOOF_CAM_RANGE) c->zoom = -HOOF_CAM_RANGE;
+    if (c->zoom > HOOF_CAM_RANGE) c->zoom = HOOF_CAM_RANGE;
+    return took;
 }
 
 void hoof_game_sample(uint32_t buttons)
@@ -2148,7 +2238,15 @@ void hoof_game_tick(uint32_t buttons)
         notice_ticks = 0;
     } else if (page == FIELD) {
         HoofSlicePlace p = hoof_slice_near(&game);
-        if (pressed & HOOF_VIEW_BUTTON) overview = !overview;
+        if (hoof_camera_free && camera_input(buttons | pressed, pressed)) {
+            /* The camera button holds the pad: no walking or actions. */
+        } else if (pressed & HOOF_VIEW_BUTTON) {
+            /* 3D fields: field <-> map. Software field: raised -> lower -> map. */
+            if (hoof_camera_free) overview = !overview;
+            else if (overview) { overview = 0; hoof_camera.lower = 0; }
+            else if (!hoof_camera.lower) hoof_camera.lower = 1;
+            else overview = 1;
+        }
         else if (p==HOOF_PLACE_NONE && !at_bandstand(p) && !overview && (pressed&(BTN_A|BTN_R))) {
             if ((pressed&BTN_A) && !field_air) field_air=23;
             if ((pressed&BTN_R) && !field_cool) { field_dash=8; field_cool=34; }

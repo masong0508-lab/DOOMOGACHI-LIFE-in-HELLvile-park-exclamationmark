@@ -1,6 +1,7 @@
 /* North-up chase camera. Tile corners, structures, flags and the resident
  * share a camera transform. Only the 240x109 field is rasterized. */
 #include "park_view.h"
+#include "park_camera.h"
 #include "park_light.h"
 #include "slice.h"
 #include "doomo/palette.h"
@@ -33,12 +34,18 @@
 #endif
 /* An off-axis lens follows just over the right shoulder. A longer arm
  * leaves space to the right of the walker while preserving the HUD bands. */
-enum { FOCAL=156, ARM=196, CAMERA_HEIGHT=102, LENS_X=156, SHOULDER=64 };
+enum { FOCAL=156, ARM=196, CAMERA_HEIGHT=102, LENS_X=156, SHOULDER=64,
+       LOW_ARM=162, LOW_HEIGHT=58 };
 #else
-enum { FOCAL=136, ARM=176, CAMERA_HEIGHT=94, LENS_X=120, SHOULDER=0 };
+enum { FOCAL=136, ARM=176, CAMERA_HEIGHT=94, LENS_X=120, SHOULDER=0,
+       LOW_ARM=146, LOW_HEIGHT=54 };
 #endif
+/* The lower view (park_camera.h) drops the horizon LOW_SKY rows for more
+ * sky; the skyline strip moves down with the far edge of the drawn land
+ * (FAR_Z), which the lower lens sees nearer the horizon. */
 enum { CELL = HOOF_SLICE_CELL, TOP = 15, BOTTOM = 124, WIDTH = 240,
-       HORIZON = 27, NEAR_Z = 68, FAR_Z = 850, RECIP_SIZE = 1024 };
+       HORIZON = 27, NEAR_Z = 68, FAR_Z = 850, RECIP_SIZE = 1024,
+       LOW_SKY = 24, LOW_RIDGE = LOW_SKY - (CAMERA_HEIGHT - LOW_HEIGHT) * FOCAL / FAR_Z };
 #define COL(r, s) PAL_RAMP(RAMP_##r, s)
 #if defined(HOOF_PS2_FIELD) && defined(HOOF_PS2_POLYGON_PREVIEW)
 typedef HoofParkPoint Point;
@@ -54,7 +61,18 @@ typedef struct { int x, y; } Point;
 typedef struct { int x, y, z; } World;
 typedef struct { int x, step, end, index, dir; } Edge;
 
+#ifndef HOOF_PS2_RASTER_REFERENCE   /* the PS2 test's second copy shares them */
+HoofCamera hoof_camera;
+int hoof_camera_free, hoof_camera_rx, hoof_camera_ry;
+#endif
 static int camera_x, camera_y, camera_z;
+/* The view: raised (the chase lens) or lower. */
+#ifdef DOOMO_PLATFORM_GBA
+IWRAM_DATA static int horizon = HORIZON;   /* read by every projection */
+#else
+static int horizon = HORIZON;
+#endif
+static int cam_arm = ARM, cam_height = CAMERA_HEIGHT, sky_drop;
 /* The walker itself. The eased camera trails it by a few units, so the
  * sight-line tests use the real position, not camera minus the arm. */
 static int walker_x, walker_y;
@@ -162,7 +180,7 @@ static Point project(int x, int y, int z)
     int depth = camera_y - y;
     int k = scale[max(NEAR_Z, min(depth, RECIP_SIZE - 1))];
     return (Point){LENS_X + (((x - camera_x) * k) >> 12),
-                   HORIZON + (((camera_z - z) * k) >> 12)};
+                   horizon + (((camera_z - z) * k) >> 12)};
 }
 
 static PARK_HOT void advance(Edge *e, const Point *p, int n, int y)
@@ -469,8 +487,8 @@ static PARK_HOT void horizontal(int x0, int y0, int x1, int y1, int z, unsigned 
 {
     int k0 = scale[max(NEAR_Z, min(camera_y - y0, RECIP_SIZE - 1))];
     int k1 = scale[max(NEAR_Z, min(camera_y - y1, RECIP_SIZE - 1))];
-    int sy0 = HORIZON + (((camera_z - z) * k0) >> 12);
-    int sy1 = HORIZON + (((camera_z - z) * k1) >> 12);
+    int sy0 = horizon + (((camera_z - z) * k0) >> 12);
+    int sy1 = horizon + (((camera_z - z) * k1) >> 12);
     /* Thin ground inlays often collapse to one projected edge. Reject
      * empty row ranges before projecting x or entering the scan converter.
      * The bottom edge is exclusive, including for planes above the camera. */
@@ -640,7 +658,7 @@ static void bake_sky(int dusk)
  * through the first 96 columns, leaving room for all 240 visible pixels. */
 static void blit_ridge(int dusk, int scroll)
 {
-    uint16_t *dst=gba_back+TOP*(WIDTH/2);
+    uint16_t *dst=gba_back+(TOP+sky_drop)*(WIDTH/2);
     for (int y=0; y<SKY_ROWS; ++y) {
         const uint16_t *src=(const uint16_t *)ridge_pixels[dusk][y]+scroll/2;
         dma3_copy16(dst,src,WIDTH/2);
@@ -674,8 +692,8 @@ static void lawn(void)
     uint8_t far = park_light_rows[1][COL(GRASS,4)];
     uint8_t haze = park_light_rows[1][COL(GRASS,5)];
     int lift = camera_z * FOCAL;
-    for (int y = TOP + SKY_ROWS; y < BOTTOM; ++y) {
-        int depth = (lift * reciprocal[y - HORIZON]) >> 15;
+    for (int y = TOP + sky_drop + SKY_ROWS; y < BOTTOM; ++y) {
+        int depth = (lift * reciprocal[y - horizon]) >> 15;
         int stripe = ((camera_y - depth) >> 5) & 1;
         if (depth > 640) ground_row(y, far, (y & 2) ? haze : far);
         else if (depth > 470) ground_row(y, near, far);
@@ -699,11 +717,13 @@ static void skyline(int dusk)
     lawn();
 #endif
     int scroll=(camera_x/16)&~1;
+    /* The lower view's open sky above the strip: its zenith colour. */
+    if (sky_drop) plat_rect(0,TOP,WIDTH,sky_drop,dusk ? COL(VAPE,2) : COL(SKY,5));
 #ifdef DOOMO_PLATFORM_GBA
     blit_ridge(dusk,scroll);
 #else
     for (int x=-(scroll%SKY_TILE_W), i=scroll/SKY_TILE_W; x<WIDTH; x+=SKY_TILE_W,++i)
-        plat_image(x,TOP,&ridge_images[i&(SKY_TILES-1)],1,0,0);
+        plat_image(x,TOP+sky_drop,&ridge_images[i&(SKY_TILES-1)],1,0,0);
 #endif
     /* Three cumulus puffs at different heights slide past at their own
      * parallax as the walker moves. A still view is redrawn identically. */
@@ -1671,6 +1691,30 @@ static void porch_resident(const DoomoImage *src, int x, int y)
     plat_image(left,feet.y-h,&pose,1,0,0);
 }
 
+/* In the lower view the walker is nearer the lens: scale the 16x24 pose
+ * by the arm ratio, once per change of pose. */
+static const DoomoImage *walker_pose(const DoomoImage *src)
+{
+    enum { MAX_W = (16*ARM+LOW_ARM-1)/LOW_ARM, MAX_H = (24*ARM+LOW_ARM-1)/LOW_ARM };
+    static uint8_t pixels[MAX_W*MAX_H];
+    static DoomoImage pose;
+    static uint32_t source_uid;
+    if (!src || cam_arm == ARM) return src;
+    int w = (src->w*ARM+cam_arm/2)/cam_arm, h = (src->h*ARM+cam_arm/2)/cam_arm;
+    if (w > MAX_W || h > MAX_H) return src;
+    if (pose.w != w || pose.h != h || source_uid != src->uid || !src->uid) {
+        uint8_t column[MAX_W];
+        for (int i=0;i<w;++i) column[i]=(uint8_t)(((2*i+1)*src->w)/(2*w));
+        for (int j=0;j<h;++j) {
+            const uint8_t *row = src->pix + ((2*j+1)*src->h/(2*h))*src->w;
+            for (int i=0;i<w;++i) pixels[j*w+i] = row[column[i]];
+        }
+        pose = (DoomoImage){w,h,pixels,doomo_image_new_uid()};
+        source_uid = src->uid;
+    }
+    return &pose;
+}
+
 /* Put the axles, pot, lid and handle in world space. Long axis follows
  * travel; the cart and its escort can pass in front of each other. */
 static void broth_cart(int x, int y, int facing)
@@ -1705,7 +1749,12 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
      * and a still view redraws identically. Jumps (a new scene, a game
      * start, a resident switch) snap. */
     static int eased, ease_x, ease_y;
-    int target_x = x + SHOULDER, target_y = y + ARM;
+    int lower = hoof_camera.lower != 0;
+    cam_arm = lower ? LOW_ARM : ARM;
+    cam_height = lower ? LOW_HEIGHT : CAMERA_HEIGHT;
+    horizon = lower ? HORIZON + LOW_SKY : HORIZON;
+    sky_drop = lower ? LOW_RIDGE : 0;
+    int target_x = x + SHOULDER, target_y = y + cam_arm;
     int gap_x = target_x - ease_x, gap_y = target_y - ease_y;
     if (!eased || gap_x > 96 || gap_x < -96 || gap_y > 96 || gap_y < -96) {
         ease_x = target_x; ease_y = target_y; eased = 1;
@@ -1719,7 +1768,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
     walker_y = y;
     int ground = hoof_slice_ground(x,y);
     camera_z = ((camera_x == target_x && camera_y == target_y) ? ground :
-                hoof_slice_ground(camera_x-SHOULDER,camera_y-ARM)) + CAMERA_HEIGHT;
+                hoof_slice_ground(camera_x-SHOULDER,camera_y-cam_arm)) + cam_height;
     int dusk = call_stage == HOOF_CALL_EN_ROUTE || (play && play->mode==FIREFLIES);
     park_light_begin(dusk);
     if (dusk) {
@@ -1815,7 +1864,8 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
                 contact_shadow(x,y,8-lift/10,4-lift/16);
                 if (play && (play->dash || play->trail) && (play->dx || play->dy))
                     trail_art(feet,play);
-                plat_image(feet.x-resident->w/2,feet.y-resident->h,resident,1,0,0);
+                const DoomoImage *pose = walker_pose(resident);
+                plat_image(feet.x-pose->w/2,feet.y-pose->h,pose,1,0,0);
             }
         }
         if (verge_y >= 0) park_avenue_fixtures(row);
