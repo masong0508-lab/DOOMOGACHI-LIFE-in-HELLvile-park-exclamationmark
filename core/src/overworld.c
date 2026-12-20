@@ -623,6 +623,37 @@ static void find_interactables(void)
     }
 }
 
+/* Dec 20: the fountain takes a wish coin (H$1) and answers in turn, and now
+ * and then pays a coin back with a friend. The first wish of a session reads
+ * as it always did. The count lives only until the game is switched off. */
+static uint8_t fountain_wishes;
+static void fountain_wish(void)
+{
+    static const char *const answers[] = {
+        "The fountain giggles. You toss in a coin and make a wish. It giggles harder.",
+        "Your coin skips twice and plinks in. The water sparkles. Wish heard!",
+        "A bubble shaped like a heart floats up and pops. Aww.",
+        "A frog pops up, takes your coin and bows. Wish granted, probably.",
+        "The fountain hums your favourite song back at you. Spooky. Lovely.",
+    };
+    uint32_t h = (doomo_town.seed ^ ((uint32_t)fountain_wishes * 2654435761u)) >> 7;
+    if (doomo_town.money < 1) {
+        story_say(-1, "Your pockets are empty. The fountain giggles anyway.");
+        return;
+    }
+    doomo_town.money -= 1;
+    if (fountain_wishes && h % 8u == 0) {
+        doomo_town.money += 6;
+        audio_sfx(SFX_SPARKLE);
+        story_say(-1, "The fountain spits your coin back with a friend! +H$5");
+    } else {
+        int k = fountain_wishes ? (int)(h % 5u) : 0;
+        if (k) audio_sfx(k == 2 ? SFX_LOVE : SFX_SPARKLE);
+        story_say(-1, answers[k]);
+    }
+    if (fountain_wishes < 255) fountain_wishes++;
+}
+
 static void interact_prop(int i)
 {
     const OwProp *p = &ow_props[i];
@@ -642,8 +673,8 @@ static void interact_prop(int i)
         break;
     case THING_PROP_FOUNTAIN:
         audio_sfx(SFX_SPLASH);
-        story_say(-1, ow.map == MAPID_HAHALAND_INVADED ? "The fountain bubbles red and growls at you." :
-                  "The fountain giggles. You toss in a coin and make a wish. It giggles harder.");
+        if (ow.map == MAPID_HAHALAND_INVADED) story_say(-1, "The fountain bubbles red and growls at you.");
+        else fountain_wish();
         break;
     default: break;
     }
