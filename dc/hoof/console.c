@@ -9,6 +9,9 @@
 #include "hoof_dc.h"
 #include "hoof_platform.h"
 #include "card.h"
+#ifdef HOOF_PVR_FIELD
+#include "pvr_field.h"
+#endif
 
 static volatile uint32_t card_epoch;
 static uint32_t seen_epoch, checkpoint_epoch;
@@ -92,6 +95,9 @@ void dc_hoof_run(void)
     dc_audio_init();
     dc_pad_init();
     dc_hoof_card_init();
+#ifdef HOOF_PVR_FIELD
+    dc_hoof_pvr_init();
+#endif
     hoof_game_init();
     dc_pacing_reset();
     for (;;) {

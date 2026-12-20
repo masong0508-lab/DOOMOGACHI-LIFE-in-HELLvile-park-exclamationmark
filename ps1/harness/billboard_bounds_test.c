@@ -122,8 +122,10 @@ static void run_case(const char *name, const Projected corners[4], int flip, int
             packet.x1 == corners[1].x && packet.y1 == corners[1].y &&
             packet.x2 == corners[2].x && packet.y2 == corners[2].y &&
             packet.x3 == corners[3].x && packet.y3 == corners[3].y, "changed geometry");
-    require(packet.u0 == 19 && packet.v0 == 27 && packet.u1 == 82 && packet.v1 == 27 &&
-            packet.u2 == 19 && packet.v2 == 122 && packet.u3 == 82 && packet.v3 == 122,
+    /* Exclusive right/bottom UVs (u + tw, v + th): the GPU leaves out a
+     * quad's last column and row, and the cache pads each tile (r3d.c). */
+    require(packet.u0 == 19 && packet.v0 == 27 && packet.u1 == 83 && packet.v1 == 27 &&
+            packet.u2 == 19 && packet.v2 == 123 && packet.u3 == 83 && packet.v3 == 123,
             "changed texture coordinates");
     require(packet.clut == 0x1234 && packet.tpage == 0x5678, "changed resident texture");
     require(inputs[1].z == 112 && inputs[2].z == 112 &&

@@ -226,6 +226,28 @@ static void signs(int w, int h)
     }
 }
 
+static void tuft(int w)
+{
+    /* A clump of blades rising from the bottom edge, with a few clover
+     * flowers, for camera-facing cards near the walker. */
+    memset(buf, 0, (size_t)w*w*4);
+    for (int b = 0; b < 14; ++b) {
+        int x0 = 4 + noise(b, 0, 30) % (w - 8), h = w/2 + noise(b, 1, 30) % (w/2 - 2);
+        int lean = (noise(b, 2, 30) % 9) - 4, shade = noise(b, 3, 30);
+        for (int y = 0; y < h; ++y) {
+            int x = x0 + lean * y / h, py = w - 1 - y;
+            int width = y < h/2 ? 2 : 1;
+            for (int k = 0; k < width; ++k) if (x + k >= 0 && x + k < w)
+                buf[py*w + x + k] = mix(R(GRASS,4), R(GRASS,7), y * 200 / h + (shade & 31), 128, 128);
+        }
+    }
+    if (noise(0, 9, 31) & 1) for (int k = 0; k < 2; ++k) {
+        int cx = 8 + k * 14, cy = w/3 + k * 3;
+        for (int y = -2; y <= 2; ++y) for (int x = -2; x <= 2; ++x)
+            if (x*x + y*y <= 4) buf[(cy+y)*w + cx + x] = mix(R(BONE,7), R(CANDY,6), (x+y+4)*20, 128, 128);
+    }
+}
+
 typedef void (*Gen)(int);
 unsigned h3_tex_init(unsigned tbp)
 {
@@ -238,7 +260,7 @@ unsigned h3_tex_init(unsigned tbp)
         [H3T_LEAF] = {64, 64, leaves}, [H3T_BARK] = {32, 32, bark},
         [H3T_GLASS] = {32, 32, glass}, [H3T_BLOB] = {32, 32, 0},
         [H3T_GLOW] = {32, 32, 0}, [H3T_CLOUD] = {64, 32, 0},
-        [H3T_SIGN] = {128, 64, 0}, [H3T_RES0] = {32, 64, 0}, [H3T_RES1] = {32, 64, 0},
+        [H3T_SIGN] = {128, 64, 0}, [H3T_RES0] = {32, 64, 0}, [H3T_RES1] = {32, 64, 0}, [H3T_TUFT] = {32, 32, tuft},
     };
     for (int i = 0; i < H3T_COUNT; ++i) {
         int w = spec[i].w, h = spec[i].h;

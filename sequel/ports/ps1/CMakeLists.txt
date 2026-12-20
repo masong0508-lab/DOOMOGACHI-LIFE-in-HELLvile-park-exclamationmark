@@ -19,15 +19,17 @@ list(APPEND SHARED_CORE "${CORE}/gen/part_meta_data.c" "${CORE}/gen/art_data.c" 
 psn00bsdk_add_library(hoof_art STATIC ${SHARED_CORE})
 target_include_directories(hoof_art PRIVATE ${CORE}/include ${CORE}/gen)
 target_compile_options(hoof_art PRIVATE -Os -ffunction-sections -fdata-sections)
-# HOOF_PS1_FIELD=gpu (default): the GTE/GPU field in field3d/ draws the
-# park; park_view.c keeps its entry points as *_soft for the first frames
-# and as the fallback. HOOF_PS1_FIELD=soft builds the old CPU field only.
-# HOOF_PS1_TOUR=ON builds a capture tour of the named field views instead
-# of the game (ps1 harness; see field3d/README.md).
-set(HOOF_PS1_FIELD gpu CACHE STRING "Hoof PS1 field renderer: gpu or soft")
+# HOOF_PS1_FIELD=soft (default) draws the CPU field; gpu sends park_view's
+# polygons to the GPU (field_gpu.c, experimental); gte3d draws the park as
+# a 3D scene with the GTE and ordering tables (field3d/, opt-in until it
+# holds 30 ticks per second while walking; park_view.c keeps its entry
+# points as *_soft for the first frames). HOOF_PS1_TOUR=ON builds a capture
+# tour of the named field views instead of the game (see field3d/README.md).
+set(HOOF_PS1_FIELD "soft" CACHE STRING "Hoof field renderer: soft, gpu (experimental) or gte3d (opt-in)")
+set_property(CACHE HOOF_PS1_FIELD PROPERTY STRINGS soft gpu gte3d)
 option(HOOF_PS1_TOUR "Build the field view capture tour instead of the game" OFF)
 set(FIELD3D)
-if(HOOF_PS1_FIELD STREQUAL "gpu")
+if(HOOF_PS1_FIELD STREQUAL "gte3d")
     set(FIELD3D field3d/p3_world.c field3d/p3_gpu.c field3d/p3_hook.c)
     set_source_files_properties(${SLICE}/park_view.c PROPERTIES COMPILE_DEFINITIONS
         "hoof_park_view=hoof_park_view_soft;hoof_park_prepare=hoof_park_prepare_soft")
@@ -35,8 +37,14 @@ endif()
 add_executable(hoof main.c card.c ${FIELD3D} ../ground.c ${ROOT}/ps1/src/pad.c ${ROOT}/ps1/src/libgcc_r3000.c ${SLICE}/park_view.c ${SLICE}/peg_watch.c
     ${ROOT}/ps1/src/spu.c ${ROOT}/ps1/src/adpcm.c ${SLICE}/score.c ${SLICE}/studio.c
     ${SLICE}/game.c ${SLICE}/slice.c ${SLICE}/slice_save.c ${PROTOTYPES})
-target_include_directories(hoof PRIVATE ${CORE}/include ${CORE}/gen ${SLICE} ${ROOT}/ps1/src)
 if(HOOF_PS1_FIELD STREQUAL "gpu")
+    target_sources(hoof PRIVATE field_gpu.c)
+    target_compile_definitions(hoof PRIVATE HOOF_PS1_FIELD_NATIVE=1)
+elseif(NOT HOOF_PS1_FIELD STREQUAL "soft" AND NOT HOOF_PS1_FIELD STREQUAL "gte3d")
+    message(FATAL_ERROR "HOOF_PS1_FIELD must be soft, gpu or gte3d")
+endif()
+target_include_directories(hoof PRIVATE ${CORE}/include ${CORE}/gen ${SLICE} ${ROOT}/ps1/src)
+if(HOOF_PS1_FIELD STREQUAL "gte3d")
     target_compile_definitions(hoof PRIVATE HOOF_PS1_GPU_FIELD=1)
 endif()
 if(HOOF_PS1_TOUR)
@@ -45,7 +53,7 @@ endif()
 set_target_properties(hoof PROPERTIES PSN00BSDK_TARGET_TYPE EXECUTABLE_GPREL SUFFIX ".elf")
 target_link_libraries(hoof PRIVATE hoof_art ${PSN00BSDK_EXECUTABLE_LINK_LIBRARIES})
 target_link_options(hoof PRIVATE -T${PSN00BSDK_LDSCRIPTS}/exe.ld)
-target_compile_options(hoof PRIVATE -O2 -g -ffunction-sections -fdata-sections)
+target_compile_options(hoof PRIVATE -O2 -ffunction-sections -fdata-sections)
 target_link_options(hoof PRIVATE -Wl,--gc-sections)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_custom_command(TARGET hoof POST_BUILD

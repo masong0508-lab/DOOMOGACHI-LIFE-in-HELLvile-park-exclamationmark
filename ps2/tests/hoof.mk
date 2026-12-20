@@ -18,13 +18,25 @@ test-hoof:
 		-Dhoof_park_ps2_tick=ref_park_ps2_tick -Dhoof_park_view=ref_park_view \
 		-Dhoof_park_evening_pose=ref_park_evening_pose \
 		-Dhoof_park_pond_count=ref_pond_count -Dhoof_park_pond=ref_pond -Dhoof_park_pond_section=ref_pond_section \
-		-Dhoof_park_lamp_count=ref_lamp_count -Dhoof_park_lamp=ref_lamp -c ../sequel/slice/park_view.c \
+		-Dhoof_park_lamp_count=ref_lamp_count -Dhoof_park_lamp=ref_lamp -Dhoof_park_site=ref_site -c ../sequel/slice/park_view.c \
 		-o build/hoof/tests/field_reference.o
 	$(CC) $(HOOF_HOST_FLAGS) -ffunction-sections -fdata-sections -Wl,--gc-sections \
 		tests/hoof_field_test.c build/hoof/tests/field_reference.o ../sequel/slice/park_view.c \
 		../sequel/slice/slice.c ../core/src/font.c ../core/src/game.c ../core/src/palette.c \
 		../core/gen/art_data.c src/game2d.c -o build/hoof/tests/field
 	build/hoof/tests/field
+	$(CC) $(HOOF_HOST_FLAGS) -DHOOF_PS2_POLYGON_PREVIEW \
+		-ffunction-sections -fdata-sections -Wl,--gc-sections \
+		tests/hoof_polygon_preview.c ../sequel/slice/park_view.c ../sequel/slice/slice.c \
+		../core/src/font.c ../core/src/game.c ../core/src/palette.c ../core/gen/art_data.c \
+		src/game2d.c -o build/hoof/tests/polygon-preview
+	build/hoof/tests/polygon-preview
+	$(CC) $(HOOF_HOST_FLAGS) -DHOOF_PS2_POLYGON_PREVIEW -DHOOF_PS2_NATIVE -DHOOF_PS2_NATIVE_TEST \
+		-ffunction-sections -fdata-sections -Wl,--gc-sections \
+		tests/hoof_native_test.c src/game2d.c build/hoof/tests/field_reference.o \
+		../sequel/slice/park_view.c ../sequel/slice/slice.c \
+		../core/src/font.c ../core/src/game.c ../core/src/palette.c ../core/gen/art_data.c -o build/hoof/tests/native-gs
+	build/hoof/tests/native-gs
 	@# The GS field: every view's GIF packet parses on the host GS and fits
 	@# the triangle and packet budgets; previews go to build/hoof/tests/gs.
 	@mkdir -p build/hoof/tests/gs

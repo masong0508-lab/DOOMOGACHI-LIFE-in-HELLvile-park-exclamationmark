@@ -105,19 +105,20 @@ static void park_avenue_fixtures(int row)
     if (depth+6 < NEAR_Z || depth > 520) return;
     /* Project the player back onto this verge. Skip only foreground
      * fixtures that would cover the resident, including an offset lens.
-     * Keep this in world units scaled by ARM to avoid per-prop division. */
-    int sight = camera_x*ARM - SHOULDER*depth;
-    int margin = depth*ARM*10/FOCAL;
+     * Keep this in world units scaled by the arm to avoid per-prop division. */
+    int arm = camera_y-walker_y, shoulder = camera_x-walker_x;
+    int sight = camera_x*arm - shoulder*depth;
+    int margin = depth*arm*10/FOCAL;
     const AvenueLamp *lamps = south ? south_lamps : north_lamps;
     int count = south ? (int)(sizeof south_lamps/sizeof *lamps) : (int)(sizeof north_lamps/sizeof *lamps);
     for (int i = 0; i < count; ++i) {
         int x = lamps[i].x, seat = x+lamps[i].bench_side;
-        int across = x*ARM-sight;
+        int across = x*arm-sight;
         if (x+10 >= camera_x-depth && x-10 <= camera_x+depth &&
-            (depth >= ARM || across < -9*ARM-margin || across > 9*ARM+margin))
+            (depth >= arm || across < -9*arm-margin || across > 9*arm+margin))
             avenue_lantern(x,y,depth);
-        across = seat*ARM-sight;
-        if (depth < ARM && across >= -21*ARM-margin && across <= 21*ARM+margin) continue;
+        across = seat*arm-sight;
+        if (depth < arm && across >= -21*arm-margin && across <= 21*arm+margin) continue;
         if (lamps[i].bench_side && depth < 370 && seat+21 >= camera_x-depth && seat-21 <= camera_x+depth)
             avenue_bench(seat,y,depth);
     }

@@ -32,10 +32,23 @@ jobs:
             exit 0
           fi
           status="$(gh api "repos/$GH_REPO/compare/$old...$head" --jq .status)"
-          if [ "$status" != ahead ]; then
-            echo "::error::Legacy branch has independent commits ($status). Do not overwrite; merge into main through a PR."
+          if [ "$status" = behind ]; then
+            echo "Legacy branch already contains main $head; nothing to do."
+            exit 0
+          fi
+          if [ "$status" = ahead ]; then
+            gh api --method PATCH "repos/$GH_REPO/git/refs/heads/$branch" \
+              -f sha="$head" -F force=false --silent
+            echo "Fast-forwarded $branch to main $head"
+            exit 0
+          fi
+          # Diverged: agents still save work to the legacy branch (wip/ patches,
+          # direct commits). Merge main into it so nothing on either side is
+          # lost, and leave a real content conflict to a person.
+          if gh api --method POST "repos/$GH_REPO/merges" -f base="$branch" -f head="$head" \
+               -f commit_message="Merge main into $branch (keep the legacy default branch aligned)" --silent; then
+            echo "Merged main $head into $branch; its own commits are kept. Merge them into main through a PR."
+          else
+            echo "::error::$branch and main conflict ($status). Do not overwrite; merge $branch into main through a PR."
             exit 1
           fi
-          gh api --method PATCH "repos/$GH_REPO/git/refs/heads/$branch" \
-            -f sha="$head" -F force=false --silent
-          echo "Fast-forwarded $branch to main $head"

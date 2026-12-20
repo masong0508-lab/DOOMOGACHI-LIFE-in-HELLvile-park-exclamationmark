@@ -58,6 +58,27 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
   drawn just after vblank, plus new harness reference frames.
 * 2026-12-19 (Claude, PS2 GS field): `sequel/slice/park_view.c` gained read-only accessors at the end of
   the file (`park_scene.h`: pond sections and avenue lamps). No drawing code changed. On PS2 builds made
-  with `PS2_FIELD=gs` (the default) park_view.c is linked with its entry points renamed `*_soft`; the GS
-  renderer in `ps2/src/hoof3d/` draws the field and reads the same scene. `PS2_FIELD=soft` keeps the
-  indexed field for one release.
+  with `PS2_FIELD=gs` park_view.c is linked with its entry points renamed `*_soft`; the GS
+  renderer in `ps2/src/hoof3d/` draws the field and reads the same scene.
+* 2026-12-19 (Claude, Hoof checks): the PS2 GS field is opt-in again (`PS2_FIELD=gs`, files end `_gs`),
+  like the Dreamcast PVR and PS1 GPU fields. On Play! it ran the game at about half speed: the disc
+  walk reached x=300 instead of 380 and the market walk fell short, so the district test failed. The
+  shipped `hoof_ps2.iso` uses the indexed field. CI builds both discs and prints the GS disc's walk speed.
+* 2026-12-20 (Claude, Hoof checks): the GS field builds one packet per game tick (the odd field resends
+  it), skips plane tests for objects wholly inside the view and has no divides per corner. The disc walk
+  went from 51% to 64% of full speed on Play!. Skipping a late odd field reached 100%, but the picture
+  after the disc test's walk came out nearly flat, so that was taken out. It stays opt-in.
+  Next: build the packet once per game tick (the odd field rebuilds it while moving) and measure again.
+* 2026-12-19 (field 3D overhaul, Claude): Hoof's chase camera now eases after the walker
+  (`hoof_park_view` in `sequel/slice/park_view.c`). It lands exactly on the target, so still
+  views redraw identically, and jumps over 96 units snap. Sight-line culling (lamps, trees,
+  hedges, buildings, `park_ps2.inc` waterwheel) now uses the walker position `walker_x/walker_y`
+  instead of camera minus the arm. `ps2/tests/hoof_field_test.c` lets the camera settle for
+  eight frames per step in its lamp sight-line check. No scene data changed.
+* 2026-12-20 (Claude, PS2 GS town): the original game's Story town on PS2 is drawn by the GS
+  (`ps2/src/town3d/`). It reuses `ps2/src/hoof3d/h3_gif.h` (packet builder) and the host
+  `ps2/tests/h3_soft_gs.c` unchanged; neither file was edited. `game2d.c` and `game_main.c` gained
+  `PS2_TOWN_GS` blocks (Z buffer on, keyed HUD CLUT, the town packet chained before the HUD);
+  `PS2_TOWN=soft` keeps the EE town. Billboards keep their flags; the story's tree, lamp, bench and
+  fountain props are recognised by their sprite images and drawn as models. Contact shadows use
+  `ow_contact_radius` as before. When the shared field3d layer lands, the town should move to it.

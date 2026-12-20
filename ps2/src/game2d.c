@@ -19,6 +19,13 @@
 #include "hoof3d/h3_hook.h"
 void ps2_h3_draw(GSGLOBAL *gs, int new_frame);
 #endif
+#if defined(PS2_TOWN_GS) && !defined(DOOMO_HOOF_SLICE)
+#define TOWN_GS 1
+#include "town3d/t3_hook.h"
+void ps2_town_draw(GSGLOBAL *gs, int new_frame, unsigned hud_tbp, unsigned hud_tbw, unsigned keyed_cbp);
+static u32 keyed_clut[256] __attribute__((aligned(64)));
+static u32 keyed_clut_vram;
+#endif
 
 enum { W=PS2_GAME_W, H=PS2_GAME_H };
 uint8_t ps2_indexed_fb[W*H] __attribute__((aligned(64)));
@@ -31,15 +38,41 @@ static int picture_left, picture_top, picture_right, picture_bottom;
 static uint32_t frame_ticks;
 static uint32_t gs_upload_count;
 static uint8_t drawing;
+#ifdef HOOF_PS2_NATIVE
+#include "hoof_gs.inc"
+void ps2_hoof_native_endpoint_begin(void) { hoof_gs_reset(); }
+void ps2_hoof_native_endpoint_end(void) { hoof_gs_finish(); }
+void ps2_hoof_index_span(int x,int y,int n) { hoof_gs_mark(x,y,n); }
+#else
+#define hoof_gs_mark(x,y,n) ((void)0)
+#endif
 
 int plat_screen_w(void){return W;}
 int plat_screen_h(void){return H;}
-void plat_begin_frame(void){ drawing=1; }
-void plat_end_frame(void){ drawing=0; frame_ticks++; }
-void plat_clear(uint8_t c){memset(fb,c,sizeof fb);}
+void plat_begin_frame(void){
+    drawing=1;
+#ifdef HOOF_PS2_NATIVE
+    hoof_gs_reset();
+#endif
+}
+void plat_end_frame(void){
+#ifdef HOOF_PS2_NATIVE
+    hoof_gs_finish();
+#endif
+    drawing=0; frame_ticks++;
+}
+void plat_clear(uint8_t c){
+    memset(fb,c,sizeof fb);
+#ifdef HOOF_PS2_NATIVE
+    hoof_gs_reset();
+#endif
+}
 static void pix(int x,int y,uint8_t c)
 {
-    if((unsigned)x<(unsigned)W && (unsigned)y<(unsigned)H) fb[y*W+x]=c;
+    if((unsigned)x<(unsigned)W && (unsigned)y<(unsigned)H) {
+        fb[y*W+x]=c;
+        hoof_gs_mark(x,y,1);
+    }
 }
 void plat_rect(int x,int y,int w,int h,uint8_t c)
 {
@@ -49,7 +82,10 @@ void plat_rect(int x,int y,int w,int h,uint8_t c)
     if(w>W-x) w=W-x;
     if(h>H-y) h=H-y;
     if(w<=0 || h<=0) return;
-    for(row=0;row<h;row++)memset(fb+(y+row)*W+x,c,(size_t)w);
+    for(row=0;row<h;row++){
+        memset(fb+(y+row)*W+x,c,(size_t)w);
+        hoof_gs_mark(x,y+row,w);
+    }
 }
 void plat_line(int x0,int y0,int x1,int y1,uint8_t c)
 {
@@ -73,6 +109,11 @@ void plat_shade_rect(int x,int y,int w,int h,int level)
     if(level<0)level=0;
     if(level>=DOOMO_LIGHT_LEVELS)level=DOOMO_LIGHT_LEVELS-1;
     map=doomo_colormap[level];
+#ifdef TOWN_GS
+    /* Index 0 (the GS town showing through) stays 0; the GS darkens the
+     * town under the same rectangle. */
+    ps2_town_note_shade(x,y,w,h,level);
+#endif
     if(x<0){w+=x;x=0;}if(y<0){h+=y;y=0;}
     if(w>W-x)w=W-x;
     if(h>H-y)h=H-y;
@@ -80,6 +121,7 @@ void plat_shade_rect(int x,int y,int w,int h,int level)
     for(row=0;row<h;row++){
         uint8_t *p=fb+(y+row)*W+x;
         for(col=0;col<w;col++)p[col]=map[p[col]];
+        hoof_gs_mark(x,y+row,w);
     }
 }
 /* The HUD repeats every field. Cache just the ink offsets of each
@@ -112,7 +154,11 @@ void plat_text(int x,int y,const char *s,uint8_t c)
                 ink->ready=1;
             }
             uint8_t *dst=fb+y*W+x;
-            for(int k=0;k<ink->count;++k)dst[ink->offset[k]]=c;
+            for(int k=0;k<ink->count;++k){
+                unsigned off=ink->offset[k];
+                dst[off]=c;
+                hoof_gs_mark(x+(int)(off%W),y+(int)(off/W),1);
+            }
         } else if (x>-5 && y>-8 && x<W && y<H) {
             for(col=0;col<5;col++){
                 uint8_t bits=glyph[col];
@@ -149,6 +195,7 @@ static void blit_pass(int x,int y,const DoomoImage *img,int scale,int flags,
             if(flags&IMG_SILHOUETTE)c=color;
             for(int dy=y0;dy<y1;dy++){
                 uint8_t *dst=fb+dy*W+x0;
+                hoof_gs_mark(x0,dy,x1-x0);
                 if(shade){
                     for(int j=0;j<x1-x0;j++)dst[j]=shade[dst[j]];
                 }else{
@@ -169,7 +216,11 @@ void plat_image(int x,int y,const DoomoImage *img,int scale,int flags,uint8_t co
     if(scale>4)scale=4;
     if(flags&IMG_SHADOW)
         blit_pass(x+scale,y+scale,img,scale,flags,color,doomo_colormap[5]);
-    if(scale==1 && ps2_blit_visible_1x(fb,W,H,x,y,img->pix,img->w,img->h,
+    if(scale==1 &&
+#ifdef HOOF_PS2_NATIVE
+       !gs_mask &&
+#endif
+       ps2_blit_visible_1x(fb,W,H,x,y,img->pix,img->w,img->h,
                                        (flags&IMG_FLIPX)!=0,(flags&IMG_SILHOUETTE)!=0,color))
         return;
     blit_pass(x,y,img,scale,flags,color,NULL);
@@ -185,14 +236,21 @@ void plat_checker(int x,int y,int w,int h,uint8_t c)
  * TBW is rounded to an even number of 64-texel units (a full GS page).
  * The picture uses the largest whole-number scale that fits the frame,
  * so nearest sampling gives every texel the same number of GS pixels. */
-int ps2_game2d_init(GSGLOBAL *gs)
+static void fit_picture(GSGLOBAL *gs)
 {
-    unsigned i;
     Ps2Fit fit = ps2_integer_fit(gs->Width, gs->Height, W, H);
     picture_left = fit.left;
     picture_right = fit.left + fit.width;
     picture_top = fit.top;
     picture_bottom = fit.top + fit.height;
+}
+#ifdef HOOF_PS2_NATIVE_TEST
+void ps2_hoof_test_fit(GSGLOBAL *gs) { fit_picture(gs); }
+#endif
+int ps2_game2d_init(GSGLOBAL *gs)
+{
+    unsigned i;
+    fit_picture(gs);
     memset(&picture,0,sizeof picture);
     gs_upload_count=0;
     resident=0;
@@ -212,6 +270,14 @@ int ps2_game2d_init(GSGLOBAL *gs)
     if(picture.VramClut==GSKIT_ALLOC_ERROR)return 0;
     for(i=0;i<256;i++)clut[ps2_csm1_slot(i)]=ps2_clut_rgba(doomo_palette[i]);
     gsKit_texture_send(clut,16,16,picture.VramClut,picture.ClutPSM,1,GS_CLUT_PALLETE);
+#ifdef TOWN_GS
+    /* The same palette with index 0 clear: the HUD over the GS town. */
+    keyed_clut_vram=gsKit_vram_alloc(gs,gsKit_texture_size(16,16,picture.ClutPSM),GSKIT_ALLOC_USERBUFFER);
+    if(keyed_clut_vram==GSKIT_ALLOC_ERROR)return 0;
+    for(i=0;i<256;i++)keyed_clut[i]=clut[i];
+    keyed_clut[ps2_csm1_slot(0)]&=0x00ffffffu;
+    gsKit_texture_send(keyed_clut,16,16,keyed_clut_vram,picture.ClutPSM,1,GS_CLUT_PALLETE);
+#endif
     gsKit_set_clamp(gs,GS_CMODE_CLAMP);
     return 1;
 }
@@ -284,6 +350,16 @@ void ps2_game2d_present(GSGLOBAL *gs, int upload_frame)
         return;
     }
 #endif
+#ifdef TOWN_GS
+    /* A town frame: the GS draws the town at 2x and the indexed HUD is
+     * composited over it with index 0 clear (town3d/t3_ps2.c). */
+    static int town_mode;
+    if (upload_frame) { town_mode = ps2_town_pending; ps2_town_pending = 0; }
+    if (town_mode) {
+        ps2_town_draw(gs, upload_frame, picture.Vram / 256, picture.TBW, keyed_clut_vram / 256);
+        return;
+    }
+#endif
     /* Both GS back buffers need a matte outside the fitted game surface:
      * full-width bands above and below, then the two sides between them. */
     const u64 matte = GS_SETREG_RGBAQ(12,9,20,0x80,0);
@@ -299,6 +375,9 @@ void ps2_game2d_present(GSGLOBAL *gs, int upload_frame)
         gsKit_prim_sprite(gs,r,t,fw,b,0,matte);
     }
     gsKit_prim_sprite_texture(gs,&picture,l,t,0.0f,0.0f,r,b,(float)W,(float)H,1,tint);
+#ifdef HOOF_PS2_NATIVE
+    hoof_gs_draw(gs,l,t,(r-l)/W,(b-t)/H,tint);
+#endif
 }
 
 /* Sparse emulator diagnostics: a framebuffer checksum plus the true

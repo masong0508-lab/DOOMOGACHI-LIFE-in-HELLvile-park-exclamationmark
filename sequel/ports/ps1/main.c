@@ -20,11 +20,59 @@
 #include "doomo/sprites.h"
 #include "doomo/doomo.h"
 #endif
+#ifdef HOOF_PS1_FIELD_NATIVE
+#include "field_gpu.h"
+#endif
 
 enum { W = 240, H = 160 };
 /* The PS1 can copy or fill two RGB555 pixels per aligned RAM word. */
 typedef uint32_t Pair __attribute__((may_alias));
 static uint16_t frame[H][W] __attribute__((aligned(4)));
+/* Read by the optional emulator observer. Retail input and timing stay on BIOS PAD. */
+volatile uint32_t g_hoof_pad_sample;
+#ifdef HOOF_PS1_FIELD_NATIVE
+/* One list in flight: DrawSync completes before presentation or reuse.
+ * Overruns are discarded and the same game state is drawn in software. */
+enum { FIELD_GPU_WORDS=10240 };
+static uint32_t field_words[FIELD_GPU_WORDS] __attribute__((aligned(4)));
+static HoofPs1Gpu field_gpu;
+static int field_capture, field_disable;
+void hoof_ps1_field_begin(void)
+{
+    if (!field_disable) {
+        hoof_ps1_gpu_begin(&field_gpu,field_words,FIELD_GPU_WORDS);
+        field_capture=1;
+    }
+}
+void hoof_ps1_field_end(void) { field_capture=0; }
+int hoof_ps1_field_quad(const HoofPs1Vertex *v,uint8_t color,unsigned material)
+{
+    return field_capture && hoof_ps1_gpu_quad(&field_gpu,v,doomo_palette[color],material);
+}
+
+static void field_upload_atlas(void)
+{
+    uint16_t atlas[HOOF_GPU_ATLAS_W*HOOF_GPU_ATLAS_H] __attribute__((aligned(4)));
+    RECT dst={HOOF_GPU_ATLAS_X,0,HOOF_GPU_ATLAS_W,HOOF_GPU_ATLAS_H};
+    hoof_ps1_gpu_atlas(atlas);
+    LoadImage(&dst,(const uint32_t *)atlas);
+    DrawSync(0);
+}
+
+static void field_present(int page_y)
+{
+    if (!field_gpu.used || field_gpu.overflow) return;
+    DRAWENV draw;
+    SetDefDrawEnv(&draw,40,page_y+HOOF_GPU_TOP,W,HOOF_GPU_END-HOOF_GPU_TOP);
+    /* Offset is the logical image origin, not the top of the field scissor. */
+    draw.ofs[1]=page_y;
+    draw.dtd=0;
+    draw.isbg=0;
+    PutDrawEnv(&draw);
+    DrawOTag(field_words);
+    DrawSync(0);
+}
+#endif
 volatile uint32_t g_loop_frames;
 void pad_init(void);
 void audio_hw_init(void);
@@ -58,6 +106,9 @@ void dbg(const char *fmt,...)
 
 void plat_rect(int x,int y,int w,int h,uint8_t color)
 {
+#ifdef HOOF_PS1_FIELD_NATIVE
+    if (field_capture) { hoof_ps1_gpu_rect(&field_gpu,x,y,w,h,doomo_palette[color]); return; }
+#endif
     int left=DOOMO_MAX(x,0), right=DOOMO_MIN(x+w,W);
     int top=DOOMO_MAX(y,0), bottom=DOOMO_MIN(y+h,H);
     if (left>=right) return;
@@ -76,17 +127,14 @@ void plat_rect(int x,int y,int w,int h,uint8_t color)
 
 void plat_clear(uint8_t color) { plat_rect(0,0,W,H,color); }
 
-/* Every other pixel, starting one pixel later on odd rows (the shared
- * platform.h dither the dusk sky bands use). */
 void plat_checker(int x,int y,int w,int h,uint8_t color)
 {
-    uint16_t rgb=doomo_palette[color];
-    for (int j=0;j<h;j++) {
-        int yy=y+j;
-        if ((unsigned)yy>=H) continue;
-        for (int px=x+(j&1);px<x+w;px+=2)
-            if ((unsigned)px<W) frame[yy][px]=rgb;
-    }
+#ifdef HOOF_PS1_FIELD_NATIVE
+    if (field_capture) { hoof_ps1_gpu_blend(&field_gpu,x,y,w,h,doomo_palette[color]); return; }
+#endif
+    for (int row=0;row<h;row++)
+        for (int col=row&1;col<w;col+=2)
+            plat_rect(x+col,y+row,1,1,color);
 }
 
 void plat_text(int x,int y,const char *s,uint8_t color)
@@ -97,8 +145,13 @@ void plat_text(int x,int y,const char *s,uint8_t color)
         for (int col=0;col<5;col++) {
             unsigned bits=doomo_font[c-FONT_FIRST][col];
             for (int row=0;bits;row++,bits>>=1)
-                if ((bits&1) && (unsigned)(x+col)<W && (unsigned)(y+row)<H)
+                if ((bits&1) && (unsigned)(x+col)<W && (unsigned)(y+row)<H) {
+#ifdef HOOF_PS1_FIELD_NATIVE
+                    if (field_capture) hoof_ps1_gpu_rect(&field_gpu,x+col,y+row,1,1,doomo_palette[color]);
+                    else
+#endif
                     frame[y+row][x+col]=doomo_palette[color];
+                }
         }
     }
 }
@@ -141,6 +194,23 @@ void plat_image(int x,int y,const DoomoImage *image,int scale,int flags,uint8_t 
 {
     (void)light;
     if (!image || !image->pix || scale<1) return;
+#ifdef HOOF_PS1_FIELD_NATIVE
+    if (field_capture) {
+        for (int row=0;row<image->h;row++) {
+            int py=y+row*scale;
+            if (py+scale<=HOOF_GPU_TOP || py>=HOOF_GPU_END) continue;
+            const uint8_t *src=image->pix+row*image->w;
+            for (int col=0,end;col<image->w;col=end) {
+                uint8_t color=src[(flags&IMG_FLIPX) ? image->w-1-col : col];
+                for (end=col+1;end<image->w;end++)
+                    if (src[(flags&IMG_FLIPX) ? image->w-1-end : end]!=color) break;
+                if (color) hoof_ps1_gpu_rect(&field_gpu,x+col*scale,py,(end-col)*scale,scale,
+                                             doomo_palette[color]);
+            }
+        }
+        return;
+    }
+#endif
     if (scale == 1 && !(flags & IMG_FLIPX)) {
         if (blit_tile(x, y, image)) return;
         int left = DOOMO_MAX(0, -x), right = DOOMO_MIN(image->w, W - x);
@@ -231,6 +301,9 @@ int main(void)
     setRGB0(&border,12,9,20);
     PutDrawEnv(&border);
     DrawSync(0);
+#ifdef HOOF_PS1_FIELD_NATIVE
+    field_upload_atlas();
+#endif
     for (int i=0;i<2;i++) SetDefDispEnv(&display[i],0,240*i,320,240);
     PutDispEnv(&display[0]);
     SetDispMask(1);
@@ -262,7 +335,19 @@ int main(void)
 #ifdef HOOF_PS1_TOUR
         tour_frame(g_loop_frames);
 #else
-        hoof_game_frame(pad_read());
+#ifdef HOOF_PS1_FIELD_NATIVE
+        hoof_ps1_gpu_begin(&field_gpu,field_words,FIELD_GPU_WORDS);
+#endif
+        const uint32_t buttons = pad_read();
+        g_hoof_pad_sample = buttons;
+        hoof_game_frame(buttons);
+#ifdef HOOF_PS1_FIELD_NATIVE
+        if (field_gpu.overflow) {
+            field_disable=1;
+            hoof_game_draw(0);
+            field_disable=0;
+        }
+#endif
 #endif
         page ^= 1;
 #ifdef HOOF_PS1_GPU_FIELD
@@ -300,6 +385,9 @@ int main(void)
         RECT dst={40,40+240*page,W,H};
         LoadImage(&dst,(const uint32_t *)frame);
         DrawSync(0);
+#ifdef HOOF_PS1_FIELD_NATIVE
+        field_present(40+240*page);
+#endif
         VSync(2);
         PutDispEnv(&display[page]);
 #endif

@@ -25,4 +25,7 @@ void gsKit_prim_sprite_texture(GSGLOBAL *gs, GSTEXTURE *texture,
                               float x0, float y0, float u0, float v0,
                               float x1, float y1, float u1, float v1, int z, u64 color);
 
+void gsKit_prim_triangle_gouraud_3d(GSGLOBAL *gs, float x0, float y0, int z0,
+                                  float x1, float y1, int z1, float x2, float y2, int z2,
+                                  u64 c0, u64 c1, u64 c2);
 #endif
