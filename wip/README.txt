@@ -14,3 +14,8 @@ Reviewed 2026-12-20 (Claude, Hoof checks task). The ten files that were here are
   older tree: it no longer applies, and redoing it would drop the Dreamcast in-place sort
   (b0cae6e) and the 19:35 field additions. Dropped; redo the move from main if it is still wanted.
   Its uncommitted Dreamcast diff depends on that move. Dropped with it.
+
+Still being written (2026-12-20 00:54): the save job keeps updating agent-a6b0d4e58e91cd776
+(shared field3d move) and agent-aa4a735d56295f3d0 (PS1 GTE/GPU field), and added
+agent-a01ae4b7a42d92739. Other sessions are working on these right now, so they are kept here
+unapplied. Review them again once their sessions finish.
