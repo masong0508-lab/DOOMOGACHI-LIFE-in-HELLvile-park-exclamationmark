@@ -11,6 +11,15 @@
 #include "doomo/ui.h"
 #include "../../slice/hoof_platform.h"
 #include "../../slice/game.h"
+#ifdef HOOF_PS1_GPU_FIELD
+#include "field3d/p3.h"
+#endif
+#ifdef HOOF_PS1_TOUR
+#include "../../slice/park_view.h"
+#include "../../slice/slice.h"
+#include "doomo/sprites.h"
+#include "doomo/doomo.h"
+#endif
 
 enum { W = 240, H = 160 };
 /* The PS1 can copy or fill two RGB555 pixels per aligned RAM word. */
@@ -161,6 +170,48 @@ void plat_image(int x,int y,const DoomoImage *image,int scale,int flags,uint8_t 
     }
 }
 
+#ifdef HOOF_PS1_TOUR
+/* A test build: hold each named field view for TOUR_FRAMES frames with a
+ * fixed HUD so the emulator harness can capture and time it. The views
+ * and HUD match ps2/tests/hoof3d_preview.c. */
+enum { TOUR_FRAMES = 150 };
+typedef struct { const char *name; int x, y, dusk, mode; } TourView;
+static const TourView tour[] = {
+    {"home", 224, 905, 0, FREE_WALK}, {"avenue", 470, 880, 0, FREE_WALK},
+    {"bandstand", 768, 930, 0, FREE_WALK}, {"market", 640, 790, 0, FREE_WALK},
+    {"lab", 1240, 905, 0, FREE_WALK}, {"basin", 1120, 470, 0, FREE_WALK},
+    {"pond", 168, 404, 0, FREE_WALK}, {"dusk", 640, 900, 1, FREE_WALK},
+    {"slalom", 1120, 920, 0, SLALOM}, {"fireflies", 610, 292, 1, FIREFLIES},
+    {"starfall", 1120, 510, 0, STARFALL},
+};
+static void tour_frame(uint32_t frame_no)
+{
+    static ParkPlay game;
+    unsigned n = (frame_no / TOUR_FRAMES) % (sizeof tour / sizeof tour[0]);
+    const TourView *v = &tour[n];
+    if (frame_no % TOUR_FRAMES == 0) printf("Hoof tour: %s\n", v->name);
+    const DoomoImage *body = &doomo_art_frames[173];
+    memset(&game, 0, sizeof game);
+    game.mode = v->mode; game.dash = 1; game.dx = 8; game.ticks = frame_no;
+    if (v->mode != FREE_WALK) for (int i = 0; i < 4; ++i) {
+        int type = v->mode == SLALOM ? GATE : v->mode == FIREFLIES ? FLY : STAR;
+        int h = v->mode == SLALOM ? 16 : v->mode == FIREFLIES ? 14 + 31*(i&1) : 80 - 15*i;
+        game.targets[i] = (ParkTarget){v->x - 99 + 66*i, v->y - 85 - 60*i, h, type + (i&1), 1};
+    }
+    const ParkPlay *play = v->mode == FREE_WALK ? NULL : &game;
+    unsigned stage = v->dusk && v->mode == FREE_WALK ? HOOF_CALL_EN_ROUTE : 0;
+    hoof_park_phase(8);
+    hoof_park_view(v->x, v->y, body, 0, 0, stage, 0, 0, v->x < 400 && v->y > 800 ? body : NULL, play, 0);
+    plat_rect(0, 0, 240, 15, PAL_BLACK);
+    plat_text(6, 4, v->name, PAL_RAMP(RAMP_MINT, 6));
+    plat_text(122, 4, "Riley", PAL_UI_CREAM);
+    plat_rect(0, 124, 240, 36, PAL_BLACK);
+    plat_rect(0, 124, 240, 1, PAL_RAMP(RAMP_MINT, 6));
+    plat_text(5, 129, "NEXT", PAL_RAMP(RAMP_CANDY, 7));
+    plat_text(35, 129, "Walk the park", PAL_UI_CREAM);
+}
+#endif
+
 int main(void)
 {
     DISPENV display[2];
@@ -186,12 +237,58 @@ int main(void)
     ChangeClearPAD(0);
     _bu_init();
     audio_hw_init();
+#ifdef HOOF_PS1_GPU_FIELD
+    /* The GPU field draws straight into the page; frames without it get
+     * the matte back before their 240x160 picture. */
+    DRAWENV field_env[2], matte_env[2];
+    for (int i=0;i<2;i++) {
+        SetDefDrawEnv(&field_env[i],0,240*i,320,240);
+        field_env[i].dtd=1;
+        matte_env[i]=field_env[i];
+        matte_env[i].isbg=1;
+        setRGB0(&matte_env[i],12,9,20);
+    }
+    int was_field[2]={1,1};
+    p3_init();
+    printf("Hoof PS1: GPU field ready, %u static polys, %u vertices, %u skins\n",
+           p3_poly_n,p3_vtx_n,p3_skin_n);
+#endif
+#ifdef HOOF_PS1_TOUR
+    hoof_park_prepare();
+#else
     hoof_game_init();
+#endif
     for (;;) {
+#ifdef HOOF_PS1_TOUR
+        tour_frame(g_loop_frames);
+#else
         hoof_game_frame(pad_read());
+#endif
         page ^= 1;
+#ifdef HOOF_PS1_GPU_FIELD
+        if (p3_view_pending) {
+            static P3Stats stats;
+            static uint32_t last_report;
+            p3_view_pending=0;
+            DrawSync(0);
+            uint32_t *ot=p3_build((int)page,&frame[0][0],&stats);
+            PutDrawEnv(&field_env[page]);
+            DrawOTag(ot);
+            was_field[page]=1;
+            if (g_loop_frames-last_report>=60) {
+                last_report=g_loop_frames;
+                printf("Hoof PS1 field: polys %u objects %u verts %u back %u far %u bytes %u\n",
+                       stats.polys,stats.objects,stats.verts,stats.culled_back,stats.fogged,stats.bytes);
+            }
+        } else {
+            if (was_field[page]) { PutDrawEnv(&matte_env[page]); was_field[page]=0; }
+            RECT dst={40,40+240*page,W,H};
+            LoadImage(&dst,(const uint32_t *)frame);
+        }
+#else
         RECT dst={40,40+240*page,W,H};
         LoadImage(&dst,(const uint32_t *)frame);
+#endif
         DrawSync(0);
         VSync(2);
         PutDispEnv(&display[page]);
