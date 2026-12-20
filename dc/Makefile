@@ -158,6 +158,27 @@ CFLAGS := $(filter-out -DDOOMO_HAS_TALK=1 -DDOOMO_TALK_DEBUG=1,$(CFLAGS)) \
 LDFLAGS := -Wl,-Map,$(MAP)
 # Hoof has its own VMU access and never mounts the first game's files.
 DC_OBJS := $(call dc_obj,$(filter-out $(DC)/src/vmusave.c,$(DC_SRCS)) $(addprefix $(DC)/hoof/,console.c frame.c card.c))
+# DC_FIELD=pvr (the default) draws the park field with the PVR in 3D: the
+# shared field3d world (sequel/slice/field3d) through dc/hoof/f3_pvr.c,
+# with park_view.c's entry points renamed *_soft behind its view hook.
+# DC_FIELD=soft keeps the 2x indexed field.
+DC_FIELD ?= pvr
+ifeq ($(DC_FIELD),pvr)
+CFLAGS += -DHOOF_PVR_FIELD=1
+HOOF_GAME_SRCS += $(addprefix $(ROOT)/sequel/slice/field3d/,f3_field.c f3_tex.c f3_hook.c)
+DC_OBJS += $(call dc_obj,$(DC)/hoof/f3_pvr.c)
+HOOF_PARK_RENAME := -Dhoof_park_view=hoof_park_view_soft -Dhoof_park_prepare=hoof_park_prepare_soft
+$(OBJ)/sequel/slice/park_view.o: CFLAGS += $(HOOF_PARK_RENAME)
+else
+# The fallback builds apart, so switching DC_FIELD never mixes objects.
+BUILD := $(DC)/build/hoof-soft
+OBJ := $(BUILD)/obj
+ELF := $(BUILD)/hoof.elf
+MAP := $(BUILD)/hoof.map
+CDI := $(BUILD)/hoof.cdi
+LDFLAGS := -Wl,-Map,$(MAP)
+DC_OBJS := $(call dc_obj,$(filter-out $(DC)/src/vmusave.c,$(DC_SRCS)) $(addprefix $(DC)/hoof/,console.c frame.c card.c))
+endif
 CORE_OBJS := $(call core_obj,$(CORE_SRCS))
 ALL_OBJS := $(DC_OBJS) $(CORE_OBJS) $(patsubst $(ROOT)/sequel/%.c,$(OBJ)/sequel/%.o,$(HOOF_GAME_SRCS))
 $(OBJ)/sequel/%.o: $(ROOT)/sequel/%.c

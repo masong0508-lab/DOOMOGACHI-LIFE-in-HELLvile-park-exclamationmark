@@ -95,6 +95,11 @@ typedef struct DcFrame {
     uint8_t  lerp_bank;          /* 2 or 3 (alternates, so the frame the PVR is
                                     still drawing keeps its palette)            */
     uint32_t frame;              /* frame number (texture LRU)                  */
+    /* A port's own 3D under the 2D list (Hoof's PVR field, dc/hoof/f3_pvr.c):
+     * the console backend calls it with 0 inside the opaque list, 1 inside
+     * the punch-through list and 2 at the start of the translucent list,
+     * before the prims. NULL: none (the host backend ignores it). */
+    void (*under)(int list);
 } DcFrame;
 
 /* Statistics, also mirrored into the harness mailbox on the console. */
@@ -135,6 +140,17 @@ DcPrim *dc2d_tex_rect(int mode, int slot, float x0, float y0, float x1, float y1
                       int iw, int ih, int flip, uint32_t argb, uint8_t color);
 void dc2d_frect(float x0, float y0, float x1, float y1, uint8_t c);
 int  dc2d_prim_count(void);      /* prims in this tick's list so far (DC8's counters) */
+/* Hoof's PVR field (dc/hoof/frame.c): this tick's frame draws `fn` under
+ * its prims (DcFrame.under). */
+void dc2d_under(void (*fn)(int list));
+/* Hoof's PVR field layout: every prim of this tick (frame pixels, after
+ * the post offset) above y = top_end moves up by `up`, every one from
+ * y = bottom_start down moves down by `down` (a prim across either line is
+ * cut there), and two full-width SOLID bars of colour `ink`, 0..ink_top
+ * and ink_bottom..480, go under them all: the HUD bars sit over ink above
+ * and below the 3D field's band, which shows between them. */
+void dc2d_field_layout(float top_end, float bottom_start, float up, float down,
+                       float ink_top, float ink_bottom, uint8_t ink);
 
 /* The 2D calls. On the console they ARE the platform.h functions; the
  * host test build (-DDC2D_HOST) gives them dc2d_ names so a tee can call

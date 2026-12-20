@@ -31,13 +31,24 @@
 #include "dc2d.h"
 #include "dc3d.h"
 #include "doomo/palette.h"
+#ifdef HOOF_PVR_FIELD
+#include "f3_pvr.h"
+#endif
 
 /* ---- init ------------------------------------------------------------------------------ */
 void dc2d_be_init(void)
 {
     pvr_init_params_t params = {
+#ifdef HOOF_PVR_FIELD
+        /* Hoof's 3D field (dc/hoof/f3_pvr.c): bigger opaque bins, the
+         * punch-through list for its leaf cards and its own share of the
+         * vertex buffer next to the 2D layer's. */
+        .opb_sizes = { PVR_BINSIZE_32, PVR_BINSIZE_0, PVR_BINSIZE_32, PVR_BINSIZE_0, PVR_BINSIZE_16 },
+        .vertex_buf_size = DC2D_VBUF_SIZE + F3_PVR_VBUF,
+#else
         .opb_sizes = { PVR_BINSIZE_16, PVR_BINSIZE_0, PVR_BINSIZE_32, PVR_BINSIZE_0, PVR_BINSIZE_0 },
         .vertex_buf_size = DC2D_VBUF_SIZE,
+#endif
         .dma_enabled = 0,
         .fsaa_enabled = 0,
         .autosort_disabled = 1,
@@ -45,7 +56,13 @@ void dc2d_be_init(void)
     };
     pvr_init(&params);
     pvr_set_pal_format(PVR_PAL_ARGB1555);
+#ifdef HOOF_PVR_FIELD
+    /* The field's light and fog are smooth gradients: dither them into
+     * the 16-bit frame (a palette colour is exact in RGB565 and stays). */
+    vid_set_dithering(true);
+#else
     vid_set_dithering(false);
+#endif
 }
 
 /* ---- textures and palettes ------------------------------------------------------------- */
@@ -217,7 +234,16 @@ void dc2d_be_submit(const DcFrame *f)
     palette_rgb(f->bg, &r, &g, &b);
     pvr_set_bg_color(r / 255.0f, g / 255.0f, b / 255.0f);
     pvr_scene_begin();
+    if (f->under) {              /* a port's 3D under the list (Hoof's field) */
+        pvr_list_begin(PVR_LIST_OP_POLY);
+        f->under(0);
+        pvr_list_finish();
+        pvr_list_begin(PVR_LIST_PT_POLY);
+        f->under(1);
+        pvr_list_finish();
+    }
     pvr_list_begin(PVR_LIST_TR_POLY);
+    if (f->under) f->under(2);
     base_key = 0xFFFFFFFFu;
     for (i = 0; i < f->nheld + f->n; i++) {
         const DcPrim *p = i < f->nheld ? &f->held[i] : &f->prims[i - f->nheld];
