@@ -120,8 +120,10 @@ draws the same maps as GTE polygons.
   4-neighbours (if above their `floor_h`), else 256 units above the floor
   it is seen from - and the sky above the roof (as the GBA renderer).
 * Light: the cell's `light` (0 = map ambient) minus 1 level per 128 world
-  units of distance (minimum 1), x-side faces 1 darker, through
-  `doomo_colormap`. Texture `v` is anchored to world height (walls line up),
+  units of distance (minimum 1), with a northwest key on upright faces.
+  The floor receives a bilinear shadow from the same corners as the
+  polygon views, except on water, lava, portals, exits and ritual circles.
+  Texture `v` is anchored to world height (walls line up),
   floors use world x/y modulo 64.
 * Whatever stays open at the end shows the sky (`sky_pixels`, 256 columns
   per full turn) under open sky, or the darkest stone colour indoors.
@@ -133,8 +135,9 @@ draws the same maps as GTE polygons.
   50% checker, `BB_SHADOW` darkens the floor under the feet. Sprites
   nearer than 4 units are skipped, so the camera never clips into the
   player's body.
-* `tint` / `tint_level` push pixels through `doomo_tintmap` with a 4x4
-  ordered dither (level/16 of the pixels).
+* `tint` / `tint_level` select a 256-entry palette blend table for the
+  viewport. Levels 0 to 16 progress from the original colours to the
+  full tint without adding a moving screen pattern.
 
 ## plat_overworld: the top-down town
 

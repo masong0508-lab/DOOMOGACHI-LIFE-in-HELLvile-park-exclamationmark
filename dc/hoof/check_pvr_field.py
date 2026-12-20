@@ -43,6 +43,24 @@ def main(soft, native):
         field = b.crop((0, 46, 640, 392))
         if len(field.getcolors(640 * 346) or []) < 256 or equal(a.crop((80, 110, 560, 328)), b.crop((80, 110, 560, 328))):
             raise ValueError(f"{name}: the PVR field is blank or matches the indexed fallback")
+    # Landmark proof beyond color-count: both fixed route cameras must
+    # contain walkable ochre road/sand, not a blue screen-sized overwrite.
+    for name, box in (("park", (200, 225, 470, 310)), ("specimen", (180, 230, 460, 310))):
+        colors = list(shot(native, name).crop(box).getdata())
+        warm = sum(r - b >= 27 and g - b >= 12 for r, g, b in colors) / len(colors)
+        print(f"{name} warm path witness: {warm:.1%}")
+        if warm < 0.50:
+            raise ValueError(f"{name}: road/sand occluded: warm pixel coverage {warm:.1%} < 50%")
+    # South-bank approach: artifacts must show actual water beneath the
+    # skyline in both modes, not blank blue or a completely dry pond.
+    for path in (soft, native):
+        for name in ("pond", "pond-later"):
+            colors = list(shot(path, name).crop((135, 210, 510, 316)).getdata())
+            blue = {(r, g, b) for r, g, b in colors if b - r >= 12 and b > g and g > r}
+            shore = sum((g - b >= 20 and g - r >= 10) or (r - b >= 25 and g - b >= 15)
+                        for r, g, b in colors)
+            if len(blue) < 5 or shore < 700:
+                raise ValueError(f"{path.name}/{name}: lost blue pond detail or foreground shore")
     print("Hoof Flycast: PVR park and specimen with the HUD bars as on the PS2, "
           "unchanged title/overview/notebook")
 

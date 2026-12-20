@@ -1,0 +1,263 @@
+name: Hoof exact PS1 GPU district remainder
+on:
+  push:
+    branches: [dot/hoof-bip17-ps1-district]
+    paths: [.github/workflows/hoof-bip17-ps1-district.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  district:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download exact BIP17 GPU disc
+        uses: actions/download-artifact@v4
+        with:
+          name: hoof-ps1-native-gpu
+          run-id: 50568608986
+          github-token: ${{ github.token }}
+          path: sequel/ports/ps1/build-district-gpu
+      - name: Download already-earned GPU card checkpoints
+        uses: actions/download-artifact@v4
+        with:
+          name: hoof-ps1-native-gpu-evidence
+          run-id: 50568608986
+          github-token: ${{ github.token }}
+          path: sequel/ports/ps1/district-fixtures
+      - name: Verify exact GPU disc plus the two unedited checkpoints
+        run: |
+          (cd sequel/ports/ps1/build-district-gpu
+          sha256sum -c SHA256SUMS.txt
+          echo '3dd657a4a1cd2b1a8a631ae87f2e9bffaf9c747b5a06abd249056589b1446166  hoof.bin' | sha256sum -c -)
+          (cd sequel/ports/ps1/district-fixtures
+          sha256sum -c <<'HASHES'
+          8a9c6614ad096aba502c206b9095194cf9ceb2c66c6328e3c57a9d92b8de924e  home-day-cancel/card.mcd
+          6d84852c14ffd53127d8f4a6b7f31eeb10c4517456c96c8ee923dcfd661aad49  home-day-cancel/tty.log
+          a3dceffeaacb83a906614e5dce56cc4c635739e2ff25992878d4e5023136b7d4  home-work-day/card.mcd
+          729a42f70dc0197868256b96b1291d2a5184dc2933d302479dd4ec8c07837c3e  home-work-day/tty.log
+          HASHES
+          )
+      - name: Install emulator display dependencies
+        run: |
+          sudo apt-get -o Acquire::Retries=5 update -q
+          sudo apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
+            xvfb xauth libegl-mesa0 libgl1-mesa-dri libasound2t64 python3-pil
+          sudo install -d -o "$(id -u)" -g "$(id -g)" /opt/ps1emu
+      - name: Check pinned archive and source-cache integrity
+        run: |
+          python3 ps1/tools/test_fetch_verified.py
+          python3 ps1/tools/test_redux_cache.py
+      - name: Restore the pinned PCSX-Redux archive
+        id: ps1_emulator_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ${{ runner.temp }}/ps1-emulator-cache/redux.zip
+          key: pcsx-redux-linux-x86_64-9d6eaaf5df79711dcb3b50197a1d82b48a6c26981dbd657cd85636e0b28b4b14
+      - name: Restore the exact pinned source emulator
+        id: ps1_source_cache
+        uses: actions/cache/restore@v4
+        with:
+          path: /opt/ps1emu
+          key: pcsx-redux-source-ubuntu24.04-${{ runner.arch }}-ee9be68de5a482e7fea8eff7f4b1ddbc0f43b81e-${{ hashFiles('tools/dev_setup.sh', 'ps1/tools/redux_cache.py') }}
+      - name: Prepare the pinned PCSX-Redux and OpenBIOS build
+        id: ps1_emulator
+        working-directory: ${{ runner.temp }}
+        run: |
+          # Official Linux build 516 matches the source pin in tools/dev_setup.sh.
+          archive_status=0
+          sh "$GITHUB_WORKSPACE/ps1/tools/fetch_verified.sh" \
+            https://distrib.app/storage/assets/256/558/d13/12a9a9eb558aa9c290143a8c01c1041f50b588dcf311d5557c03c7c/PCSX-Redux-ee9be68d-linux-x86_64.zip \
+            9d6eaaf5df79711dcb3b50197a1d82b48a6c26981dbd657cd85636e0b28b4b14 \
+            "$RUNNER_TEMP/ps1-emulator-cache/redux.zip" || archive_status=$?
+          pinned_commit=ee9be68de5a482e7fea8eff7f4b1ddbc0f43b81e
+          if [ "$archive_status" -eq 0 ]; then
+            unzip -q "$RUNNER_TEMP/ps1-emulator-cache/redux.zip"
+            chmod +x PCSX-Redux-HEAD-x86_64.AppImage
+            ./PCSX-Redux-HEAD-x86_64.AppImage --appimage-extract >/dev/null
+            echo '{}' > squashfs-root/usr/bin/pcsx.json
+            emulator="$RUNNER_TEMP/squashfs-root/usr/bin/pcsx-redux"
+            bios="$RUNNER_TEMP/squashfs-root/usr/share/pcsx-redux/resources/openbios.bin"
+            python3 -c 'import json, sys; assert json.load(open(sys.argv[1]))["changeset"] == sys.argv[2]' \
+              "$RUNNER_TEMP/squashfs-root/usr/share/pcsx-redux/resources/version.json" "$pinned_commit"
+            echo 'archive=true' >> "$GITHUB_OUTPUT"
+            echo 'mode=verified official Linux build 516' > "$RUNNER_TEMP/ps1-emulator-provenance.txt"
+            sha256sum "$RUNNER_TEMP/ps1-emulator-cache/redux.zip" >> "$RUNNER_TEMP/ps1-emulator-provenance.txt"
+          elif [ "$archive_status" -eq 75 ]; then
+            # The CDN can retire an immutable URL. Build the identical source
+            # pin, using the repository's existing setup recipe. A checksum
+            # mismatch is NOT a transport failure and never enters this path.
+            sudo apt-get -o Acquire::Retries=5 install -y --no-install-recommends \
+              build-essential clang make git curl ca-certificates pkg-config cmake ninja-build \
+              gcc-mipsel-linux-gnu g++-mipsel-linux-gnu binutils-mipsel-linux-gnu \
+              libavformat-dev libavcodec-dev libavutil-dev libswresample-dev libswscale-dev \
+              libcapstone-dev libfreetype-dev libcurl4-openssl-dev libuv1-dev zlib1g-dev \
+              libegl-dev libgl-dev libgles-dev libx11-dev libxext-dev libxrandr-dev \
+              libxcursor-dev libxfixes-dev libxi-dev libxss-dev libxtst-dev \
+              libxkbcommon-dev libasound2-dev libudev-dev libdbus-1-dev
+            if [ "${{ steps.ps1_source_cache.outputs.cache-hit }}" = true ]; then
+              python3 "$GITHUB_WORKSPACE/ps1/tools/redux_cache.py" verify /opt/ps1emu \
+                --recipe "$GITHUB_WORKSPACE/tools/dev_setup.sh"
+              echo 'mode=verified cached source build via tools/dev_setup.sh redux' > "$RUNNER_TEMP/ps1-emulator-provenance.txt"
+            else
+              JOBS=2 sh "$GITHUB_WORKSPACE/tools/dev_setup.sh" redux
+              python3 "$GITHUB_WORKSPACE/ps1/tools/redux_cache.py" seal /opt/ps1emu \
+                --recipe "$GITHUB_WORKSPACE/tools/dev_setup.sh"
+              echo 'mode=source build via tools/dev_setup.sh redux' > "$RUNNER_TEMP/ps1-emulator-provenance.txt"
+            fi
+            test "$(cat /opt/ps1emu/redux.commit)" = "$pinned_commit"
+            test "$(git -C /opt/ps1emu/src rev-parse HEAD)" = "$pinned_commit"
+            emulator=/opt/ps1emu/pcsx-redux
+            bios=/opt/ps1emu/openbios.bin
+            export LD_LIBRARY_PATH="/opt/ps1emu/runtime-lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+            echo "LD_LIBRARY_PATH=$LD_LIBRARY_PATH" >> "$GITHUB_ENV"
+            ldd "$emulator" > "$RUNNER_TEMP/ps1-emulator-libraries.txt"
+            if grep -q 'not found' "$RUNNER_TEMP/ps1-emulator-libraries.txt"; then
+              cat "$RUNNER_TEMP/ps1-emulator-libraries.txt"
+              exit 1
+            fi
+            echo 'source=true' >> "$GITHUB_OUTPUT"
+            sha256sum /opt/ps1emu/source-cache.json >> "$RUNNER_TEMP/ps1-emulator-provenance.txt"
+            git -C /opt/ps1emu/src submodule status --recursive >> "$RUNNER_TEMP/ps1-emulator-provenance.txt"
+          else
+            exit "$archive_status"
+          fi
+          test -x "$emulator" && test -s "$bios"
+          echo "commit=$pinned_commit" >> "$RUNNER_TEMP/ps1-emulator-provenance.txt"
+          sha256sum "$emulator" "$bios" >> "$RUNNER_TEMP/ps1-emulator-provenance.txt"
+          cat "$RUNNER_TEMP/ps1-emulator-provenance.txt"
+          echo "PS1_EMULATOR=$emulator" >> "$GITHUB_ENV"
+          echo "PS1_BIOS=$bios" >> "$GITHUB_ENV"
+      - name: Save the verified emulator before gameplay checks
+        if: ${{ steps.ps1_emulator.outputs.archive == 'true' && steps.ps1_emulator_cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ${{ runner.temp }}/ps1-emulator-cache/redux.zip
+          key: ${{ steps.ps1_emulator_cache.outputs.cache-primary-key }}
+      - name: Save the verified source emulator before gameplay checks
+        if: ${{ steps.ps1_emulator.outputs.source == 'true' && steps.ps1_source_cache.outputs.cache-hit != 'true' }}
+        uses: actions/cache/save@v4
+        with:
+          path: /opt/ps1emu
+          key: ${{ steps.ps1_source_cache.outputs.cache-primary-key }}
+      - name: Play all five exact GPU district days and cold-reopen both branches
+        run: |
+          python3 - <<'PYCODE'
+          import sys
+          sys.path.insert(0, 'sequel/ports/ps1')
+          from test_card import *
+
+          def resume():
+              a = argparse.Namespace(emu=os.environ['PS1_EMULATOR'], bios=os.environ['PS1_BIOS'])
+              build = Path('sequel/ports/ps1/build-district-gpu').resolve()
+              fixtures = Path('sequel/ports/ps1/district-fixtures').resolve()
+              out = Path('sequel/ports/ps1/district-proof').resolve()
+              out.mkdir()
+              card = out / 'field.mcd'
+              initial = seed_card()
+              runs = []
+              previous_state = None
+              save = "press START\nexpect-log Hoof: save ok\n"
+              # District calls do not pass a relief stage; keep checkpoint closure complete.
+              score = None
+              initial_funds = None
+              def boot(name, body, status=1, enter=True):
+                  folder = out / name
+                  folder.mkdir()
+                  # A private configuration with working defaults prevents emulators
+                  # prompting for a first-run setup or reusing somebody else's card.
+                  (folder / "pcsx.json").write_text("{}\n")
+                  script = out / (name + ".txt")
+                  script.write_text(f"wait 5\nexpect-log Hoof: title load={status}\ndshot title\n" +
+                                    ("press A\nwait 3\n" if enter else "") + route(body))
+                  trace = {"HOOF_TRACE_INPUT": "1"} if name == "district-outing" else {}
+                  subprocess.run([sys.executable, str(ROOT / "ps1/harness/run.py"),
+                                  "--cue", str(build / "hoof.cue"), "--map", str(build / "hoof.map"),
+                                  "--out", str(folder), "--script", str(script), "--card", str(card),
+                                  "--emu", a.emu, "--bios", a.bios],
+                                 env=dict(os.environ, SDL_AUDIODRIVER="dummy", LIBGL_ALWAYS_SOFTWARE="1", **trace),
+                                 check=True)
+                  raw = card.read_bytes()
+                  assert len(raw) == 16 * BLOCK and raw[BLOCK:2 * BLOCK] == initial[BLOCK:2 * BLOCK]
+                  assert raw[SECTOR:2 * SECTOR] == initial[SECTOR:2 * SECTOR]
+                  states = snapshots((folder / "tty.log").read_text(errors="replace"))
+                  (folder / "card.mcd").write_bytes(raw)
+                  runs.append({"name": name, "states": states, "card_sha256": hashlib.sha256(raw).hexdigest(),
+                               "shots": [p.name for p in sorted(folder.glob("*.png"))]})
+                  return states
+
+              def checkpoint(name, body, stage=None, actor=None):
+                  nonlocal previous_state
+                  before = card.read_bytes()
+                  prior = records(before)
+                  generation = max(prior)
+                  states = boot(name, body + save)
+                  assert states[0] == previous_state, f"{name}: cold boot changed the saved state"
+                  after = card.read_bytes()
+                  found = records(after)
+                  assert set(found) == {generation, generation + 1}, f"{name}: one save must advance one generation"
+                  old_slot = prior[generation]
+                  assert after[old_slot*BLOCK:(old_slot+1)*BLOCK] == before[old_slot*BLOCK:(old_slot+1)*BLOCK], \
+                      f"{name}: the previous committed card block changed"
+                  previous_state = states[-1]
+                  expect(previous_state, generation=generation+1, flags=255, survey=60, archive=80, stock=0,
+                         collector=0, custodian=0xFFFFFFFF, analyst=1)
+                  if actor is not None:
+                      expect(previous_state, actor=actor)
+                  wire = newest(after)
+                  if stage is not None:
+                      assert wire[489:492] == bytes(stage)
+                      assert wire[460:464] == (b"HFX5" if stage[0] else b"HFX4")
+                      assert wire[464:488] == score and wire[488] == 1
+                      assert home_snapshot(wire)["funds"] == initial_funds + (20 if stage[0] == 4 else 0)
+                  if name.startswith("relief-"):
+                      prior_payload = newest(before)
+                      check_relief_no_day(prior_payload, wire, 20 if wire[489] == 4 and prior_payload[489] != 4 else 0)
+                      assert not home_events((out / name / "tty.log").read_text(errors="replace")), \
+                          f"{name}: story visits or cancelling work plans spent a household day"
+                  return wire
+              district_summary = {}
+              for branch, source, plans in (("market", "home-day-cancel", ("bulk", "shift")),
+                                              ("household", "home-work-day", ("learn", "personal", "outing"))):
+                  card.write_bytes((fixtures / source / "card.mcd").read_bytes())
+                  previous_state = snapshots((fixtures / source / "tty.log").read_text(errors="replace"))[-1]
+                  before = newest(card.read_bytes())
+                  assert struct.unpack_from("<HH", before, 436) == (216, 864) and \
+                         struct.unpack_from("<I", before, 40)[0] == (0 if branch == "market" else 1), \
+                      f"{branch}: district routes require their earned PS1 home checkpoint"
+                  for plan in plans:
+                      name = f"district-{plan}"
+                      # The earned PS1 card is at x216; the shared route starts at x220.
+                      # press holds RIGHT for one game tick, then releases for one tick.
+                      body = ("press RIGHT\n" if plan == plans[0] else "") + plan_route(plan).replace(save, "")
+                      after = checkpoint(name, body, actor=0)
+                      state = check_district_day(before, after, plan)
+                      log = (out / name / "tty.log").read_text(errors="replace")
+                      events = home_events(log)
+                      assert len(events) == 1 and events[0][:4] == (plan, state["day"], state["food"], state["serial"])
+                      assert home_preview_events(log) == [(PLAN_RESULTS[plan], state["day"], state["funds"], state["food"])]
+                      assert (out / name / f"{plan}-plan.png").read_bytes() == \
+                             (out / name / f"{plan}-preview-returned.png").read_bytes()
+                      district_summary[plan] = state
+                      before = after
+                  plan = plans[-1]
+                  name = f"district-{branch}-restart"
+                  after = checkpoint(name, restart_route(plan).replace(save, ""), actor=0)
+                  district_summary[name] = check_district_restart(before, after)
+                  assert not home_events((out / name / "tty.log").read_text(errors="replace"))
+                  assert (out / f"district-{plan}" / f"{plan}-household.png").read_bytes() == \
+                         (out / name / f"{plan}-restored-household.png").read_bytes()
+              (out / "district-plans-state.json").write_text(json.dumps(district_summary, indent=2) + "\n")
+
+          if __name__ == '__main__':
+              resume()
+          PYCODE
+      - name: Preserve actual GPU district route evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hoof-bip17-ps1-gpu-district-evidence
+          path: |
+            sequel/ports/ps1/district-proof/
+            ${{ runner.temp }}/ps1-emulator-provenance.txt

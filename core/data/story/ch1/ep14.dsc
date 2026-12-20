@@ -96,6 +96,7 @@ script e14_grampy
   give ITEM_SALAD
   [R8]
   say grampy NEUTRAL "These seeds came over the / fence years back. Never / asked who threw 'em."
+  say grampy "He whistled. I whistled / back. Tomatoes came up. / Best chat I ever had."
   [MUTE 21]
   [R13]
   say grampy SLEEPY "...where was I?"

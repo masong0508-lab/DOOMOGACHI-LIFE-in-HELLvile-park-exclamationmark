@@ -31,14 +31,38 @@ enum { B_WORLD = 0, B_GLOW = B_WORLD + WORLD_SLOTS * 32, B_FX = B_GLOW + GLOW_SL
        B_CLOUD = B_FX + 256, B_SPRITE = B_CLOUD + 64, B_END = B_SPRITE + 2048 };
 
 static unsigned base;
-static uint32_t buf[128 * 128];
+static uint32_t buf[128 * 128] __attribute__((aligned(64)));
 static unsigned uploads;
 
 static struct { int16_t id; const uint8_t *pix; T3Tex t; } world[WORLD_SLOTS], glow[GLOW_SLOTS];
 static unsigned world_next, glow_next;
 static T3Tex fx, cloud, sprites;
-static struct { uint32_t uid; const uint8_t *pix; uint32_t used; uint16_t w, h; uint8_t scale; } slot[SPRITE_SLOTS];
+static struct { uint32_t uid; const uint8_t *pix; uint32_t used; uint16_t w, h; } slot[SPRITE_SLOTS];
 static uint32_t sprite_clock;
+/* Upload precedes submission. Nothing referenced by the current GIF
+ * packet can be recycled until the following frame. */
+static uint8_t pinned[SPRITE_SLOTS], world_pin[WORLD_SLOTS], glow_pin[GLOW_SLOTS];
+static int exhausted;
+
+void t3_tex_begin_frame(void)
+{
+    memset(pinned, 0, sizeof pinned);
+    memset(world_pin, 0, sizeof world_pin);
+    memset(glow_pin, 0, sizeof glow_pin);
+    exhausted = 0;
+}
+
+int t3_tex_exhausted(void) { return exhausted; }
+
+static unsigned unused_slot(uint8_t *pins, unsigned n, unsigned *next)
+{
+    for (unsigned k = 0; k < n; ++k) {
+        unsigned i = (*next)++ % n;
+        if (!pins[i]) { pins[i] = 1; return i; }
+    }
+    exhausted = 1;
+    return n;
+}
 
 const T3Rect t3_fx_rect[FX_COUNT] = {
     [FX_BLOB] = {0, 0, 32, 32},   [FX_GLOW] = {32, 0, 32, 32},  [FX_SPARK] = {64, 0, 32, 32},
@@ -238,9 +262,11 @@ const T3Tex *t3_world_tex(int tex_id, uint16_t time)
     for (unsigned i = 0; i < WORLD_SLOTS; ++i)
         if (world[i].id == tex_id) {
             if (world[i].pix != pix) { world[i].pix = pix; send_art(&world[i].t, pix); }
+            world_pin[i] = 1;
             return &world[i].t;
         }
-    unsigned i = world_next++ % WORLD_SLOTS;
+    unsigned i = unused_slot(world_pin, WORLD_SLOTS, &world_next);
+    if (i == WORLD_SLOTS) return NULL;
     world[i].id = (int16_t)tex_id;
     world[i].pix = pix;
     send_art(&world[i].t, pix);
@@ -293,10 +319,12 @@ const T3Tex *t3_glow_tex(int tex_id, uint16_t time)
     const uint8_t *pix = texture_pixels(tex_id, time);
     if (!pix) return 0;
     for (unsigned i = 0; i < GLOW_SLOTS; ++i)
-        if (glow[i].id == tex_id && glow[i].pix == pix) return &glow[i].t;
+        if (glow[i].id == tex_id && glow[i].pix == pix) { glow_pin[i] = 1; return &glow[i].t; }
     unsigned i;
     for (i = 0; i < GLOW_SLOTS && glow[i].id != tex_id; ++i) {}
-    if (i == GLOW_SLOTS) i = glow_next++ % GLOW_SLOTS;
+    if (i == GLOW_SLOTS) i = unused_slot(glow_pin, GLOW_SLOTS, &glow_next);
+    if (i == GLOW_SLOTS) return NULL;
+    glow_pin[i] = 1;
     glow[i].id = (int16_t)tex_id;
     glow[i].pix = pix;
     for (int k = 0; k < 64 * 64; ++k) buf[k] = glow_texel(tex_id, pix[k]);
@@ -314,12 +342,11 @@ unsigned t3_tex_uploads(void) { unsigned n = uploads; uploads = 0; return n; }
  * pixels; otherwise copy it 1:1 (props up to 62 pixels), or sample it down.
  * Clear texels take the colour of an opaque neighbour so bilinear
  * filtering leaves no dark fringe; their alpha stays clear. */
-static void bake_sprite(const DoomoImage *img, unsigned *ow, unsigned *oh, uint8_t *scale)
+static void bake_sprite(const DoomoImage *img, unsigned *ow, unsigned *oh)
 {
     unsigned w = img->w, h = img->h;
-    memset(buf, 0, sizeof buf);
+    for (unsigned j = 0; j < SLOT * SLOT; ++j) buf[j] = 0;
     if (w * 2 <= SLOT - 2 && h * 2 <= SLOT - 2) {
-        *scale = 2;
         for (unsigned y = 0; y < h; ++y) for (unsigned x = 0; x < w; ++x) {
             const uint8_t *p = img->pix;
             uint8_t e = p[y * w + x];
@@ -340,7 +367,6 @@ static void bake_sprite(const DoomoImage *img, unsigned *ow, unsigned *oh, uint8
         unsigned sw = w, sh = h;
         if (w > SLOT - 2) w = SLOT - 2;
         if (h > SLOT - 2) h = SLOT - 2;
-        *scale = 1;
         for (unsigned y = 0; y < h; ++y) for (unsigned x = 0; x < w; ++x) {
             uint8_t e = img->pix[(y * sh / h) * sw + x * sw / w];
             if (e) buf[(1 + y) * SLOT + 1 + x] = ink(e, 128);
@@ -359,32 +385,31 @@ static void bake_sprite(const DoomoImage *img, unsigned *ow, unsigned *oh, uint8
     *oh = h;
 }
 
-const T3Tex *t3_sprite_tex(const DoomoImage *img, float uv[4], float *texels_per_pixel)
+const T3Tex *t3_sprite_tex(const DoomoImage *img, float uv[4])
 {
-    unsigned i, pick = 0;
+    unsigned i, pick = SPRITE_SLOTS;
     ++sprite_clock;
     for (i = 0; i < SPRITE_SLOTS; ++i)
         if (slot[i].uid == img->uid && slot[i].pix == img->pix && img->uid) break;
     if (i == SPRITE_SLOTS) {
-        for (i = 1; i < SPRITE_SLOTS; ++i)
-            if (slot[i].used < slot[pick].used) pick = i;
+        for (i = 0; i < SPRITE_SLOTS; ++i)
+            if (!pinned[i] && (pick == SPRITE_SLOTS || slot[i].used < slot[pick].used)) pick = i;
+        if (pick == SPRITE_SLOTS) { exhausted = 1; return NULL; }
         i = pick;
         unsigned w, h;
-        uint8_t scale;
-        bake_sprite(img, &w, &h, &scale);
+        bake_sprite(img, &w, &h);
         slot[i].uid = img->uid;
         slot[i].pix = img->pix;
         slot[i].w = (uint16_t)w;
         slot[i].h = (uint16_t)h;
-        slot[i].scale = scale;
         t3_upload(sprites.tbp, ATLAS, (i % 8) * SLOT, (i / 8) * SLOT, SLOT, SLOT, buf, 1);
         ++uploads;
     }
+    pinned[i] = 1;
     slot[i].used = sprite_clock;
     uv[0] = (float)((i % 8) * SLOT + 1);
     uv[1] = (float)((i / 8) * SLOT + 1);
     uv[2] = uv[0] + slot[i].w;
     uv[3] = uv[1] + slot[i].h;
-    *texels_per_pixel = slot[i].scale == 2 ? 2.0f : (float)slot[i].w / (float)img->w;
     return &sprites;
 }

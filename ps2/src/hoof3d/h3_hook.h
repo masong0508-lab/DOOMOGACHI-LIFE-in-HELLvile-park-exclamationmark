@@ -1,5 +1,5 @@
 /* The GS field replaces park_view.c's indexed field on PS2 builds made
- * with PS2_FIELD=gs (the default), through the shared view hook
+ * with PS2_FIELD=gs (opt-in), through the shared view hook
  * (sequel/slice/field3d/f3_hook.c). With the GS field unavailable the
  * hook draws the old field. */
 #ifndef H3_HOOK_H

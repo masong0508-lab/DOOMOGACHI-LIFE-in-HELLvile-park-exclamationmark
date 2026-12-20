@@ -31,5 +31,23 @@ int main(void)
     assert(gpu.used==0);
     hoof_ps1_gpu_rect(&gpu,239,123,20,20,0);
     assert(gpu.used==4 && words[3]==0x00010001);
+    uint16_t atlas[HOOF_GPU_ATLAS_W*HOOF_GPU_ATLAS_H];
+    hoof_ps1_gpu_atlas(atlas);
+    for (unsigned i=0;i<sizeof atlas/sizeof *atlas;i++)
+        assert(atlas[i] && !(atlas[i]&0x8000));
+    const HoofPs1Vertex wall[]={{32,40,220},{90,40,220},{90,72,220},{32,72,220}};
+    for (unsigned m=HOOF_GPU_ROOF;m<=HOOF_GPU_SIDING;m++) {
+        hoof_ps1_gpu_begin(&gpu,words,64);
+        assert(hoof_ps1_gpu_quad(&gpu,wall,0x4631,m));
+        assert(gpu.used==20 && !gpu.overflow);
+        assert((words[1]&255u)>(words[7]&255u));
+        assert((words[1]&0xffffff)==(words[11]&0xffffff));
+        assert((words[7]&0xffffff)==(words[14]&0xffffff));
+        for (int tri=0;tri<20;tri+=10) for (int i=3;i<=9;i+=3) {
+            unsigned uv=words[tri+i];
+            assert((uv&255u)/16==m && (uv&255u)<HOOF_GPU_ATLAS_W);
+            assert(((uv>>8)&255u)<HOOF_GPU_ATLAS_H);
+        }
+    }
     puts("Hoof PS1 field GP0: clipping, packet links, Gouraud texturing, guard and overflow");
 }

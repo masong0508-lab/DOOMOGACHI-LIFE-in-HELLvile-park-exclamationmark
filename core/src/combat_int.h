@@ -142,8 +142,8 @@ typedef struct PlayerX {
     int     lift_wait;
     int     lava_t;
     int     dead_t;
-    int     tap_dir, tap_t;  /* double-tap detection */
-    int     fire_buf;        /* buffered trigger press (feel) */
+    int     roll_angle, roll_buf; /* queued world direction and ticks left */
+    int     fire_buf;        /* buffered trigger press */
     int     turn_vel;        /* smoothed turn rate (feel) */
     int     cam_x, cam_y, cam_z;   /* third-person camera (fix16) */
     int     cam_ok;
@@ -194,6 +194,15 @@ extern CombatCtl     combat_ctl;
 extern DoomoCombatStats combat_st;
 extern DmgNum        combat_dmgnums[DMGNUM_MAX];
 extern DoomoWeaponStats combat_ws;   /* stats of the equipped weapon */
+
+enum { ROLL_RECOVERY = 26, ACTION_BUFFER = 6 };
+
+/* The last third of a reload, capped at twelve ticks. The HUD and
+ * trigger use the same boundary, including on modified weapons. */
+static inline int combat_reload_window(void)
+{
+    return DOOMO_CLAMP((combat_ws.reload + 2) / 3, 3, 12);
+}
 
 /* ---- world queries (actor.c) ---- */
 int  cw_floor(int cx, int cy);                   /* world units */

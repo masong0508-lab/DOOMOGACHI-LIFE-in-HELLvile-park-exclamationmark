@@ -24,6 +24,9 @@ script s47_cook
   say nana HAPPY "Sweet pea! Charlotte / brought cookies. Burnt. / On PURPOSE. Bless her."
   [R5]
   say ID_CHARLOTTE HAPPY "Thirty years of burnt / cookies through a loose / brick.//She always wrote back."
+  jifn SF_NANA_SPOONS cook
+  say nar "Nana slides two spoons / over. You play the tin. / @E taps the last note."
+cook:
   push cooking 0
   [R8]
   say nar "Both kinds of cookie on / one plate. Everybody takes / one of each. CRUNCH."
@@ -34,6 +37,16 @@ script s47_fish
   sfx SFX_SPLASH
   say nar "The Lake of Fire. Hillvile / kids fish beside Hellvile / kids. Nothing bites."
   [R8]
+  say ID_WHEEZLE HAPPY "Watch the float. When it / dives, pull! If it just / twitches, that's a wink."
+  push minigame SMG_A_BOBBER
+  jlt v0 1 away
+  say nar "You reel in Gerald. He / spits out a ticket for / the comedy tent."
+  say ID_WHEEZLE HAPPY "Two seats! One for me, / one for the bowl."
+  befriend ID_WHEEZLE 2
+  jmp release
+away:
+  say nar "Gerald steals the bait. / Then he comes back and / tips you a breadcrumb."
+release:
   say nar "Gerald the goldfish swims / past. In the lava. He is / fine."
   [R13]
   say nar "He's having a great day. / Better than yours, frankly."
@@ -41,6 +54,7 @@ script s47_fish
 end
 
 script s47_photo
+  call s47_frame
   sfx SFX_SHWIP
   say ID_SHUTTERBUG HAPPY "Everybody squeeze in! Both / sides! Big smiles! Bigger! / Horns in!"
   [R8]
@@ -54,6 +68,7 @@ end
 
 # (chain I done, S133: EXORCISM UNFAILED)
 script s47_photo_home
+  call s47_frame
   sfx SFX_SHWIP
   say ID_SHUTTERBUG HAPPY "Everybody squeeze in! Both / sides! Big smiles! Bigger! / Horns in!"
   [R8]
@@ -73,6 +88,15 @@ ghost:
   [R5]
 setup:
   sfx SFX_TIK
+  say hattie HAPPY "Same deal as the bench. / You're my rimshot. / Wait for it."
+  push timing pattern=rimshot skin=laugh
+  jge v0 2 hit
+  say nar "A cricket chirps. Haze / leans into the mic and / chirps back."
+  jmp joke
+hit:
+  say nar "Haze catches the beat. / The front row leans in."
+  befriend haze 2
+joke:
   say hattie NEUTRAL "So. {..}We don't talk about / the other side."
   [R13]
   say hattie HAPPY "{big}Because we're STANDING / in it!{/}"
@@ -155,6 +179,9 @@ crowded:
   say vex SAD "I'm selling plain water / vapes now. They're terrible."
   say bonejangles HAPPY "Clack! I'm booking kids' / parties again! Pizza, cake, / a dance I can't stop."
   [R5]
+  jifn SF_TALLY_THAT_WAS_ME count
+  say nar "Tallyworn writes his / name first. You get to / underline it. Twice."
+count:
   say tallyworn HAPPY "Day one."
   jif SF_WEAPON_BRUTAL bonk
   say rivet HAPPY "Enough speeches! Hit it!"
@@ -165,4 +192,17 @@ end
 
 script s47_stall_idle
   say nar "STALL COMPLETE! The / festival runs fine without / you now. Rude, but nice."
+end
+
+# The photographer's own wish at the summit was to be in a photo.
+script s47_frame
+  choice nar "Who takes the photo?" { "Set the timer" -> timer ; "Let Shutterbug" -> shoot }
+timer:
+  say ID_SHUTTERBUG SHOCK "Wait. I'm IN this one?"
+  say nar "You make room. His smile / takes up three places."
+  befriend ID_SHUTTERBUG 2
+  end
+shoot:
+  say ID_SHUTTERBUG HAPPY "I know my best angle."
+  say nar "He aims at the chrome / kettle. A little grin / appears in the corner."
 end

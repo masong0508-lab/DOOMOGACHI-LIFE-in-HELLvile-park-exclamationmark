@@ -17,6 +17,7 @@
  */
 #include "doomo/doomo.h"
 #include "doomo/tips.h"
+#include "doomo/lang.h"
 #include "doomo/plat_ext.h"             /* SP4: plat_dots */
 
 #define LW PET_LCD_W                 /* LCD size in dots (64 x 44)        */
@@ -66,7 +67,12 @@ static struct {
 } S;
 int pet_story_marks(void);              /* S3: pet_gfx.c */
 #define PET_ARG_BOSS 1                  /* S3: story_ch34.h */
-#define BOSS_TICKS 900                  /* 30 s, then it is over either way */
+#define BOSS_TICKS 900                  /* 30 s, then the neighbours join in */
+
+int pet_rescue_calm(void)
+{
+    return S.mode == M_BOSS && S.won_t && S.calm >= 100;
+}
 
 static int spr_keys[PET_CANVASES] = { -9999, -9999, -9999, -9999 };   /* what the canvases hold */
 static uint32_t spr_used[PET_CANVASES], spr_clock;                   /* when each was last drawn */
@@ -480,7 +486,12 @@ static void pet_update(void)
             else if (++S.need_t > 60) { S.calm -= 5; S.need = -1; audio_sfx(SFX_SAD); }
         }
         S.calm = DOOMO_CLAMP(S.calm, 0, 100);
-        if (S.calm >= 100 || S.mt >= BOSS_TICKS) { S.won_t = 1; audio_sfx(SFX_EVOLVE); }
+        if (S.calm >= 100 || S.mt >= BOSS_TICKS) {
+            S.won_t = 1;
+            S.need = -1;
+            S.fy[0] = S.fy[1] = S.fy[2] = -1;
+            audio_sfx(pet_rescue_calm() ? SFX_EVOLVE : SFX_BEEP);
+        }
         break; }                                           /* --- end S3 --- */
     case M_DEX:
         if (btn_repeat(BTN_RIGHT)) { S.dex_sel = (S.dex_sel + 1) % PET_FORM_COUNT; press_fx(0); }
@@ -1119,7 +1130,8 @@ static void draw_boss(uint32_t t)
     lcd_background(0);
     lcd_bits(fx, 1, fear_bits, 6, 8, 1);
     if (!S.won_t && (t / 20) & 1) lcd_text(fx + 10, 1, "hee", 2);
-    render_cached(pet_form_now(), S.won_t ? PET_ANIM_HAPPY : S.calm < 40 ? PET_ANIM_ANGRY : PET_ANIM_SAD);
+    render_cached(pet_form_now(), pet_rescue_calm() ? PET_ANIM_HAPPY :
+                  !S.won_t && S.calm < 40 ? PET_ANIM_ANGRY : PET_ANIM_SAD);
     lcd_sprite(LW / 2 - PET_SPR / 2, 6, spr, 0, 0);
     for (k = 0; k < 3; k++)
         if (S.fy[k] >= 0) lcd_bits(4 + k * 25, S.fy[k], skull_bits, 6, 7, 1);
@@ -1127,7 +1139,7 @@ static void draw_boss(uint32_t t)
     if (S.need >= 0 && ((t / 6) & 1))
         lcd_bits(LW - 9, 9, S.need == 0 ? meal_bits : S.need == 1 ? heart_bits : ball_bits, 6, 8, 1);
     draw_gauge(LH - 7, S.calm);
-    if (S.won_t) lcd_text_center(LH / 2 - 4, "beep.", 1);
+    if (S.won_t) lcd_text_center(LH / 2 - 4, pet_rescue_calm() ? "beep." : "bep?", 1);
 }
 /* --- end S3 --- */
 
@@ -1169,7 +1181,16 @@ static void pet_prompts(void)
     case M_EVOLVE: PR(BTN_A, 0, "OK"); break;
     case M_DEAD: if (S.mt > 40) PR(BTN_A, 0, "New egg"); PR(BTN_B, 1, "Back"); break;
     case M_DEX: PR(BTN_LEFT | BTN_RIGHT, 1, "Form"); PR(BTN_UP | BTN_DOWN, 2, "Line"); PR(BTN_B, 0, "Back"); break;
-    case M_BOSS: PR(BTN_LEFT | BTN_RIGHT, 0, "Shield"); PR(BTN_A, 1, "Feed / hold / play"); break;
+    case M_BOSS:
+        if (S.won_t) {
+            if (S.won_t > 20) PR(BTN_A, 0, "OK");
+        } else {
+            PR(BTN_LEFT | BTN_RIGHT, 0, lang_get() == LANG_ES ? "Escudo" : "Shield");
+            if (S.need >= 0)
+                PR(BTN_A, 1, S.need == 0 ? "Feed" : S.need == 2 ? "Play" :
+                   lang_get() == LANG_ES ? "Abrazar" : "Hold close");
+        }
+        break;
     default: break;
     }
 #undef PR

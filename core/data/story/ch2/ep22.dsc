@@ -120,7 +120,29 @@ end
 
 script e22_report
   say bloom NEUTRAL "Show me what you've got. / Slowly. I'm writing."
-  say bloom "Grape. \"We.\" Late shadows. / It's not a bug. It's in / the air."
+  # Read the actual three pieces of evidence, in case-board order.
+  native CB_C12 C12A_CLUES 1
+  jlt v2 1 voices
+  say bloom "Grape in plain water. / Cross off the cook. / Keep the spoon."
+voices:
+  native CB_C12 C12A_CLUES 2
+  jlt v2 1 shadow
+  say bloom "Two voices, one throat. / That's a crowded throat."
+shadow:
+  native CB_C12 C12A_CLUES 3
+  jlt v2 1 bell
+  say bloom "A late shadow. Look at / the photo. The smoke / moves first."
+bell:
+  native CB_C12 C12A_CLUES 4
+  jlt v2 1 drawing
+  say bloom "A bell that rings / backwards. Something / breathed the note in."
+drawing:
+  native CB_C12 C12A_CLUES 5
+  jlt v2 1 map
+  say bloom "A crown on every cloud. / Same teeth, too. That's / quite a smile."
+map:
+  say nar "Three pins on her map. / Bloom draws a line from / each to the fountain."
+  say bloom "The mist blows past all / three. Whatever this is, / we're breathing it."
   say bloom "Let me take your pulse."
   sfx SFX_TIK
   say nar "(Her hand is VERY cold. / Like a fridge with a / medical degree.)"
@@ -132,7 +154,7 @@ script e22_report
   [HOLD 13]
   say bloom SAD "I've seen this before.{..} / {d}Somewhere else.{punch}" [HEART]
   [HOLD 13]
-  say bloom NEUTRAL "Go home, @P. Get some / sleep. I'll keep looking."
+  say bloom NEUTRAL "Sleep at home, @P. / Watch the furniture. / I'll watch the fountain."
   native CB_C12 C12A_STEP 3
 end
 

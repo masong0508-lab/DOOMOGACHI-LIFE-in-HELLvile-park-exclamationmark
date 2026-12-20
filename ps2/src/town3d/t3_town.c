@@ -225,14 +225,20 @@ static void bake_buildings(void)
         }
         int w = k->x1 - k->x0 + 1, h = k->y1 - k->y0 + 1;
         /* The main wall material: the most common non-door wall. */
+        /* One count per cell, instead of rescanning an entire block for
+         * every brick. Keep the first material in scan order on ties. */
         int best = c->wall, best_n = 0;
+        uint16_t counts[256] = {0};
+        uint8_t order[256];
+        int kinds = 0;
         for (int yy = k->y0; yy <= k->y1; ++yy) for (int xx = k->x0; xx <= k->x1; ++xx) {
             if (comp_of[yy * map->w + xx] != comp_count) continue;
-            int t = cell(xx, yy)->wall, cnt = 0;
-            if (t == TEX_DOOR_CUTE || t == TEX_DOOR_HELL) continue;
-            for (int y2 = k->y0; y2 <= k->y1; ++y2) for (int x2 = k->x0; x2 <= k->x1; ++x2)
-                cnt += comp_of[y2 * map->w + x2] == comp_count && cell(x2, y2)->wall == t;
-            if (cnt > best_n) { best_n = cnt; best = t; }
+            uint8_t t = cell(xx, yy)->wall;
+            if (t != TEX_DOOR_CUTE && t != TEX_DOOR_HELL && !counts[t]++) order[kinds++] = t;
+        }
+        for (int j = 0; j < kinds; ++j) {
+            int t = order[j];
+            if (counts[t] > best_n) { best_n = counts[t]; best = t; }
         }
         k->tex = (uint8_t)best;
         k->roof = RF_FLAT;
@@ -556,6 +562,7 @@ static void ground_cell(int cx, int cy, const DoomoCell *c)
 {
     float z = (float)floor_z(c, cx, cy), x0 = cx * (float)CELL, y0 = cy * (float)CELL;
     float dark = c->light && c->light < 8 ? 0.55f + 0.05f * c->light : 1.0f;
+    dark *= 1.0f - 0.065f * day;
     CV v[9];
     for (int j = 0; j < 3; ++j) for (int i = 0; i < 3; ++i) {
         WV w = {x0 + i * 32.0f, y0 + j * 32.0f, z, (x0 + i * 32.0f) * (1.0f / CELL), (y0 + j * 32.0f) * (1.0f / CELL), {0, 0, 0, 128}};
@@ -953,7 +960,6 @@ static void fence_cell(int cx, int cy, const DoomoCell *c)
 
 /* ---- Visible cells ------------------------------------------------------- */
 enum { MAX_VIS = 900 };
-static uint16_t vis_cell[MAX_VIS];
 static int16_t vis_x[MAX_VIS], vis_y[MAX_VIS];
 static unsigned vis_n;
 
@@ -980,7 +986,6 @@ static void visible_cells(int vw, int vh)
         for (int x = (f.x - half) >> 6; x <= (f.x + half) >> 6 && vis_n < MAX_VIS; ++x) {
             vis_x[vis_n] = (int16_t)x;
             vis_y[vis_n] = (int16_t)row;
-            vis_cell[vis_n] = 0;
             ++vis_n;
         }
     }
@@ -1069,8 +1074,8 @@ static void sprite_screen(const DoomoBillboard *b, int mirror_z, int *ok, float 
         if (d < NEAR) d = NEAR;
         rz[k] = ZK / d;
     }
-    float tpp;
-    *tex = t3_sprite_tex(im, uv, &tpp);
+    *tex = t3_sprite_tex(im, uv);
+    if (!*tex) return;
     if (b->flags & BB_FLIPX) { float s = uv[0]; uv[0] = uv[2]; uv[2] = s; }
     if (mirror_z) { float s = uv[1]; uv[1] = uv[3]; uv[3] = s; }
     out_v[0][0] = left; out_v[0][1] = top; out_v[0][2] = rz[0];
@@ -1636,7 +1641,7 @@ static void collect_props(const DoomoOverworldView *v)
         Prop *p = &props[prop_count++];
         p->x = b->x / 65536.0f; p->y = b->y / 65536.0f - 8;  /* the story adds 8 to put feet in front */
         p->z = (float)floor_z(cell(cx, cy), cx, cy);
-        p->seed = hash((uint32_t)(b->x ^ (b->y << 3)));
+        p->seed = hash((uint32_t)b->x ^ ((uint32_t)b->y << 3));
         p->kind = (uint8_t)k;
         p->near_water = is_water(cell(cx, cy + 1)) || is_water(cell(cx + 1, cy)) || is_water(cell(cx - 1, cy));
     }
@@ -1653,7 +1658,7 @@ static int textures_in_view(int *list, int max)
         int t[4] = {0, 0, 0, 0};
         if (is_building(c)) {
             t[0] = c->wall; t[1] = upper_tex(c->wall, cx, cy);
-            if (comp_of[cy * map->w + cx] == 0xff || comps[comp_of[cy * map->w + cx]].roof == RF_FLAT || (unsigned)cx >= map->w)
+            if (comp_of[cy * map->w + cx] == 0xff || comps[comp_of[cy * map->w + cx]].roof == RF_FLAT)
                 t[2] = roof_tex(c);
             else { t[2] = comps[comp_of[cy * map->w + cx]].rtex; if (comps[comp_of[cy * map->w + cx]].flags & CF_CHIMNEY) t[3] = TEX_PASTEL_BRICK; }
         } else if (!is_water(c)) {
@@ -1678,7 +1683,7 @@ static void draw_world(void)
     }
     for (int k = 0; k < nt; ++k) {
         int tex = texs[k];
-        const T3Tex *t = t3_world_tex(tex, map->time);
+        const T3Tex *t = t3_world_tex(tex, view->time);
         if (!t) continue;
         bind(t, M_OPAQUE, 0, H3_TRI);
         for (unsigned i = 0; i < vis_n; ++i) {
@@ -1736,7 +1741,7 @@ static void draw_trees(void)
 static void draw_greenery_ground(void)
 {
     /* Ground under trees, hedges and fences (they are walls in the map). */
-    const T3Tex *g = t3_world_tex(TEX_GRASS, map->time);
+    const T3Tex *g = t3_world_tex(TEX_GRASS, view->time);
     if (!g) return;
     bind(g, M_OPAQUE, 0, H3_TRI);
     for (unsigned i = 0; i < vis_n; ++i) {
@@ -1785,7 +1790,7 @@ static void awnings(void)
         if (c->wall != TEX_SHOP_FRONT && c->wall != TEX_CAFE_FRONT) continue;
         const DoomoCell *s = cell(cx, cy + 1);
         if (is_building(s)) continue;
-        const T3Tex *t = t3_world_tex(c->wall, map->time);
+        const T3Tex *t = t3_world_tex(c->wall, view->time);
         if (!t) continue;
         bind(t, M_OPAQUE, 0, H3_TRI);
         float base = (float)floor_z(c, cx, cy), x0 = cx * (float)CELL, x1 = x0 + CELL, y = (cy + 1) * (float)CELL;
@@ -1808,7 +1813,7 @@ static void awnings(void)
 
 static void draw_water(void)
 {
-    const T3Tex *w = t3_world_tex(TEX_WATER, map->time);
+    const T3Tex *w = t3_world_tex(TEX_WATER, view->time);
     if (!w) return;
     bind(w, M_BLEND_Z, 0, H3_TRI);
     for (unsigned i = 0; i < vis_n; ++i) {
@@ -1904,7 +1909,7 @@ static void draw_window_glow(void)
     for (unsigned i = 0; i < vis_n; ++i) {
         const DoomoCell *c = cell(vis_x[i], vis_y[i]);
         if (!is_building(c) || !t3_has_glow(c->wall)) continue;
-        const T3Tex *t = t3_glow_tex(c->wall, map->time);
+        const T3Tex *t = t3_glow_tex(c->wall, view->time);
         if (!t) continue;
         bind(t, M_ADD, 0, H3_TRI);
         glow_faces(vis_x[i], vis_y[i]);
@@ -1972,7 +1977,8 @@ void t3_frame(H3Packet *p, const DoomoOverworldView *v, unsigned clock, T3Stats 
     ++frame_no;
     if (frame_no == 0xffff) frame_no = 1;
     check_map();
-    int w = v->vw > 0 ? v->vw : 320, h = v->vh > 0 ? v->vh : 240;
+    t3_tex_begin_frame();
+    int w = v->vw > 0 ? DOOMO_MIN(v->vw, 320) : 320, h = v->vh > 0 ? DOOMO_MIN(v->vh, 240) : 240;
     int vx = v->vw > 0 ? v->vx : 0, vy = v->vh > 0 ? v->vy : 0;
     clip_l = (float)(vx * T3_SCALE); clip_t = (float)(vy * T3_SCALE);
     clip_r = (float)((vx + w) * T3_SCALE); clip_b = (float)((vy + h) * T3_SCALE);
@@ -2018,6 +2024,7 @@ void t3_frame(H3Packet *p, const DoomoOverworldView *v, unsigned clock, T3Stats 
         if (!prop_of(v->sprites[i].img)) draw_billboard(&v->sprites[i], 1, 0);
     h3_close(p);
     h3_ad(p, H3_SCISSOR, (uint64_t)(H3_W - 1) << 16 | (uint64_t)(H3_H - 1) << 48);
+    if (t3_tex_exhausted()) p->overflow = 1;
     st->uploads = t3_tex_uploads();
     st->qwords = p->used - start;
 }

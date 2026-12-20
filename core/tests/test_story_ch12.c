@@ -142,3 +142,39 @@ TEST(story_ch12_songs_are_real)
         CHECK(strncmp(audio_songs[songs[i]].ch[0], "t120 v0", 7) != 0);
     }
 }
+
+/* Any three witnesses work. Check what the player hears through the real VM,
+ * including combinations that don't match the compass's suggested order. */
+TEST(story_case_board_bloom_reads_the_players_three_witnesses)
+{
+    static const char *const phrases[] = {
+        "Grape in plain", "Two voices", "A late shadow", "A bell that", "A crown on"
+    };
+    int mask, i, cases = 0;
+    for (mask = 0; mask < 32; mask++) {
+        int found = 0, n, heard = 0, pins = 0;
+        for (i = 0; i < 5; i++) found += (mask >> i) & 1;
+        if (found != 3) continue;
+        fresh_story(425, BEAT_C2_WEIRD);
+        story_stry()->clues = (uint8_t)mask;
+        ch12_action(C12A_STEP | (2 << 8));
+        CHECK(ch12_npc(ID_BLOOM));
+        for (n = 0; n < 2000 && story_talking(); n++) {
+            UiDialogDebug dialog;
+            frame(n % 5 == 0 ? BTN_A : 0);
+            ui_dialog_debug(&dialog);
+            if (!dialog.text) continue;
+            for (i = 0; i < 5; i++)
+                if (strstr(dialog.text, phrases[i])) heard |= 1 << i;
+            if (strstr(dialog.text, "Three pins")) pins = 1;
+        }
+        CHECK_EQ(heard, mask);
+        CHECK(pins);
+        CHECK_EQ(story_stry()->clues, mask);
+        CHECK_EQ(story_step(), 3);
+        CHECK_EQ(story_target(NULL, NULL, NULL), -1); /* home */
+        cases++;
+    }
+    CHECK_EQ(cases, 10);
+    story_debug_autowin(0);
+}

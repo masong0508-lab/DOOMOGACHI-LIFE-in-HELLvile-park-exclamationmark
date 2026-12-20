@@ -227,7 +227,9 @@ static void terrain(Game *g, unsigned pattern, int vx, int vy, int vw, int vh,
  * these [pattern][view][light] values with the revised park art. The old
  * art reproduces all 240 previous values. Rebuild and negative-control
  * evidence: docs/benchmarks/park-terrain-goldens-2026-12-11.json.
- * CI compares both cartridges to this fixed table and to each other. */
+ * CI compares both cartridges to this fixed table and to each other.
+ * 72 values were refreshed on 2026-12-20 for the revised cute and hell
+ * textures (core/art/tex_cute.c, tex_hell.c, graphics branch of Dec 19). */
 static const uint64_t terrain_golden[10][8][3] = {
     { /* pattern 0 */
         { 0xf3a210e1d355b97dull, 0x57d4b0e76526ff59ull, 0x61e6b1402b670305ull },
@@ -250,43 +252,43 @@ static const uint64_t terrain_golden[10][8][3] = {
         { 0x58f29e6a66e517c8ull, 0x51e32a3c57bc6ad5ull, 0x23c92b3e4c0cc9d3ull },
     },
     { /* pattern 2 */
-        { 0xd91babb80bfc677bull, 0xe6465f4eaf22d6abull, 0x2aff3b6977a5db95ull },
-        { 0x6298e6bd46cb57bbull, 0xe9ab1dae94045c0aull, 0x55dc3fe954c41e30ull },
-        { 0x1e9c4233940d8366ull, 0x5ae3dc25f06cb8b6ull, 0xed125f17d387c288ull },
+        { 0x601166ec5450e9b4ull, 0x5bb5a3aa0bad7313ull, 0xf054fa741ac6ea65ull },
+        { 0xd6dc9784d94dd7eaull, 0x7e559031d6b2bc01ull, 0xe1cf905995d97ba7ull },
+        { 0x27744588019b0d8cull, 0x96aba6ce709d1b4full, 0x2df0303f0f487cf3ull },
         { 0x1fd07a034e86ca59ull, 0x64977ed658e44ae4ull, 0xbba7c25b645d44cdull },
-        { 0x44332ec787400080ull, 0xab311841aa3cddf0ull, 0x0ec80975e71c1b4bull },
-        { 0x141a76b62296753cull, 0x15841457d6a5250full, 0x5395ffa819eed7fcull },
-        { 0xf2cfa4060020aad3ull, 0xb8b2cb9a5ea4d81eull, 0x282e6e6e2487aac7ull },
+        { 0x1c4f07554f18cd32ull, 0x16a3f679e8c89784ull, 0xb06dbfeb5bff1e93ull },
+        { 0xfbbd015f4013b64eull, 0xd9d455ff08014034ull, 0x091defcffe8031efull },
+        { 0x79897e9ff262cb4eull, 0x62f0a36b3a601056ull, 0x724ecf1a69b5ec37ull },
         { 0x81247e1a906375f5ull, 0xc1b9cb4fc7104010ull, 0x37715d37239c04efull },
     },
     { /* pattern 3 */
-        { 0x7cb59853c04c4560ull, 0x35d75b0955258b65ull, 0x23333af2150731f5ull },
-        { 0x3c8cf346d90f3c4full, 0x301d44ad4edc16c3ull, 0x2db5ca1c079a27dfull },
-        { 0xdd6cbfed6ce624f7ull, 0xaadfafa376a65be2ull, 0xfa3ab7197adb688eull },
+        { 0x3321edcaa460e127ull, 0x180021a5cba071dbull, 0x50b321df0dbb535bull },
+        { 0xa970dc124d5e74e7ull, 0x9fd47b945b18b561ull, 0x6fd7f13ef8ac88f9ull },
+        { 0x50d75ac1daf35d8aull, 0x24db714c7eae7888ull, 0xe00b617ef17a6122ull },
         { 0x663226542a64c7b8ull, 0x53d424d82b534877ull, 0xb66cab16f1849e25ull },
-        { 0x2fcb5301eedeaeb1ull, 0x3257fe2f45a41e95ull, 0xc894bcab5a087c84ull },
-        { 0x727bcd935cb77c00ull, 0xc238d7a20416c1e3ull, 0x980af2042b3f9c1dull },
-        { 0x61bae747113e6cbaull, 0xceb9388e005550dbull, 0x921f16e0fc9753d6ull },
+        { 0x5f7d588e766991f3ull, 0x5d59e9d3bf0bbb5cull, 0x653e1a2bf7f4328bull },
+        { 0x388cdff43162a4e7ull, 0xa74716f309326b4dull, 0xbbb250406fb9a633ull },
+        { 0xa2dbee9cd926e5bfull, 0x54fd2ba12c7cfd0aull, 0x181c8e4c5c8e5b91ull },
         { 0xc40e87abfe506f56ull, 0x328d758e4b007874ull, 0xf3595ff15095a421ull },
     },
     { /* pattern 4 */
-        { 0xef143de7f5faf5b5ull, 0x0fbc93bc1b78f9b1ull, 0x8f73f222c24de7d8ull },
-        { 0x66178d0434943d09ull, 0xd4add5c4074e8e7eull, 0x674a3f0b3da247e7ull },
-        { 0xc32ca5c60dfff564ull, 0x5755f82575c5cfd6ull, 0x255ab70e11fad520ull },
+        { 0x714785ab14464f22ull, 0xef6f487d8873293full, 0x4304fa5290a5a1a8ull },
+        { 0xd5926387f5b842f4ull, 0x3573279d631b5762ull, 0x0992cf69d6c93c77ull },
+        { 0xeb4cb7073672dc6eull, 0x55b4c7936eb5b28eull, 0x4ece5b30c13225ffull },
         { 0x1054d7a98837dcf3ull, 0x6495000c065b3dd5ull, 0xb64968053f00cfc0ull },
-        { 0x85cb6210af78f021ull, 0xe967b4e24e6ef6ceull, 0x88500b76e38e3ed9ull },
-        { 0x16cee7dab30efd6cull, 0xfbb6c840885f1f40ull, 0xb49ea1953aefd02eull },
-        { 0x491df1bc2c98b604ull, 0xa369fd5a6a3b2047ull, 0x1c81007eaf01308cull },
+        { 0xb85fc7387f6d7a93ull, 0x3d3cc808201a566cull, 0x54595d7bb1133edeull },
+        { 0xbec6ea807de27c78ull, 0x3d37500b192bd907ull, 0x36b6d006f29db7f4ull },
+        { 0x1a2fb9605e875451ull, 0xe7e2e4f86e8eba5eull, 0x58ef5dd1cf8590dcull },
         { 0x541bc7a6f5d2a756ull, 0xb5d6b2d6d223f8c9ull, 0x47ea3c0fd90c2b5bull },
     },
     { /* pattern 5 */
-        { 0xafe2b4c24815419bull, 0x3d98e157a7efc3cfull, 0x8667f8dd6704cf65ull },
-        { 0x4dc2f4b5318de832ull, 0x90c84fb7df9393b5ull, 0x0b148d74b07e0172ull },
-        { 0x10fc346605cc638eull, 0xb6920742575ca351ull, 0x7b82e99721b46962ull },
+        { 0x60753e321fecb35aull, 0x047f9c4a43440583ull, 0x01fdd87897fd2c4eull },
+        { 0x067366bfb16aee7full, 0xe75b40ce526f73c2ull, 0xfdb8f41de6b5e052ull },
+        { 0xaaeeec45261befeeull, 0x7bc6d2c8c1568415ull, 0xfb0fa29c740fac09ull },
         { 0x1054d7a98837dcf3ull, 0x89efb89f06724e3eull, 0xc33b705547d2a0f7ull },
-        { 0xaf164f00ee786dbdull, 0x406ab042c17229acull, 0xa357297f639b96d2ull },
-        { 0xef9e51da83abefbfull, 0xc95925daf65878bcull, 0x1841afd94d352e84ull },
-        { 0xe6170486375420e6ull, 0xe8bec990e73bc7a2ull, 0x2ff351b962bf85f2ull },
+        { 0xf90c001b29d5de51ull, 0x69dcf0e7e56302dfull, 0x838d65514ef5073full },
+        { 0xa3603afc58aea6e4ull, 0xf5ea0833b6285eb7ull, 0xec12bc1628526311ull },
+        { 0x00d885fc4356b9dfull, 0x407b2cf4c4b7ca3cull, 0x9ffec478371e8eddull },
         { 0x71146cd4be70b45eull, 0x2e663b85d6cabd93ull, 0x9cf6972253c450bfull },
     },
     { /* pattern 6 */

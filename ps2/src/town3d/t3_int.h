@@ -25,6 +25,8 @@ unsigned t3_tex_init(unsigned tbp);
 unsigned t3_tex_blocks(void);
 /* Forget the world textures (a new map). */
 void t3_tex_new_map(void);
+void t3_tex_begin_frame(void);
+int t3_tex_exhausted(void);
 /* The core texture tex_id at its current animation frame, uploaded on
  * first use; 0 if it has no slot. */
 const T3Tex *t3_world_tex(int tex_id, uint16_t time);
@@ -33,8 +35,7 @@ const T3Tex *t3_glow_tex(int tex_id, uint16_t time);
 int t3_has_glow(int tex_id);
 const T3Tex *t3_fx_tex(void);
 const T3Tex *t3_cloud_tex(void);
-/* A billboard image in the sprite atlas: its texel rectangle (atlas
- * texels) and how many atlas texels one source pixel spans. */
-const T3Tex *t3_sprite_tex(const DoomoImage *img, float uv[4], float *texels_per_pixel);
+/* Return a resident atlas region, or NULL if this frame needs fallback. */
+const T3Tex *t3_sprite_tex(const DoomoImage *img, float uv[4]);
 unsigned t3_tex_uploads(void);
 #endif

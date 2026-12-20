@@ -116,7 +116,7 @@ static uint32_t base_key = 0xFFFFFFFFu;
 #define SET_MODE(cx, mode)                                                           \
     do {                                                                             \
         (cx).depth.comparison = PVR_DEPTHCMP_ALWAYS;                                 \
-        (cx).depth.write = false;                                                    \
+        (cx).depth.write = PVR_DEPTHWRITE_DISABLE;                                       \
         (cx).gen.culling = PVR_CULLING_NONE;                                         \
         (cx).gen.alpha = (mode) == DC2D_ALPHA || (mode) == DC2D_TINT || (mode) == DC2D_DARK || \
                          (mode) == DC2D_GLASS || (mode) == DC2D_ADD;                \

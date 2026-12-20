@@ -14,8 +14,11 @@
 #include <string.h>
 #include <gsKit.h>
 #include <dmaKit.h>
+#ifdef _EE
 #include <kernel.h>
 #include <gsInline.h>
+#endif
+#include "indexed_present.h"
 #include "t3_town.h"
 #include "t3_int.h"
 #include "t3_hook.h"
@@ -25,7 +28,8 @@ static H3Qword packets[2][T3_PACKET_QW] __attribute__((aligned(64)));
 static unsigned current, last_used, built;
 static H3Packet pk;
 static uint64_t zbuf;
-static unsigned frame_clock;
+static u32 keyed_clut[256] __attribute__((aligned(64)));
+static unsigned keyed_cbp;
 static struct { int16_t x, y, w, h; int8_t level; } shades[16];
 static unsigned shade_n;
 static uint16_t texels16[128 * 128] __attribute__((aligned(64)));
@@ -77,7 +81,15 @@ void t3_upload(unsigned tbp, unsigned width, unsigned x, unsigned y, unsigned w,
 
 int ps2_town_init(GSGLOBAL *gs)
 {
+    ps2_town_ready = ps2_town_pending = 0;
     if (gs->ZBuffering != GS_SETTING_ON) return 0;
+    /* Allocate the keyed HUD palette here so even a failed allocation
+     * leaves the normal indexed presenter fully usable. */
+    u32 clut = gsKit_vram_alloc(gs, gsKit_texture_size(16,16,GS_PSM_CT32), GSKIT_ALLOC_USERBUFFER);
+    if (clut == GSKIT_ALLOC_ERROR) return 0;
+    keyed_cbp = clut / 256;
+    for (unsigned i = 1; i < 256; ++i) keyed_clut[ps2_csm1_slot(i)] = ps2_clut_rgba(doomo_palette[i]);
+    gsKit_texture_send(keyed_clut,16,16,clut,GS_PSM_CT32,1,GS_CLUT_PALLETE);
     unsigned bytes = t3_vram_blocks() * 256u;
     u32 vram = gsKit_vram_alloc(gs, bytes, GSKIT_ALLOC_USERBUFFER);
     if (vram == GSKIT_ALLOC_ERROR) return 0;
@@ -89,7 +101,7 @@ int ps2_town_init(GSGLOBAL *gs)
     return 1;
 }
 
-void ps2_town_build(const DoomoOverworldView *v)
+int ps2_town_build(const DoomoOverworldView *v)
 {
     current ^= 1;
     h3_packet_reset(&pk, packets[current], T3_PACKET_QW);
@@ -102,9 +114,13 @@ void ps2_town_build(const DoomoOverworldView *v)
     b.x = H3_W; b.y = H3_H;
     h3_vert(&pk, &a);
     h3_vert(&pk, &b);
-    t3_frame(&pk, v, frame_clock++, NULL);
+    /* Match the simulation clock even during dialogue. Reserve space
+     * for all 16 shade rectangles, HUD and gsKit state before accepting. */
+    t3_frame(&pk, v, v->time, NULL);
+    if (pk.overflow || pk.used > pk.cap - 512) return 0;
     shade_n = 0;
     built = 1;
+    return 1;
 }
 
 void ps2_town_note_shade(int x, int y, int w, int h, int level)
@@ -118,7 +134,7 @@ void ps2_town_note_shade(int x, int y, int w, int h, int level)
 
 /* Finish this tick's packet (fades, then the indexed HUD keyed on index 0)
  * or resend the last one on a repeated field, and chain it to gsKit. */
-void ps2_town_draw(GSGLOBAL *gs, int new_frame, unsigned hud_tbp, unsigned hud_tbw, unsigned keyed_cbp)
+void ps2_town_draw(GSGLOBAL *gs, int new_frame, unsigned hud_tbp, unsigned hud_tbw)
 {
     if (new_frame && built) {
         built = 0;
@@ -138,10 +154,10 @@ void ps2_town_draw(GSGLOBAL *gs, int new_frame, unsigned hud_tbp, unsigned hud_t
         b.x = H3_W; b.y = H3_H; b.s = PS2_GAME_W / 512.0f; b.t = PS2_GAME_H / 256.0f;
         h3_vert(&pk, &a);
         h3_vert(&pk, &b);
-        /* gsKit's own state: z always, no alpha test, clamp. */
+        /* Restore z always and disable alpha testing. Restore clamp
+         * through gsKit after the DMA references below. */
         h3_ad(&pk, H3_TEST, (1u << 16) | (1u << 17));
         h3_ad(&pk, H3_ZBUF, zbuf);
-        h3_ad(&pk, H3_CLAMP, 5);
         h3_finish(&pk);
         if (pk.overflow) { printf("PS2 town: packet overflow\n"); last_used = 0; return; }
         last_used = pk.used;
@@ -155,4 +171,9 @@ void ps2_town_draw(GSGLOBAL *gs, int new_frame, unsigned hud_tbp, unsigned hud_t
         tag[2 * i] = DMA_TAG(qwc, 0, DMA_REF, 0, (u32)(uintptr_t)(packets[current] + first), 0);
         tag[2 * i + 1] = 0;
     }
+    /* gsKit_heap_alloc_dma starts a fresh inline DMA tag. gsKit_queue_exec
+     * skips the entire queue if that last tag is empty, including the REF
+     * above. End each field with a real inline state command so both new
+     * and repeated town frames reach the display. */
+    gsKit_set_clamp(gs, GS_CMODE_CLAMP);
 }

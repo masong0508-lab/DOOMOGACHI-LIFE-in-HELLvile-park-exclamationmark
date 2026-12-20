@@ -70,6 +70,12 @@ script se_tally
   say tallyworn HAPPY "One. {..}Day one, done. / Tomorrow I'll write two."
   [R8]
   say tallyworn NEUTRAL "I could get used to this. / Counting up."
+  jifn SF_TALLY_THAT_WAS_ME quiet
+  say tallyworn HAPPY "You said my name. Today / I went down the whole / shift list. Out loud."
+  say tallyworn HAPPY "Ploddy said present. / Then he said pastry / break. I like Ploddy."
+  end
+quiet:
+  say nar "He offers you the chalk. / For a while you sit / there, writing names."
 end
 
 script se_rivet

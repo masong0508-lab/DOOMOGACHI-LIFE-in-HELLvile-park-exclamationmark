@@ -55,11 +55,12 @@ static void grass(int w)
 {
     for (int y = 0; y < w; ++y) for (int x = 0; x < w; ++x) {
         int big = vnoise(x, y, 16, w, 1), fine = noise(x, y, 2);
-        int blade = noise(x, y/3, 3) > 236;
-        int t = (big + fine/3) * 256 / 340;
-        uint32_t c = mix(R(GRASS,4), R(GRASS,6), t, 118 + (fine & 15), 128);
-        if (blade) c = mix(R(GRASS,6), R(GRASS,7), fine, 132, 128);
-        if (noise(x, y, 9) > 252) c = mix(R(GRASS,3), R(GRASS,3), 0, 120, 128);
+        /* Keep the ground calmer than the sprites. Broad, tiled colour
+         * patches survive minification, with blades only a shade apart. */
+        int blade = noise(x, y/3, 3) > 241;
+        int t = 40 + big/2 + vnoise(x,y,8,w,27)/5 + fine/10;
+        uint32_t c = mix(R(GRASS,3), R(GRASS,5), t, 109 + (fine & 7), 128);
+        if (blade) c = mix(R(GRASS,4), R(GRASS,5), fine, 118, 128);
         buf[y*w+x] = c;
     }
 }
@@ -72,7 +73,11 @@ static void paving(int w)
         int slab = noise(sx / (w/2), row, 4);
         int fine = noise(x, y, 5);
         uint32_t c = mix(R(PEACH,5), R(PEACH,6), 120 + slab/3 + fine/8, 124, 128);
-        if (joint) c = mix(R(PEACH,3), R(PEACH,4), fine, 128, 128);
+        if (joint) c = mix(R(PEACH,3), R(PEACH,4), 112 + fine/3, 118, 128);
+        else if (y % (w/4)==1 || sx % (w/2)==1)
+            c = mix(R(PEACH,6), R(BONE,7), 92, 128, 128);
+        else if (y % (w/4)==w/4-1 || sx % (w/2)==w/2-1)
+            c = mix(R(PEACH,4), R(PEACH,5), 164, 125, 128);
         buf[y*w+x] = c;
     }
 }
@@ -134,8 +139,10 @@ static void shingles(int w)
     for (int y = 0; y < w; ++y) for (int x = 0; x < w; ++x) {
         int row = y / (w/8), sx = (x + (row & 1) * (w/16)) % w;
         int fy = y % (w/8), v = 124 + (noise(sx / (w/8), row, 16) & 15) - fy;
-        if (sx % (w/8) == 0) v -= 26;
+        if (sx % (w/8) == 0) v -= 21;
         if (fy == w/8 - 1) v -= 34;
+        else if (!fy) v -= 12;
+        else if (fy == w/8-2) v += 14;
         buf[y*w+x] = pack(v, v, v, 128);
     }
 }
@@ -151,7 +158,11 @@ static void stone_wall(int w)
 static void leaves(int w)
 {
     /* Clumps of round leaves; alpha 0 between them for cut-out cards. */
-    memset(buf, 0, (size_t)w*w*4);
+    /* Only the cutout edges test alpha. The same texture wraps on solid
+     * crowns and hedges, where zero RGB used to leave black holes. Give
+     * those transparent texels a continuous, shadowed green underlayer. */
+    for (int y=0; y<w; ++y) for (int x=0; x<w; ++x)
+        buf[y*w+x] = mix(R(MINT,3), R(GRASS,5), vnoise(x,y,8,w,42), 108, 0);
     for (int i = 0; i < 260; ++i) {
         int cx = noise(i, 0, 19) % w, cy = noise(i, 1, 19) % w, r = 3 + noise(i, 2, 19) % 4;
         int shade = noise(i, 3, 19);
@@ -160,8 +171,8 @@ static void leaves(int w)
         for (int y = -r; y <= r; ++y) for (int x = -r; x <= r; ++x) {
             if (x*x + y*y > r*r) continue;
             int px = (cx + x + w) % w, py = (cy + y + w) % w;
-            int lit = 128 - (y * 6) + (shade & 31);
-            buf[py*w+px] = mix(R(GRASS,4), R(GRASS,6), shade, lit, 128);
+            int lit = 109 - (y * 4) + (shade & 15);
+            buf[py*w+px] = mix(R(GRASS,4), R(GRASS,5), shade, lit, 128);
         }
     }
 }

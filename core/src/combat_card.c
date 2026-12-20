@@ -23,7 +23,7 @@
 #define CC_X "SEL+A"
 #define CC_Y "SEL+B"
 #define CC_SEL "SEL"
-#elif defined(DOOMO_PLATFORM_PS1)
+#elif defined(DOOMO_PLATFORM_PS1) || defined(DOOMO_PLATFORM_PS2)
 #define CC_L "L1"
 #define CC_R "R1"
 #define CC_X "Square"
@@ -48,12 +48,12 @@ typedef struct { const char *key, *what; } CcPair;
 static const CcPair cc_modern[] = {
     { STR_ICON_A, "Shoot" }, { STR_ICON_B, "Jump/run" }, { STR_ICON_ARROW_U STR_ICON_ARROW_D, "Walk" },
     { STR_ICON_ARROW_L STR_ICON_ARROW_R, "Step aside" }, { CC_L "/" CC_R, "Turn" },
-    { CC_Y, "Next gun" }, { CC_SEL, "Camera" }
+    { CC_X, "Roll" }, { CC_Y, "Swap" }, { CC_SEL, "View" }
 };
 static const CcPair cc_classic[] = {
-    { STR_ICON_A, "Shoot" }, { STR_ICON_B, "Jump/run" }, { "D-pad", "Walk/turn" },
-    { "Hold " CC_L, "Strafe, look" }, { CC_R, "Lock on" },
-    { CC_Y, "Next gun" }, { CC_SEL, "Camera" }
+    { STR_ICON_A, "Shoot" }, { STR_ICON_B, "Jump/run" }, { "Pad", "Walk/turn" },
+    { "Hold " CC_L, "Strafe/look" }, { CC_R, "Lock on" },
+    { CC_X, "Roll" }, { CC_Y, "Swap" }, { CC_SEL, "View" }
 };
 static const CcPair cc_dual[] = {
     { STR_ICON_A "/" CC_R, "Shoot" }, { STR_ICON_B, "Jump/run" }, { "L stick", "Walk" },

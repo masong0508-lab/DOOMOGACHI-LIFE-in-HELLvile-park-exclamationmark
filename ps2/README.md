@@ -14,20 +14,27 @@ the frames. The full PCSX2 and physical-console walkthroughs remain open.
 
 In Hellvile Park, enter Story and walk from the fountain toward a shop or out to the pier. The town uses the same 832-world-unit follow distance as the PlayStation and Dreamcast polygon views. The Emotion Engine projects textured roofs, terrain, wall faces and upright sprites into the 320×240 game surface. A 16-bit depth buffer allows a roof to hide the feet of someone behind it. The camera follows the resident to the shoreline. The Graphics Synthesizer presents the indexed scene and HUD in both supported video modes.
 
-Since 2026-12-20 the Graphics Synthesizer can draw the Story town itself (`src/town3d/`, opt-in with
-`make -C ps2 game PS2_TOWN=gs` until its speed is measured on Play!, as for the Hoof GS field), at the full
-640×480 frame with a 16-bit Z buffer. It reads the same maps, textures and billboards as every port and
-keeps the same camera. Terrain has baked sun shadows and ambient occlusion; drifting cloud shadows cross
-it by day. Buildings get gable roofs with eaves in the map's roof art, storefronts sit at street level
-with striped awnings, and windows light up at night. Hedges, picket fences and the forest are models;
-the fountain has a running curtain and spray; lamps cast pools of light. Water carries the art's waves,
-sky and cloud reflections and the mirrored pier. Residents are Scale2x billboards with soft contact
-shadows, depth-tested in hardware. Birds, butterflies, petals, leaves, chimney smoke, flags, sparkles,
-fireflies and Hellvile embers are pure functions of the clock. The invaded town and Hellvile keep their
-tint. The HUD is the indexed frame at 2x over the town: index 0 is clear in a second CLUT.
-The default build keeps the EE town (`ref_overworld.c`, `PS2_TOWN=soft`).
-`bash ps2/tests/test_town_gs.sh` checks the packets, depth, edges, shore follow and budgets on the host
-software GS; `ps2/tests/town3d_preview.c` writes old/new pairs with per-view counts.
+For an experimental 640×480 version of Story, run
+`make -C ps2 disc PS2_TOWN=gs`. This writes
+`ps2/build/doomogachi_ps2_game_gstown.iso`. Add `PS2_VIDEO=480p` for
+`ps2/build/doomogachi_ps2_game_480p_gstown.iso`. The standard disc retains
+the indexed renderer while console timing and gameplay checks are pending.
+The two builds share the same save format.
+
+In the GS build, walk around the plaza fountain, follow the shop awnings
+to the houses and visit the pier at dusk. Street lights, windows and
+cloud shadows follow the town clock. The GS draws roofs, trees, benches,
+lamps and water around the original character art. The HUD stays on the
+320×240 grid at 2× scale. If the depth buffer or texture allocation fails,
+or a frame needs more texture slots or packet space, the indexed renderer
+draws the town for that frame.
+
+Run `make -C ps2 test-town` to check occlusion, viewport clipping, fades,
+atlas pressure and HUD transfers against the host GS and DMA mocks.
+`make -C ps2 -j4 town-preview` writes nine comparison images under
+`ps2/build/town/` with indexed rendering at left and the host GS at right.
+Each pair uses the same map, camera and staged cast. These are
+renderer tests. Frame times on the host cannot establish PS2 performance.
 
 Hoof's PS2 GS field (opt-in with `make -C ps2 hoof-disc PS2_FIELD=gs`, which writes
 `hoof_ps2_gs.iso`) draws the shared 3D field (`../sequel/slice/field3d/`, also used by the

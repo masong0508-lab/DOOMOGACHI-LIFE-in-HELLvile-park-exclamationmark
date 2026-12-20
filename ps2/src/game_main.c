@@ -350,7 +350,13 @@ int main(void)
             plat_begin_frame();
 #ifdef DOOMO_HOOF_SLICE
             hoof_game_tick(buttons);
+#ifdef HOOF_GS_FIELD
+            /* Submit one fully simulated pose per tick. The alternate
+             * refresh replays its packet, with pad edges still sampled. */
+            hoof_game_draw(0);
+#else
             hoof_game_draw(1);
+#endif
 #else
             doomo_frame(buttons);
 #endif

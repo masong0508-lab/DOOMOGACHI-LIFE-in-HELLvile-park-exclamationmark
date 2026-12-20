@@ -10,12 +10,14 @@
 #include <string.h>
 #include "game2d.h"
 #include "h3_soft_gs.h"
-#include "../src/hoof3d/h3_field.h"
+#include "../src/hoof3d/h3_hook.h"
 #include "../../sequel/slice/park_view.h"
 #include "../../sequel/slice/slice.h"
 #include "doomo/palette.h"
-#include "doomo/sprites.h"
+#include "doomo/portrait.h"
 #include "doomo/doomo.h"
+
+const DoomoImage *hoof_preview_pose(unsigned id, unsigned direction, unsigned stride);
 
 void h3_upload(unsigned tbp, unsigned w, unsigned h, const uint32_t *rgba) { h3soft_upload(tbp, w, h, rgba); }
 
@@ -56,8 +58,10 @@ int main(int argc, char **argv)
     };
     const char *out = argc > 1 ? argv[1] : ".";
     int only = argc > 2 ? atoi(argv[2]) : (int)(sizeof views / sizeof views[0]);
-    const DoomoImage *body = &doomo_art_frames[173];
+    if (only < 1 || (size_t)only > sizeof views / sizeof views[0]) return 2;
+    palette_init();
     hoof_park_prepare();
+    for (unsigned i = 0; i < 40; ++i) hoof_park_ps2_tick();
     h3soft_reset();
     unsigned end = h3_field_init(0x2800, (uint64_t)0x1c0 | (uint64_t)0x2 << 24);
     printf("static triangles %u, texture blocks %u (%u KiB)\n", h3_field_static_triangles(),
@@ -77,8 +81,27 @@ int main(int argc, char **argv)
         const ParkPlay *play = v->mode == FREE_WALK ? NULL : &game;
         int story = !strcmp(v->name, "bell");
         unsigned stage = story ? HOOF_BELL_CLEAR : v->dusk && v->mode == FREE_WALK ? HOOF_CALL_EN_ROUTE : 0;
-        hoof_park_phase(8);
-        hoof_park_view(v->x, v->y, body, story, story ? HOOF_ROUTE_CHALK : 0, stage, 0, 0, v->x < 400 && v->y > 800 ? body : NULL, play, 0);
+        unsigned dir = play ? 2 : 0, stride = play ? 8 : 0;
+        const DoomoImage *body = hoof_preview_pose(0, dir, stride);
+        const DoomoImage *mate = !play && v->x < 400 && v->y > 800 ? hoof_preview_pose(1, 0, 0) : NULL;
+        /* Pass identical inputs through the production indexed fallback
+         * and GS path, including the latter's dusk recolouring. */
+        hoof_park_phase(stride);
+        for (int native = 0; native < 2; ++native) {
+            h3_gs_ready = native;
+            hoof_park_view(v->x, v->y, body, story, story ? HOOF_ROUTE_CHALK : 0,
+                           stage, 0, dir, mate, play, 0);
+            if (h3_view_pending != native) return 1;
+        }
+        H3View hv = h3_last_view;
+        if (!hv.resident || !hv.resident->uid || hv.dusk != v->dusk ||
+            hv.resident->w != BODYSPR_W || hv.resident->h != BODYSPR_H ||
+            hv.resident != (v->dusk ? hoof_park_evening_pose(body) : body) || hv.housemate != mate ||
+            (mate && !memcmp(body->pix, mate->pix, BODYSPR_W * BODYSPR_H)) ||
+            (v->dusk && !memcmp(body->pix, hv.resident->pix, BODYSPR_W * BODYSPR_H))) {
+            fprintf(stderr, "%s: wrong field pose\n", v->name);
+            return 1;
+        }
         hud(v->name);
         /* Old: the indexed frame at 2x, integer fit with the matte. */
         for (int y = 0; y < H3_H; ++y) for (int x = 0; x < H3_W; ++x) {
@@ -89,8 +112,6 @@ int main(int argc, char **argv)
         /* New: the GS field, then the HUD bars at 2x over full-width ink. */
         H3Packet p;
         h3_packet_reset(&p, packet, sizeof packet / sizeof packet[0]);
-        H3View hv = {v->x, v->y, 0, 0, v->dusk, 0, story, story ? HOOF_ROUTE_CHALK : 0, stage, 40, body,
-                     v->x < 400 && v->y > 800 ? body : NULL, play};
         H3Stats st;
         h3_field_frame(&p, &hv, &st);
         h3_finish(&p);
@@ -98,6 +119,10 @@ int main(int argc, char **argv)
         h3soft_reset();
         if (getenv("PICKX")) { h3soft_pick_x = atoi(getenv("PICKX")); h3soft_pick_y = atoi(getenv("PICKY")); }
         if (p.overflow || !h3soft_run(packet, p.used)) { fprintf(stderr, "%s: bad packet\n", v->name); bad = 1; }
+        if (h3soft_tris < 1000 || h3soft_pixels < H3_W * (H3_VIEW_BOTTOM - H3_VIEW_TOP)) {
+            fprintf(stderr, "%s: missing native triangle field\n", v->name);
+            bad = 1;
+        }
         uint32_t ink = pal(PAL_BLACK);
         for (int y = 0; y < H3_H; ++y) for (int x = 0; x < H3_W; ++x) {
             int top = y < H3_VIEW_TOP, bottom = y >= H3_VIEW_BOTTOM;

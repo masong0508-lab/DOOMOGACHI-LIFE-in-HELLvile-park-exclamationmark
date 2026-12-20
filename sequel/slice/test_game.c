@@ -112,9 +112,10 @@ void plat_image(int x,int y,const DoomoImage *img,int scale,int flags,uint8_t co
     (void)x; (void)flags; (void)color;
     if (img->w==BODYSPR_W && img->h==BODYSPR_H && scale==1) body_y=y;
 }
-static unsigned voice_ticks[2];
+static unsigned voice_ticks[2],echo_hz;
 void plat_tone(int channel,uint16_t hz,uint8_t volume,uint8_t wave)
 {
+    if (!channel) echo_hz=volume ? hz : 0;
     if (!channel && hz && volume) {
         if (wave==WAVE_PULSE50) ++voice_ticks[0];
         if (wave==WAVE_PULSE25) ++voice_ticks[1];
@@ -589,6 +590,177 @@ static void night_delivery(unsigned map)
     press(BTN_B);
 }
 
+/* Replay the shed on the actual controllers. Every answer stays local to
+ * the visit. Both hands can open it regardless of who signed at the peg. */
+static void shed_journey(unsigned lab)
+{
+    unsigned signer=live->quiet.proposer;
+    HoofSlice before=*live;
+    unsigned generation=live->world.generation;
+    const char *title=lab ? "TUNE THE FOUR NEEDLES" : "TUNE THE FOUR BOWLS";
+    press(BTN_R); press(BTN_R);
+    check_scene_text(title);
+    press(BTN_A);
+    check_scene_text("Match the level to the gold line.");
+    press(BTN_DOWN); press(BTN_DOWN); press(BTN_DOWN);
+    check_scene_text(lab ? "End of the scale." : "One bowl is empty or full.");
+    CHECK(notebook_number(26,85,0) && notebook_number(82,85,lab ? 2 : 4));
+    press(BTN_B);
+    CHECK(!echo_hz && !memcmp(&before,live,sizeof before));
+    press(BTN_R); press(BTN_R); press(BTN_UP);
+    press(BTN_START);
+    CHECK(live->world.generation==generation+1);
+    before.world.generation=live->world.generation;
+    CHECK(!memcmp(&before,live,sizeof before));
+    press(BTN_B);
+    CHECK(hoof_platform_load(live)==HOOF_SAVE_LOADED && !memcmp(&before,live,sizeof before));
+
+    press(BTN_R); press(BTN_R);
+    check_scene_text(title);
+    for (int i=0;i<4;++i) CHECK(notebook_number(26+56*i,85,2));
+    press(BTN_LEFT); press(BTN_RIGHT);
+    if (lab) {
+        if (signer==1) {
+            press(BTN_DOWN); press(BTN_RIGHT); press(BTN_UP); press(BTN_UP);
+            press(BTN_RIGHT); press(BTN_UP);
+        } else {
+            press(BTN_UP); press(BTN_UP); press(BTN_RIGHT); press(BTN_DOWN);
+            press(BTN_RIGHT); press(BTN_RIGHT); press(BTN_UP);
+        }
+    } else {
+        press(signer==1 ? BTN_UP : BTN_DOWN);
+        press(BTN_RIGHT); press(BTN_RIGHT);
+        press(signer==1 ? BTN_DOWN : BTN_UP);
+    }
+    press(BTN_A);
+    check_scene_text("A SMALLER PAIR OF STEPS");
+    check_scene_text(signer==1 ? "I nearly filled their path." : "I only counted one of them.");
+    hoof_game_tick(0);
+    unsigned first=echo_hz;
+    for (int i=0;i<32;++i) hoof_game_tick(0);
+    CHECK(first && echo_hz==2*first);
+    for (int i=0;i<32;++i) hoof_game_tick(0);
+    CHECK(!echo_hz);
+    press(BTN_A);
+    check_scene_text(lab ? "THE FIRST WARNING" : "FIRST BREAKFAST");
+    check_scene_text(lab ? "Every cart waits for your all clear." :
+                     "Now the first cart waits for dawn.");
+    press(BTN_A);
+    check_scene_text(lab ? "LISTENING ROOM" : "MORNING KITCHEN");
+    press(BTN_R); check_scene_text(title);
+    CHECK(notebook_number(26,85,2));
+    press(BTN_B);
+    CHECK(!memcmp(&before,live,sizeof before));
+}
+
+static void quiet_journey(unsigned map, unsigned lab)
+{
+    unsigned char wire[HOOF_SLICE_WIRE];
+    CHECK(live->call.stage == HOOF_BELL_CLEAR && !live->quiet.stage);
+    CHECK(hoof_slice_encode(live,1,wire,sizeof wire) && !memcmp(wire+460,"HFX8",4));
+    CHECK(!hoof_quiet_act(live,0,0,live->world.campaign.serial)); /* still at market */
+    controller_walk(640,864);
+    controller_walk(1248,864);
+    HoofSlice before=*live;
+    press(BTN_R); check_scene_text("THE QUIET BEAT"); press(BTN_B);
+    CHECK(!memcmp(&before,live,sizeof before));
+    press(BTN_R); press(BTN_A);
+    CHECK(live->quiet.stage==HOOF_QUIET_TRACE);
+    CHECK(!hoof_quiet_act(live,0,0,before.world.campaign.serial));
+    press(BTN_START);
+    CHECK(hoof_platform_load(live)==HOOF_SAVE_LOADED && live->quiet.stage==HOOF_QUIET_TRACE);
+    CHECK(hoof_slice_encode(live,1,wire,sizeof wire) && !memcmp(wire+460,"HFXQ",4));
+    CHECK(wire[503]==(HOOF_BELL_CLEAR|(HOOF_QUIET_TRACE<<3)));
+    controller_walk(1120,864); controller_walk(1120,416);
+    CHECK(!strcmp(hoof_quiet_bearing(live),"HERE"));
+    before=*live;
+    for(unsigned i=0;i<=8;++i) {
+        if (i==5+map) continue;
+        CHECK(!hoof_quiet_act(live,HOOF_QUIET_TRACE,i,before.world.campaign.serial));
+    }
+    CHECK(!hoof_quiet_act(live,HOOF_QUIET_TRACE,5+map,before.world.campaign.serial-1));
+    CHECK(!memcmp(&before,live,sizeof before));
+    press(BTN_R); press(BTN_A);
+    check_scene_text("The cord stayed slack. Try again.");
+    for(unsigned i=0;i<map+1;++i) press(BTN_RIGHT);
+    press(BTN_A); check_scene_text("A wheel hit that beat. Try again.");
+    CHECK(!memcmp(&before,live,sizeof before));
+    for(unsigned i=0;i<4;++i) press(BTN_RIGHT);
+    check_scene_text("Cord alone"); press(BTN_A);
+    check_scene_text("Parks withdraws the fill order.");
+    CHECK(live->quiet.stage==HOOF_QUIET_VOTE);
+    press(BTN_RIGHT); press(BTN_START); press(BTN_B);
+    CHECK(hoof_platform_load(live)==HOOF_SAVE_LOADED && !live->quiet.proposer);
+    CHECK(live->quiet.stage==HOOF_QUIET_VOTE);
+    /* Give each signed plan to each resident in turn. */
+    if(live->world.campaign.life.actor!=map) {
+        controller_walk(1120,864); controller_walk(224,864); press(BTN_L);
+        controller_walk(1120,864); controller_walk(1120,416);
+    }
+    CHECK(live->world.campaign.life.actor==map);
+    press(BTN_R);
+    if(lab) press(BTN_RIGHT);
+    check_scene_text(lab ? "< Listening room >" : "< Morning kitchen >");
+    press(BTN_A);
+    unsigned proposer=live->world.campaign.life.actor+1;
+    CHECK(live->quiet.proposer==proposer);
+    CHECK(live->quiet.stage==(lab ? HOOF_QUIET_LAB : HOOF_QUIET_MARKET));
+    CHECK(!hoof_quiet_act(live,live->quiet.stage,0,live->world.campaign.serial));
+    controller_walk(1120,864); controller_walk(224,864); press(BTN_L);
+    CHECK(live->world.campaign.life.actor+1!=proposer);
+    controller_walk(lab ? 1248 : 640,864);
+    if(!lab) controller_walk(640,736);
+    const char *title=lab ? "LISTENING ROOM" : "MORNING KITCHEN";
+    press(BTN_R); check_scene_text(title);
+    check_scene_text(map ? "A new door on the shelter map." : "Chalk arrows lead to the old shed.");
+    press(BTN_A);
+    check_scene_text(lab ? "A third mark rises on the paper." : "The driver sets down two bowls.");
+    CHECK(live->quiet.stage==(lab ? HOOF_QUIET_LISTEN : HOOF_QUIET_KITCHEN));
+    press(BTN_START); press(BTN_B);
+    before=*live;
+    CHECK(hoof_platform_load(live)==HOOF_SAVE_LOADED && !memcmp(&before,live,sizeof before));
+    CHECK(live->quiet.proposer==proposer);
+    CHECK(!hoof_quiet_act(live,live->quiet.stage,0,live->world.campaign.serial));
+    press(BTN_R); check_scene_text(title); press(BTN_A);
+    CHECK(!memcmp(&before,live,sizeof before));
+    shed_journey(lab);
+    before=*live;
+    HoofSlice invalid=before;
+    invalid.quiet.proposer=0;
+    CHECK(!hoof_slice_valid(&invalid) && !hoof_slice_encode(&invalid,1,wire,sizeof wire));
+    invalid=before; invalid.call.stage=HOOF_BELL_WAITING;
+    CHECK(!hoof_slice_valid(&invalid));
+    invalid=before; invalid.quiet.stage=7;
+    CHECK(!hoof_slice_valid(&invalid));
+    /* Both shifts are regular paid household days. The preview may not
+     * pay twice, even when the two residents shared the opening. */
+    HoofSliceAction act=lab ? HOOF_ACT_CATALOG : HOOF_ACT_STOCK;
+    HoofSlice base=*live, expected=*live;
+    base.quiet=(HoofQuiet){0};
+    CHECK(hoof_slice_act(&base,act,base.world.campaign.serial+1));
+    CHECK(hoof_slice_act(&expected,act,expected.world.campaign.serial+1));
+    CHECK(expected.world.home.food==base.world.home.food+!lab);
+    CHECK(expected.world.home.funds==base.world.home.funds+lab*HOOF_QUIET_PAY);
+    press(BTN_A); press(BTN_RIGHT);
+    if(!lab) { press(BTN_DOWN); press(BTN_DOWN); }
+    check_scene_text(lab ? "Catalog in listening room" : "Stock shelves (earn 3 food)");
+    press(HOOF_VIEW_BUTTON);
+    check_scene_text("PLAN PREVIEW");
+    CHECK(notebook_number(44,121,expected.world.home.funds));
+    CHECK(notebook_number(160,121,expected.world.home.food));
+    CHECK(!memcmp(&before,live,sizeof before));
+    press(BTN_B); press(BTN_A);
+    CHECK(!memcmp(&expected,live,sizeof expected));
+    check_scene_text(lab ? "Cataloged samples" : "Morning kitchen paid 3 food.");
+    press(BTN_B);
+    invalid=before;
+    if(lab) invalid.world.home.funds=HOOF_HOME_FUNDS_MAX-hoof_lab_jobs[0].wage;
+    else invalid.world.home.food=HOOF_HOME_FOOD_MAX-2;
+    expected=invalid;
+    CHECK(!hoof_slice_act(&invalid,act,invalid.world.campaign.serial+1));
+    CHECK(!memcmp(&expected,&invalid,sizeof invalid));
+}
+
 static void first_crossing(const HoofSlice *initial, unsigned map)
 {
     *live = *initial;
@@ -649,6 +821,13 @@ static void first_crossing(const HoofSlice *initial, unsigned map)
     capture_notebook = 0;
     press(BTN_B);
     night_delivery(map);
+    before=*live;
+    for (unsigned lab=0;lab<2;++lab) {
+        *live=before;
+        occupied[0]=1; occupied[1]=0;
+        CHECK(hoof_slice_encode(live,live->world.generation,banks[0],sizeof banks[0]));
+        quiet_journey(map,lab);
+    }
 }
 
 #ifdef HOOF_TWO_REFRESHES
@@ -798,6 +977,82 @@ static void gallery_match(void)
     CHECK(!memcmp(&before,live,sizeof before));
 }
 
+/* A complete controller route. The test never edits a pickup or a clock.
+ * Repeat from a timeout, pass the baton once, then check campaign isolation. */
+static void last_light_relay(void)
+{
+    static const struct { uint8_t held, ticks; } route[] = {
+        {BTN_A,1},
+        {BTN_UP,12}, {BTN_UP|BTN_LEFT,15}, {BTN_UP,13}, {BTN_UP|BTN_A,1},
+        {BTN_UP,5}, {BTN_UP|BTN_RIGHT,40}, {BTN_UP,3}, {BTN_UP|BTN_LEFT,8},
+        {BTN_UP,3}, {BTN_UP|BTN_A,1}, {BTN_UP,5}, {BTN_UP|BTN_LEFT,40},
+        {BTN_UP,3}, {BTN_UP|BTN_RIGHT,12}, {BTN_UP|BTN_RIGHT|BTN_A,1}, {BTN_UP|BTN_RIGHT,9},
+        {0,1},{BTN_R,1},
+        {0,1}, {BTN_UP|BTN_LEFT,8}, {BTN_LEFT|BTN_A,1}, {BTN_LEFT,3},
+        {BTN_UP|BTN_LEFT,3}, {BTN_UP,10}, {0,3}, {BTN_UP,5},
+        {BTN_UP|BTN_RIGHT,1}, {BTN_UP,4}, {BTN_UP|BTN_RIGHT,1}, {BTN_RIGHT,8},
+        {BTN_UP|BTN_RIGHT,1}, {BTN_RIGHT,3}, {BTN_UP|BTN_RIGHT|BTN_A,1}, {BTN_RIGHT,3},
+        {BTN_DOWN|BTN_RIGHT,2}, {BTN_DOWN,3}, {BTN_DOWN|BTN_RIGHT,1}, {BTN_DOWN,1},
+        {BTN_DOWN|BTN_RIGHT,1}, {BTN_DOWN,1}, {BTN_DOWN|BTN_RIGHT,1}, {BTN_DOWN,1},
+        {BTN_RIGHT,1}, {0,1}, {BTN_RIGHT,1}, {0,1},
+        {BTN_DOWN|BTN_RIGHT,3}, {BTN_DOWN,5}, {BTN_DOWN|BTN_RIGHT,1}, {BTN_DOWN,1},
+        {0,1},{BTN_A,1},
+        {0,41}, {BTN_LEFT,7}, {0,22}, {BTN_RIGHT,18},
+        {BTN_LEFT,7}, {0,33}, {BTN_RIGHT,6}, {0,23},
+        {BTN_LEFT,2}, {0,27}, {BTN_LEFT,5}, {0,24},
+        {BTN_LEFT,12}, {0,17}, {BTN_RIGHT,25}, {0,4},
+    };
+    HoofSlice before=*live;
+    unsigned saves=save_calls;
+    press(BTN_L); press(BTN_START);
+    check_scene_text("LAST LIGHT RELAY");
+    press(BTN_A);
+    press(BTN_START);
+    for (unsigned i=0;i<2200;i++) hoof_game_tick(0);
+    check_scene_text("PAUSED");
+    press(BTN_START);
+    for (unsigned i=0;i<2110;i++) hoof_game_tick(0);
+    check_scene_text("Time ran out");
+    press(BTN_A);
+    check_scene_text("Wind tore down the market lights.");
+    hoof_game_tick(0);
+    for (unsigned j=0; j<sizeof route / sizeof *route; ++j) {
+        for (unsigned k=0; k<route[j].ticks; ++k) hoof_game_tick(route[j].held);
+        capture_notebook=1;
+        hoof_game_draw(0);
+        capture_notebook=0;
+    }
+    check_scene_text("All three lamps restored!");
+    check_scene_text("4545");
+    press(BTN_A);
+    press(BTN_LEFT);
+    check_scene_text("LAST LIGHT / STORM");
+    check_scene_text("45");
+    press(BTN_RIGHT);
+    check_scene_text("70");
+    press(BTN_LEFT);
+    hoof_game_tick(0);
+    for (unsigned j=0; j<sizeof route / sizeof *route; ++j) {
+        unsigned held=route[j].held;
+        if (held&(BTN_LEFT|BTN_RIGHT)) held^=BTN_LEFT|BTN_RIGHT;
+        for (unsigned k=0; k<route[j].ticks; ++k) hoof_game_tick(held);
+        capture_notebook=1;
+        hoof_game_draw(0);
+        capture_notebook=0;
+    }
+    check_scene_text("The last shift gets a ride home.");
+    CHECK(!notebook_shows("4545")); /* Different courses keep separate records. */
+    press(BTN_A);
+    check_scene_text("LAST LIGHT / STORM");
+    press(BTN_RIGHT);
+    press(BTN_A);
+    for (unsigned k=0;k<2101;k++) hoof_game_tick(0);
+    check_scene_text("Time ran out");
+    check_scene_text("4545");
+    press(BTN_B); press(BTN_B);
+    CHECK(save_calls==saves && !memcmp(live,&before,sizeof before));
+}
+
 int main(int argc,char **argv)
 {
     FILE *fixture=argc==2 ? fopen(argv[1],"rb") : NULL;
@@ -810,6 +1065,7 @@ int main(int argc,char **argv)
     CHECK(live && live->relief.stage == HOOF_RELIEF_FILED);
     CHECK(live->world.home.day == 0 && hoof_slice_near(live) == HOOF_PLACE_HOME);
     HoofSlice initial=*live;
+    last_light_relay();
     press(BTN_A); /* Title to field. */
     wardrobe_journey();
 #ifdef HOOF_TWO_REFRESHES

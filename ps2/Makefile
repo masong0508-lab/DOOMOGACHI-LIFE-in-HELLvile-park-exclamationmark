@@ -1,8 +1,14 @@
 # PS2SDK's native GNU Make route, deliberately not requiring CMake:
 #   make -C ps2
 # Uses installed ps2dev EE toolchain, gsKit/dmaKit and PADMAN.
-ifeq ($(MAKECMDGOALS),test-hoof)
+ifneq ($(filter test-hoof test-town town-preview,$(MAKECMDGOALS)),)
 include tests/hoof.mk
+.PHONY: test-town town-preview
+test-town:
+	bash tests/test_town_gs.sh
+town-preview:
+	$(MAKE) -C ../core -f Makefile -f ../ps2/tests/town_preview.mk town-preview
+test-hoof: test-town
 else
 ifndef PS2SDK
 $(error Set PS2SDK to your PS2SDK install directory)
@@ -95,45 +101,46 @@ GAME_CADENCE_FLAGS := -DPS2_CADENCE=1
 else ifneq ($(PS2_CADENCE),0)
 $(error PS2_CADENCE must be 0 or 1)
 endif
-# PS2_TOWN=gs (opt-in until its speed is measured on Play!, as the Hoof GS field) draws the Story town with the GS renderer in
-# src/town3d; PS2_TOWN=soft (default) keeps the EE indexed town (ref_overworld.c).
+# Story's full-resolution GS town is opt-in pending emulator and hardware
+# timing. Preserve the default indexed build and its artifact names.
 PS2_TOWN ?= soft
 ifeq ($(PS2_TOWN),soft)
-GAME_SUFFIX := $(GAME_SUFFIX)_softtown
 TOWN_FLAGS :=
 TOWN_OBJS := build/ref_overworld.o
 else ifeq ($(PS2_TOWN),gs)
+TOWN_SUFFIX := _gstown
+GAME_SUFFIX := $(GAME_SUFFIX)$(TOWN_SUFFIX)
 TOWN_FLAGS := -DPS2_TOWN_GS=1
 TOWN_OBJS := build/ref_overworld_soft.o build/town_gs.o build/town3d/t3_town.o build/town3d/t3_tex.o build/town3d/t3_ps2.o
 else
 $(error PS2_TOWN must be gs or soft)
 endif
 GAME_MAIN := build/game_main$(GAME_SUFFIX).o
-GAME2D_OBJ := build/game2d$(if $(TOWN_FLAGS),_town).o
+GAME2D_OBJ := build/game2d$(TOWN_SUFFIX).o
 GAME_OBJS := $(GAME_MAIN) $(GAME2D_OBJ) build/memcard.o build/audio.o build/synth.o build/talkdisc.o $(TOWN_OBJS) build/ref_view3d.o build/padmap.o $(GAME_CORE_OBJS)
 GAME_LIBS := $(EE_LIBS) -laudsrv
 GAME_BIN := build/doomogachi_ps2_game$(GAME_SUFFIX).elf
 # CI-only synthetic Start -> Story -> New Story acceptance diagnostic.
 # Shared core and subsystem startup are unchanged; just substitute
 # deterministic button pulses at the game-input boundary. Never ship.
-STORY_PROBE_BIN := build/doomogachi_ps2_story_probe.elf
-STORY_PROBE_OBJS := $(filter-out $(GAME_MAIN),$(GAME_OBJS)) build/game_main_story_probe.o
-STORY_IDLE_BIN := build/doomogachi_ps2_story_idle.elf
-STORY_IDLE_OBJS := $(filter-out $(GAME_MAIN),$(GAME_OBJS)) build/game_main_story_idle.o
+STORY_PROBE_BIN := build/doomogachi_ps2_story_probe$(TOWN_SUFFIX).elf
+STORY_PROBE_OBJS := $(filter-out $(GAME_MAIN),$(GAME_OBJS)) build/game_main_story_probe$(TOWN_SUFFIX).o
+STORY_IDLE_BIN := build/doomogachi_ps2_story_idle$(TOWN_SUFFIX).elf
+STORY_IDLE_OBJS := $(filter-out $(GAME_MAIN),$(GAME_OBJS)) build/game_main_story_idle$(TOWN_SUFFIX).o
 .PHONY: story-probe story-idle
 story-probe: $(STORY_PROBE_BIN)
 story-idle: $(STORY_IDLE_BIN)
 $(STORY_PROBE_BIN): $(STORY_PROBE_OBJS)
 	@mkdir -p $(@D)
 	$(EE_CC) -T$(EE_LINKFILE) $(EE_OPTFLAGS) -o $@ $(STORY_PROBE_OBJS) $(EE_LDFLAGS) $(EXTRA_LDFLAGS) $(GAME_LIBS)
-build/game_main_story_probe.o: src/game_main.c src/padmap.h src/game2d.h src/scripted_story.h
+build/game_main_story_probe$(TOWN_SUFFIX).o: src/game_main.c src/padmap.h src/game2d.h src/scripted_story.h
 	@mkdir -p build
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) $(TOWN_FLAGS) -DPS2_SCRIPTED_STORY_PROBE=1 -c $< -o $@
 # Build the identical diagnostic, except it sends zero synthetic buttons.
 $(STORY_IDLE_BIN): $(STORY_IDLE_OBJS)
 	@mkdir -p $(@D)
 	$(EE_CC) -T$(EE_LINKFILE) $(EE_OPTFLAGS) -o $@ $(STORY_IDLE_OBJS) $(EE_LDFLAGS) $(EXTRA_LDFLAGS) $(GAME_LIBS)
-build/game_main_story_idle.o: src/game_main.c src/padmap.h src/game2d.h src/scripted_story.h
+build/game_main_story_idle$(TOWN_SUFFIX).o: src/game_main.c src/padmap.h src/game2d.h src/scripted_story.h
 	@mkdir -p build
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) $(TOWN_FLAGS) -DPS2_SCRIPTED_STORY_PROBE=1 -DPS2_STORY_IDLE_CONTROL=1 -c $< -o $@
 # Preserve GAME_BIN (DWARF) for source-level debugging, but put a
@@ -161,7 +168,7 @@ $(GAME_MAIN): src/game_main.c src/padmap.h src/game2d.h
 build/game2d.o: src/game2d.c src/game2d.h src/indexed_blit.h src/indexed_present.h
 	@mkdir -p build
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -c $< -o $@
-build/game2d_town.o: src/game2d.c src/game2d.h src/indexed_blit.h src/indexed_present.h src/town3d/t3_hook.h
+build/game2d_gstown.o: src/game2d.c src/game2d.h src/indexed_blit.h src/indexed_present.h src/town3d/t3_hook.h
 	@mkdir -p build
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DPS2_TOWN_GS=1 -c $< -o $@
 

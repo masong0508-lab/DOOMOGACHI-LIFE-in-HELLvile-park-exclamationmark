@@ -239,6 +239,32 @@ static void evening_fitting_and_casts(void)
     }
 }
 
+static void moving_hillside_actor(void)
+{
+    static const uint8_t art[16*24] = {0,PAL_BLACK};
+    const DoomoImage walker = {16,24,art,701};
+    for (int y=192; y<800; y+=16) for (int x=64; x<1450; x+=16) {
+        int dest=x+24, start_h=hoof_slice_ground(x,y), end_h=hoof_slice_ground(dest,y);
+        if (max(start_h,end_h)-min(start_h,end_h)<6) continue;
+        hoof_park_view(224,1056,&walker,0,0,0,0,0,NULL,NULL,0);
+        hoof_park_view(x,y,&walker,0,0,0,0,0,NULL,NULL,0);
+        hoof_park_view(dest,y,&walker,0,0,0,0,0,NULL,NULL,3);
+        /* The camera is still on the incline, but the actor's feet belong
+         * on the real destination floor plus the discrete jump height. */
+        Point feet=project(dest,y,end_h+3);
+        if (camera_x == dest+SHOULDER || camera_z-CAMERA_HEIGHT == end_h) continue;
+        if (last_uid != walker.uid || image_x+walker.w/2 != feet.x ||
+            image_y+walker.h != feet.y) {
+            fprintf(stderr,"Hillside actor feet detached: (%d,%d), expected (%d,%d)\n",
+                    image_x+walker.w/2,image_y+walker.h,feet.x,feet.y);
+            ++failures;
+        }
+        return;
+    }
+    fprintf(stderr,"No graded hillside fixture exercised the easing difference\n");
+    ++failures;
+}
+
 int main(void)
 {
     /* At depths 136 and 68, projection scale is exactly 1 and 2. These
@@ -302,11 +328,22 @@ int main(void)
             ++failures;
         }
     }
+    for (unsigned p=0;p<sizeof ponds/sizeof ponds[0];++p)
+        for (int row=0;row<(int)HOOF_SLICE_H;++row)
+            for (unsigned i=0;i+1<ponds[p].count;++i) {
+                int first=row*CELL-ponds[p].y, y=ponds[p].sections[i].y;
+                if ((i>=pond_bands[p][row].first && i<pond_bands[p][row].end)
+                    != (y>=first && y<first+CELL)) {
+                    fprintf(stderr,"Wrong pond row range: pond %u, row %d, section %u\n",p,row,i);
+                    ++failures;
+                }
+            }
     water_and_sky();
     near_plane();
     landmarks();
     material_lighting();
     evening_fitting_and_casts();
+    moving_hillside_actor();
     printf("Hoof field: %u horizontal fixtures, clipped faces and landmarks, %u failures\n",
            (unsigned)(sizeof cases / sizeof cases[0]), failures);
     return failures != 0;

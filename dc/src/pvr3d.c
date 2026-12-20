@@ -60,7 +60,9 @@ static void header(int mode, int tex, int bank)
     cx.gen.shading = true;
     cx.gen.specular = mode != DC3D_BLEND;      /* the offset colour: glow, fade, tint */
     cx.depth.comparison = PVR_DEPTHCMP_GEQUAL;
-    cx.depth.write = mode == DC3D_OPAQUE;
+    /* KOS encodes the disable bit. Sprites and shadow quads leave the
+     * opaque surfaces in the depth buffer for the next draw. */
+    cx.depth.write = mode == DC3D_OPAQUE ? PVR_DEPTHWRITE_ENABLE : PVR_DEPTHWRITE_DISABLE;
     cx.txr.uv_clamp = PVR_UVCLAMP_NONE;
     cx.txr.uv_flip = PVR_UVFLIP_NONE;
     if (mode == DC3D_OPAQUE) {

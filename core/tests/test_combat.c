@@ -1607,6 +1607,148 @@ TEST(combat_cameras)
     CHECK(k < doomo_map.w * doomo_map.h);
 }
 
+TEST(combat_chase_camera_open_ground_exact_for_every_angle)
+{
+    DoomoView3D v;
+    open_combat_floor();
+    doomo_player.camera = CAM_THIRD_PERSON;
+    input_set_feel(0);
+    doomo_player.pitch = 55;
+    combat_px.view_h = INT2FIX(24);
+    for (int angle = 0; angle <= DOOMO_ANG_MASK; ++angle) {
+        int side = (angle & 1) ? -1 : 1;
+        int dist = (angle & 2) ? 136 : 124;
+        int32_t c = fx_cos(angle), s = fx_sin(angle);
+        doomo_player.angle = angle;
+        doomo_player.shoulder = side < 0;
+        doomo_player.sprint = dist == 136;
+        combat_px.cam_ok = 0;
+        combat_build_view(&v);
+        CHECK_EQ(v.x, doomo_player.x - FIXMUL(c, INT2FIX(dist)) - FIXMUL(s * side, INT2FIX(22)));
+        CHECK_EQ(v.y, doomo_player.y - FIXMUL(s, INT2FIX(dist)) + FIXMUL(c * side, INT2FIX(22)));
+        CHECK_EQ(v.z, INT2FIX(42) - FIXMUL(55 * 215, INT2FIX(dist)) / 2);
+    }
+}
+
+TEST(combat_chase_camera_never_crosses_immediate_wall)
+{
+    DoomoView3D v;
+    int cellx, celly;
+    open_combat_floor();
+    doomo_player.camera = CAM_THIRD_PERSON;
+    doomo_player.angle = 0;
+    combat_px.view_h = INT2FIX(24); /* a crouched character backing into cover */
+    cellx = cell_of(doomo_player.x);
+    celly = cell_of(doomo_player.y);
+    doomo_player.x = INT2FIX(cellx * CELLU + 3);
+    doomo_map.cells[celly * doomo_map.w + cellx - 1].wall = 1;
+    combat_build_view(&v);
+    CHECK_MSG(!cw_solid(cell_of(v.x), cell_of(v.y)),
+              "chase camera moved through its first contact");
+    CHECK(v.x <= doomo_player.x);
+
+    /* Clearing the obstruction must restore the preferred chase camera;
+     * collisions must not silently change the camera/shoulder setting. */
+    doomo_map.cells[celly * doomo_map.w + cellx - 1].wall = 0;
+    for (int i = 0; i < 10; ++i) combat_build_view(&v);
+    CHECK_EQ(doomo_player.camera, CAM_THIRD_PERSON);
+    CHECK(fx_dist(v.x - doomo_player.x, v.y - doomo_player.y) > INT2FIX(116));
+}
+
+TEST(combat_chase_camera_never_eases_inside_a_corner)
+{
+    DoomoView3D v;
+    fix16 want_x, want_y, want_z;
+    open_combat_floor();
+    doomo_player.camera = CAM_THIRD_PERSON;
+    doomo_player.angle = 0;
+    input_set_feel(0);
+    combat_px.view_h = INT2FIX(24);
+    combat_build_view(&v);
+    want_x = v.x; want_y = v.y; want_z = v.z;
+    /* The target arm clears the corner. A stale spring point from a
+     * 90-degree turn lies just north of it, so its midpoint lands
+     * 1/4 unit inside a wall. Combat LOS permits that final skin. */
+    int corner_y = cell_of(want_y) + 1;
+    int corner_x = cell_of(want_x);
+    doomo_map.cells[corner_y * doomo_map.w + corner_x].wall = 1;
+    combat_px.cam_x = want_x;
+    combat_px.cam_y = 2 * INT2FIX(corner_y * CELLU) + FIX_HALF - want_y;
+    combat_px.cam_z = want_z;
+    combat_build_view(&v);
+    CHECK_MSG(!cw_solid(cell_of(v.x), cell_of(v.y)),
+              "camera accepted a near-contact point inside a solid corner");
+    CHECK_EQ(v.x, want_x);
+    CHECK_EQ(v.y, want_y);
+
+    /* Easing in empty space is still gradual, not an unconditional snap. */
+    doomo_map.cells[corner_y * doomo_map.w + corner_x].wall = 0;
+    combat_px.cam_y = want_y + INT2FIX(16);
+    combat_build_view(&v);
+    CHECK_EQ(v.y, want_y + INT2FIX(8));
+}
+
+TEST(combat_chase_camera_fits_inside_crush_gap)
+{
+    DoomoView3D v;
+    int floor, ceiling;
+    open_combat_floor();
+    doomo_player.camera = CAM_THIRD_PERSON;
+    /* A nearly shut door/mover can leave an eight-unit-high slice.
+     * A fixed six units of padding on both sides has no solution. */
+    for (int i = 0; i < doomo_map.w * doomo_map.h; ++i) {
+        doomo_map.cells[i].ceil_tex = TEX_TILE_FLOOR;
+        doomo_map.cells[i].ceil_h = 1;
+    }
+    combat_build_view(&v);
+    floor = cw_floor(cell_of(v.x), cell_of(v.y));
+    ceiling = cw_ceil(cell_of(v.x), cell_of(v.y));
+    CHECK_EQ(v.z, INT2FIX((floor + ceiling) / 2));
+}
+
+TEST(combat_live_hit_feedback_leaves_terrain_visible)
+{
+    DoomoView3D v;
+    int peak = 0;
+    open_combat_floor();
+    doomo_player.hp = 70;
+    opt_set(OPT_REDUCE_FLASH, 0);
+    for (int t = 18; t >= 1; --t) {
+        doomo_player.hurt_flash = t;
+        combat_build_view(&v);
+        CHECK_EQ(v.tint, TINT_RED);
+        CHECK(v.tint_level >= 1 && v.tint_level <= 8);
+        if (t < 18) CHECK(v.tint_level <= peak);
+        peak = v.tint_level;
+    }
+    CHECK(peak < 5);
+    opt_set(OPT_REDUCE_FLASH, 1);
+    doomo_player.hurt_flash = 18;
+    combat_build_view(&v);
+    CHECK_EQ(v.tint, TINT_RED);
+    CHECK(v.tint_level > 0 && v.tint_level <= 3);
+    doomo_player.hurt_flash = 0;
+    combat_build_view(&v);
+    CHECK_EQ(v.tint_level, 0);
+}
+
+TEST(combat_pickup_fade_reveals_portal_light_without_a_dim_frame)
+{
+    DoomoView3D v;
+    open_combat_floor();
+    doomo_map.cells[cell_of(doomo_player.y) * doomo_map.w +
+                    cell_of(doomo_player.x)].flags |= CELL_PORTAL;
+    opt_set(OPT_REDUCE_FLASH, 0);
+    doomo_player.pickup_flash = 8;
+    combat_build_view(&v);
+    CHECK_EQ(v.tint, TINT_GOLD);
+    CHECK_EQ(v.tint_level, 6);
+    doomo_player.pickup_flash = 3;
+    combat_build_view(&v);
+    CHECK_EQ(v.tint, TINT_PURPLE);
+    CHECK_EQ(v.tint_level, 4);
+}
+
 /* ---- the scenes ----------------------------------------------------------------- */
 TEST(combat_scene_pause_finish_and_death)
 {

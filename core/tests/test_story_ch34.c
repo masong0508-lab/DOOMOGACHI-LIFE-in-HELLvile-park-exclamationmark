@@ -576,3 +576,61 @@ TEST(story_exorcism_skins_run)
         while (scene_depth() > 0) scene_pop();
     }
 }
+
+TEST(story_nests_retreat_and_rivet_recommendation_agree_with_compass)
+{
+    int map, x, y, n;
+    story_town(504);
+    story_debug_jump(0, BEAT_C3_NESTS);
+    story_set_step(1);
+    story_set_flag(SF_NEST0, 1);
+    story_set_flag(SF_NEST0 + 1, 1);
+    story_stry()->nests = 1;                    /* only Nana is out */
+    CHECK_EQ(ch34_target(&map, &x, &y), ID_PIP);
+    CHECK(strstr(ch34_objective(), "boss"));
+    story_stry()->nests = 3;
+    CHECK_EQ(ch34_target(&map, &x, &y), ID_RIVET);
+    CHECK_EQ(x, 53);
+    CHECK_EQ(y, 10);
+    CHECK(strstr(ch34_objective(), "Rivet"));
+    story_set_flag(SF_NEST0 + 3, 1);          /* the Mayor needs a return trip */
+    CHECK_EQ(ch34_target(&map, &x, &y), ID_MAYOR);
+    CHECK(strstr(ch34_objective(), "boss"));
+    story_set_flag(SF_NEST0 + 3, 0);
+    story_debug_autowin(0);
+    CHECK(ch34_place(PLACE_WORKSHOP));
+    CHECK(scene_top() != &SCENE_WORKSHOP);   /* Rivet speaks before it opens */
+    for (n = 0; n < 300 && scene_top() != &SCENE_WORKSHOP; n++) press(BTN_A);
+    CHECK(scene_top() == &SCENE_WORKSHOP);
+    CHECK_EQ(ch34_target(&map, &x, &y), -1);
+    CHECK(strstr(ch34_objective(), "2/4"));
+    scene_pop();
+    for (n = 0; n < 100 && story_talking(); n++) frame(0);
+}
+
+TEST(story_shift_swap_landed_taps_earn_friendship_without_locking_out_misses)
+{
+    int win;
+    for (win = 0; win < 2; win++) {
+        int n, before, played = 0;
+        story_town(4343);
+        story_debug_jump(0, BEAT_C4_PRISONERS);
+        story_set_step(128);
+        story_debug_autowin(0);
+        before = town_res(ID_CLINKER)->level;
+        story_interact_npc(ID_CLINKER);
+        for (n = 0; n < 2000; n++) {
+            if (scene_top() == &SCENE_STORY && !story_talking() && !story_pending.kind) break;
+            if (scene_top() == &SCENE_STORY_TIMING) {
+                int until, state = story_timing_debug(NULL, &until);
+                played = 1;
+                frame(state == 1 ? (win && until == 0 ? BTN_A : 0) : (n % 5 == 0 ? BTN_A : 0));
+            } else frame(n % 5 == 0 ? BTN_A : 0);
+        }
+        CHECK(n < 2000 && played);
+        CHECK_EQ(story_timing_result(), win ? 3 : 0);
+        CHECK_EQ(town_res(ID_CLINKER)->level, before + 2 + win);
+        CHECK(story_step() & 1);
+        CHECK_EQ(ch34_target(NULL, NULL, NULL), ID_PLODDY);
+    }
+}

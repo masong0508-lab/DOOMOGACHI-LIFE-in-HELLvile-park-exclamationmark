@@ -143,6 +143,18 @@ GBA_CFLAGS  := $(ARCH) $(COMMON) $(DEFS) -Werror
 CORE_CFLAGS := $(ARCH) $(COMMON) $(DEFS)
 ASFLAGS     := $(ARCH) -g -x assembler-with-cpp
 
+# GCC 14.2 at -O2 exceeds the flash copy budget by four bytes and the
+# original game's IWRAM limit by 468 bytes. Optimise the two contributors
+# for size without reducing the stack, overlay scratch or 3D loop budget.
+ifeq ($(shell $(CC) -dumpversion 2>/dev/null | cut -d. -f1),14)
+$(OBJ)/gba/src/flash_ram.o: GBA_CFLAGS += -Os
+$(OBJ)/gba/src/flash_ram.o: $(GBA)/Makefile
+ifneq ($(filter game game-det mature,$(VARIANT)),)
+$(OBJ)/core/src/portrait_gfx.o: CORE_CFLAGS += -Os
+$(OBJ)/core/src/portrait_gfx.o: $(GBA)/Makefile
+endif
+endif
+
 LDFLAGS := $(ARCH) -mthumb -nostartfiles -T $(GBA)/gba.ld -Wl,--gc-sections \
            -Wl,-Map,$(MAP) -Wl,--no-warn-rwx-segments
 LIBS    := -lc -lgcc
