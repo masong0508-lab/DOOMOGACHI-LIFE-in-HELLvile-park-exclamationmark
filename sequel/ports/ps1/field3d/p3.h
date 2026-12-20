@@ -35,7 +35,8 @@ typedef struct { int16_t x, y, z; uint8_t c[2][3]; } __attribute__((aligned(4)))
 /* Poly flags: a quad (else a triangle), two-sided, and drawn just in front
  * of its neighbours (a decal painted on a face: glass, signs). */
 enum { P3F_QUAD = 1, P3F_TWO = 2, P3F_NEAR = 4 };
-typedef struct { uint16_t v[4]; uint8_t uv[4][2]; uint8_t skin, flags; } P3Poly;
+/* 20 bytes, word aligned so the draw loop reads it as five words. */
+typedef struct { uint16_t v[4]; uint8_t uv[4][2]; uint8_t skin, flags; uint16_t pad; } __attribute__((aligned(4))) P3Poly;
 /* Draw layers, back to front. Ground is drawn before everything standing
  * on it (the park only dips), so the sort cannot bury a wall in a lawn. */
 enum { L_SKY, L_UNDER, L_WATER, L_GROUND, L_FLAT, L_SHADOW, L_POOL, L_OBJ, L_GLOW, L_LAYERS };
@@ -45,20 +46,26 @@ typedef struct {
     int16_t x0, y0, x1, y1, z1;
     uint8_t kind, layer;
     uint16_t v0, vn, p0, pn;
-    uint8_t hidden, coarse;    /* coarse: the last poly is a one-quad LOD */
+    uint8_t hidden, coarse;    /* coarse: the last poly (on the last four
+                                * vertices) is a one-quad LOD */
     int16_t ox, oy, oz;        /* an instance of a model: drawn moved by this */
+    uint8_t near_max8, far_min8;  /* level of detail: shown only nearer than
+                                   * near_max8*8 / farther than far_min8*8 */
+    uint8_t spin, pad;         /* 1: turns by p3_wheel_angle about the y axis, 2: backwards */
 } P3Object;
+extern int p3_wheel_angle;     /* 4096 = one turn */
 
-/* Skins: a texture with a palette paint baked into its CLUT, or a flat
- * paint (tex = P3T_NONE: vertex colours already carry the paint). */
+/* Skins: a texture with a palette paint baked into its CLUTs. Each skin has
+ * 32 CLUTs side by side: 16 fog steps towards the day fog colour, then 16
+ * towards the dusk one, so fog costs a CLUT choice per polygon. Plain
+ * paints use the SOLID texture. P3T_NONE marks the untextured raw layers
+ * (water, shadows, glows) whose vertex colours are final. */
 enum { P3T_GRASS, P3T_PAVE, P3T_GRAVEL, P3T_SOIL, P3T_SAND, P3T_PLASTER, P3T_WOOD,
-       P3T_ROOF, P3T_STONE, P3T_LEAF, P3T_BARK, P3T_GLASS, P3T_SIGN, P3T_RES0, P3T_RES1,
+       P3T_ROOF, P3T_STONE, P3T_LEAF, P3T_BARK, P3T_GLASS, P3T_SIGN, P3T_SOLID, P3T_RES0, P3T_RES1,
        P3T_COUNT, P3T_NONE = 255 };
 typedef struct {
     uint8_t tex, paint;
     uint16_t tpage, clut;
-    uint8_t avg[3];            /* mean texel colour with the paint */
-    uint8_t fogmod[2][3];      /* vertex colour that turns avg into the fog colour */
 } P3Skin;
 enum { P3_SKINS = 160 };
 
@@ -71,8 +78,8 @@ extern const uint8_t p3_fog_rgb[2][3];
 
 /* Camera (park_view.c's PS2 lens: arm 196 behind, 102 up, 64 right). */
 enum { P3_ARM = 196, P3_CAM_H = 102, P3_SHOULDER = 64, P3_FOCAL = 156,
-       P3_CX = 196, P3_HY = 67, P3_NEAR = 28, P3_FAR = 1150,
-       P3_FOG_START = 300, P3_FOG_END = 1100 };
+       P3_CX = 196, P3_HY = 67, P3_NEAR = 28, P3_FAR = 960,
+       P3_FOG_START = 260, P3_FOG_END = 920 };
 
 void p3_world_build(void);
 /* Rebuild the per-frame objects after the static ones and mark hidden
@@ -94,7 +101,8 @@ extern P3View p3_last_view;
 void p3_init(void);
 /* VRAM slots the world builder asks for while making skins. */
 uint16_t p3_tex_tpage(int tex);
-uint16_t p3_make_clut(const uint16_t rgb555[16]);
+/* Upload a skin's 32 fogged CLUTs from its 16 colours (0 = clear). */
+uint16_t p3_make_cluts(const uint8_t rgb[16][3]);
 void p3_upload_resident(int slot, const uint8_t *pix32x48);
 /* Build the frame's ordering table for draw buffer `page`; the HUD bars of
  * `hud` (the 240x160 RGB555 frame) are copied to VRAM and drawn on top.

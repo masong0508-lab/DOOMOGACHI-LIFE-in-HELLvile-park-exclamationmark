@@ -45,7 +45,7 @@ endif()
 set_target_properties(hoof PROPERTIES PSN00BSDK_TARGET_TYPE EXECUTABLE_GPREL SUFFIX ".elf")
 target_link_libraries(hoof PRIVATE hoof_art ${PSN00BSDK_EXECUTABLE_LINK_LIBRARIES})
 target_link_options(hoof PRIVATE -T${PSN00BSDK_LDSCRIPTS}/exe.ld)
-target_compile_options(hoof PRIVATE -O2 -ffunction-sections -fdata-sections)
+target_compile_options(hoof PRIVATE -O2 -g -ffunction-sections -fdata-sections)
 target_link_options(hoof PRIVATE -Wl,--gc-sections)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_custom_command(TARGET hoof POST_BUILD
