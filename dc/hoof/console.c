@@ -95,10 +95,13 @@ void dc_hoof_run(void)
     dc_audio_init();
     dc_pad_init();
     dc_hoof_card_init();
-    hoof_game_init();
 #ifdef HOOF_PVR_FIELD
     if (!dc_f3_init()) dc_log("Hoof 3D: PVR field unavailable, using the 2x field");
 #endif
+#ifdef HOOF_DC_TOUR
+    { void dc_hoof_tour(void); dc_hoof_tour(); }
+#endif
+    hoof_game_init();
     dc_pacing_reset();
     for (;;) {
         dc_harness_hold();

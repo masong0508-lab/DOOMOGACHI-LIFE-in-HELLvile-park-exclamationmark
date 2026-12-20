@@ -167,6 +167,18 @@ ifeq ($(DC_FIELD),pvr)
 CFLAGS += -DHOOF_PVR_FIELD=1 -DF3_GUARD=64.0f -DF3_LITE_VERTS=1 -DF3_LOD=1 -DF3_OUTER_TILE=1300 -DF3_CULL_BACK=1
 HOOF_GAME_SRCS += $(addprefix $(ROOT)/sequel/slice/field3d/,f3_field.c f3_tex.c f3_hook.c)
 DC_OBJS += $(call dc_obj,$(DC)/hoof/f3_pvr.c)
+# DC_TOUR=1 (make -C dc hoof-tour): the disc shows the field view tour
+# (dc/hoof/tour.c) instead of the game, in a build directory of its own.
+ifeq ($(DC_TOUR),1)
+CFLAGS += -DHOOF_DC_TOUR=1
+BUILD := $(DC)/build/hoof-tour
+OBJ := $(BUILD)/obj
+ELF := $(BUILD)/hoof.elf
+MAP := $(BUILD)/hoof.map
+CDI := $(BUILD)/hoof.cdi
+LDFLAGS := -Wl,-Map,$(MAP)
+DC_OBJS := $(call dc_obj,$(filter-out $(DC)/src/vmusave.c,$(DC_SRCS)) $(addprefix $(DC)/hoof/,console.c frame.c card.c f3_pvr.c tour.c))
+endif
 HOOF_PARK_RENAME := -Dhoof_park_view=hoof_park_view_soft -Dhoof_park_prepare=hoof_park_prepare_soft
 $(OBJ)/sequel/slice/park_view.o: CFLAGS += $(HOOF_PARK_RENAME)
 # The SH4 has no fast divide: let the field's divisions by constants be
@@ -192,6 +204,21 @@ endif
 .PHONY: hoof
 hoof:
 	@$(MAKE) --no-print-directory -f $(DC)/Makefile HOOF_SLICE=1 all-disc
+
+# The field view tour on Flycast: twelve views, the 2x field then the PVR
+# field, shots in build/hoof-tour/shots, a side-by-side sheet and the
+# frame times (dc/hoof/tour.c).
+.PHONY: hoof-tour
+hoof-tour:
+	@$(MAKE) --no-print-directory -f $(DC)/Makefile HOOF_SLICE=1 DC_TOUR=1 all-disc
+	@test -f "$(FLYCAST)" || { echo "hoof-tour requires Flycast" >&2; exit 1; }
+	$(MAKE) -C $(HARNESS)
+	@mkdir -p $(DC)/build/hoof-tour/shots
+	$(DCRUN) $(FLYCAST) $(DC)/build/hoof-tour/hoof.cdi --nm $(DC)/build/hoof-tour/hoof.elf --fresh \
+	    --run-dir $(DC)/build/hoof-tour/run --script $(DC)/hoof/tour.txt --shots $(DC)/build/hoof-tour/shots \
+	    --timeout 600 --verbose >$(DC)/build/hoof-tour/tour.log 2>&1
+	@grep "TOUR time" $(DC)/build/hoof-tour/tour.log
+	$(PYTHON) $(DC)/hoof/tour_sheet.py $(DC)/build/hoof-tour/shots $(DC)/build/hoof-tour/tour.log
 
 .PHONY: all elf disc all-disc test check-elf check-packdisc check-talkdisc talk-test talk-speed host-test harness-test ui-compare bone-test vmu-test disc-test audio-test ow-test room-test v3d-test family-test family-test2 sizes clean
 .DEFAULT_GOAL := all
