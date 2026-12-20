@@ -58,6 +58,7 @@ void f3b_state(const F3State *s)
 }
 
 void f3b_vert(const F3Vert *v) { h3_vert(out, v); }
+void f3b_tri(const F3Vert v[3]) { h3_vert(out, &v[0]); h3_vert(out, &v[1]); h3_vert(out, &v[2]); }
 
 void f3b_fog(const uint8_t rgb[3])
 {

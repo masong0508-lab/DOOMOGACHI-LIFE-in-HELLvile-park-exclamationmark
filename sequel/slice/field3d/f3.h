@@ -8,7 +8,8 @@
  *
  *   f3b_frame_begin   the view band (scissor) for this frame
  *   f3b_state         a render state: primitive, texture, mode, flags
- *   f3b_vert          projected vertices: 3 per triangle, 2 per sprite
+ *   f3b_tri           a projected triangle (the world)
+ *   f3b_vert          projected vertices: 3 per triangle, 2 per sprite (sky)
  *   f3b_fog           the fog colour (after the sky)
  *   f3b_frame_end     restore the backend's own state
  *   f3b_upload        an RGBA texture (at init, and the residents' poses)
@@ -83,6 +84,7 @@ typedef struct { unsigned triangles, clipped, vertices, qwords; } F3Stats;
 /* Build the textures (through f3b_upload) and the static world. */
 void f3_field_init(void);
 unsigned f3_field_static_triangles(void);
+unsigned f3_field_objects(void);      /* static objects (cull units) */
 /* A whole frame in stream order (the GS). */
 void f3_field_frame(const F3View *view, F3Stats *stats);
 /* The same frame in passes: prepare once, then emit any passes in any
@@ -107,6 +109,7 @@ void f3_hook_tick(void);      /* advance the animation clock one tick      */
 void f3b_upload(int tex, unsigned w, unsigned h, const uint32_t *rgba);
 void f3b_frame_begin(int view_top, int view_bottom);
 void f3b_state(const F3State *s);
+void f3b_tri(const F3Vert v[3]);
 void f3b_vert(const F3Vert *v);
 void f3b_fog(const uint8_t rgb[3]);
 void f3b_frame_end(void);

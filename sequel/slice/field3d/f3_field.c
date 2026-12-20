@@ -31,7 +31,11 @@ typedef struct {
     unsigned n, cap;
     unsigned start[BUCKETS + 1];
 } Pool;
+#ifdef F3_LOD
+enum { STATIC_TRIS = 24000, DYN_TRIS = 3000, OBJECTS = 1400 };
+#else
 enum { STATIC_TRIS = 32000, DYN_TRIS = 3000, OBJECTS = 900 };
+#endif
 static WV static_v[STATIC_TRIS*3], sort_v[(STATIC_TRIS+DYN_TRIS)*3];
 static uint8_t static_b[STATIC_TRIS], sort_b[STATIC_TRIS+DYN_TRIS];
 static uint16_t static_o[STATIC_TRIS], sort_o[STATIC_TRIS+DYN_TRIS];
@@ -39,11 +43,49 @@ static WV dyn_v[DYN_TRIS*3];
 static uint8_t dyn_b[DYN_TRIS];
 static uint16_t dyn_o[DYN_TRIS];
 static Pool world = {static_v, static_b, static_o, 0, STATIC_TRIS, {0}};
+#ifdef F3_CULL_BACK
+/* F3_CULL_BACK builds (the PVR): the plane of each static triangle of a
+ * closed solid (box, cylinder, blob) or the terrain, facing out, so a
+ * triangle the camera sees from behind is skipped before any work; other
+ * triangles get a plane that never culls. */
+static float static_pl[STATIC_TRIS][4], world_pl[STATIC_TRIS][4];
+static int cull_mode;            /* 0 none, 1 away from cull_c, 2 up */
+static float cull_c[3];
+static void cull_solid(float x, float y, float z);
+static void cull_off(void) { cull_mode = 0; }
+#define CULL_SOLID(x, y, z) cull_solid(x, y, z)
+#define CULL_UP() (cull_mode = 2)
+#define CULL_OFF() cull_off()
+#else
+#define CULL_SOLID(x, y, z) ((void)0)
+#define CULL_UP() ((void)0)
+#define CULL_OFF() ((void)0)
+#endif
 static Pool dyn = {dyn_v, dyn_b, dyn_o, 0, DYN_TRIS, {0}};
 static Pool *pool = &world;
 
-typedef struct { float x0, y0, x1, y1, z1; uint8_t kind, hidden; } Object;
-enum { O_GROUND, O_TREE, O_TREE_FAR, O_BUILDING, O_HOME, O_LAB, O_MARKET, O_BANDSTAND, O_LAMP, O_BENCH, O_MIRROR, O_SKY };
+/* z0 is the lowest point of the object's static triangles (1e9 when it
+ * has none); inside: every corner of the box is inside the view's clip
+ * planes this frame, so its triangles need no clip test. */
+typedef struct { float x0, y0, x1, y1, z1, z0; uint8_t kind, hidden, inside; } Object;
+enum { O_GROUND, O_TREE, O_TREE_FAR, O_BUILDING, O_HOME, O_LAB, O_MARKET, O_BANDSTAND, O_LAMP, O_BENCH, O_MIRROR, O_SKY,
+       /* F3_LOD builds only (the PVR): terrain cells with a near (2x2) and a
+        * far (one quad) version, and kerbs that end at a distance. */
+       O_GROUND_NEAR, O_GROUND_FAR, O_KERB };
+#ifndef F3_OUTER_TILE
+#define F3_OUTER_TILE 400
+#endif
+#ifdef F3_LOD
+#ifndef F3_LOD_TREE_FAR
+#define F3_LOD_TREE_FAR 1000.0f
+#endif
+#ifndef F3_LOD_GROUND
+#define F3_LOD_GROUND 420.0f
+#endif
+#ifndef F3_LOD_KERB
+#define F3_LOD_KERB 400.0f
+#endif
+#endif
 static Object objects[OBJECTS];
 static unsigned object_count;
 static unsigned cur_obj;
@@ -58,7 +100,7 @@ static int dusk_now;
 static void begin_object(int kind, float x0, float y0, float x1, float y1, float z1)
 {
     if (object_count >= OBJECTS) { cur_obj = OBJECTS - 1; return; }
-    objects[object_count] = (Object){x0, y0, x1, y1, z1, (uint8_t)kind, 0};
+    objects[object_count] = (Object){x0, y0, x1, y1, z1, 1e9f, (uint8_t)kind, 0, 0};
     cur_obj = object_count++;
 }
 static void grow(float x, float y, float z)
@@ -69,6 +111,7 @@ static void grow(float x, float y, float z)
     if (y < o->y0) o->y0 = y;
     if (y > o->y1) o->y1 = y;
     if (z > o->z1) o->z1 = z;
+    if (z < o->z0) o->z0 = z;
 }
 
 static void paint(uint8_t index)
@@ -113,9 +156,33 @@ static void emit_tri(const WV *a, const WV *b, const WV *c)
     v[0] = *a; v[1] = *b; v[2] = *c;
     pool->bucket[pool->n] = (uint8_t)(cur_mode * (F3T_COUNT + 1) + cur_tex);
     pool->obj[pool->n] = (uint16_t)cur_obj;
+#ifdef F3_CULL_BACK
+    if (pool == &world) {
+        float *pl = static_pl[pool->n];
+        float ux = b->x - a->x, uy = b->y - a->y, uz = b->z - a->z, vx = c->x - a->x, vy = c->y - a->y, vz = c->z - a->z;
+        float n[3] = {uy*vz - uz*vy, uz*vx - ux*vz, ux*vy - uy*vx};
+        float h[3] = {0, 0, 1};
+        if (cull_mode == 1) {
+            h[0] = (a->x + b->x + c->x) / 3 - cull_c[0];
+            h[1] = (a->y + b->y + c->y) / 3 - cull_c[1];
+            h[2] = (a->z + b->z + c->z) / 3 - (mirror ? -8.0f - cull_c[2] : cull_c[2]);
+        }
+        float dot = n[0]*h[0] + n[1]*h[1] + n[2]*h[2];
+        if (!cull_mode || dot == 0 || n[0]*n[0] + n[1]*n[1] + n[2]*n[2] < 1e-6f) {
+            pl[0] = pl[1] = pl[2] = 0; pl[3] = 1;
+        } else {
+            float sgn = dot > 0 ? 1.0f : -1.0f;
+            pl[0] = n[0] * sgn; pl[1] = n[1] * sgn; pl[2] = n[2] * sgn;
+            pl[3] = -(pl[0] * a->x + pl[1] * a->y + pl[2] * a->z);
+        }
+    }
+#endif
     pool->n++;
     if (pool == &world) { grow(a->x, a->y, a->z); grow(b->x, b->y, b->z); grow(c->x, c->y, c->z); }
 }
+#ifdef F3_CULL_BACK
+static void cull_solid(float x, float y, float z) { cull_mode = 1; cull_c[0] = x; cull_c[1] = y; cull_c[2] = z; }
+#endif
 
 static WV vert(float x, float y, float z, float u, float v, const float n[3], float ao)
 {
@@ -185,15 +252,18 @@ static void quad_auto(P3 a, P3 b, P3 c, P3 d)
 /* An axis-aligned box without a floor. y0 is north (back), y1 south. */
 static void box(float x0, float x1, float y0, float y1, float z0, float z1)
 {
+    CULL_SOLID((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
     quad_n((P3){x0,y1,z0}, (P3){x1,y1,z0}, (P3){x1,y1,z1}, (P3){x0,y1,z1}, 0, 1, 0);
     quad_n((P3){x0,y0,z0}, (P3){x1,y0,z0}, (P3){x1,y0,z1}, (P3){x0,y0,z1}, 0, -1, 0);
     quad_n((P3){x0,y0,z0}, (P3){x0,y1,z0}, (P3){x0,y1,z1}, (P3){x0,y0,z1}, -1, 0, 0);
     quad_n((P3){x1,y0,z0}, (P3){x1,y1,z0}, (P3){x1,y1,z1}, (P3){x1,y0,z1}, 1, 0, 0);
     quad_n((P3){x0,y0,z1}, (P3){x1,y0,z1}, (P3){x1,y1,z1}, (P3){x0,y1,z1}, 0, 0, 1);
+    CULL_OFF();
 }
 /* n-sided prism or cone (r1 = 0) around a vertical axis. */
 static void cylinder(float x, float y, float z0, float z1, float r0, float r1, int sides, int cap)
 {
+    CULL_SOLID(x, y, (z0 + z1) / 2);
     for (int i = 0; i < sides; ++i) {
         float a0 = 6.2831853f * i / sides, a1 = 6.2831853f * (i + 1) / sides, am = (a0 + a1) / 2;
         float c0 = cosf(a0), s0 = sinf(a0), c1 = cosf(a1), s1 = sinf(a1);
@@ -216,6 +286,7 @@ static void cylinder(float x, float y, float z0, float z1, float r0, float r1, i
         }
         (void)am;
     }
+    CULL_OFF();
 }
 /* A squashed low-poly sphere with smooth normals: tree crowns, shrubs. */
 static void blob(float x, float y, float z, float rx, float rz, int seg, float ao_low)
@@ -223,6 +294,7 @@ static void blob(float x, float y, float z, float rx, float rz, int seg, float a
     enum { RINGS = 3 };
     WV ring[RINGS + 1][13];
     if (seg > 12) seg = 12;
+    CULL_SOLID(x, y, z);
     for (int r = 0; r <= RINGS; ++r) {
         float phi = 3.14159265f * r / RINGS, sp = sinf(phi), cp = cosf(phi);
         for (int s = 0; s <= seg; ++s) {
@@ -238,6 +310,7 @@ static void blob(float x, float y, float z, float rx, float rz, int seg, float a
         emit_tri(&ring[r][s], &ring[r+1][s], &ring[r+1][s+1]);
         if (r) emit_tri(&ring[r][s], &ring[r+1][s+1], &ring[r][s+1]);
     }
+    CULL_OFF();
 }
 /* A gable roof whose ridge runs east-west. */
 static void gable_x(float x0, float x1, float y0, float y1, float eave, float ridge, float over)
@@ -358,6 +431,7 @@ static float tint_noise(float x, float y)
 
 /* Terrain: each cell is a 2x2 grid (4x4 at the ponds) of lit, textured
  * quads with smooth normals from the height field. */
+static void terrain_patch(int col, int row, int sub, int kind);
 static void terrain_cell(int col, int row)
 {
     char t = tile[row][col];
@@ -367,8 +441,21 @@ static void terrain_cell(int col, int row)
         if (rr >= 0 && cc >= 0 && rr < MH && cc < MW && tile[rr][cc] == '~') sub = 4;
     if (t == '~') sub = 6;
     }
+#ifdef F3_LOD
+    if (sub == 2) {
+        terrain_patch(col, row, 2, O_GROUND_NEAR);
+        terrain_patch(col, row, 1, O_GROUND_FAR);
+        return;
+    }
+#endif
+    terrain_patch(col, row, sub, O_GROUND);
+}
+static void terrain_patch(int col, int row, int sub, int kind)
+{
+    char t = tile[row][col];
     float step = (float)CELL / sub;
-    begin_object(O_GROUND, col*CELL, row*CELL, (col+1)*CELL, (row+1)*CELL, 0);
+    begin_object(kind, col*CELL, row*CELL, (col+1)*CELL, (row+1)*CELL, 0);
+    CULL_UP();
     uint8_t base = tile_paint(t);
     int tex = tile_tex(t);
     if (t == '#') base = RAMP(GRASS,4);
@@ -399,6 +486,7 @@ static void terrain_cell(int col, int row)
         emit_tri(&v[0], &v[1], &v[2]);
         emit_tri(&v[0], &v[2], &v[3]);
     }
+    CULL_OFF();
 }
 
 /* Stone setts edge the lanes, the gravel loop and both avenue verges. */
@@ -408,7 +496,11 @@ static void kerbs(void)
         char t = tile[row][col];
         int path = t == ':' || t == '=' || t == 'L' || t == 'H' || t == 'M';
         if (!path) continue;
+#ifdef F3_LOD
+        begin_object(O_KERB, col*CELL, row*CELL, (col+1)*CELL, (row+1)*CELL, 2);
+#else
         begin_object(O_GROUND, col*CELL, row*CELL, (col+1)*CELL, (row+1)*CELL, 2);
+#endif
         material(F3T_STONE, M_OPAQUE, t == ':' ? RAMP(STONE,4) : RAMP(PEACH,4), 16);
         float x0 = col*CELL, x1 = x0 + CELL, y0 = row*CELL, y1 = y0 + CELL, z = 1.5f;
         for (int side = 0; side < 4; ++side) {
@@ -433,9 +525,11 @@ static void outer_ground(void)
     float up[3] = {0, 0, 1};
     const float r[4][4] = {{-2600,-3000,4200,0}, {-2600,MH*CELL,4200,2600}, {-2600,0,0,MH*CELL}, {MW*CELL,0,4200,MH*CELL}};
     for (int k = 0; k < 4; ++k) {
-        /* Split into 256-unit tiles so fog and clipping stay smooth. */
-        for (float y = r[k][1]; y < r[k][3]; y += 400) for (float x = r[k][0]; x < r[k][2]; x += 400) {
-            float x1 = x + 400 > r[k][2] ? r[k][2] : x + 400, y1 = y + 400 > r[k][3] ? r[k][3] : y + 400;
+        /* Split into 400-unit tiles so vertex fog and clipping stay smooth
+         * (a backend with per-pixel fog may use bigger ones). */
+        for (float y = r[k][1]; y < r[k][3]; y += F3_OUTER_TILE) for (float x = r[k][0]; x < r[k][2]; x += F3_OUTER_TILE) {
+            float x1 = x + F3_OUTER_TILE > r[k][2] ? r[k][2] : x + F3_OUTER_TILE;
+            float y1 = y + F3_OUTER_TILE > r[k][3] ? r[k][3] : y + F3_OUTER_TILE;
             WV a = vert(x, y, -0.5f, x/56, y/56, up, 0.9f), b = vert(x1, y, -0.5f, x1/56, y/56, up, 0.9f);
             WV c = vert(x1, y1, -0.5f, x1/56, y1/56, up, 0.9f), d = vert(x, y1, -0.5f, x/56, y1/56, up, 0.9f);
             emit_tri(&a, &b, &c); emit_tri(&a, &c, &d);
@@ -1073,11 +1167,21 @@ void f3_field_init(void)
     bandstand();
     avenue_fixtures();
     pegs();
+#ifdef F3_CULL_BACK
+    {
+        /* The planes follow their triangles into bucket order. */
+        unsigned count[BUCKETS + 1] = {0};
+        for (unsigned i = 0; i < world.n; ++i) count[world.bucket[i] + 1]++;
+        for (int b = 0; b < BUCKETS; ++b) count[b + 1] += count[b];
+        for (unsigned i = 0; i < world.n; ++i) memcpy(world_pl[count[world.bucket[i]]++], static_pl[i], sizeof static_pl[i]);
+    }
+#endif
     sort_pool(&world, sort_v, sort_b, sort_o);
     world.v = sort_v; world.bucket = sort_b; world.obj = sort_o;
 }
 
 unsigned f3_field_static_triangles(void) { return world.n; }
+unsigned f3_field_objects(void) { return object_count; }
 
 /* ---- Per frame --------------------------------------------------------- */
 static float cam_x, cam_y, cam_z;
@@ -1087,23 +1191,28 @@ const uint8_t *f3_fog_rgb(int dusk) { return fog_rgb[dusk ? 1 : 0]; }
 
 typedef struct { float vx, vy, d, u, v; uint8_t c[4]; } CV;
 
-static void project(const CV *c, int textured)
+static inline void project(const CV *c, F3Vert *out)
 {
     F3Vert o;
     float q = 1.0f / c->d;
     o.x = CX + c->vx * FOCAL * q;
     o.y = HY + c->vy * FOCAL * q;
-    o.q = q; o.s = c->u * q; o.t = c->v * q;
+    o.q = q;
     o.u = c->u; o.v = c->v;
+    o.r = c->c[0]; o.g = c->c[1]; o.b = c->c[2]; o.a = c->c[3];
+#ifndef F3_LITE_VERTS
+    /* A backend built with F3_LITE_VERTS (the PVR: perspective from q,
+     * per-pixel fog) never reads s, t, z or fog. */
+    o.s = c->u * q; o.t = c->v * q;
     float z = NEAR * 60000.0f * q;
     o.z = z > 65535 ? 65535 : (uint32_t)z;
-    o.r = c->c[0]; o.g = c->c[1]; o.b = c->c[2]; o.a = c->c[3];
     float f = (c->d - FOG_START) / (FOG_END - FOG_START);
     f = f < 0 ? 0 : f > 1 ? 1 : f;
     o.fog = (uint8_t)(255 - f * f * 0 - f * 215);
-    (void)textured;
-    f3b_vert(&o);
-    stats->vertices++;
+#else
+    (void)FOG_START; (void)FOG_END;
+#endif
+    *out = o;
 }
 
 static CV lerp_cv(const CV *a, const CV *b, float t)
@@ -1132,7 +1241,7 @@ static float plane(const CV *c, int k)
     }
 }
 
-static void draw_tri(const WV *w, int textured)
+static void draw_tri(const WV *w, int all_inside)
 {
     CV c[3];
     int inside = 1;
@@ -1142,6 +1251,14 @@ static void draw_tri(const WV *w, int textured)
         memcpy(c[i].c, w[i].c[dusk_now], 4);
     }
     if (c[0].d > FAR && c[1].d > FAR && c[2].d > FAR) return;
+    if (all_inside) {
+        F3Vert o[3];
+        for (int i = 0; i < 3; ++i) project(&c[i], &o[i]);
+        f3b_tri(o);
+        stats->vertices += 3;
+        stats->triangles++;
+        return;
+    }
     for (int k = 0; k < 5 && inside; ++k) {
         int out = 0;
         for (int i = 0; i < 3; ++i) out += plane(&c[i], k) < 0;
@@ -1152,7 +1269,10 @@ static void draw_tri(const WV *w, int textured)
 #ifdef H3_DEBUG
         { extern int h3_dbg_tri; if ((int)stats->triangles == h3_dbg_tri) { extern void h3_dbg_print(const WV *); h3_dbg_print(w); } }
 #endif
-        for (int i = 0; i < 3; ++i) project(&c[i], textured);
+        F3Vert o[3];
+        for (int i = 0; i < 3; ++i) project(&c[i], &o[i]);
+        f3b_tri(o);
+        stats->vertices += 3;
         stats->triangles++;
         return;
     }
@@ -1176,7 +1296,10 @@ static void draw_tri(const WV *w, int textured)
     { extern int h3_dbg_tri; if ((int)stats->triangles <= h3_dbg_tri && (int)stats->triangles + n - 2 > h3_dbg_tri) { extern void h3_dbg_print(const WV *); printf("clipped "); h3_dbg_print(w); } }
 #endif
     for (int i = 1; i + 1 < n; ++i) {
-        project(&a[0], textured); project(&a[i], textured); project(&a[i+1], textured);
+        F3Vert o[3];
+        project(&a[0], &o[0]); project(&a[i], &o[1]); project(&a[i+1], &o[2]);
+        f3b_tri(o);
+        stats->vertices += 3;
         stats->triangles++;
     }
 }
@@ -1198,8 +1321,14 @@ static void draw_pool(const Pool *pl, int mode_from, int mode_to)
         int open = 0;
         for (unsigned i = s; i < e; ++i) {
             if (objects[pl->obj[i]].hidden) continue;
+#ifdef F3_CULL_BACK
+            if (pl == &world) {
+                const float *w = world_pl[i];
+                if (w[0] * cam_x + w[1] * cam_y + w[2] * cam_z + w[3] < 0) continue;
+            }
+#endif
             if (!open) { bucket_state(b); open = 1; }
-            draw_tri(&pl->v[i*3], b % (F3T_COUNT + 1) != F3T_NONE);
+            draw_tri(&pl->v[i*3], objects[pl->obj[i]].inside);
         }
     }
 }
@@ -1227,7 +1356,26 @@ static void cull(int walker_x, int walker_y)
             o->x0 < cam_x + 60 && o->x1 > cam_x - SHOULDER - 90) hide = 1;
         if (!hide && o->kind == O_TREE_FAR && near_d <= 560) hide = 1;
         if (!hide && o->kind == O_MIRROR && near_d > 700) hide = 1;
+#ifdef F3_LOD
+        if (!hide && o->kind == O_GROUND_NEAR && near_d > F3_LOD_GROUND) hide = 1;
+        if (!hide && o->kind == O_GROUND_FAR && near_d <= F3_LOD_GROUND) hide = 1;
+        if (!hide && o->kind == O_KERB && near_d > F3_LOD_KERB) hide = 1;
+        if (!hide && o->kind == O_TREE_FAR && near_d > F3_LOD_TREE_FAR) hide = 1;
+#endif
         o->hidden = (uint8_t)hide;
+        /* Every corner well inside every clip plane: so is every vertex. */
+        o->inside = 0;
+        if (!hide && o->z0 <= o->z1) {
+            int in = 1;
+            for (int k = 0; k < 8 && in; ++k) {
+                CV c;
+                c.vx = ((k & 1) ? o->x1 : o->x0) - cam_x;
+                c.vy = cam_z - ((k & 2) ? o->z1 : o->z0);
+                c.d = cam_y - ((k & 4) ? o->y1 : o->y0);
+                for (int pl = 0; pl < 5 && in; ++pl) in = plane(&c, pl) > 1.0f;
+            }
+            o->inside = (uint8_t)in;
+        }
     }
 }
 

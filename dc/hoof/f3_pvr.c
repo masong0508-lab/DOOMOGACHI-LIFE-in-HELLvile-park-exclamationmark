@@ -37,9 +37,6 @@
 
 /* Bytes of TA vertex data the field may send in one frame (its part of
  * the vertex buffer; the 2D layer budgets its own, DC2D_VBUF_BUDGET). */
-#ifndef F3_DBG_NOSTRIP
-#define F3_DBG_NOSTRIP 0
-#endif
 #define FIELD_BUDGET (F3_PVR_VBUF - 32u * 1024u)
 
 typedef struct {
@@ -185,6 +182,29 @@ static void fog_init(void)
     pvr_fog_table_custom(table);
 }
 
+/* Colour tables: GS-style vertex colour (128 = texel as is) to the PVR's
+ * base colour (at most 1.0) and, per texture, the offset colour that
+ * carries the light above 1.0 (that excess times the texture's mean). */
+static uint32_t base_tab[4][256];          /* a, r, g, b: shifted into place */
+static uint32_t raw_tab[3][256];           /* r, g, b of an untextured colour */
+static uint32_t off_tab[F3T_COUNT][3][256];
+static const uint32_t (*off_cur)[256];
+
+static void tables_init(void)
+{
+    for (unsigned c = 0; c < 256; ++c) {
+        unsigned a = c * 2 > 255 ? 255 : c * 2, b = (c > 128 ? 128 : c) * 2;
+        if (b > 255) b = 255;
+        base_tab[0][c] = a << 24;
+        base_tab[1][c] = b << 16; base_tab[2][c] = b << 8; base_tab[3][c] = b;
+        raw_tab[0][c] = c << 16; raw_tab[1][c] = c << 8; raw_tab[2][c] = c;
+        for (int t = 0; t < F3T_COUNT; ++t) for (int k = 0; k < 3; ++k) {
+            unsigned e = c > 128 ? c - 128 : 0, v = e * tex[t].mean[k] >> 7;
+            off_tab[t][k][c] = (v > 255 ? 255 : v) << (16 - 8 * k);
+        }
+    }
+}
+
 /* ---- init ------------------------------------------------------------------------------- */
 int dc_f3_init(void)
 {
@@ -192,10 +212,11 @@ int dc_f3_init(void)
     f3_field_init();
     for (int i = 0; i < F3T_COUNT; ++i) if (!tex[i].w) return 0;
     fog_init();
+    tables_init();
     PVR_SET(PVR_PT_ALPHA_REF, 0x80);
     f3_ready = 1;
-    dc_logf("Hoof 3D: PVR field ready, %u static triangles, textures %u KiB, video RAM free %u KiB",
-            f3_field_static_triangles(), (unsigned)((before - pvr_mem_available()) / 1024),
+    dc_logf("Hoof 3D: PVR field ready, %u objects, %u static triangles, textures %u KiB, video RAM free %u KiB",
+            f3_field_objects(), f3_field_static_triangles(), (unsigned)((before - pvr_mem_available()) / 1024),
             (unsigned)(pvr_mem_available() / 1024));
     return 1;
 }
@@ -209,8 +230,6 @@ static int sky_count;
 static pvr_vertex_t tri[3], held[3];
 static int ntri, has_held, nsprite;
 static uint32_t bytes;
-static int dbg_on, dbg_n;
-static float dbg_zmin = 1e9f, dbg_zmax = -1e9f, dbg_xmin = 1e9f, dbg_xmax = -1e9f;
 static pvr_poly_hdr_t hdr __attribute__((aligned(32)));
 
 static int list_of(int mode)
@@ -237,31 +256,20 @@ static void flush_held(void)
     f3_pvr_stats.strips++;
 }
 
-static int same(const pvr_vertex_t *a, const pvr_vertex_t *b)
+static inline int same_xy(const pvr_vertex_t *a, const pvr_vertex_t *b)
 {
-    return a->x == b->x && a->y == b->y && a->z == b->z && a->u == b->u && a->v == b->v && a->argb == b->argb;
+    union { float f; uint32_t u; } ax = {a->x}, ay = {a->y}, bx = {b->x}, by = {b->y};
+    return ax.u == bx.u && ay.u == by.u;
 }
 
-/* A finished triangle: join it to the held one when they share an edge. */
+/* A finished triangle: the field's quads come as (a,b,c) then (a,c,d),
+ * which go out as one strip b,c,a,d; any other triangle alone. */
 static void triangle(void)
 {
     if (bytes + 128 > FIELD_BUDGET) { f3_pvr_stats.dropped++; return; }
     if (has_held) {
-        int in_held[3], shared = F3_DBG_NOSTRIP ? -9 : 0;
-        for (int i = 0; i < 3; ++i) {
-            in_held[i] = -1;
-            for (int j = 0; j < 3; ++j) if (same(&tri[i], &held[j])) { in_held[i] = j; break; }
-            shared += in_held[i] >= 0;
-        }
-        if (shared == 2) {
-            int lone_new = 0, mask = 0;
-            for (int i = 0; i < 3; ++i) { if (in_held[i] < 0) lone_new = i; else mask |= 1 << in_held[i]; }
-            int lone_old = (~mask) & 7;
-            lone_old = lone_old == 1 ? 0 : lone_old == 2 ? 1 : 2;
-            put(&held[lone_old], 0);
-            put(&held[(lone_old + 1) % 3], 0);
-            put(&held[(lone_old + 2) % 3], 0);
-            put(&tri[lone_new], 1);
+        if (same_xy(&tri[0], &held[0]) && same_xy(&tri[1], &held[2])) {
+            put(&held[1], 0); put(&held[2], 0); put(&held[0], 0); put(&tri[2], 1);
             has_held = 0;
             bytes += 128;
             f3_pvr_stats.strips++;
@@ -269,7 +277,7 @@ static void triangle(void)
         }
         flush_held();
     }
-    memcpy(held, tri, sizeof held);
+    held[0] = tri[0]; held[1] = tri[1]; held[2] = tri[2];
     has_held = 1;
 }
 
@@ -330,6 +338,7 @@ void f3b_state(const F3State *s)
     /* The sky sits just in front of the background plane (z 0.0001) and
      * behind the farthest field vertex: bands, then glow and clouds, then
      * the hills in front of them. */
+    off_cur = s->tex < F3T_COUNT ? (const uint32_t (*)[256])off_tab[s->tex] : NULL;
     sky_z = 0;
     if (s->mode == F3M_SKY) sky_z = sky_count++ ? 0.000140f : 0.000110f;
     if (s->mode == F3M_SKY_ADD) sky_z = 0.000120f;
@@ -337,7 +346,25 @@ void f3b_state(const F3State *s)
     header();
 }
 
-static inline uint32_t clamp255(unsigned v) { return v > 255 ? 255 : v; }
+static inline void convert(const F3Vert *v, pvr_vertex_t *o)
+{
+    o->x = v->x; o->y = v->y; o->z = v->q;
+    o->u = v->u; o->v = v->v;
+    if (off_cur) {
+        o->argb = base_tab[0][v->a] | base_tab[1][v->r] | base_tab[2][v->g] | base_tab[3][v->b];
+        o->oargb = off_cur[0][v->r] | off_cur[1][v->g] | off_cur[2][v->b];
+    } else {
+        o->argb = base_tab[0][v->a] | raw_tab[0][v->r] | raw_tab[1][v->g] | raw_tab[2][v->b];
+        o->oargb = 0;
+    }
+}
+
+void f3b_tri(const F3Vert v[3])
+{
+    if (!cur_ok) return;
+    convert(&v[0], &tri[0]); convert(&v[1], &tri[1]); convert(&v[2], &tri[2]);
+    triangle();
+}
 
 void f3b_vert(const F3Vert *v)
 {
@@ -346,23 +373,12 @@ void f3b_vert(const F3Vert *v)
     o = cur.prim == F3_SPRITES ? &tri[nsprite & 1] : &tri[ntri];
     o->x = v->x; o->y = v->y;
     o->z = sky_z > 0 ? sky_z : v->q;
-    if (o->z > dbg_zmax) dbg_zmax = o->z;
-    if (dbg_on && cur.tex == F3T_NONE && cur.mode == F3M_OPAQUE && dbg_n < 60) { ++dbg_n; dc_logf("DBG %d v %d %d q=%d e-6 rgb %u %u %u", ntri, (int)v->x, (int)v->y, (int)(v->q*1e6f), v->r, v->g, v->b); }
-    if (o->z < dbg_zmin) dbg_zmin = o->z;
-    if (o->x < dbg_xmin) dbg_xmin = o->x;
-    if (o->x > dbg_xmax) dbg_xmax = o->x;
     o->u = v->u; o->v = v->v;
-    unsigned a = clamp255(v->a * 2u);
-    if (cur.tex < F3T_COUNT) {
-        const Tex *t = &tex[cur.tex];
-        unsigned r = v->r, g = v->g, b = v->b;
-        unsigned er = r > 128 ? r - 128 : 0, eg = g > 128 ? g - 128 : 0, eb = b > 128 ? b - 128 : 0;
-        o->argb = a << 24 | clamp255((r > 128 ? 128 : r) * 2u) << 16 |
-                  clamp255((g > 128 ? 128 : g) * 2u) << 8 | clamp255((b > 128 ? 128 : b) * 2u);
-        o->oargb = clamp255(er * t->mean[0] >> 7) << 16 | clamp255(eg * t->mean[1] >> 7) << 8 |
-                   clamp255(eb * t->mean[2] >> 7);
+    if (off_cur) {
+        o->argb = base_tab[0][v->a] | base_tab[1][v->r] | base_tab[2][v->g] | base_tab[3][v->b];
+        o->oargb = off_cur[0][v->r] | off_cur[1][v->g] | off_cur[2][v->b];
     } else {
-        o->argb = a << 24 | (uint32_t)v->r << 16 | (uint32_t)v->g << 8 | v->b;
+        o->argb = base_tab[0][v->a] | raw_tab[0][v->r] | raw_tab[1][v->g] | raw_tab[2][v->b];
         o->oargb = 0;
     }
     if (cur.prim == F3_SPRITES) {
@@ -409,7 +425,6 @@ void dc_f3_list(int list)
     if (list == 0) {
         const uint8_t *fog = f3_fog_rgb(f3_last_view.dusk);
         pvr_fog_table_color(1.0f, fog[0] / 255.0f, fog[1] / 255.0f, fog[2] / 255.0f);
-        { static int fr; dbg_on = ++fr == 30; }
         bytes = 0;
         f3_pvr_stats.strips = f3_pvr_stats.headers = f3_pvr_stats.dropped = 0;
         f3_pvr_stats.emit_us = 0;
@@ -429,14 +444,12 @@ void dc_f3_list(int list)
             pvr_stats_t ps;
             pvr_get_stats(&ps);
             dc_logf("Hoof 3D: at %d,%d tris %u clipped %u strips %u headers %u bytes %u dropped %u "
-                    "prepare %u us emit %u us; pvr frame %u reg %u rnd %u vtx %u z %d..%d e-6 x %d..%d",
+                    "prepare %u us emit %u us; pvr frame %u reg %u rnd %u vtx %u",
                     f3_last_view.x, f3_last_view.y, f3_pvr_stats.field.triangles, f3_pvr_stats.field.clipped,
                     (unsigned)f3_pvr_stats.strips, (unsigned)f3_pvr_stats.headers, (unsigned)bytes,
                     (unsigned)f3_pvr_stats.dropped, (unsigned)f3_pvr_stats.prepare_us,
                     (unsigned)f3_pvr_stats.emit_us, (unsigned)(ps.frame_last_time / 1000), (unsigned)(ps.reg_last_time / 1000),
-                    (unsigned)(ps.rnd_last_time / 1000), (unsigned)ps.vtx_buffer_used,
-                    (int)(dbg_zmin * 1e6f), (int)(dbg_zmax * 1e6f), (int)dbg_xmin, (int)dbg_xmax);
-            dbg_zmin = dbg_xmin = 1e9f; dbg_zmax = dbg_xmax = -1e9f;
+                    (unsigned)(ps.rnd_last_time / 1000), (unsigned)ps.vtx_buffer_used);
         }
     }
 }
