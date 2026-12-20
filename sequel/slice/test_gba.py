@@ -568,8 +568,8 @@ def relief_journey(journey, confirmed):
             timed_walk("RIGHT", 136, "relief-home-bandstand") +
             "press B\npress L\nexpect-log Hoof: music open PARK BANDSTAND\n"
             "shot courier-studio\npress B\npress B\nwait 76\nshot field-before\n"
-            "press SELECT\nshot map-before\npress SELECT\n" + scene(2, 1, "deliver") +
-            "wait 76\nshot field-after\npress SELECT\nshot map-after\npress SELECT\n"
+            "press SELECT\npress SELECT\nshot map-before\npress SELECT\n" + scene(2, 1, "deliver") +
+            "wait 76\nshot field-after\npress SELECT\npress SELECT\nshot map-after\npress SELECT\n"
             "press B\nshot order\npress B\npress START\nexpect-log Hoof: save ok\n")
     checkpoint("relief-deliver", body, 3, 2, 0, 1, 768)
     for view in ("field", "map"):
@@ -1621,8 +1621,8 @@ def main():
     erased = b"\xff" * FLASH_SIZE
     path.write_bytes(erased)
     cold = journey.run("fresh-no-autosave", path,
-        "shot home\npress SELECT\nshot overview\npress B\npress B\n"
-        "press SELECT\nshot home-again\npress B\nshot notebook\npress A\nshot empty-collection\n"
+        "shot home\npress SELECT\nwait 12\nshot lower\npress SELECT\nshot overview\npress B\npress B\n"
+        "press SELECT\nwait 12\nshot home-again\npress B\nshot notebook\npress A\nshot empty-collection\n"
         "press R\nshot order\n", 0)
     require(len(cold) == 3 and cold[0] == cold[1] == cold[2],
             "opening the overview and returning must preserve coordinates and fieldwork")
@@ -1631,7 +1631,11 @@ def main():
     require(start_frame == (cold_shots / "home-again.png").read_bytes(),
             "returning from the overview must restore the same field view")
     require(start_frame != (cold_shots / "overview.png").read_bytes(),
-            "SELECT must display the overview")
+            "SELECT twice must display the overview")
+    lower = read_rgb(cold_shots / "lower.png")
+    home = read_rgb(cold_shots / "home.png")
+    require(lower[3][15:124] != home[3][15:124] and lower[3][124:] != home[3][124:],
+            "SELECT must lower the field view and name the map as the next view")
     require((cold_shots / "order.png").read_bytes() != (cold_shots / "empty-collection.png").read_bytes(),
             "R must open the park work order in the notebook")
     expect(cold[-1], generation=0, actor=0, flags=0, survey=0, archive=0, stock=0,
