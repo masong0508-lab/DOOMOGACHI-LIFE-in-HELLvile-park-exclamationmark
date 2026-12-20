@@ -40,6 +40,9 @@ static struct {
     int finished;
     int kit_open;
     unsigned cursor, audition_tick, audition_hit;
+    /* Clap along at the bandstand: claps and hits this concert, the beats
+     * already counted (one bit per beat of the song) and a short flash. */
+    unsigned claps, hits, claimed, clap_flash, clap_good;
 } desk;
 
 HoofMusicPlace hoof_music_place(const HoofSlice *s)
@@ -94,6 +97,7 @@ static void play(const HoofSlice *s, Transport transport)
     desk.available = present;
     desk.transport = transport;
     desk.finished = desk.beat = desk.tick = 0;
+    desk.claps = desk.hits = desk.claimed = desk.clap_flash = 0;
     if (transport == LINE_LOOP) log_mix(song);
     else desk.line = 0;
 }
@@ -210,8 +214,31 @@ static void kit_input(HoofScore *s, uint32_t pressed)
     }
 }
 
+/* A clap counts when it lands within a quarter beat of an onset: just
+ * after the beat that is playing, or just before the next one. Each beat
+ * of the song counts once. Returns 1 on the beat. */
+static int clap(const HoofScore *s)
+{
+    unsigned ticks = hoof_score_beat_ticks(s), window = ticks / 4 ? ticks / 4 : 1;
+    unsigned at = desk.line * HOOF_BEATS + desk.beat;
+    int good = 0;
+    if (desk.tick <= window) good = 1;
+    else if (desk.tick + window >= ticks && at + 1 < HOOF_LINES * HOOF_BEATS) { good = 1; ++at; }
+    desk.claps++;
+    if (good && !(desk.claimed & (1u << at))) {
+        desk.claimed |= 1u << at;
+        desk.hits++;
+    } else good = 0;
+    desk.clap_flash = 6;
+    desk.clap_good = (unsigned)good;
+    hoof_platform_logf("Hoof: clap %s %u/%u", good ? "on beat" : "off beat", desk.hits, desk.claps);
+    return good;
+}
+
 int hoof_studio_input(HoofSlice *s, uint32_t pressed)
 {
+    int clapped = 0;
+    if (desk.clap_flash) desk.clap_flash--;
     if (desk.kit_open) { kit_input(&s->score, pressed); return 1; }
     if (pressed & BTN_B) { hoof_studio_stop(); return 0; }
     if (pressed & BTN_A) {
@@ -228,9 +255,17 @@ int hoof_studio_input(HoofSlice *s, uint32_t pressed)
     } else if (desk.transport == LINE_LOOP) {
         if (pressed & BTN_LEFT) change_voice(&s->score, -1);
         else if (pressed & BTN_RIGHT) change_voice(&s->score, 1);
+    } else if (desk.transport == SONG && desk.place == HOOF_BANDSTAND && (pressed & BTN_UP)) {
+        clap(&s->score);
+        clapped = 1;
     }
     if (desk.transport != STOPPED) {
         sound(&s->score);
+        if (clapped && desk.transport != STOPPED) {
+            /* A short snare on the drum channel; the next tick resumes the band. */
+            HoofTone t = hoof_score_drum_tone(HOOF_DRUM_SNARE, 0);
+            plat_tone(3, t.hz, t.vol, t.wave);
+        }
         if (desk.finished && hoof_call_performance(s,desk.available))
             hoof_platform_log("Hoof: night call copied");
     }
@@ -402,19 +437,37 @@ void hoof_studio_draw(const HoofSlice *game, const DoomoImage *const portraits[2
         plat_text(162,105,tempos[s->tempo],GOLD);
     }
     lyrics(s);
+    if (desk.place == HOOF_BANDSTAND && desk.clap_flash)
+        plat_text(105,44,desk.clap_good ? "CLAP!" : "clap",desk.clap_good ? GOLD : MINT);
+    char claps[32];
+    const char *done = "Performance complete";
+    if (desk.claps) {
+        /* "On the beat: 9 of 16" without stdio, for every port. */
+        static const char *const lead[] = {"On the beat: ", "Crowd claps along: ", "Perfect time! "};
+        const unsigned total = HOOF_LINES * HOOF_BEATS;
+        unsigned which = desk.hits == total ? 2 : desk.hits * 4 >= total * 3 ? 1 : 0, n = 0;
+        for (const char *c = lead[which]; *c; ) claps[n++] = *c++;
+        if (desk.hits >= 10) claps[n++] = (char)('0' + desk.hits / 10);
+        claps[n++] = (char)('0' + desk.hits % 10);
+        for (const char *c = " of 16"; *c; ) claps[n++] = *c++;
+        claps[n] = 0;
+        done = claps;
+    }
     if (notice) plat_text(7,137,notice,GOLD);
     else if (editing) plat_text(7,137,"Up/down Row Left/right Edit " HOOF_LINE_KEYS " Line",MINT);
     else if (looping) {
         if (!voices) plat_text(7,137,s->backing ? "Backing only" : "Four silent beats",MINT);
     } else plat_text(7,137,desk.finished && game->call.stage == HOOF_CALL_REQUESTED ? "No sung line. Add a voice at home." :
                    desk.finished && game->call.stage == HOOF_CALL_SCORED ? "Call copied. Switch escort at home." :
-                   desk.finished ? "Performance complete" :
+                   desk.finished ? done :
                    desk.place == HOOF_BANDSTAND ? "Public concert / four passages" :
                    desk.place == HOOF_STUDIO ? "Rehearsal / looping" : "Songbook playback / looping",MINT);
     if (editing) plat_text(7,149,desk.row == BACKING ?
                            HOOF_A_KEY " Drum kit   " LOOP_KEY " Loop line   " HOOF_B_KEY " Back" :
                            HOOF_A_KEY " Song    " LOOP_KEY " Loop line    " HOOF_B_KEY " Back",CREAM);
     else if (looping && voices) plat_text(7,149,"Left/right Voice    " HOOF_A_KEY " Stop    " HOOF_B_KEY " Back",CREAM);
+    else if (playing && desk.place == HOOF_BANDSTAND && !looping)
+        plat_text(7,149,HOOF_A_KEY " Stop   Up Clap along   " HOOF_B_KEY " Back",CREAM);
     else plat_text(7,149,playing ? HOOF_A_KEY " Stop     " HOOF_B_KEY " Back" :
                                    HOOF_A_KEY " Play     " HOOF_B_KEY " Back",CREAM);
 }
