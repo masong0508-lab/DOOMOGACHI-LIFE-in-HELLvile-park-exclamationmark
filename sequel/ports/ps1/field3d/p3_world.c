@@ -1680,7 +1680,7 @@ static void pennant(unsigned clock)
     end_object();
 }
 
-static unsigned post_model[2];
+static unsigned post_model[2], post_shadow, mark_shadow[2];
 static void targets(const ParkPlay *pl)
 {
     for (int i = 0; i < PLAY_TARGETS; ++i) {
@@ -1706,16 +1706,12 @@ static void targets(const ParkPlay *pl)
                 box(x - 33, x + 33, y - 2, y + 2, floor_z + 9, z > floor_z + 12 ? z : floor_z + 16);
             }
             end_object();
-            begin_object(O_DYN, L_SHADOW);
-            for (int s = -1; s <= 1; s += 2) shadow_fan(x + 36 * s + 4, y - 3, 7, 5, 50, 6);
-            end_object();
+            for (int s = -1; s <= 1; s += 2) instance(post_shadow, x + 36 * s, y, ground(x + 36 * s, y), O_DYN, L_SHADOW);
             if (hot) { begin_object(O_DYN, L_GLOW); glow_fan(x, y + 1, floor_z + 45, 15, 1, 120, 100, 60, 8); end_object(); }
             continue;
         }
         int red = t->type == RAIN, fly = t->type == FLY || t->type == HIGH_FLY;
-        begin_object(O_DYN, L_SHADOW);
-        shadow_fan(x, y, 7, 4, red ? 34 : 50, 6);
-        end_object();
+        instance(mark_shadow[red], x, y, floor_z, O_DYN, L_SHADOW);
         begin_object(O_DYN, L_OBJ);
         if (fly) {
             int wing = ((pl->ticks / 4 + (unsigned)i) & 1) ? 7 : 2;
@@ -1826,6 +1822,16 @@ static void dusk_lights(void)
 /* Slalom and hurdle posts: two models (rings in mint or candy). */
 static void post_models(void)
 {
+    post_shadow = p3_obj_n;
+    begin_object(O_MODEL, L_SHADOW);
+    shadow_fan(4, -3, 7, 5, 50, 6);
+    end_object();
+    for (int red = 0; red < 2; ++red) {
+        mark_shadow[red] = p3_obj_n;
+        begin_object(O_MODEL, L_SHADOW);
+        shadow_fan(0, 0, 7, 4, red ? 34 : 50, 6);
+        end_object();
+    }
     for (int k = 0; k < 2; ++k) {
         post_model[k] = p3_obj_n;
         begin_object(O_MODEL, L_OBJ);
