@@ -28,6 +28,7 @@
 
 #include "doomo/depth_clip.h"
 #include "doomo/surface_light.h"
+#include "doomo/view_tint.h"
 
 #define NEAR_UNITS 4            /* sprites closer than this are not drawn */
 #define MAX_STEPS 96
@@ -539,10 +540,7 @@ void plat_view3d(const DoomoView3D *v)
     if (v->tint != TINT_NONE && v->tint < TINT_COUNT && v->tint_level > 0) {
         int y;
         for (y = vy0; y < vy0 + vh0; y++)
-            for (x = vx0; x < vx0 + vw0; x++)
-                if (nat_bayer(x, y) < v->tint_level) {
-                    uint8_t *p = &nat_fb[y * nat_w + x];
-                    *p = doomo_tintmap[v->tint][*p];
-                }
+            doomo_tint_scanline(nat_fb + y * nat_w, vx0, vx0 + vw0, y,
+                                v->tint_level, doomo_tintmap[v->tint]);
     }
 }

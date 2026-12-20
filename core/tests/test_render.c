@@ -3,6 +3,7 @@
  * Renders are also written to the tmp dir as PNGs for eyeballing. */
 #include <stdlib.h>
 #include "test.h"
+#include "doomo/view_tint.h"
 
 static DoomoMap tmap;
 
@@ -70,6 +71,28 @@ TEST(plat_2d_primitives_clip)
         plat_image(-100, -100, &img, 4, IMG_SHADOW, 0);
         plat_image(0, 0, NULL, 1, 0, 0);
     }
+}
+
+TEST(raycaster_tinted_scanlines_match_the_original_absolute_bayer_grid)
+{
+    static const uint8_t grid[4][4] = {{0,8,2,10},{12,4,14,6},{3,11,1,9},{15,7,13,5}};
+    uint8_t identity[337], expected[337], rendered[337], colors[256];
+    for (unsigned i = 0; i < sizeof identity; ++i) identity[i] = (uint8_t)(31u*i+17u);
+    for (unsigned i = 0; i < sizeof colors; ++i) colors[i] = (uint8_t)(5u*i+7u);
+    for (unsigned y = 0; y < 4u; ++y)
+        for (unsigned left = 1; left <= 4u; ++left)
+            for (unsigned span = 0; span <= 320u; ++span)
+                for (unsigned level = 0; level <= 17u; ++level) {
+                    const unsigned right = left + span;
+                    memcpy(expected, identity, sizeof identity);
+                    memcpy(rendered, identity, sizeof identity);
+                    for (unsigned x = left; x < right; ++x)
+                        if (grid[y][x & 3u] < level) expected[x] = colors[expected[x]];
+                    doomo_tint_scanline(rendered, (int)left, (int)right, (int)y, level, colors);
+                    CHECK_MSG(!memcmp(expected, rendered, sizeof expected),
+                              "Bayer or outside-pixel mismatch y=%u x=%u len=%u strength=%u",
+                              y, left, span, level);
+                }
 }
 
 TEST(raycaster_room_views)
