@@ -125,8 +125,11 @@ def field_sample(png):
 def verify_field(out):
     title, home, walk = [field_sample(out / f"first-{stage}.png")
                          for stage in ("title", "field", "walk")]
-    for before, after in ((title, home), (home, walk)):
-        if len(set(after)) < 12 or sum(x != y for x, y in zip(before, after)) < len(after) // 20:
+    for name, before, after in (("title->field", title, home), ("field->walk", home, walk)):
+        colours = len(set(after))
+        changed = sum(x != y for x, y in zip(before, after))
+        print(f"{name}: {colours} colours, {changed}/{len(after)} samples changed", flush=True)
+        if colours < 12 or changed < len(after) // 20:
             raise ValueError("Expected visible district geometry to change after entering and walking")
 
 
