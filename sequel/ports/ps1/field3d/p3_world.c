@@ -16,9 +16,9 @@ enum { CELL = HOOF_SLICE_CELL, MW = HOOF_SLICE_W, MH = HOOF_SLICE_H };
 #define RAMP(r,s) PAL_RAMP(RAMP_##r, s)
 
 #ifndef P3_VMAX
-#define P3_VMAX 15000
+#define P3_VMAX 15200
 #define P3_PMAX 8400
-#define P3_OMAX 1100
+#define P3_OMAX 1300
 #endif
 enum { VMAX = P3_VMAX, PMAX = P3_PMAX, OMAX = P3_OMAX };
 P3Vtx p3_vtx[VMAX];
@@ -26,6 +26,7 @@ P3Poly p3_poly[PMAX];
 P3Object p3_obj[OMAX];
 P3Skin p3_skin[P3_SKINS];
 unsigned p3_vtx_n, p3_poly_n, p3_obj_n, p3_skin_n, p3_static_obj_n;
+int p3_world_full;   /* the static world left too little room for a frame */
 static unsigned static_vtx_n, static_poly_n;
 const uint8_t p3_fog_rgb[2][3] = {{196, 214, 230}, {150, 112, 160}};
 extern uint16_t p3_res_clut;
@@ -1605,6 +1606,7 @@ void p3_world_build(void)
     avenue_fixtures();
     pegs();
     static_vtx_n = p3_vtx_n; static_poly_n = p3_poly_n; p3_static_obj_n = p3_obj_n;
+    p3_world_full = p3_vtx_n >= VMAX - 600 || p3_poly_n >= PMAX - 400 || p3_obj_n >= OMAX - 60;
 }
 
 /* ---- Per frame ----------------------------------------------------------- */

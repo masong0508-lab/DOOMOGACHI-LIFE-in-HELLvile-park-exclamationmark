@@ -323,8 +323,8 @@ int main(void)
     }
     int was_field[2]={1,1}, shown_pending=0;
     p3_init();
-    printf("Hoof PS1: GPU field ready, %u static polys, %u vertices, %u skins\n",
-           p3_poly_n,p3_vtx_n,p3_skin_n);
+    printf("Hoof PS1: GPU field ready, %u static polys, %u vertices, %u objects, %u skins%s\n",
+           p3_poly_n,p3_vtx_n,p3_obj_n,p3_skin_n,p3_world_full?" (WORLD TABLES FULL)":"");
 #endif
 #ifdef HOOF_PS1_TOUR
     hoof_park_prepare();

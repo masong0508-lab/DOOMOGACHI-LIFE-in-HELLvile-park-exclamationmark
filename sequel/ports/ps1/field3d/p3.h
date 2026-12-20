@@ -75,6 +75,7 @@ extern P3Poly p3_poly[];
 extern P3Object p3_obj[];
 extern P3Skin p3_skin[P3_SKINS];
 extern unsigned p3_vtx_n, p3_poly_n, p3_obj_n, p3_skin_n, p3_static_obj_n;
+extern int p3_world_full;
 extern const uint8_t p3_fog_rgb[2][3];
 
 /* Camera (park_view.c's PS2 lens: arm 196 behind, 102 up, 64 right). */

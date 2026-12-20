@@ -77,7 +77,7 @@ static const uint8_t layer_shift[L_LAYERS] = {0, 4, 4, 3, 4, 4, 4, 2, 4};
 enum { FRONT = 8, OT_LEN = FRONT + 1 + 8+48+16+192+64+64+16+384+48 + L_LAYERS };
 static uint16_t layer_base[L_LAYERS];
 static uint32_t ot[2][OT_LEN];
-enum { PRIM_BYTES = 88 * 1024 };
+enum { PRIM_BYTES = 76 * 1024 };
 static uint8_t prims[2][PRIM_BYTES] __attribute__((aligned(4)));
 static uint8_t *next, *limit;
 static uint32_t *cur_ot;
