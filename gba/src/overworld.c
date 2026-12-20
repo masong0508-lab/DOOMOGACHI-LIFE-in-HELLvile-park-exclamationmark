@@ -760,6 +760,45 @@ void plat_overworld(const DoomoOverworldView *v)
     ow_draw_m4(v, m, ty0, ty1);
 }
 
+/* (roofs, Mode 4) a row's gable-roof lines after its tops and fronts,
+ * the tile mode's composites pixel for pixel (ow_tiles.c build): the
+ * ridge crease on a lit top's first row under a shaded one, a
+ * north-south ridge down a top's first column, the eaves' shadow on a
+ * front face's first row. In ROM: the OW overlay has no room. */
+static ROM_COLD void ow_roof_lines(const DoomoMap *m, int txa, int pxa, int ty, int py, uint32_t mask,
+                                   const uint8_t *rbits)
+{
+    int k;
+    for (k = 0; mask; k++, mask >>= 1) {
+        int tx = txa + k, px = pxa + k * TILE, rb, h, x0, x1, y0, y1;
+        if (!(mask & 1) || !(rb = rbits[k])) continue;
+        h = raise_h(cell_at(m, tx, ty));
+        x0 = DOOMO_MAX(px, owf.ox);
+        x1 = DOOMO_MIN(px + TILE, owf.ox + owf.ow);
+        y0 = py - h;
+        y1 = y0 + ((rb & OW_ROOF_CREASE) ? TILE : 1);
+        if (rb & OW_ROOF_CREASE) x1 = DOOMO_MIN(px + 1, x1);
+        if (rb & (OW_ROOF_RIDGE | OW_ROOF_CREASE)) {
+            y0 = DOOMO_MAX(y0, owf.oy);
+            y1 = DOOMO_MIN(y1, owf.oy + owf.oh);
+            if (x0 < x1 && y0 < y1) ow_shade(x0, x1, y0, y1, doomo_colormap[3]);
+            x0 = DOOMO_MAX(px, owf.ox);
+            x1 = DOOMO_MIN(px + TILE, owf.ox + owf.ow);
+        }
+        if (rb & (OW_ROOF_VERGE_W | OW_ROOF_VERGE_E)) {
+            y0 = DOOMO_MAX(py - h, owf.oy);
+            y1 = DOOMO_MIN(py - h + TILE, owf.oy + owf.oh);
+            if ((rb & OW_ROOF_VERGE_W) && px >= owf.ox && px < owf.ox + owf.ow && y0 < y1)
+                ow_shade(px, px + 1, y0, y1, doomo_colormap[OW_ROOF_TRIM]);
+            if ((rb & OW_ROOF_VERGE_E) && px + TILE - 1 >= owf.ox && px + TILE - 1 < owf.ox + owf.ow && y0 < y1)
+                ow_shade(px + TILE - 1, px + TILE, y0, y1, doomo_colormap[OW_ROOF_TRIM]);
+        }
+        y0 = py + TILE - h;      /* the eave line: when the front shows */
+        if (raise_h(cell_at(m, tx, ty + 1)) < h && x0 < x1 && y0 >= owf.oy && y0 < owf.oy + owf.oh)
+            ow_shade(x0, x1, y0, y0 + 1, doomo_colormap[3]);
+    }
+}
+
 static IWRAM_OW_CODE void ow_draw_m4(const DoomoOverworldView *v, const DoomoMap *m, int ty0, int ty1)
 {
     int ty, i, n, si, txa, pxa, nt;
@@ -889,6 +928,7 @@ static IWRAM_OW_CODE void ow_draw_m4(const DoomoOverworldView *v, const DoomoMap
         int rx0 = 0, rx1 = 0, cx0, cx1;
         int top_px = 0, top_tex = 0, top_lvl = 0, top_h = 0, top_count = 0;
         uint32_t mask = rmask[ty - ty0];
+        uint8_t rbits[32];
         int k;
         for (k = 0; mask; k++, mask >>= 1) {
             const int tx = txa + k;
@@ -900,6 +940,9 @@ static IWRAM_OW_CODE void ow_draw_m4(const DoomoOverworldView *v, const DoomoMap
             lvl = cell_level(c);
             h = raise_h(c);
             tex = c->wall && !c->floor_tex ? c->wall : c->floor_tex;
+            /* (roofs) the shaded slope of a gable roof, darker */
+            rbits[k] = (uint8_t)(c->wall ? ow_roof_bits(m, tx, ty) : 0);
+            if ((rbits[k] & OW_ROOF_SIDE) == 1) lvl -= OW_ROOF_SHADE;
             /* Reuse the exact values already needed by the front pass.
              * A gap, texture, light or height change ends this top run.
              * Fronts and tops are disjoint within one cell; neighboring
@@ -922,7 +965,7 @@ static IWRAM_OW_CODE void ow_draw_m4(const DoomoOverworldView *v, const DoomoMap
              * is overwritten by that opaque top, as before. */
             cx0 = cx1 = 0;
             if (raise_h(cell_at(m, tx, ty + 1)) < h)
-                draw_front(px, py, c->wall ? c->wall : c->floor_tex, lvl, h, &cx0, &cx1, &fm);
+                draw_front(px, py, c->wall ? c->wall : c->floor_tex, cell_level(c), h, &cx0, &cx1, &fm);
             /* this block's contact line joins the run, or flushes it */
             if (cx0 < cx1 && sy_on) {
                 if (cx0 != rx1) {
@@ -934,6 +977,7 @@ static IWRAM_OW_CODE void ow_draw_m4(const DoomoOverworldView *v, const DoomoMap
         }
         if (top_count)
             draw_tile_run(top_px, py, top_tex, top_lvl + 1, top_h, top_count, &tm);
+        if (rmask[ty - ty0]) ow_roof_lines(m, txa, pxa, ty, py, rmask[ty - ty0], rbits);
         if (rx0 < rx1)
             ow_shade(rx0, rx1, sy, sy + 1, doomo_colormap[3]);
         while (si < n && (v->sprites[order[si]].y >> 16) < row_bottom) {

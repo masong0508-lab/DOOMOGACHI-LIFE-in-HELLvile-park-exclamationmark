@@ -229,7 +229,10 @@ static void terrain(Game *g, unsigned pattern, int vx, int vy, int vw, int vh,
  * evidence: docs/benchmarks/park-terrain-goldens-2026-12-11.json.
  * CI compares both cartridges to this fixed table and to each other.
  * 72 values were refreshed on 2026-12-20 for the revised cute and hell
- * textures (core/art/tex_cute.c, tex_hell.c, graphics branch of Dec 19). */
+ * textures (core/art/tex_cute.c, tex_hell.c, graphics branch of Dec 19).
+ * Pattern 9 views 0..3 were refreshed the same day for the gable roofs
+ * (doomo/ow_roof.h, ow_tiles.c ow_roof_bits): its walls of one roof now
+ * show a shaded slope, a ridge crease, verges and an eave line. */
 static const uint64_t terrain_golden[10][8][3] = {
     { /* pattern 0 */
         { 0xf3a210e1d355b97dull, 0x57d4b0e76526ff59ull, 0x61e6b1402b670305ull },
@@ -322,10 +325,10 @@ static const uint64_t terrain_golden[10][8][3] = {
         { 0x6dcec02cea28d6d6ull, 0x455b3cf3858b3943ull, 0x6c703ca2c3bc6da3ull },
     },
     { /* pattern 9 */
-        { 0xbc4ed8704c1f19bbull, 0x65937b155d133480ull, 0xaa936e33530204e7ull },
-        { 0xbbce8e643797a37full, 0x6810acd76e0a56c7ull, 0x1de8b1cf33fb1c01ull },
-        { 0xc15544991cd25abfull, 0x706c85ef80df5149ull, 0x0d6eb2495c68e6dfull },
-        { 0xed0a6ee4fdb8e123ull, 0x73ca2755275c3cdbull, 0x109853069af727e7ull },
+        { 0xaea45c9f8659f32bull, 0xc8007ca92c4e8abeull, 0x41509003c4b2fb65ull },
+        { 0x45785d9790342513ull, 0x0ca466c479bbf00dull, 0x4fd3ef675ee873d9ull },
+        { 0xdf07ca4ca65b163cull, 0xa078aed6e1537757ull, 0xeaf1e5d0461a1ef4ull },
+        { 0x6f53fb64751363edull, 0xc1aea58b51e28323ull, 0x56d44f636d9d501aull },
         { 0x8f7141e72780f066ull, 0x57bd1bffff584303ull, 0xb923efd5d2133e22ull },
         { 0x914a87c68bcbd0f7ull, 0xb4f61ae0029f1d86ull, 0x34ee47f6a8f561d3ull },
         { 0x4de6b6cde14821d3ull, 0x24fdd97b9645e392ull, 0x7edaeef4215cae7dull },

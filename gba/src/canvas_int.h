@@ -81,6 +81,12 @@ typedef struct CvMeta {
     int16_t  gx0, gy0;
     uint8_t  gw, gh, pad2[2];
     uint8_t  lift[CV_GRID_H][CV_GRID_W];
+    /* (roofs) ow_roof_bits of the same cells, kept across passes: grid
+     * origin, size and map of the last computation (ow_tiles.c roof_grid) */
+    uint8_t  roof[CV_GRID_H][CV_GRID_W];
+    const void *rmap;
+    int16_t  rx0, ry0;
+    uint8_t  rgw, rgh, rw, rvalid;
     /* animated textures: this frame's pixels per texture, and an epoch
      * that changes when any of them changes frame */
     const uint8_t *anim_px[64];
