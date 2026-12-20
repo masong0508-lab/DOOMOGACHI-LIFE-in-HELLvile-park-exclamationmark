@@ -214,7 +214,8 @@ hoof-tour:
 	@test -f "$(FLYCAST)" || { echo "hoof-tour requires Flycast" >&2; exit 1; }
 	$(MAKE) -C $(HARNESS)
 	@mkdir -p $(DC)/build/hoof-tour/shots
-	$(DCRUN) $(FLYCAST) $(DC)/build/hoof-tour/hoof.cdi --nm $(DC)/build/hoof-tour/hoof.elf --fresh \
+	$(NM) $(DC)/build/hoof-tour/hoof.elf >$(DC)/build/hoof-tour/hoof.nm
+	$(DCRUN) $(FLYCAST) $(DC)/build/hoof-tour/hoof.cdi --nm $(DC)/build/hoof-tour/hoof.nm --fresh \
 	    --run-dir $(DC)/build/hoof-tour/run --script $(DC)/hoof/tour.txt --shots $(DC)/build/hoof-tour/shots \
 	    --timeout 600 --verbose >$(DC)/build/hoof-tour/tour.log 2>&1
 	@grep "TOUR time" $(DC)/build/hoof-tour/tour.log

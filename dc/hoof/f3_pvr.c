@@ -362,8 +362,21 @@ static inline void convert(const F3Vert *v, pvr_vertex_t *o)
 void f3b_tri(const F3Vert v[3])
 {
     if (!cur_ok) return;
+    if (bytes + 96 > FIELD_BUDGET) { f3_pvr_stats.dropped++; return; }
+#ifdef F3_PVR_PAIRS
     convert(&v[0], &tri[0]); convert(&v[1], &tri[1]); convert(&v[2], &tri[2]);
     triangle();
+#else
+    /* Straight into the store queues as a 3-vertex strip: no copies. */
+    for (int k = 0; k < 3; ++k) {
+        pvr_vertex_t *d = pvr_dr_target();
+        convert(&v[k], d);
+        d->flags = k == 2 ? PVR_CMD_VERTEX_EOL : PVR_CMD_VERTEX;
+        pvr_dr_commit(d);
+    }
+    bytes += 96;
+    f3_pvr_stats.strips++;
+#endif
 }
 
 void f3b_vert(const F3Vert *v)

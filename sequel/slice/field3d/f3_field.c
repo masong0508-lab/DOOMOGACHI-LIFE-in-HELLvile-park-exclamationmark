@@ -1241,23 +1241,58 @@ static float plane(const CV *c, int k)
     }
 }
 
+/* project() straight from a world vertex (the same arithmetic). */
+static inline void project_w(const WV *w, float d, F3Vert *o)
+{
+    float q = 1.0f / d;
+    float vx = w->x - cam_x, vy = cam_z - w->z;
+    o->x = CX + vx * FOCAL * q;
+    o->y = HY + vy * FOCAL * q;
+    o->q = q;
+    o->u = w->u; o->v = w->v;
+    const uint8_t *c = w->c[dusk_now];
+    o->r = c[0]; o->g = c[1]; o->b = c[2]; o->a = c[3];
+#ifndef F3_LITE_VERTS
+    o->s = w->u * q; o->t = w->v * q;
+    float z = NEAR * 60000.0f * q;
+    o->z = z > 65535 ? 65535 : (uint32_t)z;
+    float f = (d - FOG_START) / (FOG_END - FOG_START);
+    f = f < 0 ? 0 : f > 1 ? 1 : f;
+    o->fog = (uint8_t)(255 - f * f * 0 - f * 215);
+#endif
+}
+
 static void draw_tri(const WV *w, int all_inside)
 {
-    CV c[3];
-    int inside = 1;
-    for (int i = 0; i < 3; ++i) {
-        c[i].vx = w[i].x - cam_x; c[i].vy = cam_z - w[i].z; c[i].d = cam_y - w[i].y;
-        c[i].u = w[i].u; c[i].v = w[i].v;
-        memcpy(c[i].c, w[i].c[dusk_now], 4);
+    float d[3] = {cam_y - w[0].y, cam_y - w[1].y, cam_y - w[2].y};
+    if (d[0] > FAR && d[1] > FAR && d[2] > FAR) return;
+    if (!all_inside) {
+        /* Quick accept: every vertex clearly inside every plane (the exact
+         * test below would find the same, so nothing it draws changes). */
+        const float kl = (F3_GUARD + CX) / FOCAL, kr = (F3_GUARD + F3_W - CX) / FOCAL;
+        const float kt = (F3_GUARD + HY) / FOCAL, kb = (F3_GUARD + F3_H - HY) / FOCAL;
+        all_inside = 1;
+        for (int i = 0; i < 3 && all_inside; ++i) {
+            float x = w[i].x - cam_x, y = cam_z - w[i].z;
+            all_inside = d[i] - NEAR > 1.0f && kl * d[i] + x > 1.0f && kr * d[i] - x > 1.0f &&
+                         kt * d[i] + y > 1.0f && kb * d[i] - y > 1.0f;
+        }
     }
-    if (c[0].d > FAR && c[1].d > FAR && c[2].d > FAR) return;
     if (all_inside) {
         F3Vert o[3];
-        for (int i = 0; i < 3; ++i) project(&c[i], &o[i]);
+        project_w(&w[0], d[0], &o[0]); project_w(&w[1], d[1], &o[1]); project_w(&w[2], d[2], &o[2]);
         f3b_tri(o);
         stats->vertices += 3;
         stats->triangles++;
         return;
+    }
+    CV c[3];
+    int inside = 1;
+    for (int i = 0; i < 3; ++i) {
+        c[i].vx = w[i].x - cam_x; c[i].vy = cam_z - w[i].z; c[i].d = d[i];
+        c[i].u = w[i].u; c[i].v = w[i].v;
+        const uint8_t *wc = w[i].c[dusk_now];
+        c[i].c[0] = wc[0]; c[i].c[1] = wc[1]; c[i].c[2] = wc[2]; c[i].c[3] = wc[3];
     }
     for (int k = 0; k < 5 && inside; ++k) {
         int out = 0;
