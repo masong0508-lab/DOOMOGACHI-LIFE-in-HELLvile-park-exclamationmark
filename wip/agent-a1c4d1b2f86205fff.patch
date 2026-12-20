@@ -1,7 +1,7 @@
 From 9494a9969f669e04598d742308954777fac4b495 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 02:18:55 +0000
-Subject: [PATCH 1/8] Present both PS2 games at a whole-number scale with a
+Subject: [PATCH 01/12] Present both PS2 games at a whole-number scale with a
  matte border
 
 The 480i picture was 596x448, so 44 of 320 columns and 32 of 240 rows
@@ -389,7 +389,7 @@ index 87356395..df6e8667 100644
 From 1c2afd7151624bcca21b464c426ee7732cf34467 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 13:57:51 +0000
-Subject: [PATCH 2/8] Hoof PS2 GS field: GIF packet interface, host software
+Subject: [PATCH 02/12] Hoof PS2 GS field: GIF packet interface, host software
  GS, scene accessors
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -872,7 +872,7 @@ index 219a604d..0be089a5 100644
 From 2c0d0135fac479d2e0b0f96ed12c2d2117da5bc8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 14:07:47 +0000
-Subject: [PATCH 3/8] Hoof PS2 GS field: world in perspective with light,
+Subject: [PATCH 03/12] Hoof PS2 GS field: world in perspective with light,
  textures, sky, fog and host preview
 
 The field is built from the shared scene (tiles, heights, anchors, ponds,
@@ -2940,7 +2940,7 @@ index 00000000..5f0c1a69
 From 1a1c55bf32b77d9790f3db0793d6e425e94bd5db Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 14:11:09 +0000
-Subject: [PATCH 4/8] Hoof PS2 GS field: keep clipped vertices inside the GS
+Subject: [PATCH 04/12] Hoof PS2 GS field: keep clipped vertices inside the GS
  window, fix the basin floor
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -3137,7 +3137,7 @@ index 5f0c1a69..f78ae813 100644
 From 878a4c6ae48d671a619e9dc733b457decb54dfbb Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 14:14:41 +0000
-Subject: [PATCH 5/8] Hoof PS2: draw the field with the GS renderer, indexed
+Subject: [PATCH 05/12] Hoof PS2: draw the field with the GS renderer, indexed
  field kept as PS2_FIELD=soft
 
 hoof_ps2.elf and the 480p build now chain the GS field packet into the
@@ -3438,8 +3438,8 @@ index 00000000..d5689002
 From 3cebce1d8570ca8260a4209183d4210e922452b8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 14:15:20 +0000
-Subject: [PATCH 6/8] Hoof PS2 tests: check the GS field packets and budgets in
- test-hoof
+Subject: [PATCH 06/12] Hoof PS2 tests: check the GS field packets and budgets
+ in test-hoof
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
@@ -3493,7 +3493,7 @@ index f78ae813..ff0f4fd6 100644
 From 94f85013abf111b6a69893b73a9b6765c34eb472 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 14:17:10 +0000
-Subject: [PATCH 7/8] Hoof PS2 GS field: brighter dusk, firefly glow, hide
+Subject: [PATCH 07/12] Hoof PS2 GS field: brighter dusk, firefly glow, hide
  reflections with their trees
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -3558,7 +3558,7 @@ index ff0f4fd6..4b13ca90 100644
 From 6798f09bcd8f666d74fdc97724aacefe0133577a Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 14:19:23 +0000
-Subject: [PATCH 8/8] Docs: the Hoof PS2 GS field, its preview and the
+Subject: [PATCH 08/12] Docs: the Hoof PS2 GS field, its preview and the
  park_view accessors
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -3605,6 +3605,606 @@ index f0b6028c..c24b2a61 100644
  
  ## Hoof field study
  
+-- 
+2.43.0
+
+
+From c3b09a982779003bc3c702301ca37b61b20c101e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 19:31:40 +0000
+Subject: [PATCH 09/12] Hoof: share the building sites with the PS2 GS field
+ (park_scene.h)
+
+hoof_park_site() gives the field station, lab, market and bandstand
+footprints with park_view.c's own formulas; the GS field reads them
+instead of repeating them. GS previews are unchanged pixel for pixel.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ ps2/src/hoof3d/h3_field.c | 25 +++++++++++++++----------
+ ps2/tests/hoof.mk         |  2 +-
+ sequel/slice/park_scene.h |  7 +++++++
+ sequel/slice/park_view.c  | 22 ++++++++++++++++++++++
+ 4 files changed, 45 insertions(+), 11 deletions(-)
+
+diff --git a/ps2/src/hoof3d/h3_field.c b/ps2/src/hoof3d/h3_field.c
+index aebc207d..be0d6ed3 100644
+--- a/ps2/src/hoof3d/h3_field.c
++++ b/ps2/src/hoof3d/h3_field.c
+@@ -584,9 +584,10 @@ static void cast_shadow(float x0, float x1, float y0, float y1, float h)
+ 
+ static void field_station(void)
+ {
+-    int door = anchor[HOOF_PLACE_HOME][0];
+-    float front = anchor[HOOF_PLACE_HOME][1] - CELL/2, left = 2*CELL + 5, right = left + 3*CELL - 10;
+-    float back = front - 2*CELL + 5, z = 0;
++    HoofParkSite site;
++    hoof_park_site(HOOF_SITE_HOME, &site);
++    int door = site.door;
++    float front = site.front, left = site.left, right = site.right, back = site.back, z = site.z;
+     cast_shadow(left - 5, right + 5, back, front + 18, 98);
+     begin_object(O_HOME, left - 10, back - 10, right + 10, front + 46, 120);
+     /* Stone plinth, plaster walls, timber band. */
+@@ -678,9 +679,10 @@ static void field_station(void)
+ 
+ static void laboratory(void)
+ {
+-    int door = anchor[HOOF_PLACE_LAB][0];
+-    float front = anchor[HOOF_PLACE_LAB][1] - CELL/2, left = 19*CELL + 5, right = left + 3*CELL - 10;
+-    float back = front - 2*CELL + 5, z = 0;
++    HoofParkSite site;
++    hoof_park_site(HOOF_SITE_LAB, &site);
++    int door = site.door;
++    float front = site.front, left = site.left, right = site.right, back = site.back, z = site.z;
+     cast_shadow(left - 5, right + 5, back, front + 4, 72);
+     begin_object(O_LAB, left - 10, back - 10, right + 10, front + 20, 110);
+     material(H3T_STONE, M_OPAQUE, RAMP(STEEL,3), 24);
+@@ -760,9 +762,10 @@ static void avenue_fixtures(void)
+ 
+ static void market(void)
+ {
+-    int door = anchor[HOOF_PLACE_MARKET][0];
+-    float front = anchor[HOOF_PLACE_MARKET][1] - CELL/2;
+-    float left = 9*CELL + 5, right = 11*CELL - 5, back = 9*CELL + 5, outer = front + 21;
++    HoofParkSite site;
++    hoof_park_site(HOOF_SITE_MARKET, &site);
++    int door = site.door;
++    float front = site.front, left = site.left, right = site.right, back = site.back, outer = front + 21;
+     cast_shadow(left - 3, right + 3, back, outer, 70);
+     begin_object(O_MARKET, left - 12, back - 10, right + 12, outer + 8, 140);
+     material(H3T_PLASTER, M_OPAQUE, RAMP(PEACH,5), 32);
+@@ -822,7 +825,9 @@ static void market(void)
+ 
+ static void bandstand(void)
+ {
+-    float x = HOOF_BANDSTAND_X, front = HOOF_BANDSTAND_Y - 30, back = front - 34;
++    HoofParkSite site;
++    hoof_park_site(HOOF_SITE_BANDSTAND, &site);
++    float x = site.door, front = site.front, back = site.back;
+     cast_shadow(x - 51, x + 51, back - 6, front + 6, 55);
+     begin_object(O_BANDSTAND, x - 90, back - 22, x + 90, front + 14, 95);
+     /* Organ wings with pipes either side. */
+diff --git a/ps2/tests/hoof.mk b/ps2/tests/hoof.mk
+index f4afcc0c..5147f6d8 100644
+--- a/ps2/tests/hoof.mk
++++ b/ps2/tests/hoof.mk
+@@ -18,7 +18,7 @@ test-hoof:
+ 		-Dhoof_park_ps2_tick=ref_park_ps2_tick -Dhoof_park_view=ref_park_view \
+ 		-Dhoof_park_evening_pose=ref_park_evening_pose \
+ 		-Dhoof_park_pond_count=ref_pond_count -Dhoof_park_pond=ref_pond -Dhoof_park_pond_section=ref_pond_section \
+-		-Dhoof_park_lamp_count=ref_lamp_count -Dhoof_park_lamp=ref_lamp -c ../sequel/slice/park_view.c \
++		-Dhoof_park_lamp_count=ref_lamp_count -Dhoof_park_lamp=ref_lamp -Dhoof_park_site=ref_site -c ../sequel/slice/park_view.c \
+ 		-o build/hoof/tests/field_reference.o
+ 	$(CC) $(HOOF_HOST_FLAGS) -ffunction-sections -fdata-sections -Wl,--gc-sections \
+ 		tests/hoof_field_test.c build/hoof/tests/field_reference.o ../sequel/slice/park_view.c \
+diff --git a/sequel/slice/park_scene.h b/sequel/slice/park_scene.h
+index 701c4a31..a2589382 100644
+--- a/sequel/slice/park_scene.h
++++ b/sequel/slice/park_scene.h
+@@ -14,4 +14,11 @@ int hoof_park_pond_section(unsigned pond, unsigned i, int *y, int *left, int *ri
+  * the bench beside each one (0 = lamp only). */
+ unsigned hoof_park_lamp_count(int south);
+ int hoof_park_lamp(int south, unsigned i, int *x, int *y, int *bench_x);
++
++/* Building sites as park_view.c draws them: walls west/east, back (north)
++ * and front (south) in field units, the door x and the floor height.
++ * The bandstand's walls are its platform; its door is the stage centre. */
++enum { HOOF_SITE_HOME, HOOF_SITE_LAB, HOOF_SITE_MARKET, HOOF_SITE_BANDSTAND, HOOF_SITES };
++typedef struct { int left, right, back, front, door, z; } HoofParkSite;
++int hoof_park_site(unsigned site, HoofParkSite *out);
+ #endif
+diff --git a/sequel/slice/park_view.c b/sequel/slice/park_view.c
+index 7de9380f..f5146609 100644
+--- a/sequel/slice/park_view.c
++++ b/sequel/slice/park_view.c
+@@ -1498,3 +1498,25 @@ int hoof_park_lamp(int south, unsigned i, int *x, int *y, int *bench_x)
+     *bench_x = l[i].bench_side ? l[i].x+l[i].bench_side : 0;
+     return 1;
+ }
++int hoof_park_site(unsigned site, HoofParkSite *out)
++{
++    if (site >= HOOF_SITES || !out) return 0;
++    if (site == HOOF_SITE_BANDSTAND) {
++        int front = HOOF_BANDSTAND_Y - 30;
++        *out = (HoofParkSite){HOOF_BANDSTAND_X-48, HOOF_BANDSTAND_X+48, front-34, front, HOOF_BANDSTAND_X, 0};
++        return 1;
++    }
++    int ax, ay;
++    if (site == HOOF_SITE_MARKET) {
++        hoof_slice_anchor(HOOF_PLACE_MARKET, &ax, &ay);
++        *out = (HoofParkSite){9*CELL+5, 11*CELL-5, 9*CELL+5, ay-CELL/2, ax, 0};
++        return 1;
++    }
++    /* building(): the same footprint for the field station and the lab. */
++    int lab = site == HOOF_SITE_LAB;
++    hoof_slice_anchor(lab ? HOOF_PLACE_LAB : HOOF_PLACE_HOME, &ax, &ay);
++    int door = ax, front = ay-CELL/2;
++    int left = (lab ? 19 : 2)*CELL+5;
++    *out = (HoofParkSite){left, left+3*CELL-10, front-2*CELL+5, front, door, hoof_slice_ground(door,front)};
++    return 1;
++}
+-- 
+2.43.0
+
+
+From f74cc8b9404a8ff80e7e08c2c1889b555a8a0800 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 19:32:26 +0000
+Subject: [PATCH 10/12] Hoof PS2 GS field: bell signal posts, shelter linen,
+ route map and chalk arrows
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ ps2/src/hoof3d/h3_field.c  | 101 +++++++++++++++++++++++++++++++++++++
+ ps2/tests/hoof3d_preview.c |   8 +--
+ 2 files changed, 106 insertions(+), 3 deletions(-)
+
+diff --git a/ps2/src/hoof3d/h3_field.c b/ps2/src/hoof3d/h3_field.c
+index be0d6ed3..12d361ef 100644
+--- a/ps2/src/hoof3d/h3_field.c
++++ b/ps2/src/hoof3d/h3_field.c
+@@ -1522,6 +1522,106 @@ static void figures(const H3View *v)
+     if (pl && pl->mode != FREE_WALK) targets(pl);
+ }
+ 
++/* The matched bell posts on the two landings (park_view.c signal_post):
++ * twin posts, an enamel lintel under a pitched cap, and a clapper that
++ * swings with the field clock. Shown once the bell call is waiting. */
++static void signal_post(float x, float y, unsigned stage, unsigned clock)
++{
++    if (stage < HOOF_BELL_WAITING) return;
++    uint8_t enamel = stage == HOOF_BELL_CLEAR ? RAMP(MINT,4) : RAMP(PASTEL_PINK,3);
++    float swing = 2.8f * sinf((float)(clock & 63u) * 0.09817f);
++    blob_shadow(x + 4, y - 3, 22, 8, 60);
++    for (int side = -1; side <= 1; side += 2) {
++        float px = x + side * 13;
++        material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,3), 16);
++        box(px - 2, px + 2, y - 6, y, 0, 53);
++        material(H3T_STONE, M_OPAQUE, RAMP(MINT,2), 16);
++        box(px - 3, px + 3, y - 7, y + 1, 0, 10);
++        material(H3T_NONE, M_OPAQUE, RAMP(BONE,7), 16);
++        for (int z = 13; z < 26; z += 8) box(px - 2.4f, px + 2.4f, y - 6.4f, y + 0.4f, z, z + 4);
++    }
++    material(H3T_WOOD, M_OPAQUE, enamel, 16);
++    box(x - 17, x + 17, y - 10, y + 2, 50, 54);
++    material(H3T_ROOF, M_OPAQUE, RAMP(MINT,3), 16);
++    tri_auto((P3){x-19,y-11,54}, (P3){x,y-4,67}, (P3){x-19,y+3,54}, 1);
++    tri_auto((P3){x+19,y+3,54}, (P3){x,y-4,67}, (P3){x+19,y-11,54}, 1);
++    tri_auto((P3){x-19,y+3,54}, (P3){x,y-4,67}, (P3){x+19,y+3,54}, 1);
++    tri_auto((P3){x-19,y-11,54}, (P3){x,y-4,67}, (P3){x+19,y-11,54}, 1);
++    material(H3T_NONE, M_OPAQUE, RAMP(CANDY,6), 16);
++    box(x - 2, x + 2, y - 5, y - 1, 64, 70);
++    /* The brass bell hangs from the lintel; its lip and clapper swing. */
++    material(H3T_NONE, M_OPAQUE, RAMP(CANDY,5), 16);
++    cur_emit = 0.3f;
++    cylinder(x + swing * 0.4f, y - 4, 31, 46, 8.5f, 3.5f, 8, 1);
++    cur_emit = 0;
++    material(H3T_NONE, M_OPAQUE, RAMP(WOOD,2), 16);
++    cylinder(x + swing, y - 4, 26, 33, 1.6f, 1.6f, 4, 0);
++    material(H3T_NONE, M_OPAQUE, enamel, 16);
++    for (int i = 0; i < (stage == HOOF_BELL_CLEAR ? 2 : 1); ++i) {
++        float px = x - 5 + i * 10;
++        box(px - 3, px + 3, y, y + 1, 10, 20);
++        tri_auto((P3){px-3,y+0.5f,10}, (P3){px+3,y+0.5f,10}, (P3){px,y+0.5f,6}, 0);
++    }
++}
++
++/* Story props on the stage and the landings. */
++static void stage_props(const H3View *v)
++{
++    HoofParkSite b, m;
++    hoof_park_site(HOOF_SITE_BANDSTAND, &b);
++    hoof_park_site(HOOF_SITE_MARKET, &m);
++    float x = b.door, front = b.front, back = b.back;
++    if (cam_y - back < NEAR || cam_y - front > 900) return;
++    if (v->supplied) {
++        /* Stacked clean linen on the shelter table, a folded teal hem. */
++        material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 16);
++        box(x + 11, x + 35, back + 12, front - 3, 7, 16);
++        material(H3T_PLASTER, M_OPAQUE, PAL_UI_CREAM, 12);
++        for (int k = 0; k < 3; ++k) box(x + 12 + k, x + 34 - k, back + 13 + k, front - 4 - k, 16 + k * 3, 19 + k * 3);
++        material(H3T_NONE, M_OPAQUE, RAMP(MINT,3), 16);
++        box(x + 12, x + 34, front - 4.5f, front - 3.5f, 19, 21);
++    }
++    if (v->route_stage == HOOF_ROUTE_MAP) {
++        /* The route map pinned to an easel at the stage edge. */
++        material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,3), 16);
++        box(x - 35, x - 33, front - 1, front + 1, 7, 34);
++        box(x - 20, x - 18, front - 1, front + 1, 7, 34);
++        material(H3T_PLASTER, M_OPAQUE, PAL_UI_CREAM, 12);
++        box(x - 37, x - 16, front + 1, front + 2, 15, 34);
++        material(H3T_NONE, M_OPAQUE, RAMP(MINT,2), 16);
++        box(x - 32, x - 21, front + 2, front + 2.6f, 24, 26);
++        box(x - 23, x - 21, front + 2, front + 2.6f, 20, 25);
++    } else if (v->route_stage == HOOF_ROUTE_CHALK) {
++        /* Three chalk arrows on the paving point east to the lab. */
++        material(H3T_NONE, M_DECAL, PAL_UI_CREAM, 16);
++        float up[3] = {0, 0, 1};
++        for (int i = 0; i < 3; ++i) {
++            float ax = x + 16 + i * 19, ay = front + 34, z = ground(ax, ay) + 0.6f;
++            P3 head[3] = {{ax-6,ay,z}, {ax,ay-4,z}, {ax,ay+4,z}};
++            P3 shaft[4] = {{ax,ay-1,z}, {ax+7,ay-1,z}, {ax+7,ay+1,z}, {ax,ay+1,z}};
++            cur_alpha = 0.85f;
++            poly(head, 3, up, 1); poly(shaft, 4, up, 1);
++        }
++        cur_alpha = 1;
++    }
++    if (v->call_stage >= HOOF_CALL_EN_ROUTE) {
++        material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 16);
++        box(x + 34, x + 41, front, front + 2, 26, 35);
++        material(H3T_GLASS, M_OPAQUE, RAMP(CANDY,7), 16);
++        cur_emit = 1;
++        box(x + 35, x + 40, front + 1, front + 3, 28, 33);
++        cur_emit = 0;
++        if (v->call_stage >= HOOF_CALL_ANSWERED) {
++            material(H3T_WOOD, M_OPAQUE, RAMP(SKY,3), 16);
++            box(x - 9, x + 7, front - 7, front - 1, 6, 16);
++            material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,3), 16);
++            box(x - 4, x + 2, front - 6, front - 2, 16, 18);
++        }
++    }
++    signal_post(m.right - 10, m.front + 25, v->call_stage, v->clock);
++    signal_post(x - 55, front + 7, v->call_stage, v->clock);
++}
++
+ static void lamps_at_dusk(void)
+ {
+     for (int south = 0; south < 2; ++south)
+@@ -1556,6 +1656,7 @@ void h3_field_frame(H3Packet *p, const H3View *v, H3Stats *st)
+     figures(v);
+     waterwheel(v->clock);
+     pennant(v->clock);
++    stage_props(v);
+     if (v->dusk) lamps_at_dusk();
+     pool = &world;
+     sort_pool(&dyn, sort_v + world.n*3, sort_b + world.n, sort_o + world.n);
+diff --git a/ps2/tests/hoof3d_preview.c b/ps2/tests/hoof3d_preview.c
+index 4b13ca90..b2578072 100644
+--- a/ps2/tests/hoof3d_preview.c
++++ b/ps2/tests/hoof3d_preview.c
+@@ -52,6 +52,7 @@ int main(int argc, char **argv)
+         {"pond", 168, 404, 0, FREE_WALK}, {"dusk", 640, 900, 1, FREE_WALK},
+         {"slalom", 1120, 920, 0, SLALOM}, {"fireflies", 610, 292, 1, FIREFLIES},
+         {"starfall", 1120, 510, 0, STARFALL}, {"southpond", 520, 930, 0, FREE_WALK},
++        {"bell", 700, 900, 0, FREE_WALK},
+     };
+     const char *out = argc > 1 ? argv[1] : ".";
+     int only = argc > 2 ? atoi(argv[2]) : (int)(sizeof views / sizeof views[0]);
+@@ -74,9 +75,10 @@ int main(int argc, char **argv)
+             game.targets[i] = (ParkTarget){v->x - 99 + 66*i, v->y - 85 - 60*i, h, type + (i&1), 1};
+         }
+         const ParkPlay *play = v->mode == FREE_WALK ? NULL : &game;
+-        unsigned stage = v->dusk && v->mode == FREE_WALK ? HOOF_CALL_EN_ROUTE : 0;
++        int story = !strcmp(v->name, "bell");
++        unsigned stage = story ? HOOF_BELL_CLEAR : v->dusk && v->mode == FREE_WALK ? HOOF_CALL_EN_ROUTE : 0;
+         hoof_park_phase(8);
+-        hoof_park_view(v->x, v->y, body, 0, 0, stage, 0, 0, v->x < 400 && v->y > 800 ? body : NULL, play, 0);
++        hoof_park_view(v->x, v->y, body, story, story ? HOOF_ROUTE_CHALK : 0, stage, 0, 0, v->x < 400 && v->y > 800 ? body : NULL, play, 0);
+         hud(v->name);
+         /* Old: the indexed frame at 2x, integer fit with the matte. */
+         for (int y = 0; y < H3_H; ++y) for (int x = 0; x < H3_W; ++x) {
+@@ -87,7 +89,7 @@ int main(int argc, char **argv)
+         /* New: the GS field, then the HUD bars at 2x over full-width ink. */
+         H3Packet p;
+         h3_packet_reset(&p, packet, sizeof packet / sizeof packet[0]);
+-        H3View hv = {v->x, v->y, 0, 0, v->dusk, 0, 0, 0, stage, 40, body,
++        H3View hv = {v->x, v->y, 0, 0, v->dusk, 0, story, story ? HOOF_ROUTE_CHALK : 0, stage, 40, body,
+                      v->x < 400 && v->y > 800 ? body : NULL, play};
+         H3Stats st;
+         h3_field_frame(&p, &hv, &st);
+-- 
+2.43.0
+
+
+From e65bfffd7a2f8b492d515c98a8bbe64907310d1e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 19:33:17 +0000
+Subject: [PATCH 11/12] Hoof PS2 GS field: rounded pond banks with sand faded
+ over the lawn
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ ps2/src/hoof3d/h3_field.c | 32 ++++++++++++++++++++++++++------
+ 1 file changed, 26 insertions(+), 6 deletions(-)
+
+diff --git a/ps2/src/hoof3d/h3_field.c b/ps2/src/hoof3d/h3_field.c
+index 12d361ef..66ba297b 100644
+--- a/ps2/src/hoof3d/h3_field.c
++++ b/ps2/src/hoof3d/h3_field.c
+@@ -305,8 +305,10 @@ static float ground(float x, float y)
+ {
+     float h = (float)hoof_slice_ground((int)x, (int)y);
+     float d = water_depth(x, y);
+-    if (d > 0) h = -4 - (d > 8 ? 8 : d) * 1.3f;
+-    else if (d > -8) h = -4.0f * (1 + d / 8.0f);
++    /* A rounded bank: smoothstep from the lawn down to the waterline,
++     * then a shelf that eases into the deep. */
++    if (d > 0) { float t = d > 12 ? 1 : d / 12; h = -4 - 11 * t * (2 - t); }
++    else if (d > -10) { float t = 1 + d / 10; h = -4.0f * t * t * (3 - 2 * t); }
+     return h;
+ }
+ 
+@@ -364,8 +366,8 @@ static void terrain_cell(int col, int row)
+     for (int dr = -1; dr <= 1; ++dr) for (int dc = -1; dc <= 1; ++dc) {
+         int rr = row + dr, cc = col + dc;
+         if (rr >= 0 && cc >= 0 && rr < MH && cc < MW && tile[rr][cc] == '~') sub = 4;
+-    if (t == '~') sub = 6;
+     }
++    if (t == '~') sub = 6;
+     float step = (float)CELL / sub;
+     begin_object(O_GROUND, col*CELL, row*CELL, (col+1)*CELL, (row+1)*CELL, 0);
+     uint8_t base = tile_paint(t);
+@@ -382,9 +384,11 @@ static void terrain_cell(int col, int row)
+             if (h[k] > -0.5f) ++dry;
+         }
+         if (wet == 4) continue;  /* open water: the pond plane and reflections show */
+-        int bank = (t == '~' || dry < 4) && water_depth(col*CELL + (i + 0.5f) * step, row*CELL + (j + 0.5f) * step) > -12;
+-        material(bank ? H3T_SAND : tex, M_OPAQUE, bank ? RAMP(PEACH,6) : base, tex == H3T_GRASS && !bank ? 56 : 64);
+-        if (!bank && tex == H3T_GRASS) material(H3T_GRASS, M_OPAQUE, RAMP(BONE,7), 56);
++        (void)dry;
++        material(tex, M_OPAQUE, base, tex == H3T_GRASS ? 56 : 64);
++        if (tex == H3T_GRASS) material(H3T_GRASS, M_OPAQUE, RAMP(BONE,7), 56);
++        float sand[4];
++        int shore = 0;
+         for (int k = 0; k < 4; ++k) {
+             float x = col*CELL + (i + (k == 1 || k == 2)) * step, y = row*CELL + (j + (k >= 2)) * step;
+             float e = 4;
+@@ -394,9 +398,25 @@ static void terrain_cell(int col, int row)
+             float ao = ground_ao(x, y) * tint_noise(x, y);
+             if (h[k] < -0.5f) ao *= 0.75f + 0.25f * (h[k] + 12) / 12;
+             v[k] = vert(x, y, h[k], x / uv_scale, y / uv_scale, n, ao);
++            float d = water_depth(x, y), a = (d + 18) / 12;
++            sand[k] = a < 0 ? 0 : a > 1 ? 1 : a;
++            if (sand[k] > 0) shore = 1;
+         }
+         emit_tri(&v[0], &v[1], &v[2]);
+         emit_tri(&v[0], &v[2], &v[3]);
++        if (shore) {
++            /* Sand and wet mud fade in towards the water over the lawn. */
++            material(H3T_SAND, M_DECAL, RAMP(PEACH,6), 40);
++            WV w[4];
++            for (int k = 0; k < 4; ++k) {
++                float n[3] = {0, 0, 1};
++                float wet = h[k] < -3 ? 0.62f : 1.0f;
++                w[k] = vert(v[k].x, v[k].y, v[k].z, v[k].x / uv_scale, v[k].y / uv_scale, n, ground_ao(v[k].x, v[k].y) * wet);
++                for (int dd = 0; dd < 2; ++dd) w[k].c[dd][3] = (uint8_t)(sand[k] * 128);
++            }
++            emit_tri(&w[0], &w[1], &w[2]);
++            emit_tri(&w[0], &w[2], &w[3]);
++        }
+     }
+ }
+ 
+-- 
+2.43.0
+
+
+From 1f4599f97b223ceca5a2ba4059a93feb2fe685be Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 19:34:31 +0000
+Subject: [PATCH 12/12] Hoof PS2 GS field: grass tufts near the lens, lamp
+ light cones and window halos at dusk, pond glints
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ ps2/src/hoof3d/h3_field.c | 100 +++++++++++++++++++++++++++++++++++++-
+ ps2/src/hoof3d/h3_tex.c   |  24 ++++++++-
+ ps2/src/hoof3d/h3_tex.h   |   2 +-
+ 3 files changed, 123 insertions(+), 3 deletions(-)
+
+diff --git a/ps2/src/hoof3d/h3_field.c b/ps2/src/hoof3d/h3_field.c
+index 66ba297b..6a9fc1cc 100644
+--- a/ps2/src/hoof3d/h3_field.c
++++ b/ps2/src/hoof3d/h3_field.c
+@@ -537,8 +537,18 @@ static void hedge(int west, int east, int row)
+     quad_n((P3){l,back+9,z+15}, (P3){r,back+9,z+15}, (P3){r,front-9,z+15}, (P3){l,front-9,z+15}, 0, 0, 1);
+ }
+ 
++/* Window centres, for the warm halos at dusk. */
++enum { GLOWS = 48 };
++static float glow_at[GLOWS][4];
++static unsigned glow_count;
++static void remember_glow(float x, float y, float z, float size)
++{
++    if (glow_count < GLOWS) { glow_at[glow_count][0] = x; glow_at[glow_count][1] = y;
++        glow_at[glow_count][2] = z; glow_at[glow_count][3] = size; ++glow_count; }
++}
+ static void window_pane(float x0, float x1, float y, float z0, float z1)
+ {
++    remember_glow((x0 + x1) / 2, y + 4, (z0 + z1) / 2, (x1 - x0) * 2.2f);
+     /* A painted frame proud of the wall, a sill and recessed glass. */
+     material(H3T_WOOD, M_OPAQUE, RAMP(BONE,7), 32);
+     box(x0 - 3, x1 + 3, y - 1, y + 2, z0 - 3, z1 + 3);
+@@ -1063,7 +1073,7 @@ unsigned h3_field_init(unsigned tbp_base, uint64_t zbuf_reg)
+         for (unsigned s = 0; s < pond_n[p]; ++s)
+             hoof_park_pond_section(p, s, &pond_sec[p][s].y, &pond_sec[p][s].l, &pond_sec[p][s].r);
+     }
+-    world.n = 0; object_count = 0; pool = &world;
++    world.n = 0; object_count = 0; pool = &world; glow_count = 0;
+     outer_ground();
+     for (int r = 0; r < MH; ++r) for (int c = 0; c < MW; ++c) terrain_cell(c, r);
+     kerbs();
+@@ -1642,6 +1652,91 @@ static void stage_props(const H3View *v)
+     signal_post(x - 55, front + 7, v->call_stage, v->clock);
+ }
+ 
++static uint32_t mixhash(int x, int y)
++{
++    uint32_t h = (uint32_t)x * 73856093u ^ (uint32_t)y * 19349663u;
++    h ^= h >> 13; h *= 0x5bd1e995u; h ^= h >> 15;
++    return h;
++}
++
++/* Grass tufts near the lens: camera-facing cut-out cards on a jittered
++ * lattice over the lawn, swaying a little with the field clock. */
++static void grass_detail(const H3View *v)
++{
++    enum { STEP = 30, MAX_TUFTS = 240 };
++    unsigned n = 0;
++    int y1 = (int)cam_y - 24, y0 = (int)cam_y - 300;
++    for (int y = y1 - y1 % STEP; y >= y0 && n < MAX_TUFTS; y -= STEP) {
++        float d = cam_y - y, half = d * (CX + 40) / FOCAL;
++        for (int x = (int)(cam_x - half) / STEP * STEP; x <= cam_x + half * 0.7f && n < MAX_TUFTS; x += STEP) {
++            uint32_t h = mixhash(x, y);
++            if ((h & 3u) == 0) continue;
++            float tx = x + (float)(h >> 8 & 15) * 1.6f, ty = y + (float)(h >> 12 & 15) * 1.6f;
++            int c = (int)tx / CELL, r = (int)ty / CELL;
++            if (c < 0 || r < 0 || c >= MW || r >= MH || tile[r][c] != '.') continue;
++            if (water_depth(tx, ty) > -14) continue;
++            if (fabsf(tx - v->x) < 12 && fabsf(ty - v->y) < 10) continue;
++            float s = 9 + (float)(h >> 16 & 7), z = ground(tx, ty);
++            float sway = sinf((float)v->clock * 0.15f + tx * 0.05f) * 1.5f;
++            cur_tex = H3T_TUFT; cur_mode = M_CUTOUT;
++            int lit = v->dusk ? 84 : 112 + (int)(h >> 20 & 15);
++            WV p[4] = {{tx - s/2, ty, z - 0.5f, 0, 1, {{0}}}, {tx + s/2, ty, z - 0.5f, 1, 1, {{0}}},
++                       {tx + s/2 + sway, ty, z + s * 0.8f, 1, 0, {{0}}}, {tx - s/2 + sway, ty, z + s * 0.8f, 0, 0, {{0}}}};
++            for (int i = 0; i < 4; ++i) dyn_light(p[i].c, lit * (v->dusk ? 100 : 108) / 128, lit, lit * (v->dusk ? 128 : 96) / 128, 128);
++            emit_tri(&p[0], &p[1], &p[2]); emit_tri(&p[0], &p[2], &p[3]);
++            ++n;
++        }
++    }
++}
++
++/* Moving glints on the pond surfaces in daylight. */
++static void water_glints(unsigned clock)
++{
++    for (unsigned p = 0; p < 3; ++p) {
++        unsigned n = pond_n[p];
++        if (!n) continue;
++        for (int i = 0; i < 10; ++i) {
++            uint32_t h = mixhash((int)p * 31 + i, 7);
++            unsigned sidx = 1 + h % (n - 2 > 0 ? n - 2 : 1);
++            const Section *s = &pond_sec[p][sidx];
++            float t = (float)((h >> 8) % 100) / 100.0f;
++            float x = s->l + 10 + (s->r - s->l - 20) * t, y = s->y;
++            float phase = (float)((clock + (h >> 16)) % 48) / 48.0f;
++            float a = phase < 0.5f ? phase * 2 : (1 - phase) * 2;
++            if (cam_y - y < NEAR + 20 || water_depth(x, y) < 8) continue;
++            billboard(H3T_GLOW, x + phase * 6, y, -4.5f, 9, 4, 1, 255, 250, 220, (int)(a * 90));
++        }
++    }
++}
++
++/* Dusk bloom: halos round lit windows and light shafts under lanterns. */
++static void dusk_bloom(void)
++{
++    for (unsigned i = 0; i < glow_count; ++i) {
++        float x = glow_at[i][0], y = glow_at[i][1], z = glow_at[i][2], s = glow_at[i][3];
++        if (cam_y - y < NEAR + 10 || cam_y - y > 800) continue;
++        billboard(H3T_GLOW, x, y + 2, z - s / 2, s, s, 1, 255, 170, 90, 54);
++    }
++    cur_tex = H3T_NONE; cur_mode = M_ADD;
++    for (int south = 0; south < 2; ++south)
++        for (unsigned i = 0; i < hoof_park_lamp_count(south); ++i) {
++            int x, y, bench;
++            hoof_park_lamp(south, i, &x, &y, &bench);
++            if (cam_y - y < NEAR + 10 || cam_y - y > 700) continue;
++            /* A soft cone from the lantern glass to the paving. */
++            for (int k = 0; k < 6; ++k) {
++                float a0 = 6.2831853f * k / 6, a1 = 6.2831853f * (k + 1) / 6;
++                WV top0 = {x + 4 * cosf(a0), y + 4 * sinf(a0), 40, 0, 0, {{0}}};
++                WV top1 = {x + 4 * cosf(a1), y + 4 * sinf(a1), 40, 0, 0, {{0}}};
++                WV bot0 = {x + 26 * cosf(a0), y + 18 * sinf(a0), 1, 0, 0, {{0}}};
++                WV bot1 = {x + 26 * cosf(a1), y + 18 * sinf(a1), 1, 0, 0, {{0}}};
++                dyn_light(top0.c, 255, 190, 110, 34); dyn_light(top1.c, 255, 190, 110, 34);
++                dyn_light(bot0.c, 255, 170, 90, 0); dyn_light(bot1.c, 255, 170, 90, 0);
++                emit_tri(&top0, &bot0, &bot1); emit_tri(&top0, &bot1, &top1);
++            }
++        }
++}
++
+ static void lamps_at_dusk(void)
+ {
+     for (int south = 0; south < 2; ++south)
+@@ -1677,6 +1772,9 @@ void h3_field_frame(H3Packet *p, const H3View *v, H3Stats *st)
+     waterwheel(v->clock);
+     pennant(v->clock);
+     stage_props(v);
++    grass_detail(v);
++    if (v->dusk) dusk_bloom();
++    else water_glints(v->clock);
+     if (v->dusk) lamps_at_dusk();
+     pool = &world;
+     sort_pool(&dyn, sort_v + world.n*3, sort_b + world.n, sort_o + world.n);
+diff --git a/ps2/src/hoof3d/h3_tex.c b/ps2/src/hoof3d/h3_tex.c
+index d3fda3b7..303018a5 100644
+--- a/ps2/src/hoof3d/h3_tex.c
++++ b/ps2/src/hoof3d/h3_tex.c
+@@ -226,6 +226,28 @@ static void signs(int w, int h)
+     }
+ }
+ 
++static void tuft(int w)
++{
++    /* A clump of blades rising from the bottom edge, with a few clover
++     * flowers, for camera-facing cards near the walker. */
++    memset(buf, 0, (size_t)w*w*4);
++    for (int b = 0; b < 14; ++b) {
++        int x0 = 4 + noise(b, 0, 30) % (w - 8), h = w/2 + noise(b, 1, 30) % (w/2 - 2);
++        int lean = (noise(b, 2, 30) % 9) - 4, shade = noise(b, 3, 30);
++        for (int y = 0; y < h; ++y) {
++            int x = x0 + lean * y / h, py = w - 1 - y;
++            int width = y < h/2 ? 2 : 1;
++            for (int k = 0; k < width; ++k) if (x + k >= 0 && x + k < w)
++                buf[py*w + x + k] = mix(R(GRASS,4), R(GRASS,7), y * 200 / h + (shade & 31), 128, 128);
++        }
++    }
++    if (noise(0, 9, 31) & 1) for (int k = 0; k < 2; ++k) {
++        int cx = 8 + k * 14, cy = w/3 + k * 3;
++        for (int y = -2; y <= 2; ++y) for (int x = -2; x <= 2; ++x)
++            if (x*x + y*y <= 4) buf[(cy+y)*w + cx + x] = mix(R(BONE,7), R(CANDY,6), (x+y+4)*20, 128, 128);
++    }
++}
++
+ typedef void (*Gen)(int);
+ unsigned h3_tex_init(unsigned tbp)
+ {
+@@ -238,7 +260,7 @@ unsigned h3_tex_init(unsigned tbp)
+         [H3T_LEAF] = {64, 64, leaves}, [H3T_BARK] = {32, 32, bark},
+         [H3T_GLASS] = {32, 32, glass}, [H3T_BLOB] = {32, 32, 0},
+         [H3T_GLOW] = {32, 32, 0}, [H3T_CLOUD] = {64, 32, 0},
+-        [H3T_SIGN] = {128, 64, 0}, [H3T_RES0] = {32, 64, 0}, [H3T_RES1] = {32, 64, 0},
++        [H3T_SIGN] = {128, 64, 0}, [H3T_RES0] = {32, 64, 0}, [H3T_RES1] = {32, 64, 0}, [H3T_TUFT] = {32, 32, tuft},
+     };
+     for (int i = 0; i < H3T_COUNT; ++i) {
+         int w = spec[i].w, h = spec[i].h;
+diff --git a/ps2/src/hoof3d/h3_tex.h b/ps2/src/hoof3d/h3_tex.h
+index d31061c5..906bf99f 100644
+--- a/ps2/src/hoof3d/h3_tex.h
++++ b/ps2/src/hoof3d/h3_tex.h
+@@ -4,7 +4,7 @@
+ enum {
+     H3T_GRASS, H3T_PAVE, H3T_GRAVEL, H3T_SOIL, H3T_SAND, H3T_WATER,
+     H3T_PLASTER, H3T_WOOD, H3T_ROOF, H3T_STONE, H3T_LEAF, H3T_BARK,
+-    H3T_GLASS, H3T_BLOB, H3T_GLOW, H3T_CLOUD, H3T_SIGN, H3T_RES0, H3T_RES1,
++    H3T_GLASS, H3T_BLOB, H3T_GLOW, H3T_CLOUD, H3T_SIGN, H3T_RES0, H3T_RES1, H3T_TUFT,
+     H3T_COUNT, H3T_NONE = H3T_COUNT
+ };
+ typedef struct { uint16_t w, h; unsigned tbp; } H3Tex;
 -- 
 2.43.0
 

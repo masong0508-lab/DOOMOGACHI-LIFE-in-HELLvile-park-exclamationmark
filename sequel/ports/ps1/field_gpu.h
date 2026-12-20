@@ -16,6 +16,8 @@ typedef struct {
 
 void hoof_ps1_gpu_begin(HoofPs1Gpu *g, uint32_t *words, unsigned cap);
 void hoof_ps1_gpu_rect(HoofPs1Gpu *g, int x, int y, int w, int h, uint16_t rgb);
+void hoof_ps1_gpu_blend(HoofPs1Gpu *g, int x, int y, int w, int h, uint16_t rgb);
+void hoof_ps1_gpu_rect_mode(HoofPs1Gpu *g, int x, int y, int w, int h, uint16_t rgb, int blend);
 int hoof_ps1_gpu_quad(HoofPs1Gpu *g, const HoofPs1Vertex *v, uint16_t rgb, unsigned material);
 void hoof_ps1_gpu_atlas(uint16_t *out);
 

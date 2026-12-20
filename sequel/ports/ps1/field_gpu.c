@@ -40,6 +40,19 @@ static uint32_t shade(uint16_t rgb,int scale)
 
 void hoof_ps1_gpu_rect(HoofPs1Gpu *g,int x,int y,int w,int h,uint16_t rgb)
 {
+    hoof_ps1_gpu_rect_mode(g,x,y,w,h,rgb,0);
+}
+
+/* A checkered (dithered) pair paint becomes one 50/50 blended rectangle:
+ * the same average colour as the software dither, in four words instead
+ * of one tile per pixel. */
+void hoof_ps1_gpu_blend(HoofPs1Gpu *g,int x,int y,int w,int h,uint16_t rgb)
+{
+    hoof_ps1_gpu_rect_mode(g,x,y,w,h,rgb,1);
+}
+
+void hoof_ps1_gpu_rect_mode(HoofPs1Gpu *g,int x,int y,int w,int h,uint16_t rgb,int blend)
+{
     int r=x+w,b=y+h;
     if (x<0) x=0;
     if (y<HOOF_GPU_TOP) y=HOOF_GPU_TOP;
@@ -48,7 +61,7 @@ void hoof_ps1_gpu_rect(HoofPs1Gpu *g,int x,int y,int w,int h,uint16_t rgb)
     if (r<=x || b<=y) return;
     uint32_t *p=packet(g,3);
     if (!p) return;
-    p[0]=0x60000000u | shade(rgb,128);
+    p[0]=(blend ? 0x62000000u : 0x60000000u) | shade(rgb,128);
     p[1]=xy(x,y);
     p[2]=xy(r-x,b-y);
 }

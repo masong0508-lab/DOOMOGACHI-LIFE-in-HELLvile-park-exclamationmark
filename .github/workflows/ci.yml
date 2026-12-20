@@ -683,7 +683,7 @@ jobs:
           sha256sum hoof.bin hoof.cue hoof.exe hoof.map > SHA256SUMS.txt
 
       - name: Build and check Hoof's experimental PS1 GPU disc
-        if: github.ref == 'refs/heads/dot/hoof-console-gpu'
+        if: (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/dot/hoof-') || github.event_name == 'workflow_dispatch')
         run: |
           cmake -S sequel/ports/ps1 -B sequel/ports/ps1/build-gpu -G Ninja \
             -DCMAKE_TOOLCHAIN_FILE="$PSN00BSDK_LIBS/cmake/sdk.cmake" \
@@ -694,7 +694,7 @@ jobs:
           sha256sum hoof.bin hoof.cue hoof.exe hoof.map > SHA256SUMS.txt
 
       - name: Upload Hoof's experimental PS1 GPU disc
-        if: github.ref == 'refs/heads/dot/hoof-console-gpu'
+        if: (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/dot/hoof-') || github.event_name == 'workflow_dispatch')
         uses: actions/upload-artifact@v4
         with:
           name: hoof-ps1-native-gpu
@@ -800,7 +800,7 @@ jobs:
           name: hoof-field-study-ps1
           path: sequel/ports/ps1/build
       - name: Download experimental PS1 GPU disc
-        if: github.ref == 'refs/heads/dot/hoof-console-gpu'
+        if: (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/dot/hoof-') || github.event_name == 'workflow_dispatch')
         uses: actions/download-artifact@v4
         with:
           name: hoof-ps1-native-gpu
@@ -924,7 +924,7 @@ jobs:
           python3 sequel/ports/ps1/test_card.py --build sequel/ports/ps1/build \
             --out sequel/ports/ps1/build/journey --emu "$PS1_EMULATOR" --bios "$PS1_BIOS"
       - name: Boot and exercise the experimental PS1 GPU disc
-        if: ${{ !cancelled() && github.ref == 'refs/heads/dot/hoof-console-gpu' && steps.ps1_emulator.outcome == 'success' }}
+        if: ${{ !cancelled() && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/dot/hoof-') || github.event_name == 'workflow_dispatch') && steps.ps1_emulator.outcome == 'success' }}
         run: |
           cd sequel/ports/ps1/build-gpu && sha256sum -c SHA256SUMS.txt && cd "$GITHUB_WORKSPACE"
           python3 sequel/ports/ps1/test_card.py --build sequel/ports/ps1/build-gpu \
@@ -933,7 +933,7 @@ jobs:
             sequel/ports/ps1/build/journey sequel/ports/ps1/build-gpu/journey
 
       - name: Retain experimental PS1 GPU emulator evidence
-        if: ${{ always() && github.ref == 'refs/heads/dot/hoof-console-gpu' }}
+        if: ${{ always() && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/dot/hoof-') || github.event_name == 'workflow_dispatch') }}
         uses: actions/upload-artifact@v4
         with:
           name: hoof-ps1-native-gpu-evidence

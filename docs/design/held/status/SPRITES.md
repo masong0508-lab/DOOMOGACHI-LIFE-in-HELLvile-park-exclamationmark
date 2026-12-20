@@ -65,3 +65,9 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
   walk reached x=300 instead of 380 and the market walk fell short, so the district test failed. The
   shipped `hoof_ps2.iso` uses the indexed field. CI builds both discs and prints the GS disc's walk speed.
   Next: build the packet once per game tick (the odd field rebuilds it while moving) and measure again.
+* 2026-12-19 (field 3D overhaul, Claude): Hoof's chase camera now eases after the walker
+  (`hoof_park_view` in `sequel/slice/park_view.c`). It lands exactly on the target, so still
+  views redraw identically, and jumps over 96 units snap. Sight-line culling (lamps, trees,
+  hedges, buildings, `park_ps2.inc` waterwheel) now uses the walker position `walker_x/walker_y`
+  instead of camera minus the arm. `ps2/tests/hoof_field_test.c` lets the camera settle for
+  eight frames per step in its lamp sight-line check. No scene data changed.

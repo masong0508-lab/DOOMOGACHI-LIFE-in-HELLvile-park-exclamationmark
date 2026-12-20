@@ -28,9 +28,9 @@ static void verify_stream(const HoofPs1Gpu *g)
     while (start<g->used) {
         const uint32_t *p=g->words+start;
         unsigned len=p[0]>>24, op=p[1]>>24;
-        assert((len==3 && op==0x60) || (len==9 && op==0x34));
+        assert((len==3 && (op==0x60 || op==0x62)) || (len==9 && op==0x34));
         assert(start+len<g->used);
-        if (op==0x60) {
+        if (op==0x60 || op==0x62) {
             unsigned x=p[2]&65535,y=p[2]>>16,w=p[3]&65535,h=p[3]>>16;
             assert(w && h && x+w<=HOOF_GPU_W && y>=HOOF_GPU_TOP && y+h<=HOOF_GPU_END);
             ++tiles;

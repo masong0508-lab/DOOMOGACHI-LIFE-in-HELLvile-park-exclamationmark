@@ -47,7 +47,9 @@ static int check_sightline(void)
     memset(solid,211,sizeof solid);
     const DoomoImage marker={16,24,solid,12};
     for (int x=774;x<=794;x+=2) {
-        hoof_park_view(x,860,&marker,0,0,HOOF_BELL_CLEAR,0,0,NULL,NULL,0);
+        /* The chase camera eases; let it settle on each step. */
+        for (int settle=0; settle<8; ++settle)
+            hoof_park_view(x,860,&marker,0,0,HOOF_BELL_CLEAR,0,0,NULL,NULL,0);
         for (int y=84;y<108;++y) for (int sx=97;sx<113;++sx) {
             if (ps2_indexed_fb[y*PS2_GAME_W+sx]!=211) {
                 fprintf(stderr,"Lamp covered player at %d, screen %d,%d\n",x,sx,y);

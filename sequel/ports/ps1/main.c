@@ -119,6 +119,9 @@ void plat_rect(int x,int y,int w,int h,uint8_t color)
 void plat_clear(uint8_t color) { plat_rect(0,0,W,H,color); }
 void plat_checker(int x,int y,int w,int h,uint8_t color)
 {
+#ifdef HOOF_PS1_FIELD_NATIVE
+    if (field_capture) { hoof_ps1_gpu_blend(&field_gpu,x,y,w,h,doomo_palette[color]); return; }
+#endif
     for (int row=0;row<h;row++)
         for (int col=row&1;col<w;col+=2)
             plat_rect(x+col,y+row,1,1,color);
@@ -237,8 +240,9 @@ int main(void)
     StartCARD();
     ResetGraph(0);
     SetVideoMode(MODE_NTSC);
-    /* The saved sprite WIP reverted 640x480 interlace: keep its final
-     * 320x240 matte and 1:1 logical picture. */
+    /* Both display pages start as the matte border (RGB 12,9,20, as on
+     * PS2); each frame then replaces only its 240x160 centre. The picture
+     * stays 1:1: a 2x mode in 640x480 would cover the same screen area. */
     DRAWENV border;
     SetDefDrawEnv(&border,0,0,320,480);
     border.isbg=1;
