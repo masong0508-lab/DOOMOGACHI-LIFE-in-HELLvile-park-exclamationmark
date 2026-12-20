@@ -4,8 +4,9 @@
 #   make -C dc disc       build/doomogachi.cdi (self-booting disc image), plus
 #                         build/1ST_READ.BIN and build/IP.BIN
 #   make -C dc all-disc   both of the above
-#   make -C dc hoof       build/hoof/hoof.elf and its independent self-booting hoof.cdi
-#   make -C dc hoof DC_HOOF_FIELD=pvr    native Hoof field, separate build/hoof-pvr
+#   make -C dc hoof       build/hoof-pvr/hoof.elf and its self-booting hoof.cdi:
+#                         Hoof with the PVR 3D field (the default since Dec 20)
+#   make -C dc hoof DC_HOOF_FIELD=soft   the 2x indexed field, separate build/hoof
 #   make -C dc hoof-pvr-flycast          matched native/indexed route and captures
 #   make -C dc test       the ELF + disc, the symbol checks (check-elf), and
 #                         the Flycast harness scripts when dc/harness exists
@@ -150,10 +151,12 @@ ALL_OBJS  := $(DC_OBJS) $(CORE_OBJS)
 # VMU files, boot metadata and output directory.
 ifeq ($(HOOF_SLICE),1)
 include $(DC)/hoof/sources.mk
-# DC_HOOF_FIELD picks the park field: soft, the 2x indexed field
-# (build/hoof), or pvr, the shared field3d world (sequel/slice/field3d)
-# drawn in 3D by the PVR through dc/hoof/f3_pvr.c (build/hoof-pvr).
-DC_HOOF_FIELD ?= soft
+# DC_HOOF_FIELD picks the park field: pvr (the default since Dec 20: it
+# walks at 30 ticks a second and plays the full household route on
+# Flycast), the shared field3d world (sequel/slice/field3d) drawn in 3D by
+# the PVR through dc/hoof/f3_pvr.c (build/hoof-pvr), or soft, the 2x
+# indexed field (build/hoof).
+DC_HOOF_FIELD ?= pvr
 BUILD := $(DC)/build/hoof$(if $(filter pvr,$(DC_HOOF_FIELD)),-pvr)
 # DC_TOUR=1 (make -C dc hoof-tour): the PVR disc shows the field view tour
 # (dc/hoof/tour.c) instead of the game, in a build directory of its own.

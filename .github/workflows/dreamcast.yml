@@ -74,11 +74,11 @@ jobs:
           test -s dc/build/IP.BIN
           ls -lh dc/build/doomogachi.{cdi,elf} dc/build/{1ST_READ,IP}.BIN
 
-      - name: Build and verify the Universe’s Hoof disc and ELF
+      - name: Build and verify the Universe’s Hoof indexed-field disc and ELF
         run: |
           set -euo pipefail
-          make -C dc -j"$(nproc)" hoof
-          make -C dc HOOF_SLICE=1 check-elf
+          make -C dc -j"$(nproc)" DC_HOOF_FIELD=soft hoof
+          make -C dc HOOF_SLICE=1 DC_HOOF_FIELD=soft check-elf
           for file in hoof.cdi hoof.elf 1ST_READ.BIN IP.BIN; do
             test -s "dc/build/hoof/$file"
           done
@@ -109,11 +109,10 @@ jobs:
           # checks: startup, scene input and rendering must actually work.
           make -C dc bone-test
 
-      - name: Play the Hoof disc and reopen its field notebook on Flycast
-        run: make -C dc hoof-flycast
+      - name: Play the indexed-field Hoof disc and reopen its field notebook on Flycast
+        run: make -C dc DC_HOOF_FIELD=soft hoof-flycast
 
-      - name: Build and play the experimental Hoof PVR disc
-        if: (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/dot/hoof-') || github.event_name == 'workflow_dispatch')
+      - name: Build and play the Hoof PVR 3D field disc (the default Hoof disc)
         run: |
           set -euo pipefail
           make -C dc -j"$(nproc)" DC_HOOF_FIELD=pvr hoof
@@ -123,11 +122,9 @@ jobs:
           (cd dc/build/hoof-pvr && sha256sum hoof.cdi > SHA256SUMS.txt)
 
       - name: Play the full household and cold-restart route on the native PVR disc
-        if: (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/dot/hoof-') || github.event_name == 'workflow_dispatch')
         run: make -C dc HOOF_SLICE=1 DC_HOOF_FIELD=pvr hoof-flycast
 
-      - name: Upload experimental Hoof Dreamcast PVR disc
-        if: (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/dot/hoof-') || github.event_name == 'workflow_dispatch')
+      - name: Upload the Hoof Dreamcast PVR disc
         uses: actions/upload-artifact@v4
         with:
           name: hoof-dreamcast-native-pvr
@@ -138,7 +135,7 @@ jobs:
           if-no-files-found: error
 
       - name: Retain experimental Hoof PVR Flycast evidence
-        if: ${{ always() && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/dot/hoof-') || github.event_name == 'workflow_dispatch') }}
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: hoof-dreamcast-native-pvr-evidence
@@ -172,10 +169,17 @@ jobs:
               > dist/BUILD_SOURCE.txt
             (cd dist && sha256sum -- doomogachi.cdi > SHA256SUMS.txt)
           fi
-          if [ -s dc/build/hoof/hoof.cdi ]; then
+          # The Hoof disc ships the PVR 3D field (default since Dec 20);
+          # the indexed-field disc rides along in hoof-indexed.
+          if [ -s dc/build/hoof-pvr/hoof.cdi ]; then
             mkdir -p dist/hoof
-            cp dc/build/hoof/{hoof.cdi,hoof.elf,1ST_READ.BIN,IP.BIN} dist/hoof/
+            cp dc/build/hoof-pvr/{hoof.cdi,hoof.elf,1ST_READ.BIN,IP.BIN} dist/hoof/
             (cd dist/hoof && sha256sum -- hoof.cdi > SHA256SUMS.txt)
+          fi
+          if [ -s dc/build/hoof/hoof.cdi ]; then
+            mkdir -p dist/hoof-indexed
+            cp dc/build/hoof/{hoof.cdi,hoof.elf,1ST_READ.BIN,IP.BIN} dist/hoof-indexed/
+            (cd dist/hoof-indexed && sha256sum -- hoof.cdi > SHA256SUMS.txt)
           fi
           ls -lh dist
 
