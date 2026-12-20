@@ -129,7 +129,8 @@ void h3_begin(H3Packet *p, unsigned mode)
             bound->w, bound->h, bound->ptr, linear ? PVR_FILTER_BILINEAR : PVR_FILTER_NONE);
     } else pvr_poly_cxt_col(&cx, hw_list[list]);
     cx.depth.comparison = PVR_DEPTHCMP_GEQUAL;
-    cx.depth.write = !no_z;
+    /* The PVR header stores the disable bit, so zero writes depth. */
+    cx.depth.write = no_z ? PVR_DEPTHWRITE_DISABLE : PVR_DEPTHWRITE_ENABLE;
     cx.gen.culling = PVR_CULLING_NONE;
     cx.gen.shading = true;
     cx.gen.fog_type = PVR_FOG_DISABLE;

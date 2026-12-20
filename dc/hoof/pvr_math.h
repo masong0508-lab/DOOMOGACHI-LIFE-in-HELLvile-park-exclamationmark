@@ -27,7 +27,8 @@ static inline DcHoofPV dc_hoof_vertex(const H3Vert *v, int textured, int fogged,
     return (DcHoofPV){
         2*HOOF_DC_X + v->x * (480.0f/H3_W),
         2*(HOOF_DC_Y+15) + (v->y-H3_VIEW_TOP) * (218.0f/(H3_VIEW_BOTTOM-H3_VIEW_TOP)),
-        fogged ? q : (1 + sky_layer) * 0.000025f,
+        /* Keep the sky clear of the backdrop and behind the far plane. */
+        fogged ? q : 0.0002f + sky_layer * 0.000025f,
         textured ? v->s / q : 0, textured ? v->t / q : 0,
         dc_hoof_double(v->a) << 24 | rgb, off
     };

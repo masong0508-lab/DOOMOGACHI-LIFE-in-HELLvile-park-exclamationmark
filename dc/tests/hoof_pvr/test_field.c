@@ -39,7 +39,7 @@ void pvr_poly_compile(pvr_poly_hdr_t *h, const pvr_poly_cxt_t *cx)
 {
     assert(cx->depth.comparison == PVR_DEPTHCMP_GEQUAL && cx->gen.shading);
     assert(cx->gen.alpha == (cx->list != PVR_LIST_OP_POLY));
-    assert(cx->depth.write == (cx->list != PVR_LIST_TR_POLY));
+    assert(cx->depth.write == (cx->list == PVR_LIST_TR_POLY));
     if (cx->list == PVR_LIST_PT_POLY)
         assert(cx->txr.on && !cx->txr.alpha && cx->txr.env == PVR_TXRENV_MODULATEALPHA);
     ++listed[cx->list];
