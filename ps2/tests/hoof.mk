@@ -3,13 +3,15 @@ HOOF_MODEL := aging campaign control household life_ledger research resident suc
 
 .PHONY: test-hoof
 HOOF_F3_SRCS := $(addprefix ../sequel/slice/field3d/,f3_field.c f3_tex.c)
+# The PS2 build options of the shared field (F3_PS2_FLAGS in ps2/Makefile).
+HOOF_F3_PS2 := -DF3_CULL_BACK=1
 HOOF_HOST_FLAGS := -std=c99 -O2 -Wall -Wextra -Werror -DDOOMO_HOOF_SLICE=1 \
                    -DDOOMO_PLATFORM_PS2=1 -Itests/mock -Isrc -I../core/include
 test-hoof: test-hoof-gs
 	@mkdir -p build/hoof/tests
 	$(CC) $(HOOF_HOST_FLAGS) tests/hoof_sky_test.c -lm -o build/hoof/tests/sky
 	build/hoof/tests/sky
-	$(CC) $(HOOF_HOST_FLAGS) -ffunction-sections -fdata-sections -Wl,--gc-sections \
+	$(CC) $(HOOF_HOST_FLAGS) $(HOOF_F3_PS2) -ffunction-sections -fdata-sections -Wl,--gc-sections \
 		tests/hoof_geometric_test.c -lm -o build/hoof/tests/geometry
 	build/hoof/tests/geometry
 	@# The Dreamcast PVR build options of the shared field (dc/Makefile).
@@ -60,7 +62,7 @@ test-hoof-gs:
 		-Dhoof_park_view=hoof_park_view_soft -Dhoof_park_prepare=hoof_park_prepare_soft \
 		-Dhoof_park_ps2_tick=hoof_park_ps2_tick_soft -c ../sequel/slice/park_view.c \
 		-o build/hoof/tests/gs_park.o
-	$(CC) $(HOOF_HOST_FLAGS) -I../core/gen -ffunction-sections -fdata-sections -Wl,--gc-sections \
+	$(CC) $(HOOF_HOST_FLAGS) $(HOOF_F3_PS2) -I../core/gen -ffunction-sections -fdata-sections -Wl,--gc-sections \
 		tests/hoof3d_preview.c tests/hoof_preview_poses.c tests/h3_soft_gs.c src/hoof3d/h3_gif.c \
 		$(HOOF_F3_SRCS) ../sequel/slice/field3d/f3_hook.c build/hoof/tests/gs_park.o \
 		../sequel/slice/slice.c ../core/src/font.c ../core/src/game.c \

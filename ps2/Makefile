@@ -218,26 +218,32 @@ HOOF_NATIVE_SUFFIX := $(if $(filter 1,$(HOOF_NATIVE)),_native)
 HOOF_NATIVE_FLAGS := $(if $(HOOF_NATIVE_SUFFIX),-DHOOF_PS2_NATIVE=1 -DHOOF_PS2_POLYGON_PREVIEW=1)
 HOOF_DIR := build/hoof$(HOOF_NATIVE_SUFFIX)
 HOOF_VIDEO_SUFFIX := $(if $(filter 480p,$(PS2_VIDEO)),_480p)
-# PS2_FIELD=soft (default) keeps the indexed park_view.c field, which holds
-# 30 game ticks a second. PS2_FIELD=gs draws the field with the GS renderer in
-# src/hoof3d and builds separate _gs files. It stays opt-in, as on Dreamcast
-# (DC_HOOF_FIELD=pvr) and PS1, until it holds 30 ticks a second: on Play! it
-# ran the game at about half speed (Dec 19). HOOF_NATIVE=1 is a separate
-# opt-in: GS terrain under the indexed field, so it needs PS2_FIELD=soft.
-PS2_FIELD ?= soft
-ifeq ($(PS2_FIELD)$(HOOF_NATIVE),gs1)
+# PS2_FIELD=gs (default) draws the field with the GS renderer (src/hoof3d
+# and sequel/slice/field3d). Since Dec 20 it holds 30 game ticks a second on
+# Play!: one packet per tick, back faces skipped, and a late frame gives up
+# its odd field instead of costing a third. PS2_FIELD=soft keeps the indexed
+# park_view.c field and builds separate _soft files. HOOF_NATIVE=1 is a
+# separate opt-in: GS terrain under the indexed field, so it always uses the
+# soft field and keeps its own _native names.
+ifeq ($(HOOF_NATIVE),1)
+ifeq ($(PS2_FIELD),gs)
 $(error HOOF_NATIVE=1 draws terrain under the indexed field; build it with PS2_FIELD=soft)
 endif
-HOOF_FIELD_SUFFIX := $(if $(filter gs,$(PS2_FIELD)),_gs)
+PS2_FIELD := soft
+endif
+PS2_FIELD ?= gs
+# Objects keep _gs for the GS build; the shipped files name the soft one _soft.
+HOOF_FIELD_OBJ := $(if $(filter gs,$(PS2_FIELD)),_gs)
+HOOF_FIELD_SUFFIX := $(if $(filter soft,$(PS2_FIELD)),$(if $(filter 1,$(HOOF_NATIVE)),,_soft))
 HOOF_FIELD_FLAGS := $(if $(filter gs,$(PS2_FIELD)),-DHOOF_GS_FIELD=1)
 HOOF_PARK_RENAME := -Dhoof_park_view=hoof_park_view_soft -Dhoof_park_prepare=hoof_park_prepare_soft \
                     -Dhoof_park_ps2_tick=hoof_park_ps2_tick_soft
 HOOF_GS_OBJS := $(if $(filter gs,$(PS2_FIELD)),$(addprefix $(HOOF_DIR)/hoof3d/,h3_gif.o h3_ps2.o) \
                 $(addprefix $(HOOF_DIR)/sequel/slice/field3d/,f3_field.o f3_tex.o f3_hook.o))
-HOOF_MAIN := $(HOOF_DIR)/game_main$(HOOF_VIDEO_SUFFIX)$(HOOF_FIELD_SUFFIX).o
+HOOF_MAIN := $(HOOF_DIR)/game_main$(HOOF_VIDEO_SUFFIX)$(HOOF_FIELD_OBJ).o
 HOOF_OBJS := $(addprefix $(HOOF_DIR)/sequel/,$(addsuffix .o,$(filter-out slice/park_view,$(HOOF_SRCS)))) \
-             $(HOOF_DIR)/sequel/slice/park_view$(HOOF_FIELD_SUFFIX).o $(HOOF_GS_OBJS) \
-             $(HOOF_MAIN) $(addprefix $(HOOF_DIR)/,game2d$(HOOF_FIELD_SUFFIX).o memcard.o) build/audio.o build/synth.o build/padmap.o $(GAME_CORE_OBJS)
+             $(HOOF_DIR)/sequel/slice/park_view$(HOOF_FIELD_OBJ).o $(HOOF_GS_OBJS) \
+             $(HOOF_MAIN) $(addprefix $(HOOF_DIR)/,game2d$(HOOF_FIELD_OBJ).o memcard.o) build/audio.o build/synth.o build/padmap.o $(GAME_CORE_OBJS)
 HOOF_BIN := build/hoof_ps2$(HOOF_NATIVE_SUFFIX)$(HOOF_VIDEO_SUFFIX)$(HOOF_FIELD_SUFFIX).elf
 .PHONY: hoof
 hoof: $(HOOF_BIN)
@@ -262,6 +268,13 @@ $(HOOF_DIR)/game2d.o: src/game2d.c src/game2d.h
 $(HOOF_DIR)/hoof3d/%.o: src/hoof3d/%.c src/hoof3d/h3_gif.h src/hoof3d/h3_field.h
 	@mkdir -p $(@D)
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 -c $< -o $@
+# The GS field skips static triangles that face away from the camera on
+# closed solids and the terrain (as on the Dreamcast): about a fifth fewer
+# triangles to transform, the same picture (Dec 20).
+F3_PS2_FLAGS := -DF3_CULL_BACK=1
+$(HOOF_DIR)/sequel/slice/field3d/%.o: ../sequel/slice/field3d/%.c
+	@mkdir -p $(@D)
+	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 $(F3_PS2_FLAGS) -c $< -o $@
 $(HOOF_DIR)/sequel/%.o: ../sequel/%.c
 	@mkdir -p $(@D)
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 $(HOOF_NATIVE_FLAGS) -c $< -o $@

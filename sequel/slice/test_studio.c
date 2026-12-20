@@ -1,6 +1,7 @@
 /* Drive the production desk with one controller sample per 30 Hz tick.
  * Capture the channels and labels normally sent to the console. */
 #include "studio.h"
+#include "controls.h"
 #include "hoof_platform.h"
 #include "doomo/font.h"
 #include "doomo/input.h"
@@ -271,13 +272,47 @@ static void drum_desk(void)
     assert(!hoof_studio_input(&game, BTN_B));
 }
 
+/* Clap along at the bandstand: Up on each onset counts, a clap between
+ * beats does not, a beat counts once, and the finish names the score. */
+static void clap_along(void)
+{
+    hoof_slice_new(&game);
+    game.x = HOOF_BANDSTAND_X;
+    game.y = HOOF_BANDSTAND_Y;
+    hoof_studio_open(&game);
+    expect_label("Public concert / four passages");
+    tick(BTN_A);
+    expect_label(HOOF_A_KEY " Stop   Up Clap along   " HOOF_B_KEY " Back");
+    tick(BTN_UP); /* the first onset, one tick in: on the beat */
+    assert(channels[3].hz == hoof_score_drum_tone(HOOF_DRUM_SNARE, 0).hz);
+    expect_label("CLAP!");
+    tick(BTN_UP); /* the same beat again: does not count twice */
+    for (unsigned t = 0; t < 4; t++) tick(0);
+    tick(BTN_UP); /* mid-beat: off the beat */
+    expect_label("clap");
+    for (unsigned t = 0; t < 240; t++) tick(0);
+    expect_label("On the beat: 1 of 16");
+
+    hoof_studio_open(&game);
+    tick(BTN_A); /* tick 1 of beat 1 */
+    tick(BTN_UP);
+    for (unsigned t = 2; t <= 240; t++) tick(t % 15 == 1 ? BTN_UP : 0);
+    expect_label("Perfect time! 16 of 16");
+
+    hoof_studio_open(&game);
+    tick(BTN_A);
+    for (unsigned t = 1; t <= 240; t++) tick(0);
+    expect_label("Performance complete"); /* no claps: the usual finish */
+}
+
 int main(void)
 {
+    clap_along();
     drum_desk();
     duet_loop();
     rest_and_attendance();
     single_cast_and_public_playback();
     tracing_phrase();
-    puts("Hoof Studio: drum editor, kit solo, line loop, isolated harmony, concert, jukebox and tracing song passed");
+    puts("Hoof Studio: drum editor, kit solo, line loop, isolated harmony, concert, clap along, jukebox and tracing song passed");
     return 0;
 }

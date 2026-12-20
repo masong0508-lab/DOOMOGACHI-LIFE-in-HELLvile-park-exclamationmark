@@ -36,16 +36,16 @@ atlas pressure and HUD transfers against the host GS and DMA mocks.
 Each pair uses the same map, camera and staged cast. These are
 renderer tests. Frame times on the host cannot establish PS2 performance.
 
-Hoof's PS2 GS field (opt-in with `make -C ps2 hoof-disc PS2_FIELD=gs`, which writes
-`hoof_ps2_gs.iso`) draws the shared 3D field (`../sequel/slice/field3d/`, also used by the
+Hoof's PS2 GS field (the default `hoof_ps2.iso` since Dec 20; `make -C ps2 hoof-disc PS2_FIELD=soft`
+writes `hoof_ps2_soft.iso` with the older indexed field) draws the shared 3D field (`../sequel/slice/field3d/`, also used by the
 Dreamcast); `src/hoof3d/h3_gif.c` packs its triangle stream into GIF packets. It uses the same chase camera and
 the same district as the other builds, at the full 640-pixel width with a 16-bit Z buffer, dithered 16-bit
 colour, Gouraud sunlight with ambient occlusion, tiling textures made at boot from the game palette, a sky
 with drifting clouds and two ranges of hills, distance fog, soft roof and tree shadows, mirror reflections
 in the ponds, and lamp light at dusk. Residents are 2x (Scale2x) billboards with contact shadows. The HUD
-bars of the indexed frame sit above and below the field at 2x. The shipped disc still uses the indexed
-field: on Play! the GS field ran the game at about half speed (Dec 19), below the 30 ticks a second every
-screen must hold. CI builds both discs and reports the GS disc's walking speed. On the GS field the
+bars of the indexed frame sit above and below the field at 2x. On Play! it holds the 30 ticks a second
+every screen must hold: one packet per tick, back faces skipped, and a frame that runs late gives up its odd
+field. CI plays both discs and reports the GS disc's walking speed. On the GS field the
 camera orbits: the right stick or L2/R2 turn it, holding Square makes the D-pad orbit and tilt and L1/R1 zoom,
 and a tap of Square or R3 returns it behind the walker ([controls](../sequel/slice/README.md)). The host
 preview adds sixteen turned, tilted and zoomed views and the park's four edges (worst 10,005 triangles,
