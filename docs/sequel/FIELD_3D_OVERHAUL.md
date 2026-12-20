@@ -72,6 +72,9 @@ Before and after sheets: `/tmp/claude-0/s/714817622532/scratchpad/field3d/sheet-
   base darkening on walls; camera easing (needs test hash updates).
 * PS1 GPU path: gouraud-shaded ground rows and sky, semi-transparent shadows, a small grass texture.
 * Dreamcast PVR path: draw the scene at 640x480 with vertex colour, PVR fog table, filtered textures.
+  Done 2026-12-20 as `DC_HOOF_FIELD=pvr` (`dc/hoof/f3_pvr.c` on the shared `sequel/slice/field3d/`): opaque,
+  punch-through and translucent lists, mipmaps, per-pixel fog, drifting ripples; 30 ticks a second while
+  walking on Flycast. Opt-in until seen on a console.
 * PS2: the GS renderer is its own stream; it reads the same scene description in `park_view.c`.
 
 ## Round 2 (December 19, 2026)

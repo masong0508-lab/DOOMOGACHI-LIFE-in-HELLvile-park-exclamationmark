@@ -91,3 +91,15 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
   `f3_field_emit(F3_PASS_OPAQUE | ...)`) for the PVR's separate lists. PS2 output unchanged: the 12
   `make -C ps2 test-hoof` previews hash identically before and after. PS2 renderer edits now go in
   `sequel/slice/field3d/f3_field.c`; GS-only register work goes in `h3_gif.c`.
+* 2026-12-20 (Claude, Dreamcast PVR field): one PVR field, on field3d. `dc/hoof/f3_pvr.c` replaces
+  `dc/hoof/pvr_field.c` (both were opt-in; its in-place mesh sort stays as `F3_SORT_IN_PLACE`). New field3d
+  build options a backend may set (all off for the PS2, whose previews still hash identically):
+  `F3_GUARD`, `F3_LITE_VERTS`, `F3_OUTER_TILE`, `F3_LOD` (+`F3_LOD_GROUND/KERB/TREE_FAR`), `F3_CULL_BACK`,
+  `F3_SORT_IN_PLACE`. New backend call `f3b_tri` (whole triangles); `f3_field_objects()`. Shared
+  speedups that keep the PS2 output: objects whose box is inside every clip plane skip the plane tests,
+  a quick accept for clearly-inside triangles, hidden objects skipped by run. KOS gotcha:
+  `pvr_poly_cxt_t.depth.write` is stored as the header's depth-write DISABLE bit (`PVR_DEPTHWRITE_ENABLE`
+  is 0), so `dc/src/pvr3d.c`'s `cx.depth.write = mode == DC3D_OPAQUE` is inverted (its polygons are in
+  a presorted translucent list, so it may not show; left as is). `dc/src/gfx2d.c` gained
+  `dc2d_field_layout` and `dc2d_under` (DcFrame.under); `dc/src/main.c` draws Hoof's in-between field only
+  when a frame fits in one field. dcrun pins Flycast's fog option on.

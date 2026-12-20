@@ -318,6 +318,17 @@ hoof-pvr-flycast:
 	@$(MAKE) --no-print-directory -f $(DC)/Makefile HOOF_SLICE=1 DC_HOOF_FIELD=soft hoof-field-capture
 	@$(MAKE) --no-print-directory -f $(DC)/Makefile HOOF_SLICE=1 DC_HOOF_FIELD=pvr hoof-field-capture
 	$(PYTHON) $(DC)/hoof/check_pvr_field.py $(DC)/build/hoof $(DC)/build/hoof-pvr
+	@$(MAKE) --no-print-directory -f $(DC)/Makefile HOOF_SLICE=1 DC_HOOF_FIELD=pvr hoof-walk-speed
+
+# The 30 Hz gate while walking, in real time (dc/hoof/walk_speed.txt).
+.PHONY: hoof-walk-speed
+hoof-walk-speed: $(CDI) $(BUILD)/hoof.nm
+	@test -f "$(FLYCAST)" || { echo "hoof-walk-speed requires Flycast" >&2; exit 1; }
+	@$(MAKE) --no-print-directory -C $(HARNESS) all
+	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --run-dir $(BUILD)/walk-run \
+	    --script $(DC)/hoof/walk_speed.txt --shots $(BUILD)/walk-speed --timeout 300 >$(BUILD)/walk-speed.log 2>&1 || \
+	    { tail -40 $(BUILD)/walk-speed.log; exit 1; }
+	@grep -E "ticks:|work over" $(BUILD)/walk-speed.log
 
 ifeq ($(HOOF_SLICE),1)
 $(BUILD)/hoof.nm: $(ELF)
