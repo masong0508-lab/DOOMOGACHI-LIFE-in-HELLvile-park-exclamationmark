@@ -1,0 +1,3119 @@
+From aa12e3bb0285e4e1b656ff2556d5fc2d106c1265 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 00:38:23 +0000
+Subject: [PATCH 1/2] PS2 town GS renderer (work in progress): core maps,
+ textures and billboards as GS packets
+
+The original game's town drawn as GS triangles at 640x480 with a Z buffer:
+terrain with baked sun shadows and AO, facades, gable roofs, hedges, fences,
+forest crowns, prop models (fountain, lamps, benches, trees), water with
+sky reflections, Scale2x billboards with contact shadows, ambient life.
+Host preview through the Hoof soft GS (ps2/tests/town3d_preview.c).
+Not yet wired into the PS2 game.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ ps2/src/town3d/t3_int.h    |   40 +
+ ps2/src/town3d/t3_tex.c    |  390 +++++++
+ ps2/src/town3d/t3_town.c   | 1951 ++++++++++++++++++++++++++++++++++++
+ ps2/src/town3d/t3_town.h   |   56 ++
+ ps2/tests/t3_soft_upload.c |   37 +
+ ps2/tests/town3d_preview.c |  139 +++
+ 6 files changed, 2613 insertions(+)
+ create mode 100644 ps2/src/town3d/t3_int.h
+ create mode 100644 ps2/src/town3d/t3_tex.c
+ create mode 100644 ps2/src/town3d/t3_town.c
+ create mode 100644 ps2/src/town3d/t3_town.h
+ create mode 100644 ps2/tests/t3_soft_upload.c
+ create mode 100644 ps2/tests/town3d_preview.c
+
+diff --git a/ps2/src/town3d/t3_int.h b/ps2/src/town3d/t3_int.h
+new file mode 100644
+index 00000000..d77194b1
+--- /dev/null
++++ b/ps2/src/town3d/t3_int.h
+@@ -0,0 +1,40 @@
++/* Shared between the town's texture cache (t3_tex.c) and renderer
++ * (t3_town.c). Not part of the backend interface. */
++#ifndef T3_INT_H
++#define T3_INT_H
++#include "t3_town.h"
++
++/* GS storage formats and the TEXA value that gives CT16 texels alpha
++ * 0x80 (opaque) or 0 (clear). */
++enum { T3_PSM32 = 0, T3_PSM16 = 2 };
++#define T3_TEXA ((uint64_t)0x80 << 32)
++#define T3_REG_TEXA 0x3b
++
++/* A texture the renderer can bind: block address, row width in 64-texel
++ * units, log2 size, format. */
++typedef struct { unsigned tbp, tbw, tw, th, psm; } T3Tex;
++
++/* Regions in the 128x128 effects atlas (texels). */
++typedef struct { uint8_t x, y, w, h; } T3Rect;
++enum { FX_BLOB, FX_GLOW, FX_SPARK, FX_SMOKE, FX_DROP, FX_LEAF, FX_FLY0, FX_FLY1,
++       FX_BIRD0, FX_BIRD1, FX_FENCE, FX_FLAG, FX_PETAL, FX_RING, FX_COUNT };
++extern const T3Rect t3_fx_rect[FX_COUNT];
++
++void t3_rgb(uint8_t index, int out[3]);
++unsigned t3_tex_init(unsigned tbp);
++unsigned t3_tex_blocks(void);
++/* Forget the world textures (a new map). */
++void t3_tex_new_map(void);
++/* The core texture tex_id at its current animation frame, uploaded on
++ * first use; 0 if it has no slot. */
++const T3Tex *t3_world_tex(int tex_id, uint16_t time);
++/* The night glow of a facade texture (lit windows), or 0 if none. */
++const T3Tex *t3_glow_tex(int tex_id, uint16_t time);
++int t3_has_glow(int tex_id);
++const T3Tex *t3_fx_tex(void);
++const T3Tex *t3_cloud_tex(void);
++/* A billboard image in the sprite atlas: its texel rectangle (atlas
++ * texels) and how many atlas texels one source pixel spans. */
++const T3Tex *t3_sprite_tex(const DoomoImage *img, float uv[4], float *texels_per_pixel);
++unsigned t3_tex_uploads(void);
++#endif
+diff --git a/ps2/src/town3d/t3_tex.c b/ps2/src/town3d/t3_tex.c
+new file mode 100644
+index 00000000..9c2c4fac
+--- /dev/null
++++ b/ps2/src/town3d/t3_tex.c
+@@ -0,0 +1,390 @@
++/* The town's GS textures.
++ *
++ * World textures are the core's own 64x64 art (texture_pixels), stored
++ * PSMCT16 (the palette is 15-bit, so nothing is lost). A map uses about
++ * thirty of them; slots are filled on first use and refilled on a new
++ * map. Animated art (water, lava, slime) is re-sent when its frame
++ * changes. Facades with windows get a second texture, the same art with
++ * only the glass kept and warmed, that the renderer adds at night.
++ *
++ * Billboards (residents, the pet, props) live in a 512x512 CT16 atlas of
++ * 64x64 slots, Scale2x'd when they fit, keyed by image uid and replaced
++ * least recently used. Effects (shadows, glows, sparkles, leaves,
++ * butterflies, birds, the picket fence, flags) share one 128x128 CT32
++ * atlas built from the palette at boot; drifting cloud reflections have
++ * their own wrapping texture.
++ *
++ * VRAM after tbp_base, in 256-byte blocks:
++ *   world   40 slots x 32  = 1280  (320 KiB)
++ *   glow     8 slots x 32  =  256  ( 64 KiB)
++ *   effects 128x128 CT32   =  256  ( 64 KiB)
++ *   clouds  64x64 CT32     =   64  ( 16 KiB)
++ *   sprites 512x512 CT16   = 2048  (512 KiB)
++ *   total                  = 3904  (976 KiB) */
++#include <string.h>
++#include "t3_int.h"
++#include "doomo/palette.h"
++#include "doomo/textures.h"
++
++enum { WORLD_SLOTS = 40, GLOW_SLOTS = 8, SPRITE_SLOTS = 64, ATLAS = 512, SLOT = 64 };
++enum { B_WORLD = 0, B_GLOW = B_WORLD + WORLD_SLOTS * 32, B_FX = B_GLOW + GLOW_SLOTS * 32,
++       B_CLOUD = B_FX + 256, B_SPRITE = B_CLOUD + 64, B_END = B_SPRITE + 2048 };
++
++static unsigned base;
++static uint32_t buf[128 * 128];
++static unsigned uploads;
++
++static struct { int16_t id; const uint8_t *pix; T3Tex t; } world[WORLD_SLOTS], glow[GLOW_SLOTS];
++static unsigned world_next, glow_next;
++static T3Tex fx, cloud, sprites;
++static struct { uint32_t uid; const uint8_t *pix; uint32_t used; uint16_t w, h; uint8_t scale; } slot[SPRITE_SLOTS];
++static uint32_t sprite_clock;
++
++const T3Rect t3_fx_rect[FX_COUNT] = {
++    [FX_BLOB] = {0, 0, 32, 32},   [FX_GLOW] = {32, 0, 32, 32},  [FX_SPARK] = {64, 0, 32, 32},
++    [FX_SMOKE] = {96, 0, 32, 32}, [FX_DROP] = {0, 32, 16, 16},  [FX_LEAF] = {16, 32, 16, 16},
++    [FX_FLY0] = {32, 32, 16, 16}, [FX_FLY1] = {48, 32, 16, 16}, [FX_BIRD0] = {64, 32, 32, 16},
++    [FX_BIRD1] = {96, 32, 32, 16}, [FX_FENCE] = {0, 64, 64, 64}, [FX_FLAG] = {64, 64, 32, 32},
++    [FX_PETAL] = {96, 64, 16, 16}, [FX_RING] = {64, 96, 32, 32},
++};
++
++void t3_rgb(uint8_t index, int out[3])
++{
++    uint16_t c = doomo_palette[index];
++    out[0] = (c & 31) << 3 | (c & 31) >> 2;
++    out[1] = ((c >> 5) & 31) << 3 | ((c >> 5) & 31) >> 2;
++    out[2] = ((c >> 10) & 31) << 3 | ((c >> 10) & 31) >> 2;
++}
++
++static uint32_t pack(int r, int g, int b, int a)
++{
++    r = r < 0 ? 0 : r > 255 ? 255 : r;
++    g = g < 0 ? 0 : g > 255 ? 255 : g;
++    b = b < 0 ? 0 : b > 255 ? 255 : b;
++    a = a < 0 ? 0 : a > 128 ? 128 : a;
++    return (uint32_t)r | (uint32_t)g << 8 | (uint32_t)b << 16 | (uint32_t)a << 24;
++}
++static uint32_t ink(uint8_t index, int a)
++{
++    int c[3];
++    t3_rgb(index, c);
++    return pack(c[0], c[1], c[2], a);
++}
++static uint32_t hash(uint32_t x)
++{
++    x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16;
++    return x;
++}
++
++static T3Tex make(unsigned block, unsigned w, unsigned h, unsigned psm)
++{
++    T3Tex t = {base + block, w >= 64 ? w / 64 : 1, 0, 0, psm};
++    while ((1u << t.tw) < w) ++t.tw;
++    while ((1u << t.th) < h) ++t.th;
++    return t;
++}
++
++unsigned t3_tex_blocks(void) { return B_END; }
++
++/* ---- Effects atlas ------------------------------------------------------ */
++static void put(int x, int y, uint32_t c) { if ((unsigned)x < 128 && (unsigned)y < 128) buf[y * 128 + x] = c; }
++
++static void radial(const T3Rect *r, int kind)
++{
++    float cx = r->w / 2.0f, cy = r->h / 2.0f, rad = r->w / 2.0f - 1;
++    for (int y = 0; y < r->h; ++y) for (int x = 0; x < r->w; ++x) {
++        float dx = (x + 0.5f - cx) / rad, dy = (y + 0.5f - cy) / rad, d2 = dx * dx + dy * dy;
++        float f = d2 >= 1 ? 0 : 1 - d2;
++        int a = 0, c = 255;
++        if (kind == FX_BLOB) a = (int)(128 * f * f);
++        else if (kind == FX_GLOW) a = (int)(128 * f * f * f);
++        else if (kind == FX_RING) { float ring = 1 - (d2 > 0.7f ? (d2 - 0.7f) / 0.3f : (0.7f - d2) / 0.25f); a = ring > 0 ? (int)(110 * ring) : 0; }
++        else if (kind == FX_SPARK) {
++            float ax = dx < 0 ? -dx : dx, ay = dy < 0 ? -dy : dy;
++            float star = (ax < 0.12f ? 1 - ay : 0) + (ay < 0.12f ? 1 - ax : 0);
++            star = star > 1 ? 1 : star;
++            a = (int)(128 * (star * 0.8f + f * f * f * f * 0.9f));
++        } else if (kind == FX_SMOKE) {
++            int n = (int)(hash((uint32_t)(x / 4 + 9 * (y / 4)) * 2654435761u) & 63);
++            a = (int)(f * (90 + n * 0.6f));
++            c = 236;
++        }
++        put(r->x + x, r->y + y, pack(c, c, c, a > 128 ? 128 : a));
++    }
++}
++
++static void small_art(void)
++{
++    /* droplet: a bright bead with a soft rim */
++    const T3Rect *d = &t3_fx_rect[FX_DROP];
++    for (int y = 0; y < 16; ++y) for (int x = 0; x < 16; ++x) {
++        float dx = (x - 7.5f) / 5.0f, dy = (y - 8.5f) / 6.5f, r2 = dx * dx + dy * dy;
++        if (r2 < 1) put(d->x + x, d->y + y, pack(230 - (int)(60 * r2), 244, 255, (int)(128 * (1 - r2 * r2))));
++    }
++    /* leaf: an almond with a stem line, two greens */
++    const T3Rect *l = &t3_fx_rect[FX_LEAF];
++    for (int y = 0; y < 16; ++y) for (int x = 0; x < 16; ++x) {
++        float u = (x - 7.5f) / 7.0f, v = (y - 7.5f) / 4.0f;
++        float w = 1 - u * u;
++        if (w > 0 && v * v < w * w) put(l->x + x, l->y + y, ink(y < 8 ? PAL_RAMP(RAMP_GRASS, 6) : PAL_RAMP(RAMP_GRASS, 4), 128));
++    }
++    /* petal: small pink oval */
++    const T3Rect *pe = &t3_fx_rect[FX_PETAL];
++    for (int y = 0; y < 16; ++y) for (int x = 0; x < 16; ++x) {
++        float u = (x - 7.5f) / 6.0f, v = (y - 7.5f) / 4.0f;
++        if (u * u + v * v < 1) put(pe->x + x, pe->y + y, ink(u < 0 ? PAL_RAMP(RAMP_PASTEL_PINK, 6) : PAL_RAMP(RAMP_PASTEL_PINK, 7), 128));
++    }
++    /* butterfly: two frames, wings open and folded; body dark */
++    for (int f = 0; f < 2; ++f) {
++        const T3Rect *b = &t3_fx_rect[f ? FX_FLY1 : FX_FLY0];
++        float span = f ? 3.0f : 7.0f;
++        for (int y = 0; y < 16; ++y) for (int x = 0; x < 16; ++x) {
++            float u = (x - 7.5f), v = (y - 7.5f);
++            float au = u < 0 ? -u : u;
++            int wing = au > 0.8f && au < span + 0.5f && ((v < 0 && v > -6 + au * 0.3f) || (v >= 0 && v < 4.5f - au * 0.25f));
++            if (au < 0.9f && v > -5 && v < 5) put(b->x + x, b->y + y, ink(PAL_RAMP(RAMP_WOOD, 1), 128));
++            else if (wing) put(b->x + x, b->y + y, ink(v < 0 ? PAL_PAINT(PAINT_LEMON, 2) : PAL_PAINT(PAINT_TANGERINE, 1), 128));
++        }
++    }
++    /* bird: a dark gull "v", wings up and down */
++    for (int f = 0; f < 2; ++f) {
++        const T3Rect *b = &t3_fx_rect[f ? FX_BIRD1 : FX_BIRD0];
++        for (int x = 1; x < 31; ++x) {
++            float u = (x - 15.5f) / 14.5f, au = u < 0 ? -u : u;
++            float yc = f ? 8 + au * 4.0f - au * au * 2 : 9 - au * 6.0f + au * au * 2.5f;
++            for (int t = 0; t < 2 + (au < 0.2f); ++t) put(b->x + x, b->y + (int)yc + t, ink(PAL_RAMP(RAMP_STONE, au < 0.3f ? 1 : 2), 128));
++        }
++    }
++    /* picket fence: five white pickets with pointed tops and two rails */
++    const T3Rect *fe = &t3_fx_rect[FX_FENCE];
++    for (int y = 0; y < 64; ++y) for (int x = 0; x < 64; ++x) {
++        int px = x % 13, rail = (y > 22 && y < 29) || (y > 46 && y < 52);
++        int picket = px >= 2 && px <= 10 && y >= 6 + (px < 6 ? 6 - px : px - 6) && y < 63;
++        if (picket) put(fe->x + x, fe->y + y, ink(px == 2 || y > 58 ? PAL_GRAY_L : PAL_WHITE, 128));
++        else if (rail) put(fe->x + x, fe->y + y, ink(PAL_UI_CREAM, 128));
++    }
++    /* flag: candy stripes (the town's own pink and cream) */
++    const T3Rect *fl = &t3_fx_rect[FX_FLAG];
++    for (int y = 0; y < 32; ++y) for (int x = 0; x < 32; ++x)
++        put(fl->x + x, fl->y + y, ink(((y / 6) & 1) ? PAL_UI_CREAM : PAL_RAMP(RAMP_PASTEL_PINK, 5), 128));
++}
++
++static void clouds(void)
++{
++    for (int y = 0; y < 64; ++y) for (int x = 0; x < 64; ++x) {
++        float v = 0;
++        for (int k = 0; k < 6; ++k) {
++            uint32_t h = hash((uint32_t)k * 7919u + 17);
++            float cx = (float)(h & 63), cy = (float)((h >> 8) & 63), r = 9 + (float)((h >> 16) & 7);
++            float dx = x - cx, dy = (y - cy) * 1.6f;
++            if (dx > 32) dx -= 64;
++            if (dx < -32) dx += 64;
++            if (dy > 32) dy -= 64;
++            if (dy < -32) dy += 64;
++            float d = (dx * dx + dy * dy) / (r * r);
++            if (d < 1) v += (1 - d) * (1 - d);
++        }
++        if (v > 1) v = 1;
++        buf[y * 64 + x] = pack(255, 255, 255, (int)(v * 128));
++    }
++}
++
++unsigned t3_tex_init(unsigned tbp)
++{
++    base = tbp;
++    memset(world, 0, sizeof world);
++    memset(glow, 0, sizeof glow);
++    memset(slot, 0, sizeof slot);
++    for (unsigned i = 0; i < WORLD_SLOTS; ++i) world[i].id = -1, world[i].t = make(B_WORLD + i * 32, 64, 64, T3_PSM16);
++    for (unsigned i = 0; i < GLOW_SLOTS; ++i) glow[i].id = -1, glow[i].t = make(B_GLOW + i * 32, 64, 64, T3_PSM16);
++    fx = make(B_FX, 128, 128, T3_PSM32);
++    cloud = make(B_CLOUD, 64, 64, T3_PSM32);
++    sprites = make(B_SPRITE, ATLAS, ATLAS, T3_PSM16);
++    memset(buf, 0, sizeof buf);
++    for (int k = FX_BLOB; k <= FX_SMOKE; ++k) radial(&t3_fx_rect[k], k);
++    radial(&t3_fx_rect[FX_RING], FX_RING);
++    small_art();
++    t3_upload(fx.tbp, 128, 0, 0, 128, 128, buf, 0);
++    clouds();
++    t3_upload(cloud.tbp, 64, 0, 0, 64, 64, buf, 0);
++    /* Clear the sprite atlas once so unused texels are transparent. */
++    memset(buf, 0, sizeof buf);
++    for (unsigned y = 0; y < ATLAS; y += 128)
++        for (unsigned x = 0; x < ATLAS; x += 128) t3_upload(sprites.tbp, ATLAS, x, y, 128, 128, buf, 1);
++    uploads = 0;
++    return base + B_END;
++}
++
++void t3_tex_new_map(void)
++{
++    for (unsigned i = 0; i < WORLD_SLOTS; ++i) world[i].id = -1;
++    for (unsigned i = 0; i < GLOW_SLOTS; ++i) glow[i].id = -1;
++    world_next = glow_next = 0;
++}
++
++/* ---- World textures ----------------------------------------------------- */
++static void send_art(const T3Tex *t, const uint8_t *pix)
++{
++    for (int i = 0; i < 64 * 64; ++i) buf[i] = pix[i] ? ink(pix[i], 128) : ink(PAL_BLACK, 128);
++    t3_upload(t->tbp, 64, 0, 0, 64, 64, buf, 1);
++    ++uploads;
++}
++
++const T3Tex *t3_world_tex(int tex_id, uint16_t time)
++{
++    if (tex_id <= 0 || tex_id >= TEX_COUNT) return 0;
++    const uint8_t *pix = texture_pixels(tex_id, time);
++    if (!pix) return 0;
++    for (unsigned i = 0; i < WORLD_SLOTS; ++i)
++        if (world[i].id == tex_id) {
++            if (world[i].pix != pix) { world[i].pix = pix; send_art(&world[i].t, pix); }
++            return &world[i].t;
++        }
++    unsigned i = world_next++ % WORLD_SLOTS;
++    world[i].id = (int16_t)tex_id;
++    world[i].pix = pix;
++    send_art(&world[i].t, pix);
++    return &world[i].t;
++}
++
++/* Glass that lights up at night. Plain windows read as pale blue in the
++ * art; stained glass, neon and screens keep their own colours. */
++int t3_has_glow(int tex_id)
++{
++    switch (tex_id) {
++    case TEX_SHOP_FRONT: case TEX_CHURCH_WALL: case TEX_STAINED_GLASS: case TEX_VAPE_SHOP_FRONT:
++    case TEX_APARTMENT_FRONT: case TEX_WORKSHOP_FRONT: case TEX_CAFE_FRONT: case TEX_DOOR_CUTE:
++    case TEX_TECH_PANEL: case TEX_DEMON_EYES: case TEX_EXIT_SIGN:
++        return 1;
++    default:
++        return 0;
++    }
++}
++
++static uint32_t glow_texel(int tex_id, uint8_t index)
++{
++    int c[3];
++    if (!index) return 0;
++    t3_rgb(index, c);
++    int hi = c[0] > c[1] ? (c[0] > c[2] ? c[0] : c[2]) : (c[1] > c[2] ? c[1] : c[2]);
++    int lo = c[0] < c[1] ? (c[0] < c[2] ? c[0] : c[2]) : (c[1] < c[2] ? c[1] : c[2]);
++    int luma = (c[0] * 3 + c[1] * 6 + c[2]) / 10, sat = hi - lo;
++    switch (tex_id) {
++    case TEX_CHURCH_WALL: case TEX_STAINED_GLASS: case TEX_VAPE_SHOP_FRONT: case TEX_EXIT_SIGN:
++        if (sat > 70 && hi > 120) return pack(c[0], c[1], c[2], 128);
++        return pack(0, 0, 0, 128);
++    case TEX_TECH_PANEL:
++        if (c[1] > c[0] + 40 && c[1] > 120) return pack(c[0], c[1], c[2], 128);
++        return pack(0, 0, 0, 128);
++    case TEX_DEMON_EYES:
++        if (c[0] > 190 && c[1] > 110 && c[2] < 120) return pack(c[0], c[1], c[2], 128);
++        return pack(0, 0, 0, 128);
++    default:
++        /* pale blue glass: a warm lamp-lit pane at night */
++        if (c[2] > c[0] + 18 && c[2] >= c[1] - 8 && luma > 96)
++            return pack(255 * luma / 230, 196 * luma / 230, 110 * luma / 230, 128);
++        return pack(0, 0, 0, 128);
++    }
++}
++
++const T3Tex *t3_glow_tex(int tex_id, uint16_t time)
++{
++    if (!t3_has_glow(tex_id)) return 0;
++    const uint8_t *pix = texture_pixels(tex_id, time);
++    if (!pix) return 0;
++    for (unsigned i = 0; i < GLOW_SLOTS; ++i)
++        if (glow[i].id == tex_id && glow[i].pix == pix) return &glow[i].t;
++    unsigned i;
++    for (i = 0; i < GLOW_SLOTS && glow[i].id != tex_id; ++i) {}
++    if (i == GLOW_SLOTS) i = glow_next++ % GLOW_SLOTS;
++    glow[i].id = (int16_t)tex_id;
++    glow[i].pix = pix;
++    for (int k = 0; k < 64 * 64; ++k) buf[k] = glow_texel(tex_id, pix[k]);
++    t3_upload(glow[i].t.tbp, 64, 0, 0, 64, 64, buf, 1);
++    ++uploads;
++    return &glow[i].t;
++}
++
++const T3Tex *t3_fx_tex(void) { return &fx; }
++const T3Tex *t3_cloud_tex(void) { return &cloud; }
++unsigned t3_tex_uploads(void) { unsigned n = uploads; uploads = 0; return n; }
++
++/* ---- Billboards --------------------------------------------------------- */
++/* Scale2x (EPX) the indexed image into 64x64 texels when it fits in 31x31
++ * pixels; otherwise copy it 1:1 (props up to 62 pixels), or sample it down.
++ * Clear texels take the colour of an opaque neighbour so bilinear
++ * filtering leaves no dark fringe; their alpha stays clear. */
++static void bake_sprite(const DoomoImage *img, unsigned *ow, unsigned *oh, uint8_t *scale)
++{
++    unsigned w = img->w, h = img->h;
++    memset(buf, 0, sizeof buf);
++    if (w * 2 <= SLOT - 2 && h * 2 <= SLOT - 2) {
++        *scale = 2;
++        for (unsigned y = 0; y < h; ++y) for (unsigned x = 0; x < w; ++x) {
++            const uint8_t *p = img->pix;
++            uint8_t e = p[y * w + x];
++            uint8_t B = y ? p[(y - 1) * w + x] : 0, H = y + 1 < h ? p[(y + 1) * w + x] : 0;
++            uint8_t D = x ? p[y * w + x - 1] : 0, F = x + 1 < w ? p[y * w + x + 1] : 0;
++            uint8_t o[4] = {e, e, e, e};
++            if (B != H && D != F) {
++                if (D == B) o[0] = D;
++                if (B == F) o[1] = F;
++                if (D == H) o[2] = D;
++                if (H == F) o[3] = F;
++            }
++            for (int k = 0; k < 4; ++k)
++                if (o[k]) buf[(1 + 2 * y + (k >> 1)) * SLOT + 1 + 2 * x + (k & 1)] = ink(o[k], 128);
++        }
++        w *= 2; h *= 2;
++    } else {
++        unsigned sw = w, sh = h;
++        if (w > SLOT - 2) w = SLOT - 2;
++        if (h > SLOT - 2) h = SLOT - 2;
++        *scale = 1;
++        for (unsigned y = 0; y < h; ++y) for (unsigned x = 0; x < w; ++x) {
++            uint8_t e = img->pix[(y * sh / h) * sw + x * sw / w];
++            if (e) buf[(1 + y) * SLOT + 1 + x] = ink(e, 128);
++        }
++    }
++    for (unsigned y = 0; y < SLOT; ++y) for (unsigned x = 0; x < SLOT; ++x) {
++        uint32_t *c = &buf[y * SLOT + x];
++        if (*c >> 24) continue;
++        static const int dx[4] = {1, -1, 0, 0}, dy[4] = {0, 0, 1, -1};
++        for (int k = 0; k < 4; ++k) {
++            unsigned nx = x + (unsigned)dx[k], ny = y + (unsigned)dy[k];
++            if (nx < SLOT && ny < SLOT && (buf[ny * SLOT + nx] >> 24) == 128) { *c = buf[ny * SLOT + nx] & 0xffffffu; break; }
++        }
++    }
++    *ow = w;
++    *oh = h;
++}
++
++const T3Tex *t3_sprite_tex(const DoomoImage *img, float uv[4], float *texels_per_pixel)
++{
++    unsigned i, pick = 0;
++    ++sprite_clock;
++    for (i = 0; i < SPRITE_SLOTS; ++i)
++        if (slot[i].uid == img->uid && slot[i].pix == img->pix && img->uid) break;
++    if (i == SPRITE_SLOTS) {
++        for (i = 1; i < SPRITE_SLOTS; ++i)
++            if (slot[i].used < slot[pick].used) pick = i;
++        i = pick;
++        unsigned w, h;
++        uint8_t scale;
++        bake_sprite(img, &w, &h, &scale);
++        slot[i].uid = img->uid;
++        slot[i].pix = img->pix;
++        slot[i].w = (uint16_t)w;
++        slot[i].h = (uint16_t)h;
++        slot[i].scale = scale;
++        t3_upload(sprites.tbp, ATLAS, (i % 8) * SLOT, (i / 8) * SLOT, SLOT, SLOT, buf, 1);
++        ++uploads;
++    }
++    slot[i].used = sprite_clock;
++    uv[0] = (float)((i % 8) * SLOT + 1);
++    uv[1] = (float)((i / 8) * SLOT + 1);
++    uv[2] = uv[0] + slot[i].w;
++    uv[3] = uv[1] + slot[i].h;
++    *texels_per_pixel = slot[i].scale == 2 ? 2.0f : (float)slot[i].w / (float)img->w;
++    return &sprites;
++}
+diff --git a/ps2/src/town3d/t3_town.c b/ps2/src/town3d/t3_town.c
+new file mode 100644
+index 00000000..28f22eb4
+--- /dev/null
++++ b/ps2/src/town3d/t3_town.c
+@@ -0,0 +1,1951 @@
++/* The original game's town on the PS2 GS (see t3_town.h).
++ *
++ * Each frame the renderer walks the cells the shared town footprint says
++ * the camera can see and writes GS triangles straight into the packet,
++ * one texture at a time: terrain (subdivided so baked shadows and
++ * ambient occlusion read smoothly), building walls with their facades
++ * anchored at the street, gable roofs with eaves, hedges, picket fences,
++ * and the forest as layered tree crowns. Props the story places as flat
++ * billboards (trees, lamps, benches, the fountain) become models; every
++ * other billboard (residents, the pet, markers, signs) stays the art,
++ * Scale2x'd and drawn upright with the depth of the vertical plane
++ * through its feet, as the indexed town did. Water reflects the sky and
++ * what stands at its edge. Light follows the story clock: sun and
++ * drifting cloud shadows by day, a low warm sun at dusk, moonlight, lit
++ * windows and lamp pools at night; the invaded town and Hellvile keep
++ * their own tint. Ambient life (birds, butterflies, falling leaves and
++ * petals, chimney smoke, flags, fountain spray, sparkles, fireflies,
++ * embers) is a pure function of the clock and the map: no state, no
++ * allocation. */
++#include <math.h>
++#include <string.h>
++#include "t3_int.h"
++#include "doomo/ow_contact.h"
++#include "doomo/palette.h"
++#include "doomo/sprites.h"
++#include "doomo/textures.h"
++#include "doomo/town_camera.h"
++
++#define CELL DOOMO_CELL_UNITS
++#define CP 0.5298036f
++#define SP 0.8481203f
++static const float NEAR = 64.0f, ZK = 64.0f * 65000.0f;
++#define PI2 6.2831853f
++
++/* ---- Frame state -------------------------------------------------------- */
++static const DoomoMap *map;
++static const DoomoOverworldView *view;
++static H3Packet *pk;
++static T3Stats *st;
++static unsigned clk;
++static float ex, ey, ez, scx, scy, focal;
++static float clip_l, clip_t, clip_r, clip_b;
++static uint64_t zbuf_value;
++
++/* Light for this frame (GS colour units: 1.0 = texel as drawn). */
++static float amb[3], sun[3], tint[3], fogc[3];
++static float day, dusk, night, fog_near, fog_far, fog_max, cloud_amount;
++static const float sun_dir[3] = {-0.48f, 0.50f, 0.72f};  /* towards the sun: south-west, high */
++static int hell;
++
++/* ---- Map bake: corner light grid and buildings -------------------------- */
++enum { GRID = 2 * DOOMO_MAP_MAX_W + 1, MAX_COMPS = 128 };
++static uint8_t grid_ao[GRID * GRID], grid_sun[GRID * GRID];
++static uint8_t comp_of[DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H];
++typedef struct {
++    uint8_t x0, y0, x1, y1, kind, tex, roof, flags;
++    int16_t top;
++    uint16_t seen;
++} Comp;
++enum { RF_FLAT, RF_GABLE_X, RF_GABLE_Y };
++enum { CF_CHIMNEY = 1, CF_FLAG = 2 };
++static Comp comps[MAX_COMPS];
++static unsigned comp_count;
++static const DoomoMapDef *baked_def;
++static int baked_w, baked_h;
++static uint8_t baked_wall[DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H];
++static int8_t baked_top[DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H];
++static unsigned check_row;
++static uint16_t frame_no;
++
++/* Prop art the story draws as billboards and the GS draws as models. */
++enum { P_NONE, P_TREE, P_LAMP, P_BENCH, P_FOUNTAIN };
++static const DoomoImage *prop_img[24];
++static uint8_t prop_kind[24];
++static unsigned prop_n;
++
++static const DoomoCell sea_cell = {0, TEX_WATER, DOOMO_TEX_SKY, -2, 0, 12, CELL_WATER, 0};
++
++static const DoomoCell *cell(int x, int y)
++{
++    return (unsigned)x < map->w && (unsigned)y < map->h ? &map->cells[y * map->w + x] : &sea_cell;
++}
++static int is_water(const DoomoCell *c)
++{
++    return !c->wall && ((c->flags & CELL_WATER) || c->floor_tex == TEX_WATER);
++}
++static int floor_z(const DoomoCell *c, int x, int y)
++{
++    return (c->flags & CELL_LIFT) && (unsigned)x < map->w && (unsigned)y < map->h
++               ? map_floor_z(map, x, y) : c->floor_h * DOOMO_HEIGHT_STEP;
++}
++/* Walls that are not buildings: they become trees, hedges and fences. */
++static int is_greenery(int wall)
++{
++    return wall == TEX_TREE || wall == TEX_HEDGE || wall == TEX_PICKET_FENCE;
++}
++static int is_building(const DoomoCell *c) { return c->wall && !is_greenery(c->wall); }
++/* The indexed town's block heights, kept so collision, cameras and the
++ * other ports agree on where a wall's eave is. */
++static int wall_top(const DoomoCell *c)
++{
++    if (c->ceil_h > c->floor_h) return c->ceil_h * DOOMO_HEIGHT_STEP;
++    int rise = c->wall == TEX_TREE ? 56 : (c->wall == TEX_HEDGE || c->wall == TEX_PICKET_FENCE) ? 24 : 48;
++    return c->floor_h * DOOMO_HEIGHT_STEP + rise;
++}
++/* Where a neighbour's solid face stops: a building's eave, else ground. */
++static int block_top(const DoomoCell *c, int x, int y)
++{
++    return is_building(c) ? wall_top(c) : floor_z(c, x, y);
++}
++/* What blocks the sun: buildings to the eave plus a little roof, trees
++ * to their crowns, hedges and fences low. */
++static int shadow_top(const DoomoCell *c)
++{
++    if (!c->wall) return c->floor_h * DOOMO_HEIGHT_STEP;
++    if (c->wall == TEX_TREE) return c->floor_h * DOOMO_HEIGHT_STEP + 80;
++    if (c->wall == TEX_HEDGE) return c->floor_h * DOOMO_HEIGHT_STEP + 24;
++    if (c->wall == TEX_PICKET_FENCE) return c->floor_h * DOOMO_HEIGHT_STEP + 6;
++    return wall_top(c) + 20;
++}
++
++static int cute_wall(int tex)
++{
++    switch (tex) {
++    case TEX_PASTEL_BRICK: case TEX_WOOD_WALL: case TEX_SHOP_FRONT: case TEX_CHURCH_WALL:
++    case TEX_APARTMENT_FRONT: case TEX_WORKSHOP_FRONT: case TEX_CAFE_FRONT: case TEX_CANDY_STRIPE:
++    case TEX_VAPE_SHOP_FRONT: case TEX_DOOR_CUTE: case TEX_STAINED_GLASS: case TEX_WALLPAPER_HEARTS:
++        return 1;
++    default:
++        return 0;
++    }
++}
++
++static uint32_t hash(uint32_t x)
++{
++    x ^= x >> 16; x *= 0x7feb352du; x ^= x >> 15; x *= 0x846ca68bu; x ^= x >> 16;
++    return x;
++}
++static float hashf(uint32_t x) { return (float)(hash(x) & 0xffff) / 65535.0f; }
++
++static void bake_light(void)
++{
++    int gw = map->w * 2 + 1, gh = map->h * 2 + 1;
++    const float tan_e = sun_dir[2] / sqrtf(sun_dir[0] * sun_dir[0] + sun_dir[1] * sun_dir[1]);
++    for (int gy = 0; gy < gh; ++gy) for (int gx = 0; gx < gw; ++gx) {
++        float px = gx * 32.0f, py = gy * 32.0f;
++        int cx = (int)(px - 1) >> 6, cy = (int)(py - 1) >> 6;
++        int z = 1 << 20;
++        for (int k = 0; k < 4; ++k) {
++            const DoomoCell *c = cell(cx + (k & 1), cy + (k >> 1));
++            if (!is_building(c)) { int f = c->floor_h * DOOMO_HEIGHT_STEP; if (f < z) z = f; }
++        }
++        if (z == 1 << 20) z = cell(cx, cy)->floor_h * DOOMO_HEIGHT_STEP;
++        float ao = 1.0f;
++        for (int k = 0; k < 8; ++k) {
++            static const int8_t ox[8] = {-1, 0, 1, -1, 1, -1, 0, 1}, oy[8] = {-1, -1, -1, 0, 0, 1, 1, 1};
++            float sx = px + ox[k] * 36.0f, sy = py + oy[k] * 36.0f;
++            const DoomoCell *c = cell((int)floorf(sx / CELL), (int)floorf(sy / CELL));
++            int rise = shadow_top(c) - z;
++            if (rise > 10) ao -= rise > 40 ? 0.075f : 0.04f;
++        }
++        float lit = 0;
++        for (int r = -1; r <= 1; ++r) {
++            float a = 0.16f * r, dx = sun_dir[0] * cosf(a) - sun_dir[1] * sinf(a), dy = sun_dir[0] * sinf(a) + sun_dir[1] * cosf(a);
++            float l = sqrtf(dx * dx + dy * dy), blocked = 0;
++            dx /= l; dy /= l;
++            for (float s = 10; s < 260; s += 14) {
++                const DoomoCell *c = cell((int)floorf((px + dx * s) / CELL), (int)floorf((py + dy * s) / CELL));
++                if (shadow_top(c) > z + s * tan_e + 2) { blocked = 1; break; }
++            }
++            lit += blocked ? 0 : 1;
++        }
++        grid_ao[gy * GRID + gx] = (uint8_t)(ao < 0.5f ? 127 : ao * 255);
++        grid_sun[gy * GRID + gx] = (uint8_t)(lit * 85);
++    }
++}
++
++static int roof_tex(const DoomoCell *c)
++{
++    if (cute_wall(c->wall)) return TEX_ROOF_TILES;
++    if (c->floor_tex && c->floor_tex != TEX_GRASS) return c->floor_tex;
++    return c->wall;
++}
++
++static void bake_buildings(void)
++{
++    static uint16_t stack[DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H];
++    memset(comp_of, 0xff, sizeof comp_of);
++    comp_count = 0;
++    for (int y = 0; y < map->h; ++y) for (int x = 0; x < map->w; ++x) {
++        const DoomoCell *c = cell(x, y);
++        if (!is_building(c) || comp_of[y * map->w + x] != 0xff || comp_count >= MAX_COMPS - 1) continue;
++        Comp *k = &comps[comp_count];
++        int top = wall_top(c), n = 0, filled = 0, cute = 1, hell_wall = 0;
++        *k = (Comp){(uint8_t)x, (uint8_t)y, (uint8_t)x, (uint8_t)y, 0, c->wall, 0, 0, (int16_t)top, 0};
++        stack[n++] = (uint16_t)(y * map->w + x);
++        comp_of[y * map->w + x] = (uint8_t)comp_count;
++        while (n) {
++            int i = stack[--n], cx = i % map->w, cy = i / map->w;
++            const DoomoCell *e = &map->cells[i];
++            ++filled;
++            if (!cute_wall(e->wall)) cute = 0;
++            if (e->wall >= TEX_FLESH_WALL && e->wall < TEX_DOOR_CUTE) hell_wall = 1;
++            if (cx < k->x0) k->x0 = (uint8_t)cx;
++            if (cx > k->x1) k->x1 = (uint8_t)cx;
++            if (cy < k->y0) k->y0 = (uint8_t)cy;
++            if (cy > k->y1) k->y1 = (uint8_t)cy;
++            static const int8_t dx[4] = {1, -1, 0, 0}, dy[4] = {0, 0, 1, -1};
++            for (int d = 0; d < 4; ++d) {
++                int nx = cx + dx[d], ny = cy + dy[d];
++                if ((unsigned)nx >= map->w || (unsigned)ny >= map->h) continue;
++                const DoomoCell *m = &map->cells[ny * map->w + nx];
++                if (!is_building(m) || comp_of[ny * map->w + nx] != 0xff || wall_top(m) != top) continue;
++                comp_of[ny * map->w + nx] = (uint8_t)comp_count;
++                stack[n++] = (uint16_t)(ny * map->w + nx);
++            }
++        }
++        int w = k->x1 - k->x0 + 1, h = k->y1 - k->y0 + 1;
++        /* The main wall material: the most common non-door wall. */
++        int best = c->wall, best_n = 0;
++        for (int yy = k->y0; yy <= k->y1; ++yy) for (int xx = k->x0; xx <= k->x1; ++xx) {
++            if (comp_of[yy * map->w + xx] != comp_count) continue;
++            int t = cell(xx, yy)->wall, cnt = 0;
++            if (t == TEX_DOOR_CUTE || t == TEX_DOOR_HELL) continue;
++            for (int y2 = k->y0; y2 <= k->y1; ++y2) for (int x2 = k->x0; x2 <= k->x1; ++x2)
++                cnt += comp_of[y2 * map->w + x2] == comp_count && cell(x2, y2)->wall == t;
++            if (cnt > best_n) { best_n = cnt; best = t; }
++        }
++        k->tex = (uint8_t)best;
++        k->roof = RF_FLAT;
++        /* Long thin runs (the Wall, rows of rock) stay flat-topped. */
++        if (cute && filled == w * h && w >= 2 && h >= 2 && w <= 12 && h <= 12 && !hell_wall)
++            k->roof = w >= h ? RF_GABLE_X : RF_GABLE_Y;
++        uint32_t hs = hash((uint32_t)(x * 131 + y * 977 + comp_count));
++        k->kind = (uint8_t)(hs & 3);
++        if (k->roof != RF_FLAT && w * h >= 6 && (hs & 16)) k->flags |= CF_CHIMNEY;
++        if (k->roof != RF_FLAT && (best == TEX_SHOP_FRONT || best == TEX_CHURCH_WALL || best == TEX_CAFE_FRONT ||
++                                     ((hs & 32) && !(k->flags & CF_CHIMNEY))))
++            k->flags |= CF_FLAG;
++        k->seen = 0xffff;
++        ++comp_count;
++    }
++}
++
++static void bake(void)
++{
++    baked_def = map->def;
++    baked_w = map->w;
++    baked_h = map->h;
++    for (int i = 0; i < map->w * map->h; ++i) {
++        baked_wall[i] = map->cells[i].wall;
++        baked_top[i] = (int8_t)(map->cells[i].wall ? map->cells[i].ceil_h : map->cells[i].floor_h);
++    }
++    bake_buildings();
++    bake_light();
++    t3_tex_new_map();
++}
++
++/* A new map, or cells that changed (a gate opened): bake again. Two rows
++ * are compared each frame, so a change is seen within a second. */
++static void check_map(void)
++{
++    if (map->def != baked_def || map->w != baked_w || map->h != baked_h) { bake(); return; }
++    for (int r = 0; r < 2; ++r) {
++        int y = (int)(check_row++ % map->h);
++        for (int x = 0; x < map->w; ++x) {
++            const DoomoCell *c = &map->cells[y * map->w + x];
++            int i = y * map->w + x;
++            if (baked_wall[i] != c->wall || baked_top[i] != (int8_t)(c->wall ? c->ceil_h : c->floor_h)) {
++                bake();
++                return;
++            }
++        }
++    }
++}
++
++/* ---- GS state ------------------------------------------------------------ */
++enum { M_OPAQUE, M_CUTOUT, M_BLEND, M_ADD, M_DARKEN, M_BLEND_Z };
++static struct { const T3Tex *tex; int mode, clamp, prim, nearest, fog; } cur;
++
++static uint64_t tex0(const T3Tex *t)
++{
++    return (uint64_t)t->tbp | ((uint64_t)t->tbw << 14) | ((uint64_t)t->psm << 20) |
++           ((uint64_t)t->tw << 26) | ((uint64_t)t->th << 30) | ((uint64_t)1 << 34);
++}
++
++/* Bind a texture (or none) and a blend mode; open a run of primitives. */
++static void bind(const T3Tex *t, int mode, int clamp, int prim)
++{
++    int fog = mode == M_OPAQUE || mode == M_CUTOUT || mode == M_BLEND_Z;
++    int nearest = 0;
++    if (pk->tag && cur.tex == t && cur.mode == mode && cur.clamp == clamp && cur.prim == prim) return;
++    if (t && (t != cur.tex || clamp != cur.clamp || !pk->tag)) {
++        h3_ad(pk, H3_TEX0, tex0(t));
++        h3_ad(pk, H3_TEX1, nearest ? 0 : (1u << 5) | (1u << 6));
++        h3_ad(pk, H3_CLAMP, clamp ? 5 : 0);
++    }
++    if (mode != cur.mode || !pk->tag) {
++        uint64_t zb = zbuf_value;
++        unsigned ate = 0, aref = 0;
++        switch (mode) {
++        case M_CUTOUT: ate = 1; aref = 0x40; break;
++        case M_BLEND: zb |= (uint64_t)1 << 32; ate = 1; aref = 0x02; h3_ad(pk, H3_ALPHA, h3_alpha(0, 1, 0, 1, 0)); break;
++        case M_BLEND_Z: ate = 1; aref = 0x02; h3_ad(pk, H3_ALPHA, h3_alpha(0, 1, 0, 1, 0)); break;
++        case M_ADD: zb |= (uint64_t)1 << 32; h3_ad(pk, H3_ALPHA, h3_alpha(0, 2, 0, 1, 0)); break;
++        case M_DARKEN: zb |= (uint64_t)1 << 32; h3_ad(pk, H3_ALPHA, h3_alpha(2, 1, 0, 1, 0)); break;
++        default: break;
++        }
++        h3_ad(pk, H3_ZBUF, zb);
++        h3_ad(pk, H3_TEST, h3_test(ate, 5, aref, 2));
++    }
++    unsigned p = (unsigned)prim | H3_IIP;
++    if (t) p |= H3_TME;
++    if (fog) p |= H3_FGE;
++    if (mode >= M_BLEND) p |= H3_ABE;
++    h3_begin(pk, p);
++    cur.tex = t; cur.mode = mode; cur.clamp = clamp; cur.prim = prim; cur.nearest = nearest; cur.fog = fog;
++}
++
++/* ---- Transform, clip, emit ----------------------------------------------- */
++typedef struct { float x, y, z, s, t; uint8_t c[4]; } WV;
++typedef struct { float vx, vy, d, s, t; uint8_t c[4]; } CV;
++
++static CV to_cam(const WV *w)
++{
++    float y = w->y - ey, z = w->z - ez;
++    CV c = {w->x - ex, SP * y - CP * z, -CP * y - SP * z, w->s, w->t, {w->c[0], w->c[1], w->c[2], w->c[3]}};
++    ++st->transforms;
++    return c;
++}
++
++static uint8_t fog_of(float d)
++{
++    float f = (d - fog_near) / (fog_far - fog_near);
++    f = f < 0 ? 0 : f > 1 ? 1 : f;
++    return (uint8_t)(255 - f * fog_max * 255);
++}
++
++static void out(const CV *c)
++{
++    H3Vert o;
++    float q = 1.0f / c->d;
++    o.x = scx + c->vx * focal * q;
++    o.y = scy + c->vy * focal * q;
++    o.q = q; o.s = c->s * q; o.t = c->t * q;
++    float z = ZK * q;
++    o.z = z > 65535 ? 65535 : (uint32_t)z;
++    o.r = c->c[0]; o.g = c->c[1]; o.b = c->c[2]; o.a = c->c[3];
++    o.fog = fog_of(c->d);
++    h3_vert(pk, &o);
++    ++st->vertices;
++}
++
++static CV lerp_cv(const CV *a, const CV *b, float t)
++{
++    CV r;
++    r.vx = a->vx + (b->vx - a->vx) * t; r.vy = a->vy + (b->vy - a->vy) * t; r.d = a->d + (b->d - a->d) * t;
++    r.s = a->s + (b->s - a->s) * t; r.t = a->t + (b->t - a->t) * t;
++    for (int k = 0; k < 4; ++k) r.c[k] = (uint8_t)(a->c[k] + (b->c[k] - a->c[k]) * t);
++    return r;
++}
++/* >= 0 inside: the near plane, then the four sides of the GS guard band. */
++static float plane(const CV *c, int k)
++{
++    const float G = 900.0f;
++    switch (k) {
++    case 0: return c->d - NEAR;
++    case 1: return (G + scx) * c->d / focal + c->vx;
++    case 2: return (G + H3_W - scx) * c->d / focal - c->vx;
++    case 3: return (G + scy) * c->d / focal + c->vy;
++    default: return (G + H3_H - scy) * c->d / focal - c->vy;
++    }
++}
++/* Outside the viewport entirely: cheap reject before clipping. */
++static int off_view(const CV *c, int n)
++{
++    int l = 0, r = 0, t = 0, b = 0;
++    for (int i = 0; i < n; ++i) {
++        if (c[i].d < NEAR) return 0;
++        float q = focal / c[i].d, sx = scx + c[i].vx * q, sy = scy + c[i].vy * q;
++        l += sx < clip_l; r += sx > clip_r; t += sy < clip_t; b += sy > clip_b;
++    }
++    return l == n || r == n || t == n || b == n;
++}
++
++static void tri_cv(const CV *c0, const CV *c1, const CV *c2)
++{
++    CV c[3] = {*c0, *c1, *c2};
++    if (off_view(c, 3)) return;
++    int inside = 1;
++    for (int k = 0; k < 5 && inside; ++k) {
++        int o = 0;
++        for (int i = 0; i < 3; ++i) o += plane(&c[i], k) < 0;
++        if (o == 3) return;
++        if (o) inside = 0;
++    }
++    if (inside) {
++        out(&c[0]); out(&c[1]); out(&c[2]);
++        ++st->triangles;
++        return;
++    }
++    CV a[9], b[9];
++    int n = 3;
++    memcpy(a, c, sizeof c);
++    for (int k = 0; k < 5; ++k) {
++        int m = 0;
++        for (int i = 0; i < n; ++i) {
++            const CV *s = &a[i], *e = &a[(i + 1) % n];
++            float ps = plane(s, k), pe = plane(e, k);
++            if (ps >= 0) b[m++] = *s;
++            if ((ps >= 0) != (pe >= 0) && m < 9) b[m++] = lerp_cv(s, e, ps / (ps - pe));
++        }
++        n = m;
++        if (n < 3) return;
++        memcpy(a, b, sizeof(CV) * (size_t)n);
++    }
++    ++st->clipped;
++    for (int i = 1; i + 1 < n; ++i) {
++        out(&a[0]); out(&a[i]); out(&a[i + 1]);
++        ++st->triangles;
++    }
++}
++
++static void tri(const WV *a, const WV *b, const WV *c)
++{
++    CV p = to_cam(a), q = to_cam(b), r = to_cam(c);
++    tri_cv(&p, &q, &r);
++}
++static void quad(const WV *a, const WV *b, const WV *c, const WV *d)
++{
++    CV p = to_cam(a), q = to_cam(b), r = to_cam(c), s = to_cam(d);
++    tri_cv(&p, &q, &r);
++    tri_cv(&p, &r, &s);
++}
++
++/* ---- Lighting ------------------------------------------------------------- */
++static uint8_t c8(float v) { v *= 128.0f; return (uint8_t)(v < 0 ? 0 : v > 255 ? 255 : v + 0.5f); }
++
++/* Drifting cloud shadow over the ground, by day. */
++static float cloud_shade(float x, float y)
++{
++    if (cloud_amount <= 0) return 1;
++    float t = clk * 0.9f;
++    float u = (x + t) * 0.0021f, v = (y + t * 0.35f) * 0.0029f;
++    float n = sinf(u * 2.1f + 0.7f) * sinf(v * 1.7f + 1.3f) + 0.6f * sinf(u * 3.7f - v * 2.3f + 2.1f);
++    float s = n > 0.35f ? (n - 0.35f) * 1.6f : 0;
++    if (s > 1) s = 1;
++    return 1 - s * 0.32f * cloud_amount;
++}
++
++/* albedo * (sky * hemisphere * ao + sun * lambert * shadow) * tint, plus
++ * emission (lit glass, lamps) that ignores the time of day. */
++static void light_rgb(float out_c[3], const float n[3], float ao, float vis, const float alb[3], float emit)
++{
++    float lam = n[0] * sun_dir[0] + n[1] * sun_dir[1] + n[2] * sun_dir[2];
++    if (lam < 0) lam = 0;
++    float hemi = 0.78f + 0.22f * n[2];
++    for (int k = 0; k < 3; ++k)
++        out_c[k] = (alb[k] * (amb[k] * hemi * ao + sun[k] * lam * vis) + emit * alb[k]) * tint[k];
++}
++static void lit(WV *w, const float n[3], float ao, float vis, const float alb[3], float emit, int alpha)
++{
++    float c[3];
++    light_rgb(c, n, ao, vis, alb, emit);
++    w->c[0] = c8(c[0]); w->c[1] = c8(c[1]); w->c[2] = c8(c[2]); w->c[3] = (uint8_t)alpha;
++}
++
++static const float WHITE[3] = {1, 1, 1};
++static float paint_alb[3];
++static const float *paint(uint8_t index)
++{
++    int c[3];
++    t3_rgb(index, c);
++    for (int k = 0; k < 3; ++k) paint_alb[k] = c[k] / 255.0f;
++    return paint_alb;
++}
++
++/* Corner light at a world point on the ground (grid of 32 units). */
++static void ground_light(float x, float y, float *ao, float *vis)
++{
++    int gx = (int)floorf(x / 32.0f + 0.5f), gy = (int)floorf(y / 32.0f + 0.5f);
++    if (gx < 0 || gy < 0 || gx > map->w * 2 || gy > map->h * 2) { *ao = 1; *vis = 1; return; }
++    *ao = grid_ao[gy * GRID + gx] / 255.0f;
++    *vis = grid_sun[gy * GRID + gx] / 255.0f;
++}
++
++/* Light a resident or sprite standing at (x,y): what the ground there gets. */
++static void point_light(float x, float y, uint8_t out_c[3], int extra)
++{
++    float ao, vis, c[3];
++    static const float up[3] = {0, 0.45f, 0.89f};
++    ground_light(x, y, &ao, &vis);
++    vis *= cloud_shade(x, y);
++    light_rgb(c, up, 0.6f + 0.4f * ao, 0.35f + 0.65f * vis, WHITE, 0);
++    for (int k = 0; k < 3; ++k) {
++        float v = c[k] * 1.08f + extra * 0.05f;
++        out_c[k] = c8(v);
++    }
++}
++
++/* ---- Terrain -------------------------------------------------------------- */
++static int floor_tex_of(const DoomoCell *c)
++{
++    return c->floor_tex ? c->floor_tex : TEX_GRASS;
++}
++
++static void ground_cell(int cx, int cy, const DoomoCell *c)
++{
++    float z = (float)floor_z(c, cx, cy), x0 = cx * (float)CELL, y0 = cy * (float)CELL;
++    int lamp = c->light >= 13;
++    float dark = c->light && c->light < 8 ? 0.55f + 0.05f * c->light : 1.0f;
++    static const float up[3] = {0, 0, 1};
++    CV v[9];
++    for (int j = 0; j < 3; ++j) for (int i = 0; i < 3; ++i) {
++        WV w = {x0 + i * 32.0f, y0 + j * 32.0f, z, (x0 + i * 32.0f) / CELL, (y0 + j * 32.0f) / CELL, {0}};
++        float ao, vis;
++        ground_light(w.x, w.y, &ao, &vis);
++        vis *= cloud_shade(w.x, w.y);
++        lit(&w, up, ao * dark, vis * dark, WHITE, lamp ? night * 0.45f : 0, 128);
++        v[j * 3 + i] = to_cam(&w);
++    }
++    for (int j = 0; j < 2; ++j) for (int i = 0; i < 2; ++i) {
++        const CV *a = &v[j * 3 + i], *b = &v[j * 3 + i + 1], *c2 = &v[j * 3 + i + 4], *d = &v[j * 3 + i + 3];
++        tri_cv(a, b, c2);
++        tri_cv(a, c2, d);
++    }
++}
++
++/* A vertical face from bottom to top along one cell edge. Facades are
++ * anchored at the street: the bottom 64 units show the whole storefront
++ * and anything above repeats the building's plain wall. */
++static void wall_face(float x0, float y0, float x1, float y1, float bottom, float top, int side,
++                      float shade, float vofs)
++{
++    if (top <= bottom) return;
++    float n[3] = {side == 0 ? 0.0f : (float)side, side == 0 ? 1.0f : 0.0f, 0};
++    float u0 = side == 0 ? x0 / CELL : y0 / CELL, u1 = side == 0 ? x1 / CELL : y1 / CELL;
++    WV a = {x0, y0, bottom, u0, vofs + (top - bottom) / CELL, {0}}, b = {x1, y1, bottom, u1, a.t, {0}};
++    WV c = {x1, y1, top, u1, vofs, {0}}, d = {x0, y0, top, u0, vofs, {0}};
++    float ao_low = top - bottom > 30 ? 0.62f : 0.8f;
++    lit(&a, n, ao_low * shade, shade, WHITE, 0, 128);
++    lit(&b, n, ao_low * shade, shade, WHITE, 0, 128);
++    lit(&c, n, shade, shade, WHITE, 0, 128);
++    lit(&d, n, shade, shade, WHITE, 0, 128);
++    quad(&a, &b, &c, &d);
++}
++
++/* The texture a wall face shows between two heights of the block. */
++static int upper_tex(int tex, int cx, int cy)
++{
++    if (tex == TEX_DOOR_CUTE || tex == TEX_DOOR_HELL) {
++        for (int d = 1; d <= 3; ++d) {
++            const DoomoCell *w = cell(cx - d, cy), *e = cell(cx + d, cy);
++            if (is_building(w) && w->wall != tex) return upper_tex(w->wall, cx - d, cy);
++            if (is_building(e) && e->wall != tex) return upper_tex(e->wall, cx + d, cy);
++        }
++        return tex == TEX_DOOR_CUTE ? TEX_PASTEL_BRICK : TEX_RUST_METAL;
++    }
++    if (tex == TEX_SHOP_FRONT || tex == TEX_CAFE_FRONT || tex == TEX_WORKSHOP_FRONT) return TEX_PASTEL_BRICK;
++    if (tex == TEX_VAPE_SHOP_FRONT) return TEX_WOOD_WALL;
++    return tex;
++}
++
++/* Emit the faces of one cell that use texture `tex`. */
++static void cell_faces(int cx, int cy, int tex, int pass_upper)
++{
++    const DoomoCell *c = cell(cx, cy);
++    float x0 = cx * (float)CELL, y0 = cy * (float)CELL, x1 = x0 + CELL, y1 = y0 + CELL;
++    int building = is_building(c);
++    int top = building ? wall_top(c) : floor_z(c, cx, cy);
++    int base = floor_z(c, cx, cy);
++    int ftex = building ? c->wall : floor_tex_of(c);
++    if (!building && (ftex == TEX_GRASS || ftex == TEX_FLOWERS)) ftex = TEX_HELL_ROCK;
++    if (!building && is_water(c)) return;
++    float dark = c->light && c->light < 8 ? 0.6f + 0.05f * c->light : 1.0f;
++    int utex = building ? upper_tex(c->wall, cx, cy) : ftex;
++    for (int side = 0; side < 3; ++side) {
++        const DoomoCell *nb;
++        int nx = cx, ny = cy;
++        if (side == 0) ny = cy + 1;
++        else if (side == 1) { if (x1 >= ex) continue; nx = cx + 1; }
++        else { if (x0 <= ex) continue; nx = cx - 1; }
++        nb = cell(nx, ny);
++        int bottom = block_top(nb, nx, ny);
++        if (is_water(nb)) bottom = floor_z(nb, nx, ny) - 6;
++        if (bottom >= top) continue;
++        int sgn = side == 0 ? 0 : side == 1 ? 1 : -1;
++        float fx0 = side == 1 ? x1 : x0, fy0 = side == 0 ? y1 : y0;
++        float fx1 = side == 0 ? x1 : fx0, fy1 = side == 0 ? y1 : y1;
++        float shade = (side == 0 ? 0.92f : side == 1 ? 0.8f : 1.0f) * dark;
++        if (!building) {
++            if (tex == ftex && !pass_upper) wall_face(fx0, fy0, fx1, fy1, (float)bottom, (float)top, sgn, shade, 0);
++            continue;
++        }
++        /* Lower storey: the facade art fitted to the street floor. */
++        float split = (float)base + 64;
++        if (split > top) split = (float)top;
++        float lo = (float)(bottom > base ? bottom : base);
++        if (!pass_upper && tex == c->wall && lo < split) {
++            float h = split - (float)base, v0 = (lo - (float)base) / h;
++            /* v runs top (0) to street (1) across the 64-unit storey */
++            float vt = 0, vb = 1 - v0 * 1.0f;
++            (void)vb;
++            if (split - (float)base < 64) {
++                /* a low block: fit the whole art */
++                WV a = {fx0, fy0, lo, side == 0 ? fx0 / CELL : fy0 / CELL, 1 - v0, {0}};
++                WV b = {fx1, fy1, lo, side == 0 ? fx1 / CELL : fy1 / CELL, 1 - v0, {0}};
++                WV cc = {fx1, fy1, split, b.s, vt, {0}}, d = {fx0, fy0, split, a.s, vt, {0}};
++                float n[3] = {(float)sgn, sgn ? 0.0f : 1.0f, 0};
++                lit(&a, n, 0.7f * shade, shade, WHITE, 0, 128); lit(&b, n, 0.7f * shade, shade, WHITE, 0, 128);
++                lit(&cc, n, shade, shade, WHITE, 0, 128); lit(&d, n, shade, shade, WHITE, 0, 128);
++                quad(&a, &b, &cc, &d);
++            } else {
++                wall_face(fx0, fy0, fx1, fy1, lo, split, sgn, shade, ((float)base + 64 - split) / CELL);
++            }
++        }
++        if (pass_upper && tex == utex && split < top) {
++            float lo2 = split > bottom ? split : (float)bottom;
++            wall_face(fx0, fy0, fx1, fy1, lo2, (float)top, sgn, shade, 0);
++        }
++    }
++}
++
++/* Night glow of the lit glass on a facade cell's street storey. */
++static void glow_faces(int cx, int cy)
++{
++    const DoomoCell *c = cell(cx, cy);
++    if (!is_building(c)) return;
++    float x0 = cx * (float)CELL, y0 = cy * (float)CELL, x1 = x0 + CELL, y1 = y0 + CELL;
++    int base = floor_z(c, cx, cy), top = wall_top(c);
++    float split = base + 64 < top ? (float)base + 64 : (float)top;
++    float g = night * 0.95f + dusk * 0.35f;
++    uint8_t k = c8(g * (hell ? 0.8f : 1.0f));
++    for (int side = 0; side < 3; ++side) {
++        int nx = cx, ny = cy;
++        if (side == 0) ny = cy + 1;
++        else if (side == 1) { if (x1 >= ex) continue; nx = cx + 1; }
++        else { if (x0 <= ex) continue; nx = cx - 1; }
++        const DoomoCell *nb = cell(nx, ny);
++        if (is_building(nb)) continue;
++        float fx0 = side == 1 ? x1 : x0, fy0 = side == 0 ? y1 : y0;
++        float fx1 = side == 0 ? x1 : fx0, fy1 = y1;
++        float s0 = side == 0 ? fx0 / CELL : fy0 / CELL, s1 = side == 0 ? fx1 / CELL : fy1 / CELL;
++        float vt = split - base < 64 ? 0 : 0;
++        WV a = {fx0, fy0, (float)base, s0, 1, {k, k, k, 128}}, b = {fx1, fy1, (float)base, s1, 1, {k, k, k, 128}};
++        WV cc = {fx1, fy1, split, s1, vt, {k, k, k, 128}}, d = {fx0, fy0, split, s0, vt, {k, k, k, 128}};
++        if (side == 0) { a.y = b.y = cc.y = d.y = y1 + 0.6f; }
++        else { float o = side == 1 ? 0.6f : -0.6f; a.x += o; b.x += o; cc.x += o; d.x += o; }
++        quad(&a, &b, &cc, &d);
++        /* Apartments light their upper windows too. */
++        if (c->wall == TEX_APARTMENT_FRONT && split < top) {
++            WV e = a, f = b, h = cc, i = d;
++            e.z = f.z = split; h.z = i.z = (float)top;
++            e.t = f.t = (top - split) / CELL; h.t = i.t = 0;
++            quad(&e, &f, &h, &i);
++        }
++    }
++}
++
++/* ---- Roofs ---------------------------------------------------------------- */
++static const float roof_tints[4][3] = {{1, 1, 1}, {0.86f, 0.94f, 1.12f}, {1.06f, 0.92f, 0.82f}, {0.92f, 1.06f, 0.96f}};
++
++static void roof_quad(WV *p, const float n[3], const float alb[3], int k)
++{
++    float c[3];
++    for (int i = 0; i < k; ++i) {
++        float ao, vis;
++        ground_light(p[i].x, p[i].y, &ao, &vis);
++        light_rgb(c, n, 1.0f, cloud_shade(p[i].x, p[i].y), alb, 0);
++        p[i].c[0] = c8(c[0]); p[i].c[1] = c8(c[1]); p[i].c[2] = c8(c[2]); p[i].c[3] = 128;
++    }
++    if (k == 4) quad(&p[0], &p[1], &p[2], &p[3]);
++    else tri(&p[0], &p[1], &p[2]);
++}
++
++/* Gable roof over a rectangular building: tiles on the slopes, the wall
++ * art in the gable ends, eaves that overhang the walls. */
++static void gable_roof(const Comp *k, int pass_tex, int wall_pass)
++{
++    float X0 = k->x0 * (float)CELL, X1 = (k->x1 + 1) * (float)CELL;
++    float Y0 = k->y0 * (float)CELL, Y1 = (k->y1 + 1) * (float)CELL;
++    float top = k->top, o = 9;
++    int along_x = k->roof == RF_GABLE_X;
++    float half = along_x ? (Y1 - Y0) / 2 : (X1 - X0) / 2;
++    float rise = half * 0.6f;
++    if (rise > 44) rise = 44;
++    float slope = rise / half, ze = top - o * slope, zr = top + rise;
++    const float *alb = roof_tints[k->kind];
++    if (pass_tex == TEX_ROOF_TILES && !wall_pass) {
++        float sl = sqrtf(half * half + rise * rise) + o * sqrtf(1 + slope * slope);
++        if (along_x) {
++            float Ym = (Y0 + Y1) / 2, nz = half / sqrtf(half * half + rise * rise), ny = rise / sqrtf(half * half + rise * rise);
++            float ns[3] = {0, ny, nz}, nn[3] = {0, -ny, nz};
++            WV s[4] = {{X0 - o, Y1 + o, ze, (X0 - o) / CELL, sl / CELL, {0}}, {X1 + o, Y1 + o, ze, (X1 + o) / CELL, sl / CELL, {0}},
++                       {X1 + o, Ym, zr, (X1 + o) / CELL, 0, {0}}, {X0 - o, Ym, zr, (X0 - o) / CELL, 0, {0}}};
++            roof_quad(s, ns, alb, 4);
++            WV n[4] = {{X0 - o, Y0 - o, ze, (X0 - o) / CELL, sl / CELL, {0}}, {X1 + o, Y0 - o, ze, (X1 + o) / CELL, sl / CELL, {0}},
++                       {X1 + o, Ym, zr, (X1 + o) / CELL, 0, {0}}, {X0 - o, Ym, zr, (X0 - o) / CELL, 0, {0}}};
++            roof_quad(n, nn, alb, 4);
++        } else {
++            float Xm = (X0 + X1) / 2, nz = half / sqrtf(half * half + rise * rise), nx = rise / sqrtf(half * half + rise * rise);
++            float nw[3] = {-nx, 0, nz}, ne[3] = {nx, 0, nz};
++            WV w[4] = {{X0 - o, Y0 - o, ze, (Y0 - o) / CELL, sl / CELL, {0}}, {X0 - o, Y1 + o, ze, (Y1 + o) / CELL, sl / CELL, {0}},
++                       {Xm, Y1 + o, zr, (Y1 + o) / CELL, 0, {0}}, {Xm, Y0 - o, zr, (Y0 - o) / CELL, 0, {0}}};
++            roof_quad(w, nw, alb, 4);
++            WV e[4] = {{X1 + o, Y0 - o, ze, (Y0 - o) / CELL, sl / CELL, {0}}, {X1 + o, Y1 + o, ze, (Y1 + o) / CELL, sl / CELL, {0}},
++                       {Xm, Y1 + o, zr, (Y1 + o) / CELL, 0, {0}}, {Xm, Y0 - o, zr, (Y0 - o) / CELL, 0, {0}}};
++            roof_quad(e, ne, alb, 4);
++        }
++        return;
++    }
++    if (!wall_pass) return;
++    /* Gable ends in the plain wall art, facing the camera only. */
++    int gtex = upper_tex(k->tex, k->x0, k->y1);
++    if (pass_tex != gtex) return;
++    if (along_x) {
++        float Ym = (Y0 + Y1) / 2;
++        if (X0 > ex) {
++            float n[3] = {-1, 0, 0};
++            WV t3[3] = {{X0, Y0, top, Y0 / CELL, rise / CELL, {0}}, {X0, Y1, top, Y1 / CELL, rise / CELL, {0}},
++                        {X0, Ym, zr, Ym / CELL, 0, {0}}};
++            roof_quad(t3, n, WHITE, 3);
++        }
++        if (X1 < ex) {
++            float n[3] = {1, 0, 0};
++            WV t3[3] = {{X1, Y0, top, Y0 / CELL, rise / CELL, {0}}, {X1, Y1, top, Y1 / CELL, rise / CELL, {0}},
++                        {X1, Ym, zr, Ym / CELL, 0, {0}}};
++            for (int i = 0; i < 3; ++i) t3[i].c[3] = 128;
++            roof_quad(t3, n, WHITE, 3);
++        }
++    } else {
++        float Xm = (X0 + X1) / 2, n[3] = {0, 1, 0};
++        WV t3[3] = {{X0, Y1, top, X0 / CELL, rise / CELL, {0}}, {X1, Y1, top, X1 / CELL, rise / CELL, {0}},
++                    {Xm, Y1, zr, Xm / CELL, 0, {0}}};
++        roof_quad(t3, n, WHITE, 3);
++    }
++}
++
++/* A flat roof cell: the roof material, with a lip where the building ends. */
++static void flat_roof(int cx, int cy, const DoomoCell *c)
++{
++    float x0 = cx * (float)CELL, y0 = cy * (float)CELL, z = (float)wall_top(c);
++    static const float up[3] = {0, 0, 1};
++    WV p[4] = {{x0, y0, z, x0 / CELL, y0 / CELL, {0}}, {x0 + CELL, y0, z, (x0 + CELL) / CELL, y0 / CELL, {0}},
++               {x0 + CELL, y0 + CELL, z, (x0 + CELL) / CELL, (y0 + CELL) / CELL, {0}}, {x0, y0 + CELL, z, x0 / CELL, (y0 + CELL) / CELL, {0}}};
++    for (int i = 0; i < 4; ++i) {
++        float ao = 0.9f;
++        lit(&p[i], up, ao, cloud_shade(p[i].x, p[i].y), WHITE, 0, 128);
++    }
++    quad(&p[0], &p[1], &p[2], &p[3]);
++}
++
++/* ---- Greenery ------------------------------------------------------------- */
++/* A lumpy crown: a fan from the top and two rings, wobbling in the wind.
++ * Seen from the town camera the underside never shows. */
++static void crown(float x, float y, float z, float r, float h, uint32_t seed, float sway_amp, float base_z,
++                  const float alb[3], int blossom)
++{
++    enum { SEG = 7 };
++    static const float ring_z[3] = {1.0f, 0.62f, -0.15f}, ring_r[3] = {0.0f, 0.82f, 1.0f};
++    float phase = hashf(seed) * PI2, t = clk * 0.055f + phase;
++    float sx = sinf(t) * sway_amp + sinf(t * 2.3f) * sway_amp * 0.3f, sy = cosf(t * 0.7f) * sway_amp * 0.4f;
++    WV ring[3][SEG + 1];
++    for (int r_i = 0; r_i < 3; ++r_i) for (int i = 0; i <= SEG; ++i) {
++        int ii = i % SEG;
++        float a = PI2 * ii / SEG + (r_i & 1) * 0.45f;
++        float wob = 1 + (hashf(seed * 31 + (uint32_t)(r_i * 17 + ii)) - 0.5f) * 0.28f;
++        float rr = r * ring_r[r_i] * wob, zz = z + h * ring_z[r_i];
++        float k = (zz - base_z) / (z + h - base_z + 1);
++        k = k < 0 ? 0 : k * k;
++        WV *w = &ring[r_i][i];
++        w->x = x + cosf(a) * rr + sx * k;
++        w->y = y + sinf(a) * rr * 0.92f + sy * k;
++        w->z = zz;
++        w->s = (float)ii / SEG * 2.0f + (float)(seed & 3) * 0.25f;
++        w->t = (1 - ring_z[r_i]) * 0.3f;
++        float nx = cosf(a) * ring_r[r_i], ny = sinf(a) * ring_r[r_i], nz = ring_z[r_i] + 0.35f;
++        float l = sqrtf(nx * nx + ny * ny + nz * nz), n[3] = {nx / l, ny / l, nz / l};
++        float ao = 0.55f + 0.45f * (ring_z[r_i] + 0.15f) / 1.15f, vis = cloud_shade(w->x, w->y);
++        lit(w, n, ao, vis, alb, blossom ? 0.0f : 0.0f, 128);
++    }
++    for (int i = 0; i < SEG; ++i) {
++        tri(&ring[0][i], &ring[1][i], &ring[1][i + 1]);
++        quad(&ring[1][i], &ring[2][i], &ring[2][i + 1], &ring[1][i + 1]);
++    }
++}
++
++static void trunk(float x, float y, float z0, float z1, float r0, float r1, int sides)
++{
++    float alb[3] = {0.78f, 0.62f, 0.52f};
++    for (int i = 0; i < sides; ++i) {
++        float a0 = PI2 * i / sides + 0.3f, a1 = PI2 * (i + 1) / sides + 0.3f, am = (a0 + a1) / 2;
++        float n[3] = {cosf(am), sinf(am), 0};
++        if (n[1] < -0.3f) continue;  /* faces away from the camera */
++        WV p[4] = {{x + cosf(a0) * r0, y + sinf(a0) * r0, z0, (float)i / sides, 1, {0}},
++                   {x + cosf(a1) * r0, y + sinf(a1) * r0, z0, (float)(i + 1) / sides, 1, {0}},
++                   {x + cosf(a1) * r1, y + sinf(a1) * r1, z1, (float)(i + 1) / sides, 0, {0}},
++                   {x + cosf(a0) * r1, y + sinf(a0) * r1, z1, (float)i / sides, 0, {0}}};
++        lit(&p[0], n, 0.55f, 0.5f, alb, 0, 128); lit(&p[1], n, 0.55f, 0.5f, alb, 0, 128);
++        lit(&p[2], n, 0.8f, 0.8f, alb, 0, 128); lit(&p[3], n, 0.8f, 0.8f, alb, 0, 128);
++        quad(&p[0], &p[1], &p[2], &p[3]);
++    }
++}
++
++static const float leaf_tint[4][3] = {{1, 1, 1}, {0.92f, 1.04f, 0.94f}, {1.04f, 1.02f, 0.86f}, {0.9f, 0.98f, 1.06f}};
++
++static void forest_cell(int cx, int cy, const DoomoCell *c)
++{
++    uint32_t h = hash((uint32_t)(cx * 7919 + cy * 104729));
++    float x = cx * (float)CELL + 32 + (hashf(h) - 0.5f) * 18, y = cy * (float)CELL + 32 + (hashf(h >> 3) - 0.5f) * 14;
++    float z = (float)floor_z(c, cx, cy);
++    const float *alb = leaf_tint[h & 3];
++    crown(x, y, z + 30 + (h >> 5 & 7), 40 + (h >> 9 & 7), 34, h, 2.2f, z, alb, 0);
++    if (h & 0x400) crown(x + (hashf(h >> 11) - 0.5f) * 20, y - 6, z + 62, 26, 22, h ^ 0x55, 2.8f, z, alb, 0);
++}
++
++static void tree_prop(float x, float y, float z, uint32_t seed)
++{
++    const float *alb = leaf_tint[seed & 3];
++    crown(x, y, z + 54, 50, 34, seed, 3.0f, z, alb, 1);
++    crown(x - 12 + (seed & 7), y - 4, z + 86, 38, 28, seed * 3 + 1, 3.6f, z, alb, 1);
++    crown(x + 6, y - 2, z + 112, 24, 22, seed * 7 + 2, 4.0f, z, alb, 1);
++}
++
++/* A hedge: a box with a softened top, open where it joins the next one. */
++static void hedge_cell(int cx, int cy, const DoomoCell *c)
++{
++    float z = (float)floor_z(c, cx, cy), h = 26;
++    int w_join = cell(cx - 1, cy)->wall == TEX_HEDGE, e_join = cell(cx + 1, cy)->wall == TEX_HEDGE;
++    int n_join = cell(cx, cy - 1)->wall == TEX_HEDGE, s_join = cell(cx, cy + 1)->wall == TEX_HEDGE;
++    float x0 = cx * (float)CELL + (w_join ? 0 : 6), x1 = (cx + 1) * (float)CELL - (e_join ? 0 : 6);
++    float y0 = cy * (float)CELL + (n_join ? 0 : 10), y1 = (cy + 1) * (float)CELL - (s_join ? 0 : 10);
++    float b = 7;  /* bevel */
++    float up[3] = {0, 0, 1}, sn[3] = {0, 0.7f, 0.7f}, s[3] = {0, 1, 0}, wn[3] = {-1, 0, 0}, en[3] = {1, 0, 0};
++    WV top[4] = {{x0 + (w_join ? 0 : b), y0, z + h, x0 / 40, y0 / 40, {0}}, {x1 - (e_join ? 0 : b), y0, z + h, x1 / 40, y0 / 40, {0}},
++                 {x1 - (e_join ? 0 : b), y1 - (s_join ? 0 : b), z + h, x1 / 40, y1 / 40, {0}}, {x0 + (w_join ? 0 : b), y1 - (s_join ? 0 : b), z + h, x0 / 40, y1 / 40, {0}}};
++    for (int i = 0; i < 4; ++i) lit(&top[i], up, 1, cloud_shade(top[i].x, top[i].y), WHITE, 0, 128);
++    quad(&top[0], &top[1], &top[2], &top[3]);
++    if (!s_join) {
++        WV f[4] = {{x0 + (w_join ? 0 : b), y1 - b, z + h, x0 / 40, 0, {0}}, {x1 - (e_join ? 0 : b), y1 - b, z + h, x1 / 40, 0, {0}},
++                   {x1, y1, z + h - b, x1 / 40, b / 40, {0}}, {x0, y1, z + h - b, x0 / 40, b / 40, {0}}};
++        for (int i = 0; i < 4; ++i) lit(&f[i], sn, 0.95f, 0.9f, WHITE, 0, 128);
++        quad(&f[0], &f[1], &f[2], &f[3]);
++        WV g[4] = {{x0, y1, z + h - b, x0 / 40, b / 40, {0}}, {x1, y1, z + h - b, x1 / 40, b / 40, {0}},
++                   {x1, y1, z, x1 / 40, h / 40, {0}}, {x0, y1, z, x0 / 40, h / 40, {0}}};
++        lit(&g[0], s, 0.9f, 0.9f, WHITE, 0, 128); lit(&g[1], s, 0.9f, 0.9f, WHITE, 0, 128);
++        lit(&g[2], s, 0.5f, 0.6f, WHITE, 0, 128); lit(&g[3], s, 0.5f, 0.6f, WHITE, 0, 128);
++        quad(&g[0], &g[1], &g[2], &g[3]);
++    }
++    if (!w_join && x0 > ex) {
++        WV f[4] = {{x0, y0, z + h - b, y0 / 40, 0, {0}}, {x0, y1, z + h - b, y1 / 40, 0, {0}},
++                   {x0, y1, z, y1 / 40, h / 40, {0}}, {x0, y0, z, y0 / 40, h / 40, {0}}};
++        for (int i = 0; i < 4; ++i) lit(&f[i], wn, i < 2 ? 0.95f : 0.5f, 0.8f, WHITE, 0, 128);
++        quad(&f[0], &f[1], &f[2], &f[3]);
++        WV t2[4] = {{x0 + b, y0, z + h, y0 / 40, 0, {0}}, {x0 + b, y1 - (s_join ? 0 : b), z + h, y1 / 40, 0, {0}},
++                    {x0, y1, z + h - b, y1 / 40, b / 40, {0}}, {x0, y0, z + h - b, y0 / 40, b / 40, {0}}};
++        for (int i = 0; i < 4; ++i) lit(&t2[i], up, 0.95f, 0.9f, WHITE, 0, 128);
++        quad(&t2[0], &t2[1], &t2[2], &t2[3]);
++    }
++    if (!e_join && x1 < ex) {
++        WV f[4] = {{x1, y0, z + h - b, y0 / 40, 0, {0}}, {x1, y1, z + h - b, y1 / 40, 0, {0}},
++                   {x1, y1, z, y1 / 40, h / 40, {0}}, {x1, y0, z, y0 / 40, h / 40, {0}}};
++        for (int i = 0; i < 4; ++i) lit(&f[i], en, i < 2 ? 0.9f : 0.45f, 0.6f, WHITE, 0, 128);
++        quad(&f[0], &f[1], &f[2], &f[3]);
++        WV t2[4] = {{x1 - b, y0, z + h, y0 / 40, 0, {0}}, {x1 - b, y1 - (s_join ? 0 : b), z + h, y1 / 40, 0, {0}},
++                    {x1, y1, z + h - b, y1 / 40, b / 40, {0}}, {x1, y0, z + h - b, y0 / 40, b / 40, {0}}};
++        for (int i = 0; i < 4; ++i) lit(&t2[i], up, 0.9f, 0.85f, WHITE, 0, 128);
++        quad(&t2[0], &t2[1], &t2[2], &t2[3]);
++    }
++}
++
++/* A picket fence panel through the cell, along each direction it joins. */
++static void fence_cell(int cx, int cy, const DoomoCell *c)
++{
++    const T3Rect *r = &t3_fx_rect[FX_FENCE];
++    float z = (float)floor_z(c, cx, cy), h = 30, mx = cx * (float)CELL + 32, my = cy * (float)CELL + 32;
++    int we = cell(cx - 1, cy)->wall == TEX_PICKET_FENCE || cell(cx + 1, cy)->wall == TEX_PICKET_FENCE;
++    int ns = cell(cx, cy - 1)->wall == TEX_PICKET_FENCE || cell(cx, cy + 1)->wall == TEX_PICKET_FENCE;
++    float s0 = r->x / 128.0f, s1 = (r->x + r->w) / 128.0f, t0 = r->y / 128.0f, t1 = (r->y + r->h) / 128.0f;
++    if (we || !ns) {
++        float x0 = cell(cx - 1, cy)->wall == TEX_PICKET_FENCE ? cx * (float)CELL : mx - 8;
++        float x1 = cell(cx + 1, cy)->wall == TEX_PICKET_FENCE ? (cx + 1) * (float)CELL : mx + 8;
++        float n[3] = {0, 1, 0};
++        WV p[4] = {{x0, my, z, s0, t1, {0}}, {x1, my, z, s0 + (s1 - s0) * (x1 - x0) / CELL, t1, {0}},
++                   {x1, my, z + h, s0 + (s1 - s0) * (x1 - x0) / CELL, t0, {0}}, {x0, my, z + h, s0, t0, {0}}};
++        for (int i = 0; i < 4; ++i) lit(&p[i], n, i < 2 ? 0.75f : 1, 0.9f, WHITE, 0, 128);
++        quad(&p[0], &p[1], &p[2], &p[3]);
++    }
++    if (ns) {
++        float y0 = cell(cx, cy - 1)->wall == TEX_PICKET_FENCE ? cy * (float)CELL : my - 8;
++        float y1 = cell(cx, cy + 1)->wall == TEX_PICKET_FENCE ? (cy + 1) * (float)CELL : my + 8;
++        float n[3] = {mx > ex ? -1.0f : 1.0f, 0, 0};
++        WV p[4] = {{mx, y0, z, s0, t1, {0}}, {mx, y1, z, s0 + (s1 - s0) * (y1 - y0) / CELL, t1, {0}},
++                   {mx, y1, z + h, s0 + (s1 - s0) * (y1 - y0) / CELL, t0, {0}}, {mx, y0, z + h, s0, t0, {0}}};
++        for (int i = 0; i < 4; ++i) lit(&p[i], n, i < 2 ? 0.75f : 1, 0.8f, WHITE, 0, 128);
++        quad(&p[0], &p[1], &p[2], &p[3]);
++    }
++}
++
++/* ---- Visible cells ------------------------------------------------------- */
++enum { MAX_VIS = 900 };
++static uint16_t vis_cell[MAX_VIS];
++static int16_t vis_x[MAX_VIS], vis_y[MAX_VIS];
++static unsigned vis_n;
++
++static TownHeightRange heights(void)
++{
++    static const DoomoMap *last;
++    static const DoomoMapDef *def;
++    static TownHeightRange z;
++    if (map != last || map->def != def) {
++        last = map; def = map->def;
++        z = (TownHeightRange){-2 * DOOMO_HEIGHT_STEP, 0};
++        for (int i = 0; i < map->w * map->h; ++i) town_include_cell(&z, &map->cells[i]);
++        z.high += 60;  /* roofs and crowns rise above the eaves */
++    }
++    return z;
++}
++
++static void visible_cells(int vw, int vh)
++{
++    TownFootprint f = town_footprint((int)ex, (int)ey, (int)ez, heights(), vw, vh, (int)(focal / T3_SCALE));
++    vis_n = 0;
++    for (int row = f.first_y - 1; row <= f.last_y + 2 && vis_n < MAX_VIS; ++row) {
++        int half = town_row_half(&f, row) + 40;
++        for (int x = (f.x - half) >> 6; x <= (f.x + half) >> 6 && vis_n < MAX_VIS; ++x) {
++            vis_x[vis_n] = (int16_t)x;
++            vis_y[vis_n] = (int16_t)row;
++            vis_cell[vis_n] = 0;
++            ++vis_n;
++        }
++    }
++    st->cells = vis_n;
++}
++
++/* ---- Water ---------------------------------------------------------------- */
++static float water_z(const DoomoCell *c, int x, int y) { return (float)floor_z(c, x, y) - 2; }
++
++/* The water surface: the art, darkened with depth and brightened towards
++ * the far edge where it reflects more sky; translucent so the mirrored
++ * shore shows through. */
++static void water_cell(int cx, int cy, const DoomoCell *c, float alpha)
++{
++    float z = water_z(c, cx, cy), x0 = cx * (float)CELL, y0 = cy * (float)CELL;
++    float drift = clk * 0.004f;
++    WV w[4];
++    for (int k = 0; k < 4; ++k) {
++        float x = x0 + ((k == 1 || k == 2) ? CELL : 0), y = y0 + (k >= 2 ? CELL : 0);
++        CV probe;
++        w[k] = (WV){x, y, z, x / CELL + drift, y / CELL + drift * 0.6f, {0}};
++        probe = to_cam(&w[k]);
++        float far_k = (probe.d - 700) / 400;
++        far_k = far_k < 0 ? 0 : far_k > 1 ? 1 : far_k;
++        float sky_c[3] = {0.72f + 0.25f * far_k, 0.86f + 0.15f * far_k, 1.0f + 0.1f * far_k};
++        static const float up[3] = {0, 0, 1};
++        float ao, vis;
++        ground_light(x, y, &ao, &vis);
++        lit(&w[k], up, 0.9f, vis * cloud_shade(x, y), sky_c, 0, (int)(alpha * (0.86f + 0.14f * far_k)));
++    }
++    quad(&w[0], &w[1], &w[2], &w[3]);
++}
++
++/* Drifting cloud reflections: the sky is at infinity, so they slide
++ * against the shore as the camera moves (parallax). */
++static void water_sky(int cx, int cy, const DoomoCell *c)
++{
++    float z = water_z(c, cx, cy) + 0.5f, x0 = cx * (float)CELL, y0 = cy * (float)CELL;
++    float k = (day * 0.55f + dusk * 0.45f) * (1 - night);
++    if (k <= 0.02f) return;
++    float u0 = clk * 0.0007f - ex * 0.0011f, v0 = -ey * 0.0006f;
++    uint8_t r = c8(k * (0.9f + dusk * 0.2f) * tint[0]), g = c8(k * (0.9f - dusk * 0.15f) * tint[1]), b = c8(k * 0.95f * tint[2]);
++    WV w[4];
++    for (int i = 0; i < 4; ++i) {
++        float x = x0 + ((i == 1 || i == 2) ? CELL : 0), y = y0 + (i >= 2 ? CELL : 0);
++        w[i] = (WV){x, y, z, x / 420.0f + u0, y / 300.0f + v0, {r, g, b, 70}};
++    }
++    quad(&w[0], &w[1], &w[2], &w[3]);
++}
++
++/* ---- Billboards and models ---------------------------------------------- */
++static int prop_of(const DoomoImage *img)
++{
++    for (unsigned i = 0; i < prop_n; ++i) if (prop_img[i] == img) return prop_kind[i];
++    return P_NONE;
++}
++
++static void sprite_screen(const DoomoBillboard *b, int mirror_z, int *ok, float out_v[4][3], float uv[4],
++                          const T3Tex **tex, float *ground_out)
++{
++    const DoomoImage *im = b->img;
++    *ok = 0;
++    if (!im || !im->pix || !im->w || !im->h) return;
++    float x = b->x / 65536.0f, y = b->y / 65536.0f, z = b->z / 65536.0f;
++    int cx = (b->x >> 16) >> 6, cy = (b->y >> 16) >> 6;
++    const DoomoCell *c = cell(cx, cy);
++    float ground = (float)floor_z(c, cx, cy);
++    *ground_out = ground;
++    float scale = 3.0f * (b->scale ? b->scale : 256) / 256.0f;
++    WV fw = {x, y, z < ground ? z : ground, 0, 0, {0}};
++    if (mirror_z) fw.z = 2 * water_z(cell(cx, cy + 1), cx, cy + 1) - fw.z;
++    CV p = to_cam(&fw);
++    if (p.d < NEAR || y >= ey) return;
++    float ratio = focal / p.d;
++    float fx = scx + p.vx * ratio, fy = scy + p.vy * ratio;
++    if (z > ground) fy += (mirror_z ? 1 : -1) * (z - ground) * 0.75f * ratio;
++    float width = im->w * scale * ratio, height = im->h * scale * ratio;
++    float left = fx - width * 0.5f;
++    float top = mirror_z ? fy : fy - height, bottom = mirror_z ? fy + height : fy;
++    if (left > clip_r || left + width < clip_l || top > clip_b || bottom < clip_t) return;
++    /* Depth of the vertical plane through the feet, per screen row. */
++    float rz[2];
++    for (int k = 0; k < 2; ++k) {
++        float sy = k ? bottom : top, a = (sy - scy) / focal, ry = -CP + SP * a;
++        float d = ry < -1e-4f ? (y - ey) / ry : 1e6f;
++        if (d < NEAR) d = NEAR;
++        rz[k] = ZK / d;
++    }
++    float tpp;
++    *tex = t3_sprite_tex(im, uv, &tpp);
++    if (b->flags & BB_FLIPX) { float s = uv[0]; uv[0] = uv[2]; uv[2] = s; }
++    if (mirror_z) { float s = uv[1]; uv[1] = uv[3]; uv[3] = s; }
++    out_v[0][0] = left; out_v[0][1] = top; out_v[0][2] = rz[0];
++    out_v[1][0] = left + width; out_v[1][1] = bottom; out_v[1][2] = rz[1];
++    out_v[2][0] = fog_of(p.d);
++    *ok = 1;
++}
++
++static void emit_screen_quad(float l, float t, float r, float b, float zt, float zb, const float uv[4],
++                             const uint8_t col[4], uint8_t fog)
++{
++    H3Vert v[4];
++    float s0 = uv[0] / 512.0f, t0 = uv[1] / 512.0f, s1 = uv[2] / 512.0f, t1 = uv[3] / 512.0f;
++    v[0] = (H3Vert){l, t, s0, t0, 1, (uint32_t)zt, col[0], col[1], col[2], col[3], fog};
++    v[1] = (H3Vert){r, t, s1, t0, 1, (uint32_t)zt, col[0], col[1], col[2], col[3], fog};
++    v[2] = (H3Vert){r, b, s1, t1, 1, (uint32_t)zb, col[0], col[1], col[2], col[3], fog};
++    v[3] = (H3Vert){l, b, s0, t1, 1, (uint32_t)zb, col[0], col[1], col[2], col[3], fog};
++    h3_vert(pk, &v[0]); h3_vert(pk, &v[1]); h3_vert(pk, &v[2]);
++    h3_vert(pk, &v[0]); h3_vert(pk, &v[2]); h3_vert(pk, &v[3]);
++    st->vertices += 6;
++    st->triangles += 2;
++}
++
++static void draw_billboard(const DoomoBillboard *b, int translucent_pass, int mirror)
++{
++    int ok;
++    float v[4][3], uv[4], ground;
++    const T3Tex *tex;
++    int tr = (b->flags & BB_TRANSLUCENT) != 0;
++    if (tr != translucent_pass && !mirror) return;
++    sprite_screen(b, mirror, &ok, v, uv, &tex, &ground);
++    if (!ok) return;
++    uint8_t col[4] = {128, 128, 128, (uint8_t)(tr ? 0x48 : 0x80)};
++    if (!(b->flags & BB_FULLBRIGHT)) point_light(b->x / 65536.0f, b->y / 65536.0f, col, b->light);
++    else { uint8_t k = (uint8_t)(128 + b->light * 4); col[0] = col[1] = col[2] = k; }
++    if (mirror) { col[0] = (uint8_t)(col[0] * 3 / 4); col[1] = (uint8_t)(col[1] * 3 / 4); col[2] = (uint8_t)(col[2] * 4 / 5); }
++    bind(tex, tr ? M_BLEND : M_CUTOUT, 1, H3_TRI);
++    emit_screen_quad(v[0][0], v[0][1], v[1][0], v[1][1], v[0][2], v[1][2], uv, col, (uint8_t)v[2][0]);
++    ++st->sprites;
++}
++
++/* A soft contact shadow on the ground (darken, no depth write). */
++static void ground_blob(float x, float y, float z, float rx, float ry, float strength, int fx)
++{
++    const T3Rect *r = &t3_fx_rect[fx];
++    float s0 = r->x / 128.0f, t0 = r->y / 128.0f, s1 = (r->x + r->w) / 128.0f, t1 = (r->y + r->h) / 128.0f;
++    uint8_t a = c8(strength);
++    WV p[4] = {{x - rx, y - ry, z, s0, t0, {0, 0, 0, a}}, {x + rx, y - ry, z, s1, t0, {0, 0, 0, a}},
++               {x + rx, y + ry, z, s1, t1, {0, 0, 0, a}}, {x - rx, y + ry, z, s0, t1, {0, 0, 0, a}}};
++    quad(&p[0], &p[1], &p[2], &p[3]);
++    ++st->shadows;
++}
++static void ground_glow(float x, float y, float z, float r, const float rgb[3], float k)
++{
++    const T3Rect *q = &t3_fx_rect[FX_GLOW];
++    float s0 = q->x / 128.0f, t0 = q->y / 128.0f, s1 = (q->x + q->w) / 128.0f, t1 = (q->y + q->h) / 128.0f;
++    uint8_t cr = c8(rgb[0] * k), cg = c8(rgb[1] * k), cb = c8(rgb[2] * k);
++    WV p[4] = {{x - r, y - r, z, s0, t0, {cr, cg, cb, 128}}, {x + r, y - r, z, s1, t0, {cr, cg, cb, 128}},
++               {x + r, y + r, z, s1, t1, {cr, cg, cb, 128}}, {x - r, y + r, z, s0, t1, {cr, cg, cb, 128}}};
++    quad(&p[0], &p[1], &p[2], &p[3]);
++}
++
++/* Camera-facing particle: a GS sprite at the depth of its centre. */
++static void particle(float x, float y, float z, float size, int fx, const uint8_t col[4], int flip)
++{
++    WV w = {x, y, z, 0, 0, {0}};
++    CV c = to_cam(&w);
++    if (c.d < NEAR) return;
++    float q = focal / c.d, sx = scx + c.vx * q, sy = scy + c.vy * q, r = size * q * 0.5f;
++    const T3Rect *rc = &t3_fx_rect[fx];
++    if (sx + r < clip_l || sx - r > clip_r || sy + r < clip_t || sy - r > clip_b) return;
++    float aspect = (float)rc->h / rc->w;
++    float s0 = rc->x / 128.0f, s1 = (rc->x + rc->w) / 128.0f, t0 = rc->y / 128.0f, t1 = (rc->y + rc->h) / 128.0f;
++    if (flip) { float s = s0; s0 = s1; s1 = s; }
++    H3Vert a = {sx - r, sy - r * aspect, s0, t0, 1, (uint32_t)(ZK / c.d), col[0], col[1], col[2], col[3], fog_of(c.d)};
++    H3Vert b = a;
++    b.x = sx + r; b.y = sy + r * aspect; b.s = s1; b.t = t1;
++    h3_vert(pk, &a);
++    h3_vert(pk, &b);
++    st->vertices += 2;
++    ++st->particles;
++}
++
++/* ---- Models for the story's props ----------------------------------------- */
++static void ring_wall(float x, float y, float z0, float z1, float r0, float r1, int sides, const float alb[3],
++                      float s_scale, float emit, int alpha, int inner)
++{
++    for (int i = 0; i < sides; ++i) {
++        float a0 = PI2 * i / sides, a1 = PI2 * (i + 1) / sides, am = (a0 + a1) / 2;
++        float sl = (r0 - r1) / (z1 - z0 + 0.01f);
++        float n[3] = {cosf(am) * (inner ? -1 : 1), sinf(am) * (inner ? -1 : 1), sl * (inner ? -1 : 1)};
++        float l = sqrtf(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
++        n[0] /= l; n[1] /= l; n[2] /= l;
++        if (!inner && n[1] < -0.55f && z1 - z0 > 2) continue;
++        if (inner && n[1] > 0.55f) continue;
++        WV p[4] = {{x + cosf(a0) * r0, y + sinf(a0) * r0, z0, a0 * s_scale, (z1 - z0) / 32.0f, {0}},
++                   {x + cosf(a1) * r0, y + sinf(a1) * r0, z0, a1 * s_scale, (z1 - z0) / 32.0f, {0}},
++                   {x + cosf(a1) * r1, y + sinf(a1) * r1, z1, a1 * s_scale, 0, {0}},
++                   {x + cosf(a0) * r1, y + sinf(a0) * r1, z1, a0 * s_scale, 0, {0}}};
++        float vis = cloud_shade(x, y);
++        lit(&p[0], n, 0.7f, vis, alb, emit, alpha); lit(&p[1], n, 0.7f, vis, alb, emit, alpha);
++        lit(&p[2], n, 1.0f, vis, alb, emit, alpha); lit(&p[3], n, 1.0f, vis, alb, emit, alpha);
++        quad(&p[0], &p[1], &p[2], &p[3]);
++    }
++}
++static void disc(float x, float y, float z, float r, int sides, const float alb[3], float s_scale, float s_off,
++                 float emit, int alpha)
++{
++    static const float up[3] = {0, 0, 1};
++    WV c = {x, y, z, x * s_scale + s_off, y * s_scale + s_off * 0.7f, {0}};
++    lit(&c, up, 1, cloud_shade(x, y), alb, emit, alpha);
++    for (int i = 0; i < sides; ++i) {
++        float a0 = PI2 * i / sides, a1 = PI2 * (i + 1) / sides;
++        WV p = {x + cosf(a0) * r, y + sinf(a0) * r, z, 0, 0, {0}}, q = {x + cosf(a1) * r, y + sinf(a1) * r, z, 0, 0, {0}};
++        p.s = p.x * s_scale + s_off; p.t = p.y * s_scale + s_off * 0.7f;
++        q.s = q.x * s_scale + s_off; q.t = q.y * s_scale + s_off * 0.7f;
++        lit(&p, up, 0.9f, cloud_shade(x, y), alb, emit, alpha);
++        lit(&q, up, 0.9f, cloud_shade(x, y), alb, emit, alpha);
++        tri(&c, &p, &q);
++    }
++}
++static void annulus(float x, float y, float z, float r0, float r1, int sides, const float alb[3])
++{
++    static const float up[3] = {0, 0, 1};
++    for (int i = 0; i < sides; ++i) {
++        float a0 = PI2 * i / sides, a1 = PI2 * (i + 1) / sides;
++        WV p[4] = {{x + cosf(a0) * r0, y + sinf(a0) * r0, z, 0, 0, {0}}, {x + cosf(a1) * r0, y + sinf(a1) * r0, z, 0, 0, {0}},
++                   {x + cosf(a1) * r1, y + sinf(a1) * r1, z, 0, 0, {0}}, {x + cosf(a0) * r1, y + sinf(a0) * r1, z, 0, 0, {0}}};
++        for (int k = 0; k < 4; ++k) {
++            p[k].s = p[k].x / 40.0f; p[k].t = p[k].y / 40.0f;
++            lit(&p[k], up, 1, cloud_shade(x, y), alb, 0, 128);
++        }
++        quad(&p[0], &p[1], &p[2], &p[3]);
++    }
++}
++
++typedef struct { float x, y, z; uint32_t seed; uint8_t kind, near_water; } Prop;
++enum { MAX_PROPS = 64 };
++static Prop props[MAX_PROPS];
++static unsigned prop_count;
++
++static const float STONE[3] = {0.95f, 0.93f, 1.04f}, GOLD[3] = {1.0f, 0.78f, 0.42f};
++
++/* The plaza fountain: an octagonal basin, a fluted column, an upper bowl
++ * spilling a ring of water, and the spray (drawn with the particles). */
++static void fountain_stone(const Prop *p)
++{
++    float x = p->x, y = p->y, z = p->z;
++    ring_wall(x, y, z, z + 15, 60, 58, 8, STONE, 0.9f, 0, 128, 0);
++    annulus(x, y, z + 15, 50, 58, 8, STONE);
++    ring_wall(x, y, z + 15, z + 8, 50, 50, 8, STONE, 0.9f, 0, 128, 1);
++    ring_wall(x, y, z + 8, z + 46, 9, 7, 6, STONE, 0.6f, 0, 128, 0);
++    ring_wall(x, y, z + 40, z + 49, 7, 27, 8, GOLD, 0.6f, 0, 128, 0);
++    ring_wall(x, y, z + 49, z + 52, 27, 28, 8, STONE, 0.6f, 0, 128, 0);
++    ring_wall(x, y, z + 52, z + 64, 5, 2, 6, STONE, 0.6f, 0, 128, 0);
++}
++static void fountain_water(const Prop *p)
++{
++    float x = p->x, y = p->y, z = p->z, flow = clk * 0.03f;
++    static const float W[3] = {0.82f, 0.95f, 1.12f};
++    disc(x, y, z + 11, 50, 12, W, 1 / 40.0f, flow * 0.4f, 0.12f, 104);
++    disc(x, y, z + 50, 26, 8, W, 1 / 30.0f, flow, 0.15f, 104);
++    /* the falling curtain: water texture scrolling down */
++    for (int i = 0; i < 10; ++i) {
++        float a0 = PI2 * i / 10, a1 = PI2 * (i + 1) / 10;
++        float n[3] = {cosf((a0 + a1) / 2), sinf((a0 + a1) / 2), 0};
++        if (n[1] < -0.5f) continue;
++        WV q[4] = {{x + cosf(a0) * 28, y + sinf(a0) * 28, z + 50, i * 0.5f, -flow * 3, {0}},
++                   {x + cosf(a1) * 28, y + sinf(a1) * 28, z + 50, (i + 1) * 0.5f, -flow * 3, {0}},
++                   {x + cosf(a1) * 36, y + sinf(a1) * 36, z + 12, (i + 1) * 0.5f, 1 - flow * 3, {0}},
++                   {x + cosf(a0) * 36, y + sinf(a0) * 36, z + 12, i * 0.5f, 1 - flow * 3, {0}}};
++        lit(&q[0], n, 1, 1, W, 0.25f, 92); lit(&q[1], n, 1, 1, W, 0.25f, 92);
++        lit(&q[2], n, 1, 1, W, 0.25f, 56); lit(&q[3], n, 1, 1, W, 0.25f, 56);
++        quad(&q[0], &q[1], &q[2], &q[3]);
++    }
++}
++static void fountain_spray(const Prop *p)
++{
++    uint8_t col[4] = {c8(1.0f * tint[0]), c8(1.0f * tint[1]), c8(1.05f * tint[2]), 120};
++    for (int i = 0; i < 26; ++i) {
++        float period = 34 + (i % 5) * 3, t = fmodf(clk + i * 7.3f, period) / period;
++        float a = i * 2.39996f, sp = 18 + (i % 4) * 4;
++        float x = p->x + cosf(a) * sp * t, y = p->y + sinf(a) * sp * t;
++        float z = p->z + 64 + 40 * t - 52 * t * t;
++        if (z < p->z + 50 && sp * t < 26) continue;
++        particle(x, y, z, 4.5f, FX_DROP, col, 0);
++    }
++    /* splashes where the curtain meets the basin */
++    uint8_t sp_col[4] = {c8(0.9f * tint[0]), c8(0.95f * tint[1]), c8(1.0f * tint[2]), 90};
++    for (int i = 0; i < 10; ++i) {
++        float t = fmodf(clk * 1.3f + i * 11.0f, 20) / 20;
++        float a = PI2 * (i + 0.5f) / 10;
++        particle(p->x + cosf(a) * 37, p->y + sinf(a) * 37, p->z + 13 + t * 7, 6 + t * 5, FX_DROP, sp_col, 0);
++    }
++}
++static void fountain_sparkle(const Prop *p)
++{
++    float k = day * 0.9f + night * 0.5f;
++    for (int i = 0; i < 9; ++i) {
++        uint32_t h = hash((uint32_t)i * 977u + (clk / 9) * 131u);
++        float tw = sinf((clk % 9) / 9.0f * 3.14159f);
++        float a = hashf(h) * PI2, r = 12 + hashf(h >> 4) * 34;
++        uint8_t c = c8(k * tw * 1.2f);
++        uint8_t col[4] = {c, c, c, 128};
++        particle(p->x + cosf(a) * r, p->y + sinf(a) * r, p->z + 12, 7, FX_SPARK, col, 0);
++    }
++}
++
++static const float LAMP_IRON[3] = {0.36f, 0.62f, 0.6f};
++static const float LAMP_LIGHT[3] = {1.0f, 0.78f, 0.46f};
++
++static void lamp_model(const Prop *p)
++{
++    float x = p->x, y = p->y, z = p->z;
++    ring_wall(x, y, z, z + 10, 7, 5, 6, LAMP_IRON, 0.5f, 0, 128, 0);
++    ring_wall(x, y, z + 10, z + 112, 3, 2.4f, 6, LAMP_IRON, 0.5f, 0, 128, 0);
++    /* the curled arm and the lantern hanging from it */
++    float up[3] = {0, 0.3f, 0.95f};
++    WV a[4] = {{x - 1, y, z + 112, 0, 0, {0}}, {x + 16, y, z + 116, 0, 0, {0}}, {x + 16, y, z + 112, 0, 0, {0}}, {x - 1, y, z + 108, 0, 0, {0}}};
++    for (int i = 0; i < 4; ++i) lit(&a[i], up, 1, 1, LAMP_IRON, 0, 128);
++    quad(&a[0], &a[1], &a[2], &a[3]);
++    float glow = night * 1.1f + dusk * 0.4f;
++    ring_wall(x + 16, y, z + 92, z + 108, 6, 6, 6, LAMP_LIGHT, 0.5f, 0.35f + glow, 128, 0);
++    ring_wall(x + 16, y, z + 108, z + 113, 7, 2, 6, LAMP_IRON, 0.5f, 0, 128, 0);
++}
++
++static void bench_model(const Prop *p)
++{
++    static const float WOOD[3] = {0.98f, 0.82f, 0.66f};
++    float x = p->x, y = p->y - 6, z = p->z;
++    float up[3] = {0, 0, 1}, s[3] = {0, 1, 0}, back[3] = {0, 0.85f, 0.5f};
++    for (int k = 0; k < 2; ++k) {
++        float yy = y - 6 + k * 9;
++        WV a[4] = {{x - 44, yy, z + 20, (x - 44) / 48, 0, {0}}, {x + 44, yy, z + 20, (x + 44) / 48, 0, {0}},
++                   {x + 44, yy + 8, z + 20, (x + 44) / 48, 0.15f, {0}}, {x - 44, yy + 8, z + 20, (x - 44) / 48, 0.15f, {0}}};
++        for (int i = 0; i < 4; ++i) lit(&a[i], up, 1, cloud_shade(x, y), WOOD, 0, 128);
++        quad(&a[0], &a[1], &a[2], &a[3]);
++        WV f[4] = {{x - 44, yy + 8, z + 20, (x - 44) / 48, 0, {0}}, {x + 44, yy + 8, z + 20, (x + 44) / 48, 0, {0}},
++                   {x + 44, yy + 8, z + 17, (x + 44) / 48, 0.06f, {0}}, {x - 44, yy + 8, z + 17, (x - 44) / 48, 0.06f, {0}}};
++        for (int i = 0; i < 4; ++i) lit(&f[i], s, 0.8f, 0.8f, WOOD, 0, 128);
++        quad(&f[0], &f[1], &f[2], &f[3]);
++    }
++    for (int k = 0; k < 2; ++k) {
++        float zz = z + 28 + k * 10;
++        WV a[4] = {{x - 44, y - 10 - k * 2, zz + 7, (x - 44) / 48, 0, {0}}, {x + 44, y - 10 - k * 2, zz + 7, (x + 44) / 48, 0, {0}},
++                   {x + 44, y - 8 - k * 2, zz, (x + 44) / 48, 0.12f, {0}}, {x - 44, y - 8 - k * 2, zz, (x - 44) / 48, 0.12f, {0}}};
++        for (int i = 0; i < 4; ++i) lit(&a[i], back, 1, cloud_shade(x, y), WOOD, 0, 128);
++        quad(&a[0], &a[1], &a[2], &a[3]);
++    }
++    for (int k = 0; k < 2; ++k) {
++        float lx = x + (k ? 36 : -36);
++        WV l[4] = {{lx - 3, y + 4, z, 0, 0, {0}}, {lx + 3, y + 4, z, 0, 0, {0}}, {lx + 3, y + 4, z + 20, 0, 0, {0}}, {lx - 3, y + 4, z + 20, 0, 0, {0}}};
++        for (int i = 0; i < 4; ++i) lit(&l[i], s, i < 2 ? 0.6f : 1, 0.8f, LAMP_IRON, 0, 128);
++        quad(&l[0], &l[1], &l[2], &l[3]);
++        WV b2[4] = {{lx - 3, y - 11, z + 20, 0, 0, {0}}, {lx + 3, y - 11, z + 20, 0, 0, {0}}, {lx + 3, y - 11, z + 44, 0, 0, {0}}, {lx - 3, y - 11, z + 44, 0, 0, {0}}};
++        for (int i = 0; i < 4; ++i) lit(&b2[i], s, 0.8f, 0.8f, LAMP_IRON, 0, 128);
++        quad(&b2[0], &b2[1], &b2[2], &b2[3]);
++    }
++}
++
++/* ---- Ambient life ---------------------------------------------------------- */
++static void chimney(const Comp *k, float *x, float *y, float *z0, float *z1)
++{
++    float X0 = k->x0 * (float)CELL, X1 = (k->x1 + 1) * (float)CELL, Y0 = k->y0 * (float)CELL, Y1 = (k->y1 + 1) * (float)CELL;
++    int ax = k->roof == RF_GABLE_X;
++    float half = ax ? (Y1 - Y0) / 2 : (X1 - X0) / 2, rise = half * 0.6f > 44 ? 44 : half * 0.6f;
++    *x = ax ? X0 + (X1 - X0) * 0.7f : (X0 + X1) / 2 + half * 0.4f;
++    *y = ax ? (Y0 + Y1) / 2 - half * 0.4f : Y0 + (Y1 - Y0) * 0.3f;
++    *z0 = k->top + rise * 0.5f;
++    *z1 = k->top + rise + 18;
++}
++
++static void chimneys(int pass_tex)
++{
++    if (pass_tex != TEX_PASTEL_BRICK) return;
++    for (unsigned i = 0; i < comp_count; ++i) {
++        const Comp *k = &comps[i];
++        if (k->seen != frame_no || !(k->flags & CF_CHIMNEY)) continue;
++        float x, y, z0, z1;
++        chimney(k, &x, &y, &z0, &z1);
++        float s[3] = {0, 1, 0}, w[3] = {-1, 0, 0}, e[3] = {1, 0, 0}, up[3] = {0, 0, 1};
++        float r = 8;
++        WV f[4] = {{x - r, y + r, z0, (x - r) / 32, (z1 - z0) / 32, {0}}, {x + r, y + r, z0, (x + r) / 32, (z1 - z0) / 32, {0}},
++                   {x + r, y + r, z1, (x + r) / 32, 0, {0}}, {x - r, y + r, z1, (x - r) / 32, 0, {0}}};
++        for (int j = 0; j < 4; ++j) lit(&f[j], s, 0.9f, 1, WHITE, 0, 128);
++        quad(&f[0], &f[1], &f[2], &f[3]);
++        float sx = x > ex ? x - r : x + r;
++        WV g[4] = {{sx, y - r, z0, (y - r) / 32, (z1 - z0) / 32, {0}}, {sx, y + r, z0, (y + r) / 32, (z1 - z0) / 32, {0}},
++                   {sx, y + r, z1, (y + r) / 32, 0, {0}}, {sx, y - r, z1, (y - r) / 32, 0, {0}}};
++        for (int j = 0; j < 4; ++j) lit(&g[j], x > ex ? w : e, 0.9f, 1, WHITE, 0, 128);
++        quad(&g[0], &g[1], &g[2], &g[3]);
++        WV t[4] = {{x - r - 1, y - r - 1, z1, 0, 0, {0}}, {x + r + 1, y - r - 1, z1, 0.5f, 0, {0}},
++                   {x + r + 1, y + r + 1, z1, 0.5f, 0.5f, {0}}, {x - r - 1, y + r + 1, z1, 0, 0.5f, {0}}};
++        for (int j = 0; j < 4; ++j) lit(&t[j], up, 0.6f, 1, WHITE, 0, 128);
++        quad(&t[0], &t[1], &t[2], &t[3]);
++    }
++}
++
++static void smoke(void)
++{
++    for (unsigned i = 0; i < comp_count; ++i) {
++        const Comp *k = &comps[i];
++        if (k->seen != frame_no || !(k->flags & CF_CHIMNEY)) continue;
++        float x, y, z0, z1;
++        chimney(k, &x, &y, &z0, &z1);
++        for (int j = 0; j < 6; ++j) {
++            float t = fmodf(clk + j * 13.0f + i * 5.0f, 78) / 78;
++            float g = (0.75f * day + 0.35f * night + 0.6f * dusk);
++            uint8_t col[4] = {c8(g * tint[0]), c8(g * tint[1]), c8((g + 0.05f) * tint[2]), (uint8_t)(110 * (1 - t))};
++            particle(x + t * 38 + sinf(t * 6 + j) * 5, y - t * 10, z1 + 4 + t * 64, 12 + t * 26, FX_SMOKE, col, j & 1);
++        }
++    }
++}
++
++static void flags_cloth(void)
++{
++    const T3Rect *r = &t3_fx_rect[FX_FLAG];
++    for (unsigned i = 0; i < comp_count; ++i) {
++        const Comp *k = &comps[i];
++        if (k->seen != frame_no || !(k->flags & CF_FLAG)) continue;
++        float X0 = k->x0 * (float)CELL, X1 = (k->x1 + 1) * (float)CELL, Y0 = k->y0 * (float)CELL, Y1 = (k->y1 + 1) * (float)CELL;
++        int ax = k->roof == RF_GABLE_X;
++        float half = ax ? (Y1 - Y0) / 2 : (X1 - X0) / 2, rise = half * 0.6f > 44 ? 44 : half * 0.6f;
++        float x = ax ? X0 + 10 : (X0 + X1) / 2, y = ax ? (Y0 + Y1) / 2 : Y1 - 10, z = k->top + rise - (ax ? 3 : 2);
++        float s[3] = {0, 1, 0};
++        WV pole[4] = {{x - 1.2f, y, z, 0, 0, {0}}, {x + 1.2f, y, z, 0, 0, {0}}, {x + 1.2f, y, z + 46, 0, 0, {0}}, {x - 1.2f, y, z + 46, 0, 0, {0}}};
++        for (int j = 0; j < 4; ++j) lit(&pole[j], s, 1, 1, paint(PAL_GRAY_L), 0, 128);
++        bind(0, M_OPAQUE, 0, H3_TRI);
++        quad(&pole[0], &pole[1], &pole[2], &pole[3]);
++        bind(t3_fx_tex(), M_OPAQUE, 1, H3_TRI);
++        WV cl[2][5];
++        for (int j = 0; j < 5; ++j) for (int row = 0; row < 2; ++row) {
++            float u = j / 4.0f, wave = sinf(clk * 0.22f - u * 4.2f + i) * 4.5f * u;
++            WV *w = &cl[row][j];
++            w->x = x + u * 30; w->y = y + wave; w->z = z + 44 - row * 18 - u * u * 3;
++            w->s = (r->x + 1 + u * (r->w - 2)) / 128.0f; w->t = (r->y + 1 + row * (r->h - 2)) / 128.0f;
++            float n[3] = {0, 1, 0};
++            lit(w, n, 0.85f + 0.15f * cosf(clk * 0.22f - u * 4.2f), 1, WHITE, 0, 128);
++        }
++        for (int j = 0; j < 4; ++j) quad(&cl[0][j], &cl[0][j + 1], &cl[1][j + 1], &cl[1][j]);
++    }
++}
++
++static void birds(void)
++{
++    if (hell || day < 0.45f) return;
++    uint8_t col[4] = {c8(0.9f * tint[0]), c8(0.9f * tint[1]), c8(0.95f * tint[2]), 128};
++    for (int f = 0; f < 2; ++f) {
++        float span = 3400, t = fmodf(clk * (2.4f + f * 0.7f) + f * 1700, span);
++        float fx = ex - 1400 + t, fy = ey - 900 - f * 260 + sinf(clk * 0.01f + f) * 120, fz = 190 + f * 40;
++        for (int b = 0; b < 5; ++b) {
++            float ox = -b * 26 + (b & 1) * 8, oy = (b & 1 ? 1 : -1) * b * 14;
++            float bob = sinf(clk * 0.2f + b) * 4;
++            int frame = ((clk + b * 3) >> 2) & 1;
++            particle(fx + ox, fy + oy, fz + bob, 20, frame ? FX_BIRD1 : FX_BIRD0, col, 0);
++        }
++    }
++}
++
++static void bird_shadows(void)
++{
++    if (hell || day < 0.45f) return;
++    for (int f = 0; f < 2; ++f) {
++        float span = 3400, t = fmodf(clk * (2.4f + f * 0.7f) + f * 1700, span);
++        float fx = ex - 1400 + t, fy = ey - 900 - f * 260 + sinf(clk * 0.01f + f) * 120, fz = 190 + f * 40;
++        for (int b = 0; b < 5; ++b) {
++            float ox = -b * 26 + (b & 1) * 8, oy = (b & 1 ? 1 : -1) * b * 14;
++            float sx = fx + ox - sun_dir[0] / sun_dir[2] * fz, sy = fy + oy - sun_dir[1] / sun_dir[2] * fz;
++            int gx = (int)floorf(sx / CELL), gy = (int)floorf(sy / CELL);
++            const DoomoCell *c = cell(gx, gy);
++            if (c->wall) continue;
++            ground_blob(sx, sy, (float)floor_z(c, gx, gy) + 1, 8, 5, 0.22f * day, FX_BLOB);
++        }
++    }
++}
++
++static void butterflies(void)
++{
++    if (hell || day < 0.5f) return;
++    unsigned shown = 0;
++    for (unsigned i = 0; i < vis_n && shown < 7; ++i) {
++        const DoomoCell *c = cell(vis_x[i], vis_y[i]);
++        if (c->wall || c->floor_tex != TEX_FLOWERS) continue;
++        uint32_t h = hash((uint32_t)(vis_x[i] * 31 + vis_y[i] * 1009));
++        if (h & 3) continue;
++        float t = clk * 0.05f + hashf(h) * 10;
++        float x = vis_x[i] * (float)CELL + 32 + sinf(t * 1.3f) * 22 + sinf(t * 3.1f) * 6;
++        float y = vis_y[i] * (float)CELL + 32 + cosf(t * 0.9f) * 18;
++        float z = (float)floor_z(c, vis_x[i], vis_y[i]) + 14 + sinf(t * 2.2f) * 7;
++        uint8_t col[4] = {c8(1.05f * tint[0]), c8(1.05f * tint[1]), c8(1.05f * tint[2]), 128};
++        particle(x, y, z, 10, ((clk + h) / 3) & 1 ? FX_FLY1 : FX_FLY0, col, (h >> 4) & 1);
++        ++shown;
++    }
++}
++
++static void falling_leaves(void)
++{
++    unsigned shown = 0;
++    for (unsigned i = 0; i < prop_count && shown < 10; ++i) {
++        const Prop *p = &props[i];
++        if (p->kind != P_TREE) continue;
++        for (int j = 0; j < 2; ++j) {
++            float period = 150 + (p->seed >> 3 & 63);
++            float t = fmodf(clk + j * 75 + (p->seed & 255), period) / period;
++            float x = p->x - 30 + (j * 50) + t * 55 + sinf(t * 12 + j) * 10;
++            float y = p->y + 6 - t * 10;
++            float z = p->z + 100 - t * 100;
++            uint8_t g = c8(0.6f * night + 1.0f * day + 0.8f * dusk);
++            uint8_t col[4] = {(uint8_t)(g * tint[0]), (uint8_t)(g * tint[1]), (uint8_t)(g * tint[2]), 128};
++            particle(x, y, z, 7 + 2 * sinf(clk * 0.3f + j), (j & 1) ? FX_PETAL : FX_LEAF, col, ((clk >> 3) + j) & 1);
++            ++shown;
++        }
++    }
++}
++
++static void fireflies(void)
++{
++    if (night < 0.4f || hell) return;
++    unsigned shown = 0;
++    for (unsigned i = 0; i < vis_n && shown < 14; ++i) {
++        const DoomoCell *c = cell(vis_x[i], vis_y[i]);
++        if (c->wall || (c->floor_tex != TEX_GRASS && c->floor_tex != TEX_FLOWERS && c->floor_tex)) continue;
++        uint32_t h = hash((uint32_t)(vis_x[i] * 131 + vis_y[i] * 7));
++        if (h % 5) continue;
++        float t = clk * 0.03f + hashf(h) * 20;
++        float blink = sinf(clk * 0.12f + hashf(h >> 5) * 6);
++        if (blink < 0) continue;
++        uint8_t k = c8(blink * night * 1.4f);
++        uint8_t col[4] = {(uint8_t)(k * 0.85f), k, (uint8_t)(k * 0.35f), 128};
++        particle(vis_x[i] * (float)CELL + 32 + sinf(t) * 24, vis_y[i] * (float)CELL + 32 + cosf(t * 1.3f) * 20,
++                 (float)floor_z(c, vis_x[i], vis_y[i]) + 18 + sinf(t * 2) * 8, 9, FX_GLOW, col, 0);
++        ++shown;
++    }
++}
++
++static void hell_life(void)
++{
++    unsigned shown = 0;
++    for (unsigned i = 0; i < vis_n && shown < 24; ++i) {
++        const DoomoCell *c = cell(vis_x[i], vis_y[i]);
++        int lava = !c->wall && (c->floor_tex == TEX_LAVA || (c->flags & CELL_LAVA));
++        int vape = c->wall == TEX_VAPE_CLOUD_WALL;
++        if (!lava && !vape) continue;
++        uint32_t h = hash((uint32_t)(vis_x[i] * 71 + vis_y[i] * 113));
++        if (h & 1) continue;
++        float period = 60 + (h >> 4 & 31), t = fmodf(clk + (h & 255), period) / period;
++        float x = vis_x[i] * (float)CELL + 32 + (hashf(h >> 7) - 0.5f) * 40, y = vis_y[i] * (float)CELL + 32;
++        if (lava) {
++            uint8_t col[4] = {255, (uint8_t)(170 - t * 90), 60, (uint8_t)(128 * (1 - t))};
++            particle(x + sinf(t * 9) * 6, y, (float)floor_z(c, vis_x[i], vis_y[i]) + t * 90, 5, FX_GLOW, col, 0);
++        } else {
++            uint8_t col[4] = {c8(0.7f), c8(0.45f), c8(0.85f), (uint8_t)(70 * (1 - t))};
++            particle(x - t * 30, y + 20, (float)wall_top(c) + t * 50, 30 + t * 30, FX_SMOKE, col, h & 1);
++        }
++        ++shown;
++    }
++}
++
++static void water_glints(void)
++{
++    float k = day * 0.8f + dusk * 0.6f;
++    if (k < 0.1f) return;
++    unsigned shown = 0;
++    for (unsigned i = 0; i < vis_n && shown < 22; ++i) {
++        const DoomoCell *c = cell(vis_x[i], vis_y[i]);
++        if (!is_water(c)) continue;
++        uint32_t h = hash((uint32_t)(vis_x[i] * 3 + vis_y[i] * 101) + (clk / 12) * 7u);
++        if (h & 3) continue;
++        float tw = sinf((clk % 12) / 12.0f * 3.14159f);
++        uint8_t v = c8(k * tw * (dusk > 0.3f ? 1.0f : 0.9f));
++        uint8_t col[4] = {v, (uint8_t)(v * (1 - dusk * 0.3f)), (uint8_t)(v * (1 - dusk * 0.5f)), 128};
++        particle(vis_x[i] * (float)CELL + hashf(h) * 64, vis_y[i] * (float)CELL + hashf(h >> 8) * 64,
++                 water_z(c, vis_x[i], vis_y[i]) + 1, 8 + hashf(h >> 16) * 6, FX_SPARK, col, 0);
++        ++shown;
++    }
++}
++
++/* ---- Frame ---------------------------------------------------------------- */
++static void setup_light(const DoomoOverworldView *v)
++{
++    int d = v->daylight > 15 ? 15 : v->daylight;
++    day = (d - 5) / 9.0f;
++    day = day < 0 ? 0 : day > 1 ? 1 : day;
++    night = 1 - day;
++    dusk = 1 - fabsf(d - 9.0f) / 3.5f;
++    dusk = dusk < 0 ? 0 : dusk;
++    static const float amb_d[3] = {0.60f, 0.62f, 0.68f}, sun_d[3] = {0.60f, 0.56f, 0.48f};
++    static const float amb_n[3] = {0.28f, 0.32f, 0.50f}, sun_n[3] = {0.14f, 0.17f, 0.28f};
++    static const float amb_k[3] = {0.56f, 0.46f, 0.56f}, sun_k[3] = {0.80f, 0.48f, 0.34f};
++    static const float fog_d[3] = {0.74f, 0.82f, 0.90f}, fog_n[3] = {0.10f, 0.12f, 0.26f}, fog_k[3] = {0.80f, 0.60f, 0.66f};
++    for (int k = 0; k < 3; ++k) {
++        amb[k] = amb_n[k] + (amb_d[k] - amb_n[k]) * day;
++        sun[k] = sun_n[k] + (sun_d[k] - sun_n[k]) * day;
++        fogc[k] = fog_n[k] + (fog_d[k] - fog_n[k]) * day;
++        amb[k] += (amb_k[k] - amb[k]) * dusk * 0.6f;
++        sun[k] += (sun_k[k] - sun[k]) * dusk * 0.7f;
++        fogc[k] += (fog_k[k] - fogc[k]) * dusk * 0.6f;
++        tint[k] = 1;
++    }
++    float lvl = v->tint ? (v->tint_level > 16 ? 16 : v->tint_level) / 16.0f * 1.6f : 0;
++    if (lvl > 1) lvl = 1;
++    static const float tints[TINT_COUNT][3] = {{1, 1, 1}, {1.08f, 0.62f, 0.62f}, {1.1f, 0.96f, 0.62f},
++                                               {0.72f, 1.04f, 0.72f}, {0.88f, 0.66f, 1.06f}, {0.6f, 0.62f, 0.92f}};
++    int t = v->tint < TINT_COUNT ? v->tint : 0;
++    for (int k = 0; k < 3; ++k) {
++        tint[k] = 1 + (tints[t][k] - 1) * lvl;
++        fogc[k] *= 1 + (tints[t][k] - 1) * lvl * 1.4f;
++    }
++    hell = map->def && map->sky == SKY_HELL;
++    if (t == TINT_PURPLE && lvl > 0.3f) hell = hell || (v->tint_level >= 4 && map->sky != SKY_PASTEL_DAY);
++    cloud_amount = day * (hell ? 0.4f : 1.0f);
++    fog_near = 760; fog_far = 1450; fog_max = 0.30f + night * 0.25f + (t ? lvl * 0.2f : 0);
++}
++
++static void collect_props(const DoomoOverworldView *v)
++{
++    prop_count = 0;
++    for (int i = 0; i < v->sprite_count && prop_count < MAX_PROPS; ++i) {
++        const DoomoBillboard *b = &v->sprites[i];
++        int k = prop_of(b->img);
++        if (!k) continue;
++        Prop *p = &props[prop_count++];
++        int cx = (b->x >> 16) >> 6, cy = (b->y >> 16) >> 6;
++        p->x = b->x / 65536.0f; p->y = b->y / 65536.0f - 8;  /* the story adds 8 to put feet in front */
++        p->z = (float)floor_z(cell(cx, cy), cx, cy);
++        p->seed = hash((uint32_t)(b->x ^ (b->y << 3)));
++        p->kind = (uint8_t)k;
++        p->near_water = is_water(cell(cx, cy + 1)) || is_water(cell(cx + 1, cy)) || is_water(cell(cx - 1, cy));
++    }
++}
++
++static int textures_in_view(int *list, int max)
++{
++    static uint8_t seen[256];
++    int n = 0;
++    memset(seen, 0, sizeof seen);
++    for (unsigned i = 0; i < vis_n; ++i) {
++        int cx = vis_x[i], cy = vis_y[i];
++        const DoomoCell *c = cell(cx, cy);
++        int t[4] = {0, 0, 0, 0};
++        if (is_building(c)) {
++            t[0] = c->wall; t[1] = upper_tex(c->wall, cx, cy);
++            if (comp_of[cy * map->w + cx] == 0xff || comps[comp_of[cy * map->w + cx]].roof == RF_FLAT || (unsigned)cx >= map->w)
++                t[2] = roof_tex(c);
++            else { t[2] = TEX_ROOF_TILES; if (comps[comp_of[cy * map->w + cx]].flags & CF_CHIMNEY) t[3] = TEX_PASTEL_BRICK; }
++        } else if (!is_water(c)) {
++            t[0] = floor_tex_of(c);
++            if (t[0] == TEX_GRASS || t[0] == TEX_FLOWERS) t[1] = TEX_HELL_ROCK;
++            if (c->wall == TEX_HEDGE) t[2] = TEX_HEDGE;
++        }
++        for (int k = 0; k < 4; ++k)
++            if (t[k] > 0 && t[k] < TEX_COUNT && !seen[t[k]] && n < max) { seen[t[k]] = 1; list[n++] = t[k]; }
++    }
++    return n;
++}
++
++static void draw_world(void)
++{
++    int texs[64], nt = textures_in_view(texs, 64);
++    /* mark components seen this frame */
++    for (unsigned i = 0; i < vis_n; ++i) {
++        int cx = vis_x[i], cy = vis_y[i];
++        if ((unsigned)cx < map->w && (unsigned)cy < map->h && comp_of[cy * map->w + cx] != 0xff)
++            comps[comp_of[cy * map->w + cx]].seen = frame_no;
++    }
++    for (int k = 0; k < nt; ++k) {
++        int tex = texs[k];
++        const T3Tex *t = t3_world_tex(tex, map->time);
++        if (!t) continue;
++        bind(t, M_OPAQUE, 0, H3_TRI);
++        for (unsigned i = 0; i < vis_n; ++i) {
++            int cx = vis_x[i], cy = vis_y[i];
++            const DoomoCell *c = cell(cx, cy);
++            if (is_building(c)) {
++                int ci = (unsigned)cx < map->w && (unsigned)cy < map->h ? comp_of[cy * map->w + cx] : 0xff;
++                int flat = ci == 0xff || comps[ci].roof == RF_FLAT;
++                if (flat && roof_tex(c) == tex) flat_roof(cx, cy, c);
++            } else if (!is_water(c) && floor_tex_of(c) == tex) {
++                ground_cell(cx, cy, c);
++            }
++            if (c->wall == TEX_HEDGE && tex == TEX_HEDGE) hedge_cell(cx, cy, c);
++            cell_faces(cx, cy, tex, 0);
++            cell_faces(cx, cy, tex, 1);
++        }
++        for (unsigned i = 0; i < comp_count; ++i)
++            if (comps[i].seen == frame_no && comps[i].roof != RF_FLAT) { gable_roof(&comps[i], tex, 0); gable_roof(&comps[i], tex, 1); }
++        chimneys(tex);
++    }
++}
++
++static void draw_trees(void)
++{
++    const T3Tex *leaves = t3_world_tex(TEX_HEDGE, 0);
++    if (!leaves) return;
++    bind(leaves, M_OPAQUE, 0, H3_TRI);
++    for (unsigned i = 0; i < vis_n; ++i) {
++        const DoomoCell *c = cell(vis_x[i], vis_y[i]);
++        if (c->wall == TEX_TREE) forest_cell(vis_x[i], vis_y[i], c);
++    }
++    for (unsigned i = 0; i < prop_count; ++i)
++        if (props[i].kind == P_TREE) tree_prop(props[i].x, props[i].y, props[i].z, props[i].seed);
++    const T3Tex *bark = t3_world_tex(TEX_WOOD_WALL, 0);
++    if (bark) {
++        bind(bark, M_OPAQUE, 0, H3_TRI);
++        for (unsigned i = 0; i < prop_count; ++i)
++            if (props[i].kind == P_TREE) trunk(props[i].x, props[i].y, props[i].z, props[i].z + 64, 8, 5, 6);
++        for (unsigned i = 0; i < vis_n; ++i) {
++            const DoomoCell *c = cell(vis_x[i], vis_y[i]);
++            if (c->wall != TEX_TREE || cell(vis_x[i], vis_y[i] + 1)->wall == TEX_TREE) continue;
++            uint32_t h = hash((uint32_t)(vis_x[i] * 7919 + vis_y[i] * 104729));
++            float x = vis_x[i] * (float)CELL + 32 + (hashf(h) - 0.5f) * 18, y = vis_y[i] * (float)CELL + 32 + (hashf(h >> 3) - 0.5f) * 14;
++            float z = (float)floor_z(c, vis_x[i], vis_y[i]);
++            trunk(x, y, z, z + 34, 6, 4, 5);
++        }
++    }
++}
++
++static void draw_greenery_ground(void)
++{
++    /* Ground under trees, hedges and fences (they are walls in the map). */
++    const T3Tex *g = t3_world_tex(TEX_GRASS, map->time);
++    if (!g) return;
++    bind(g, M_OPAQUE, 0, H3_TRI);
++    for (unsigned i = 0; i < vis_n; ++i) {
++        const DoomoCell *c = cell(vis_x[i], vis_y[i]);
++        if (!is_greenery(c->wall)) continue;
++        DoomoCell open = *c;
++        open.wall = 0;
++        if (!open.floor_tex || open.floor_tex == c->wall) open.floor_tex = TEX_GRASS;
++        ground_cell(vis_x[i], vis_y[i], &open);
++    }
++}
++
++static void draw_models(void)
++{
++    const T3Tex *stone = t3_world_tex(TEX_COBBLE, 0);
++    for (unsigned i = 0; i < prop_count; ++i) {
++        const Prop *p = &props[i];
++        if (p->kind == P_FOUNTAIN && stone) { bind(stone, M_OPAQUE, 0, H3_TRI); fountain_stone(p); ++st->props3d; }
++    }
++    bind(0, M_OPAQUE, 0, H3_TRI);
++    for (unsigned i = 0; i < prop_count; ++i) {
++        const Prop *p = &props[i];
++        if (p->kind == P_LAMP) { lamp_model(p); ++st->props3d; }
++    }
++    const T3Tex *wood = t3_world_tex(TEX_WOOD_FLOOR, 0);
++    for (unsigned i = 0; i < prop_count; ++i) {
++        const Prop *p = &props[i];
++        if (p->kind == P_BENCH && wood) { bind(wood, M_OPAQUE, 0, H3_TRI); bench_model(p); ++st->props3d; }
++        if (p->kind == P_TREE) ++st->props3d;
++    }
++    const T3Tex *fence = t3_fx_tex();
++    bind(fence, M_CUTOUT, 1, H3_TRI);
++    for (unsigned i = 0; i < vis_n; ++i) {
++        const DoomoCell *c = cell(vis_x[i], vis_y[i]);
++        if (c->wall == TEX_PICKET_FENCE) fence_cell(vis_x[i], vis_y[i], c);
++    }
++}
++
++/* Awnings over storefronts: the art's own striped rows, tilted out. */
++static void awnings(void)
++{
++    for (unsigned i = 0; i < vis_n; ++i) {
++        int cx = vis_x[i], cy = vis_y[i];
++        const DoomoCell *c = cell(cx, cy);
++        if (c->wall != TEX_SHOP_FRONT && c->wall != TEX_CAFE_FRONT) continue;
++        const DoomoCell *s = cell(cx, cy + 1);
++        if (is_building(s)) continue;
++        const T3Tex *t = t3_world_tex(c->wall, map->time);
++        if (!t) continue;
++        bind(t, M_OPAQUE, 0, H3_TRI);
++        float base = (float)floor_z(c, cx, cy), x0 = cx * (float)CELL, x1 = x0 + CELL, y = (cy + 1) * (float)CELL;
++        float v0 = c->wall == TEX_SHOP_FRONT ? 0.0f : 0.19f, v1 = c->wall == TEX_SHOP_FRONT ? 0.17f : 0.34f;
++        float ztop = base + 64 - v0 * 64 + 1, depth = 15, drop = 11;
++        float n[3] = {0, 0.6f, 0.8f}, f[3] = {0, 1, 0};
++        WV a[4] = {{x0, y, ztop, x0 / CELL, v0, {0}}, {x1, y, ztop, x1 / CELL, v0, {0}},
++                   {x1, y + depth, ztop - drop, x1 / CELL, v1, {0}}, {x0, y + depth, ztop - drop, x0 / CELL, v1, {0}}};
++        for (int k = 0; k < 4; ++k) lit(&a[k], n, 1, cloud_shade(a[k].x, a[k].y), WHITE, 0, 128);
++        quad(&a[0], &a[1], &a[2], &a[3]);
++        WV b[4] = {{x0, y + depth, ztop - drop, x0 / CELL, v1 - 0.05f, {0}}, {x1, y + depth, ztop - drop, x1 / CELL, v1 - 0.05f, {0}},
++                   {x1, y + depth, ztop - drop - 5, x1 / CELL, v1, {0}}, {x0, y + depth, ztop - drop - 5, x0 / CELL, v1, {0}}};
++        for (int k = 0; k < 4; ++k) lit(&b[k], f, 0.9f, 1, WHITE, 0, 128);
++        quad(&b[0], &b[1], &b[2], &b[3]);
++        /* the awning's shadow on the wall and pavement */
++        bind(t3_fx_tex(), M_DARKEN, 1, H3_TRI);
++        ground_blob((x0 + x1) / 2, y + 12, base + 1, 30, 12, 0.25f * day, FX_BLOB);
++    }
++}
++
++static void draw_water(void)
++{
++    const T3Tex *w = t3_world_tex(TEX_WATER, map->time);
++    if (!w) return;
++    bind(w, M_BLEND_Z, 0, H3_TRI);
++    for (unsigned i = 0; i < vis_n; ++i) {
++        const DoomoCell *c = cell(vis_x[i], vis_y[i]);
++        if (is_water(c)) water_cell(vis_x[i], vis_y[i], c, 0.84f);
++    }
++    for (unsigned i = 0; i < prop_count; ++i)
++        if (props[i].kind == P_FOUNTAIN) fountain_water(&props[i]);
++    bind(t3_cloud_tex(), M_ADD, 0, H3_TRI);
++    for (unsigned i = 0; i < vis_n; ++i) {
++        const DoomoCell *c = cell(vis_x[i], vis_y[i]);
++        if (is_water(c)) water_sky(vis_x[i], vis_y[i], c);
++    }
++}
++
++/* Mirror images in the water: pier posts, props and residents at the edge. */
++static void draw_reflections(const DoomoOverworldView *v)
++{
++    const T3Tex *wood = t3_world_tex(TEX_WOOD_WALL, 0);
++    if (wood) {
++        bind(wood, M_OPAQUE, 0, H3_TRI);
++        for (unsigned i = 0; i < vis_n; ++i) {
++            int cx = vis_x[i], cy = vis_y[i];
++            const DoomoCell *c = cell(cx, cy);
++            if (c->wall || c->floor_tex != TEX_WOOD_FLOOR) continue;
++            int wet = is_water(cell(cx - 1, cy)) || is_water(cell(cx + 1, cy)) || is_water(cell(cx, cy + 1));
++            if (!wet) continue;
++            float z = (float)floor_z(c, cx, cy);
++            const DoomoCell *wc = is_water(cell(cx, cy + 1)) ? cell(cx, cy + 1) : is_water(cell(cx - 1, cy)) ? cell(cx - 1, cy) : cell(cx + 1, cy);
++            float wl = water_z(wc, 0, 0);
++            for (int k = 0; k < 2; ++k) {
++                float px = cx * (float)CELL + (k ? CELL - 6 : 6), py = (cy + 1) * (float)CELL - 6;
++                trunk(px, py, wl - 30, z, 4, 4, 5);
++                trunk(px, py, 2 * wl - z, wl, 4, 4, 5);
++            }
++        }
++    }
++    for (int i = 0; i < v->sprite_count; ++i) {
++        const DoomoBillboard *b = &v->sprites[i];
++        int cx = (b->x >> 16) >> 6, cy = (b->y >> 16) >> 6;
++        if (prop_of(b->img) || !is_water(cell(cx, cy + 1)) || is_water(cell(cx, cy))) continue;
++        draw_billboard(b, 0, 1);
++    }
++}
++
++static void draw_shadows_and_light(const DoomoOverworldView *v)
++{
++    bind(t3_fx_tex(), M_DARKEN, 1, H3_TRI);
++    for (int i = 0; i < v->sprite_count; ++i) {
++        const DoomoBillboard *b = &v->sprites[i];
++        const DoomoImage *im = b->img;
++        if (!im || !(b->flags & BB_SHADOW) || prop_of(im)) continue;
++        int cx = (b->x >> 16) >> 6, cy = (b->y >> 16) >> 6;
++        const DoomoCell *c = cell(cx, cy);
++        float ground = (float)floor_z(c, cx, cy), z = b->z / 65536.0f;
++        float scale = 3.0f * (b->scale ? b->scale : 256) / 256.0f;
++        int radius = ow_contact_radius(((int)(im->w * scale) * 3 >> 3) + 2, (int)z - (int)ground);
++        if (radius < 1) continue;
++        ground_blob(b->x / 65536.0f, b->y / 65536.0f, ground + 1, radius * 1.15f, radius * 0.75f, 0.55f, FX_BLOB);
++    }
++    for (unsigned i = 0; i < prop_count; ++i) {
++        const Prop *p = &props[i];
++        float sx = -sun_dir[0] / sun_dir[2], sy = -sun_dir[1] / sun_dir[2];
++        float vis = 0.35f + 0.4f * day;
++        if (p->kind == P_TREE) ground_blob(p->x + sx * 70, p->y + sy * 70, p->z + 1, 62, 48, 0.42f * vis, FX_BLOB);
++        if (p->kind == P_FOUNTAIN) ground_blob(p->x + sx * 8, p->y + sy * 8, p->z + 1, 76, 66, 0.5f * vis, FX_BLOB);
++        if (p->kind == P_LAMP) ground_blob(p->x + sx * 40, p->y + sy * 40, p->z + 1, 14, 46, 0.3f * vis, FX_BLOB);
++        if (p->kind == P_BENCH) ground_blob(p->x + sx * 10, p->y + sy * 10 - 4, p->z + 1, 54, 18, 0.45f * vis, FX_BLOB);
++    }
++    bird_shadows();
++    float glow = night * 1.0f + dusk * 0.35f;
++    if (glow > 0.05f) {
++        bind(t3_fx_tex(), M_ADD, 1, H3_TRI);
++        for (unsigned i = 0; i < prop_count; ++i)
++            if (props[i].kind == P_LAMP) ground_glow(props[i].x + 16, props[i].y, props[i].z + 1.5f, 120, LAMP_LIGHT, 0.55f * glow);
++        /* lamp-lit cells of the map glow softly too */
++        for (unsigned i = 0; i < vis_n; ++i) {
++            const DoomoCell *c = cell(vis_x[i], vis_y[i]);
++            if (c->wall || c->light < 14 || is_water(c)) continue;
++            uint32_t h = hash((uint32_t)(vis_x[i] * 17 + vis_y[i] * 59));
++            if (h & 3) continue;
++            ground_glow(vis_x[i] * (float)CELL + 32, vis_y[i] * (float)CELL + 32, (float)floor_z(c, vis_x[i], vis_y[i]) + 1.5f,
++                        80, LAMP_LIGHT, 0.25f * glow);
++        }
++    }
++}
++
++static void draw_window_glow(void)
++{
++    float g = night * 0.95f + dusk * 0.35f;
++    if (g < 0.05f) return;
++    for (unsigned i = 0; i < vis_n; ++i) {
++        const DoomoCell *c = cell(vis_x[i], vis_y[i]);
++        if (!is_building(c) || !t3_has_glow(c->wall)) continue;
++        const T3Tex *t = t3_glow_tex(c->wall, map->time);
++        if (!t) continue;
++        bind(t, M_ADD, 0, H3_TRI);
++        glow_faces(vis_x[i], vis_y[i]);
++    }
++    /* the lanterns' halos */
++    bind(t3_fx_tex(), M_ADD, 1, H3_SPRITE);
++    for (unsigned i = 0; i < prop_count; ++i) {
++        if (props[i].kind != P_LAMP) continue;
++        uint8_t k = c8(g * 0.8f);
++        uint8_t col[4] = {k, (uint8_t)(k * 0.8f), (uint8_t)(k * 0.5f), 128};
++        particle(props[i].x + 16, props[i].y, props[i].z + 100, 70, FX_GLOW, col, 0);
++    }
++}
++
++static void draw_particles(void)
++{
++    bind(t3_fx_tex(), M_BLEND, 1, H3_SPRITE);
++    for (unsigned i = 0; i < prop_count; ++i)
++        if (props[i].kind == P_FOUNTAIN) fountain_spray(&props[i]);
++    smoke();
++    falling_leaves();
++    butterflies();
++    bind(t3_fx_tex(), M_CUTOUT, 1, H3_SPRITE);
++    birds();
++    bind(t3_fx_tex(), M_ADD, 1, H3_SPRITE);
++    for (unsigned i = 0; i < prop_count; ++i)
++        if (props[i].kind == P_FOUNTAIN) fountain_sparkle(&props[i]);
++    water_glints();
++    fireflies();
++    hell_life();
++}
++
++static void background(void)
++{
++    float d = 0.3f + 0.4f * day;
++    uint8_t r = c8(fogc[0] * 0.55f + 0.05f * d), g = c8(fogc[1] * 0.62f + 0.1f * d), b = c8(fogc[2] * 0.75f + 0.12f * d);
++    h3_ad(pk, H3_TEST, h3_test(0, 1, 0, 1));
++    h3_ad(pk, H3_ZBUF, zbuf_value);
++    h3_begin(pk, H3_SPRITE);
++    H3Vert a = {clip_l, clip_t, 0, 0, 1, 0, r, g, b, 128, 255}, c = a;
++    c.x = clip_r; c.y = clip_b;
++    h3_vert(pk, &a);
++    h3_vert(pk, &c);
++    cur.tex = 0; cur.mode = -1;
++}
++
++void t3_frame(H3Packet *p, const DoomoOverworldView *v, unsigned clock, T3Stats *stats)
++{
++    static T3Stats scratch;
++    pk = p;
++    st = stats ? stats : &scratch;
++    memset(st, 0, sizeof *st);
++    unsigned start = p->used;
++    clk = clock;
++    view = v;
++    cur.tex = 0; cur.mode = -1; cur.prim = -1;
++    if (!v || !v->map || !v->map->w || !v->map->h) return;
++    map = v->map;
++    ++frame_no;
++    if (frame_no == 0xffff) frame_no = 1;
++    check_map();
++    int w = v->vw > 0 ? v->vw : 320, h = v->vh > 0 ? v->vh : 240;
++    int vx = v->vw > 0 ? v->vx : 0, vy = v->vh > 0 ? v->vy : 0;
++    clip_l = (float)(vx * T3_SCALE); clip_t = (float)(vy * T3_SCALE);
++    clip_r = (float)((vx + w) * T3_SCALE); clip_b = (float)((vy + h) * T3_SCALE);
++    if (clip_l < 0) clip_l = 0;
++    if (clip_t < 0) clip_t = 0;
++    if (clip_r > H3_W) clip_r = H3_W;
++    if (clip_b > H3_H) clip_b = H3_H;
++    if (clip_r <= clip_l || clip_b <= clip_t) return;
++    ex = v->cx / 65536.0f;
++    int fcx = v->cx >> 22, fcy = v->cy >> 22;
++    float focus_z = ((unsigned)fcx < map->w && (unsigned)fcy < map->h) ? (float)floor_z(cell(fcx, fcy), fcx, fcy) : 0;
++    ey = v->cy / 65536.0f + CP * TOWN_CAMERA_DISTANCE;
++    ez = focus_z + 8.0f + SP * TOWN_CAMERA_DISTANCE;
++    scx = (vx + 0.5f * w) * T3_SCALE;
++    scy = (vy + 0.5f * h) * T3_SCALE;
++    focal = w * T3_SCALE * (0.5f / 0.45f);
++    setup_light(v);
++    h3_ad(p, H3_SCISSOR, (uint64_t)(unsigned)clip_l | (uint64_t)((unsigned)clip_r - 1) << 16 |
++                         (uint64_t)(unsigned)clip_t << 32 | (uint64_t)((unsigned)clip_b - 1) << 48);
++    h3_ad(p, T3_REG_TEXA, T3_TEXA);
++    h3_ad(p, H3_FOGCOL, (uint64_t)c8(fogc[0] * 0.9f) | (uint64_t)c8(fogc[1] * 0.9f) << 8 | (uint64_t)c8(fogc[2] * 0.9f) << 16);
++    h3_ad(p, H3_DTHE, 1);
++    background();
++    visible_cells(w, h);
++    collect_props(v);
++    draw_world();
++    draw_greenery_ground();
++    draw_trees();
++    draw_models();
++    awnings();
++    draw_reflections(v);
++    draw_water();
++    draw_shadows_and_light(v);
++    draw_window_glow();
++    for (int i = 0; i < v->sprite_count; ++i)
++        if (!prop_of(v->sprites[i].img)) draw_billboard(&v->sprites[i], 0, 0);
++    bind(0, M_OPAQUE, 0, H3_TRI);
++    flags_cloth();
++    draw_particles();
++    for (int i = 0; i < v->sprite_count; ++i)
++        if (!prop_of(v->sprites[i].img)) draw_billboard(&v->sprites[i], 1, 0);
++    h3_close(p);
++    h3_ad(p, H3_SCISSOR, (uint64_t)(H3_W - 1) << 16 | (uint64_t)(H3_H - 1) << 48);
++    st->uploads = t3_tex_uploads();
++    st->qwords = p->used - start;
++}
++
++void t3_shade(H3Packet *p, int x, int y, int w, int h, int level)
++{
++    if (level >= 15 || w <= 0 || h <= 0) return;
++    if (level < 0) level = 0;
++    int a = (15 - level) * 128 / 15;
++    h3_ad(p, H3_TEST, h3_test(0, 1, 0, 1));
++    h3_ad(p, H3_ZBUF, zbuf_value | (uint64_t)1 << 32);
++    h3_ad(p, H3_ALPHA, h3_alpha(2, 1, 0, 1, 0));
++    h3_begin(p, H3_SPRITE | H3_ABE);
++    H3Vert a0 = {(float)(x * T3_SCALE), (float)(y * T3_SCALE), 0, 0, 1, 0, 0, 0, 0, (uint8_t)a, 255}, a1 = a0;
++    a1.x = (float)((x + w) * T3_SCALE); a1.y = (float)((y + h) * T3_SCALE);
++    h3_vert(p, &a0);
++    h3_vert(p, &a1);
++    h3_close(p);
++}
++
++unsigned t3_vram_blocks(void) { return t3_tex_blocks(); }
++
++unsigned t3_init(unsigned tbp_base, uint64_t zbuf_reg)
++{
++    zbuf_value = zbuf_reg;
++    baked_def = 0;
++    prop_n = 0;
++    static const struct { int spr; uint8_t kind; } art[] = {
++        {SPR_TREE, P_TREE}, {SPR_LAMP, P_LAMP}, {SPR_BENCH, P_BENCH}, {SPR_FOUNTAIN, P_FOUNTAIN}};
++    for (unsigned i = 0; i < sizeof art / sizeof art[0]; ++i) {
++        int n = sprite_frames(art[i].spr);
++        for (int f = 0; f < n && f < 6 && prop_n < 24; ++f) {
++            const DoomoImage *im = sprite_image(art[i].spr, f);
++            if (!im) continue;
++            prop_img[prop_n] = im;
++            prop_kind[prop_n++] = art[i].kind;
++        }
++    }
++    return t3_tex_init(tbp_base);
++}
+diff --git a/ps2/src/town3d/t3_town.h b/ps2/src/town3d/t3_town.h
+new file mode 100644
+index 00000000..2e7564ae
+--- /dev/null
++++ b/ps2/src/town3d/t3_town.h
+@@ -0,0 +1,56 @@
++/* The original game's PS2 town drawn by the GS (Story mode overworld:
++ * Hellvile Park, HaHaland, the invaded town, the united park).
++ *
++ * It reads the same core world as every other port: the DoomoMap cells
++ * (floors, walls, heights, light, flags), the core 64x64 textures, and
++ * the billboards the story builds each frame (props, residents, the pet,
++ * markers). Nothing is forked. The camera is the shared polygon-town
++ * camera (town_camera.h: 832 units, pitch 660/4096 of a turn), projected
++ * at the full 640x480 frame with a 16-bit Z buffer.
++ *
++ * The renderer writes real GIF packets through hoof3d/h3_gif.h. The PS2
++ * backend (t3_ps2.c) sends them by DMA; the host software GS
++ * (ps2/tests/h3_soft_gs.c) rasterizes the same bytes for previews. */
++#ifndef T3_TOWN_H
++#define T3_TOWN_H
++#include <stdint.h>
++#include "../hoof3d/h3_gif.h"
++#include "doomo/doomo.h"
++
++/* The GS frame is the 320x240 game surface at exactly 2x. */
++enum { T3_SCALE = 2 };
++
++typedef struct {
++    unsigned triangles, clipped, vertices, transforms;
++    unsigned sprites, shadows, particles, props3d, uploads, cells;
++    unsigned qwords;
++} T3Stats;
++
++/* Supplied by the backend: write a w x h rectangle at (x, y) of the
++ * texture at GS block tbp (256-byte units) whose row is width texels
++ * wide. rgba is 0xAABBGGRR with alpha 0x80 = opaque. ct16 asks for
++ * PSMCT16 storage (1-bit alpha: every texel fully opaque or fully clear),
++ * otherwise PSMCT32. */
++void t3_upload(unsigned tbp, unsigned width, unsigned x, unsigned y, unsigned w, unsigned h,
++               const uint32_t *rgba, int ct16);
++
++/* Build the textures (through t3_upload from tbp_base) and the tables.
++ * zbuf_reg is the GS ZBUF value. Returns the first free block after the
++ * town's textures and sprite cache. */
++unsigned t3_init(unsigned tbp_base, uint64_t zbuf_reg);
++
++/* Append one frame of town drawing for the view. clock counts game
++ * ticks (30 Hz) and drives water, wind and ambient life. The viewport
++ * of the view (vx, vy, vw, vh in game pixels) is drawn at 2x. */
++void t3_frame(H3Packet *p, const DoomoOverworldView *v, unsigned clock, T3Stats *stats);
++
++/* Darken a rectangle of the drawn town (game pixels) to colormap light
++ * level 0..15, the way plat_shade_rect darkens the indexed surface. Fades
++ * and the pause dim go through this. */
++void t3_shade(H3Packet *p, int x, int y, int w, int h, int level);
++
++/* Per-frame packet budget (quadwords) the backend reserves. */
++enum { T3_PACKET_QW = 56 * 1024 };
++/* GS VRAM the town needs after tbp_base, in 256-byte blocks. */
++unsigned t3_vram_blocks(void);
++#endif
+diff --git a/ps2/tests/t3_soft_upload.c b/ps2/tests/t3_soft_upload.c
+new file mode 100644
+index 00000000..629b1e60
+--- /dev/null
++++ b/ps2/tests/t3_soft_upload.c
+@@ -0,0 +1,37 @@
++/* Host side of the town's texture uploads: keep every texture the
++ * renderer writes (whole or a rectangle of an atlas) and hand the
++ * complete image to the host software GS, with the CT16 rules the PS2
++ * applies (five bits a channel, one bit of alpha). */
++#include <string.h>
++#include "h3_soft_gs.h"
++#include "../src/town3d/t3_town.h"
++
++enum { MAXT = 64 };
++static struct { unsigned tbp, w; uint32_t *pix; } tex[MAXT];
++static uint32_t store[8 * 1024 * 1024 / 4];
++static unsigned store_used, ntex;
++unsigned long t3_soft_upload_bytes;
++
++void t3_upload(unsigned tbp, unsigned width, unsigned x, unsigned y, unsigned w, unsigned h,
++               const uint32_t *rgba, int ct16)
++{
++    unsigned i;
++    for (i = 0; i < ntex && tex[i].tbp != tbp; ++i) {}
++    if (i == ntex) {
++        if (ntex == MAXT || store_used + width * width > sizeof store / 4) return;
++        tex[i].tbp = tbp; tex[i].w = width; tex[i].pix = store + store_used;
++        memset(tex[i].pix, 0, width * width * 4);
++        store_used += width * width;
++        ++ntex;
++    }
++    for (unsigned r = 0; r < h; ++r) for (unsigned c = 0; c < w; ++c) {
++        uint32_t v = rgba[r * w + c];
++        if (ct16) {
++            uint32_t a = (v >> 24) >= 0x40 ? 0x80u : 0;
++            v = (v & 0xf8f8f8u) | ((v & 0xe0e0e0u) >> 5) | a << 24;
++        }
++        tex[i].pix[(y + r) * width + x + c] = v;
++    }
++    t3_soft_upload_bytes += (unsigned long)w * h * (ct16 ? 2 : 4);
++    h3soft_upload(tbp, width, width, tex[i].pix);
++}
+diff --git a/ps2/tests/town3d_preview.c b/ps2/tests/town3d_preview.c
+new file mode 100644
+index 00000000..556f36f2
+--- /dev/null
++++ b/ps2/tests/town3d_preview.c
+@@ -0,0 +1,139 @@
++/* Host preview of the PS2 GS town. For each named view it draws the
++ * shipping indexed town (ref_overworld.c, shown 2x as the PS2 presents
++ * it) and the GS town (the real GIF packet through the host software GS)
++ * and writes them side by side as a 1280x480 PPM. It prints the per-view
++ * triangle, vertex, transform, packet and GS fill counts, and fails if a
++ * packet does not parse or a view is over budget.
++ * Usage: town3d_preview OUTDIR [view-name] */
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <time.h>
++#include "h3_soft_gs.h"
++#include "../src/town3d/t3_town.h"
++#include "doomo/doomo.h"
++#include "doomo/actor.h"
++#include "doomo/sprites.h"
++#include "doomo/portrait.h"
++#include "native.h"
++
++void plat_overworld(const DoomoOverworldView *v);   /* the indexed town */
++static H3Qword packet[T3_PACKET_QW];
++static DoomoBillboard bb[160];
++static int nbb;
++static uint8_t sheet[H3_H][2 * H3_W][3];
++
++static uint32_t pal(uint8_t i)
++{
++    uint16_t c = doomo_palette[i];
++    return ((c & 31) << 3) | (((c >> 5) & 31) << 3) << 8 | (((c >> 10) & 31) << 3) << 16;
++}
++
++static void add(int x, int y, int z, const DoomoImage *im, int flags)
++{
++    if (!im || nbb >= 160) return;
++    bb[nbb++] = (DoomoBillboard){(fix16)(x * 65536), (fix16)(y * 65536), (fix16)(z * 65536), im, 256, (uint8_t)flags, 0};
++}
++
++static int prop_spr(int type, int *flags)
++{
++    *flags = BB_SHADOW;
++    switch (type) {
++    case THING_PROP_TREE: return SPR_TREE;
++    case THING_PROP_LAMP: return SPR_LAMP;
++    case THING_PROP_BENCH: return SPR_BENCH;
++    case THING_PROP_FOUNTAIN: return SPR_FOUNTAIN;
++    case THING_PROP_BARREL: return SPR_BARREL;
++    case THING_PROP_SKULLS: return SPR_SKULL_PILE;
++    case THING_PROP_TORCH: *flags = BB_FULLBRIGHT; return SPR_TORCH;
++    case THING_PROP_SIGN: return SPR_SIGN;
++    case THING_PROP_FLOWERS: *flags = 0; return SPR_FLOWER_BED;
++    case THING_PROP_MAILBOX: return SPR_MAILBOX;
++    default: return -1;
++    }
++}
++
++typedef struct { const char *name; int map, cx, cy, daylight, crowd, tint, tint_level; } View;
++
++int main(int argc, char **argv)
++{
++    static const View views[] = {
++        {"plaza_day", MAPID_HAHALAND, 34 * 64 + 32, 22 * 64, 15, 6, 0, 0},
++        {"plaza_dusk", MAPID_HAHALAND, 34 * 64 + 32, 22 * 64, 9, 6, 0, 0},
++        {"plaza_night", MAPID_HAHALAND, 34 * 64 + 32, 22 * 64, 4, 6, 0, 0},
++        {"shops", MAPID_HAHALAND, 40 * 64, 17 * 64, 14, 5, 0, 0},
++        {"houses", MAPID_HAHALAND, 10 * 64, 9 * 64, 13, 3, 0, 0},
++        {"pier", MAPID_HAHALAND, 38 * 64 + 64, 56 * 64, 14, 4, 0, 0},
++        {"crowd", MAPID_HAHALAND, 30 * 64, 32 * 64, 15, 24, 0, 0},
++        {"hellvile", MAPID_HELLVILE, 30 * 64, 26 * 64, 11, 6, TINT_PURPLE, 4},
++        {"invaded", MAPID_HAHALAND_INVADED, 34 * 64 + 32, 22 * 64, 11, 6, TINT_RED, 4},
++    };
++    const char *outdir = argc > 1 ? argv[1] : ".";
++    const char *only = argc > 2 ? argv[2] : NULL;
++    NatOptions no = {0};
++    no.w = 320; no.h = 240; no.quiet = 1;
++    nat_init(&no);
++    palette_init();
++    textures_init();
++    h3soft_reset();
++    unsigned end = t3_init(0x2000, (uint64_t)0x1c0 | (uint64_t)0x2 << 24);
++    printf("town textures and sprite cache: %u blocks (%u KiB)\n", end - 0x2000, (end - 0x2000) / 4);
++    int bad = 0;
++    for (unsigned n = 0; n < sizeof views / sizeof views[0]; ++n) {
++        const View *v = &views[n];
++        if (only && strcmp(only, v->name)) continue;
++        map_load(v->map);
++        nbb = 0;
++        const DoomoMapDef *d = doomo_map.def;
++        for (int i = 0; i < d->thing_count; ++i) {
++            int fl, s = prop_spr(d->things[i].type, &fl);
++            if (s < 0) continue;
++            int x = d->things[i].x * 64 + 32, y = d->things[i].y * 64 + 32;
++            if (abs(x - v->cx) > 800 || abs(y - v->cy) > 900) continue;
++            add(x, y + 8, doomo_map.cells[d->things[i].y * doomo_map.w + d->things[i].x].floor_h * 8,
++                sprite_image(s, 0), fl);
++        }
++        /* residents around the focus, the player at it */
++        for (int r = 0; r < v->crowd; ++r) {
++            int ang = r * 2399, dist = r ? 50 + (r * 37) % 260 : 0;
++            int x = v->cx + (int)(dist * __builtin_cos(ang / 1000.0)), y = v->cy + (int)(dist * __builtin_sin(ang / 1000.0) * 0.7);
++            int cx = x >> 6, cy = y >> 6;
++            if ((unsigned)cx >= doomo_map.w || (unsigned)cy >= doomo_map.h || doomo_map.cells[cy * doomo_map.w + cx].wall) continue;
++            const DoomoImage *im = bodyspr_image(r % 24, r & 3, (r >> 2) & 1);
++            add(x, y, doomo_map.cells[cy * doomo_map.w + cx].floor_h * 8, im, BB_SHADOW | ((r & 4) ? BB_FLIPX : 0));
++        }
++        DoomoOverworldView ov = {&doomo_map, (fix16)(v->cx * 65536), (fix16)(v->cy * 65536), 0, 0, 320, 240,
++                                 bb, nbb, (uint8_t)v->daylight, (uint8_t)v->tint, (uint8_t)v->tint_level, 40};
++        memset(nat_fb, 0, 320 * 240);
++        plat_overworld(&ov);
++        for (int y = 0; y < H3_H; ++y) for (int x = 0; x < H3_W; ++x) {
++            uint32_t c = pal(nat_fb[(y / 2) * 320 + x / 2]);
++            for (int k = 0; k < 3; ++k) sheet[y][x][k] = (uint8_t)(c >> (8 * k));
++        }
++        H3Packet p;
++        T3Stats st;
++        h3_packet_reset(&p, packet, T3_PACKET_QW);
++        clock_t t0 = clock();
++        for (int warm = 0; warm < 3; ++warm) { h3_packet_reset(&p, packet, T3_PACKET_QW); t3_frame(&p, &ov, 600 + warm, &st); }
++        clock_t t1 = clock();
++        h3_finish(&p);
++        h3soft_reset();
++        if (p.overflow || !h3soft_run(packet, p.used)) { fprintf(stderr, "%s: bad packet\n", v->name); bad = 1; }
++        if (st.triangles > 9000 || p.used > T3_PACKET_QW - 1024) { fprintf(stderr, "%s: over the town budget\n", v->name); bad = 1; }
++        printf("%-12s tris %5u clipped %3u verts %6u xforms %5u sprites %3u particles %3u props %u shadows %u qwords %6u fill %7lu px (%.2f screens) host %.2f ms\n",
++               v->name, st.triangles, st.clipped, st.vertices, st.transforms, st.sprites, st.particles, st.props3d, st.shadows, p.used,
++               h3soft_pixels, h3soft_pixels / (double)(H3_W * H3_H), (t1 - t0) * 1000.0 / CLOCKS_PER_SEC / 3);
++        for (int y = 0; y < H3_H; ++y) for (int x = 0; x < H3_W; ++x) {
++            uint32_t c = h3soft_frame[y * H3_W + x];
++            for (int k = 0; k < 3; ++k) sheet[y][H3_W + x][k] = (uint8_t)(c >> (8 * k));
++        }
++        char path[512];
++        snprintf(path, sizeof path, "%s/%s.ppm", outdir, v->name);
++        FILE *f = fopen(path, "wb");
++        if (!f) return 2;
++        fprintf(f, "P6\n%d %d\n255\n", 2 * H3_W, H3_H);
++        fwrite(sheet, 1, sizeof sheet, f);
++        fclose(f);
++    }
++    return bad;
++}
+-- 
+2.43.0
+
+
+From b0f291998a425380c84fe89dbd34ab48c97afba8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 00:41:00 +0000
+Subject: [PATCH 2/2] PS2 town: draw Story's town with the GS renderer, EE town
+ kept as PS2_TOWN=soft
+
+plat_overworld builds the town packet and clears the town's rectangle of
+the indexed surface to index 0; game2d.c chains the packet, the fades
+recorded from plat_shade_rect, and the indexed HUD keyed on index 0
+(second CLUT with entry 0 clear, alpha test). Z buffer on for the game.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ ps2/Makefile             |  35 ++++++++-
+ ps2/src/game2d.c         |  30 ++++++++
+ ps2/src/game_main.c      |  12 ++-
+ ps2/src/town3d/t3_hook.h |  13 ++++
+ ps2/src/town3d/t3_ps2.c  | 158 +++++++++++++++++++++++++++++++++++++++
+ ps2/src/town3d/t3_town.h |   2 +-
+ ps2/src/town_gs.c        |  28 +++++++
+ 7 files changed, 271 insertions(+), 7 deletions(-)
+ create mode 100644 ps2/src/town3d/t3_hook.h
+ create mode 100644 ps2/src/town3d/t3_ps2.c
+ create mode 100644 ps2/src/town_gs.c
+
+diff --git a/ps2/Makefile b/ps2/Makefile
+index f079335e..749e0cfc 100644
+--- a/ps2/Makefile
++++ b/ps2/Makefile
+@@ -95,8 +95,22 @@ GAME_CADENCE_FLAGS := -DPS2_CADENCE=1
+ else ifneq ($(PS2_CADENCE),0)
+ $(error PS2_CADENCE must be 0 or 1)
+ endif
++# PS2_TOWN=gs (default) draws the Story town with the GS renderer in
++# src/town3d; PS2_TOWN=soft keeps the EE indexed town (ref_overworld.c).
++PS2_TOWN ?= gs
++ifeq ($(PS2_TOWN),soft)
++GAME_SUFFIX := $(GAME_SUFFIX)_softtown
++TOWN_FLAGS :=
++TOWN_OBJS := build/ref_overworld.o
++else ifeq ($(PS2_TOWN),gs)
++TOWN_FLAGS := -DPS2_TOWN_GS=1
++TOWN_OBJS := build/ref_overworld_soft.o build/town_gs.o build/town3d/t3_town.o build/town3d/t3_tex.o build/town3d/t3_ps2.o
++else
++$(error PS2_TOWN must be gs or soft)
++endif
+ GAME_MAIN := build/game_main$(GAME_SUFFIX).o
+-GAME_OBJS := $(GAME_MAIN) build/game2d.o build/memcard.o build/audio.o build/synth.o build/talkdisc.o build/ref_overworld.o build/ref_view3d.o build/padmap.o $(GAME_CORE_OBJS)
++GAME2D_OBJ := build/game2d$(if $(TOWN_FLAGS),_town).o
++GAME_OBJS := $(GAME_MAIN) $(GAME2D_OBJ) build/memcard.o build/audio.o build/synth.o build/talkdisc.o $(TOWN_OBJS) build/ref_view3d.o build/padmap.o $(GAME_CORE_OBJS)
+ GAME_LIBS := $(EE_LIBS) -laudsrv
+ GAME_BIN := build/doomogachi_ps2_game$(GAME_SUFFIX).elf
+ # CI-only synthetic Start -> Story -> New Story acceptance diagnostic.
+@@ -114,14 +128,14 @@ $(STORY_PROBE_BIN): $(STORY_PROBE_OBJS)
+ 	$(EE_CC) -T$(EE_LINKFILE) $(EE_OPTFLAGS) -o $@ $(STORY_PROBE_OBJS) $(EE_LDFLAGS) $(EXTRA_LDFLAGS) $(GAME_LIBS)
+ build/game_main_story_probe.o: src/game_main.c src/padmap.h src/game2d.h src/scripted_story.h
+ 	@mkdir -p build
+-	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DPS2_SCRIPTED_STORY_PROBE=1 -c $< -o $@
++	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) $(TOWN_FLAGS) -DPS2_SCRIPTED_STORY_PROBE=1 -c $< -o $@
+ # Build the identical diagnostic, except it sends zero synthetic buttons.
+ $(STORY_IDLE_BIN): $(STORY_IDLE_OBJS)
+ 	@mkdir -p $(@D)
+ 	$(EE_CC) -T$(EE_LINKFILE) $(EE_OPTFLAGS) -o $@ $(STORY_IDLE_OBJS) $(EE_LDFLAGS) $(EXTRA_LDFLAGS) $(GAME_LIBS)
+ build/game_main_story_idle.o: src/game_main.c src/padmap.h src/game2d.h src/scripted_story.h
+ 	@mkdir -p build
+-	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DPS2_SCRIPTED_STORY_PROBE=1 -DPS2_STORY_IDLE_CONTROL=1 -c $< -o $@
++	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) $(TOWN_FLAGS) -DPS2_SCRIPTED_STORY_PROBE=1 -DPS2_STORY_IDLE_CONTROL=1 -c $< -o $@
+ # Preserve GAME_BIN (DWARF) for source-level debugging, but put a
+ # separately verified no-DWARF image on the disc to save storage.
+ GAME_DISC_BIN := build/doomogachi_ps2_disc$(GAME_SUFFIX).elf
+@@ -142,11 +156,14 @@ $(GAME_DISC_BIN): $(GAME_BIN) tools/check_disc_elf.py
+ 
+ $(GAME_MAIN): src/game_main.c src/padmap.h src/game2d.h
+ 	@mkdir -p build
+-	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) $(GAME_VIDEO_FLAGS) $(GAME_CADENCE_FLAGS) -c $< -o $@
++	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) $(GAME_VIDEO_FLAGS) $(GAME_CADENCE_FLAGS) $(TOWN_FLAGS) -c $< -o $@
+ 
+ build/game2d.o: src/game2d.c src/game2d.h src/indexed_blit.h src/indexed_present.h
+ 	@mkdir -p build
+ 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -c $< -o $@
++build/game2d_town.o: src/game2d.c src/game2d.h src/indexed_blit.h src/indexed_present.h src/town3d/t3_hook.h
++	@mkdir -p build
++	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DPS2_TOWN_GS=1 -c $< -o $@
+ 
+ build/memcard.o: src/memcard.c src/save_journal.h
+ 	@mkdir -p build
+@@ -172,6 +189,16 @@ build/core/%.o: $(DOOMO_CORE)/%.c
+ build/ref_overworld.o: src/ref_overworld.c src/frame_ref.h src/game2d.h src/town_diagnostics.h $(DOOMO_CORE)/include/doomo/town_camera.h
+ 	@mkdir -p build
+ 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -c $< -o $@
++build/ref_overworld_soft.o: src/ref_overworld.c src/frame_ref.h src/game2d.h src/town_diagnostics.h $(DOOMO_CORE)/include/doomo/town_camera.h
++	@mkdir -p build
++	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -Dplat_overworld=plat_overworld_soft -c $< -o $@
++build/town_gs.o: src/town_gs.c src/town3d/t3_hook.h src/game2d.h
++	@mkdir -p build
++	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -c $< -o $@
++# The GS town (src/town3d) reuses the Hoof field's GIF packet builder.
++build/town3d/%.o: src/town3d/%.c src/town3d/t3_town.h src/town3d/t3_int.h src/hoof3d/h3_gif.h
++	@mkdir -p $(@D)
++	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -c $< -o $@
+ build/ref_view3d.o: src/ref_view3d.c src/frame_ref.h src/game2d.h
+ 	@mkdir -p build
+ 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -c $< -o $@
+diff --git a/ps2/src/game2d.c b/ps2/src/game2d.c
+index 7a096c19..6ba737f1 100644
+--- a/ps2/src/game2d.c
++++ b/ps2/src/game2d.c
+@@ -19,6 +19,13 @@
+ #include "hoof3d/h3_hook.h"
+ void ps2_h3_draw(GSGLOBAL *gs, int new_frame);
+ #endif
++#if defined(PS2_TOWN_GS) && !defined(DOOMO_HOOF_SLICE)
++#define TOWN_GS 1
++#include "town3d/t3_hook.h"
++void ps2_town_draw(GSGLOBAL *gs, int new_frame, unsigned hud_tbp, unsigned hud_tbw, unsigned keyed_cbp);
++static u32 keyed_clut[256] __attribute__((aligned(64)));
++static u32 keyed_clut_vram;
++#endif
+ 
+ enum { W=PS2_GAME_W, H=PS2_GAME_H };
+ uint8_t ps2_indexed_fb[W*H] __attribute__((aligned(64)));
+@@ -73,6 +80,11 @@ void plat_shade_rect(int x,int y,int w,int h,int level)
+     if(level<0)level=0;
+     if(level>=DOOMO_LIGHT_LEVELS)level=DOOMO_LIGHT_LEVELS-1;
+     map=doomo_colormap[level];
++#ifdef TOWN_GS
++    /* Index 0 (the GS town showing through) stays 0; the GS darkens the
++     * town under the same rectangle. */
++    ps2_town_note_shade(x,y,w,h,level);
++#endif
+     if(x<0){w+=x;x=0;}if(y<0){h+=y;y=0;}
+     if(w>W-x)w=W-x;
+     if(h>H-y)h=H-y;
+@@ -212,6 +224,14 @@ int ps2_game2d_init(GSGLOBAL *gs)
+     if(picture.VramClut==GSKIT_ALLOC_ERROR)return 0;
+     for(i=0;i<256;i++)clut[ps2_csm1_slot(i)]=ps2_clut_rgba(doomo_palette[i]);
+     gsKit_texture_send(clut,16,16,picture.VramClut,picture.ClutPSM,1,GS_CLUT_PALLETE);
++#ifdef TOWN_GS
++    /* The same palette with index 0 clear: the HUD over the GS town. */
++    keyed_clut_vram=gsKit_vram_alloc(gs,gsKit_texture_size(16,16,picture.ClutPSM),GSKIT_ALLOC_USERBUFFER);
++    if(keyed_clut_vram==GSKIT_ALLOC_ERROR)return 0;
++    for(i=0;i<256;i++)keyed_clut[i]=clut[i];
++    keyed_clut[ps2_csm1_slot(0)]&=0x00ffffffu;
++    gsKit_texture_send(keyed_clut,16,16,keyed_clut_vram,picture.ClutPSM,1,GS_CLUT_PALLETE);
++#endif
+     gsKit_set_clamp(gs,GS_CMODE_CLAMP);
+     return 1;
+ }
+@@ -283,6 +303,16 @@ void ps2_game2d_present(GSGLOBAL *gs, int upload_frame)
+                                   (float)H3_VIEW_BOTTOM + 72.0f, (float)W, (float)H, 1, tint);
+         return;
+     }
++#endif
++#ifdef TOWN_GS
++    /* A town frame: the GS draws the town at 2x and the indexed HUD is
++     * composited over it with index 0 clear (town3d/t3_ps2.c). */
++    static int town_mode;
++    if (upload_frame) { town_mode = ps2_town_pending; ps2_town_pending = 0; }
++    if (town_mode) {
++        ps2_town_draw(gs, upload_frame, picture.Vram / 256, picture.TBW, keyed_clut_vram / 256);
++        return;
++    }
+ #endif
+     /* Both GS back buffers need a matte outside the fitted game surface:
+      * full-width bands above and below, then the two sides between them. */
+diff --git a/ps2/src/game_main.c b/ps2/src/game_main.c
+index c24dba13..4ad626f5 100644
+--- a/ps2/src/game_main.c
++++ b/ps2/src/game_main.c
+@@ -19,6 +19,10 @@
+ #ifdef HOOF_GS_FIELD
+ int ps2_h3_init(GSGLOBAL *gs);
+ #endif
++#if defined(PS2_TOWN_GS) && !defined(DOOMO_HOOF_SLICE)
++#define TOWN_GS 1
++int ps2_town_init(GSGLOBAL *gs);
++#endif
+ #include "game2d.h"
+ #ifdef DOOMO_HOOF_SLICE
+ #include "../../sequel/slice/game.h"
+@@ -268,8 +272,9 @@ int main(void)
+      * 32-bit display double buffers on a real 4 MiB GS. */
+     gs->PSM=GS_PSM_CT16;
+     gs->PSMZ=GS_PSMZ_16S;
+-#ifdef HOOF_GS_FIELD
+-    /* The Hoof GS field needs a 16-bit Z buffer (hoof3d/h3_ps2.c). */
++#if defined(HOOF_GS_FIELD) || defined(TOWN_GS)
++    /* The Hoof GS field and the GS town need a 16-bit Z buffer
++     * (hoof3d/h3_ps2.c, town3d/t3_ps2.c). */
+     gs->ZBuffering=GS_SETTING_ON;
+ #else
+     gs->ZBuffering=GS_SETTING_OFF;
+@@ -305,6 +310,9 @@ int main(void)
+ #ifdef HOOF_GS_FIELD
+     if(!ps2_h3_init(gs))printf("PS2 Hoof: GS field unavailable, using the indexed field\n");
+ #endif
++#ifdef TOWN_GS
++    if(!ps2_town_init(gs))printf("PS2 town: GS renderer unavailable, using the indexed town\n");
++#endif
+ #ifdef DOOMO_HOOF_SLICE
+     hoof_game_init();
+ #else
+diff --git a/ps2/src/town3d/t3_hook.h b/ps2/src/town3d/t3_hook.h
+new file mode 100644
+index 00000000..2de931b5
+--- /dev/null
++++ b/ps2/src/town3d/t3_hook.h
+@@ -0,0 +1,13 @@
++/* The seam between the shared game's plat_overworld and the GS town.
++ * plat_overworld (town_gs.c) builds the town packet while the frame's
++ * billboard images are alive and clears the town's rectangle of the
++ * indexed surface to index 0, which the GS composite treats as clear.
++ * game2d.c then draws the town, the recorded fades, and the indexed HUD
++ * over it. */
++#ifndef T3_HOOK_H
++#define T3_HOOK_H
++extern int ps2_town_ready;     /* the GS town owns plat_overworld */
++extern int ps2_town_pending;   /* a town packet was built this tick */
++/* Record a plat_shade_rect drawn over the town after it was built. */
++void ps2_town_note_shade(int x, int y, int w, int h, int level);
++#endif
+diff --git a/ps2/src/town3d/t3_ps2.c b/ps2/src/town3d/t3_ps2.c
+new file mode 100644
+index 00000000..90acd3f0
+--- /dev/null
++++ b/ps2/src/town3d/t3_ps2.c
+@@ -0,0 +1,158 @@
++/* gsKit backend of the GS town.
++ *
++ * GS VRAM (4 MiB; both video modes draw a 640x480 frame):
++ *   0x000000  frame buffer 0, CT16 640x480           600 KiB  (gsKit)
++ *   0x096000  frame buffer 1, CT16                   600 KiB  (gsKit)
++ *   0x12c000  Z buffer, Z16 640x480                  600 KiB  (gsKit)
++ *   next      indexed HUD, T8 320x240 (TBW 6)         90 KiB  (game2d.c)
++ *             its CLUT and the keyed CLUT (0 clear)    2 KiB  (game2d.c)
++ *   next      town textures and sprite cache         976 KiB  (t3_tex.c)
++ *   free      about 1.2 MiB
++ * The frame's packet is built into one of two EE buffers while the GS
++ * reads the other, then chained into gsKit's queue by DMA REF tags. */
++#include <stdio.h>
++#include <string.h>
++#include <gsKit.h>
++#include <dmaKit.h>
++#include <kernel.h>
++#include <gsInline.h>
++#include "t3_town.h"
++#include "t3_int.h"
++#include "t3_hook.h"
++#include "game2d.h"
++
++static H3Qword packets[2][T3_PACKET_QW] __attribute__((aligned(64)));
++static unsigned current, last_used, built;
++static H3Packet pk;
++static uint64_t zbuf;
++static unsigned frame_clock;
++static struct { int16_t x, y, w, h; int8_t level; } shades[16];
++static unsigned shade_n;
++static uint16_t texels16[128 * 128] __attribute__((aligned(64)));
++
++void t3_upload(unsigned tbp, unsigned width, unsigned x, unsigned y, unsigned w, unsigned h,
++               const uint32_t *rgba, int ct16)
++{
++    static u64 chain[12][2] __attribute__((aligned(64)));
++    const void *src = rgba;
++    unsigned bytes = w * h * (ct16 ? 2u : 4u);
++    if (ct16) {
++        for (unsigned i = 0; i < w * h; ++i) {
++            uint32_t v = rgba[i];
++            texels16[i] = (uint16_t)(((v >> 3) & 31u) | ((v >> 11) & 31u) << 5 | ((v >> 19) & 31u) << 10 |
++                                     ((v >> 24) >= 0x40 ? 0x8000u : 0));
++        }
++        src = texels16;
++    }
++    unsigned qwc = bytes / 16;
++    chain[0][0] = DMA_TAG(5, 0, DMA_CNT, 0, 0, 0);
++    chain[0][1] = 0;
++    chain[1][0] = GIF_TAG(4, 0, 0, 0, GSKIT_GIF_FLG_PACKED, 1);
++    chain[1][1] = GIF_AD;
++    chain[2][0] = GS_SETREG_BITBLTBUF(0, 0, 0, tbp, width / 64, ct16 ? GS_PSM_CT16 : GS_PSM_CT32);
++    chain[2][1] = GS_BITBLTBUF;
++    chain[3][0] = GS_SETREG_TRXPOS(0, 0, x, y, 0);
++    chain[3][1] = GS_TRXPOS;
++    chain[4][0] = GS_SETREG_TRXREG(w, h);
++    chain[4][1] = GS_TRXREG;
++    chain[5][0] = GS_SETREG_TRXDIR(0);
++    chain[5][1] = GS_TRXDIR;
++    chain[6][0] = DMA_TAG(1, 0, DMA_CNT, 0, 0, 0);
++    chain[6][1] = 0;
++    chain[7][0] = GIF_TAG(qwc, 0, 0, 0, GSKIT_GIF_FLG_IMAGE, 0);
++    chain[7][1] = 0;
++    chain[8][0] = DMA_TAG(qwc, 0, DMA_REF, 0, (u32)(uintptr_t)src, 0);
++    chain[8][1] = 0;
++    chain[9][0] = DMA_TAG(2, 0, DMA_END, 0, 0, 0);
++    chain[9][1] = 0;
++    chain[10][0] = GIF_TAG(1, 1, 0, 0, GSKIT_GIF_FLG_PACKED, 1);
++    chain[10][1] = GIF_AD;
++    chain[11][0] = 0;
++    chain[11][1] = GS_TEXFLUSH;
++    dmaKit_wait_fast();
++    SyncDCache((void *)src, (void *)((const uint8_t *)src + bytes));
++    dmaKit_send_chain(DMA_CHANNEL_GIF, chain, 12);
++    dmaKit_wait_fast();
++}
++
++int ps2_town_init(GSGLOBAL *gs)
++{
++    if (gs->ZBuffering != GS_SETTING_ON) return 0;
++    unsigned bytes = t3_vram_blocks() * 256u;
++    u32 vram = gsKit_vram_alloc(gs, bytes, GSKIT_ALLOC_USERBUFFER);
++    if (vram == GSKIT_ALLOC_ERROR) return 0;
++    zbuf = (uint64_t)(gs->ZBuffer / 8192) | (uint64_t)gs->PSMZ << 24;
++    unsigned end = t3_init(vram / 256, zbuf);
++    printf("PS2 town: GS renderer ready, textures and sprite cache %u KiB at 0x%06x\n",
++           (end - vram / 256) / 4, (unsigned)vram);
++    ps2_town_ready = 1;
++    return 1;
++}
++
++void ps2_town_build(const DoomoOverworldView *v)
++{
++    current ^= 1;
++    h3_packet_reset(&pk, packets[current], T3_PACKET_QW);
++    /* Anything outside the town's rectangle that the HUD leaves clear
++     * shows black, as the indexed picture would. */
++    h3_ad(&pk, H3_TEST, h3_test(0, 1, 0, 1));
++    h3_ad(&pk, H3_ZBUF, zbuf);
++    h3_begin(&pk, H3_SPRITE);
++    H3Vert a = {0, 0, 0, 0, 1, 0, 0, 0, 0, 128, 255}, b = a;
++    b.x = H3_W; b.y = H3_H;
++    h3_vert(&pk, &a);
++    h3_vert(&pk, &b);
++    t3_frame(&pk, v, frame_clock++, NULL);
++    shade_n = 0;
++    built = 1;
++}
++
++void ps2_town_note_shade(int x, int y, int w, int h, int level)
++{
++    if (!ps2_town_pending || shade_n >= 16) return;
++    shades[shade_n].x = (int16_t)x; shades[shade_n].y = (int16_t)y;
++    shades[shade_n].w = (int16_t)w; shades[shade_n].h = (int16_t)h;
++    shades[shade_n].level = (int8_t)level;
++    ++shade_n;
++}
++
++/* Finish this tick's packet (fades, then the indexed HUD keyed on index 0)
++ * or resend the last one on a repeated field, and chain it to gsKit. */
++void ps2_town_draw(GSGLOBAL *gs, int new_frame, unsigned hud_tbp, unsigned hud_tbw, unsigned keyed_cbp)
++{
++    if (new_frame && built) {
++        built = 0;
++        for (unsigned i = 0; i < shade_n; ++i)
++            t3_shade(&pk, shades[i].x, shades[i].y, shades[i].w, shades[i].h, shades[i].level);
++        /* The HUD: T8 with the keyed CLUT (CT32, CSM1), alpha-tested. */
++        uint64_t tex0 = (uint64_t)hud_tbp | (uint64_t)hud_tbw << 14 | (uint64_t)0x13 << 20 |
++                        (uint64_t)9 << 26 | (uint64_t)8 << 30 | (uint64_t)1 << 34 |
++                        (uint64_t)keyed_cbp << 37 | (uint64_t)1 << 61;
++        h3_ad(&pk, H3_TEX0, tex0);
++        h3_ad(&pk, H3_TEX1, 0);
++        h3_ad(&pk, H3_CLAMP, 5);
++        h3_ad(&pk, H3_TEST, h3_test(1, 5, 0x40, 1));
++        h3_ad(&pk, H3_ZBUF, zbuf | (uint64_t)1 << 32);
++        h3_begin(&pk, H3_SPRITE | H3_TME);
++        H3Vert a = {0, 0, 0, 0, 1, 0, 128, 128, 128, 128, 255}, b = a;
++        b.x = H3_W; b.y = H3_H; b.s = PS2_GAME_W / 512.0f; b.t = PS2_GAME_H / 256.0f;
++        h3_vert(&pk, &a);
++        h3_vert(&pk, &b);
++        /* gsKit's own state: z always, no alpha test, clamp. */
++        h3_ad(&pk, H3_TEST, (1u << 16) | (1u << 17));
++        h3_ad(&pk, H3_ZBUF, zbuf);
++        h3_ad(&pk, H3_CLAMP, 5);
++        h3_finish(&pk);
++        if (pk.overflow) { printf("PS2 town: packet overflow\n"); last_used = 0; return; }
++        last_used = pk.used;
++        SyncDCache(packets[current], packets[current] + pk.used);
++    }
++    if (!last_used) return;
++    unsigned refs = (last_used + 0xfffe) / 0xffff;
++    u64 *tag = gsKit_heap_alloc_dma(gs, (int)refs, (int)refs * 16);
++    for (unsigned i = 0; i < refs; ++i) {
++        unsigned first = i * 0xffff, qwc = last_used - first > 0xffff ? 0xffff : last_used - first;
++        tag[2 * i] = DMA_TAG(qwc, 0, DMA_REF, 0, (u32)(uintptr_t)(packets[current] + first), 0);
++        tag[2 * i + 1] = 0;
++    }
++}
+diff --git a/ps2/src/town3d/t3_town.h b/ps2/src/town3d/t3_town.h
+index 2e7564ae..a45ec0b7 100644
+--- a/ps2/src/town3d/t3_town.h
++++ b/ps2/src/town3d/t3_town.h
+@@ -50,7 +50,7 @@ void t3_frame(H3Packet *p, const DoomoOverworldView *v, unsigned clock, T3Stats
+ void t3_shade(H3Packet *p, int x, int y, int w, int h, int level);
+ 
+ /* Per-frame packet budget (quadwords) the backend reserves. */
+-enum { T3_PACKET_QW = 56 * 1024 };
++enum { T3_PACKET_QW = 24 * 1024 };
+ /* GS VRAM the town needs after tbp_base, in 256-byte blocks. */
+ unsigned t3_vram_blocks(void);
+ #endif
+diff --git a/ps2/src/town_gs.c b/ps2/src/town_gs.c
+new file mode 100644
+index 00000000..e09aeaab
+--- /dev/null
++++ b/ps2/src/town_gs.c
+@@ -0,0 +1,28 @@
++/* plat_overworld for the PS2 game when the GS town is built in
++ * (PS2_TOWN=gs, the default). The indexed town in ref_overworld.c is
++ * linked as plat_overworld_soft and still draws when the GS town could
++ * not start (no VRAM or no Z buffer). */
++#include <string.h>
++#include "doomo/doomo.h"
++#include "game2d.h"
++#include "town3d/t3_hook.h"
++
++void plat_overworld_soft(const DoomoOverworldView *v);
++void ps2_town_build(const DoomoOverworldView *v);
++
++int ps2_town_ready, ps2_town_pending;
++
++void plat_overworld(const DoomoOverworldView *v)
++{
++    if (!ps2_town_ready || !v || !v->map || !v->map->w || !v->map->h) {
++        plat_overworld_soft(v);
++        return;
++    }
++    int w = v->vw > 0 ? v->vw : PS2_GAME_W, h = v->vh > 0 ? v->vh : PS2_GAME_H;
++    int x = v->vw > 0 ? v->vx : 0, y = v->vh > 0 ? v->vy : 0;
++    /* Index 0 is "clear" in images and never drawn by the HUD as ink;
++     * the composite shows the GS town through it. */
++    plat_rect(x, y, w, h, 0);
++    ps2_town_build(v);
++    ps2_town_pending = 1;
++}
+-- 
+2.43.0
+

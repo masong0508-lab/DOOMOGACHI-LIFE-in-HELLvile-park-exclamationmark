@@ -1,0 +1,317 @@
+diff --git a/ps2/src/town3d/t3_town.c b/ps2/src/town3d/t3_town.c
+index 28f22eb4..e635f083 100644
+--- a/ps2/src/town3d/t3_town.c
++++ b/ps2/src/town3d/t3_town.c
+@@ -53,7 +53,7 @@ enum { GRID = 2 * DOOMO_MAP_MAX_W + 1, MAX_COMPS = 128 };
+ static uint8_t grid_ao[GRID * GRID], grid_sun[GRID * GRID];
+ static uint8_t comp_of[DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H];
+ typedef struct {
+-    uint8_t x0, y0, x1, y1, kind, tex, roof, flags;
++    uint8_t x0, y0, x1, y1, kind, tex, roof, flags, rtex;
+     int16_t top;
+     uint16_t seen;
+ } Comp;
+@@ -177,6 +177,14 @@ static void bake_light(void)
+ 
+ static int roof_tex(const DoomoCell *c)
+ {
++    /* The map gives a building's roof in its floor texture (tiles, candy
++     * stripes, cloud puffs); interior floors fall back to tiles. */
++    switch (c->floor_tex) {
++    case TEX_ROOF_TILES: case TEX_CANDY_STRIPE: case TEX_CLOUD_PUFF: case TEX_WALLPAPER_HEARTS:
++    case TEX_PLAYGROUND: case TEX_METAL_FLOOR: case TEX_GRATE: case TEX_RUST_METAL: case TEX_TECH_PANEL:
++        return c->floor_tex;
++    default: break;
++    }
+     if (cute_wall(c->wall)) return TEX_ROOF_TILES;
+     if (c->floor_tex && c->floor_tex != TEX_GRASS) return c->floor_tex;
+     return c->wall;
+@@ -192,7 +200,7 @@ static void bake_buildings(void)
+         if (!is_building(c) || comp_of[y * map->w + x] != 0xff || comp_count >= MAX_COMPS - 1) continue;
+         Comp *k = &comps[comp_count];
+         int top = wall_top(c), n = 0, filled = 0, cute = 1, hell_wall = 0;
+-        *k = (Comp){(uint8_t)x, (uint8_t)y, (uint8_t)x, (uint8_t)y, 0, c->wall, 0, 0, (int16_t)top, 0};
++        *k = (Comp){(uint8_t)x, (uint8_t)y, (uint8_t)x, (uint8_t)y, 0, c->wall, 0, 0, (uint8_t)roof_tex(c), (int16_t)top, 0};
+         stack[n++] = (uint16_t)(y * map->w + x);
+         comp_of[y * map->w + x] = (uint8_t)comp_count;
+         while (n) {
+@@ -321,10 +329,21 @@ static void bind(const T3Tex *t, int mode, int clamp, int prim)
+ typedef struct { float x, y, z, s, t; uint8_t c[4]; } WV;
+ typedef struct { float vx, vy, d, s, t; uint8_t c[4]; } CV;
+ 
++/* The story's props are drawn by the art taller than a model of the same
++ * world size would look under the steep town camera: models of props are
++ * stretched upwards from their base by this factor. */
++static float stretch_base, stretch = 1;
++static const float PROP_STRETCH = 1.6f;
++static void stretch_from(float base, float k) { stretch_base = base; stretch = k; }
++
+ static CV to_cam(const WV *w)
+ {
+-    float y = w->y - ey, z = w->z - ez;
++    float wz = stretch != 1 ? stretch_base + (w->z - stretch_base) * stretch : w->z;
++    float y = w->y - ey, z = wz - ez;
+     CV c = {w->x - ex, SP * y - CP * z, -CP * y - SP * z, w->s, w->t, {w->c[0], w->c[1], w->c[2], w->c[3]}};
++    /* Props stand upright on screen like the art they replace: undo the
++     * outward lean of their verticals under the steep camera. */
++    if (stretch != 1) c.vx *= c.d / (-CP * y - SP * (stretch_base - ez));
+     ++st->transforms;
+     return c;
+ }
+@@ -507,7 +526,6 @@ static int floor_tex_of(const DoomoCell *c)
+ static void ground_cell(int cx, int cy, const DoomoCell *c)
+ {
+     float z = (float)floor_z(c, cx, cy), x0 = cx * (float)CELL, y0 = cy * (float)CELL;
+-    int lamp = c->light >= 13;
+     float dark = c->light && c->light < 8 ? 0.55f + 0.05f * c->light : 1.0f;
+     static const float up[3] = {0, 0, 1};
+     CV v[9];
+@@ -516,7 +534,7 @@ static void ground_cell(int cx, int cy, const DoomoCell *c)
+         float ao, vis;
+         ground_light(w.x, w.y, &ao, &vis);
+         vis *= cloud_shade(w.x, w.y);
+-        lit(&w, up, ao * dark, vis * dark, WHITE, lamp ? night * 0.45f : 0, 128);
++        lit(&w, up, ao * dark, vis * dark, WHITE, 0, 128);
+         v[j * 3 + i] = to_cam(&w);
+     }
+     for (int j = 0; j < 2; ++j) for (int i = 0; i < 2; ++i) {
+@@ -686,7 +704,7 @@ static void gable_roof(const Comp *k, int pass_tex, int wall_pass)
+     if (rise > 44) rise = 44;
+     float slope = rise / half, ze = top - o * slope, zr = top + rise;
+     const float *alb = roof_tints[k->kind];
+-    if (pass_tex == TEX_ROOF_TILES && !wall_pass) {
++    if (pass_tex == k->rtex && !wall_pass) {
+         float sl = sqrtf(half * half + rise * rise) + o * sqrtf(1 + slope * slope);
+         if (along_x) {
+             float Ym = (Y0 + Y1) / 2, nz = half / sqrtf(half * half + rise * rise), ny = rise / sqrtf(half * half + rise * rise);
+@@ -754,7 +772,7 @@ static void flat_roof(int cx, int cy, const DoomoCell *c)
+ /* A lumpy crown: a fan from the top and two rings, wobbling in the wind.
+  * Seen from the town camera the underside never shows. */
+ static void crown(float x, float y, float z, float r, float h, uint32_t seed, float sway_amp, float base_z,
+-                  const float alb[3], int blossom)
++                  const float alb[3])
+ {
+     enum { SEG = 7 };
+     static const float ring_z[3] = {1.0f, 0.62f, -0.15f}, ring_r[3] = {0.0f, 0.82f, 1.0f};
+@@ -772,12 +790,13 @@ static void crown(float x, float y, float z, float r, float h, uint32_t seed, fl
+         w->x = x + cosf(a) * rr + sx * k;
+         w->y = y + sinf(a) * rr * 0.92f + sy * k;
+         w->z = zz;
+-        w->s = (float)ii / SEG * 2.0f + (float)(seed & 3) * 0.25f;
+-        w->t = (1 - ring_z[r_i]) * 0.3f;
++        w->s = (w->x + 0.5f * zz) / 46.0f + (float)(seed & 3) * 0.25f;
++        w->t = (w->y - 0.8f * zz) / 46.0f;
+         float nx = cosf(a) * ring_r[r_i], ny = sinf(a) * ring_r[r_i], nz = ring_z[r_i] + 0.35f;
+         float l = sqrtf(nx * nx + ny * ny + nz * nz), n[3] = {nx / l, ny / l, nz / l};
+-        float ao = 0.55f + 0.45f * (ring_z[r_i] + 0.15f) / 1.15f, vis = cloud_shade(w->x, w->y);
+-        lit(w, n, ao, vis, alb, blossom ? 0.0f : 0.0f, 128);
++        float ao = 0.72f + 0.28f * (ring_z[r_i] + 0.15f) / 1.15f, vis = cloud_shade(w->x, w->y);
++        float bright[3] = {alb[0] * 1.18f, alb[1] * 1.18f, alb[2] * 1.12f};
++        lit(w, n, ao, vis, bright, 0, 128);
+     }
+     for (int i = 0; i < SEG; ++i) {
+         tri(&ring[0][i], &ring[1][i], &ring[1][i + 1]);
+@@ -802,7 +821,7 @@ static void trunk(float x, float y, float z0, float z1, float r0, float r1, int
+     }
+ }
+ 
+-static const float leaf_tint[4][3] = {{1, 1, 1}, {0.92f, 1.04f, 0.94f}, {1.04f, 1.02f, 0.86f}, {0.9f, 0.98f, 1.06f}};
++static const float leaf_tint[4][3] = {{0.95f, 1, 0.95f}, {0.88f, 1.02f, 0.92f}, {1.0f, 1.0f, 0.86f}, {0.86f, 0.98f, 1.02f}};
+ 
+ static void forest_cell(int cx, int cy, const DoomoCell *c)
+ {
+@@ -810,16 +829,15 @@ static void forest_cell(int cx, int cy, const DoomoCell *c)
+     float x = cx * (float)CELL + 32 + (hashf(h) - 0.5f) * 18, y = cy * (float)CELL + 32 + (hashf(h >> 3) - 0.5f) * 14;
+     float z = (float)floor_z(c, cx, cy);
+     const float *alb = leaf_tint[h & 3];
+-    crown(x, y, z + 30 + (h >> 5 & 7), 40 + (h >> 9 & 7), 34, h, 2.2f, z, alb, 0);
+-    if (h & 0x400) crown(x + (hashf(h >> 11) - 0.5f) * 20, y - 6, z + 62, 26, 22, h ^ 0x55, 2.8f, z, alb, 0);
++    crown(x, y, z + 30 + (h >> 5 & 7), 40 + (h >> 9 & 7), 34, h, 2.2f, z, alb);
++    if (h & 0x400) crown(x + (hashf(h >> 11) - 0.5f) * 20, y - 6, z + 62, 26, 22, h ^ 0x55, 2.8f, z, alb);
+ }
+ 
+ static void tree_prop(float x, float y, float z, uint32_t seed)
+ {
+     const float *alb = leaf_tint[seed & 3];
+-    crown(x, y, z + 54, 50, 34, seed, 3.0f, z, alb, 1);
+-    crown(x - 12 + (seed & 7), y - 4, z + 86, 38, 28, seed * 3 + 1, 3.6f, z, alb, 1);
+-    crown(x + 6, y - 2, z + 112, 24, 22, seed * 7 + 2, 4.0f, z, alb, 1);
++    crown(x, y, z + 62, 50, 26, seed, 3.0f, z, alb);
++    crown(x - 8 + (seed & 7), y - 6, z + 86, 36, 22, seed * 3 + 1, 3.6f, z, alb);
+ }
+ 
+ /* A hedge: a box with a softened top, open where it joins the next one. */
+@@ -955,7 +973,7 @@ static void water_cell(int cx, int cy, const DoomoCell *c, float alpha)
+         static const float up[3] = {0, 0, 1};
+         float ao, vis;
+         ground_light(x, y, &ao, &vis);
+-        lit(&w[k], up, 0.9f, vis * cloud_shade(x, y), sky_c, 0, (int)(alpha * (0.86f + 0.14f * far_k)));
++        lit(&w[k], up, 0.9f, vis * cloud_shade(x, y), sky_c, 0, (int)(128 * alpha * (0.86f + 0.14f * far_k)));
+     }
+     quad(&w[0], &w[1], &w[2], &w[3]);
+ }
+@@ -1232,7 +1250,7 @@ static void lamp_model(const Prop *p)
+ {
+     float x = p->x, y = p->y, z = p->z;
+     ring_wall(x, y, z, z + 10, 7, 5, 6, LAMP_IRON, 0.5f, 0, 128, 0);
+-    ring_wall(x, y, z + 10, z + 112, 3, 2.4f, 6, LAMP_IRON, 0.5f, 0, 128, 0);
++    ring_wall(x, y, z + 10, z + 112, 4.5f, 3.5f, 6, LAMP_IRON, 0.5f, 0, 128, 0);
+     /* the curled arm and the lantern hanging from it */
+     float up[3] = {0, 0.3f, 0.95f};
+     WV a[4] = {{x - 1, y, z + 112, 0, 0, {0}}, {x + 16, y, z + 116, 0, 0, {0}}, {x + 16, y, z + 112, 0, 0, {0}}, {x - 1, y, z + 108, 0, 0, {0}}};
+@@ -1412,6 +1430,25 @@ static void butterflies(void)
+     }
+ }
+ 
++/* Pink blossoms on the story's trees, as in their art. */
++static void blossoms(void)
++{
++    uint8_t col[4] = {c8((0.8f * day + 0.35f + 0.3f * dusk) * tint[0]), c8((0.8f * day + 0.35f) * tint[1]),
++                      c8((0.8f * day + 0.4f) * tint[2]), 128};
++    for (unsigned i = 0; i < prop_count; ++i) {
++        const Prop *p = &props[i];
++        if (p->kind != P_TREE) continue;
++        stretch_from(p->z, PROP_STRETCH);
++        for (int j = 0; j < 9; ++j) {
++            uint32_t h = hash(p->seed + (uint32_t)j * 7717u);
++            float a = hashf(h) * PI2, r = 22 + hashf(h >> 5) * 24, zz = p->z + 66 + hashf(h >> 11) * 40;
++            float sway = sinf(clk * 0.055f + hashf(p->seed) * PI2) * 3 * (zz - p->z) / 140;
++            particle(p->x + cosf(a) * r + sway, p->y + sinf(a) * r * 0.6f + 18, zz, 8, FX_PETAL, col, j & 1);
++        }
++        stretch = 1;
++    }
++}
++
+ static void falling_leaves(void)
+ {
+     unsigned shown = 0;
+@@ -1504,7 +1541,7 @@ static void setup_light(const DoomoOverworldView *v)
+     dusk = 1 - fabsf(d - 9.0f) / 3.5f;
+     dusk = dusk < 0 ? 0 : dusk;
+     static const float amb_d[3] = {0.60f, 0.62f, 0.68f}, sun_d[3] = {0.60f, 0.56f, 0.48f};
+-    static const float amb_n[3] = {0.28f, 0.32f, 0.50f}, sun_n[3] = {0.14f, 0.17f, 0.28f};
++    static const float amb_n[3] = {0.22f, 0.26f, 0.44f}, sun_n[3] = {0.12f, 0.15f, 0.26f};
+     static const float amb_k[3] = {0.56f, 0.46f, 0.56f}, sun_k[3] = {0.80f, 0.48f, 0.34f};
+     static const float fog_d[3] = {0.74f, 0.82f, 0.90f}, fog_n[3] = {0.10f, 0.12f, 0.26f}, fog_k[3] = {0.80f, 0.60f, 0.66f};
+     for (int k = 0; k < 3; ++k) {
+@@ -1561,7 +1598,7 @@ static int textures_in_view(int *list, int max)
+             t[0] = c->wall; t[1] = upper_tex(c->wall, cx, cy);
+             if (comp_of[cy * map->w + cx] == 0xff || comps[comp_of[cy * map->w + cx]].roof == RF_FLAT || (unsigned)cx >= map->w)
+                 t[2] = roof_tex(c);
+-            else { t[2] = TEX_ROOF_TILES; if (comps[comp_of[cy * map->w + cx]].flags & CF_CHIMNEY) t[3] = TEX_PASTEL_BRICK; }
++            else { t[2] = comps[comp_of[cy * map->w + cx]].rtex; if (comps[comp_of[cy * map->w + cx]].flags & CF_CHIMNEY) t[3] = TEX_PASTEL_BRICK; }
+         } else if (!is_water(c)) {
+             t[0] = floor_tex_of(c);
+             if (t[0] == TEX_GRASS || t[0] == TEX_FLOWERS) t[1] = TEX_HELL_ROCK;
+@@ -1617,12 +1654,14 @@ static void draw_trees(void)
+         if (c->wall == TEX_TREE) forest_cell(vis_x[i], vis_y[i], c);
+     }
+     for (unsigned i = 0; i < prop_count; ++i)
+-        if (props[i].kind == P_TREE) tree_prop(props[i].x, props[i].y, props[i].z, props[i].seed);
++        if (props[i].kind == P_TREE) { stretch_from(props[i].z, PROP_STRETCH); tree_prop(props[i].x, props[i].y, props[i].z, props[i].seed); }
++    stretch = 1;
+     const T3Tex *bark = t3_world_tex(TEX_WOOD_WALL, 0);
+     if (bark) {
+         bind(bark, M_OPAQUE, 0, H3_TRI);
+         for (unsigned i = 0; i < prop_count; ++i)
+-            if (props[i].kind == P_TREE) trunk(props[i].x, props[i].y, props[i].z, props[i].z + 64, 8, 5, 6);
++            if (props[i].kind == P_TREE) { stretch_from(props[i].z, PROP_STRETCH); trunk(props[i].x, props[i].y, props[i].z, props[i].z + 64, 9, 6, 6); }
++        stretch = 1;
+         for (unsigned i = 0; i < vis_n; ++i) {
+             const DoomoCell *c = cell(vis_x[i], vis_y[i]);
+             if (c->wall != TEX_TREE || cell(vis_x[i], vis_y[i] + 1)->wall == TEX_TREE) continue;
+@@ -1655,19 +1694,20 @@ static void draw_models(void)
+     const T3Tex *stone = t3_world_tex(TEX_COBBLE, 0);
+     for (unsigned i = 0; i < prop_count; ++i) {
+         const Prop *p = &props[i];
+-        if (p->kind == P_FOUNTAIN && stone) { bind(stone, M_OPAQUE, 0, H3_TRI); fountain_stone(p); ++st->props3d; }
++        if (p->kind == P_FOUNTAIN && stone) { bind(stone, M_OPAQUE, 0, H3_TRI); stretch_from(p->z, PROP_STRETCH); fountain_stone(p); ++st->props3d; }
+     }
+     bind(0, M_OPAQUE, 0, H3_TRI);
+     for (unsigned i = 0; i < prop_count; ++i) {
+         const Prop *p = &props[i];
+-        if (p->kind == P_LAMP) { lamp_model(p); ++st->props3d; }
++        if (p->kind == P_LAMP) { stretch_from(p->z, PROP_STRETCH); lamp_model(p); ++st->props3d; }
+     }
+     const T3Tex *wood = t3_world_tex(TEX_WOOD_FLOOR, 0);
+     for (unsigned i = 0; i < prop_count; ++i) {
+         const Prop *p = &props[i];
+-        if (p->kind == P_BENCH && wood) { bind(wood, M_OPAQUE, 0, H3_TRI); bench_model(p); ++st->props3d; }
++        if (p->kind == P_BENCH && wood) { bind(wood, M_OPAQUE, 0, H3_TRI); stretch_from(p->z, 1.3f); bench_model(p); ++st->props3d; }
+         if (p->kind == P_TREE) ++st->props3d;
+     }
++    stretch = 1;
+     const T3Tex *fence = t3_fx_tex();
+     bind(fence, M_CUTOUT, 1, H3_TRI);
+     for (unsigned i = 0; i < vis_n; ++i) {
+@@ -1716,7 +1756,8 @@ static void draw_water(void)
+         if (is_water(c)) water_cell(vis_x[i], vis_y[i], c, 0.84f);
+     }
+     for (unsigned i = 0; i < prop_count; ++i)
+-        if (props[i].kind == P_FOUNTAIN) fountain_water(&props[i]);
++        if (props[i].kind == P_FOUNTAIN) { stretch_from(props[i].z, PROP_STRETCH); fountain_water(&props[i]); }
++    stretch = 1;
+     bind(t3_cloud_tex(), M_ADD, 0, H3_TRI);
+     for (unsigned i = 0; i < vis_n; ++i) {
+         const DoomoCell *c = cell(vis_x[i], vis_y[i]);
+@@ -1741,8 +1782,8 @@ static void draw_reflections(const DoomoOverworldView *v)
+             float wl = water_z(wc, 0, 0);
+             for (int k = 0; k < 2; ++k) {
+                 float px = cx * (float)CELL + (k ? CELL - 6 : 6), py = (cy + 1) * (float)CELL - 6;
+-                trunk(px, py, wl - 30, z, 4, 4, 5);
+-                trunk(px, py, 2 * wl - z, wl, 4, 4, 5);
++                trunk(px, py, wl - 30, z + 14, 4, 4, 5);
++                trunk(px, py, 2 * wl - z - 14, wl, 4, 4, 5);
+             }
+         }
+     }
+@@ -1767,7 +1808,7 @@ static void draw_shadows_and_light(const DoomoOverworldView *v)
+         float scale = 3.0f * (b->scale ? b->scale : 256) / 256.0f;
+         int radius = ow_contact_radius(((int)(im->w * scale) * 3 >> 3) + 2, (int)z - (int)ground);
+         if (radius < 1) continue;
+-        ground_blob(b->x / 65536.0f, b->y / 65536.0f, ground + 1, radius * 1.15f, radius * 0.75f, 0.55f, FX_BLOB);
++        ground_blob(b->x / 65536.0f, b->y / 65536.0f, ground + 1, radius * 1.3f, radius * 0.8f, 0.8f, FX_BLOB);
+     }
+     for (unsigned i = 0; i < prop_count; ++i) {
+         const Prop *p = &props[i];
+@@ -1814,7 +1855,9 @@ static void draw_window_glow(void)
+         if (props[i].kind != P_LAMP) continue;
+         uint8_t k = c8(g * 0.8f);
+         uint8_t col[4] = {k, (uint8_t)(k * 0.8f), (uint8_t)(k * 0.5f), 128};
++        stretch_from(props[i].z, PROP_STRETCH);
+         particle(props[i].x + 16, props[i].y, props[i].z + 100, 70, FX_GLOW, col, 0);
++        stretch = 1;
+     }
+ }
+ 
+@@ -1822,15 +1865,19 @@ static void draw_particles(void)
+ {
+     bind(t3_fx_tex(), M_BLEND, 1, H3_SPRITE);
+     for (unsigned i = 0; i < prop_count; ++i)
+-        if (props[i].kind == P_FOUNTAIN) fountain_spray(&props[i]);
++        if (props[i].kind == P_FOUNTAIN) { stretch_from(props[i].z, PROP_STRETCH); fountain_spray(&props[i]); }
++    stretch = 1;
+     smoke();
+     falling_leaves();
+     butterflies();
+     bind(t3_fx_tex(), M_CUTOUT, 1, H3_SPRITE);
++    blossoms();
++    bind(t3_fx_tex(), M_CUTOUT, 1, H3_SPRITE);
+     birds();
+     bind(t3_fx_tex(), M_ADD, 1, H3_SPRITE);
+     for (unsigned i = 0; i < prop_count; ++i)
+-        if (props[i].kind == P_FOUNTAIN) fountain_sparkle(&props[i]);
++        if (props[i].kind == P_FOUNTAIN) { stretch_from(props[i].z, PROP_STRETCH); fountain_sparkle(&props[i]); }
++    stretch = 1;
+     water_glints();
+     fireflies();
+     hell_life();
+@@ -1886,7 +1933,7 @@ void t3_frame(H3Packet *p, const DoomoOverworldView *v, unsigned clock, T3Stats
+     h3_ad(p, H3_SCISSOR, (uint64_t)(unsigned)clip_l | (uint64_t)((unsigned)clip_r - 1) << 16 |
+                          (uint64_t)(unsigned)clip_t << 32 | (uint64_t)((unsigned)clip_b - 1) << 48);
+     h3_ad(p, T3_REG_TEXA, T3_TEXA);
+-    h3_ad(p, H3_FOGCOL, (uint64_t)c8(fogc[0] * 0.9f) | (uint64_t)c8(fogc[1] * 0.9f) << 8 | (uint64_t)c8(fogc[2] * 0.9f) << 16);
++    h3_ad(p, H3_FOGCOL, (uint64_t)c8(fogc[0] * 1.9f) | (uint64_t)c8(fogc[1] * 1.9f) << 8 | (uint64_t)c8(fogc[2] * 1.9f) << 16);
+     h3_ad(p, H3_DTHE, 1);
+     background();
+     visible_cells(w, h);

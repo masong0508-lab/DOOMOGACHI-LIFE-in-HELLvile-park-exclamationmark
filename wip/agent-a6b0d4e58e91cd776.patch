@@ -1,7 +1,7 @@
 From dda167da392bdf617a80ea3149d32f3568c7d502 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sat, 19 Dec 2026 19:38:53 +0000
-Subject: [PATCH] Shared 3D field: move the PS2 GS world to
+Subject: [PATCH 1/3] Shared 3D field: move the PS2 GS world to
  sequel/slice/field3d
 
 The world, light, textures and per-frame culling and clipping of the
@@ -1835,6 +1835,909 @@ index 00000000..e4177c2c
 +/* Make every texture and hand it to f3b_upload. */
 +void f3_tex_init(void);
 +#endif
+-- 
+2.43.0
+
+
+From afef870454986f2f5d8c3fb92432c7bb56d8dab7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 00:34:56 +0000
+Subject: [PATCH 2/3] Hoof on Dreamcast: first PVR 3D field (work in progress)
+
+The shared field3d world drawn by the PVR (dc/hoof/f3_pvr.c): opaque,
+punch-through and translucent lists, mipmapped filtered textures, the
+fog table, the HUD bars laid out as on the PS2 over the 640-wide field
+(dc2d_field_layout, DcFrame.under). DC_FIELD=soft keeps the 2x field.
+Known open: the pond floor draws over nearer terrain on Flycast, and a
+field frame takes about 65 ms of SH4 time; both are being fixed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ dc/Makefile       |  21 +++
+ dc/hoof/console.c |  10 ++
+ dc/hoof/f3_pvr.c  | 440 ++++++++++++++++++++++++++++++++++++++++++++++
+ dc/hoof/f3_pvr.h  |  21 +++
+ dc/hoof/frame.c   |  31 ++++
+ dc/src/dc2d.h     |  16 ++
+ dc/src/gfx2d.c    |  55 ++++++
+ dc/src/pvr2d.c    |  26 +++
+ 8 files changed, 620 insertions(+)
+ create mode 100644 dc/hoof/f3_pvr.c
+ create mode 100644 dc/hoof/f3_pvr.h
+
+diff --git a/dc/Makefile b/dc/Makefile
+index 288744d4..e667d1c5 100644
+--- a/dc/Makefile
++++ b/dc/Makefile
+@@ -158,6 +158,27 @@ CFLAGS := $(filter-out -DDOOMO_HAS_TALK=1 -DDOOMO_TALK_DEBUG=1,$(CFLAGS)) \
+ LDFLAGS := -Wl,-Map,$(MAP)
+ # Hoof has its own VMU access and never mounts the first game's files.
+ DC_OBJS := $(call dc_obj,$(filter-out $(DC)/src/vmusave.c,$(DC_SRCS)) $(addprefix $(DC)/hoof/,console.c frame.c card.c))
++# DC_FIELD=pvr (the default) draws the park field with the PVR in 3D: the
++# shared field3d world (sequel/slice/field3d) through dc/hoof/f3_pvr.c,
++# with park_view.c's entry points renamed *_soft behind its view hook.
++# DC_FIELD=soft keeps the 2x indexed field.
++DC_FIELD ?= pvr
++ifeq ($(DC_FIELD),pvr)
++CFLAGS += -DHOOF_PVR_FIELD=1
++HOOF_GAME_SRCS += $(addprefix $(ROOT)/sequel/slice/field3d/,f3_field.c f3_tex.c f3_hook.c)
++DC_OBJS += $(call dc_obj,$(DC)/hoof/f3_pvr.c)
++HOOF_PARK_RENAME := -Dhoof_park_view=hoof_park_view_soft -Dhoof_park_prepare=hoof_park_prepare_soft
++$(OBJ)/sequel/slice/park_view.o: CFLAGS += $(HOOF_PARK_RENAME)
++else
++# The fallback builds apart, so switching DC_FIELD never mixes objects.
++BUILD := $(DC)/build/hoof-soft
++OBJ := $(BUILD)/obj
++ELF := $(BUILD)/hoof.elf
++MAP := $(BUILD)/hoof.map
++CDI := $(BUILD)/hoof.cdi
++LDFLAGS := -Wl,-Map,$(MAP)
++DC_OBJS := $(call dc_obj,$(filter-out $(DC)/src/vmusave.c,$(DC_SRCS)) $(addprefix $(DC)/hoof/,console.c frame.c card.c))
++endif
+ CORE_OBJS := $(call core_obj,$(CORE_SRCS))
+ ALL_OBJS := $(DC_OBJS) $(CORE_OBJS) $(patsubst $(ROOT)/sequel/%.c,$(OBJ)/sequel/%.o,$(HOOF_GAME_SRCS))
+ $(OBJ)/sequel/%.o: $(ROOT)/sequel/%.c
+diff --git a/dc/hoof/console.c b/dc/hoof/console.c
+index 3cd6b18d..a59c6be0 100644
+--- a/dc/hoof/console.c
++++ b/dc/hoof/console.c
+@@ -9,6 +9,9 @@
+ #include "hoof_dc.h"
+ #include "hoof_platform.h"
+ #include "card.h"
++#ifdef HOOF_PVR_FIELD
++#include "f3_pvr.h"
++#endif
+ 
+ static volatile uint32_t card_epoch;
+ static uint32_t seen_epoch, checkpoint_epoch;
+@@ -93,11 +96,18 @@ void dc_hoof_run(void)
+     dc_pad_init();
+     dc_hoof_card_init();
+     hoof_game_init();
++#ifdef HOOF_PVR_FIELD
++    if (!dc_f3_init()) dc_log("Hoof 3D: PVR field unavailable, using the 2x field");
++#endif
+     dc_pacing_reset();
+     for (;;) {
+         dc_harness_hold();
+         uint32_t buttons = dc_read_pad();
+         plat_begin_frame();
++#ifdef HOOF_PVR_FIELD
++        f3_hook_tick();
++        f3_hook_tick();          /* the PS2's clock runs at 60 Hz */
++#endif
+         hoof_game_tick(buttons);
+         dc_hoof_draw(dc_hoof_two_fields);
+         plat_end_frame();
+diff --git a/dc/hoof/f3_pvr.c b/dc/hoof/f3_pvr.c
+new file mode 100644
+index 00000000..a5b5323c
+--- /dev/null
++++ b/dc/hoof/f3_pvr.c
+@@ -0,0 +1,440 @@
++/* f3_pvr.c - the Dreamcast PVR backend of Hoof's shared 3D field
++ * (sequel/slice/field3d/f3.h; owner: dreamcast).
++ *
++ * The field is sent in three passes inside the 2D layer's scene
++ * (pvr2d.c calls the frame's `under` hook once per list):
++ *   opaque list        the sky bands and hills, every opaque bucket
++ *   punch-through list the leaf cards (alpha >= 0.5 of the texel x colour)
++ *   translucent list   the sun glow and clouds, ground shadows, the pond
++ *                      water, lamp light and glows, before the 2D HUD
++ * The translucent list is in presort mode (the 2D layer's painter's
++ * order), so the field's own blends draw in the PS2's order, and every
++ * 2D prim after them draws on top.
++ *
++ * Beyond the GS frame: textures are filtered (bilinear) with a full
++ * mipmap chain on the square ones, the fog is the PVR's per-pixel fog
++ * table (the PS2 fogs per vertex), the leaf cards' edges are filtered
++ * before the punch-through test, and 32-bit colour precision is kept
++ * through to the 16-bit frame with the PVR's dither.
++ *
++ * Colour: the field's vertex colours follow the GS (128 = the texel as it
++ * is, up to 255 = twice as bright). The PVR multiplies by at most 1.0, so
++ * the part above 128 becomes the offset colour: that excess times the
++ * texture's mean colour. Bright faces keep their light; only their
++ * texture contrast is a little lower than on the GS.
++ *
++ * Vertices: two triangles that share an edge (the field's quads) are sent
++ * as one 4-vertex strip; others as 3-vertex strips. */
++#include <kos.h>
++#include <dc/pvr.h>
++#include <string.h>
++#include "dc_plat.h"
++#include "dc2d.h"
++#include "hoof_dc.h"
++#include "field3d/f3.h"
++#include "f3_pvr.h"
++#include "doomo/palette.h"
++
++/* Bytes of TA vertex data the field may send in one frame (its part of
++ * the vertex buffer; the 2D layer budgets its own, DC2D_VBUF_BUDGET). */
++#ifndef F3_DBG_NOSTRIP
++#define F3_DBG_NOSTRIP 0
++#endif
++#define FIELD_BUDGET (F3_PVR_VBUF - 32u * 1024u)
++
++typedef struct {
++    pvr_ptr_t ptr[2];
++    uint32_t fmt;
++    uint16_t w, h;
++    uint8_t mip, cur, has_alpha;
++    uint16_t mean[3];           /* mean texel colour, 0..255 */
++} Tex;
++static Tex tex[F3T_COUNT];
++static uint16_t scratch[128 * 128 * 4 / 3 + 64] __attribute__((aligned(32)));
++static uint32_t level_a[64 * 64], level_b[32 * 32];
++
++F3PvrStats f3_pvr_stats;
++
++/* ---- textures ---------------------------------------------------------------------------- */
++static uint32_t spread(uint32_t v)
++{
++    v = (v | (v << 8)) & 0x00FF00FFu;
++    v = (v | (v << 4)) & 0x0F0F0F0Fu;
++    v = (v | (v << 2)) & 0x33333333u;
++    v = (v | (v << 1)) & 0x55555555u;
++    return v;
++}
++/* Twiddled index of (x, y) in a w x h texture (a rectangle is a row of
++ * squares along its longer side). */
++static uint32_t twidx(uint32_t x, uint32_t y, uint32_t w, uint32_t h)
++{
++    uint32_t m = w < h ? w : h, blk;
++    if (w > h) { blk = x / m; x %= m; } else { blk = y / m; y %= m; }
++    return blk * m * m + (spread(x) << 1) + spread(y);
++}
++/* RGBA8888 (alpha 0x80 = opaque) to the texture's 16-bit format. */
++static uint16_t pack16(uint32_t c, uint32_t fmt)
++{
++    unsigned r = c & 255u, g = (c >> 8) & 255u, b = (c >> 16) & 255u, a = (c >> 24) * 2u;
++    if (a > 255) a = 255;
++    if (fmt == PVR_TXRFMT_RGB565) return (uint16_t)(((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3));
++    if (fmt == PVR_TXRFMT_ARGB1555) return (uint16_t)((a >= 128 ? 0x8000u : 0) | ((r >> 3) << 10) | ((g >> 3) << 5) | (b >> 3));
++    return (uint16_t)(((a >> 4) << 12) | ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4));
++}
++/* Halve a square level: alpha-weighted colour, mean alpha. */
++static void halve(const uint32_t *src, uint32_t *dst, unsigned w)
++{
++    unsigned h = w / 2;
++    for (unsigned y = 0; y < h; ++y) for (unsigned x = 0; x < h; ++x) {
++        unsigned sum[3] = {0, 0, 0}, asum = 0;
++        for (unsigned k = 0; k < 4; ++k) {
++            uint32_t c = src[(2*y + (k >> 1)) * w + 2*x + (k & 1)];
++            unsigned a = (c >> 24) + 1;
++            sum[0] += (c & 255u) * a; sum[1] += ((c >> 8) & 255u) * a; sum[2] += ((c >> 16) & 255u) * a;
++            asum += a;
++        }
++        dst[y*h + x] = (sum[0] / asum) | (sum[1] / asum) << 8 | (sum[2] / asum) << 16 |
++                       ((asum - 4) / 4) << 24;
++    }
++}
++/* Offset of a mip level of size s in a 16-bit twiddled mipmapped texture. */
++static uint32_t mip_offset(uint32_t s)
++{
++    uint32_t off = 6, l = 1;
++    while (l < s) { off += l * l * 2; l <<= 1; }
++    return off;
++}
++
++void f3b_upload(int id, unsigned w, unsigned h, const uint32_t *rgba)
++{
++    Tex *t;
++    uint32_t n = w * h, bytes, i;
++    if (id < 0 || id >= F3T_COUNT || w > 128 || h > 128) return;
++    t = &tex[id];
++    if (!t->w) {
++        int alpha = 0, binary = 1;
++        unsigned long sum[3] = {0, 0, 0}, cnt = 0;
++        for (i = 0; i < n; ++i) {
++            unsigned a = rgba[i] >> 24;
++            if (a < 0x80) alpha = 1;
++            if (a && a < 0x80) binary = 0;
++            if (a >= 0x40) {
++                sum[0] += rgba[i] & 255u; sum[1] += (rgba[i] >> 8) & 255u; sum[2] += (rgba[i] >> 16) & 255u; ++cnt;
++            }
++        }
++        for (i = 0; i < 3; ++i) t->mean[i] = (uint16_t)(cnt ? sum[i] / cnt : 255);
++        t->w = (uint16_t)w; t->h = (uint16_t)h;
++        t->has_alpha = (uint8_t)alpha;
++        /* The residents are redrawn often: two copies, binary alpha. */
++        t->fmt = id == F3T_RES0 || id == F3T_RES1 ? PVR_TXRFMT_ARGB1555
++               : !alpha ? PVR_TXRFMT_RGB565 : binary ? PVR_TXRFMT_ARGB1555 : PVR_TXRFMT_ARGB4444;
++        t->mip = (uint8_t)(w == h && w >= 8 && w <= 64 && id != F3T_GLOW && id != F3T_BLOB);
++        bytes = t->mip ? mip_offset(w) + n * 2 : n * 2;
++        bytes = (bytes + 31u) & ~31u;
++        for (i = 0; i < (id == F3T_RES0 || id == F3T_RES1 ? 2u : 1u); ++i) {
++            t->ptr[i] = pvr_mem_malloc(bytes);
++            if (!t->ptr[i]) { dc_log("Hoof 3D: no video RAM for a field texture"); t->w = 0; return; }
++        }
++        f3_pvr_stats.tex_bytes += bytes * (id == F3T_RES0 || id == F3T_RES1 ? 2u : 1u);
++    } else if (t->ptr[1]) {
++        t->cur ^= 1;            /* the PVR may still draw the other copy */
++    }
++    if (w != t->w || h != t->h) return;
++    bytes = t->mip ? mip_offset(w) + n * 2 : n * 2;
++    bytes = (bytes + 31u) & ~31u;
++    memset(scratch, 0, bytes);
++    if (!t->mip) {
++        for (uint32_t y = 0; y < h; ++y) for (uint32_t x = 0; x < w; ++x)
++            scratch[twidx(x, y, w, h)] = pack16(rgba[y*w + x], t->fmt);
++    } else {
++        /* Largest level first, then each half down to 1x1. */
++        const uint32_t *src = rgba;
++        uint32_t s = w;
++        uint32_t *bufs[2] = {level_a, level_b};
++        int which = 0;
++        for (;;) {
++            uint16_t *dst = scratch + mip_offset(s) / 2;
++            for (uint32_t y = 0; y < s; ++y) for (uint32_t x = 0; x < s; ++x)
++                dst[twidx(x, y, s, s)] = pack16(src[y*s + x], t->fmt);
++            if (s == 1) break;
++            halve(src, bufs[which], s);
++            src = bufs[which];
++            which ^= 1;
++            s /= 2;
++        }
++    }
++    pvr_txr_load(scratch, t->ptr[t->cur], bytes);
++}
++
++/* ---- fog -------------------------------------------------------------------------------- */
++/* The PVR's fog table: entry i is used at 1/w * FAR_DEPTH = 2^(i/16) *
++ * (1 + (i%16)/16), i.e. at distance FAR_DEPTH / that. The PS2 field fogs
++ * linearly from 330 to 1400 units, up to 215/255. */
++#define FOG_FAR 2048.0f
++static void fog_init(void)
++{
++    float table[129];
++    for (int i = 0; i <= 128; ++i) {
++        float z = (float)(1u << (i >> 4)) * (1.0f + (float)(i & 15) / 16.0f);
++        float d = FOG_FAR / z;
++        float f = (d - 330.0f) / (1400.0f - 330.0f);
++        f = f < 0 ? 0 : f > 1 ? 1 : f;
++        table[i] = f * 215.0f / 255.0f;
++    }
++    pvr_fog_far_depth(FOG_FAR);
++    pvr_fog_table_custom(table);
++}
++
++/* ---- init ------------------------------------------------------------------------------- */
++int dc_f3_init(void)
++{
++    uint32_t before = pvr_mem_available();
++    f3_field_init();
++    for (int i = 0; i < F3T_COUNT; ++i) if (!tex[i].w) return 0;
++    fog_init();
++    PVR_SET(PVR_PT_ALPHA_REF, 0x80);
++    f3_ready = 1;
++    dc_logf("Hoof 3D: PVR field ready, %u static triangles, textures %u KiB, video RAM free %u KiB",
++            f3_field_static_triangles(), (unsigned)((before - pvr_mem_available()) / 1024),
++            (unsigned)(pvr_mem_available() / 1024));
++    return 1;
++}
++
++/* ---- the stream ------------------------------------------------------------------------- */
++static int cur_list = -1;               /* the PVR list being sent         */
++static F3State cur;                     /* the current state               */
++static int cur_ok;                      /* its list is the one being sent  */
++static float sky_z;                     /* the sky's fixed depth, or 0     */
++static int sky_count;
++static pvr_vertex_t tri[3], held[3];
++static int ntri, has_held, nsprite;
++static uint32_t bytes;
++static int dbg_on; static unsigned dbg_r;
++static float dbg_zmin = 1e9f, dbg_zmax = -1e9f, dbg_xmin = 1e9f, dbg_xmax = -1e9f;
++static pvr_poly_hdr_t hdr __attribute__((aligned(32)));
++
++static int list_of(int mode)
++{
++    if (mode == F3M_OPAQUE || mode == F3M_SKY) return PVR_LIST_OP_POLY;
++    if (mode == F3M_CUTOUT) return PVR_LIST_PT_POLY;
++    return PVR_LIST_TR_POLY;
++}
++
++static inline void put(const pvr_vertex_t *v, int eol)
++{
++    pvr_vertex_t *d = pvr_dr_target();
++    *d = *v;
++    d->flags = eol ? PVR_CMD_VERTEX_EOL : PVR_CMD_VERTEX;
++    pvr_dr_commit(d);
++}
++
++static void flush_held(void)
++{
++    if (!has_held) return;
++    put(&held[0], 0); put(&held[1], 0); put(&held[2], 1);
++    has_held = 0;
++    bytes += 96;
++    f3_pvr_stats.strips++;
++}
++
++static int same(const pvr_vertex_t *a, const pvr_vertex_t *b)
++{
++    return a->x == b->x && a->y == b->y && a->z == b->z && a->u == b->u && a->v == b->v && a->argb == b->argb;
++}
++
++/* A finished triangle: join it to the held one when they share an edge. */
++static void triangle(void)
++{
++    if (bytes + 128 > FIELD_BUDGET) { f3_pvr_stats.dropped++; return; }
++    if (has_held) {
++        int in_held[3], shared = F3_DBG_NOSTRIP ? -9 : 0;
++        for (int i = 0; i < 3; ++i) {
++            in_held[i] = -1;
++            for (int j = 0; j < 3; ++j) if (same(&tri[i], &held[j])) { in_held[i] = j; break; }
++            shared += in_held[i] >= 0;
++        }
++        if (shared == 2) {
++            int lone_new = 0, mask = 0;
++            for (int i = 0; i < 3; ++i) { if (in_held[i] < 0) lone_new = i; else mask |= 1 << in_held[i]; }
++            int lone_old = (~mask) & 7;
++            lone_old = lone_old == 1 ? 0 : lone_old == 2 ? 1 : 2;
++            put(&held[lone_old], 0);
++            put(&held[(lone_old + 1) % 3], 0);
++            put(&held[(lone_old + 2) % 3], 0);
++            put(&tri[lone_new], 1);
++            has_held = 0;
++            bytes += 128;
++            f3_pvr_stats.strips++;
++            return;
++        }
++        flush_held();
++    }
++    memcpy(held, tri, sizeof held);
++    has_held = 1;
++}
++
++static void header(void)
++{
++    pvr_poly_cxt_t cx;
++    int list = list_of(cur.mode);
++    const Tex *t = cur.tex < F3T_COUNT ? &tex[cur.tex] : NULL;
++    if (t && t->w) {
++        int filter = (cur.flags & F3F_NEAREST) ? PVR_FILTER_NEAREST : PVR_FILTER_BILINEAR;
++        pvr_poly_cxt_txr(&cx, list, (int)(t->fmt | PVR_TXRFMT_TWIDDLED), t->w, t->h, t->ptr[t->cur], filter);
++        cx.txr.mipmap = t->mip;
++        cx.txr.mipmap_bias = PVR_MIPBIAS_NORMAL;
++        cx.txr.uv_clamp = (cur.flags & F3F_CLAMP) ? PVR_UVCLAMP_UV : PVR_UVCLAMP_NONE;
++        cx.txr.uv_flip = PVR_UVFLIP_NONE;
++        cx.txr.env = list == PVR_LIST_OP_POLY ? PVR_TXRENV_MODULATE : PVR_TXRENV_MODULATEALPHA;
++        cx.txr.alpha = list == PVR_LIST_OP_POLY;     /* true: ignore the texture's alpha */
++        cx.gen.specular = true;                       /* the light above 1.0 */
++    } else {
++        pvr_poly_cxt_col(&cx, list);
++        cx.gen.specular = false;
++    }
++    cx.gen.culling = PVR_CULLING_NONE;
++    cx.gen.shading = (cur.flags & F3F_GOURAUD) != 0;
++    cx.gen.fog_type = (cur.flags & F3F_FOG) ? PVR_FOG_TABLE : PVR_FOG_DISABLE;
++    cx.gen.alpha = list != PVR_LIST_OP_POLY;
++    cx.depth.comparison = PVR_DEPTHCMP_GEQUAL;
++    cx.depth.write = list != PVR_LIST_TR_POLY;
++    switch (cur.mode) {
++    case F3M_ADD: case F3M_SKY_ADD:
++        cx.blend.src = PVR_BLEND_SRCALPHA; cx.blend.dst = PVR_BLEND_ONE; break;
++    case F3M_DECAL: case F3M_WATER: case F3M_SKY_BLEND:
++        cx.blend.src = PVR_BLEND_SRCALPHA; cx.blend.dst = PVR_BLEND_INVSRCALPHA; break;
++    default:
++        cx.blend.src = PVR_BLEND_ONE; cx.blend.dst = PVR_BLEND_ZERO; break;
++    }
++    pvr_poly_compile(&hdr, &cx);
++    pvr_prim(&hdr, sizeof hdr);
++    bytes += 32;
++    f3_pvr_stats.headers++;
++}
++
++void f3b_frame_begin(int top, int bottom)
++{
++    (void)top; (void)bottom;   /* the HUD bars cover the rows outside the band */
++    sky_count = 0;
++}
++
++void f3b_state(const F3State *s)
++{
++    flush_held();
++    ntri = nsprite = 0;
++    cur = *s;
++    cur_ok = list_of(s->mode) == cur_list;
++    if (!cur_ok) return;
++    /* The sky sits just in front of the background plane (z 0.0001) and
++     * behind the farthest field vertex: bands, then glow and clouds, then
++     * the hills in front of them. */
++    sky_z = 0;
++    if (s->mode == F3M_SKY) sky_z = sky_count++ ? 0.000140f : 0.000110f;
++    if (s->mode == F3M_SKY_ADD) sky_z = 0.000120f;
++    if (s->mode == F3M_SKY_BLEND) sky_z = 0.000125f;
++    header();
++}
++
++static inline uint32_t clamp255(unsigned v) { return v > 255 ? 255 : v; }
++
++void f3b_vert(const F3Vert *v)
++{
++    pvr_vertex_t *o;
++    if (!cur_ok) return;
++    o = cur.prim == F3_SPRITES ? &tri[nsprite & 1] : &tri[ntri];
++    o->x = v->x; o->y = v->y;
++    o->z = sky_z > 0 ? sky_z : v->q;
++    if (o->z > dbg_zmax) dbg_zmax = o->z;
++    { static int nlog; if (dbg_on && cur.tex == F3T_NONE && cur.mode == F3M_OPAQUE && v->r == dbg_r && nlog < 40) { ++nlog; dc_logf("DBG v %d %d %d q=%d e-6 d=%d", (int)v->x, (int)v->y, (int)v->z, (int)(v->q*1e6f), (int)(1.0f/v->q)); } }
++    if (o->z < dbg_zmin) dbg_zmin = o->z;
++    if (o->x < dbg_xmin) dbg_xmin = o->x;
++    if (o->x > dbg_xmax) dbg_xmax = o->x;
++    o->u = v->u; o->v = v->v;
++    unsigned a = clamp255(v->a * 2u);
++    if (cur.tex < F3T_COUNT) {
++        const Tex *t = &tex[cur.tex];
++        unsigned r = v->r, g = v->g, b = v->b;
++        unsigned er = r > 128 ? r - 128 : 0, eg = g > 128 ? g - 128 : 0, eb = b > 128 ? b - 128 : 0;
++        o->argb = a << 24 | clamp255((r > 128 ? 128 : r) * 2u) << 16 |
++                  clamp255((g > 128 ? 128 : g) * 2u) << 8 | clamp255((b > 128 ? 128 : b) * 2u);
++        o->oargb = clamp255(er * t->mean[0] >> 7) << 16 | clamp255(eg * t->mean[1] >> 7) << 8 |
++                   clamp255(eb * t->mean[2] >> 7);
++    } else {
++        o->argb = a << 24 | (uint32_t)v->r << 16 | (uint32_t)v->g << 8 | v->b;
++        o->oargb = 0;
++    }
++    if (cur.prim == F3_SPRITES) {
++        if (!(nsprite++ & 1)) return;
++        /* Two corners: a 4-vertex strip. */
++        pvr_vertex_t q[4];
++        q[0] = tri[0]; q[3] = tri[1];
++        q[1] = tri[0]; q[1].x = tri[1].x; q[1].u = tri[1].u;
++        q[2] = tri[0]; q[2].y = tri[1].y; q[2].v = tri[1].v;
++        if (bytes + 128 > FIELD_BUDGET) { f3_pvr_stats.dropped++; return; }
++        put(&q[0], 0); put(&q[1], 0); put(&q[2], 0); put(&q[3], 1);
++        bytes += 128;
++        return;
++    }
++    if (++ntri == 3) { ntri = 0; triangle(); }
++}
++
++void f3b_fog(const uint8_t rgb[3])
++{
++    (void)rgb;                 /* set once per frame in dc_f3_list */
++}
++
++void f3b_frame_end(void) { flush_held(); }
++
++/* ---- the frame -------------------------------------------------------------------------- */
++static int prepared;
++
++void dc_f3_prepare(void)
++{
++    uint32_t t0 = dc_us();
++    f3_field_prepare(&f3_last_view, &f3_pvr_stats.field);
++    prepared = 1;
++    f3_pvr_stats.prepare_us = dc_us() - t0;
++}
++
++/* The 2D layer's hook (DcFrame.under): list 0 opaque, 1 punch-through,
++ * 2 translucent (before the 2D prims). */
++void dc_f3_list(int list)
++{
++    static const int lists[3] = {PVR_LIST_OP_POLY, PVR_LIST_PT_POLY, PVR_LIST_TR_POLY};
++    static const unsigned passes[3] = {F3_PASS_OPAQUE, F3_PASS_CUTOUT, F3_PASS_BLEND};
++    uint32_t t0 = dc_us();
++    if (!prepared || list < 0 || list > 2) return;
++    if (list == 0) {
++        const uint8_t *fog = f3_fog_rgb(f3_last_view.dusk);
++        pvr_fog_table_color(1.0f, fog[0] / 255.0f, fog[1] / 255.0f, fog[2] / 255.0f);
++        { static int fr; dbg_on = ++fr == 30; int c[3]; f3_rgb(PAL_RAMP(RAMP_SKY, 6), c); dbg_r = (unsigned)((c[0]*0)); }
++        bytes = 0;
++        f3_pvr_stats.strips = f3_pvr_stats.headers = f3_pvr_stats.dropped = 0;
++        f3_pvr_stats.emit_us = 0;
++    }
++    cur_list = lists[list];
++    has_held = 0;
++    f3_field_emit(passes[list]);
++    flush_held();
++    cur_list = -1;
++    f3_pvr_stats.emit_us += dc_us() - t0;
++    if (list == 2) {
++        static unsigned frames;
++        f3_field_finish();
++        prepared = 0;
++        f3_pvr_stats.bytes = bytes;
++        if (!(frames++ & 63)) {
++            pvr_stats_t ps;
++            pvr_get_stats(&ps);
++            dc_logf("Hoof 3D: at %d,%d tris %u clipped %u strips %u headers %u bytes %u dropped %u "
++                    "prepare %u us emit %u us; pvr frame %u reg %u rnd %u vtx %u z %d..%d e-6 x %d..%d",
++                    f3_last_view.x, f3_last_view.y, f3_pvr_stats.field.triangles, f3_pvr_stats.field.clipped,
++                    (unsigned)f3_pvr_stats.strips, (unsigned)f3_pvr_stats.headers, (unsigned)bytes,
++                    (unsigned)f3_pvr_stats.dropped, (unsigned)f3_pvr_stats.prepare_us,
++                    (unsigned)f3_pvr_stats.emit_us, (unsigned)(ps.frame_last_time / 1000), (unsigned)(ps.reg_last_time / 1000),
++                    (unsigned)(ps.rnd_last_time / 1000), (unsigned)ps.vtx_buffer_used,
++                    (int)(dbg_zmin * 1e6f), (int)(dbg_zmax * 1e6f), (int)dbg_xmin, (int)dbg_xmax);
++            dbg_zmin = dbg_xmin = 1e9f; dbg_zmax = dbg_xmax = -1e9f;
++        }
++    }
++}
+diff --git a/dc/hoof/f3_pvr.h b/dc/hoof/f3_pvr.h
+new file mode 100644
+index 00000000..c819c18b
+--- /dev/null
++++ b/dc/hoof/f3_pvr.h
+@@ -0,0 +1,21 @@
++/* The Dreamcast PVR backend of Hoof's shared 3D field (f3_pvr.c). */
++#ifndef DC_F3_PVR_H
++#define DC_F3_PVR_H
++#include <stdint.h>
++#include "field3d/f3.h"
++
++/* The field's share of each PVR vertex buffer (pvr2d.c adds it to the 2D
++ * layer's own when Hoof is built with the PVR field). */
++#define F3_PVR_VBUF (1280u * 1024u)
++
++typedef struct {
++    F3Stats field;               /* triangles, clipped, vertices          */
++    uint32_t strips, headers, bytes, dropped;
++    uint32_t prepare_us, emit_us, tex_bytes;
++} F3PvrStats;
++extern F3PvrStats f3_pvr_stats;
++
++int  dc_f3_init(void);           /* after the PVR is up; 1 when the field is ready */
++void dc_f3_prepare(void);        /* cull and build this frame's view (f3_last_view) */
++void dc_f3_list(int list);       /* send one list's part: 0 opaque, 1 punch-through, 2 translucent */
++#endif
+diff --git a/dc/hoof/frame.c b/dc/hoof/frame.c
+index 36560522..73a3701f 100644
+--- a/dc/hoof/frame.c
++++ b/dc/hoof/frame.c
+@@ -1,6 +1,11 @@
+ #include "game.h"
+ #include "hoof_dc.h"
+ #include "doomo/platform.h"
++#ifdef HOOF_PVR_FIELD
++#include "dc2d.h"
++#include "f3_pvr.h"
++#include "doomo/palette.h"
++#endif
+ 
+ /* The 240 x 160 field and notebook at a whole 2x: one logical pixel of the
+  * 320 x 240 canvas is 2 x 2 screen pixels, so the picture is 480 x 320,
+@@ -8,10 +13,36 @@
+  * RGB 8,8,16, the nearest 15-bit colour to the PS2's matte (12,9,20). */
+ #define HOOF_DC_MATTE 25
+ 
++#ifdef HOOF_PVR_FIELD
++/* A field frame with the PVR field (f3_pvr.c), laid out as the PS2's:
++ * the 3D field fills the full width from y = 46 to 392 (F3_VIEW_TOP and
++ * F3_VIEW_BOTTOM), the HUD's top bar (game rows 0-14) sits at y = 16 and
++ * its bottom bar (rows 124-159) at y = 392, both at 2x over full-width
++ * ink. Anything the game draws between the bars stays where the 2x
++ * picture puts it, over the field. */
++static int field_frame(void)
++{
++    if (!f3_ready || !f3_view_pending) return 0;
++    f3_view_pending = 0;
++    dc_f3_prepare();
++    float top_end = 2.0f * (HOOF_DC_Y + 15), bottom_start = 2.0f * (HOOF_DC_Y + 124);
++    dc2d_field_layout(top_end, bottom_start, top_end - F3_VIEW_TOP, F3_VIEW_BOTTOM - bottom_start,
++                      F3_VIEW_TOP, F3_VIEW_BOTTOM, PAL_RAMP(RAMP_SKY, 1));
++    dc2d_under(dc_f3_list);
++    return 1;
++}
++#endif
++
+ void dc_hoof_present(void)
+ {
++#ifdef HOOF_PVR_FIELD
++    if (plat_draw_skipped()) { f3_view_pending = 0; return; }
++    plat_post_offset(HOOF_DC_X, HOOF_DC_Y);
++    if (field_frame()) return;
++#else
+     if (plat_draw_skipped()) return;
+     plat_post_offset(HOOF_DC_X, HOOF_DC_Y);
++#endif
+     plat_rect(0, 0, 320, HOOF_DC_Y, HOOF_DC_MATTE);
+     plat_rect(0, HOOF_DC_Y + 160, 320, 240 - HOOF_DC_Y - 160, HOOF_DC_MATTE);
+     plat_rect(0, HOOF_DC_Y, HOOF_DC_X, 160, HOOF_DC_MATTE);
+diff --git a/dc/src/dc2d.h b/dc/src/dc2d.h
+index f789345a..8f905d51 100644
+--- a/dc/src/dc2d.h
++++ b/dc/src/dc2d.h
+@@ -95,6 +95,11 @@ typedef struct DcFrame {
+     uint8_t  lerp_bank;          /* 2 or 3 (alternates, so the frame the PVR is
+                                     still drawing keeps its palette)            */
+     uint32_t frame;              /* frame number (texture LRU)                  */
++    /* A port's own 3D under the 2D list (Hoof's PVR field, dc/hoof/f3_pvr.c):
++     * the console backend calls it with 0 inside the opaque list, 1 inside
++     * the punch-through list and 2 at the start of the translucent list,
++     * before the prims. NULL: none (the host backend ignores it). */
++    void (*under)(int list);
+ } DcFrame;
+ 
+ /* Statistics, also mirrored into the harness mailbox on the console. */
+@@ -135,6 +140,17 @@ DcPrim *dc2d_tex_rect(int mode, int slot, float x0, float y0, float x1, float y1
+                       int iw, int ih, int flip, uint32_t argb, uint8_t color);
+ void dc2d_frect(float x0, float y0, float x1, float y1, uint8_t c);
+ int  dc2d_prim_count(void);      /* prims in this tick's list so far (DC8's counters) */
++/* Hoof's PVR field (dc/hoof/frame.c): this tick's frame draws `fn` under
++ * its prims (DcFrame.under). */
++void dc2d_under(void (*fn)(int list));
++/* Hoof's PVR field layout: every prim of this tick (frame pixels, after
++ * the post offset) above y = top_end moves up by `up`, every one from
++ * y = bottom_start down moves down by `down` (a prim across either line is
++ * cut there), and two full-width SOLID bars of colour `ink`, 0..ink_top
++ * and ink_bottom..480, go under them all: the HUD bars sit over ink above
++ * and below the 3D field's band, which shows between them. */
++void dc2d_field_layout(float top_end, float bottom_start, float up, float down,
++                       float ink_top, float ink_bottom, uint8_t ink);
+ 
+ /* The 2D calls. On the console they ARE the platform.h functions; the
+  * host test build (-DDC2D_HOST) gives them dc2d_ names so a tee can call
+diff --git a/dc/src/gfx2d.c b/dc/src/gfx2d.c
+index 49fd5c98..b8b7bcdc 100644
+--- a/dc/src/gfx2d.c
++++ b/dc/src/gfx2d.c
+@@ -81,6 +81,7 @@ static uint8_t bg_cur, bg_prev, bg_held;
+ static uint8_t lerp_on, lerp_bank;
+ static uint32_t frame_no, held_frame;
+ static DcFrame last_frame;
++static void (*under_fn)(int list);   /* this tick's 3D under the list (Hoof's field) */
+ static int     ncap = DC2D_MAX_PRIMS;    /* capacity of cur (the side frame's is smaller) */
+ 
+ /* bounding boxes of 64-prim chunks (exact shades test a chunk before its
+@@ -254,6 +255,7 @@ void dc2d_begin(int drawn)
+     cbox_n = 0;
+     ngroups = group_wr = 0;
+     cur_cleared = 0;
++    under_fn = NULL;
+     lerp_on = 0;
+     lerp_bank = (frame_no & 1) ? 3 : 2;
+     bg_cur = held ? bg_held : bg_prev;
+@@ -291,6 +293,8 @@ void dc2d_end(void)
+     f->lerp = lerp_on;
+     f->lerp_bank = lerp_bank;
+     f->frame = frame_no;
++    f->under = under_fn;
++    under_fn = NULL;
+     /* the vertex budget, in submission order */
+     dc2d_stats.headers = dc2d_stats.sprites = dc2d_stats.quads = 0;
+     n[0] = f->nheld; n[1] = f->n;
+@@ -1117,6 +1121,57 @@ DcPrim *dc2d_tex_rect(int mode, int slot, float x0, float y0, float x1, float y1
+ 
+ int dc2d_prim_count(void) { return ncur; }
+ 
++void dc2d_under(void (*fn)(int list)) { if (drawing) under_fn = fn; }
++
++/* Cut prim i at y (y0 < y < y1): it keeps the part above, the part below
++ * goes right after it (0 when the list is full). */
++static int cut_prim(int i, float y)
++{
++    DcPrim *p, *q;
++    float t;
++    if (ncur >= ncap) { dc2d_stats.dropped++; return 0; }
++    memmove(&cur[i + 2], &cur[i + 1], sizeof(DcPrim) * (size_t)(ncur - i - 1));
++    ncur++;
++    p = &cur[i]; q = &cur[i + 1];
++    *q = *p;
++    t = (y - p->y0) / (p->y1 - p->y0);
++    p->y1 = q->y0 = y;
++    if (p->tex != DC2D_NOTEX) p->v1 = q->v0 = p->v0 + (p->v1 - p->v0) * t;
++    return 1;
++}
++
++void dc2d_field_layout(float top_end, float bottom_start, float up, float down,
++                       float ink_top, float ink_bottom, uint8_t ink)
++{
++    int i;
++    if (!drawing || bake.on) return;
++    for (i = 0; i < ncur; i++) {
++        DcPrim *p = &cur[i];
++        if (p->mode == DC2D_VIEW3D) continue;
++        if (p->y0 < top_end && p->y1 > top_end) cut_prim(i, top_end);
++        else if (p->y0 < bottom_start && p->y1 > bottom_start) cut_prim(i, bottom_start);
++        p = &cur[i];
++        if (p->y1 <= top_end) { p->y0 -= up; p->y1 -= up; }
++        else if (p->y0 >= bottom_start) { p->y0 += down; p->y1 += down; }
++    }
++    if (ncur + 2 > ncap) { dc2d_stats.dropped += 2; return; }
++    memmove(&cur[2], &cur[0], sizeof(DcPrim) * (size_t)ncur);
++    ncur += 2;
++    for (i = 0; i < 2; i++) {
++        DcPrim *p = &cur[i];
++        memset(p, 0, sizeof *p);
++        p->mode = DC2D_SOLID;
++        p->tex = DC2D_NOTEX;
++        p->color = ink;
++        p->x0 = 0; p->x1 = (float)DC2D_W;
++        p->y0 = i ? ink_bottom : 0; p->y1 = i ? (float)DC2D_H : ink_top;
++    }
++    m3d_widen();
++    seal = ncur;
++    cbox_n = 0;
++    ngroups = group_wr = 0;
++}
++
+ void dc2d_frect(float x0, float y0, float x1, float y1, uint8_t c)
+ {
+     DcPrim *p;
+diff --git a/dc/src/pvr2d.c b/dc/src/pvr2d.c
+index 32656cff..7734d77f 100644
+--- a/dc/src/pvr2d.c
++++ b/dc/src/pvr2d.c
+@@ -31,13 +31,24 @@
+ #include "dc2d.h"
+ #include "dc3d.h"
+ #include "doomo/palette.h"
++#ifdef HOOF_PVR_FIELD
++#include "f3_pvr.h"
++#endif
+ 
+ /* ---- init ------------------------------------------------------------------------------ */
+ void dc2d_be_init(void)
+ {
+     pvr_init_params_t params = {
++#ifdef HOOF_PVR_FIELD
++        /* Hoof's 3D field (dc/hoof/f3_pvr.c): bigger opaque bins, the
++         * punch-through list for its leaf cards and its own share of the
++         * vertex buffer next to the 2D layer's. */
++        .opb_sizes = { PVR_BINSIZE_32, PVR_BINSIZE_0, PVR_BINSIZE_32, PVR_BINSIZE_0, PVR_BINSIZE_16 },
++        .vertex_buf_size = DC2D_VBUF_SIZE + F3_PVR_VBUF,
++#else
+         .opb_sizes = { PVR_BINSIZE_16, PVR_BINSIZE_0, PVR_BINSIZE_32, PVR_BINSIZE_0, PVR_BINSIZE_0 },
+         .vertex_buf_size = DC2D_VBUF_SIZE,
++#endif
+         .dma_enabled = 0,
+         .fsaa_enabled = 0,
+         .autosort_disabled = 1,
+@@ -45,7 +56,13 @@ void dc2d_be_init(void)
+     };
+     pvr_init(&params);
+     pvr_set_pal_format(PVR_PAL_ARGB1555);
++#ifdef HOOF_PVR_FIELD
++    /* The field's light and fog are smooth gradients: dither them into
++     * the 16-bit frame (a palette colour is exact in RGB565 and stays). */
++    vid_set_dithering(true);
++#else
+     vid_set_dithering(false);
++#endif
+ }
+ 
+ /* ---- textures and palettes ------------------------------------------------------------- */
+@@ -217,7 +234,16 @@ void dc2d_be_submit(const DcFrame *f)
+     palette_rgb(f->bg, &r, &g, &b);
+     pvr_set_bg_color(r / 255.0f, g / 255.0f, b / 255.0f);
+     pvr_scene_begin();
++    if (f->under) {              /* a port's 3D under the list (Hoof's field) */
++        pvr_list_begin(PVR_LIST_OP_POLY);
++        f->under(0);
++        pvr_list_finish();
++        pvr_list_begin(PVR_LIST_PT_POLY);
++        f->under(1);
++        pvr_list_finish();
++    }
+     pvr_list_begin(PVR_LIST_TR_POLY);
++    if (f->under) f->under(2);
+     base_key = 0xFFFFFFFFu;
+     for (i = 0; i < f->nheld + f->n; i++) {
+         const DcPrim *p = i < f->nheld ? &f->held[i] : &f->prims[i - f->nheld];
+-- 
+2.43.0
+
+
+From c7254201c441284531f2ed746b87fa3f56729bed Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 00:36:26 +0000
+Subject: [PATCH 3/3] Hoof DC PVR field: write depth on opaque and
+ punch-through polygons
+
+KOS stores pvr_poly_cxt_t.depth.write as the header's 'depth write
+DISABLE' bit, so PVR_DEPTHWRITE_ENABLE is 0. With the bit inverted the
+pond floor (drawn last) covered the terrain. The PVR build also clips
+at a 64-pixel guard band (F3_GUARD) instead of the GS's 1000.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ dc/Makefile                     |  2 +-
+ dc/hoof/f3_pvr.c                | 10 ++++++----
+ sequel/slice/field3d/f3_field.c |  9 +++++++--
+ 3 files changed, 14 insertions(+), 7 deletions(-)
+
+diff --git a/dc/Makefile b/dc/Makefile
+index e667d1c5..d611709d 100644
+--- a/dc/Makefile
++++ b/dc/Makefile
+@@ -164,7 +164,7 @@ DC_OBJS := $(call dc_obj,$(filter-out $(DC)/src/vmusave.c,$(DC_SRCS)) $(addprefi
+ # DC_FIELD=soft keeps the 2x indexed field.
+ DC_FIELD ?= pvr
+ ifeq ($(DC_FIELD),pvr)
+-CFLAGS += -DHOOF_PVR_FIELD=1
++CFLAGS += -DHOOF_PVR_FIELD=1 -DF3_GUARD=64.0f
+ HOOF_GAME_SRCS += $(addprefix $(ROOT)/sequel/slice/field3d/,f3_field.c f3_tex.c f3_hook.c)
+ DC_OBJS += $(call dc_obj,$(DC)/hoof/f3_pvr.c)
+ HOOF_PARK_RENAME := -Dhoof_park_view=hoof_park_view_soft -Dhoof_park_prepare=hoof_park_prepare_soft
+diff --git a/dc/hoof/f3_pvr.c b/dc/hoof/f3_pvr.c
+index a5b5323c..fcfd90cb 100644
+--- a/dc/hoof/f3_pvr.c
++++ b/dc/hoof/f3_pvr.c
+@@ -209,7 +209,7 @@ static int sky_count;
+ static pvr_vertex_t tri[3], held[3];
+ static int ntri, has_held, nsprite;
+ static uint32_t bytes;
+-static int dbg_on; static unsigned dbg_r;
++static int dbg_on, dbg_n;
+ static float dbg_zmin = 1e9f, dbg_zmax = -1e9f, dbg_xmin = 1e9f, dbg_xmax = -1e9f;
+ static pvr_poly_hdr_t hdr __attribute__((aligned(32)));
+ 
+@@ -297,7 +297,9 @@ static void header(void)
+     cx.gen.fog_type = (cur.flags & F3F_FOG) ? PVR_FOG_TABLE : PVR_FOG_DISABLE;
+     cx.gen.alpha = list != PVR_LIST_OP_POLY;
+     cx.depth.comparison = PVR_DEPTHCMP_GEQUAL;
+-    cx.depth.write = list != PVR_LIST_TR_POLY;
++    /* The header bit is "depth write DISABLE" (KOS stores the field as
++     * is): PVR_DEPTHWRITE_ENABLE is 0. */
++    cx.depth.write = list != PVR_LIST_TR_POLY ? PVR_DEPTHWRITE_ENABLE : PVR_DEPTHWRITE_DISABLE;
+     switch (cur.mode) {
+     case F3M_ADD: case F3M_SKY_ADD:
+         cx.blend.src = PVR_BLEND_SRCALPHA; cx.blend.dst = PVR_BLEND_ONE; break;
+@@ -345,7 +347,7 @@ void f3b_vert(const F3Vert *v)
+     o->x = v->x; o->y = v->y;
+     o->z = sky_z > 0 ? sky_z : v->q;
+     if (o->z > dbg_zmax) dbg_zmax = o->z;
+-    { static int nlog; if (dbg_on && cur.tex == F3T_NONE && cur.mode == F3M_OPAQUE && v->r == dbg_r && nlog < 40) { ++nlog; dc_logf("DBG v %d %d %d q=%d e-6 d=%d", (int)v->x, (int)v->y, (int)v->z, (int)(v->q*1e6f), (int)(1.0f/v->q)); } }
++    if (dbg_on && cur.tex == F3T_NONE && cur.mode == F3M_OPAQUE && dbg_n < 60) { ++dbg_n; dc_logf("DBG %d v %d %d q=%d e-6 rgb %u %u %u", ntri, (int)v->x, (int)v->y, (int)(v->q*1e6f), v->r, v->g, v->b); }
+     if (o->z < dbg_zmin) dbg_zmin = o->z;
+     if (o->x < dbg_xmin) dbg_xmin = o->x;
+     if (o->x > dbg_xmax) dbg_xmax = o->x;
+@@ -407,7 +409,7 @@ void dc_f3_list(int list)
+     if (list == 0) {
+         const uint8_t *fog = f3_fog_rgb(f3_last_view.dusk);
+         pvr_fog_table_color(1.0f, fog[0] / 255.0f, fog[1] / 255.0f, fog[2] / 255.0f);
+-        { static int fr; dbg_on = ++fr == 30; int c[3]; f3_rgb(PAL_RAMP(RAMP_SKY, 6), c); dbg_r = (unsigned)((c[0]*0)); }
++        { static int fr; dbg_on = ++fr == 30; }
+         bytes = 0;
+         f3_pvr_stats.strips = f3_pvr_stats.headers = f3_pvr_stats.dropped = 0;
+         f3_pvr_stats.emit_us = 0;
+diff --git a/sequel/slice/field3d/f3_field.c b/sequel/slice/field3d/f3_field.c
+index 517ab581..15b1eb79 100644
+--- a/sequel/slice/field3d/f3_field.c
++++ b/sequel/slice/field3d/f3_field.c
+@@ -1114,10 +1114,15 @@ static CV lerp_cv(const CV *a, const CV *b, float t)
+     for (int k = 0; k < 4; ++k) r.c[k] = (uint8_t)(a->c[k] + (b->c[k] - a->c[k]) * t);
+     return r;
+ }
+-/* Plane value >= 0 is inside: near, then the four guard-band sides. */
++/* Plane value >= 0 is inside: near, then the four guard-band sides. The
++ * GS band of 1000 pixels keeps x+2048 and y+2048 inside 4096; a backend
++ * may build with a narrower one (-DF3_GUARD=...). */
++#ifndef F3_GUARD
++#define F3_GUARD 1000.0f
++#endif
+ static float plane(const CV *c, int k)
+ {
+-    const float G = 1000.0f;  /* keeps x+2048 and y+2048 inside 4096 */
++    const float G = F3_GUARD;
+     switch (k) {
+     case 0: return c->d - NEAR;
+     case 1: return (G + CX) * c->d / FOCAL + c->vx;
 -- 
 2.43.0
 
