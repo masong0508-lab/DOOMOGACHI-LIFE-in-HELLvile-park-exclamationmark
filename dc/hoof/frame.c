@@ -51,6 +51,9 @@ void dc_hoof_present(void)
 
 void dc_hoof_draw(int halfway)
 {
+#ifdef HOOF_PVR_FIELD
+    f3_view_pending = 0;     /* only this draw's park view shows */
+#endif
     hoof_game_draw(halfway);
     dc_hoof_present();
 }

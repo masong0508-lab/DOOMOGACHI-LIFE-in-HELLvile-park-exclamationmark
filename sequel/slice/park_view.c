@@ -6,6 +6,10 @@
 #include "doomo/palette.h"
 #include "doomo/platform.h"
 
+#ifdef HOOF_PS1_FIELD_NATIVE
+#include "../ports/ps1/field_gpu.h"
+#endif
+
 #ifdef DOOMO_PLATFORM_GBA
 #include "video_int.h"
 #include "iwram_ovl.h"
@@ -32,11 +36,24 @@ enum { FOCAL=136, ARM=176, CAMERA_HEIGHT=94, LENS_X=120, SHOULDER=0 };
 enum { CELL = HOOF_SLICE_CELL, TOP = 15, BOTTOM = 124, WIDTH = 240,
        HORIZON = 27, NEAR_Z = 68, FAR_Z = 850, RECIP_SIZE = 1024 };
 #define COL(r, s) PAL_RAMP(RAMP_##r, s)
+#if defined(HOOF_PS2_FIELD) && defined(HOOF_PS2_POLYGON_PREVIEW)
+typedef HoofParkPoint Point;
+static HoofParkPolygonSink park_polygon_sink;
+
+void hoof_park_polygon_preview(HoofParkPolygonSink sink)
+{
+    park_polygon_sink = sink;
+}
+#else
 typedef struct { int x, y; } Point;
+#endif
 typedef struct { int x, y, z; } World;
 typedef struct { int x, step, end, index, dir; } Edge;
 
 static int camera_x, camera_y, camera_z;
+/* The walker itself. The eased camera trails it by a few units, so the
+ * sight-line tests use the real position, not camera minus the arm. */
+static int walker_x, walker_y;
 static unsigned park_phase;
 
 void hoof_park_phase(unsigned stride)
@@ -194,6 +211,25 @@ static PARK_HOT void fill_band(int y, int end, int ax, int bx, int da, int db, u
     }
 }
 
+/* A dithered band: ink is the even-row word and shifts one pixel a row.
+ * Kept apart so the solid fill keeps its tight register use. */
+static PARK_HOT void fill_band_pair(int y, int end, int ax, int bx, int da, int db, uint32_t ink)
+{
+    volatile uint32_t *row = (volatile uint32_t *)gba_back + y * (WIDTH / 4);
+    uint32_t odd = ink >> 8 | ink << 24;
+    if (y & 1) { uint32_t t = ink; ink = odd; odd = t; }
+    for (; y < end; ++y) {
+        int x0 = max(0, min(ax, bx) >> 8), x1 = min(WIDTH, max(ax, bx) >> 8);
+        if (x1 > x0) fill_span(row, x0, x1, ink);
+        uint32_t t = ink; ink = odd; odd = t;
+        ax += da;
+        bx += db;
+        row += WIDTH / 4;
+    }
+}
+#define FILL(y,e,a,b,da,db,ink) (((ink) ^ (ink) >> 8) & 0xffu ? \
+    fill_band_pair(y,e,a,b,da,db,ink) : fill_band(y,e,a,b,da,db,ink))
+
 #elif defined(HOOF_PS2_SPANS)
 /* The scan converter already clipped the span. Send its bytes directly
  * to the same indexed page that holds the HUD and sprites. */
@@ -202,10 +238,20 @@ static void fill_band(int y, int end, int ax, int bx, int da, int db, uint32_t i
     uint8_t *row=ps2_indexed_fb+y*PS2_GAME_W;
     for (; y<end; ++y,row+=PS2_GAME_W) {
         int left=max(0,min(ax,bx)>>8), right=min(WIDTH,max(ax,bx)>>8);
-        if (right>left) memset(row+left,(uint8_t)ink,(size_t)(right-left));
+        if (right>left) {
+            if ((ink ^ ink >> 8) & 0xffu) {
+                /* Dithered ink: the even-parity pixels take the low byte. */
+                for (int x=left; x<right; ++x)
+                    row[x]=(uint8_t)(((x+y)&1) ? ink >> 8 : ink);
+            } else memset(row+left,(uint8_t)ink,(size_t)(right-left));
+#ifdef HOOF_PS2_NATIVE
+            ps2_hoof_index_span(left,y,right-left);
+#endif
+        }
         ax+=da; bx+=db;
     }
 }
+#define FILL fill_band
 #endif
 
 #if defined(DOOMO_PLATFORM_GBA) || defined(HOOF_PS2_SPANS)
@@ -222,14 +268,47 @@ static PARK_HOT void trapezoid(const Point *top, const Point *base, uint32_t ink
     int db = ((base[0].x - top[1].x) * inv) >> 7;
     int ax = top[0].x * 256 + 128 + (y - top[0].y) * da;
     int bx = top[1].x * 256 + 128 + (y - top[0].y) * db;
-    fill_band(y, end, ax, bx, da, db, ink);
+    FILL(y, end, ax, bx, da, db, ink);
 }
 #endif
+
+/* Second paint of a dithered fill (0 = solid). Set only around one draw. */
+static uint8_t pair_ink;
+
+#if defined(DOOMO_PLATFORM_GBA) || defined(HOOF_PS2_SPANS)
+static inline __attribute__((always_inline)) uint32_t ink_word(uint8_t color)
+{
+    if (!pair_ink || pair_ink == color) return color * 0x01010101u;
+    return (pair_ink | (uint32_t)color << 8) * 0x00010001u;
+}
+#endif
+
+#if !defined(DOOMO_PLATFORM_GBA) && !defined(HOOF_PS2_SPANS)
+/* The pair paint covers the pixels where x+y is even. Ports differ on
+ * whether plat_checker's phase follows the rect or the screen, so each
+ * row starts on an even cell and both readings agree. */
+static void pair_rect(int x, int y, int w, int h, uint8_t color)
+{
+    plat_rect(x, y, w, h, color);
+    if (!pair_ink || pair_ink == color) return;
+    for (int j = 0; j < h; ++j) {
+        int odd = (x + y + j) & 1;
+        if (w > odd) plat_checker(x + odd, y + j, w - odd, 1, pair_ink);
+    }
+}
+#endif
+
+/* The lit paint of a surface, with its far-bank pair inside the blend. */
+static inline __attribute__((always_inline)) uint8_t lit(unsigned color, int depth)
+{
+    pair_ink = park_band_ink(color, depth);
+    return park_surface_ink(color, depth);
+}
 
 static PARK_HOT void polygon(const Point *p, int n, uint8_t color)
 {
 #if defined(DOOMO_PLATFORM_GBA) || defined(HOOF_PS2_SPANS)
-    uint32_t ink = color * 0x01010101u;
+    uint32_t ink = ink_word(color);
     if (n == 4 && p[0].y == p[1].y && p[2].y == p[3].y) {
         if (p[0].y <= p[3].y) trapezoid(p, p + 2, ink);
         else trapezoid(p + 2, p, ink);
@@ -255,7 +334,7 @@ static PARK_HOT void polygon(const Point *p, int n, uint8_t color)
         if (b.end <= y) advance(&b, p, n, y);
         int end = min(bottom, min(a.end, b.end));
 #if defined(DOOMO_PLATFORM_GBA) || defined(HOOF_PS2_SPANS)
-        fill_band(y, end, a.x, b.x, a.step, b.step, ink);
+        FILL(y, end, a.x, b.x, a.step, b.step, ink);
         a.x += (end - y) * a.step;
         b.x += (end - y) * b.step;
         y = end;
@@ -267,7 +346,7 @@ static PARK_HOT void polygon(const Point *p, int n, uint8_t color)
              * their clipped edges round to the same two pixels. */
             if (x0 != span_left || x1 != span_right) {
                 if (span_left < span_right)
-                    plat_rect(span_left, span_top, span_right - span_left, y - span_top, color);
+                    pair_rect(span_left, span_top, span_right - span_left, y - span_top, color);
                 span_left = x0;
                 span_right = x1;
                 span_top = y;
@@ -279,9 +358,27 @@ static PARK_HOT void polygon(const Point *p, int n, uint8_t color)
     }
 #if !defined(DOOMO_PLATFORM_GBA) && !defined(HOOF_PS2_SPANS)
     if (span_left < span_right)
-        plat_rect(span_left, span_top, span_right - span_left, y - span_top, color);
+        pair_rect(span_left, span_top, span_right - span_left, y - span_top, color);
 #endif
 }
+
+/* Export convex surfaces only. Hand-projected, potentially concave
+ * decorations (pond outlines, arrows) keep the software path. */
+#if defined(HOOF_PS2_FIELD) && defined(HOOF_PS2_POLYGON_PREVIEW)
+static inline void surface_polygon(const Point *p, int n, uint8_t color)
+{
+    if (park_polygon_sink) park_polygon_sink(p,n,color,TOP,BOTTOM);
+#ifdef HOOF_PS2_NATIVE
+    ps2_hoof_terrain_ink(ps2_hoof_terrain_polygon(p,n,color,TOP,BOTTOM));
+#endif
+    polygon(p,n,color);
+#ifdef HOOF_PS2_NATIVE
+    ps2_hoof_terrain_ink(0);
+#endif
+}
+#else
+#define surface_polygon polygon
+#endif
 
 /* Most faces are wholly in the frustum. Clip just the crossing faces in
  * world space so a roof or side wall can pass the lens one edge at a time. */
@@ -305,7 +402,8 @@ static PARK_HOT void world_polygon(const World *world, int n, unsigned color)
         if (b.y <= limit) points[count++] = project(b.x,b.y,b.z);
         a = b;
     }
-    if (count >= 3) polygon(points,count,park_surface_ink(color,camera_y-world[0].y));
+    if (count >= 3) surface_polygon(points,count,lit(color,camera_y-world[0].y));
+    pair_ink = 0;
 }
 
 static void triangle(World a, World b, World c, unsigned color)
@@ -314,13 +412,37 @@ static void triangle(World a, World b, World c, unsigned color)
     world_polygon(vertices,3,color);
 }
 
+#ifdef HOOF_PS1_FIELD_NATIVE
+/* These known-convex world faces go to the PS1. Irregular pond outlines,
+ * narrow markings and near-plane crossings retain their ordered span draw. */
+static int ps1_quad(const Point *p, int z0, int z1, int z2, int z3, unsigned color)
+{
+    if (color < PAL_RAMP_BASE || color > 255) return 0;
+    unsigned material;
+    switch ((color-PAL_RAMP_BASE)/PAL_RAMP_SHADES) {
+    case RAMP_STONE: case RAMP_STEEL: material=HOOF_GPU_STONE; break;
+    case RAMP_WOOD: material=HOOF_GPU_WOOD; break;
+    case RAMP_GRASS: material=HOOF_GPU_GRASS; break;
+    case RAMP_PEACH: material=HOOF_GPU_ROOF; break;
+    default: return 0;
+    }
+    const HoofPs1Vertex v[]={{p[0].x,p[0].y,z0},{p[1].x,p[1].y,z1},
+                            {p[2].x,p[2].y,z2},{p[3].x,p[3].y,z3}};
+    return hoof_ps1_field_quad(v,park_surface_ink(color,z0),material);
+}
+#endif
+
 static PARK_HOT void face(World a, World b, World c, World d, unsigned color)
 {
     int limit = camera_y - NEAR_Z;
     if (a.y <= limit && b.y <= limit && c.y <= limit && d.y <= limit) {
         Point p[] = {project(a.x,a.y,a.z), project(b.x,b.y,b.z),
                      project(c.x,c.y,c.z), project(d.x,d.y,d.z)};
-        polygon(p,4,park_surface_ink(color,camera_y-a.y));
+#ifdef HOOF_PS1_FIELD_NATIVE
+        if (ps1_quad(p,camera_y-a.y,camera_y-b.y,camera_y-c.y,camera_y-d.y,color)) return;
+#endif
+        surface_polygon(p,4,lit(color,camera_y-a.y));
+        pair_ink = 0;
     } else {
         World vertices[] = {a,b,c,d};
         world_polygon(vertices,4,color);
@@ -342,7 +464,11 @@ static PARK_HOT void horizontal(int x0, int y0, int x1, int y1, int z, unsigned 
         {LENS_X + ((dx0 * k0) >> 12), sy0}, {LENS_X + ((dx1 * k0) >> 12), sy0},
         {LENS_X + ((dx1 * k1) >> 12), sy1}, {LENS_X + ((dx0 * k1) >> 12), sy1}
     };
-    polygon(p, 4, park_surface_ink(color,camera_y-y0));
+#ifdef HOOF_PS1_FIELD_NATIVE
+    if (ps1_quad(p,camera_y-y0,camera_y-y0,camera_y-y1,camera_y-y1,color)) return;
+#endif
+    surface_polygon(p, 4, lit(color,camera_y-y0));
+    pair_ink = 0;
 }
 
 /* South-facing rectangles project to rectangles for a north-up camera. */
@@ -350,8 +476,42 @@ static PARK_HOT void facade(int x0, int x1, int y, int z0, int z1, unsigned colo
 {
     if (y > camera_y-NEAR_Z) return;
     Point a = project(x0,y,z1), b = project(x1,y,z0);
+#ifdef HOOF_PS1_FIELD_NATIVE
+    if (a.x<b.x && a.y<b.y) {
+        Point p[]={{a.x,a.y},{b.x,a.y},{b.x,b.y},{a.x,b.y}};
+        int z=camera_y-y;
+        if (ps1_quad(p,z,z,z,z,color)) return;
+    }
+#endif
     int l = max(a.x,0), r = min(b.x,WIDTH), t = max(a.y,TOP), base = min(b.y,BOTTOM);
-    if (r > l && base > t) plat_rect(l,t,r-l,base-t,park_surface_ink(color,camera_y-y));
+    if (r <= l || base <= t) return;
+    uint8_t ink = lit(color,camera_y-y);
+#if defined(DOOMO_PLATFORM_GBA) || defined(HOOF_PS2_SPANS)
+    if (pair_ink) FILL(t,base,l*256,r*256,0,0,ink_word(ink));
+    else plat_rect(l,t,r-l,base-t,ink);
+#else
+    pair_rect(l,t,r-l,base-t,ink);
+#endif
+    pair_ink = 0;
+}
+
+/* Ground contact on a south wall: a dithered band one step darker at its
+ * foot, so the building settles into the paving it stands on. */
+static void wall_foot(int x0, int x1, int y, int z, unsigned color)
+{
+    int depth = camera_y-y;
+    if (y > camera_y-NEAR_Z || depth > 470 || (color & 7u) == 0) return;
+    Point a = project(x0,y,z+7), b = project(x1,y,z);
+    int l = max(a.x,0), r = min(b.x,WIDTH), t = max(a.y,TOP), base = min(b.y,BOTTOM);
+    if (r <= l || base <= t) return;
+    uint8_t ink = park_surface_ink(color,depth);
+    pair_ink = park_surface_ink(color-1,depth);
+#if defined(DOOMO_PLATFORM_GBA) || defined(HOOF_PS2_SPANS)
+    FILL(t,base,l*256,r*256,0,0,ink_word(ink));
+#else
+    pair_rect(l,t,r-l,base-t,ink);
+#endif
+    pair_ink = 0;
 }
 
 static void wall_side(int x, int back, int front, int z0, int z1, unsigned color)
@@ -754,7 +914,7 @@ static int visible_building(int left, int right, int back, int front)
 {
     return back < camera_y-NEAR_Z && front >= camera_y-FAR_Z &&
         right >= camera_x-(camera_y-back) && left <= camera_x+(camera_y-back) &&
-        !(camera_y-ARM < back && camera_x-SHOULDER >= left && camera_x-SHOULDER <= right);
+        !(walker_y < back && walker_x >= left && walker_x <= right);
 }
 
 #ifdef HOOF_PS2_FIELD
@@ -809,6 +969,7 @@ static void field_station(int left, int right, int back, int front, int door, in
         }
     }
     facade(left,right,front,z,z+9,COL(WOOD,4));
+    wall_foot(left,right,front,z,COL(WOOD,4));
     for (int i = 0; i < 2; ++i) {
         int wx = i ? right-43 : left+20;
         facade(wx-10,wx-4,front,z+19,z+47,COL(MINT,3));
@@ -859,6 +1020,7 @@ static void laboratory(int left, int right, int back, int front, int door, int z
 {
     box(left,right,back,front,z,z+65,COL(BONE,6),COL(MINT,6),COL(MINT,4));
     facade(left,right,front,z,z+8,COL(STEEL,3));
+    wall_foot(left,right,front,z,COL(STEEL,3));
     box(left-5,right+5,back-3,front+4,z+62,z+69,COL(STEEL,5),COL(MINT,2),COL(STEEL,3));
     lab_lantern(right-53,front-54,z+70);
     facade(door-16,door+16,front,z,z+44,COL(STEEL,2));
@@ -961,6 +1123,7 @@ static void market(unsigned call_stage)
     int evening = park_is_evening();
     if (evening) counter_light_pool(door,front+35);
     box(left,right,back,front,0,62,COL(BONE,6),COL(PEACH,5),COL(WOOD,4));
+    wall_foot(left,right,front,0,COL(PEACH,5));
     box(left-3,right+3,back-3,front+2,59,65,COL(MINT,4),COL(MINT,2),COL(MINT,2));
 #ifdef HOOF_PS2_FIELD
     ps2_market_roof(door,front);
@@ -1113,7 +1276,13 @@ static void crown_facet(Point a, Point b, Point c, uint8_t color)
 {
     if ((b.x-a.x)*(c.y-a.y) <= (b.y-a.y)*(c.x-a.x)) return;
     Point tri[]={a,b,c};
+#ifdef HOOF_PS2_NATIVE
+    ps2_hoof_terrain_ink(ps2_hoof_crown_triangle(tri,color,TOP,BOTTOM));
+#endif
     polygon(tri,3,color);
+#ifdef HOOF_PS2_NATIVE
+    ps2_hoof_terrain_ink(0);
+#endif
 }
 
 static void tree_crown(int x, int y, int z, int radius, int rise, int droop, int broadleaf)
@@ -1142,7 +1311,7 @@ static void tree(int x, int y, int z, int variation)
 {
     int depth=camera_y-y;
     if (depth<=NEAR_Z+20 || depth>=RECIP_SIZE ||
-        (y>camera_y-ARM+7 && x>camera_x-SHOULDER-42 && x<camera_x-SHOULDER+42)) return;
+        (y>walker_y+7 && x>walker_x-42 && x<walker_x+42)) return;
     int h=58+variation*6, r=(27*scale[depth])>>12;
     Point base=project(x,y,z), peak=project(x-2,y,z+h);
     if (base.x+r<0 || base.x-r>=WIDTH || peak.y>=BOTTOM || base.y<=TOP) return;
@@ -1206,9 +1375,9 @@ static void hedge(int west, int east, int row, int player_y)
         horizontal(l+10,front,r+12,front+12,z,COL(GRASS,3));
         if (r+12<camera_x+(camera_y-back)) horizontal(r,back+10,r+12,front,z,COL(GRASS,3));
     }
-    if (back>player_y && l<camera_x-SHOULDER+32 && r>camera_x-SHOULDER-32) {
-        hedge_bank(l,camera_x-SHOULDER-32,back,front,z);
-        l=camera_x-SHOULDER+32;
+    if (back>player_y && l<walker_x+32 && r>walker_x-32) {
+        hedge_bank(l,walker_x-32,back,front,z);
+        l=walker_x+32;
     }
     hedge_bank(l,r,back,front,z);
 }
@@ -1375,9 +1544,24 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
 #ifdef DOOMO_PLATFORM_GBA
     iwram_ovl_use(OVL_UI);
 #endif
-    camera_x = x + SHOULDER;
-    camera_y = y + ARM;
-    camera_z = hoof_slice_ground(x,y) + CAMERA_HEIGHT;
+    /* The chase camera eases after the walker: it closes a quarter of the
+     * gap a frame plus one unit, so it always lands exactly on the target
+     * and a still view redraws identically. Jumps (a new scene, a game
+     * start, a resident switch) snap. */
+    static int eased, ease_x, ease_y;
+    int target_x = x + SHOULDER, target_y = y + ARM;
+    int gap_x = target_x - ease_x, gap_y = target_y - ease_y;
+    if (!eased || gap_x > 96 || gap_x < -96 || gap_y > 96 || gap_y < -96) {
+        ease_x = target_x; ease_y = target_y; eased = 1;
+    } else {
+        ease_x += gap_x > 0 ? min(gap_x, gap_x/4+1) : gap_x < 0 ? max(gap_x, gap_x/4-1) : 0;
+        ease_y += gap_y > 0 ? min(gap_y, gap_y/4+1) : gap_y < 0 ? max(gap_y, gap_y/4-1) : 0;
+    }
+    camera_x = ease_x;
+    camera_y = ease_y;
+    walker_x = x;
+    walker_y = y;
+    camera_z = hoof_slice_ground(camera_x-SHOULDER,camera_y-ARM) + CAMERA_HEIGHT;
     int dusk = call_stage == HOOF_CALL_EN_ROUTE || (play && play->mode==FIREFLIES);
     park_light_begin(dusk);
     if (dusk) {
@@ -1385,6 +1569,12 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
         housemate = hoof_park_evening_pose(housemate);
     }
     skyline(dusk);
+#ifdef HOOF_PS1_FIELD_NATIVE
+    hoof_ps1_field_begin();
+#endif
+#ifdef HOOF_PS2_NATIVE
+    ps2_hoof_terrain_begin();
+#endif
     int near_y = camera_y-NEAR_Z;
     int first = max(0,(camera_y-FAR_Z)/CELL);
     int last = min(HOOF_SLICE_H-1,(near_y-1)/CELL);
@@ -1417,6 +1607,9 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
             col = next_column[row][end+1].surface;
         }
     }
+#ifdef HOOF_PS2_NATIVE
+    ps2_hoof_terrain_seal();
+#endif
     draw_cast_shadows();
     park_avenue_ground();
     pond_scenery();
@@ -1466,6 +1659,9 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
         }
         if (verge_y >= 0) park_avenue_fixtures(row);
     }
+#ifdef HOOF_PS1_FIELD_NATIVE
+    hoof_ps1_field_end();
+#endif
 }
 
 /* Read-only accessors for ports with their own geometry (park_scene.h). */
@@ -1496,5 +1692,27 @@ int hoof_park_lamp(int south, unsigned i, int *x, int *y, int *bench_x)
     if (i >= hoof_park_lamp_count(south)) return 0;
     *x = l[i].x; *y = south ? SOUTH_VERGE : NORTH_VERGE;
     *bench_x = l[i].bench_side ? l[i].x+l[i].bench_side : 0;
+    return 1;
+}
+int hoof_park_site(unsigned site, HoofParkSite *out)
+{
+    if (site >= HOOF_SITES || !out) return 0;
+    if (site == HOOF_SITE_BANDSTAND) {
+        int front = HOOF_BANDSTAND_Y - 30;
+        *out = (HoofParkSite){HOOF_BANDSTAND_X-48, HOOF_BANDSTAND_X+48, front-34, front, HOOF_BANDSTAND_X, 0};
+        return 1;
+    }
+    int ax, ay;
+    if (site == HOOF_SITE_MARKET) {
+        hoof_slice_anchor(HOOF_PLACE_MARKET, &ax, &ay);
+        *out = (HoofParkSite){9*CELL+5, 11*CELL-5, 9*CELL+5, ay-CELL/2, ax, 0};
+        return 1;
+    }
+    /* building(): the same footprint for the field station and the lab. */
+    int lab = site == HOOF_SITE_LAB;
+    hoof_slice_anchor(lab ? HOOF_PLACE_LAB : HOOF_PLACE_HOME, &ax, &ay);
+    int door = ax, front = ay-CELL/2;
+    int left = (lab ? 19 : 2)*CELL+5;
+    *out = (HoofParkSite){left, left+3*CELL-10, front-2*CELL+5, front, door, hoof_slice_ground(door,front)};
     return 1;
 }

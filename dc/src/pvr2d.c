@@ -258,4 +258,11 @@ void dc2d_be_submit(const DcFrame *f)
     }
     pvr_list_finish();
     pvr_scene_finish();
+#ifdef HOOF_PVR_FIELD
+    static int reported_native;
+    if (f->under && !reported_native) {
+        reported_native = 1;
+        dc_log("Hoof: native PVR field submitted");
+    }
+#endif
 }

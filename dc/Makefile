@@ -5,6 +5,8 @@
 #                         build/1ST_READ.BIN and build/IP.BIN
 #   make -C dc all-disc   both of the above
 #   make -C dc hoof       build/hoof/hoof.elf and its independent self-booting hoof.cdi
+#   make -C dc hoof DC_HOOF_FIELD=pvr    native Hoof field, separate build/hoof-pvr
+#   make -C dc hoof-pvr-flycast          matched native/indexed route and captures
 #   make -C dc test       the ELF + disc, the symbol checks (check-elf), and
 #                         the Flycast harness scripts when dc/harness exists
 #   make -C dc check-elf  checks on the linked ELF only (no emulator)
@@ -148,7 +150,17 @@ ALL_OBJS  := $(DC_OBJS) $(CORE_OBJS)
 # VMU files, boot metadata and output directory.
 ifeq ($(HOOF_SLICE),1)
 include $(DC)/hoof/sources.mk
-BUILD := $(DC)/build/hoof
+# DC_HOOF_FIELD picks the park field: soft, the 2x indexed field
+# (build/hoof), or pvr, the shared field3d world (sequel/slice/field3d)
+# drawn in 3D by the PVR through dc/hoof/f3_pvr.c (build/hoof-pvr).
+DC_HOOF_FIELD ?= soft
+BUILD := $(DC)/build/hoof$(if $(filter pvr,$(DC_HOOF_FIELD)),-pvr)
+# DC_TOUR=1 (make -C dc hoof-tour): the PVR disc shows the field view tour
+# (dc/hoof/tour.c) instead of the game, in a build directory of its own.
+ifeq ($(DC_TOUR),1)
+DC_HOOF_FIELD := pvr
+BUILD := $(DC)/build/hoof-tour
+endif
 OBJ := $(BUILD)/obj
 ELF := $(BUILD)/hoof.elf
 MAP := $(BUILD)/hoof.map
@@ -158,43 +170,22 @@ CFLAGS := $(filter-out -DDOOMO_HAS_TALK=1 -DDOOMO_TALK_DEBUG=1,$(CFLAGS)) \
 LDFLAGS := -Wl,-Map,$(MAP)
 # Hoof has its own VMU access and never mounts the first game's files.
 DC_OBJS := $(call dc_obj,$(filter-out $(DC)/src/vmusave.c,$(DC_SRCS)) $(addprefix $(DC)/hoof/,console.c frame.c card.c))
-# DC_FIELD=pvr (the default) draws the park field with the PVR in 3D: the
-# shared field3d world (sequel/slice/field3d) through dc/hoof/f3_pvr.c,
-# with park_view.c's entry points renamed *_soft behind its view hook.
-# DC_FIELD=soft keeps the 2x indexed field.
-DC_FIELD ?= pvr
-ifeq ($(DC_FIELD),pvr)
-CFLAGS += -DHOOF_PVR_FIELD=1 -DF3_GUARD=64.0f -DF3_LITE_VERTS=1 -DF3_LOD=1 -DF3_OUTER_TILE=1300 -DF3_CULL_BACK=1 -DF3_LOD_TREE_FAR=1500.0f
+ifeq ($(DC_HOOF_FIELD),pvr)
+# field3d's build options for the PVR (sequel/slice/field3d/f3_field.c): a
+# 64-pixel guard band, no GS-only vertex fields, near/far terrain and kerb
+# LOD, 1300-unit outer ground tiles (the PVR fogs per pixel), back faces of
+# closed solids skipped, the static mesh sorted in place (main RAM).
+CFLAGS += -DHOOF_PVR_FIELD=1 -DF3_GUARD=64.0f -DF3_LITE_VERTS=1 -DF3_LOD=1 -DF3_OUTER_TILE=1300 \
+          -DF3_CULL_BACK=1 -DF3_LOD_TREE_FAR=1500.0f -DF3_SORT_IN_PLACE=1
 HOOF_GAME_SRCS += $(addprefix $(ROOT)/sequel/slice/field3d/,f3_field.c f3_tex.c f3_hook.c)
-DC_OBJS += $(call dc_obj,$(DC)/hoof/f3_pvr.c)
-# DC_TOUR=1 (make -C dc hoof-tour): the disc shows the field view tour
-# (dc/hoof/tour.c) instead of the game, in a build directory of its own.
-ifeq ($(DC_TOUR),1)
-CFLAGS += -DHOOF_DC_TOUR=1
-BUILD := $(DC)/build/hoof-tour
-OBJ := $(BUILD)/obj
-ELF := $(BUILD)/hoof.elf
-MAP := $(BUILD)/hoof.map
-CDI := $(BUILD)/hoof.cdi
-LDFLAGS := -Wl,-Map,$(MAP)
-DC_OBJS := $(call dc_obj,$(filter-out $(DC)/src/vmusave.c,$(DC_SRCS)) $(addprefix $(DC)/hoof/,console.c frame.c card.c f3_pvr.c tour.c))
-endif
-HOOF_PARK_RENAME := -Dhoof_park_view=hoof_park_view_soft -Dhoof_park_prepare=hoof_park_prepare_soft
-$(OBJ)/sequel/slice/park_view.o: CFLAGS += $(HOOF_PARK_RENAME)
+DC_OBJS += $(call dc_obj,$(DC)/hoof/f3_pvr.c $(if $(filter 1,$(DC_TOUR)),$(DC)/hoof/tour.c))
+CFLAGS += $(if $(filter 1,$(DC_TOUR)),-DHOOF_DC_TOUR=1)
+$(OBJ)/sequel/slice/park_view.o: CFLAGS += -Dhoof_park_view=hoof_park_view_soft -Dhoof_park_prepare=hoof_park_prepare_soft
 # The SH4 has no fast divide: let the field's divisions by constants be
 # multiplies (the PS2 build keeps its exact arithmetic).
 $(OBJ)/sequel/slice/field3d/f3_field.o: CFLAGS += -freciprocal-math -fno-math-errno
 # Its build options live in this file: rebuild the field when they change.
 $(OBJ)/sequel/slice/field3d/f3_field.o $(OBJ)/dc/hoof/f3_pvr.o: $(DC)/Makefile
-else
-# The fallback builds apart, so switching DC_FIELD never mixes objects.
-BUILD := $(DC)/build/hoof-soft
-OBJ := $(BUILD)/obj
-ELF := $(BUILD)/hoof.elf
-MAP := $(BUILD)/hoof.map
-CDI := $(BUILD)/hoof.cdi
-LDFLAGS := -Wl,-Map,$(MAP)
-DC_OBJS := $(call dc_obj,$(filter-out $(DC)/src/vmusave.c,$(DC_SRCS)) $(addprefix $(DC)/hoof/,console.c frame.c card.c))
 endif
 CORE_OBJS := $(call core_obj,$(CORE_SRCS))
 ALL_OBJS := $(DC_OBJS) $(CORE_OBJS) $(patsubst $(ROOT)/sequel/%.c,$(OBJ)/sequel/%.o,$(HOOF_GAME_SRCS))
@@ -212,7 +203,7 @@ hoof:
 # frame times (dc/hoof/tour.c).
 .PHONY: hoof-tour
 hoof-tour:
-	@$(MAKE) --no-print-directory -f $(DC)/Makefile HOOF_SLICE=1 DC_TOUR=1 all-disc
+	@$(MAKE) --no-print-directory -f $(DC)/Makefile HOOF_SLICE=1 DC_TOUR=1 DC_HOOF_FIELD=pvr all-disc
 	@test -f "$(FLYCAST)" || { echo "hoof-tour requires Flycast" >&2; exit 1; }
 	$(MAKE) -C $(HARNESS)
 	@mkdir -p $(DC)/build/hoof-tour/shots
@@ -322,10 +313,24 @@ DCRUN   := $(HARNESS)/build/dcrun
 SHOTS   := $(BUILD)/shots
 ELF_RUN := $(BUILD)/doomogachi-nodebug.elf
 RUNNER  := $(ROOT)/core/build/runner
-.PHONY: hoof-flycast hoof-cadence
+.PHONY: hoof-flycast hoof-cadence hoof-pvr-flycast hoof-field-capture
+hoof-pvr-flycast:
+	@$(MAKE) --no-print-directory -f $(DC)/Makefile HOOF_SLICE=1 DC_HOOF_FIELD=soft hoof-field-capture
+	@$(MAKE) --no-print-directory -f $(DC)/Makefile HOOF_SLICE=1 DC_HOOF_FIELD=pvr hoof-field-capture
+	$(PYTHON) $(DC)/hoof/check_pvr_field.py $(DC)/build/hoof $(DC)/build/hoof-pvr
+
 ifeq ($(HOOF_SLICE),1)
 $(BUILD)/hoof.nm: $(ELF)
 	$(NM) $(ELF) >$@
+
+hoof-field-capture: $(CDI) $(BUILD)/hoof.nm
+	@test -f "$(FLYCAST)" || { echo "hoof-field-capture requires Flycast" >&2; exit 1; }
+	@$(MAKE) --no-print-directory -C $(HARNESS) all
+	mkdir -p $(BUILD)/field-capture
+	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --sync \
+	    --run-dir $(BUILD)/field-capture-run --script $(DC)/hoof/field.txt \
+	    --shots $(BUILD)/field-capture --timeout 300 >$(BUILD)/field-capture.log 2>&1 || \
+	    { tail -80 $(BUILD)/field-capture.log; exit 1; }
 
 hoof-cadence: $(CDI) $(BUILD)/hoof.nm
 	@test -f "$(FLYCAST)" || { echo "hoof-cadence requires Flycast" >&2; exit 1; }

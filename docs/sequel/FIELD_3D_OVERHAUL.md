@@ -73,3 +73,24 @@ Before and after sheets: `/tmp/claude-0/s/714817622532/scratchpad/field3d/sheet-
 * PS1 GPU path: gouraud-shaded ground rows and sky, semi-transparent shadows, a small grass texture.
 * Dreamcast PVR path: draw the scene at 640x480 with vertex colour, PVR fog table, filtered textures.
 * PS2: the GS renderer is its own stream; it reads the same scene description in `park_view.c`.
+
+## Round 2 (December 19, 2026)
+
+| Step | Look | Mean frame work (20 walks) |
+|---|---|---|
+| Start of round 2 | phase 1 | 25.72 ms |
+| Near/far band blend | Surfaces between 448 and 576 units dither both colour banks; the far land fades in | 26.33 ms (+0.6) |
+| Wall feet and camera easing | Dithered darker band at the foot of the home, lab and market walls; the camera trails the walker and lands exactly on it | 26.43 ms (+0.1) |
+
+Every walking leg still draws 30.0 fps; the heaviest leg (return to the bandstand) averages
+29.4 ms. Park games: Gate Dash 28.5 ms, Firefly Rush 20.6 ms, Star Catch 26.1 ms, all 30.2 fps.
+The full GBA journey passes (99 processes); every field window drew 30.0 fps.
+
+How the band blend stays cheap on GBA: the solid fill keeps its own loop, and a separate
+dithered fill runs only for surfaces in the blend band. A shared loop with a per-row swap
+cost 1.1 ms. On the other ports the pair paint covers pixels where x+y is even, drawn one
+`plat_checker` row at a time so ports with rect-relative and screen-relative checker phase agree.
+
+The avenue now has about 4 ms of mean headroom on its heaviest leg and spike frames reach
+35 ms (33.5 ms at the start), so further shared work should be near free.
+Sheet: `/tmp/claude-0/s/714817622532/scratchpad/field3d/sheet-round2.png` (phase 1 | round 2).

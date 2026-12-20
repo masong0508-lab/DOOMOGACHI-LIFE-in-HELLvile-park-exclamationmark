@@ -20,6 +20,10 @@ enum { H3_TRI=3, H3_SPRITE=6, H3_IIP=1<<3, H3_TME=1<<4, H3_FGE=1<<5, H3_ABE=1<<6
 enum { H3_W=640, H3_H=480, H3_VIEW_TOP=46, H3_VIEW_BOTTOM=392 };
 #define H3_OFFSET 2048
 
+/* A projected vertex (field3d's F3Vert). s,t are already divided by w
+ * (q=1/w). */
+typedef F3Vert H3Vert;
+
 typedef struct { uint64_t lo, hi; } H3Qword;
 typedef struct {
     H3Qword *q;
@@ -27,10 +31,6 @@ typedef struct {
     H3Qword *tag;            /* open REGLIST tag, or 0 */
     unsigned tag_loops;
 } H3Packet;
-
-/* A projected vertex (field3d's F3Vert). s,t are already divided by w
- * (q=1/w). */
-typedef F3Vert H3Vert;
 
 static inline uint64_t h3_gif_tag(unsigned nloop, unsigned eop, unsigned pre,
                                   unsigned prim, unsigned flg, unsigned nreg)
