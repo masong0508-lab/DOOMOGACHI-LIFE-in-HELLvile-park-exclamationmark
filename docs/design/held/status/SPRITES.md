@@ -103,3 +103,10 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
   a presorted translucent list, so it may not show; left as is). `dc/src/gfx2d.c` gained
   `dc2d_field_layout` and `dc2d_under` (DcFrame.under); `dc/src/main.c` draws Hoof's in-between field only
   when a frame fits in one field. dcrun pins Flycast's fog option on.
+* 2026-12-20 (Claude, second merge): the other session's newer field work (pond bounds, decals that
+  follow the ground, cloud table `f3_sky.h` (PS2 name `h3_sky.h`), off-screen face reject, tighter culls,
+  textures) is in field3d; PS2 GS previews hash identically to that branch. Its Dreamcast ideas are field3d
+  options under `F3_LOD` (flat cells as one quad, faceted far trees, near trees to 430); its mesh-run PVR
+  renderer is gone (one PVR field: `dc/hoof/f3_pvr.c`). Flycast, PVR disc: twelve-view tour 7.5-18.1 ms
+  mean, worst 20.6 ms of SH4 work a frame; walking holds 301 ticks in 600 frames, worst tick 19.7 ms.
+  `DC_HOOF_FIELD=pvr` stays opt-in until seen on a console (it passes the 30 Hz gate with room).
