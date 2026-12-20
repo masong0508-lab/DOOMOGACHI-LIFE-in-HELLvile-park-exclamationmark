@@ -298,6 +298,61 @@ int hoof_bell_ring(HoofSlice *s, unsigned rings, unsigned watched)
     return 1;
 }
 
+/* Only the route chosen for the carts changes the timing. The cord
+ * jumps twice with passing wheels and once on its own after they leave. */
+unsigned hoof_quiet_trace(const HoofSlice *s, unsigned beat)
+{
+    if (!s || s->call.stage != HOOF_BELL_CLEAR || beat >= HOOF_QUIET_BEATS) return 0;
+    unsigned front = s->plates.stage == HOOF_ROUTE_MAP ? 2 : 1;
+    if (beat == front || beat == front + 2) return 3;
+    return beat == front + 4 ? 2 : 0;
+}
+
+HoofSlicePlace hoof_quiet_place(const HoofSlice *s)
+{
+    if (!s || s->call.stage != HOOF_BELL_CLEAR) return HOOF_PLACE_NONE;
+    switch (s->quiet.stage) {
+    case HOOF_QUIET_TRACE: case HOOF_QUIET_VOTE: return HOOF_PLACE_SAMPLE;
+    case HOOF_QUIET_MARKET: case HOOF_QUIET_KITCHEN: return HOOF_PLACE_MARKET;
+    default: return HOOF_PLACE_LAB;
+    }
+}
+
+const char *hoof_quiet_bearing(const HoofSlice *s)
+{
+    HoofSlicePlace p = hoof_quiet_place(s);
+    return p == HOOF_PLACE_NONE ? "" : bearing_to(s,places[p][0],places[p][1]);
+}
+
+int hoof_quiet_act(HoofSlice *s, unsigned stage, unsigned answer, uint32_t serial)
+{
+    if (!hoof_slice_valid(s) || s->call.stage != HOOF_BELL_CLEAR ||
+        s->quiet.stage != stage || serial != s->world.campaign.serial || serial == UINT32_MAX ||
+        hoof_slice_near(s) != hoof_quiet_place(s)) return 0;
+    switch (stage) {
+    case HOOF_QUIET_OFFER:
+        if (answer) return 0;
+        s->quiet.stage = HOOF_QUIET_TRACE;
+        break;
+    case HOOF_QUIET_TRACE:
+        if (hoof_quiet_trace(s,answer) != 2) return 0;
+        s->quiet.stage = HOOF_QUIET_VOTE;
+        break;
+    case HOOF_QUIET_VOTE:
+        if (answer > 1) return 0;
+        s->quiet.stage = answer ? HOOF_QUIET_LAB : HOOF_QUIET_MARKET;
+        s->quiet.proposer = (uint8_t)(s->world.campaign.life.actor+1u);
+        break;
+    case HOOF_QUIET_MARKET: case HOOF_QUIET_LAB:
+        if (answer) return 0;
+        s->quiet.stage = stage == HOOF_QUIET_MARKET ? HOOF_QUIET_KITCHEN : HOOF_QUIET_LISTEN;
+        break;
+    default: return 0;
+    }
+    ++s->world.campaign.serial;
+    return 1;
+}
+
 HoofCaseStep hoof_case_step(const HoofSlice *s)
 {
     if (!s || s->relief.stage != HOOF_RELIEF_FILED) return HOOF_CASE_NONE;
@@ -391,6 +446,10 @@ static int slice_links(const HoofSlice *s)
     if (s->watch_signature > HOOF_SLICE_PEOPLE || s->watch_confirmed > 1 ||
         (s->watch_confirmed && !s->watch_signature) ||
         (s->watch_signature && !(s->flags & BIT(HOOF_ACT_REPORT)))) return 0;
+    if (s->quiet.stage > HOOF_QUIET_LISTEN ||
+        (s->quiet.stage && s->call.stage != HOOF_BELL_CLEAR) ||
+        s->quiet.proposer > HOOF_SLICE_PEOPLE ||
+        !!s->quiet.proposer != (s->quiet.stage >= HOOF_QUIET_MARKET)) return 0;
     if (s->wardrobe[0] >= HOOF_WARDROBE_COUNT || s->wardrobe[1] >= HOOF_WARDROBE_COUNT ||
         !call_valid(s) || !plates_valid(s) || !hoof_relief_valid(&s->relief,s->watch_confirmed) ||
         (s->relief.stage == HOOF_RELIEF_CARRYING && s->relief.courier != c->life.actor + 1u))
@@ -496,6 +555,16 @@ int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event)
         HoofHome proposed=*home;
         uint8_t presence=proposed.members[c->life.actor].flags;
         if(visiting) proposed.members[c->life.actor].flags|=HOOF_HOME_PRESENT;
+        /* Reserve the extra pay before the regular job and housemate
+         * simulation. A rejected day or a read-only preview awards nothing. */
+        if (action == HOOF_ACT_STOCK && s->quiet.stage == HOOF_QUIET_KITCHEN) {
+            if (proposed.food > HOOF_HOME_FOOD_MAX - 3u) return 0;
+            ++proposed.food;
+        }
+        if (action == HOOF_ACT_CATALOG && s->quiet.stage == HOOF_QUIET_LISTEN) {
+            if (proposed.funds > HOOF_HOME_FUNDS_MAX - HOOF_QUIET_PAY) return 0;
+            proposed.funds += HOOF_QUIET_PAY;
+        }
         if(!hoof_home_day_plan(&proposed,c,home->day+1u,HOOF_PROJECTS,plan)) return 0;
         proposed.members[c->life.actor].flags=presence;
         *home=proposed;
@@ -654,6 +723,12 @@ int hoof_slice_encode(const HoofSlice *s, uint32_t generation, uint8_t *out, siz
     if (s->call.stage) {
         tag = s->call.stage >= HOOF_BELL_WAITING ? "HFX8" : "HFX7";
         memcpy(out + CALL_AT,&s->call,sizeof s->call);
+        /* HFXQ keeps the bell in bits 0..2. Older readers protect the
+         * unfamiliar bank. A declined offer keeps the exact HFX8 record. */
+        if (s->quiet.stage) {
+            tag = "HFXQ";
+            out[CALL_AT] |= (uint8_t)(s->quiet.stage << 3 | s->quiet.proposer << 6);
+        }
     }
     memcpy(out + EXT_AT, tag, 4);
     out[SCORE_AT - 1] = s->watch_signature;
@@ -689,7 +764,8 @@ HoofRecordStatus hoof_slice_read_record(HoofSlice *s, const uint8_t *in, size_t 
     }
     int watch_format = !memcmp(in + EXT_AT, "HFX2", 4);
     int drum_format = !memcmp(in + EXT_AT, "HFX3", 4);
-    int bell_format = !memcmp(in + EXT_AT, "HFX8", 4);
+    int quiet_format = !memcmp(in + EXT_AT, "HFXQ", 4);
+    int bell_format = quiet_format || !memcmp(in + EXT_AT, "HFX8", 4);
     int call_format = bell_format || !memcmp(in + EXT_AT, "HFX7", 4);
     int plate_format = call_format || !memcmp(in + EXT_AT, "HFX6", 4);
     int relief_format = plate_format || !memcmp(in + EXT_AT, "HFX5", 4);
@@ -725,6 +801,13 @@ HoofRecordStatus hoof_slice_read_record(HoofSlice *s, const uint8_t *in, size_t 
         }
         if (call_format) {
             memcpy(&saved.call,in + CALL_AT,sizeof saved.call);
+            if (quiet_format) {
+                saved.quiet.proposer = saved.call.stage >> 6;
+                saved.quiet.stage = (saved.call.stage >> 3) & 7u;
+                saved.call.stage &= 7u;
+                if (saved.quiet.stage > HOOF_QUIET_LISTEN) return HOOF_RECORD_UNKNOWN;
+                if (!saved.quiet.stage) return HOOF_RECORD_DAMAGED;
+            }
             if (saved.call.stage > HOOF_BELL_CLEAR) return HOOF_RECORD_UNKNOWN;
             if (!saved.call.stage || bell_format != (saved.call.stage >= HOOF_BELL_WAITING))
                 return HOOF_RECORD_DAMAGED;

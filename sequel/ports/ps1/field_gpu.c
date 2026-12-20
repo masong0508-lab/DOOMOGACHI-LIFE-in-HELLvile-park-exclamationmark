@@ -65,7 +65,12 @@ static void triangle(HoofPs1Gpu *g,const HoofPs1Vertex *v,const unsigned *idx,
         int d=v[j].depth;
         if (d<68) d=68;
         if (d>850) d=850;
-        p[i*3]=shade(rgb,72-(d-68)/64) | (i==0 ? 0x34000000u : 0);
+        /* Taper the lit ridge toward the eaves and let wall bases
+         * sit in shadow. Shared corners use the same light on both faces. */
+        int light=73-(d-68)/64;
+        if (material==HOOF_GPU_ROOF) light+=j<2 ? 6 : -4;
+        if (material==HOOF_GPU_SIDING) light+=j<2 ? 5 : -5;
+        p[i*3]=shade(rgb,light) | (i==0 ? 0x34000000u : 0);
         p[i*3+1]=xy(v[j].x,v[j].y);
         p[i*3+2]=(material*16+u[j]) | (t[j]<<8) | (i==1 ? TPAGE_15BPP<<16 : 0);
     }
@@ -75,7 +80,7 @@ int hoof_ps1_gpu_quad(HoofPs1Gpu *g,const HoofPs1Vertex *v,uint16_t rgb,unsigned
 {
     static const unsigned a[]={0,1,2}, b[]={0,2,3};
     int l=v[0].x,r=l,t=v[0].y,bottom=t;
-    if (material>HOOF_GPU_ROOF) return 0;
+    if (material>HOOF_GPU_SIDING) return 0;
     /* Big/foreshortened faces are kept on the original scan converter. */
     for (int i=0;i<4;i++) {
         if (v[i].x < -512 || v[i].x > 511 || v[i].y < -512 || v[i].y > 511) return 0;
@@ -99,10 +104,19 @@ void hoof_ps1_gpu_atlas(uint16_t *out)
         for (unsigned x=0;x<HOOF_GPU_ATLAS_W;x++) {
             unsigned u=x&15u, n=(u*13+y*19+u*y*7)&3u, c;
             switch (x>>4) {
-            case HOOF_GPU_STONE: c=(y&7u)==7 || ((u+((y&8u)?4:0))&7u)==7 ? 23 : 28+n; break;
+            case HOOF_GPU_STONE: {
+                unsigned seam=(u+((y&8u)?4:0))&7u;
+                c=(y&7u)==7 || seam==7 ? 23 : !(y&7u) || !seam ? 31 : 27+n;
+                break;
+            }
             case HOOF_GPU_WOOD: c=(y&3u)==3 ? 22 : 28+((y+u/5)&3u); break;
             case HOOF_GPU_GRASS: c=27+n; break;
-            default: c=(y&3u)==3 ? 23 : ((u+((y&4u)?2:0))&3u)==3 ? 25 : 28+n; break;
+            case HOOF_GPU_ROOF: {
+                unsigned joint=(u+((y&4u)?1:0))&1u;
+                c=(y&3u)==3 ? 21 : !joint && (y&3u)==2 ? 24 : 28+n;
+                break;
+            }
+            default: c=(y&3u)==3 ? 25 : !(y&3u) ? 31 : 29; break;
             }
             out[y*HOOF_GPU_ATLAS_W+x]=(uint16_t)(c | c<<5 | c<<10);
         }

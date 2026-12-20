@@ -337,6 +337,34 @@ static void crosshair(int cx, int cy)
     }
 }
 
+/* Temporary, below the widest crosshair and its hit marker. The two
+ * tracks stay visible together if the player rolls during a reload. */
+static void action_meters(int cx, int cy)
+{
+    if (combat_px.reload_t && combat_ws.reload) {
+        const int window = combat_reload_window();
+        int x = cx - 15, y = cy + 20;
+        int gate = 30 - 30 * window / combat_ws.reload;
+        int pos = 30 - 30 * combat_px.reload_t / combat_ws.reload;
+        /* On large drums several ticks share a pixel. Keep the cursor
+         * outside the mint segment until the actual trigger window. */
+        if (combat_px.reload_t > window && pos >= gate) pos = gate - 1;
+        plat_rect(x - 1, y - 1, 32, 5, PAL_BLACK);
+        plat_rect(x, y, gate, 3, PAL_RAMP(RAMP_STONE, 3));
+        plat_rect(x + gate, y, 30 - gate, 3, PAL_UI_MINT);
+        if (pos > 0) plat_rect(x, y + 1, pos, 1, PAL_WHITE);
+        plat_rect(x + pos - 1, y - 1, 2, 5, PAL_WHITE);
+    }
+    if (combat_px.roll_cool) {
+        int x = cx - ROLL_RECOVERY / 2, y = cy + 27;
+        int ready = ROLL_RECOVERY - combat_px.roll_cool;
+        int ink = combat_px.roll_buf ? PAL_UI_GOLD : PAL_UI_MINT;
+        plat_rect(x - 1, y - 1, ROLL_RECOVERY + 2, 4, PAL_BLACK);
+        plat_rect(x, y, ROLL_RECOVERY, 2, PAL_RAMP(RAMP_STONE, 3));
+        if (ready > 0) plat_rect(x, y, ready, 2, ink);
+    }
+}
+
 /* ---- lock-on reticle ------------------------------------------------------- */
 static void lock_reticle(void)
 {
@@ -627,7 +655,7 @@ static void ammo_panel(int right, int y, const HudPal *p)
         key = ui_key_int(key, icon ? (int32_t)icon->uid : 0);
         key = ui_key_int(key, combat_ws.mag_size);
         key = ui_key_int(key, combat_ws.mag_size ? combat_px.mag[slot] : -1);
-        key = ui_key_int(key, combat_px.reload_t ? 1 + ((hud_t & 8) != 0) : 0);
+        key = ui_key_int(key, combat_px.reload_t ? 1 + (combat_px.reload_t <= combat_reload_window()) : 0);
         key = ui_key_int(key, combat_ws.ammo_type == 0xFF ? -1 : combat_ammo(combat_ws.ammo_type));
         key = ui_key_int(key, pw);
         if (!plat_panel_begin(PANEL_COMBAT_AMMO, x, y, pw, 30, key)) { plat_panel_end(); return; }
@@ -643,7 +671,9 @@ static void ammo_panel(int right, int y, const HudPal *p)
         int mag = combat_px.mag[slot];
         uint8_t col = mag * 4 < combat_ws.mag_size ? p->accent : p->text;
         if (combat_px.reload_t) {
-            ui_text_outline(x + 30, y + 4, (hud_t & 8) ? "RELOAD" : "", p->accent2, p->text_out);
+            int quick = combat_px.reload_t <= combat_reload_window();
+            ui_text_outline(x + 30, y + 4, quick ? "FIRE!" : "RELOAD",
+                            quick ? PAL_UI_MINT : p->accent2, p->text_out);
         } else {
             doomo_snprintf(buf, sizeof(buf), "%d", mag);
             ui_text_big(x + 30, y + 3, buf, 2, col, p->text_out);
@@ -895,6 +925,8 @@ void combat_draw_hud(void)
     damage_numbers();
     lock_reticle();
     if (doomo_player.hp > 0) crosshair(sw / 2, sh / 2);
+    if (layout < 3 && doomo_player.hp > 0 && (combat_px.reload_t || combat_px.roll_cool))
+        action_meters(sw / 2, sh / 2);
     damage_direction();
     boss_bar();
     if (layout == 1) {

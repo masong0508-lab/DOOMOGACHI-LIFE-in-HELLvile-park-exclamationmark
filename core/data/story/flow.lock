@@ -1810,6 +1810,21 @@ script e22_hattie {
   END 0 0
 }
 script e22_report {
+  NATIVE 40 264
+  JLT 2 @3
+  DATA 0 1
+  NATIVE 40 520
+  JLT 2 @6
+  DATA 0 1
+  NATIVE 40 776
+  JLT 2 @9
+  DATA 0 1
+  NATIVE 40 1032
+  JLT 2 @12
+  DATA 0 1
+  NATIVE 40 1288
+  JLT 2 @15
+  DATA 0 1
   SFX 0 44
   WAIT 8 0
   WAIT 8 0
@@ -9461,6 +9476,7 @@ script s33_rivet_call {
 script s33_rivet_upgrade {
   SFX 0 32
   WAIT 5 0
+  PUSH 5 0
   END 0 0
 }
 script s33_speech {
@@ -9507,6 +9523,9 @@ script s34_fountain {
   SFX 0 23
   WAIT 5 0
   WAIT 8 0
+  NATIVE 40 8
+  JLT 2 @10
+  DATA 0 3
   WAIT 8 0
   WAIT 8 0
   NPC 253 9
@@ -9775,12 +9794,14 @@ script s41_tally_name {
   DATA 3 T
   DATA 3 T
   DATA 4 @8
-  DATA 4 @13
+  DATA 4 @15
   SETF 237 0
   BEFRIEND 253 3
   DATA 2 712
+  JIF 10 @13
+  JMP 0 @13
   WAIT 8 0
-  JMP 0 @16
+  JMP 0 @18
   BEFRIEND 253 2
   DATA 2 712
   WAIT 8 0
@@ -9792,14 +9813,20 @@ script s41_tally_name {
 script s42_clinker {
   PUSH 14 0
   WAIT 8 0
+  JLT 0 @7
+  DATA 0 2
+  BEFRIEND 253 1
+  DATA 2 753
+  SFX 0 7
   BEFRIEND 253 2
   DATA 2 753
   END 0 0
 }
 script s42_done {
   JIF 40 @2
-  JMP 0 @14
-  JIF 233 @14
+  JMP 0 @15
+  JIFN 233 @4
+  JMP 0 @15
   WAIT 5 0
   WAIT 5 0
   WAIT 5 0
@@ -9822,6 +9849,11 @@ script s42_done {
 script s42_haze {
   PUSH 14 0
   WAIT 8 0
+  JLT 0 @7
+  DATA 0 2
+  BEFRIEND 253 1
+  DATA 2 709
+  SFX 0 7
   BEFRIEND 253 2
   DATA 2 709
   END 0 0
@@ -9829,6 +9861,11 @@ script s42_haze {
 script s42_ploddy {
   PUSH 14 0
   WAIT 8 0
+  JLT 0 @7
+  DATA 0 2
+  BEFRIEND 253 1
+  DATA 2 701
+  SFX 0 7
   BEFRIEND 253 2
   DATA 2 701
   END 0 0
@@ -9836,6 +9873,11 @@ script s42_ploddy {
 script s42_thumpkin {
   PUSH 14 0
   WAIT 13 0
+  JLT 0 @7
+  DATA 0 2
+  BEFRIEND 253 1
+  DATA 2 894
+  SFX 0 7
   BEFRIEND 253 2
   DATA 2 894
   END 0 0
@@ -9843,6 +9885,11 @@ script s42_thumpkin {
 script s42_wheezle {
   PUSH 14 0
   WAIT 13 0
+  JLT 0 @7
+  DATA 0 2
+  BEFRIEND 253 1
+  DATA 2 707
+  SFX 0 7
   BEFRIEND 253 2
   DATA 2 707
   END 0 0
@@ -10158,6 +10205,11 @@ script s46_summit {
   WAIT 13 0
   WAIT 5 0
   PUSH 14 512
+  JLT 0 @9
+  DATA 0 2
+  BEFRIEND 253 2
+  DATA 2 13
+  JMP 0 @9
   SFX 0 20
   PUSH 7 20
   PLAYER_LINE 4 T
@@ -10197,6 +10249,7 @@ script s47_buffet {
 }
 script s47_cook {
   WAIT 5 0
+  JIFN 31 @2
   PUSH 11 0
   WAIT 8 0
   NATIVE 62 3
@@ -10205,8 +10258,26 @@ script s47_cook {
 script s47_fish {
   SFX 0 11
   WAIT 8 0
+  PUSH 15 2566
+  JLT 0 @8
+  DATA 0 1
+  BEFRIEND 253 2
+  DATA 2 707
+  JMP 0 @8
   WAIT 13 0
   NATIVE 62 259
+  END 0 0
+}
+script s47_frame {
+  CHOICE 2 T
+  DATA 2 65535
+  DATA 3 T
+  DATA 3 T
+  DATA 4 @6
+  DATA 4 @9
+  BEFRIEND 253 2
+  DATA 2 46
+  END 0 0
   END 0 0
 }
 script s47_joke {
@@ -10214,6 +10285,12 @@ script s47_joke {
   JMP 0 @3
   WAIT 5 0
   SFX 0 44
+  PUSH 14 259
+  JGE 0 @8
+  DATA 0 2
+  JMP 0 @10
+  BEFRIEND 253 2
+  DATA 2 709
   WAIT 13 0
   NPC 253 1548
   DATA 2 71
@@ -10224,8 +10301,8 @@ script s47_joke {
   WAIT 5 0
   WAIT 8 0
   SFX 0 7
-  JIF 233 @16
-  JMP 0 @16
+  JIF 233 @22
+  JMP 0 @22
   NATIVE 62 771
   END 0 0
 }
@@ -10237,6 +10314,7 @@ script s47_open {
   END 0 0
 }
 script s47_photo {
+  CALL 0 script:s47_frame
   SFX 0 45
   WAIT 8 0
   SFX 0 44
@@ -10245,6 +10323,7 @@ script s47_photo {
   END 0 0
 }
 script s47_photo_home {
+  CALL 0 script:s47_frame
   SFX 0 45
   WAIT 8 0
   SFX 0 44
@@ -10272,7 +10351,8 @@ script s47_stage {
   WAIT 5 0
   WAIT 5 0
   WAIT 5 0
-  JIF 12 @21
+  JIFN 237 @20
+  JIF 12 @22
   END 0 0
   END 0 0
 }
@@ -10311,6 +10391,8 @@ script se_rivet {
 }
 script se_tally {
   WAIT 8 0
+  JIFN 237 @3
+  END 0 0
   END 0 0
 }
 script se_vex {

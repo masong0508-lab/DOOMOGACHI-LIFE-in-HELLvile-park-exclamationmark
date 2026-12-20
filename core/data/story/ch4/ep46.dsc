@@ -287,6 +287,14 @@ script s46_summit
   [R5]
   say anvil HAPPY "You're my hands. I'll call / the rhythm. Ready?"
   push timing pattern=three skin=bell
+  jlt v0 2 help
+  say rivet HAPPY "Hear that? Two clicks. / One on each side. You / just opened both valves."
+  befriend rivet 2
+  jmp flow
+help:
+  say anvil NEUTRAL "Stuck? Your hand here. / Mine on top. Rivet, on / three. One, two..."
+  say rivet HAPPY "THREE!"
+flow:
   sfx SFX_BUBBLE
   push cutscene CUT_SAYIT
   player_line me "Your turn. What did you never say?" { "I was lonely." ; "I was scared too." ; "I like it here." ; "I'm home." }

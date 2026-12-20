@@ -686,8 +686,10 @@ void r3d_render_sprite(const R3DSprite *s, int r0, int r1, int32_t vr0)
             if (u < 0) u = 0;
             if (s->flags & BB_FLIPX) u = iw - 1 - u;
             if (s->trans) {
-                /* every other pixel, checkerboard alternating per frame */
-                ya += (ya + c + (int)f->frame) & 1;
+                /* Screen-locked half coverage. Flipping the pattern on
+                 * each redraw made smoke and close camera fades flash
+                 * at half the presentation rate. */
+                ya += (ya + c) & 1;
                 if (ya >= yb) continue;
                 v = (uint32_t)(vr0 + (ya - r0) * (int32_t)dv);
                 p = f->dst + ya * LINE + c;

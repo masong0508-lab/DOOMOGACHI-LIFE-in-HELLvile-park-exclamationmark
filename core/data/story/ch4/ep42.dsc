@@ -14,6 +14,7 @@ script s42_yard
   say nar "On a crate: Hazey, a / loyalist with a foghorn. / He's only sure of the horn."
   [R8]
   say tallyworn NEUTRAL "Swap shifts with five of / them. Rest their arms. / They'll talk. Nobody asks."
+  say nar "Land two taps for extra / friendship. Miss? They / still get a break."
 end
 
 script s42_clinker
@@ -22,6 +23,10 @@ script s42_clinker
   say ID_CLINKER NEUTRAL "I write poems on the pumps. / With chalk. Forty, so far."
   [R8]
   say ID_CLINKER HAPPY "This one's about you. It / doesn't rhyme yet. {.}Five. / Needs salt."
+  jlt v0 2 rest
+  befriend ID_CLINKER 1
+  sfx SFX_HAPPY
+rest:
   befriend ID_CLINKER 2
 end
 
@@ -31,6 +36,10 @@ script s42_ploddy
   say ID_PLODDY NEUTRAL "Before the Wall I baked / bone bread. By the river. / For both sides."
   [R8]
   say ID_PLODDY SAD "I still smell it in my / sleep. {..}Smells like / mornings."
+  jlt v0 2 rest
+  befriend ID_PLODDY 1
+  sfx SFX_HAPPY
+rest:
   befriend ID_PLODDY 2
 end
 
@@ -40,6 +49,10 @@ script s42_wheezle
   say ID_WHEEZLE NEUTRAL "I cough little ghosts out. / I name them. One went over / the Wall."
   [R13]
   say ID_WHEEZLE SAD "I called it Sprinkles. I hope somebody over there was nice to it." [HEART]
+  jlt v0 2 rest
+  befriend ID_WHEEZLE 1
+  sfx SFX_HAPPY
+rest:
   befriend ID_WHEEZLE 2
 end
 
@@ -49,6 +62,10 @@ script s42_haze
   say haze ANGRY "I HATE the smoke. Ten years / of it. I water the plants / when nobody's looking."
   [R8]
   say haze NEUTRAL "Somebody over there had my / breath in them. Laughing at / the wrong time. I'm sorry."
+  jlt v0 2 rest
+  befriend haze 1
+  sfx SFX_HAPPY
+rest:
   befriend haze 2
 end
 
@@ -58,6 +75,10 @@ script s42_thumpkin
   say ID_THUMPKIN NEUTRAL "That's for my sister. She's / on the other side. In a / bunny suit, last I heard."
   [R13]
   say ID_THUMPKIN SAD "Three, then one. It means / 'still here'. She thumps / back. Some nights."
+  jlt v0 2 rest
+  befriend ID_THUMPKIN 1
+  sfx SFX_HAPPY
+rest:
   befriend ID_THUMPKIN 2
 end
 
@@ -65,7 +86,11 @@ script s42_done
   jif 40 met
   jmp foghorn
 met:
-  jif SF_HATTIE_LOST foghorn
+  jifn SF_HATTIE_LOST laugh
+  say nar "Haze sees a microphone / in the lost property / box. She lifts it out."
+  say haze SAD "I'll save her a spot. / First night we get off. / Front row."
+  jmp foghorn
+laugh:
   say nar "Hattie walks into the / yard and stops dead in / front of Haze."
   [R5]
   say hattie SHOCK "You. You were in my head. / You have GREAT timing."
@@ -95,6 +120,7 @@ foghorn:
   say nar "HAZEY: {d}...Oh."
   [R13]
   say ID_WISP SHOCK "the sky's too red here. / i don't like it. {..}home is / that way. Hell Pits. 13."
+  say tallyworn NEUTRAL "Mother Nox knows the / family. At the chapel. / Smells like soup."
 end
 
 script s42_worker_idle

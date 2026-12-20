@@ -18,6 +18,17 @@
 #include "padmap.h"
 #ifdef HOOF_GS_FIELD
 int ps2_h3_init(GSGLOBAL *gs);
+/* Count real display refreshes. Don't hold a completed frame for a third
+ * refresh when scene generation already occupied the second one. */
+static volatile uint32_t gs_vblanks;
+static int gs_vblank_handler = -1;
+static int gs_count_vblank(int cause)
+{
+    (void)cause;
+    gs_vblanks++;
+    ExitHandler();
+    return 0;
+}
 #endif
 #if defined(PS2_TOWN_GS) && !defined(DOOMO_HOOF_SLICE)
 #define TOWN_GS 1
@@ -309,6 +320,9 @@ int main(void)
     if(!ps2_game2d_init(gs)){printf("PS2 GS texture memory exhausted\n");return 2;}
 #ifdef HOOF_GS_FIELD
     if(!ps2_h3_init(gs))printf("PS2 Hoof: GS field unavailable, using the indexed field\n");
+    else if((gs_vblank_handler=AddIntcHandler(INTC_VBLANK_S,gs_count_vblank,0))>=0)
+        EnableIntc(INTC_VBLANK_S);
+    uint32_t tick_vblank=0;
 #endif
 #ifdef TOWN_GS
     if(!ps2_town_init(gs))printf("PS2 town: GS renderer unavailable, using the indexed town\n");
@@ -337,6 +351,9 @@ int main(void)
          * the simulation twice. Present the last complete 8bpp image. */
         if((field&1u)==0){
             uint32_t buttons;
+#ifdef HOOF_GS_FIELD
+            tick_vblank=gs_vblanks;
+#endif
 #if defined(PS2_SCRIPTED_STORY_PROBE)
             /* This variant exercises the REAL scene/input/update code
              * with deterministic synthetic button pulses. It is never
@@ -395,6 +412,10 @@ int main(void)
              * field. Only motion needs a second scene draw. */
             hoof_game_sample(read_pad());
 #ifdef HOOF_GS_FIELD
+            if(gs_vblank_handler>=0 && gs_vblanks-tick_vblank>=2u){
+                field++;
+                continue;
+            }
             ps2_game2d_present(gs,0);
 #else
             if(hoof_game_needs_endpoint()){

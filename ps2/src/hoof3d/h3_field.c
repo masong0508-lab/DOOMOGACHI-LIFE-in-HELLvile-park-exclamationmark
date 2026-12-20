@@ -6,6 +6,7 @@
 #include <string.h>
 #include "h3_field.h"
 #include "h3_tex.h"
+#include "h3_sky.h"
 #include "doomo/palette.h"
 #include "../../../sequel/slice/slice.h"
 #include "../../../sequel/slice/score.h"
@@ -23,7 +24,12 @@ static const float FOG_START = 330.0f, FOG_END = 1400.0f, FAR = 1500.0f;
 /* ---- Pools ------------------------------------------------------------ */
 enum { M_OPAQUE, M_CUTOUT, M_DECAL, M_WATER, M_ADD, M_MODES };
 enum { BUCKETS = M_MODES * (H3T_COUNT + 1) };
+#ifdef HOOF_PVR_FIELD
+#include "../../../dc/hoof/pvr_mesh.h"
+typedef HoofMeshVertex WV;
+#else
 typedef struct { float x, y, z, u, v; uint8_t c[2][4]; } WV;
+#endif
 typedef struct {
     WV *v; uint8_t *bucket; uint16_t *obj;
     unsigned n, cap;
@@ -53,7 +59,7 @@ static Pool world = {static_v, static_b, static_o, 0, STATIC_TRIS, {0}};
 static Pool dyn = {dyn_v, dyn_b, dyn_o, 0, DYN_TRIS, {0}};
 static Pool *pool = &world;
 
-typedef struct { float x0, y0, x1, y1, z1; uint8_t kind, hidden; } Object;
+typedef struct { float x0, y0, x1, y1, z1, z0; uint8_t kind, hidden, inside; } Object;
 enum { O_GROUND, O_TREE, O_TREE_FAR, O_BUILDING, O_HOME, O_LAB, O_MARKET, O_BANDSTAND, O_LAMP, O_BENCH, O_MIRROR, O_SKY };
 static Object objects[OBJECTS];
 static unsigned object_count;
@@ -70,7 +76,7 @@ static int dusk_now;
 static void begin_object(int kind, float x0, float y0, float x1, float y1, float z1)
 {
     if (object_count >= OBJECTS) { cur_obj = OBJECTS - 1; return; }
-    objects[object_count] = (Object){x0, y0, x1, y1, z1, (uint8_t)kind, 0};
+    objects[object_count] = (Object){x0, y0, x1, y1, z1, z1, (uint8_t)kind, 0, 0};
     cur_obj = object_count++;
 }
 static void grow(float x, float y, float z)
@@ -80,6 +86,7 @@ static void grow(float x, float y, float z)
     if (x > o->x1) o->x1 = x;
     if (y < o->y0) o->y0 = y;
     if (y > o->y1) o->y1 = y;
+    if (z < o->z0) o->z0 = z;
     if (z > o->z1) o->z1 = z;
 }
 
@@ -247,7 +254,7 @@ static void blob(float x, float y, float z, float rx, float rz, int seg, float a
         }
     }
     for (int r = 0; r < RINGS; ++r) for (int s = 0; s < seg; ++s) {
-        emit_tri(&ring[r][s], &ring[r+1][s], &ring[r+1][s+1]);
+        if (r+1 < RINGS) emit_tri(&ring[r][s], &ring[r+1][s], &ring[r+1][s+1]);
         if (r) emit_tri(&ring[r][s], &ring[r+1][s+1], &ring[r][s+1]);
     }
 }
@@ -381,6 +388,16 @@ static void terrain_cell(int col, int row)
         if (rr >= 0 && cc >= 0 && rr < MH && cc < MW && tile[rr][cc] == '~') sub = 4;
     }
     if (t == '~') sub = 6;
+#ifdef HOOF_PVR_FIELD
+    /* Retain the shore grid. Only flat cells can share their whole face. */
+    if (sub == 2) {
+        float x = col*CELL, y = row*CELL, z = ground(x, y);
+        int flat = 1;
+        for (int a = 0; a <= 2; ++a) for (int b = 0; b <= 2; ++b)
+            if (ground(x + a*CELL/2, y + b*CELL/2) != z) flat = 0;
+        if (flat) sub = 1;
+    }
+#endif
     float step = (float)CELL / sub;
     begin_object(O_GROUND, col*CELL, row*CELL, (col+1)*CELL, (row+1)*CELL, 0);
     uint8_t base = tile_paint(t);
@@ -483,11 +500,31 @@ static void tree_far(float x, float y, float z, int variation)
     int oak = variation & 1;
     float h = 58 + variation * 6;
     begin_object(O_TREE_FAR, x - 40, y - 40, x + 40, y + 40, z + h + 30);
+#ifdef HOOF_PVR_FIELD
+    /* The camera never yaws. Beyond the near tree ring a trunk is at
+     * most four pixels wide. Keep a faceted crown over one shaded trunk. */
+    material(H3T_BARK, M_OPAQUE, RAMP(WOOD,3), 24);
+    quad_n((P3){x-5,y,z},(P3){x+5,y,z},(P3){x+3,y,z+h*.6f},(P3){x-3,y,z+h*.6f},0,1,0);
+    material(H3T_LEAF, M_OPAQUE, oak ? RAMP(GRASS,5) : RAMP(MINT,4), 48);
+    float mid = z + (oak ? h*.55f+14 : 18);
+    P3 l={x-25,y,mid}, r={x+25,y,mid}, f={x,y+22,mid};
+    P3 peak={x+2,y,oak ? mid+22 : z+h+8};
+    if (oak) {
+        P3 low={x,y,mid-22};
+        tri_auto(l,low,f,0); tri_auto(f,low,r,0);
+        P3 shoulder={x-13,y,mid+16},rim={x+16,y,mid+15};
+        tri_auto(l,f,shoulder,1); tri_auto(shoulder,f,peak,1);
+        tri_auto(peak,f,rim,1); tri_auto(rim,f,r,1);
+    } else {
+        tri_auto(l,f,peak,1); tri_auto(peak,f,r,1);
+    }
+#else
     material(H3T_BARK, M_OPAQUE, RAMP(WOOD,3), 24);
     cylinder(x, y, z, z + h * 0.6f, 5, 3, 4, 0);
     material(H3T_LEAF, M_OPAQUE, oak ? RAMP(GRASS,5) : RAMP(MINT,4), 48);
     if (oak) blob(x, y, z + h * 0.55f + 14, 26, 22, 6, 0.6f);
     else cylinder(x, y, z + 18, z + h + 8, 24, 0, 6, 0);
+#endif
 }
 static void tree(float x, float y, float z, int variation)
 {
@@ -1147,6 +1184,19 @@ unsigned h3_field_init(unsigned tbp_base, uint64_t zbuf_reg)
     pegs();
     sort_pool(&world, sort_v, sort_b, sort_o);
     world.v = sort_v; world.bucket = sort_b; world.obj = sort_o;
+#ifdef HOOF_PVR_FIELD
+    /* Reuse the now-dead permutation for the end of each material/object
+     * run. Mark only exact ABC, ACD pairs with identical UVs and lighting. */
+    for (unsigned i = world.n; i-- > 0;) {
+        int same = i+1 < world.n && sort_b[i] == sort_b[i+1] && sort_o[i] == sort_o[i+1];
+        sort_destination[i] = same ? sort_destination[i+1] : (uint16_t)(i+1);
+    }
+    for (unsigned i = 0; i < world.n; ++i) {
+        int same = sort_destination[i] > i+1;
+        WV *v = &sort_v[3*i];
+        sort_b[i] = same && !memcmp(v, v+3, sizeof *v) && !memcmp(v+2,v+4,sizeof *v);
+    }
+#endif
     return end;
 }
 
@@ -1171,7 +1221,7 @@ static void project(H3Packet *p, const CV *c, int textured)
     o.r = c->c[0]; o.g = c->c[1]; o.b = c->c[2]; o.a = c->c[3];
     float f = (c->d - FOG_START) / (FOG_END - FOG_START);
     f = f < 0 ? 0 : f > 1 ? 1 : f;
-    o.fog = (uint8_t)(255 - f * f * 0 - f * 215);
+    o.fog = (uint8_t)(255 - f * 215);
     (void)textured;
     h3_vert(p, &o);
     stats->vertices++;
@@ -1197,10 +1247,10 @@ static float plane(const CV *c, int k)
 #endif
     switch (k) {
     case 0: return c->d - NEAR;
-    case 1: return (G + CX) * c->d / FOCAL + c->vx;
-    case 2: return (G + H3_W - CX) * c->d / FOCAL - c->vx;
-    case 3: return (G + HY - top) * c->d / FOCAL + c->vy;
-    default: return (G + bottom - HY) * c->d / FOCAL - c->vy;
+    case 1: return ((G + CX) / FOCAL) * c->d + c->vx;
+    case 2: return ((G + H3_W - CX) / FOCAL) * c->d - c->vx;
+    case 3: return ((G + HY - top) / FOCAL) * c->d + c->vy;
+    default: return ((G + bottom - HY) / FOCAL) * c->d - c->vy;
     }
 }
 
@@ -1299,15 +1349,66 @@ static void bucket_state(H3Packet *p, int bucket)
     h3_begin(p, prim);
 }
 
+#ifdef HOOF_PVR_FIELD
+/* When a tree or station straddles the border, most of its individual
+ * faces are still wholly inside or wholly outside the screen. Keep the
+ * full polygon clipper only for genuine crossings. */
+static int classify(const WV *v, int quad)
+{
+    unsigned any=0, common=63;
+    for (int i=0; i<3+quad; ++i) {
+        const WV *a=v+(i==3 ? 5 : i);
+        float d=cam_y-a->y, x=a->x-cam_x, y=cam_z-a->z;
+        unsigned code=(d < NEAR) | ((d > FAR)<<1) |
+            ((x < -(CX/FOCAL)*d)<<2) | ((x > ((H3_W-CX)/FOCAL)*d)<<3) |
+            ((y < ((H3_VIEW_TOP-HY)/FOCAL)*d)<<4) | ((y > ((H3_VIEW_BOTTOM-HY)/FOCAL)*d)<<5);
+        common &= code; any |= code;
+    }
+    return common ? -1 : any ? 0 : 1;
+}
+#endif
+
 static void draw_pool(H3Packet *p, const Pool *pl, int mode_from, int mode_to)
 {
     for (int b = mode_from * (H3T_COUNT + 1); b < (mode_to + 1) * (H3T_COUNT + 1); ++b) {
         unsigned s = pl->start[b], e = pl->start[b + 1];
         int open = 0;
         for (unsigned i = s; i < e; ++i) {
-            if (objects[pl->obj[i]].hidden) continue;
+            const Object *o = &objects[pl->obj[i]];
+            if (o->hidden) {
+#ifdef HOOF_PVR_FIELD
+                if (pl == &world) i = sort_destination[i]-1;
+#endif
+                continue;
+            }
             if (!open) { bucket_state(p, b); open = 1; }
-            draw_tri(p, &pl->v[i*3], b % (H3T_COUNT + 1) != H3T_NONE);
+            const WV *w = &pl->v[i*3];
+            const int textured = b % (H3T_COUNT + 1) != H3T_NONE;
+#ifdef HOOF_PVR_FIELD
+            if (pl == &world && o->inside) {
+                unsigned end = sort_destination[i];
+                dc_hoof_mesh_run(p, w, &sort_b[i], end-i, dusk_now, cam_x, cam_y, cam_z);
+                i = end-1;
+            } else {
+                uint8_t quad = pl == &world ? sort_b[i] : 0;
+                int test = classify(w, quad);
+                if (test>0) dc_hoof_mesh_run(p,w,&quad,1+quad,dusk_now,cam_x,cam_y,cam_z);
+                else if (!test) {
+                    draw_tri(p,w,textured);
+                    if (quad) draw_tri(p,w+3,textured);
+                }
+                i += quad;
+            }
+#else
+            if (pl == &world && o->inside) {
+                for (int j=0; j<3; ++j) {
+                    CV v = {w[j].x - cam_x, cam_z - w[j].z, cam_y - w[j].y, w[j].u, w[j].v, {0}};
+                    memcpy(v.c, w[j].c[dusk_now], 4);
+                    project(p, &v, textured);
+                }
+                stats->triangles++;
+            } else draw_tri(p, w, textured);
+#endif
         }
     }
 }
@@ -1316,6 +1417,11 @@ static void draw_pool(H3Packet *p, const Pool *pl, int mode_from, int mode_to)
  * park_view rules for buildings, trees and avenue lamps) are skipped. */
 static void cull(int walker_x, int walker_y)
 {
+#ifdef HOOF_PVR_FIELD
+    const int tree_range = 430;
+#else
+    const int tree_range = 560;
+#endif
     for (unsigned i = 0; i < object_count; ++i) {
         Object *o = &objects[i];
         float near_d = cam_y - o->y1, far_d = cam_y - o->y0;
@@ -1332,13 +1438,20 @@ static void cull(int walker_x, int walker_y)
         if (!hide && (o->kind == O_TREE || o->kind == O_LAMP || o->kind == O_BENCH) && o->kind != O_GROUND &&
             o->y0 > walker_y + 4 && o->x0 < walker_x + 30 && o->x1 > walker_x - 30 && o->z1 > 20)
             hide = 1;
-        if (!hide && o->kind == O_TREE && near_d > 560) hide = 1;
+        if (!hide && o->kind == O_TREE && near_d > tree_range) hide = 1;
         /* Nothing tall may stand between the lens and the walker. */
         if (!hide && (o->kind == O_TREE || o->kind == O_TREE_FAR || o->kind == O_MIRROR) && near_d < ARM - 20 &&
             o->x0 < cam_x + 60 && o->x1 > cam_x - SHOULDER - 90) hide = 1;
-        if (!hide && o->kind == O_TREE_FAR && near_d <= 560) hide = 1;
+        if (!hide && o->kind == O_TREE_FAR && near_d <= tree_range) hide = 1;
         if (!hide && o->kind == O_MIRROR && near_d > 700) hide = 1;
         o->hidden = (uint8_t)hide;
+        /* A bounding box is strictly inside when even its nearest face
+         * fits the frustum. Dynamic objects bypass this frame's bounds. */
+        o->inside = !hide && near_d > NEAR + 1 && far_d < FAR &&
+            cam_x - o->x0 < near_d * ((CX-1)/FOCAL) &&
+            o->x1 - cam_x < near_d * ((H3_W-CX-1)/FOCAL) &&
+            o->z1 - cam_z < near_d * ((HY-H3_VIEW_TOP-1)/FOCAL) &&
+            cam_z - o->z0 < near_d * ((H3_VIEW_BOTTOM-HY-1)/FOCAL);
     }
 }
 
@@ -1379,8 +1492,9 @@ static void sky(H3Packet *p, const H3View *v)
     h3_ad(p, H3_ALPHA, h3_alpha(0, 1, 0, 1, 0));
     h3_begin(p, H3_SPRITE | H3_TME | H3_ABE);
     for (int i = 0; i < 7; ++i) {
-        float w = 120 + (i * 53 % 90), h = w * 0.36f;
-        float x = fmodf(i * 211.0f + v->clock * 0.12f * (1 + i % 3) - cam_x / (10.0f + i * 3), H3_W + 300) - 150;
+        float w = h3_cloud_width((unsigned)i), h = w * 0.36f;
+        float x = h3_cloud_x((unsigned)i, v->clock, cam_x);
+        if (x >= H3_W || x + w <= 0.0f) continue;
         float y = H3_VIEW_TOP + 6 + (i * 37 % 52);
         H3Vert a = {x, y, 0, 0, 1, 0, dusk ? 131 : 123, dusk ? 82 : 127, dusk ? 104 : 130, dusk ? 78 : 98, 255};
         H3Vert b = a; b.x = x + w; b.y = y + h; b.s = 1; b.t = 1;
@@ -1397,9 +1511,10 @@ static void sky(H3Packet *p, const H3View *v)
             hc[k] = (uint8_t)((fog[k] * (layer ? 3 : 5) + (k == 1 ? far_col + 20 : far_col) * (layer ? 5 : 3)) / 8);
             lc[k] = (uint8_t)((fog[k] * 6 + hc[k] * 2) / 8);
         }
+        float origin = -16 + shift;
+        float h0 = (layer ? 18 : 30) + (layer ? 10 : 16) * sinf(origin * (layer ? 0.011f : 0.006f)) + 7 * sinf(origin * 0.029f + layer);
         for (int x = -16; x < H3_W + 16; x += 16) {
-            float wx0 = x + shift, wx1 = x + 16 + shift;
-            float h0 = (layer ? 18 : 30) + (layer ? 10 : 16) * sinf(wx0 * (layer ? 0.011f : 0.006f)) + 7 * sinf(wx0 * 0.029f + layer);
+            float wx1 = x + 16 + shift;
             float h1 = (layer ? 18 : 30) + (layer ? 10 : 16) * sinf(wx1 * (layer ? 0.011f : 0.006f)) + 7 * sinf(wx1 * 0.029f + layer);
             float base = HY + 3;
             H3Vert a = {(float)x, base - h0, 0, 0, 1, 1, hc[0], hc[1], hc[2], 128, 255};
@@ -1408,6 +1523,7 @@ static void sky(H3Packet *p, const H3View *v)
             H3Vert d = {(float)x, base, 0, 0, 1, 1, lc[0], lc[1], lc[2], 128, 255};
             h3_vert(p, &a); h3_vert(p, &b); h3_vert(p, &c2);
             h3_vert(p, &a); h3_vert(p, &c2); h3_vert(p, &d);
+            h0 = h1;
         }
     }
 }
@@ -1480,25 +1596,38 @@ static void waterwheel(unsigned clock)
 {
     enum { BACK = 294, FRONT = 310, R = 32 };
     float phase = (float)((clock >> 1) & 63u) * 6.2831853f / 64.0f;
+    /* Identical angle samples are used by both rims and the reflection.
+     * Keep both angle expressions: reassociating a1 with the next a0 can
+     * change floating rounding and subtly alter clip-plane vertices. */
+    struct { float c0, s0, c1, s1, hubc, hubs, spkc, spks, paddc, padds; } rim[16];
+    for (int j = 0; j < 16; ++j) {
+        float a0 = phase + j * 0.3927f, a1 = a0 + 0.3927f;
+        rim[j].c0 = cosf(a0); rim[j].s0 = sinf(a0);
+        rim[j].c1 = cosf(a1); rim[j].s1 = sinf(a1);
+        if (!(j & 1)) {
+            rim[j].hubc = cosf(a0+0.15f); rim[j].hubs = sinf(a0+0.15f);
+            rim[j].spkc = cosf(a0+0.08f); rim[j].spks = sinf(a0+0.08f);
+            rim[j].paddc = cosf(a0+0.2f); rim[j].padds = sinf(a0+0.2f);
+        }
+    }
     for (int m = 0; m < 2; ++m) {
         mirror = m;
         material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,4), 24);
         for (int plane = 0; plane < 2; ++plane) {
             float y = plane ? FRONT : BACK;
             for (int j = 0; j < 16; ++j) {
-                float a0 = phase + j * 0.3927f, a1 = a0 + 0.3927f;
-                P3 p0 = {145 + cosf(a0)*R, y, 28 + sinf(a0)*R}, p1 = {145 + cosf(a1)*R, y, 28 + sinf(a1)*R};
-                P3 q0 = {145 + cosf(a0)*(R-4), y, 28 + sinf(a0)*(R-4)}, q1 = {145 + cosf(a1)*(R-4), y, 28 + sinf(a1)*(R-4)};
+                P3 p0 = {145 + rim[j].c0*R, y, 28 + rim[j].s0*R}, p1 = {145 + rim[j].c1*R, y, 28 + rim[j].s1*R};
+                P3 q0 = {145 + rim[j].c0*(R-4), y, 28 + rim[j].s0*(R-4)}, q1 = {145 + rim[j].c1*(R-4), y, 28 + rim[j].s1*(R-4)};
                 quad_n(p0, p1, q1, q0, 0, 1, 0);
                 if (plane && !(j & 1)) {
-                    P3 h0 = {145 + cosf(a0)*3, y, 28 + sinf(a0)*3}, h1 = {145 + cosf(a0+0.15f)*3, y, 28 + sinf(a0+0.15f)*3};
-                    P3 s1 = {145 + cosf(a0+0.08f)*(R-3), y, 28 + sinf(a0+0.08f)*(R-3)};
+                    P3 h0 = {145 + rim[j].c0*3, y, 28 + rim[j].s0*3}, h1 = {145 + rim[j].hubc*3, y, 28 + rim[j].hubs*3};
+                    P3 s1 = {145 + rim[j].spkc*(R-3), y, 28 + rim[j].spks*(R-3)};
                     quad_n(h0, h1, s1, q0, 0, 1, 0);
                 }
                 if (!plane && !(j & 1)) {
                     material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 24);
-                    P3 a = {145 + cosf(a0)*(R+2), BACK, 28 + sinf(a0)*(R+2)}, b = {a.x, FRONT, a.z};
-                    P3 c = {145 + cosf(a0+0.2f)*(R-7), FRONT, 28 + sinf(a0+0.2f)*(R-7)}, d = {c.x, BACK, c.z};
+                    P3 a = {145 + rim[j].c0*(R+2), BACK, 28 + rim[j].s0*(R+2)}, b = {a.x, FRONT, a.z};
+                    P3 c = {145 + rim[j].paddc*(R-7), FRONT, 28 + rim[j].padds*(R-7)}, d = {c.x, BACK, c.z};
                     quad_auto(a, b, c, d);
                     material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,4), 24);
                 }
@@ -1836,7 +1965,12 @@ void h3_field_frame(H3Packet *p, const H3View *v, H3Stats *st)
     /* Dynamic geometry: lit live, sorted into the same buckets. */
     pool = &dyn; dyn.n = 0;
     figures(v);
-    waterwheel(v->clock);
+    /* The mill and its reflection fit this one box. Building all rim
+     * segments for the opposite end of the park costs a full dynamic sort. */
+    float mill_far = cam_y - 258;
+    if (mill_far > NEAR && cam_x - 190 <= mill_far * (CX/FOCAL) &&
+        100 - cam_x <= mill_far * ((H3_W-CX)/FOCAL))
+        waterwheel(v->clock);
     pennant(v->clock);
     stage_props(v);
     grass_detail(v);

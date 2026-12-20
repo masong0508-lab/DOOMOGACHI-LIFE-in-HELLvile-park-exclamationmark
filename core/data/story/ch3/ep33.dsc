@@ -42,6 +42,7 @@ script s33_intro
   say mayor SHOCK "Hattie and Grampy are out / there too. Standing very, / VERY still."
   [R8]
   say fuzz SAD "Leave them for now. The / nests feed their demons. / Smash the nests first."
+  say rivet NEUTRAL "Clear the street, then go / after the boss. Back out? / Ask a local to let you in."
   [R8]
   say rivet HAPPY "Weapon need teeth? Come / to the Workshop. I have / teeth. Metal ones."
 end
@@ -242,6 +243,7 @@ script s33_rivet_upgrade
   sfx SFX_WELD
   [R5]
   say rivet HAPPY "Look at you, all singed and / heroic. Let's make that / weapon meaner. Or cuter."
+  push workshop
 end
 
 script s33_retreat

@@ -9,6 +9,9 @@
 
 int ps2_town_init(GSGLOBAL *gs);
 static int failures, indexed_draws, sends, refs, keyed, calls, fail_alloc;
+/* gsKit_queue_exec checks the final inline DMA tag before submitting a
+ * queue, even when there are earlier DMA references in the chain. */
+static int inline_qwords;
 static u32 next_byte = 0x1c2000, keyed_addr;
 static u64 chain[2];
 static const H3Qword *packet;
@@ -27,7 +30,12 @@ u32 gsKit_vram_alloc(GSGLOBAL *gs, u32 size, int type)
 }
 u32 gsKit_texture_size(int w,int h,int psm) { return w*h*(psm == GS_PSM_CT32 ? 4 : 1); }
 void gsKit_setup_tbw(GSTEXTURE *t) { t->TBW = 6; }
-void gsKit_set_clamp(GSGLOBAL *gs, int mode) { (void)gs; (void)mode; }
+void gsKit_set_clamp(GSGLOBAL *gs, int mode)
+{
+    (void)gs;
+    CHECK(mode == GS_CMODE_CLAMP);
+    inline_qwords += 2;
+}
 void gsKit_texture_send(u32 *data,int w,int h,u32 address,u32 psm,u32 tbw,uint8_t clut)
 {
     (void)w; (void)h; (void)psm; (void)tbw; (void)clut;
@@ -50,6 +58,7 @@ u64 *gsKit_heap_alloc_dma(GSGLOBAL *gs, int n, int bytes)
 {
     (void)gs;
     CHECK(n==1 && bytes==16);
+    inline_qwords = 0;
     ++refs;
     return chain;
 }
@@ -102,6 +111,7 @@ int main(void)
     plat_shade_rect(0,0,320,240,7);
     ps2_game2d_present(&gs,1);
     CHECK(refs==1 && !ps2_town_pending && hud_uploads==2 && rows==240);
+    CHECK(inline_qwords > 0);
     unsigned used=(unsigned)(chain[0] & 0xffffu);
     CHECK(used>20 && used<=T3_PACKET_QW && synced==used*16 && (packet[used-2].lo & 0x8000u));
     int found=0;
@@ -113,6 +123,7 @@ int main(void)
     u64 ref=chain[0];
     ps2_game2d_present(&gs,0);
     CHECK(sends==old_sends && refs==2 && chain[0]==ref);
+    CHECK(inline_qwords > 0);
     plat_overworld(&v);
     ps2_game2d_present(&gs,1);
     CHECK(refs==3 && hud_uploads==3 && first_row==7 && rows==1);

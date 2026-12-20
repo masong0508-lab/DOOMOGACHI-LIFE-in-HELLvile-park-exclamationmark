@@ -154,10 +154,10 @@ void ps2_town_draw(GSGLOBAL *gs, int new_frame, unsigned hud_tbp, unsigned hud_t
         b.x = H3_W; b.y = H3_H; b.s = PS2_GAME_W / 512.0f; b.t = PS2_GAME_H / 256.0f;
         h3_vert(&pk, &a);
         h3_vert(&pk, &b);
-        /* gsKit's own state: z always, no alpha test, clamp. */
+        /* Restore z always and disable alpha testing. Restore clamp
+         * through gsKit after the DMA references below. */
         h3_ad(&pk, H3_TEST, (1u << 16) | (1u << 17));
         h3_ad(&pk, H3_ZBUF, zbuf);
-        h3_ad(&pk, H3_CLAMP, 5);
         h3_finish(&pk);
         if (pk.overflow) { printf("PS2 town: packet overflow\n"); last_used = 0; return; }
         last_used = pk.used;
@@ -171,4 +171,9 @@ void ps2_town_draw(GSGLOBAL *gs, int new_frame, unsigned hud_tbp, unsigned hud_t
         tag[2 * i] = DMA_TAG(qwc, 0, DMA_REF, 0, (u32)(uintptr_t)(packets[current] + first), 0);
         tag[2 * i + 1] = 0;
     }
+    /* gsKit_heap_alloc_dma starts a fresh inline DMA tag. gsKit_queue_exec
+     * skips the entire queue if that last tag is empty, including the REF
+     * above. End each field with a real inline state command so both new
+     * and repeated town frames reach the display. */
+    gsKit_set_clamp(gs, GS_CMODE_CLAMP);
 }
