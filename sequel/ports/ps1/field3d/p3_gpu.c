@@ -397,7 +397,7 @@ static void hud_bars(const uint16_t *hud)
 /* The lens (park_camera.h), as the shared field3d one: yaw, tilt and zoom
  * 0 are the chase camera (196 behind, 102 up, 64 right). An orbit turns
  * it about the walker; tilt raises it to 55 degrees (1.15x as far) or
- * lowers it to 9 degrees (0.7x as far); zoom scales the arm 0.65x-1.5x.
+ * lowers it to 14 degrees (0.8x as far); zoom scales the arm 0.65x-1.5x.
  * The lens pitches with the elevation (4096 = a turn) and stays 16 units
  * over the ground under it. */
 static void camera(const P3View *v)
@@ -410,10 +410,13 @@ static void camera(const P3View *v)
                      {4096, 0, 0}, {0, 0, -4096}, {0, -4096, 0}, 0, -4096};
         return;
     }
-    enum { E0 = 313, E_LOW = 102, E_HIGH = 626, DIST0 = 221 };
+    /* The low end stops at 14 degrees and 0.8x: the GPU field has no
+     * near clipping (a face crossing the near plane is dropped), so a
+     * lens nearer the lawn would open holes in the ground under it. */
+    enum { E0 = 313, E_LOW = 160, E_HIGH = 626, DIST0 = 221 };
     int t = v->tilt, z = v->zoom;
     int elev = t >= 0 ? E0 + t * (E_HIGH - E0) / 256 : E0 + t * (E0 - E_LOW) / 256;
-    int dist = DIST0 * (t >= 0 ? 256 + 38 * t / 256 : 256 + 77 * t / 256) / 256;
+    int dist = DIST0 * (t >= 0 ? 256 + 38 * t / 256 : 256 + 51 * t / 256) / 256;
     dist = dist * (z >= 0 ? 256 + 128 * z / 256 : 256 + 90 * z / 256) / 256;
     int yaw = v->yaw & 4095, sy = isin(yaw), cy = icos(yaw);
     int arm = dist * icos(elev) >> 12, h = dist * isin(elev) >> 12;
