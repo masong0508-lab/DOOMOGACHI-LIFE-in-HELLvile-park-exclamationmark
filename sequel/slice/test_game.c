@@ -4,6 +4,7 @@
 /* Dreamcast links both games’ headers into the same main translation unit. */
 #include "doomo/home.h"
 #include "game.h"
+#include "park_camera.h"
 #include "home_day.h"
 #include "controls.h"
 #include "hoof_platform.h"
@@ -245,6 +246,35 @@ static void controller_walk(int x,int y)
     CHECK(live->x==x && live->y==y);
     hoof_game_tick(0);
     CHECK(hoof_slice_valid(live));
+}
+
+/* The 3D fields' orbit camera: Up walks away from the lens on every
+ * quarter, the camera button holds the pad while it turns the view, and a
+ * tap of it swings the lens back behind the walker. */
+static void camera_journey(void)
+{
+    int x0=live->x, y0=live->y;
+    hoof_camera_free=1;
+    hoof_camera=(HoofCamera){0,1024,0,0};      /* facing east */
+    hoof_game_tick(0);
+    for (int i=0;i<4;++i) hoof_game_tick(BTN_UP);
+    CHECK(live->x>x0 && live->y==y0);
+    int x1=live->x;
+    hoof_camera.yaw=2048;                        /* facing south: Right walks west */
+    hoof_game_tick(0);
+    for (int i=0;i<4;++i) hoof_game_tick(BTN_RIGHT);
+    CHECK(live->x<x1 && live->y==y0);
+    int x2=live->x, yaw=hoof_camera.yaw;
+    for (int i=0;i<8;++i) hoof_game_tick(BTN_X|BTN_RIGHT|BTN_UP|BTN_R);
+    CHECK(live->x==x2 && live->y==y0);           /* the camera held the pad */
+    CHECK(hoof_camera.yaw!=yaw && hoof_camera.tilt<0 && hoof_camera.zoom>0);
+    hoof_game_tick(0);
+    press(BTN_X);                                /* a tap: back behind the walker */
+    for (int i=0;i<60;++i) hoof_game_tick(0);
+    CHECK(hoof_camera.yaw==3072 && hoof_camera.tilt==0 && hoof_camera.zoom==0);  /* walking west */
+    hoof_camera=(HoofCamera){0,0,0,0};
+    hoof_camera_free=0;
+    controller_walk(x0,y0);
 }
 
 static void expanded_controller(const HoofSlice *initial)
@@ -1067,6 +1097,7 @@ int main(int argc,char **argv)
     HoofSlice initial=*live;
     last_light_relay();
     press(BTN_A); /* Title to field. */
+    camera_journey();
     wardrobe_journey();
 #ifdef HOOF_TWO_REFRESHES
     jump_refresh();
