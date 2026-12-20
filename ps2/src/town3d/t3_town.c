@@ -25,6 +25,7 @@
 #include "doomo/sprites.h"
 #include "doomo/textures.h"
 #include "doomo/town_camera.h"
+#include "doomo/ow_roof.h"
 
 #define CELL DOOMO_CELL_UNITS
 #define CP 0.5298036f
@@ -199,16 +200,13 @@ static void bake_buildings(void)
         const DoomoCell *c = cell(x, y);
         if (!is_building(c) || comp_of[y * map->w + x] != 0xff || comp_count >= MAX_COMPS - 1) continue;
         Comp *k = &comps[comp_count];
-        int top = wall_top(c), n = 0, filled = 0, cute = 1, hell_wall = 0;
+        int top = wall_top(c), n = 0, filled = 0;
         *k = (Comp){(uint8_t)x, (uint8_t)y, (uint8_t)x, (uint8_t)y, 0, c->wall, 0, 0, (uint8_t)roof_tex(c), (int16_t)top, 0};
         stack[n++] = (uint16_t)(y * map->w + x);
         comp_of[y * map->w + x] = (uint8_t)comp_count;
         while (n) {
             int i = stack[--n], cx = i % map->w, cy = i / map->w;
-            const DoomoCell *e = &map->cells[i];
             ++filled;
-            if (!cute_wall(e->wall)) cute = 0;
-            if (e->wall >= TEX_FLESH_WALL && e->wall < TEX_DOOR_CUTE) hell_wall = 1;
             if (cx < k->x0) k->x0 = (uint8_t)cx;
             if (cx > k->x1) k->x1 = (uint8_t)cx;
             if (cy < k->y0) k->y0 = (uint8_t)cy;
@@ -242,9 +240,16 @@ static void bake_buildings(void)
         }
         k->tex = (uint8_t)best;
         k->roof = RF_FLAT;
-        /* Long thin runs (the Wall, rows of rock) stay flat-topped. */
-        if (cute && filled == w * h && w >= 2 && h >= 2 && w <= 12 && h <= 12 && !hell_wall)
-            k->roof = w >= h ? RF_GABLE_X : RF_GABLE_Y;
+        /* The roof every port gives this building (doomo/ow_roof.h): a
+         * gable where the shared rule finds one over exactly this block
+         * (Hellvile's shacks included); long thin runs (the Wall, rows of
+         * rock), factories and fences stay flat-topped. */
+        {
+            DoomoRoof rf;
+            if (filled == w * h && doomo_roof_at(map, x, y, &rf) >= OWROOF_GABLE_X &&
+                rf.x0 == k->x0 && rf.x1 == k->x1 && rf.y0 == k->y0 && rf.y1 == k->y1)
+                k->roof = rf.kind == OWROOF_GABLE_X ? RF_GABLE_X : RF_GABLE_Y;
+        }
         uint32_t hs = hash((uint32_t)(x * 131 + y * 977 + comp_count));
         k->kind = (uint8_t)(hs & 3);
         if (k->roof != RF_FLAT && w * h >= 6 && (hs & 16)) k->flags |= CF_CHIMNEY;

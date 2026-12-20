@@ -66,6 +66,7 @@ int main(int argc, char **argv)
         {"pier", MAPID_HAHALAND, 38 * 64 + 64, 56 * 64, 14, 4, 0, 0},
         {"crowd", MAPID_HAHALAND, 30 * 64, 32 * 64, 15, 24, 0, 0},
         {"hellvile", MAPID_HELLVILE, 30 * 64, 26 * 64, 11, 6, TINT_PURPLE, 4},
+        {"hellvile_shacks", MAPID_HELLVILE, 8 * 64, 42 * 64, 11, 6, TINT_PURPLE, 4},
         {"invaded", MAPID_HAHALAND_INVADED, 34 * 64 + 32, 22 * 64, 11, 6, TINT_RED, 4},
     };
     const char *outdir = argc > 1 ? argv[1] : ".";

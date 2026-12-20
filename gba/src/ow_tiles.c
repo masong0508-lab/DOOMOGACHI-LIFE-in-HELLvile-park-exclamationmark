@@ -30,6 +30,7 @@
 #include "doomo/textures.h"
 #include "doomo/palette.h"
 #include "doomo/map.h"
+#include "doomo/ow_roof.h"
 
 #define TILE 16
 #define UNITS_PER_PX (DOOMO_CELL_UNITS / TILE)
@@ -50,12 +51,86 @@ typedef struct CompDesc {
     int tex_a, lvl_a, h;           /* ground (h = 0) or front face     */
     int tex_t, lvl_t;              /* raised: the top                  */
     int tex_b, lvl_b, hb;          /* the raised cell below: its top   */
+    int roof_t, roof_b;            /* OW_ROOF_* bits of this cell / below */
 } CompDesc;
+
+/* the last few exact roofs found (doomo_roof_exact), and long flat runs:
+ * a cell inside one with its key needs no scan (the Mode 4 frames ask
+ * every frame) */
+#define ROOF_CACHE 12
+static struct { const DoomoMapDef *def; DoomoRoof r; } roof_cache[ROOF_CACHE];
+static uint8_t roof_cache_next, roof_cache_hit;
+
+static int roof_find(const DoomoMap *m, int cx, int cy, DoomoRoof *r)
+{
+    const DoomoCell *c;
+    int i;
+    if ((unsigned)cx >= m->w || (unsigned)cy >= m->h) return OWROOF_NONE;
+    c = &m->cells[cy * m->w + cx];
+    if (!doomo_roof_wall_ok(c->wall) || c->ceil_h <= c->floor_h) return OWROOF_NONE;
+    if (doomo_roof_flat_tex(c->floor_tex) || c->ceil_h - c->floor_h < DOOMO_ROOF_MIN_H) return OWROOF_FLAT;
+    /* the last hit first: neighbouring cells share a roof */
+    for (i = 0; i < ROOF_CACHE; i++) {
+        int e = i ? i - 1 + (i - 1 >= roof_cache_hit) : roof_cache_hit;
+        const DoomoRoof *k = &roof_cache[e].r;
+        if (cx >= k->x0 && cx <= k->x1 && cy >= k->y0 && cy <= k->y1 && k->kind &&
+            roof_cache[e].def == m->def && doomo_roof_same(&m->cells[k->y0 * m->w + k->x0], c)) {
+            roof_cache_hit = (uint8_t)e;
+            *r = *k;
+            return r->kind;
+        }
+    }
+    {
+        int kind = doomo_roof_at(m, cx, cy, r);
+        DoomoRoof keep = *r;
+        int ok = kind >= OWROOF_GABLE_X && doomo_roof_exact(m, r);
+        /* a run too long for a gable (the Unity Stage, a terrace): every
+         * cell of its row (or column) run is flat as well */
+        if (kind == OWROOF_FLAT && r->x1 - r->x0 + 1 > DOOMO_ROOF_MAX_SPAN) {
+            keep.y0 = keep.y1 = (uint8_t)cy;
+            ok = 1;
+        } else if (kind == OWROOF_FLAT && r->y1 - r->y0 + 1 > DOOMO_ROOF_MAX_SPAN) {
+            keep.x0 = keep.x1 = (uint8_t)cx;
+            ok = 1;
+        }
+        if (ok) {
+            roof_cache[roof_cache_next].def = m->def;
+            roof_cache[roof_cache_next].r = keep;
+            roof_cache_next = (uint8_t)((roof_cache_next + 1) % ROOF_CACHE);
+        }
+        return kind;
+    }
+}
+
+/* the roof over a raised cell, as its top shows it (ow_int.h) */
+int ow_roof_bits(const DoomoMap *m, int cx, int cy)
+{
+    DoomoRoof r;
+    int side, bits;
+    if (roof_find(m, cx, cy, &r) < OWROOF_GABLE_X) return 0;
+    side = doomo_roof_side(&r, cx, cy);
+    bits = side | OW_ROOF_EAVE;
+    if (r.kind == OWROOF_GABLE_X && side == OWROOF_SIDE_LIT && cy > r.y0 &&
+        doomo_roof_side(&r, cx, cy - 1) == OWROOF_SIDE_SHADE)
+        bits |= OW_ROOF_RIDGE;
+    if (r.kind == OWROOF_GABLE_Y && side == OWROOF_SIDE_SHADE && cx > r.x0 &&
+        doomo_roof_side(&r, cx - 1, cy) == OWROOF_SIDE_LIT)
+        bits |= OW_ROOF_CREASE;
+    if (cx == r.x0) bits |= OW_ROOF_VERGE_W;
+    if (cx == r.x1) bits |= OW_ROOF_VERGE_E;
+    return bits;
+}
+
+static int roof_lvl(int lvl, int bits)
+{
+    return (bits & OW_ROOF_SIDE) == OWROOF_SIDE_SHADE ? lvl - OW_ROOF_SHADE : lvl;
+}
 
 static void describe(const DoomoMap *m, int cx, int cy, CompDesc *d)
 {
     const DoomoCell *c = ow_cell(m, cx, cy), *b = ow_cell(m, cx, cy + 1);
     int lvl = ow_cell_level(c);
+    d->roof_t = d->roof_b = 0;
     d->h = cell_lift(c);
     if (!d->h) {
         d->tex_a = c->floor_tex;
@@ -65,12 +140,14 @@ static void describe(const DoomoMap *m, int cx, int cy, CompDesc *d)
         d->tex_a = c->wall ? c->wall : c->floor_tex;
         d->lvl_a = DOOMO_CLAMP(lvl - 4, 1, 15);
         d->tex_t = c->wall ? (c->floor_tex ? c->floor_tex : c->wall) : c->floor_tex;
-        d->lvl_t = clamp_lvl(lvl + 1);
+        d->roof_t = ow_roof_bits(m, cx, cy);
+        d->lvl_t = clamp_lvl(roof_lvl(lvl + 1, d->roof_t));
     }
     d->hb = cell_lift(b);
     if (d->hb) {
         d->tex_b = b->wall ? (b->floor_tex ? b->floor_tex : b->wall) : b->floor_tex;
-        d->lvl_b = clamp_lvl(ow_cell_level(b) + 1);
+        d->roof_b = ow_roof_bits(m, cx, cy + 1);
+        d->lvl_b = clamp_lvl(roof_lvl(ow_cell_level(b) + 1, d->roof_b));
     } else {
         d->tex_b = 0; d->lvl_b = 0;
     }
@@ -89,6 +166,17 @@ static void unlink_slot(CvMeta *M, int s)
     c->live = 0;
 }
 
+/* a gable roof's verge trim down the first / last column of n top rows */
+static void roof_verges(uint8_t *p, int n, int bits)
+{
+    const uint8_t *cm = doomo_colormap[OW_ROOF_TRIM];
+    int y;
+    if (bits & OW_ROOF_VERGE_W)
+        for (y = 0; y < n; y++) p[y * TILE] = cm[p[y * TILE]];
+    if (bits & OW_ROOF_VERGE_E)
+        for (y = 0; y < n; y++) p[y * TILE + TILE - 1] = cm[p[y * TILE + TILE - 1]];
+}
+
 /* the 16x16 pixels into VRAM slot s (4 tiles, quadrant q = qy * 2 + qx) */
 static void build(int s, const CompDesc *d)
 {
@@ -105,9 +193,26 @@ static void build(int s, const CompDesc *d)
          * contact line darkening its last row */
         memcpy(p + (TILE - d->h) * TILE, ow_lit(d->tex_a, d->lvl_a, d->h), (size_t)d->h * TILE);
         for (x = 0; x < TILE; x++) p[(TILE - 1) * TILE + x] = cm3[p[(TILE - 1) * TILE + x]];
+        /* a gable roof: the eaves' shadow on the face's first row; a
+         * north-south ridge along the top's first column (the top's
+         * first rows, and an east-west ridge, are in the cell above's
+         * composite: the lifted top of its cell below) */
+        if (d->roof_t & OW_ROOF_EAVE)
+            for (x = 0; x < TILE; x++) p[(TILE - d->h) * TILE + x] = cm3[p[(TILE - d->h) * TILE + x]];
+        if (d->roof_t & OW_ROOF_CREASE)
+            for (y = 0; y < TILE - d->h; y++) p[y * TILE] = cm3[p[y * TILE]];
+        roof_verges(p, TILE - d->h, d->roof_t);
     }
-    if (d->hb) /* the lifted top of the cell below: its rows 0..hb-1 */
-        memcpy(p + (TILE - d->hb) * TILE, ow_lit(d->tex_b, d->lvl_b, 0), (size_t)d->hb * TILE);
+    if (d->hb) { /* the lifted top of the cell below: its rows 0..hb-1 */
+        const uint8_t *cm3 = doomo_colormap[3];
+        uint8_t *q = p + (TILE - d->hb) * TILE;
+        memcpy(q, ow_lit(d->tex_b, d->lvl_b, 0), (size_t)d->hb * TILE);
+        if (d->roof_b & OW_ROOF_RIDGE)
+            for (x = 0; x < TILE; x++) q[x] = cm3[q[x]];
+        if (d->roof_b & OW_ROOF_CREASE)
+            for (y = 0; y < d->hb; y++) q[y * TILE] = cm3[q[y * TILE]];
+        roof_verges(q, d->hb, d->roof_b);
+    }
     {
         volatile uint32_t *dst = (volatile uint32_t *)(CV_VRAM + CV_COMP_TILE(s) * 64u);
         int q;
@@ -193,6 +298,34 @@ static inline int animated(const CvMeta *M, unsigned t)
     return (M->anim_mask[t >> 5] >> (t & 31)) & 1;
 }
 
+/* the roof bits (ow_roof_bits) of the raised walls over the world pass's
+ * cells, kept across passes: a pass that only scrolled computes just the
+ * cells it newly shows (a pass after a new animation frame, none) */
+static void roof_grid(const DoomoMap *m, int gx0, int gy0, int gw, int gh)
+{
+    CvMeta *M = cv_meta;
+    uint8_t keep[CV_GRID_H][CV_GRID_W];
+    int dx = gx0 - M->rx0, dy = gy0 - M->ry0, x, y;
+    int reuse = M->rvalid && M->rmap == (const void *)m->def && M->rw == m->w;
+    if (reuse && !dx && !dy && M->rgw == gw && M->rgh == gh) return;
+    if (reuse) memcpy(keep, M->roof, sizeof(keep));
+    for (y = 0; y < gh; y++)
+        for (x = 0; x < gw; x++) {
+            int ox = x + dx, oy = y + dy;
+            const DoomoCell *c;
+            if (reuse && (unsigned)ox < M->rgw && (unsigned)oy < M->rgh) {
+                M->roof[y][x] = keep[oy][ox];
+                continue;
+            }
+            c = cellp(m, gx0 + x, gy0 + y);
+            M->roof[y][x] = (uint8_t)(c->wall && lift_of(c) ? ow_roof_bits(m, gx0 + x, gy0 + y) : 0);
+        }
+    M->rx0 = (int16_t)gx0; M->ry0 = (int16_t)gy0;
+    M->rgw = (uint8_t)gw; M->rgh = (uint8_t)gh;
+    M->rmap = (const void *)m->def; M->rw = m->w;
+    M->rvalid = 1;
+}
+
 static int world_map(const DoomoMap *m, uint32_t g)
 {
     CvMeta *M = cv_meta;
@@ -234,6 +367,7 @@ static int world_map(const DoomoMap *m, uint32_t g)
     M->gy0 = (int16_t)cy0;
     M->gw = (uint8_t)(cx1 - cx0 + 1);
     M->gh = (uint8_t)(cy1 - cy0 + 2);
+    roof_grid(m, cx0, cy0, M->gw, M->gh);
     for (cy = cy0; cy <= cy1 + 1; cy++)
         for (cx = cx0; cx <= cx1; cx++)
             M->lift[cy - cy0][cx - cx0] = (uint8_t)lift_of(cellp(m, cx, cy));
@@ -253,8 +387,11 @@ static int world_map(const DoomoMap *m, uint32_t g)
             } else {
                 k[2] = k[3] = 0;
             }
-            k[4] = g;
-            k[5] = an ? M->anim_epoch : 0;
+            /* roofs (ow_roof_bits, 7 bits): this cell's in bits 20..26 of
+             * k[4], the cell below's in bits 24..30 of k[5] */
+            k[4] = g | (uint32_t)M->roof[cy - cy0][cx - cx0] << 20;
+            k[5] = an ? M->anim_epoch & 0xFFFFFFu : 0;
+            if (M->lift[cy - cy0 + 1][cx - cx0]) k[5] |= (uint32_t)M->roof[cy - cy0 + 1][cx - cx0] << 24;
             h = khash(k);
             for (s = M->hash[h]; s >= 0; s = M->comp[s].next) {
                 const uint32_t *ck = M->comp[s].k;
@@ -301,6 +438,7 @@ int ow_tiles_world(const DoomoMap *m)
             }
         M->anim_epoch = 1;
         M->wvalid = 0;                          /* the slots are gone: no skip */
+        M->rvalid = 0;                          /* and the roof grid */
         cv.meta_ok = 1;
     }
     /* animated textures: a new frame of any of them is a new epoch (the

@@ -155,4 +155,26 @@ uint32_t ow_tint_state(void);
 const DoomoCell *ow_cell(const DoomoMap *m, int tx, int ty);
 #define OW_BLOCK_H 10
 
+/* ow_tiles.c (roofs, docs/ROOFS.md): how a raised cell's top shows its
+ * roof (doomo/ow_roof.h). Both the tile mode and Mode 4 draw from it:
+ *   OW_ROOF_SIDE  the slope: 0 flat, 1 shaded (OW_ROOF_SHADE levels
+ *                 darker), 2 lit (as a flat top)
+ *   OW_ROOF_RIDGE the top's first row is the ridge crease (a lit cell
+ *                 under a shaded one): colormap 3
+ *   OW_ROOF_CREASE the top's first column is the ridge (a north-south
+ *                 ridge): colormap 3
+ *   OW_ROOF_EAVE  a gable roof: the front face's first row lies in the
+ *                 eaves' shadow (colormap 3)
+ *   OW_ROOF_VERGE_W / _E  the roof's west / east edge: the top's first /
+ *                 last column is its verge trim (colormap OW_ROOF_TRIM) */
+#define OW_ROOF_SIDE    3
+#define OW_ROOF_RIDGE   4
+#define OW_ROOF_CREASE  8
+#define OW_ROOF_EAVE    16
+#define OW_ROOF_VERGE_W 32
+#define OW_ROOF_VERGE_E 64
+#define OW_ROOF_SHADE   3
+#define OW_ROOF_TRIM    8
+int ow_roof_bits(const DoomoMap *m, int cx, int cy) ROM_CALL;
+
 #endif

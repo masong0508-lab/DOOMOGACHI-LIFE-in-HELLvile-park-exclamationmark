@@ -355,6 +355,9 @@ def compile_script(lines, lockstep=True):
             cmds.append(hcmd(op, num(1, 8) * 60 + num(2, 0), " ".join(parts[1:])))
         elif op == "money":
             cmds.append(hcmd(op, num(1, 0), arg))
+        elif op == "warp":
+            # (roofs) stand the player on cell CX CY (core ow_debug_place)
+            cmds.append(hcmd(op, num(1, 0) * 256 + num(2, 0), arg))
         elif op == "home-room":
             warnings.append("line %d: home-room is native-only (skipped)" % ln)
         elif op == "expect-fps":

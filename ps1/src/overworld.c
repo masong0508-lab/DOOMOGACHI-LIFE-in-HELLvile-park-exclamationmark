@@ -18,6 +18,7 @@
  * smoothed so that small focus jumps glide instead of snapping.
  */
 #include "doomo/ow_contact.h"
+#include "doomo/ow_roof.h"
 #include <string.h>
 #include "r3d.h"
 #include "world.h"
@@ -170,6 +171,106 @@ static int roof_tex(const DoomoCell *c)
     }
 }
 
+/* (roofs, doomo/ow_roof.h) a roof or gable piece from four corners: a
+ * TL, b TR, c BL, d BR (world units; uv 0..64 across the piece) */
+typedef struct { int x, y, z; uint8_t u, v; } RoofPt;
+static void roof_piece(const RoofPt *a, const RoofPt *b, const RoofPt *c, const RoofPt *d,
+                       const TexRef *t, uint32_t col)
+{
+    R3V q[4];
+    const RoofPt *p[4] = { a, b, c, d };
+    int i;
+    if (!t)
+        return;
+    for (i = 0; i < 4; i++) {
+        q[i].x = (int16_t)(p[i]->x - g_cam.px);
+        q[i].y = (int16_t)(p[i]->y - g_cam.py);
+        q[i].z = (int16_t)(p[i]->z - g_cam.pz);
+        q[i].u = p[i]->u;
+        q[i].v = p[i]->v;
+        q[i].c = col;
+    }
+    r3_quad(q, t, R3F_NOFOG, 0);
+}
+
+/* A gable roof over one building cell: the slopes (split at the ridge
+ * when it crosses the cell), the eaves overhanging the outer walls, and
+ * the gable wall above the eave on an exposed end. The slope facing the
+ * sun (south, or west for a north-south ridge) is lit, the other shaded.
+ * `lit` is open daylight: the corner light under a roof is the dark
+ * inside of the block. */
+static void roof_cell(int cx, int cy, int top, const DoomoRoof *r, const TexRef *rt, const TexRef *wt,
+                      uint32_t lit)
+{
+    const int o = DOOMO_ROOF_OVERHANG;
+    int x0 = cx * CELL, y0 = cy * CELL, x1 = x0 + CELL, y1 = y0 + CELL;
+    int ex0 = cx == r->x0 ? x0 - o : x0, ex1 = cx == r->x1 ? x1 + o : x1;
+    int ey0 = cy == r->y0 ? y0 - o : y0, ey1 = cy == r->y1 ? y1 + o : y1;
+    uint32_t sun = col_scale(lit, 255), shade = col_scale(lit, 196), gable = col_scale(lit, 210);
+    if (r->kind == OWROOF_GABLE_X) {
+        int ym = (r->y0 + r->y1 + 1) * CELL / 2, cuts[3], n = 0, i;
+        cuts[n++] = ey0;
+        if (ym > ey0 && ym < ey1) cuts[n++] = ym;
+        cuts[n++] = ey1;
+        for (i = 0; i + 1 < n; i++) {
+            int ya = cuts[i], yb = cuts[i + 1];
+            int za = top + doomo_roof_z(r, x0, ya), zb = top + doomo_roof_z(r, x0, yb);
+            uint8_t va = (uint8_t)((ya - ey0) * 64 / (ey1 - ey0)), vb = (uint8_t)((yb - ey0) * 64 / (ey1 - ey0));
+            RoofPt a = { ex0, ya, za, 0, va }, b = { ex1, ya, za, 64, va };
+            RoofPt c = { ex0, yb, zb, 0, vb }, d = { ex1, yb, zb, 64, vb };
+            roof_piece(&a, &b, &c, &d, rt, yb <= ym ? shade : sun);
+        }
+        /* the gable ends: west / east faces above the eave, when exposed */
+        if ((cx == r->x0 && x0 > g_cam.px) || (cx == r->x1 && x1 < g_cam.px)) {
+            int gx = cx == r->x0 ? x0 : x1;
+            n = 0;
+            cuts[n++] = y0;
+            if (ym > y0 && ym < y1) cuts[n++] = ym;
+            cuts[n++] = y1;
+            for (i = 0; i + 1 < n; i++) {
+                int ya = cuts[i], yb = cuts[i + 1];
+                int ha = doomo_roof_z(r, gx, ya), hb = doomo_roof_z(r, gx, yb);
+                uint8_t ua = (uint8_t)((ya - y0) * 64 / CELL), ub = (uint8_t)((yb - y0) * 64 / CELL);
+                RoofPt a = { gx, ya, top + ha, ua, (uint8_t)(64 - DOOMO_MIN(ha, 64)) };
+                RoofPt b = { gx, yb, top + hb, ub, (uint8_t)(64 - DOOMO_MIN(hb, 64)) };
+                RoofPt c = { gx, ya, top, ua, 64 }, d = { gx, yb, top, ub, 64 };
+                if (gx == x0) roof_piece(&a, &b, &c, &d, wt, gable);
+                else roof_piece(&b, &a, &d, &c, wt, gable);     /* the east face: its walls' winding */
+            }
+        }
+        return;
+    }
+    {   /* OWROOF_GABLE_Y: the ridge runs north-south, the gable faces the street */
+        int xm = (r->x0 + r->x1 + 1) * CELL / 2, cuts[3], n = 0, i;
+        cuts[n++] = ex0;
+        if (xm > ex0 && xm < ex1) cuts[n++] = xm;
+        cuts[n++] = ex1;
+        for (i = 0; i + 1 < n; i++) {
+            int xa = cuts[i], xb = cuts[i + 1];
+            int za = top + doomo_roof_z(r, xa, y0), zb = top + doomo_roof_z(r, xb, y0);
+            uint8_t ua = (uint8_t)((xa - ex0) * 64 / (ex1 - ex0)), ub = (uint8_t)((xb - ex0) * 64 / (ex1 - ex0));
+            RoofPt a = { xa, ey0, za, ua, 0 }, b = { xb, ey0, zb, ub, 0 };
+            RoofPt c = { xa, ey1, za, ua, 64 }, d = { xb, ey1, zb, ub, 64 };
+            roof_piece(&a, &b, &c, &d, rt, xb <= xm ? sun : shade);
+        }
+        if (cy == r->y1) {          /* the south gable, toward the camera */
+            n = 0;
+            cuts[n++] = x0;
+            if (xm > x0 && xm < x1) cuts[n++] = xm;
+            cuts[n++] = x1;
+            for (i = 0; i + 1 < n; i++) {
+                int xa = cuts[i], xb = cuts[i + 1];
+                int ha = doomo_roof_z(r, xa, y1), hb = doomo_roof_z(r, xb, y1);
+                uint8_t ua = (uint8_t)((xa - x0) * 64 / CELL), ub = (uint8_t)((xb - x0) * 64 / CELL);
+                RoofPt a = { xa, y1, top + ha, ua, (uint8_t)(64 - DOOMO_MIN(ha, 64)) };
+                RoofPt b = { xb, y1, top + hb, ub, (uint8_t)(64 - DOOMO_MIN(hb, 64)) };
+                RoofPt c = { xa, y1, top, ua, 64 }, d = { xb, y1, top, ub, 64 };
+                roof_piece(&a, &b, &c, &d, wt, gable);
+            }
+        }
+    }
+}
+
 static const DoomoCell s_sea = { 0, TEX_WATER, DOOMO_TEX_SKY, -2, 0, 12, CELL_WATER, 0 };
 
 static const DoomoCell *cell_at(int cx, int cy)
@@ -201,9 +302,13 @@ static void emit_cell(int cx, int cy, const uint32_t *lt, const uint32_t *lb)
         int top = block_top(c);
         const TexRef *wt = tex(c->wall);
         const DoomoCell *s = cell_at(cx, cy + 1), *e = cell_at(cx + 1, cy), *w = cell_at(cx - 1, cy);
-        /* roof */
-        flat(cx, cy, top, tex(roof_tex(c)), 0, col_scale(c00, 250), col_scale(c10, 250),
-             col_scale(c01, 250), col_scale(c11, 250));
+        /* roof: a gable roof over a building (ow_roof.h), else flat */
+        DoomoRoof rf;
+        if (doomo_roof_at(s_map, cx, cy, &rf) >= OWROOF_GABLE_X && top == rf.eave)
+            roof_cell(cx, cy, top, &rf, tex(roof_tex(c)), wt, glow(c, daylit(0x7c7c7c)));
+        else
+            flat(cx, cy, top, tex(roof_tex(c)), 0, col_scale(c00, 250), col_scale(c10, 250),
+                 col_scale(c01, 250), col_scale(c11, 250));
         /* south face (toward the camera), then east / west when exposed */
         if (!s->wall || block_top(s) < top) {
             int base = s->wall ? block_top(s) : floor_of(s, cx, cy + 1);
