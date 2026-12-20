@@ -28,6 +28,7 @@ int ps2_town_init(GSGLOBAL *gs);
 #include "game2d.h"
 #ifdef DOOMO_HOOF_SLICE
 #include "../../sequel/slice/game.h"
+#include "../../sequel/slice/park_camera.h"
 #endif
 #if defined(PS2_CADENCE)
 #include <timer.h>
@@ -205,6 +206,9 @@ static uint32_t read_pad(void)
             }
         }
         input_set_analog(0,0,0,0,0,0);
+#ifdef DOOMO_HOOF_SLICE
+        hoof_camera_rx=hoof_camera_ry=0;
+#endif
         return buttons;
     }
     lx=(int)st.ljoy_h-128; ly=(int)st.ljoy_v-128;
@@ -213,9 +217,15 @@ static uint32_t read_pad(void)
     /* Report which digital directions are stick-generated so the core
      * can distinguish analog walking from D-pad presses. */
     input_set_analog(1,lx,ly,rx,ry,stick);
+#ifdef DOOMO_HOOF_SLICE
+    hoof_camera_rx=rx; hoof_camera_ry=ry;   /* the right stick orbits the field camera */
+#endif
     return buttons | stick;
 absent:
     input_set_analog(0,0,0,0,0,0);
+#ifdef DOOMO_HOOF_SLICE
+    hoof_camera_rx=hoof_camera_ry=0;
+#endif
     return 0;
 }
 /* GS-only boot panels exist before libmc, CDVD, PADMAN, or SPU2 RPCs.
