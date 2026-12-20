@@ -1,7 +1,7 @@
 From aa12e3bb0285e4e1b656ff2556d5fc2d106c1265 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 00:38:23 +0000
-Subject: [PATCH 1/6] PS2 town GS renderer (work in progress): core maps,
+Subject: [PATCH 1/9] PS2 town GS renderer (work in progress): core maps,
  textures and billboards as GS packets
 
 The original game's town drawn as GS triangles at 640x480 with a Z buffer:
@@ -2684,7 +2684,7 @@ index 00000000..556f36f2
 From b0f291998a425380c84fe89dbd34ab48c97afba8 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 00:41:00 +0000
-Subject: [PATCH 2/6] PS2 town: draw Story's town with the GS renderer, EE town
+Subject: [PATCH 2/9] PS2 town: draw Story's town with the GS renderer, EE town
  kept as PS2_TOWN=soft
 
 plat_overworld builds the town packet and clears the town's rectangle of
@@ -3121,7 +3121,7 @@ index 00000000..e09aeaab
 From 5e0aa0ec6081541d4faa8297fd9d14b6fa64a308 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 00:44:46 +0000
-Subject: [PATCH 3/6] PS2 GS town: roofs from the map's roof art, upright prop
+Subject: [PATCH 3/9] PS2 GS town: roofs from the map's roof art, upright prop
  models, trees with trunks and blossoms, lit water
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -3454,7 +3454,7 @@ index 28f22eb4..2d1a4a40 100644
 From 111bf0e05f3d9fd490f121f38abb6d1d9ac4c338 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 00:46:37 +0000
-Subject: [PATCH 4/6] PS2 GS town: host runner hook (story scripts through the
+Subject: [PATCH 4/9] PS2 GS town: host runner hook (story scripts through the
  GS town), taller fountain and trees, thicker lamps
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -3661,7 +3661,7 @@ index 00000000..1360838b
 From 940bdaca5186f6fb58a59343ae21973ee70eac63 Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 00:47:38 +0000
-Subject: [PATCH 5/6] PS2 GS town test: packets parse, roof over feet,
+Subject: [PATCH 5/9] PS2 GS town test: packets parse, roof over feet,
  billboard edges, shore follow, cropped view, budgets, HUD TEX0
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -3855,7 +3855,7 @@ index 00000000..5351009c
 From 1ef37e0c6b27ead988926190001bd0de420bd8ec Mon Sep 17 00:00:00 2001
 From: Claude <noreply@anthropic.com>
 Date: Sun, 20 Dec 2026 00:51:09 +0000
-Subject: [PATCH 6/6] PS2 GS town: screen-space accept/reject, flat-ground
+Subject: [PATCH 6/9] PS2 GS town: screen-space accept/reject, flat-ground
  light per frame, cloud table, cheaper bake (EE cost now about the indexed
  town's)
 
@@ -4144,6 +4144,465 @@ index 556f36f2..caf1e78e 100644
          for (int y = 0; y < H3_H; ++y) for (int x = 0; x < H3_W; ++x) {
              uint32_t c = h3soft_frame[y * H3_W + x];
              for (int k = 0; k < 3; ++k) sheet[y][H3_W + x][k] = (uint8_t)(c >> (8 * k));
+-- 
+2.43.0
+
+
+From 3d8a63ef9bd5963c05e068eab884e463fae394cd Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 08:40:51 +0000
+Subject: [PATCH 7/9] PS2 GS town: keep the invaded town a dim red
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ ps2/src/town3d/t3_town.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/ps2/src/town3d/t3_town.c b/ps2/src/town3d/t3_town.c
+index 5699fea7..1b0f2764 100644
+--- a/ps2/src/town3d/t3_town.c
++++ b/ps2/src/town3d/t3_town.c
+@@ -1586,6 +1586,8 @@ static void setup_light(const DoomoOverworldView *v)
+     int t = v->tint < TINT_COUNT ? v->tint : 0;
+     for (int k = 0; k < 3; ++k) {
+         tint[k] = 1 + (tints[t][k] - 1) * lvl;
++        /* the invaded town stays a dim red, as on every port */
++        if (t == TINT_RED && v->tint_level) tint[k] *= 0.66f;
+         fogc[k] *= 1 + (tints[t][k] - 1) * lvl * 1.4f;
+     }
+     hell = map->def && map->sky == SKY_HELL;
+-- 
+2.43.0
+
+
+From 22acd18dd5baa3016370041b285b05c0a7b668de Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 08:41:04 +0000
+Subject: [PATCH 8/9] Docs: the PS2 GS town, its tests and preview; shared-file
+ note in SPRITES.md
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ ROADMAP.md                         |  2 +-
+ docs/design/held/status/SPRITES.md |  7 +++++++
+ ps2/README.md                      | 14 ++++++++++++++
+ 3 files changed, 22 insertions(+), 1 deletion(-)
+
+diff --git a/ROADMAP.md b/ROADMAP.md
+index 1fa46e0d..3521e582 100644
+--- a/ROADMAP.md
++++ b/ROADMAP.md
+@@ -257,7 +257,7 @@ Home Row keeps 1,000 addresses on every port. GBA supports 500 live residents, w
+ | Campaign, levels and New Game Plus | Chapters 1–4 and 109 active expansion side missions are present. New Game Plus carries endings into a replay. The full registry has the original seven maps and six additions (Hell Breach 8, 9, 11, 12, 13 and 14). GBA lists four of those additions. PS1 lists the original seven. | Hell Breach 10, 15, 16 and all 15 Arrears notices still need playable maps and their mechanics. Chapter 5 and its reserved endings remain open. Prove the PS1 memory and overlay budget before enabling new entries there. [Side mission counts](core/tests/test_side_table.c) · [Level registry](core/src/levels2.c) · [PS1 build rules](core/src/levels_int.h) · [Expansion plan](docs/design/levels/LEVELS_EXPANSION_PLAN.md) |
+ | Creator, people and pets | Five personality sliders, 774 total catalog parts, household care, adoption, pairwise closeness and trips. The City Atlas and Home Row directory connect to existing locations. | The creator still needs an explicit Talk trait editor, Look Book, set unlocks and more art toward the 1,500 **new** parts brief. Resident household and relationship editing and pet families (up to eight relatives per owner) remain open. Verify persistence and capacity on the smaller ports. [Part budget](tools/part_budget.py) · [Household plan](docs/design/HOUSEHOLDS_PLAN.md) · [City navigation journey](core/tests/scripts/city_navigation.txt) · [Home Row expansion](docs/CITY_SYSTEM.md) |
+ | Talk, languages and UI | Resident conversations, a PS1 disc-backed Talk bank, and 1,021 detailed Talk identities on PS2. The options screen has ten pages and individual text-fit tests exist. English and Spanish are selectable. | Measure cold and warm PS1 song callbacks. Complete the full English dialogue census, localized Talk banks, six registered language packs, the Quick options page and a text-fit pass at both screen sizes. [Talk measurements](docs/LIVING_PEOPLE_TALK.md) · [Census](core/tools/talk_census.c) · [UI plan](docs/design/UI_PLAN.md) |
+-| Console acceptance | Dreamcast save verification freed 93,696 bytes of static RAM. The PS1 FMV disc with the Studio and Concert changes has 82,992 bytes below the stack top, 9,264 bytes above its required reserve. A maximum healthy PS2 card load or preview now reads 512 KiB of payload, down from 1.5 MiB. PS2 has 480i/480p outputs and a BIOS-free boot test. | Measure real VMU and PS2 card latency. On PS2, count distinct images during motion and finish a campaign and a Free Play day on PCSX2 and hardware. Native GS geometry and 60 distinct images per second remain open. [Dreamcast saves](docs/DREAMCAST.md) · [PS1 cache](docs/PS1.md) · [PS2 acceptance](docs/design/PS2_DELUXE_ROADMAP.md) |
++| Console acceptance | Dreamcast save verification freed 93,696 bytes of static RAM. The PS1 FMV disc with the Studio and Concert changes has 82,992 bytes below the stack top, 9,264 bytes above its required reserve. A maximum healthy PS2 card load or preview now reads 512 KiB of payload, down from 1.5 MiB. PS2 has 480i/480p outputs and a BIOS-free boot test. | Measure real VMU and PS2 card latency. On PS2, count distinct images during motion and finish a campaign and a Free Play day on PCSX2 and hardware. Native GS geometry for the Story town landed 2026-12-20 (`ps2/src/town3d`, host-verified; the first emulator check is CI's Play! capture). 60 distinct images per second remains open. [Dreamcast saves](docs/DREAMCAST.md) · [PS1 cache](docs/PS1.md) · [PS2 acceptance](docs/design/PS2_DELUXE_ROADMAP.md) |
+ 
+ Last updated 2026-11-06 (full refresh of done / playable / to do just below; the older lines below keep their own dates and are history). The decisions behind this list (tone, PG-21 register,
+ show canon, life-sim answers, 32 MB GBA cartridge) are summarised at the end.
+diff --git a/docs/design/held/status/SPRITES.md b/docs/design/held/status/SPRITES.md
+index 7c1648bb..9ffeccaf 100644
+--- a/docs/design/held/status/SPRITES.md
++++ b/docs/design/held/status/SPRITES.md
+@@ -67,3 +67,10 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
+   hedges, buildings, `park_ps2.inc` waterwheel) now uses the walker position `walker_x/walker_y`
+   instead of camera minus the arm. `ps2/tests/hoof_field_test.c` lets the camera settle for
+   eight frames per step in its lamp sight-line check. No scene data changed.
++* 2026-12-20 (Claude, PS2 GS town): the original game's Story town on PS2 is drawn by the GS
++  (`ps2/src/town3d/`). It reuses `ps2/src/hoof3d/h3_gif.h` (packet builder) and the host
++  `ps2/tests/h3_soft_gs.c` unchanged; neither file was edited. `game2d.c` and `game_main.c` gained
++  `PS2_TOWN_GS` blocks (Z buffer on, keyed HUD CLUT, the town packet chained before the HUD);
++  `PS2_TOWN=soft` keeps the EE town. Billboards keep their flags; the story's tree, lamp, bench and
++  fountain props are recognised by their sprite images and drawn as models. Contact shadows use
++  `ow_contact_radius` as before. When the shared field3d layer lands, the town should move to it.
+diff --git a/ps2/README.md b/ps2/README.md
+index c24b2a61..6c195297 100644
+--- a/ps2/README.md
++++ b/ps2/README.md
+@@ -14,6 +14,20 @@ the frames. The full PCSX2 and physical-console walkthroughs remain open.
+ 
+ In Hellvile Park, enter Story and walk from the fountain toward a shop or out to the pier. The town uses the same 832-world-unit follow distance as the PlayStation and Dreamcast polygon views. The Emotion Engine projects textured roofs, terrain, wall faces and upright sprites into the 320×240 game surface. A 16-bit depth buffer allows a roof to hide the feet of someone behind it. The camera follows the resident to the shoreline. The Graphics Synthesizer presents the indexed scene and HUD in both supported video modes.
+ 
++Since 2026-12-20 the Graphics Synthesizer draws the Story town itself (`src/town3d/`), at the full
++640×480 frame with a 16-bit Z buffer. It reads the same maps, textures and billboards as every port and
++keeps the same camera. Terrain has baked sun shadows and ambient occlusion; drifting cloud shadows cross
++it by day. Buildings get gable roofs with eaves in the map's roof art, storefronts sit at street level
++with striped awnings, and windows light up at night. Hedges, picket fences and the forest are models;
++the fountain has a running curtain and spray; lamps cast pools of light. Water carries the art's waves,
++sky and cloud reflections and the mirrored pier. Residents are Scale2x billboards with soft contact
++shadows, depth-tested in hardware. Birds, butterflies, petals, leaves, chimney smoke, flags, sparkles,
++fireflies and Hellvile embers are pure functions of the clock. The invaded town and Hellvile keep their
++tint. The HUD is the indexed frame at 2x over the town: index 0 is clear in a second CLUT.
++`make -C ps2 game PS2_TOWN=soft` builds the previous EE town (`ref_overworld.c`).
++`bash ps2/tests/test_town_gs.sh` checks the packets, depth, edges, shore follow and budgets on the host
++software GS; `ps2/tests/town3d_preview.c` writes old/new pairs with per-view counts.
++
+ Hoof's PS2 field is drawn by the Graphics Synthesizer (`src/hoof3d/`). It uses the same chase camera and
+ the same district as the other builds, at the full 640-pixel width with a 16-bit Z buffer, dithered 16-bit
+ colour, Gouraud sunlight with ambient occlusion, tiling textures made at boot from the game palette, a sky
+-- 
+2.43.0
+
+
+From 3793ff4e821fdebfcbb4af88021a729ca9dd078d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sun, 20 Dec 2026 08:47:35 +0000
+Subject: [PATCH 9/9] PS2 GS town: props match their art on screen
+
+Trees are a short trunk under a broad four-lobed crown (93x124 px against
+the art's 92x130); lamps have a teal post, a curled arm and a lit gold
+lantern under a cap; the fountain shows its stone rim, gold upper bowl,
+column and four water arcs (102x117 against 100x110). The upright
+correction now keeps a prop's axis upright without narrowing it. Dusk is
+warm instead of pink; residents keep a moonlit floor of light at night.
+Props wholly off screen are skipped.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ ps2/src/town3d/t3_town.c | 155 +++++++++++++++++++++++----------------
+ 1 file changed, 92 insertions(+), 63 deletions(-)
+
+diff --git a/ps2/src/town3d/t3_town.c b/ps2/src/town3d/t3_town.c
+index 1b0f2764..3a76b78e 100644
+--- a/ps2/src/town3d/t3_town.c
++++ b/ps2/src/town3d/t3_town.c
+@@ -334,9 +334,9 @@ typedef struct { float vx, vy, d, s, t, sx, sy, q; uint8_t c[4]; } CV;
+ /* The story's props are drawn by the art taller than a model of the same
+  * world size would look under the steep town camera: models of props are
+  * stretched upwards from their base by this factor. */
+-static float stretch_base, stretch = 1;
+-static const float PROP_STRETCH = 1.7f, TREE_STRETCH = 2.0f, FOUNTAIN_STRETCH = 2.2f;
+-static void stretch_from(float base, float k) { stretch_base = base; stretch = k; }
++static float stretch_base, stretch_ax, stretch = 1;
++static const float PROP_STRETCH = 1.7f, TREE_STRETCH = 1.7f, FOUNTAIN_STRETCH = 1.5f;
++static void stretch_from(float ax, float base, float k) { stretch_ax = ax; stretch_base = base; stretch = k; }
+ static float guard_l, guard_r, guard_t, guard_b;
+ 
+ static void screen(CV *c)
+@@ -354,7 +354,10 @@ static CV to_cam(const WV *w)
+     CV c = {w->x - ex, SP * y - CP * z, -CP * y - SP * z, w->s, w->t, 0, 0, 0, {w->c[0], w->c[1], w->c[2], w->c[3]}};
+     /* Props stand upright on screen like the art they replace: undo the
+      * outward lean of their verticals under the steep camera. */
+-    if (stretch != 1) c.vx *= c.d / (-CP * y - SP * (stretch_base - ez));
++    if (stretch != 1) {
++        float ax = stretch_ax - ex;
++        c.vx = ax * c.d / (-CP * y - SP * (stretch_base - ez)) + (c.vx - ax);
++    }
+     screen(&c);
+     ++st->transforms;
+     return c;
+@@ -525,9 +528,12 @@ static void point_light(float x, float y, uint8_t out_c[3], int extra)
+     ground_light(x, y, &ao, &vis);
+     vis *= cloud_shade(x, y);
+     light_rgb(c, up, 0.6f + 0.4f * ao, 0.35f + 0.65f * vis, WHITE, 0);
++    /* Residents stay readable at night: never darker than a cool
++     * moonlit 0.7 (the indexed town kept them about this light). */
++    static const float moon[3] = {0.70f, 0.72f, 0.84f};
+     for (int k = 0; k < 3; ++k) {
+-        float v = c[k] * 1.08f + extra * 0.05f;
+-        out_c[k] = c8(v);
++        float v = c[k] * 1.08f + extra * 0.05f, floor_v = moon[k] * tint[k];
++        out_c[k] = c8(v > floor_v ? v : floor_v);
+     }
+ }
+ 
+@@ -859,11 +865,15 @@ static void forest_cell(int cx, int cy, const DoomoCell *c)
+     if (h & 0x400) crown(x + (hashf(h >> 11) - 0.5f) * 20, y - 6, z + 62, 26, 22, h ^ 0x55, 2.8f, z, alb);
+ }
+ 
++/* The story's tree: a short trunk under a broad, lumpy round crown of
++ * four lobes, as wide as its art. */
+ static void tree_prop(float x, float y, float z, uint32_t seed)
+ {
+     const float *alb = leaf_tint[seed & 3];
+-    crown(x, y - 10, z + 78, 42, 22, seed, 3.0f, z, alb);
+-    crown(x - 6 + (seed & 7), y - 14, z + 98, 30, 18, seed * 3 + 1, 3.6f, z, alb);
++    crown(x, y - 14, z + 60, 44, 28, seed, 2.0f, z, alb);
++    crown(x - 27, y - 8, z + 54, 26, 22, seed * 3 + 1, 2.2f, z, alb);
++    crown(x + 27, y - 10, z + 56, 26, 22, seed * 5 + 3, 2.2f, z, alb);
++    crown(x - 4, y - 18, z + 82, 30, 18, seed * 7 + 2, 2.6f, z, alb);
+ }
+ 
+ /* A hedge: a box with a softened top, open where it joins the next one. */
+@@ -1202,39 +1212,45 @@ enum { MAX_PROPS = 64 };
+ static Prop props[MAX_PROPS];
+ static unsigned prop_count;
+ 
+-static const float STONE[3] = {0.95f, 0.93f, 1.04f}, GOLD[3] = {1.0f, 0.78f, 0.42f};
++static const float GOLD[3] = {1.0f, 0.78f, 0.42f};
+ 
+ /* The plaza fountain: an octagonal basin, a fluted column, an upper bowl
+  * spilling a ring of water, and the spray (drawn with the particles). */
+ static void fountain_stone(const Prop *p)
+ {
+     float x = p->x, y = p->y, z = p->z;
+-    ring_wall(x, y, z, z + 15, 60, 58, 8, STONE, 0.9f, 0, 128, 0);
+-    annulus(x, y, z + 15, 50, 58, 8, STONE);
+-    ring_wall(x, y, z + 15, z + 8, 50, 50, 8, STONE, 0.9f, 0, 128, 1);
+-    ring_wall(x, y, z + 8, z + 46, 9, 7, 6, STONE, 0.6f, 0, 128, 0);
+-    ring_wall(x, y, z + 40, z + 49, 7, 27, 8, GOLD, 0.6f, 0, 128, 0);
+-    ring_wall(x, y, z + 49, z + 52, 27, 28, 8, STONE, 0.6f, 0, 128, 0);
+-    ring_wall(x, y, z + 52, z + 64, 5, 2, 6, STONE, 0.6f, 0, 128, 0);
++    static const float RIM[3] = {1.08f, 1.06f, 1.16f}, BASE[3] = {0.82f, 0.8f, 0.94f};
++    ring_wall(x, y, z, z + 13, 64, 62, 8, BASE, 0.9f, 0, 128, 0);
++    annulus(x, y, z + 13, 52, 64, 8, RIM);
++    ring_wall(x, y, z + 13, z + 6, 52, 52, 8, BASE, 0.9f, 0, 128, 1);
++    ring_wall(x, y, z + 6, z + 52, 10, 8, 6, RIM, 0.6f, 0, 128, 0);
++    ring_wall(x, y, z + 30, z + 37, 13, 13, 6, GOLD, 0.6f, 0, 128, 0);
++    ring_wall(x, y, z + 48, z + 62, 8, 33, 8, GOLD, 0.6f, 0, 128, 0);
++    annulus(x, y, z + 62, 26, 34, 8, GOLD);
++    ring_wall(x, y, z + 62, z + 76, 5, 3, 6, RIM, 0.6f, 0, 128, 0);
+ }
+ static void fountain_water(const Prop *p)
+ {
+     float x = p->x, y = p->y, z = p->z, flow = clk * 0.03f;
+-    static const float W[3] = {0.82f, 0.95f, 1.12f};
+-    disc(x, y, z + 11, 50, 12, W, 1 / 40.0f, flow * 0.4f, 0.12f, 104);
+-    disc(x, y, z + 50, 26, 8, W, 1 / 30.0f, flow, 0.15f, 104);
+-    /* the falling curtain: water texture scrolling down */
+-    for (int i = 0; i < 10; ++i) {
+-        float a0 = PI2 * i / 10, a1 = PI2 * (i + 1) / 10;
+-        float n[3] = {cosf((a0 + a1) / 2), sinf((a0 + a1) / 2), 0};
+-        if (n[1] < -0.5f) continue;
+-        WV q[4] = {{x + cosf(a0) * 28, y + sinf(a0) * 28, z + 50, i * 0.5f, -flow * 3, {0}},
+-                   {x + cosf(a1) * 28, y + sinf(a1) * 28, z + 50, (i + 1) * 0.5f, -flow * 3, {0}},
+-                   {x + cosf(a1) * 36, y + sinf(a1) * 36, z + 12, (i + 1) * 0.5f, 1 - flow * 3, {0}},
+-                   {x + cosf(a0) * 36, y + sinf(a0) * 36, z + 12, i * 0.5f, 1 - flow * 3, {0}}};
+-        lit(&q[0], n, 1, 1, W, 0.25f, 92); lit(&q[1], n, 1, 1, W, 0.25f, 92);
+-        lit(&q[2], n, 1, 1, W, 0.25f, 56); lit(&q[3], n, 1, 1, W, 0.25f, 56);
+-        quad(&q[0], &q[1], &q[2], &q[3]);
++    static const float W[3] = {0.78f, 0.95f, 1.15f};
++    disc(x, y, z + 9, 52, 12, W, 1 / 40.0f, flow * 0.4f, 0.1f, 112);
++    disc(x, y, z + 61, 26, 8, W, 1 / 30.0f, flow, 0.15f, 112);
++    /* four arcs of water from the bowl's lip to the basin, as in the art */
++    for (int i = 0; i < 4; ++i) {
++        float a = PI2 * (i + 0.5f) / 4, ca = cosf(a), sa = sinf(a), px = -sa, py = ca;
++        WV q[2][7];
++        for (int k = 0; k <= 6; ++k) {
++            float t = k / 6.0f, r = 33 + t * 17, h = z + 62 + 10 * t - 54 * t * t;
++            for (int side = 0; side < 2; ++side) {
++                float o = side ? 2.6f : -2.6f;
++                WV *w = &q[side][k];
++                w->x = x + ca * r + px * o; w->y = y + sa * r + py * o; w->z = h;
++                w->s = t * 2; w->t = side * 0.2f - flow * 3;
++                float n[3] = {ca, sa, 0.5f};
++                lit(w, n, 1, 1, W, 0.45f, 100);
++            }
++        }
++        for (int k = 0; k < 6; ++k) quad(&q[0][k], &q[0][k + 1], &q[1][k + 1], &q[1][k]);
+     }
+ }
+ static void fountain_spray(const Prop *p)
+@@ -1244,8 +1260,8 @@ static void fountain_spray(const Prop *p)
+         float period = 34 + (i % 5) * 3, t = fmodf(clk + i * 7.3f, period) / period;
+         float a = i * 2.39996f, sp = 18 + (i % 4) * 4;
+         float x = p->x + cosf(a) * sp * t, y = p->y + sinf(a) * sp * t;
+-        float z = p->z + 64 + 40 * t - 52 * t * t;
+-        if (z < p->z + 50 && sp * t < 26) continue;
++        float z = p->z + 76 + 26 * t - 40 * t * t;
++        if (z < p->z + 62 && sp * t < 30) continue;
+         particle(x, y, z, 6.5f, FX_DROP, col, 0);
+     }
+     /* splashes where the curtain meets the basin */
+@@ -1253,7 +1269,7 @@ static void fountain_spray(const Prop *p)
+     for (int i = 0; i < 10; ++i) {
+         float t = fmodf(clk * 1.3f + i * 11.0f, 20) / 20;
+         float a = PI2 * (i + 0.5f) / 10;
+-        particle(p->x + cosf(a) * 37, p->y + sinf(a) * 37, p->z + 13 + t * 7, 6 + t * 5, FX_DROP, sp_col, 0);
++        particle(p->x + cosf(a) * 48, p->y + sinf(a) * 48, p->z + 10 + t * 7, 6 + t * 5, FX_DROP, sp_col, 0);
+     }
+ }
+ static void fountain_sparkle(const Prop *p)
+@@ -1269,22 +1285,30 @@ static void fountain_sparkle(const Prop *p)
+     }
+ }
+ 
+-static const float LAMP_IRON[3] = {0.36f, 0.62f, 0.6f};
++static const float LAMP_IRON[3] = {0.40f, 0.86f, 0.76f};
+ static const float LAMP_LIGHT[3] = {1.0f, 0.78f, 0.46f};
+ 
+ static void lamp_model(const Prop *p)
+ {
+     float x = p->x, y = p->y, z = p->z;
+-    ring_wall(x, y, z, z + 10, 7, 5, 6, LAMP_IRON, 0.5f, 0, 128, 0);
+-    ring_wall(x, y, z + 10, z + 112, 6, 4.5f, 6, LAMP_IRON, 0.5f, 0, 128, 0);
+-    /* the curled arm and the lantern hanging from it */
+-    float up[3] = {0, 0.3f, 0.95f};
+-    WV a[4] = {{x - 1, y, z + 114, 0, 0, {0}}, {x + 18, y, z + 118, 0, 0, {0}}, {x + 18, y, z + 113, 0, 0, {0}}, {x - 1, y, z + 108, 0, 0, {0}}};
+-    for (int i = 0; i < 4; ++i) lit(&a[i], up, 1, 1, LAMP_IRON, 0, 128);
++    static const float GLASS[3] = {1.0f, 0.86f, 0.42f}, BRASS[3] = {1.0f, 0.78f, 0.36f};
++    const float lift = 0.3f;   /* painted iron reads bright, as in the art */
++    ring_wall(x, y, z, z + 6, 13, 11, 6, LAMP_IRON, 0.5f, lift, 128, 0);
++    disc(x, y, z + 6, 11, 6, LAMP_IRON, 0, 0, lift, 128);
++    ring_wall(x, y, z + 6, z + 12, 6.5f, 6.5f, 6, BRASS, 0.5f, 0.2f, 128, 0);
++    ring_wall(x, y, z + 12, z + 96, 6.5f, 5.0f, 6, LAMP_IRON, 0.5f, lift, 128, 0);
++    /* the curled arm over to the lantern */
++    float up[3] = {0, 0.5f, 0.85f};
++    WV a[4] = {{x - 3, y + 2, z + 102, 0, 0, {0}}, {x + 22, y + 2, z + 106, 0, 0, {0}},
++               {x + 22, y + 2, z + 98, 0, 0, {0}}, {x - 3, y + 2, z + 92, 0, 0, {0}}};
++    for (int i = 0; i < 4; ++i) lit(&a[i], up, 1, 1, LAMP_IRON, lift, 128);
+     quad(&a[0], &a[1], &a[2], &a[3]);
++    ring_wall(x, y, z + 96, z + 104, 6, 3, 6, LAMP_IRON, 0.5f, lift, 128, 0);
++    disc(x, y, z + 104, 3, 6, LAMP_IRON, 0, 0, lift, 128);
+     float glow = night * 1.1f + dusk * 0.4f;
+-    ring_wall(x + 18, y, z + 88, z + 108, 9, 8, 6, LAMP_LIGHT, 0.5f, 0.35f + glow, 128, 0);
+-    ring_wall(x + 18, y, z + 108, z + 114, 10, 2, 6, LAMP_IRON, 0.5f, 0, 128, 0);
++    ring_wall(x + 22, y + 3, z + 94, z + 100, 10, 3, 6, LAMP_IRON, 0.5f, lift, 128, 0);
++    ring_wall(x + 22, y + 3, z + 76, z + 94, 8, 10, 6, GLASS, 0.5f, 1.05f + glow, 128, 0);
++    ring_wall(x + 22, y + 3, z + 74, z + 79, 7, 9, 6, BRASS, 0.5f, 0.3f, 128, 0);
+ }
+ 
+ static void bench_model(const Prop *p)
+@@ -1464,12 +1488,12 @@ static void blossoms(void)
+     for (unsigned i = 0; i < prop_count; ++i) {
+         const Prop *p = &props[i];
+         if (p->kind != P_TREE) continue;
+-        stretch_from(p->z, TREE_STRETCH);
++        stretch_from(p->x, p->z, TREE_STRETCH);
+         for (int j = 0; j < 9; ++j) {
+             uint32_t h = hash(p->seed + (uint32_t)j * 7717u);
+-            float a = hashf(h) * PI2, r = 18 + hashf(h >> 5) * 20, zz = p->z + 80 + hashf(h >> 11) * 34;
++            float a = hashf(h) * PI2, r = 20 + hashf(h >> 5) * 30, zz = p->z + 62 + hashf(h >> 11) * 40;
+             float sway = sinf(clk * 0.055f + hashf(p->seed) * PI2) * 3 * (zz - p->z) / 140;
+-            particle(p->x + cosf(a) * r + sway, p->y + sinf(a) * r * 0.6f + 12, zz, 8, FX_PETAL, col, j & 1);
++            particle(p->x + cosf(a) * r + sway, p->y + 16 + sinf(a) * 8, zz, 8, FX_PETAL, col, j & 1);
+         }
+         stretch = 1;
+     }
+@@ -1568,8 +1592,8 @@ static void setup_light(const DoomoOverworldView *v)
+     dusk = dusk < 0 ? 0 : dusk;
+     static const float amb_d[3] = {0.60f, 0.62f, 0.68f}, sun_d[3] = {0.60f, 0.56f, 0.48f};
+     static const float amb_n[3] = {0.22f, 0.26f, 0.44f}, sun_n[3] = {0.12f, 0.15f, 0.26f};
+-    static const float amb_k[3] = {0.56f, 0.46f, 0.56f}, sun_k[3] = {0.80f, 0.48f, 0.34f};
+-    static const float fog_d[3] = {0.74f, 0.82f, 0.90f}, fog_n[3] = {0.10f, 0.12f, 0.26f}, fog_k[3] = {0.80f, 0.60f, 0.66f};
++    static const float amb_k[3] = {0.54f, 0.47f, 0.50f}, sun_k[3] = {0.82f, 0.56f, 0.34f};
++    static const float fog_d[3] = {0.74f, 0.82f, 0.90f}, fog_n[3] = {0.10f, 0.12f, 0.26f}, fog_k[3] = {0.70f, 0.56f, 0.52f};
+     for (int k = 0; k < 3; ++k) {
+         amb[k] = amb_n[k] + (amb_d[k] - amb_n[k]) * day;
+         sun[k] = sun_n[k] + (sun_d[k] - sun_n[k]) * day;
+@@ -1593,7 +1617,7 @@ static void setup_light(const DoomoOverworldView *v)
+     hell = map->def && map->sky == SKY_HELL;
+     if (t == TINT_PURPLE && lvl > 0.3f) hell = hell || (v->tint_level >= 4 && map->sky != SKY_PASTEL_DAY);
+     cloud_amount = day * (hell ? 0.4f : 1.0f);
+-    fog_near = 760; fog_far = 1450; fog_max = 0.30f + night * 0.25f + (t ? lvl * 0.2f : 0);
++    fog_near = 760; fog_far = 1450; fog_max = 0.30f - dusk * 0.12f + night * 0.25f + (t ? lvl * 0.2f : 0);
+ }
+ 
+ static void collect_props(const DoomoOverworldView *v)
+@@ -1603,8 +1627,13 @@ static void collect_props(const DoomoOverworldView *v)
+         const DoomoBillboard *b = &v->sprites[i];
+         int k = prop_of(b->img);
+         if (!k) continue;
+-        Prop *p = &props[prop_count++];
+         int cx = (b->x >> 16) >> 6, cy = (b->y >> 16) >> 6;
++        {   /* models wholly off screen are skipped */
++            WV base = {b->x / 65536.0f, b->y / 65536.0f, (float)floor_z(cell(cx, cy), cx, cy), 0, 0, {0}};
++            CV c = to_cam(&base);
++            if (c.q <= 0 || c.sx < clip_l - 160 || c.sx > clip_r + 160 || c.sy < clip_t - 40 || c.sy > clip_b + 320) continue;
++        }
++        Prop *p = &props[prop_count++];
+         p->x = b->x / 65536.0f; p->y = b->y / 65536.0f - 8;  /* the story adds 8 to put feet in front */
+         p->z = (float)floor_z(cell(cx, cy), cx, cy);
+         p->seed = hash((uint32_t)(b->x ^ (b->y << 3)));
+@@ -1685,13 +1714,13 @@ static void draw_trees(void)
+         if (c->wall == TEX_TREE) forest_cell(vis_x[i], vis_y[i], c);
+     }
+     for (unsigned i = 0; i < prop_count; ++i)
+-        if (props[i].kind == P_TREE) { stretch_from(props[i].z, TREE_STRETCH); tree_prop(props[i].x, props[i].y, props[i].z, props[i].seed); }
++        if (props[i].kind == P_TREE) { stretch_from(props[i].x, props[i].z, TREE_STRETCH); tree_prop(props[i].x, props[i].y, props[i].z, props[i].seed); }
+     stretch = 1;
+     const T3Tex *bark = t3_world_tex(TEX_WOOD_WALL, 0);
+     if (bark) {
+         bind(bark, M_OPAQUE, 0, H3_TRI);
+         for (unsigned i = 0; i < prop_count; ++i)
+-            if (props[i].kind == P_TREE) { stretch_from(props[i].z, TREE_STRETCH); trunk(props[i].x, props[i].y, props[i].z, props[i].z + 64, 9, 6, 6); }
++            if (props[i].kind == P_TREE) { stretch_from(props[i].x, props[i].z, TREE_STRETCH); trunk(props[i].x, props[i].y + 2, props[i].z, props[i].z + 64, 9, 6, 6); }
+         stretch = 1;
+         for (unsigned i = 0; i < vis_n; ++i) {
+             const DoomoCell *c = cell(vis_x[i], vis_y[i]);
+@@ -1725,17 +1754,17 @@ static void draw_models(void)
+     const T3Tex *stone = t3_world_tex(TEX_COBBLE, 0);
+     for (unsigned i = 0; i < prop_count; ++i) {
+         const Prop *p = &props[i];
+-        if (p->kind == P_FOUNTAIN && stone) { bind(stone, M_OPAQUE, 0, H3_TRI); stretch_from(p->z, FOUNTAIN_STRETCH); fountain_stone(p); ++st->props3d; }
++        if (p->kind == P_FOUNTAIN && stone) { bind(stone, M_OPAQUE, 0, H3_TRI); stretch_from(p->x, p->z, FOUNTAIN_STRETCH); fountain_stone(p); ++st->props3d; }
+     }
+     bind(0, M_OPAQUE, 0, H3_TRI);
+     for (unsigned i = 0; i < prop_count; ++i) {
+         const Prop *p = &props[i];
+-        if (p->kind == P_LAMP) { stretch_from(p->z, PROP_STRETCH); lamp_model(p); ++st->props3d; }
++        if (p->kind == P_LAMP) { stretch_from(p->x, p->z, PROP_STRETCH); lamp_model(p); ++st->props3d; }
+     }
+     const T3Tex *wood = t3_world_tex(TEX_WOOD_FLOOR, 0);
+     for (unsigned i = 0; i < prop_count; ++i) {
+         const Prop *p = &props[i];
+-        if (p->kind == P_BENCH && wood) { bind(wood, M_OPAQUE, 0, H3_TRI); stretch_from(p->z, 1.3f); bench_model(p); ++st->props3d; }
++        if (p->kind == P_BENCH && wood) { bind(wood, M_OPAQUE, 0, H3_TRI); stretch_from(p->x, p->z, 1.3f); bench_model(p); ++st->props3d; }
+         if (p->kind == P_TREE) ++st->props3d;
+     }
+     stretch = 1;
+@@ -1787,7 +1816,7 @@ static void draw_water(void)
+         if (is_water(c)) water_cell(vis_x[i], vis_y[i], c, 0.84f);
+     }
+     for (unsigned i = 0; i < prop_count; ++i)
+-        if (props[i].kind == P_FOUNTAIN) { stretch_from(props[i].z, FOUNTAIN_STRETCH); fountain_water(&props[i]); }
++        if (props[i].kind == P_FOUNTAIN) { stretch_from(props[i].x, props[i].z, FOUNTAIN_STRETCH); fountain_water(&props[i]); }
+     stretch = 1;
+     bind(t3_cloud_tex(), M_ADD, 0, H3_TRI);
+     for (unsigned i = 0; i < vis_n; ++i) {
+@@ -1845,8 +1874,8 @@ static void draw_shadows_and_light(const DoomoOverworldView *v)
+         const Prop *p = &props[i];
+         float sx = -sun_dir[0] / sun_dir[2], sy = -sun_dir[1] / sun_dir[2];
+         float vis = 0.35f + 0.4f * day;
+-        if (p->kind == P_TREE) ground_blob(p->x + sx * 70, p->y + sy * 70, p->z + 1, 62, 48, 0.42f * vis, FX_BLOB);
+-        if (p->kind == P_FOUNTAIN) ground_blob(p->x + sx * 8, p->y + sy * 8, p->z + 1, 76, 66, 0.5f * vis, FX_BLOB);
++        if (p->kind == P_TREE) ground_blob(p->x + sx * 30, p->y + sy * 30 + 6, p->z + 1, 60, 40, 0.45f * vis, FX_BLOB);
++        if (p->kind == P_FOUNTAIN) ground_blob(p->x + sx * 8, p->y + sy * 8, p->z + 1, 78, 68, 0.5f * vis, FX_BLOB);
+         if (p->kind == P_LAMP) ground_blob(p->x + sx * 40, p->y + sy * 40, p->z + 1, 14, 46, 0.3f * vis, FX_BLOB);
+         if (p->kind == P_BENCH) ground_blob(p->x + sx * 10, p->y + sy * 10 - 4, p->z + 1, 54, 18, 0.45f * vis, FX_BLOB);
+     }
+@@ -1855,7 +1884,7 @@ static void draw_shadows_and_light(const DoomoOverworldView *v)
+     if (glow > 0.05f) {
+         bind(t3_fx_tex(), M_ADD, 1, H3_TRI);
+         for (unsigned i = 0; i < prop_count; ++i)
+-            if (props[i].kind == P_LAMP) ground_glow(props[i].x + 18, props[i].y, props[i].z + 1.5f, 120, LAMP_LIGHT, 0.55f * glow);
++            if (props[i].kind == P_LAMP) ground_glow(props[i].x + 22, props[i].y, props[i].z + 1.5f, 120, LAMP_LIGHT, 0.55f * glow);
+         /* lamp-lit cells of the map glow softly too */
+         for (unsigned i = 0; i < vis_n; ++i) {
+             const DoomoCell *c = cell(vis_x[i], vis_y[i]);
+@@ -1886,8 +1915,8 @@ static void draw_window_glow(void)
+         if (props[i].kind != P_LAMP) continue;
+         uint8_t k = c8(g * 0.8f);
+         uint8_t col[4] = {k, (uint8_t)(k * 0.8f), (uint8_t)(k * 0.5f), 128};
+-        stretch_from(props[i].z, PROP_STRETCH);
+-        particle(props[i].x + 18, props[i].y, props[i].z + 100, 70, FX_GLOW, col, 0);
++        stretch_from(props[i].x, props[i].z, PROP_STRETCH);
++        particle(props[i].x + 22, props[i].y + 3, props[i].z + 85, 70, FX_GLOW, col, 0);
+         stretch = 1;
+     }
+ }
+@@ -1896,7 +1925,7 @@ static void draw_particles(void)
+ {
+     bind(t3_fx_tex(), M_BLEND, 1, H3_SPRITE);
+     for (unsigned i = 0; i < prop_count; ++i)
+-        if (props[i].kind == P_FOUNTAIN) { stretch_from(props[i].z, FOUNTAIN_STRETCH); fountain_spray(&props[i]); }
++        if (props[i].kind == P_FOUNTAIN) { stretch_from(props[i].x, props[i].z, FOUNTAIN_STRETCH); fountain_spray(&props[i]); }
+     stretch = 1;
+     smoke();
+     falling_leaves();
+@@ -1907,7 +1936,7 @@ static void draw_particles(void)
+     birds();
+     bind(t3_fx_tex(), M_ADD, 1, H3_SPRITE);
+     for (unsigned i = 0; i < prop_count; ++i)
+-        if (props[i].kind == P_FOUNTAIN) { stretch_from(props[i].z, FOUNTAIN_STRETCH); fountain_sparkle(&props[i]); }
++        if (props[i].kind == P_FOUNTAIN) { stretch_from(props[i].x, props[i].z, FOUNTAIN_STRETCH); fountain_sparkle(&props[i]); }
+     stretch = 1;
+     water_glints();
+     fireflies();
 -- 
 2.43.0
 

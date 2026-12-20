@@ -14,6 +14,21 @@ the frames. The full PCSX2 and physical-console walkthroughs remain open.
 
 In Hellvile Park, enter Story and walk from the fountain toward a shop or out to the pier. The town uses the same 832-world-unit follow distance as the PlayStation and Dreamcast polygon views. The Emotion Engine projects textured roofs, terrain, wall faces and upright sprites into the 320×240 game surface. A 16-bit depth buffer allows a roof to hide the feet of someone behind it. The camera follows the resident to the shoreline. The Graphics Synthesizer presents the indexed scene and HUD in both supported video modes.
 
+Since 2026-12-20 the Graphics Synthesizer can draw the Story town itself (`src/town3d/`, opt-in with
+`make -C ps2 game PS2_TOWN=gs` until its speed is measured on Play!, as for the Hoof GS field), at the full
+640×480 frame with a 16-bit Z buffer. It reads the same maps, textures and billboards as every port and
+keeps the same camera. Terrain has baked sun shadows and ambient occlusion; drifting cloud shadows cross
+it by day. Buildings get gable roofs with eaves in the map's roof art, storefronts sit at street level
+with striped awnings, and windows light up at night. Hedges, picket fences and the forest are models;
+the fountain has a running curtain and spray; lamps cast pools of light. Water carries the art's waves,
+sky and cloud reflections and the mirrored pier. Residents are Scale2x billboards with soft contact
+shadows, depth-tested in hardware. Birds, butterflies, petals, leaves, chimney smoke, flags, sparkles,
+fireflies and Hellvile embers are pure functions of the clock. The invaded town and Hellvile keep their
+tint. The HUD is the indexed frame at 2x over the town: index 0 is clear in a second CLUT.
+The default build keeps the EE town (`ref_overworld.c`, `PS2_TOWN=soft`).
+`bash ps2/tests/test_town_gs.sh` checks the packets, depth, edges, shore follow and budgets on the host
+software GS; `ps2/tests/town3d_preview.c` writes old/new pairs with per-view counts.
+
 Hoof's PS2 GS field (`src/hoof3d/`, opt-in with `make -C ps2 hoof-disc PS2_FIELD=gs`, which writes
 `hoof_ps2_gs.iso`) uses the same chase camera and
 the same district as the other builds, at the full 640-pixel width with a 16-bit Z buffer, dithered 16-bit

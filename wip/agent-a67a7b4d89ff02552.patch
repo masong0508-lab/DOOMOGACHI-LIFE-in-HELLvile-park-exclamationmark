@@ -1,0 +1,435 @@
+From b0d362d3b55dfd42d8798e16b1515cbfc1c2a6eb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 22:02:12 +0000
+Subject: [PATCH 1/7] DC host runner: no dialogue band, as on the disc (shadow
+ darkened twice)
+
+The disc has no plat_hold_band, so it draws every frame under a dialogue
+box in full. The tee runner linked the native band, held the Dreamcast list
+with the old box in it and drew the new box over it: the box's drop shadow,
+a MUL over the 3D view, darkened twice on the host and once on Flycast.
+story_ch1 against the CI Flycast shots: mayor_choice 4153 -> 75 pixels
+apart, mayor_talk2 4215 -> 32. Native parity is unchanged (69.928% mean).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ dc/tests/gfx2d/tee.c | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+diff --git a/dc/tests/gfx2d/tee.c b/dc/tests/gfx2d/tee.c
+index 9b80e31d..72f897a1 100644
+--- a/dc/tests/gfx2d/tee.c
++++ b/dc/tests/gfx2d/tee.c
+@@ -78,6 +78,14 @@ static void tee_init(void)
+     if (inited) return;
+     inited = 1;
+     dc2d_init();
++    /* The disc has no plat_hold_band (the core's weak default: "cannot"),
++     * so it draws every frame under a dialogue box in full. The native
++     * runner's band would otherwise hold the Dreamcast list WITH the old
++     * box in it and draw the new box over it: its translucent drop shadow
++     * (a MUL over the 3D view) then darkens twice on the host, once on
++     * the console. The native side is the same picture either way
++     * (core/tests/test_dialog_hold.c). */
++    nat_band_off = 1;
+ }
+ 
+ void plat_begin_frame(void)
+-- 
+2.43.0
+
+
+From e2138c39da696b67904fb7009ebb3513f5d372e7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Fri, 18 Dec 2026 22:02:12 +0000
+Subject: [PATCH 2/7] Hoof DC host test: HOOF_NAT=1 also writes each shot's
+ native frame
+
+NAME_nat.png is the native reference of the same tick (the 240x160 field
+before the Dreamcast's 4/3 post scale), for sprite audits.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ dc/tests/gfx2d/test_hoof_dc.c | 4 ++++
+ 1 file changed, 4 insertions(+)
+
+diff --git a/dc/tests/gfx2d/test_hoof_dc.c b/dc/tests/gfx2d/test_hoof_dc.c
+index e847be62..afed7442 100644
+--- a/dc/tests/gfx2d/test_hoof_dc.c
++++ b/dc/tests/gfx2d/test_hoof_dc.c
+@@ -99,6 +99,10 @@ static uint32_t shot(const char *name)
+     CHECK(varied > 20000);
+     CHECK(snprintf(path, sizeof(path), "%s/%s.png", output, name) < (int)sizeof(path));
+     CHECK(png_write_rgb(path, rgb, 640, 480));
++    if (getenv("HOOF_NAT")) {           /* the native reference of the same tick */
++        CHECK(snprintf(path, sizeof(path), "%s/%s_nat.png", output, name) < (int)sizeof(path));
++        CHECK(nat_png_write(path, nat_fb, nat_w, nat_h, 1));
++    }
+     printf("%s: %08x, %u primitives\n", name, hash, dc2d_stats.prims);
+     return hash;
+ }
+-- 
+2.43.0
+
+
+From 74d8aab481c990c0572c0ffe413e3c8fdabddcd5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 02:13:30 +0000
+Subject: [PATCH 3/7] Hoof DC host test: HOOF_EVERY=1 compares every frame with
+ native
+
+Each tick's software-PVR picture against the native frame of the same
+tick, scaled as frame.c scales it (341/256, 13 rows down), within 16/255.
+The whole hoof-test route: 3,482 frames, 0 differ (walks, jumps, dashes,
+the porch resident, the cart, every notebook and relief page).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ dc/tests/gfx2d/test_hoof_dc.c | 46 +++++++++++++++++++++++++++++++++++
+ 1 file changed, 46 insertions(+)
+
+diff --git a/dc/tests/gfx2d/test_hoof_dc.c b/dc/tests/gfx2d/test_hoof_dc.c
+index afed7442..36d89f5b 100644
+--- a/dc/tests/gfx2d/test_hoof_dc.c
++++ b/dc/tests/gfx2d/test_hoof_dc.c
+@@ -4,6 +4,8 @@
+ #include <stdio.h>
+ #include <stdlib.h>
+ #include <string.h>
++#include <math.h>
++#include "doomo/palette.h"
+ #include "dcinput.h"
+ #include "game.h"
+ #include "hoof_dc.h"
+@@ -59,15 +61,59 @@ void hoof_platform_logf(const char *fmt, ...)
+     va_end(ap);
+     putchar('\n');
+ }
++/* HOOF_EVERY=1 (an audit aid): every frame of the field, the Dreamcast's
++ * picture against the native frame of the same tick scaled as frame.c
++ * scales it (341/256, 13 rows down), nearest. Prints the frames that
++ * differ by more than 16/255 on a channel, outside the native's header
++ * rows (frame.c's black bar covers them there). */
++static unsigned every_frames, every_bad;
++static int x5to8(int v) { return (v << 3) | (v >> 2); }
++static void every_check(void)
++{
++    unsigned bad = 0;
++    swpvr_render(dc2d_last(), rgb);
++    for (int py = 26; py < 452; ++py) {
++        int sy = (int)floorf(((py + 0.5f) / 2.0f - 13.0f) * 256.0f / 341.0f);
++        if (sy < 13 || sy >= 160) continue;
++        for (int px = 0; px < 640; ++px) {
++            int sx = (int)floorf(((px + 0.5f) / 2.0f) * 256.0f / 341.0f);
++            uint16_t c;
++            int g5, g6, r, g, b;
++            const uint8_t *d = rgb + (py * 640 + px) * 3;
++            if (sx >= 240) continue;
++            c = doomo_palette[nat_fb[sy * nat_w + sx]];
++            g5 = (c >> 5) & 31; g6 = (g5 << 1) | (g5 >> 4);
++            r = x5to8(c & 31); g = (g6 << 2) | (g6 >> 4); b = x5to8((c >> 10) & 31);
++            if (abs(d[0] - r) > 16 || abs(d[1] - g) > 16 || abs(d[2] - b) > 16) ++bad;
++        }
++    }
++    ++every_frames;
++    if (bad) {
++        ++every_bad;
++        printf("every: tick %u differs on %u pixels\n", ticks, bad);
++    }
++}
++
++static void every_summary(void)
++{
++    printf("every: %u frames compared, %u differ\n", every_frames, every_bad);
++}
++
+ static void run_pad(DcPadRaw raw, int n)
+ {
+     DcPadOut mapped;
++    static int every = -1;
++    if (every < 0) {
++        every = getenv("HOOF_EVERY") != NULL;
++        if (every) atexit(every_summary);
++    }
+     dc_pad_map(&raw, &mapped);
+     while (n--) {
+         ++ticks;
+         plat_begin_frame();
+         dc_hoof_frame(mapped.btn);
+         plat_end_frame();
++        if (every && nat_w == 320) every_check();
+     }
+ }
+ static void hold(uint32_t buttons, int n)
+-- 
+2.43.0
+
+
+From 7ef6005677756ee0454838ce272a20f9a0fda4b7 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 02:13:40 +0000
+Subject: [PATCH 4/7] SPRITES: the Dreamcast audit's findings so far
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ docs/design/held/status/SPRITES.md | 17 ++++++++++++++++-
+ 1 file changed, 16 insertions(+), 1 deletion(-)
+
+diff --git a/docs/design/held/status/SPRITES.md b/docs/design/held/status/SPRITES.md
+index 8cc142c2..0500dfe9 100644
+--- a/docs/design/held/status/SPRITES.md
++++ b/docs/design/held/status/SPRITES.md
+@@ -25,4 +25,19 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
+ 
+ ## Notes
+ 
+-* (none yet)
++* Dreamcast (2026-12-19): the Hoof captures market-front, lab-work-front and shelter-after are not a
++  depth or clip bug. Every sprite pixel of the walker is on screen in the native frame of the same
++  tick, and the Dreamcast frame equals the native one scaled by 341/256 (nearest). The "chopped" look
++  is the core's 16x24 chibi (big head, short body; the side views show no fox ears) plus the 4/3
++  scale, which makes source pixels 2 or 3 screen pixels wide. `HOOF_EVERY=1` on `hoof_dc_test`
++  compares every frame of the route with native: 3,482 frames, 0 differ.
++* Dreamcast host runner fix (`dc/tests/gfx2d/tee.c`): the disc has no dialogue band, but the host
++  runner used the native one, so a dialogue box's drop shadow over the 3D view darkened twice on the
++  host. Flycast against host on story_ch1 mayor_choice went from 4,153 to 75 pixels apart.
++* Original game on Flycast against the native runner (all families scripts, tick-exact): 2D scenes
++  match except known design differences (DC label, concert rows one pixel left by design, the
++  DARK shadow copy under the concert singer). Open, not sprite bugs: mg_dodge play_late/results and
++  studio_play count-in diverge in gameplay (input or state), home_visit and home_mart start from a
++  different house. Open, unresolved without a console: along wall edges Flycast and the host model
++  disagree on a 1-4 pixel band where a billboard meets a building edge (story_ch2 ch2_after_gate cat,
++  side_sample_a s117 pet's last row under its blob shadow).
+-- 
+2.43.0
+
+
+From 5a4ff792b33497448b167c1caa4795923ca6800c Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:03:22 +0000
+Subject: [PATCH 5/7] SPRITES: Dreamcast Flycast runs after the host runner fix
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ docs/design/held/status/SPRITES.md | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/docs/design/held/status/SPRITES.md b/docs/design/held/status/SPRITES.md
+index 0500dfe9..c31931a3 100644
+--- a/docs/design/held/status/SPRITES.md
++++ b/docs/design/held/status/SPRITES.md
+@@ -41,3 +41,8 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
+   different house. Open, unresolved without a console: along wall edges Flycast and the host model
+   disagree on a 1-4 pixel band where a billboard meets a building edge (story_ch2 ch2_after_gate cat,
+   side_sample_a s117 pet's last row under its blob shadow).
++* Dreamcast on Flycast (2026-12-19, after 7add6019): `make -C dc`, `make -C dc hoof`, `hoof-flycast` (96
++  captures) and `ow-test` pass; no tick over 33.3 ms except fp_island's known loading tick. With the
++  host runner fix, story_ch1's worst Flycast-vs-host shot is 99.975 % (was 98.675 %). The two edge
++  bands above stay inside the documented PVR-vs-rasteriser edge tolerance; which side a console
++  matches is owed on hardware.
+-- 
+2.43.0
+
+
+From d2fc779f9a472e0ac2a82fe9cdfda4ca8eb1c441 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:24:48 +0000
+Subject: [PATCH 6/7] Hoof on Dreamcast: whole 2x picture (480x320) centred in
+ a matte
+
+The 240x160 field and notebook were scaled 341/256, so source pixels were
+2 or 3 screen pixels wide and shimmered as sprites moved. Now every logical
+pixel is one 2x2 screen block at (80,80), with an 80-pixel matte of palette
+25 (RGB 8,8,16, the nearest 15-bit colour to the PS2's 12,9,20). The post
+scale is gone, so the PVR does no scaling or filtering at all.
+
+hoof_dc_test: HOOF_EVERY=1 now demands that each source pixel is exactly
+one 2x2 block equal in RGB565 and that the matte is one colour: 3,482
+frames, 0 differ. Shots check the whole matte is uniform.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ dc/hoof/frame.c               | 23 +++++++++++++++------
+ dc/hoof/hoof_dc.h             |  4 ++++
+ dc/tests/gfx2d/test_hoof_dc.c | 38 +++++++++++++++++++----------------
+ 3 files changed, 42 insertions(+), 23 deletions(-)
+
+diff --git a/dc/hoof/frame.c b/dc/hoof/frame.c
+index d12d4fc7..36560522 100644
+--- a/dc/hoof/frame.c
++++ b/dc/hoof/frame.c
+@@ -2,15 +2,26 @@
+ #include "hoof_dc.h"
+ #include "doomo/platform.h"
+ 
++/* The 240 x 160 field and notebook at a whole 2x: one logical pixel of the
++ * 320 x 240 canvas is 2 x 2 screen pixels, so the picture is 480 x 320,
++ * centred in 640 x 480 with an 80-pixel matte on every side. Palette 25 is
++ * RGB 8,8,16, the nearest 15-bit colour to the PS2's matte (12,9,20). */
++#define HOOF_DC_MATTE 25
++
++void dc_hoof_present(void)
++{
++    if (plat_draw_skipped()) return;
++    plat_post_offset(HOOF_DC_X, HOOF_DC_Y);
++    plat_rect(0, 0, 320, HOOF_DC_Y, HOOF_DC_MATTE);
++    plat_rect(0, HOOF_DC_Y + 160, 320, 240 - HOOF_DC_Y - 160, HOOF_DC_MATTE);
++    plat_rect(0, HOOF_DC_Y, HOOF_DC_X, 160, HOOF_DC_MATTE);
++    plat_rect(HOOF_DC_X + 240, HOOF_DC_Y, 320 - HOOF_DC_X - 240, 160, HOOF_DC_MATTE);
++}
++
+ void dc_hoof_draw(int halfway)
+ {
+     hoof_game_draw(halfway);
+-    if (plat_draw_skipped()) return;
+-    /* Fit the 240 x 160 field and notebook onto the 320 x 240 DC canvas. */
+-    plat_post_scale(341, 341, 0, 0);
+-    plat_post_offset(0, 13);
+-    plat_rect(0, 0, 320, 13, 0);
+-    plat_rect(0, 226, 320, 14, 0);
++    dc_hoof_present();
+ }
+ 
+ void dc_hoof_frame(uint32_t buttons)
+diff --git a/dc/hoof/hoof_dc.h b/dc/hoof/hoof_dc.h
+index fd90bb9c..0757b266 100644
+--- a/dc/hoof/hoof_dc.h
++++ b/dc/hoof/hoof_dc.h
+@@ -1,5 +1,9 @@
+ #ifndef DC_HOOF_H
+ #define DC_HOOF_H
++/* Where the 240 x 160 picture sits on the 320 x 240 canvas (whole 2x). */
++#define HOOF_DC_X 40
++#define HOOF_DC_Y 40
++void dc_hoof_present(void);   /* move the drawn picture there, matte around it */
+ 
+ #include "slice.h"
+ #include "vms.h"
+diff --git a/dc/tests/gfx2d/test_hoof_dc.c b/dc/tests/gfx2d/test_hoof_dc.c
+index 36d89f5b..2a92fa4e 100644
+--- a/dc/tests/gfx2d/test_hoof_dc.c
++++ b/dc/tests/gfx2d/test_hoof_dc.c
+@@ -61,32 +61,32 @@ void hoof_platform_logf(const char *fmt, ...)
+     va_end(ap);
+     putchar('\n');
+ }
+-/* HOOF_EVERY=1 (an audit aid): every frame of the field, the Dreamcast's
+- * picture against the native frame of the same tick scaled as frame.c
+- * scales it (341/256, 13 rows down), nearest. Prints the frames that
+- * differ by more than 16/255 on a channel, outside the native's header
+- * rows (frame.c's black bar covers them there). */
++/* HOOF_EVERY=1 (an audit aid): every frame, the Dreamcast's picture against
++ * the native frame of the same tick (kept before the matte is drawn over
++ * it): each source pixel must be exactly one 2 x 2 block of the screen at
++ * (80 + 2x, 80 + 2y), equal in RGB565, and the matte must be one colour. */
+ static unsigned every_frames, every_bad;
++static uint8_t field_fb[320 * 240];
+ static int x5to8(int v) { return (v << 3) | (v >> 2); }
+ static void every_check(void)
+ {
+     unsigned bad = 0;
+     swpvr_render(dc2d_last(), rgb);
+-    for (int py = 26; py < 452; ++py) {
+-        int sy = (int)floorf(((py + 0.5f) / 2.0f - 13.0f) * 256.0f / 341.0f);
+-        if (sy < 13 || sy >= 160) continue;
++    for (int py = 0; py < 480; ++py)
+         for (int px = 0; px < 640; ++px) {
+-            int sx = (int)floorf(((px + 0.5f) / 2.0f) * 256.0f / 341.0f);
++            const uint8_t *d = rgb + (py * 640 + px) * 3;
++            int sx = (px - 2 * HOOF_DC_X) >> 1, sy = (py - 2 * HOOF_DC_Y) >> 1;
+             uint16_t c;
+             int g5, g6, r, g, b;
+-            const uint8_t *d = rgb + (py * 640 + px) * 3;
+-            if (sx >= 240) continue;
+-            c = doomo_palette[nat_fb[sy * nat_w + sx]];
++            if (px < 2 * HOOF_DC_X || py < 2 * HOOF_DC_Y || sx >= 240 || sy >= 160) {
++                if (memcmp(d, rgb, 3)) ++bad;          /* the matte: one colour */
++                continue;
++            }
++            c = doomo_palette[field_fb[sy * 320 + sx]];
+             g5 = (c >> 5) & 31; g6 = (g5 << 1) | (g5 >> 4);
+             r = x5to8(c & 31); g = (g6 << 2) | (g6 >> 4); b = x5to8((c >> 10) & 31);
+-            if (abs(d[0] - r) > 16 || abs(d[1] - g) > 16 || abs(d[2] - b) > 16) ++bad;
++            if (d[0] != r || d[1] != g || d[2] != b) ++bad;
+         }
+-    }
+     ++every_frames;
+     if (bad) {
+         ++every_bad;
+@@ -111,9 +111,12 @@ static void run_pad(DcPadRaw raw, int n)
+     while (n--) {
+         ++ticks;
+         plat_begin_frame();
+-        dc_hoof_frame(mapped.btn);
++        hoof_game_tick(mapped.btn);
++        hoof_game_draw(0);
++        if (every && nat_w == 320) memcpy(field_fb, nat_fb, sizeof(field_fb));
++        dc_hoof_present();
+         plat_end_frame();
+-        if (every && nat_w == 320) every_check();
++        if (every && nat_w == 320 && !plat_draw_skipped()) every_check();
+     }
+ }
+ static void hold(uint32_t buttons, int n)
+@@ -138,7 +141,8 @@ static uint32_t shot(const char *name)
+     for (int y = 0; y < 480; ++y) {
+         const uint8_t *row = rgb + y*640*3;
+         for (int x = 0; x < 640; ++x) {
+-            if (y < 26 || y >= 452) CHECK(!memcmp(row + 3*x, rgb, 3));
++            if (y < 2*HOOF_DC_Y || y >= 2*HOOF_DC_Y + 320 || x < 2*HOOF_DC_X || x >= 2*HOOF_DC_X + 480)
++                CHECK(!memcmp(row + 3*x, rgb, 3));
+             else if (memcmp(row + 3*x, rgb, 3)) ++varied;
+         }
+     }
+-- 
+2.43.0
+
+
+From de49e28b1184274c2bddd86d8e7eacb5c61cc8b3 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:27:15 +0000
+Subject: [PATCH 7/7] Docs: the Dreamcast Hoof picture is a whole 2x in a matte
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ dc/README.md                       | 2 ++
+ docs/design/held/status/SPRITES.md | 3 +++
+ 2 files changed, 5 insertions(+)
+
+diff --git a/dc/README.md b/dc/README.md
+index 6d5b3429..46953a7a 100644
+--- a/dc/README.md
++++ b/dc/README.md
+@@ -24,6 +24,8 @@ first-person view) replaces the last placeholder in `src/plat_stub.c`.
+ 
+ Build the sequel with `make -C dc hoof` after installing KallistiOS. Its ELF and self-booting disc use the separate paths `dc/build/hoof/hoof.elf` and `dc/build/hoof/hoof.cdi`.
+ 
++The 240×160 picture is shown at exactly 2× (480×320, every pixel a 2×2 block, no filtering), centred in the 640×480 screen with an 80-pixel dark matte (RGB 8,8,16, the nearest 15-bit colour to the PS2 matte). `HOOF_EVERY=1 dc/build/host/hoof_dc_test STEP DIR` checks every frame of a route step: each source pixel one 2×2 block equal to the native frame, and a one-colour matte.
++
+ Walk through United Park with the D-pad or stick, press A at a field station or specimen marker, and use B to open the shared notebook. START saves. Y switches between the perspective park and its overhead map. START+Y also works. At home, the left trigger switches resident and the right trigger rests.
+ 
+ After filing the relief receipt, A at home opens Home Together. Up/Down selects
+diff --git a/docs/design/held/status/SPRITES.md b/docs/design/held/status/SPRITES.md
+index 3c07c242..cd88ae76 100644
+--- a/docs/design/held/status/SPRITES.md
++++ b/docs/design/held/status/SPRITES.md
+@@ -46,6 +46,9 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
+   host runner fix, story_ch1's worst Flycast-vs-host shot is 99.975 % (was 98.675 %). The two edge
+   bands above stay inside the documented PVR-vs-rasteriser edge tolerance; which side a console
+   matches is owed on hardware.
++* Dreamcast Hoof now uses a whole 2x picture (480x320 at 80,80) in a matte instead of the 341/256
++  scale (owner, 2026-12-19): no more 2-or-3-pixel-wide source pixels. Host: 3,482 frames, every
++  pixel an exact 2x2 block; Flycast: 101 captures, all exact 2x2 with a uniform matte.
+ * PS1 (2026-12-19): 3D billboards (`r3d.c`) and house sprites (`room.c`) used inclusive
+   POLY_FT4 UVs and lost their right outline column and bottom row. Fixed with exclusive UVs
+   (the image cache already pads a transparent column and row). Body continuity and `home.txt` pass.
+-- 
+2.43.0
+

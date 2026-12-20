@@ -1,0 +1,794 @@
+From b0a4b3ad674a9cf3130acb838d0348e171e1d93e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 02:19:18 +0000
+Subject: [PATCH 1/8] PS1: show the last column and row of 3D billboards and
+ house sprites
+
+r3_billboard() and the house's billboard() gave POLY_FT4 inclusive UVs
+(u + tw - 1, v + th - 1). The GPU never draws a quad's last pixel column
+or row, so the tile's last texel column and row were never sampled: every
+3D sprite (overworld residents, props, first-person billboards, house
+citizens) lost its right outline and its bottom row (the feet). The image
+cache already pads each tile with a transparent column and row for the
+exclusive form that gfx2d.c and xform.c use; the two 3D paths now use it
+too. The body continuity checker reads the exclusive width and height.
+
+Checks: body continuity PASS (96 ticks), home.txt PASS (parity pairs, fps
+gates), checker self-test PASS, 81,728 B below the stack top with the FMV.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ ps1/harness/test_body_continuity.py         |  5 +++--
+ ps1/harness/test_body_continuity_checker.py |  6 +++---
+ ps1/src/r3d.c                               | 13 +++++++++----
+ ps1/src/room.c                              |  5 ++++-
+ 4 files changed, 19 insertions(+), 10 deletions(-)
+
+diff --git a/ps1/harness/test_body_continuity.py b/ps1/harness/test_body_continuity.py
+index 3500ab1a..3f4b25da 100644
+--- a/ps1/harness/test_body_continuity.py
++++ b/ps1/harness/test_body_continuity.py
+@@ -110,8 +110,9 @@ def textured_quads(raw):
+         if words == 9 and raw[pos + 7] & 0xfc == 0x2c:
+             p = raw[pos:pos + size]
+             result.append({"u": p[12], "v": p[13], "tpage": u16(p, 22),
+-                           "w": (p[20] - p[12]) % 256 + 1,
+-                           "h": (p[29] - p[13]) % 256 + 1})
++                           # exclusive right/bottom UVs (r3d.c r3_billboard)
++                           "w": (p[20] - p[12]) % 256,
++                           "h": (p[29] - p[13]) % 256})
+         pos += size
+     return result
+ 
+diff --git a/ps1/harness/test_body_continuity_checker.py b/ps1/harness/test_body_continuity_checker.py
+index 116fa2bf..f871670f 100644
+--- a/ps1/harness/test_body_continuity_checker.py
++++ b/ps1/harness/test_body_continuity_checker.py
+@@ -49,9 +49,9 @@ def fixture():
+         p = i * 40
+         struct.pack_into("<II", prims, p, 0x09ffffff, 0x2c808080)
+         prims[p + 12:p + 14] = bytes([u, 0])
+-        prims[p + 20:p + 24] = bytes([u + 15, 0, 0x9a, 0])
+-        prims[p + 28:p + 30] = bytes([u, 23])
+-        prims[p + 36:p + 38] = bytes([u + 15, 23])
++        prims[p + 20:p + 24] = bytes([u + 16, 0, 0x9a, 0])
++        prims[p + 28:p + 30] = bytes([u, 24])
++        prims[p + 36:p + 38] = bytes([u + 16, 24])
+     perf = blob("PERF", 0x8010d000, 24)
+     struct.pack_into("<II", perf, 16, 80, 2)
+     r3 = blob("R3ST", 0x8010e000, 32)
+diff --git a/ps1/src/r3d.c b/ps1/src/r3d.c
+index f03c7d75..b27e4997 100644
+--- a/ps1/src/r3d.c
++++ b/ps1/src/r3d.c
+@@ -708,11 +708,16 @@ void r3_billboard(const DoomoBillboard *bb, int32_t bx, int32_t by, int32_t bz,
+             *(uint32_t *)&p->x1 = q[1].sxy;
+             *(uint32_t *)&p->x2 = q[2].sxy;
+             *(uint32_t *)&p->x3 = q[3].sxy;
+-            /* the cache stores flipped tiles already mirrored */
++            /* the cache stores flipped tiles already mirrored. The right and
++             * bottom UVs are exclusive, as in gfx2d.c and xform.c: the GPU
++             * leaves out a quad's last pixel column and row, so u + tw - 1
++             * never sampled the tile's last texel column or row (the right
++             * outline and the feet). vram_image() pads the tile with one
++             * transparent column and row, so u + tw and v + th stay inside it. */
+             p->u0 = r.u;              p->v0 = r.v;
+-            p->u1 = (uint8_t)(r.u + tw - 1); p->v1 = r.v;
+-            p->u2 = r.u;              p->v2 = (uint8_t)(r.v + th - 1);
+-            p->u3 = (uint8_t)(r.u + tw - 1); p->v3 = (uint8_t)(r.v + th - 1);
++            p->u1 = (uint8_t)(r.u + tw); p->v1 = r.v;
++            p->u2 = r.u;              p->v2 = (uint8_t)(r.v + th);
++            p->u3 = (uint8_t)(r.u + tw); p->v3 = (uint8_t)(r.v + th);
+             p->tpage = r.tpage;       /* semi mode 0 (50/50) in the tpage */
+             p->clut = r.clut;
+             addPrim(c->ot + otz, p);
+diff --git a/ps1/src/room.c b/ps1/src/room.c
+index efff0b72..aaacd045 100644
+--- a/ps1/src/room.c
++++ b/ps1/src/room.c
+@@ -1710,7 +1710,10 @@ static void billboard(RC *c, const DoomoRoomActor *a, int shadow)
+     *(uint32_t *)&p->x1 = c->sxy[1];
+     *(uint32_t *)&p->x2 = c->sxy[2];
+     *(uint32_t *)&p->x3 = c->sxy[3];
+-    setUV4(p, tr.u, tr.v, tr.u + tw - 1, tr.v, tr.u, tr.v + th - 1, tr.u + tw - 1, tr.v + th - 1);
++    /* exclusive right/bottom UVs (gfx2d.c, xform.c): the GPU never draws a
++     * quad's last column or row, so u + tw - 1 dropped the sprite's right
++     * outline column and bottom row; the cache pads them with transparency */
++    setUV4(p, tr.u, tr.v, tr.u + tw, tr.v, tr.u, tr.v + th, tr.u + tw, tr.v + th);
+     p->tpage = tr.tpage;
+     p->clut = tr.clut;
+     put(c, p, slot);
+-- 
+2.43.0
+
+
+From 1a83335c1c864819457866039885ffa2ccf41fae Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 13:56:10 +0000
+Subject: [PATCH 2/8] SPRITES status: PS1 billboard UV fix and the Hoof 2x
+ presentation proposal
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ docs/design/held/status/SPRITES.md | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/docs/design/held/status/SPRITES.md b/docs/design/held/status/SPRITES.md
+index 8cc142c2..d46f7777 100644
+--- a/docs/design/held/status/SPRITES.md
++++ b/docs/design/held/status/SPRITES.md
+@@ -25,4 +25,10 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
+ 
+ ## Notes
+ 
+-* (none yet)
++* PS1 (2026-12-19): 3D billboards (`r3d.c`) and house sprites (`room.c`) used inclusive
++  POLY_FT4 UVs and lost their right outline column and bottom row. Fixed with exclusive UVs
++  (the image cache already pads a transparent column and row). Body continuity and `home.txt` pass.
++* PS1 Hoof: no drawing glitch found. Its 240x160 frame sits 1:1 in a 320x240 screen. Proposal:
++  a 640x480 interlaced mode with one GPU POLY_FT4 at exact 2x (480x320, 80 px border). That is
++  aspect-correct with no field flicker and costs no CPU, but it needs a single interlaced buffer
++  drawn just after vblank, plus new harness reference frames.
+-- 
+2.43.0
+
+
+From b767a3ee575ac2efc31de6526877a6565f9c2805 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:24:07 +0000
+Subject: [PATCH 3/8] WIP Hoof PS1: whole-number 2x presentation in 640x480
+ interlaced
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ sequel/ports/ps1/main.c | 61 +++++++++++++++++++++++++++++------------
+ 1 file changed, 43 insertions(+), 18 deletions(-)
+
+diff --git a/sequel/ports/ps1/main.c b/sequel/ports/ps1/main.c
+index 9d854363..e5a140af 100644
+--- a/sequel/ports/ps1/main.c
++++ b/sequel/ports/ps1/main.c
+@@ -16,6 +16,9 @@ enum { W = 240, H = 160 };
+ /* The PS1 can copy or fill two RGB555 pixels per aligned RAM word. */
+ typedef uint32_t Pair __attribute__((may_alias));
+ static uint16_t frame[H][W] __attribute__((aligned(4)));
++/* The GPU treats texel 0x0000 as transparent. The mask bit keeps black
++ * opaque when the frame is drawn as a texture (main below). */
++static uint16_t pal[256];
+ volatile uint32_t g_loop_frames;
+ void pad_init(void);
+ void audio_hw_init(void);
+@@ -52,7 +55,7 @@ void plat_rect(int x,int y,int w,int h,uint8_t color)
+     int left=DOOMO_MAX(x,0), right=DOOMO_MIN(x+w,W);
+     int top=DOOMO_MAX(y,0), bottom=DOOMO_MIN(y+h,H);
+     if (left>=right) return;
+-    uint16_t rgb=doomo_palette[color];
++    uint16_t rgb=pal[color];
+     Pair pair = rgb | ((Pair)rgb << 16);
+     for (int row = top; row < bottom; row++) {
+         uint16_t *p = frame[row] + left, *end = frame[row] + right;
+@@ -76,7 +79,7 @@ void plat_text(int x,int y,const char *s,uint8_t color)
+             unsigned bits=doomo_font[c-FONT_FIRST][col];
+             for (int row=0;bits;row++,bits>>=1)
+                 if ((bits&1) && (unsigned)(x+col)<W && (unsigned)(y+row)<H)
+-                    frame[y+row][x+col]=doomo_palette[color];
++                    frame[y+row][x+col]=pal[color];
+         }
+     }
+ }
+@@ -102,7 +105,7 @@ static int blit_tile(int x, int y, const DoomoImage *im)
+             for (int col = 0; col < 16; col++) {
+                 uint8_t color = im->pix[row * 16 + col];
+                 if (!color) t->opaque = 0;
+-                t->rgb[row][col] = doomo_palette[color];
++                t->rgb[row][col] = pal[color];
+             }
+         }
+     }
+@@ -129,7 +132,7 @@ void plat_image(int x,int y,const DoomoImage *image,int scale,int flags,uint8_t
+             uint16_t *dst = frame[y + row] + (x + left);
+             for (int i = 0; i < right - left; i++) {
+                 uint8_t color = src[i];
+-                if (color) dst[i] = doomo_palette[color];
++                if (color) dst[i] = pal[color];
+             }
+         }
+         return;
+@@ -142,42 +145,64 @@ void plat_image(int x,int y,const DoomoImage *image,int scale,int flags,uint8_t
+             int sx=(flags & IMG_FLIPX) ? image->w-1-col : col;
+             uint8_t color=image->pix[row*image->w+sx];
+             if (!color || px+scale<=0 || px>=W) continue;
+-            if (scale==1) frame[py][px]=doomo_palette[color];
++            if (scale==1) frame[py][px]=pal[color];
+             else plat_rect(px,py,scale,scale,color);
+         }
+     }
+ }
+ 
++/* 2x presentation: the frame is uploaded off screen at (640,0) and drawn
++ * with one 15-bit textured quad at exactly 2x (480x320) into a single
++ * 640x480 interlaced buffer, centred with an 80-pixel border. Each source
++ * pixel covers a 2x2 block, so both fields show every source row and
++ * nothing flickers. The quad is drawn right after vblank: the GPU fills
++ * the image faster than the beam scans it, so a field never shows half a
++ * frame. Costs no CPU; the GPU copy runs while the next frame is built. */
++enum { SRC_X = 640, OUT_X = (640 - 2 * W) / 2, OUT_Y = (480 - 2 * H) / 2 };
++enum { BORDER_R = 12, BORDER_G = 9, BORDER_B = 20 };
++
+ int main(void)
+ {
+-    DISPENV display[2];
+-    unsigned page=0;
++    DISPENV display;
++    DRAWENV draw;
++    POLY_FT4 quad;
++    for (int i = 0; i < 256; i++) pal[i] = doomo_palette[i] | 0x8000;
+     pad_init();
+     InitCARD(1);
+     StartPAD();
+     StartCARD();
+     ResetGraph(0);
+     SetVideoMode(MODE_NTSC);
+-    for (int row=0;row<480;row+=16) {
+-        RECT blank={0,row,320,16};
+-        LoadImage(&blank,(const uint32_t *)frame);
+-        DrawSync(0);
+-    }
+-    for (int i=0;i<2;i++) SetDefDispEnv(&display[i],0,240*i,320,240);
+-    PutDispEnv(&display[0]);
++    SetDefDispEnv(&display, 0, 0, 640, 480);
++    display.isinter = 1;
++    SetDefDrawEnv(&draw, 0, 0, 640, 480);
++    draw.dfe = 1;
++    draw.isbg = 1;
++    setRGB0(&draw, BORDER_R, BORDER_G, BORDER_B);
++    PutDrawEnv(&draw);            /* clears the whole buffer to the border */
++    DrawSync(0);
++    draw.isbg = 0;
++    PutDrawEnv(&draw);
++    PutDispEnv(&display);
+     SetDispMask(1);
++    setPolyFT4(&quad);
++    setShadeTex(&quad, 1);
++    setXYWH(&quad, OUT_X, OUT_Y, 2 * W, 2 * H);
++    setUVWH(&quad, 0, 0, W, H);   /* exclusive right/bottom edges */
++    quad.tpage = getTPage(2, 0, SRC_X, 0);
++    quad.clut = 0;
+     ChangeClearPAD(0);
+     _bu_init();
+     audio_hw_init();
+     hoof_game_init();
+     for (;;) {
+         hoof_game_frame(pad_read());
+-        page ^= 1;
+-        RECT dst={40,40+240*page,W,H};
+-        LoadImage(&dst,(const uint32_t *)frame);
++        RECT src = {SRC_X, 0, W, H};
++        DrawSync(0);              /* the previous quad has read the texture */
++        LoadImage(&src, (const uint32_t *)frame);
+         DrawSync(0);
+         VSync(2);
+-        PutDispEnv(&display[page]);
++        DrawPrim(&quad);
+         g_loop_frames++;
+     }
+ }
+-- 
+2.43.0
+
+
+From b7644aafbe0b14feae6caba7db216316cd36dd5d Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:25:48 +0000
+Subject: [PATCH 4/8] WIP Hoof PS1 2x: draw the quad as a one-packet chain
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ sequel/ports/ps1/main.c | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/sequel/ports/ps1/main.c b/sequel/ports/ps1/main.c
+index e5a140af..c094c109 100644
+--- a/sequel/ports/ps1/main.c
++++ b/sequel/ports/ps1/main.c
+@@ -191,6 +191,7 @@ int main(void)
+     setUVWH(&quad, 0, 0, W, H);   /* exclusive right/bottom edges */
+     quad.tpage = getTPage(2, 0, SRC_X, 0);
+     quad.clut = 0;
++    termPrim(&quad);
+     ChangeClearPAD(0);
+     _bu_init();
+     audio_hw_init();
+@@ -202,7 +203,7 @@ int main(void)
+         LoadImage(&src, (const uint32_t *)frame);
+         DrawSync(0);
+         VSync(2);
+-        DrawPrim(&quad);
++        DrawOTag((const uint32_t *)&quad);   /* a one-packet chain */
+         g_loop_frames++;
+     }
+ }
+-- 
+2.43.0
+
+
+From aafc517d135c9032e25fd4eb44f8ab8ae57242eb Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:31:13 +0000
+Subject: [PATCH 5/8] Hoof PS1: exact 2x picture with a matte border, checked
+ pixel by pixel
+
+The 240x160 frame is drawn by one textured quad at exactly 2x (480x320)
+in a 640x480 interlaced buffer, centred on RGB 12,9,20. The frame sits
+inside a border-coloured texel ring so either half-texel rounding gives
+whole 2x2 blocks. check_2x.py verifies every pixel from a VRAM picture.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ sequel/ports/ps1/check_2x.py | 49 ++++++++++++++++++++++++++++++++++++
+ sequel/ports/ps1/main.c      | 23 +++++++++++++----
+ 2 files changed, 67 insertions(+), 5 deletions(-)
+ create mode 100644 sequel/ports/ps1/check_2x.py
+
+diff --git a/sequel/ports/ps1/check_2x.py b/sequel/ports/ps1/check_2x.py
+new file mode 100644
+index 00000000..ff50f9fb
+--- /dev/null
++++ b/sequel/ports/ps1/check_2x.py
+@@ -0,0 +1,49 @@
++#!/usr/bin/env python3
++"""Check Hoof's PS1 2x presentation in a harness VRAM picture.
++
++`vram NAME` in a run.py script writes NAME_vram.png (1024x512). The 240x160
++frame is uploaded at (641,1) inside a border ring; the 640x480 display
++buffer at (0,0) must hold it at exactly 2x, 480x320, with every source
++pixel one whole 2x2 block, starting at (80,80) or one pixel further right
++or down (rasterisers differ by half a texel), and only the matte border
++colour everywhere else. Take the picture on a still screen: the harness
++can stop the game before the GPU has drawn the newest upload.
++Usage: check_2x.py NAME_vram.png [...]"""
++import sys
++from PIL import Image
++
++W, H, SX, SY = 240, 160, 641, 1
++
++
++def check(path):
++    im = Image.open(path).convert("RGB")
++    assert im.size[0] == 1024 and im.size[1] >= 480, "not a VRAM picture"
++    p = im.load()
++    border = p[0, 0]
++    for oy in (80, 81):
++        for ox in (80, 81):
++            if all(p[ox + 2 * x + dx, oy + dy] == p[SX + x, SY] for x in range(W) for dx in (0, 1) for dy in (0, 1)):
++                break
++        else:
++            continue
++        break
++    else:
++        raise AssertionError(f"{path}: no 2x grid at (80..81, 80..81)")
++    for y in range(H):
++        for x in range(W):
++            s = p[SX + x, SY + y]
++            for dy in (0, 1):
++                for dx in (0, 1):
++                    d = p[ox + 2 * x + dx, oy + 2 * y + dy]
++                    assert d == s, f"{path}: source ({x},{y}) {s} != display ({ox+2*x+dx},{oy+2*y+dy}) {d}"
++    for y in range(480):
++        inside = oy <= y < oy + 2 * H
++        for x in range(640):
++            if not (inside and ox <= x < ox + 2 * W):
++                assert p[x, y] == border, f"{path}: border pixel ({x},{y}) {p[x, y]} != {border}"
++    print(f"check_2x: {path}: 240x160 at exactly 2x from ({ox},{oy}), flat border {border}")
++
++
++if __name__ == "__main__":
++    for arg in sys.argv[1:]:
++        check(arg)
+diff --git a/sequel/ports/ps1/main.c b/sequel/ports/ps1/main.c
+index c094c109..2629f55d 100644
+--- a/sequel/ports/ps1/main.c
++++ b/sequel/ports/ps1/main.c
+@@ -151,13 +151,14 @@ void plat_image(int x,int y,const DoomoImage *image,int scale,int flags,uint8_t
+     }
+ }
+ 
+-/* 2x presentation: the frame is uploaded off screen at (640,0) and drawn
++/* 2x presentation: the frame is uploaded off screen at (641,1) and drawn
+  * with one 15-bit textured quad at exactly 2x (480x320) into a single
+  * 640x480 interlaced buffer, centred with an 80-pixel border. Each source
+  * pixel covers a 2x2 block, so both fields show every source row and
+  * nothing flickers. The quad is drawn right after vblank: the GPU fills
+  * the image faster than the beam scans it, so a field never shows half a
+- * frame. Costs no CPU; the GPU copy runs while the next frame is built. */
++ * frame. Costs no CPU; the GPU copy runs while the next frame is built.
++ * check_2x.py checks the 2x2 blocks in a VRAM dump. */
+ enum { SRC_X = 640, OUT_X = (640 - 2 * W) / 2, OUT_Y = (480 - 2 * H) / 2 };
+ enum { BORDER_R = 12, BORDER_G = 9, BORDER_B = 20 };
+ 
+@@ -181,14 +182,26 @@ int main(void)
+     setRGB0(&draw, BORDER_R, BORDER_G, BORDER_B);
+     PutDrawEnv(&draw);            /* clears the whole buffer to the border */
+     DrawSync(0);
++    DRAWENV ring;                 /* the texture's border ring, same colour */
++    SetDefDrawEnv(&ring, SRC_X, 0, W + 2, H + 2);
++    ring.isbg = 1;
++    setRGB0(&ring, BORDER_R, BORDER_G, BORDER_B);
++    PutDrawEnv(&ring);
++    DrawSync(0);
+     draw.isbg = 0;
+     PutDrawEnv(&draw);
+     PutDispEnv(&display);
+     SetDispMask(1);
+     setPolyFT4(&quad);
+     setShadeTex(&quad, 1);
+-    setXYWH(&quad, OUT_X, OUT_Y, 2 * W, 2 * H);
+-    setUVWH(&quad, 0, 0, W, H);   /* exclusive right/bottom edges */
++    /* Rasterisers differ by half a texel in where a scaled quad samples
++     * (PCSX-Redux shows texel floor((j + 1) / 2) at pixel j). The frame
++     * sits one texel in from a border-coloured ring at (SRC_X, 0), 242x162,
++     * and the quad covers W + 1 by H + 1 texels at 2x from one pixel above
++     * and left of the image. Either rounding then gives every source pixel
++     * a whole 2x2 block; at worst the image moves by one pixel. */
++    setXYWH(&quad, OUT_X - 1, OUT_Y - 1, 2 * (W + 1), 2 * (H + 1));
++    setUVWH(&quad, 0, 0, W + 1, H + 1);
+     quad.tpage = getTPage(2, 0, SRC_X, 0);
+     quad.clut = 0;
+     termPrim(&quad);
+@@ -198,7 +211,7 @@ int main(void)
+     hoof_game_init();
+     for (;;) {
+         hoof_game_frame(pad_read());
+-        RECT src = {SRC_X, 0, W, H};
++        RECT src = {SRC_X + 1, 1, W, H};
+         DrawSync(0);              /* the previous quad has read the texture */
+         LoadImage(&src, (const uint32_t *)frame);
+         DrawSync(0);
+-- 
+2.43.0
+
+
+From 738512d34db298a3504e292ebf11dbdbf2c56ad5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:31:29 +0000
+Subject: [PATCH 6/8] Hoof PS1 journey: check the exact 2x picture on two still
+ screens
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ sequel/ports/ps1/test_card.py | 7 +++++--
+ 1 file changed, 5 insertions(+), 2 deletions(-)
+
+diff --git a/sequel/ports/ps1/test_card.py b/sequel/ports/ps1/test_card.py
+index 4d669bf3..366bcd86 100644
+--- a/sequel/ports/ps1/test_card.py
++++ b/sequel/ports/ps1/test_card.py
+@@ -384,8 +384,9 @@ def main():
+ 
+     save = "press START\nexpect-log Hoof: save ok\n"
+     walk = AVENUE.replace("hold RIGHT 96", "fps avenue\nhold RIGHT 96\nfpsend avenue")
+-    field = ("dshot home\nfps home\nwait 90\nfpsend home\n"
+-             "press SELECT\ndshot overview\nfps overview\nwait 90\nfpsend overview\npress SELECT\n")
++    # vram: still screens for check_2x.py (the exact 2x picture and its border)
++    field = ("dshot home\nfps home\nwait 90\nfpsend home\nvram home-2x\n"
++             "press SELECT\ndshot overview\nfps overview\nwait 90\nfpsend overview\nvram overview-2x\npress SELECT\n")
+     practice = """press B
+ press L
+ press R
+@@ -403,6 +404,8 @@ press B
+ press B
+ """
+     s1 = boot("collect", field + practice + PACK + walk + COLLECT + save, 0)[-1]
++    subprocess.run([sys.executable, str(Path(__file__).with_name("check_2x.py")),
++                    str(out / "collect/home-2x_vram.png"), str(out / "collect/overview-2x_vram.png")], check=True)
+     expect(s1, generation=1, flags=15, actor=0, survey=60, collector=0)
+     assert set(records(card.read_bytes())) == {1}
+     assert (out / "collect/home.png").read_bytes() != (out / "collect/overview.png").read_bytes()
+-- 
+2.43.0
+
+
+From 876e0ad1c1fdf1f6a850874df3ca1bc9ecb68983 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:31:48 +0000
+Subject: [PATCH 7/8] Revert the Hoof PS1 640x480 2x presentation
+
+On a TV, 240x160 at 2x in 640x480 fills exactly the same area as 240x160 at
+1x in 320x240: both are 3/4 of the width and 2/3 of the height. The 2x mode
+gave no larger picture. It added 480i output and a GPU pass. The pictures
+and checker stay in the audit notes. The next larger integer scale does not fit.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ sequel/ports/ps1/check_2x.py  | 49 -----------------------
+ sequel/ports/ps1/main.c       | 75 +++++++++--------------------------
+ sequel/ports/ps1/test_card.py |  7 +---
+ 3 files changed, 20 insertions(+), 111 deletions(-)
+ delete mode 100644 sequel/ports/ps1/check_2x.py
+
+diff --git a/sequel/ports/ps1/check_2x.py b/sequel/ports/ps1/check_2x.py
+deleted file mode 100644
+index ff50f9fb..00000000
+--- a/sequel/ports/ps1/check_2x.py
++++ /dev/null
+@@ -1,49 +0,0 @@
+-#!/usr/bin/env python3
+-"""Check Hoof's PS1 2x presentation in a harness VRAM picture.
+-
+-`vram NAME` in a run.py script writes NAME_vram.png (1024x512). The 240x160
+-frame is uploaded at (641,1) inside a border ring; the 640x480 display
+-buffer at (0,0) must hold it at exactly 2x, 480x320, with every source
+-pixel one whole 2x2 block, starting at (80,80) or one pixel further right
+-or down (rasterisers differ by half a texel), and only the matte border
+-colour everywhere else. Take the picture on a still screen: the harness
+-can stop the game before the GPU has drawn the newest upload.
+-Usage: check_2x.py NAME_vram.png [...]"""
+-import sys
+-from PIL import Image
+-
+-W, H, SX, SY = 240, 160, 641, 1
+-
+-
+-def check(path):
+-    im = Image.open(path).convert("RGB")
+-    assert im.size[0] == 1024 and im.size[1] >= 480, "not a VRAM picture"
+-    p = im.load()
+-    border = p[0, 0]
+-    for oy in (80, 81):
+-        for ox in (80, 81):
+-            if all(p[ox + 2 * x + dx, oy + dy] == p[SX + x, SY] for x in range(W) for dx in (0, 1) for dy in (0, 1)):
+-                break
+-        else:
+-            continue
+-        break
+-    else:
+-        raise AssertionError(f"{path}: no 2x grid at (80..81, 80..81)")
+-    for y in range(H):
+-        for x in range(W):
+-            s = p[SX + x, SY + y]
+-            for dy in (0, 1):
+-                for dx in (0, 1):
+-                    d = p[ox + 2 * x + dx, oy + 2 * y + dy]
+-                    assert d == s, f"{path}: source ({x},{y}) {s} != display ({ox+2*x+dx},{oy+2*y+dy}) {d}"
+-    for y in range(480):
+-        inside = oy <= y < oy + 2 * H
+-        for x in range(640):
+-            if not (inside and ox <= x < ox + 2 * W):
+-                assert p[x, y] == border, f"{path}: border pixel ({x},{y}) {p[x, y]} != {border}"
+-    print(f"check_2x: {path}: 240x160 at exactly 2x from ({ox},{oy}), flat border {border}")
+-
+-
+-if __name__ == "__main__":
+-    for arg in sys.argv[1:]:
+-        check(arg)
+diff --git a/sequel/ports/ps1/main.c b/sequel/ports/ps1/main.c
+index 2629f55d..9d854363 100644
+--- a/sequel/ports/ps1/main.c
++++ b/sequel/ports/ps1/main.c
+@@ -16,9 +16,6 @@ enum { W = 240, H = 160 };
+ /* The PS1 can copy or fill two RGB555 pixels per aligned RAM word. */
+ typedef uint32_t Pair __attribute__((may_alias));
+ static uint16_t frame[H][W] __attribute__((aligned(4)));
+-/* The GPU treats texel 0x0000 as transparent. The mask bit keeps black
+- * opaque when the frame is drawn as a texture (main below). */
+-static uint16_t pal[256];
+ volatile uint32_t g_loop_frames;
+ void pad_init(void);
+ void audio_hw_init(void);
+@@ -55,7 +52,7 @@ void plat_rect(int x,int y,int w,int h,uint8_t color)
+     int left=DOOMO_MAX(x,0), right=DOOMO_MIN(x+w,W);
+     int top=DOOMO_MAX(y,0), bottom=DOOMO_MIN(y+h,H);
+     if (left>=right) return;
+-    uint16_t rgb=pal[color];
++    uint16_t rgb=doomo_palette[color];
+     Pair pair = rgb | ((Pair)rgb << 16);
+     for (int row = top; row < bottom; row++) {
+         uint16_t *p = frame[row] + left, *end = frame[row] + right;
+@@ -79,7 +76,7 @@ void plat_text(int x,int y,const char *s,uint8_t color)
+             unsigned bits=doomo_font[c-FONT_FIRST][col];
+             for (int row=0;bits;row++,bits>>=1)
+                 if ((bits&1) && (unsigned)(x+col)<W && (unsigned)(y+row)<H)
+-                    frame[y+row][x+col]=pal[color];
++                    frame[y+row][x+col]=doomo_palette[color];
+         }
+     }
+ }
+@@ -105,7 +102,7 @@ static int blit_tile(int x, int y, const DoomoImage *im)
+             for (int col = 0; col < 16; col++) {
+                 uint8_t color = im->pix[row * 16 + col];
+                 if (!color) t->opaque = 0;
+-                t->rgb[row][col] = pal[color];
++                t->rgb[row][col] = doomo_palette[color];
+             }
+         }
+     }
+@@ -132,7 +129,7 @@ void plat_image(int x,int y,const DoomoImage *image,int scale,int flags,uint8_t
+             uint16_t *dst = frame[y + row] + (x + left);
+             for (int i = 0; i < right - left; i++) {
+                 uint8_t color = src[i];
+-                if (color) dst[i] = pal[color];
++                if (color) dst[i] = doomo_palette[color];
+             }
+         }
+         return;
+@@ -145,78 +142,42 @@ void plat_image(int x,int y,const DoomoImage *image,int scale,int flags,uint8_t
+             int sx=(flags & IMG_FLIPX) ? image->w-1-col : col;
+             uint8_t color=image->pix[row*image->w+sx];
+             if (!color || px+scale<=0 || px>=W) continue;
+-            if (scale==1) frame[py][px]=pal[color];
++            if (scale==1) frame[py][px]=doomo_palette[color];
+             else plat_rect(px,py,scale,scale,color);
+         }
+     }
+ }
+ 
+-/* 2x presentation: the frame is uploaded off screen at (641,1) and drawn
+- * with one 15-bit textured quad at exactly 2x (480x320) into a single
+- * 640x480 interlaced buffer, centred with an 80-pixel border. Each source
+- * pixel covers a 2x2 block, so both fields show every source row and
+- * nothing flickers. The quad is drawn right after vblank: the GPU fills
+- * the image faster than the beam scans it, so a field never shows half a
+- * frame. Costs no CPU; the GPU copy runs while the next frame is built.
+- * check_2x.py checks the 2x2 blocks in a VRAM dump. */
+-enum { SRC_X = 640, OUT_X = (640 - 2 * W) / 2, OUT_Y = (480 - 2 * H) / 2 };
+-enum { BORDER_R = 12, BORDER_G = 9, BORDER_B = 20 };
+-
+ int main(void)
+ {
+-    DISPENV display;
+-    DRAWENV draw;
+-    POLY_FT4 quad;
+-    for (int i = 0; i < 256; i++) pal[i] = doomo_palette[i] | 0x8000;
++    DISPENV display[2];
++    unsigned page=0;
+     pad_init();
+     InitCARD(1);
+     StartPAD();
+     StartCARD();
+     ResetGraph(0);
+     SetVideoMode(MODE_NTSC);
+-    SetDefDispEnv(&display, 0, 0, 640, 480);
+-    display.isinter = 1;
+-    SetDefDrawEnv(&draw, 0, 0, 640, 480);
+-    draw.dfe = 1;
+-    draw.isbg = 1;
+-    setRGB0(&draw, BORDER_R, BORDER_G, BORDER_B);
+-    PutDrawEnv(&draw);            /* clears the whole buffer to the border */
+-    DrawSync(0);
+-    DRAWENV ring;                 /* the texture's border ring, same colour */
+-    SetDefDrawEnv(&ring, SRC_X, 0, W + 2, H + 2);
+-    ring.isbg = 1;
+-    setRGB0(&ring, BORDER_R, BORDER_G, BORDER_B);
+-    PutDrawEnv(&ring);
+-    DrawSync(0);
+-    draw.isbg = 0;
+-    PutDrawEnv(&draw);
+-    PutDispEnv(&display);
++    for (int row=0;row<480;row+=16) {
++        RECT blank={0,row,320,16};
++        LoadImage(&blank,(const uint32_t *)frame);
++        DrawSync(0);
++    }
++    for (int i=0;i<2;i++) SetDefDispEnv(&display[i],0,240*i,320,240);
++    PutDispEnv(&display[0]);
+     SetDispMask(1);
+-    setPolyFT4(&quad);
+-    setShadeTex(&quad, 1);
+-    /* Rasterisers differ by half a texel in where a scaled quad samples
+-     * (PCSX-Redux shows texel floor((j + 1) / 2) at pixel j). The frame
+-     * sits one texel in from a border-coloured ring at (SRC_X, 0), 242x162,
+-     * and the quad covers W + 1 by H + 1 texels at 2x from one pixel above
+-     * and left of the image. Either rounding then gives every source pixel
+-     * a whole 2x2 block; at worst the image moves by one pixel. */
+-    setXYWH(&quad, OUT_X - 1, OUT_Y - 1, 2 * (W + 1), 2 * (H + 1));
+-    setUVWH(&quad, 0, 0, W + 1, H + 1);
+-    quad.tpage = getTPage(2, 0, SRC_X, 0);
+-    quad.clut = 0;
+-    termPrim(&quad);
+     ChangeClearPAD(0);
+     _bu_init();
+     audio_hw_init();
+     hoof_game_init();
+     for (;;) {
+         hoof_game_frame(pad_read());
+-        RECT src = {SRC_X + 1, 1, W, H};
+-        DrawSync(0);              /* the previous quad has read the texture */
+-        LoadImage(&src, (const uint32_t *)frame);
++        page ^= 1;
++        RECT dst={40,40+240*page,W,H};
++        LoadImage(&dst,(const uint32_t *)frame);
+         DrawSync(0);
+         VSync(2);
+-        DrawOTag((const uint32_t *)&quad);   /* a one-packet chain */
++        PutDispEnv(&display[page]);
+         g_loop_frames++;
+     }
+ }
+diff --git a/sequel/ports/ps1/test_card.py b/sequel/ports/ps1/test_card.py
+index 366bcd86..4d669bf3 100644
+--- a/sequel/ports/ps1/test_card.py
++++ b/sequel/ports/ps1/test_card.py
+@@ -384,9 +384,8 @@ def main():
+ 
+     save = "press START\nexpect-log Hoof: save ok\n"
+     walk = AVENUE.replace("hold RIGHT 96", "fps avenue\nhold RIGHT 96\nfpsend avenue")
+-    # vram: still screens for check_2x.py (the exact 2x picture and its border)
+-    field = ("dshot home\nfps home\nwait 90\nfpsend home\nvram home-2x\n"
+-             "press SELECT\ndshot overview\nfps overview\nwait 90\nfpsend overview\nvram overview-2x\npress SELECT\n")
++    field = ("dshot home\nfps home\nwait 90\nfpsend home\n"
++             "press SELECT\ndshot overview\nfps overview\nwait 90\nfpsend overview\npress SELECT\n")
+     practice = """press B
+ press L
+ press R
+@@ -404,8 +403,6 @@ press B
+ press B
+ """
+     s1 = boot("collect", field + practice + PACK + walk + COLLECT + save, 0)[-1]
+-    subprocess.run([sys.executable, str(Path(__file__).with_name("check_2x.py")),
+-                    str(out / "collect/home-2x_vram.png"), str(out / "collect/overview-2x_vram.png")], check=True)
+     expect(s1, generation=1, flags=15, actor=0, survey=60, collector=0)
+     assert set(records(card.read_bytes())) == {1}
+     assert (out / "collect/home.png").read_bytes() != (out / "collect/overview.png").read_bytes()
+-- 
+2.43.0
+
+
+From 87c36db637e6bc36e0f0c8640f48e69721e480e6 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 19 Dec 2026 14:32:28 +0000
+Subject: [PATCH 8/8] Hoof PS1: matte RGB 12,9,20 border around the 1:1 picture
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01RLcGbHBa2kju7ynbaJLHT6
+---
+ sequel/ports/ps1/README.md |  2 +-
+ sequel/ports/ps1/main.c    | 14 +++++++++-----
+ 2 files changed, 10 insertions(+), 6 deletions(-)
+
+diff --git a/sequel/ports/ps1/README.md b/sequel/ports/ps1/README.md
+index 7e1a30ab..1f6604f3 100644
+--- a/sequel/ports/ps1/README.md
++++ b/sequel/ports/ps1/README.md
+@@ -1,6 +1,6 @@
+ # Hoof field study on PlayStation
+ 
+-This standalone NTSC disc plays the two-resident field study in the shared sequel model. Walk from the house to the footprint, collect a specimen, deliver it to the lab and file the report as either resident. The 240×160 field and notebook are centered on a 320×240 display.
++This standalone NTSC disc plays the two-resident field study in the shared sequel model. Walk from the house to the footprint, collect a specimen, deliver it to the lab and file the report as either resident. The 240×160 field and notebook are drawn 1:1 in the centre of a 320×240 display, on a matte RGB 12,9,20 border. That is already a whole-number scale. A 2x picture in 640×480 interlaced mode was tried and covers exactly the same screen area, so the disc keeps 320×240.
+ 
+ | Controller | In the field |
+ | --- | --- |
+diff --git a/sequel/ports/ps1/main.c b/sequel/ports/ps1/main.c
+index 9d854363..08f7ec18 100644
+--- a/sequel/ports/ps1/main.c
++++ b/sequel/ports/ps1/main.c
+@@ -158,11 +158,15 @@ int main(void)
+     StartCARD();
+     ResetGraph(0);
+     SetVideoMode(MODE_NTSC);
+-    for (int row=0;row<480;row+=16) {
+-        RECT blank={0,row,320,16};
+-        LoadImage(&blank,(const uint32_t *)frame);
+-        DrawSync(0);
+-    }
++    /* Both display pages start as the matte border (RGB 12,9,20, as on
++     * PS2); each frame then replaces only its 240x160 centre. The picture
++     * stays 1:1: a 2x mode in 640x480 would cover the same screen area. */
++    DRAWENV border;
++    SetDefDrawEnv(&border,0,0,320,480);
++    border.isbg=1;
++    setRGB0(&border,12,9,20);
++    PutDrawEnv(&border);
++    DrawSync(0);
+     for (int i=0;i<2;i++) SetDefDispEnv(&display[i],0,240*i,320,240);
+     PutDispEnv(&display[0]);
+     SetDispMask(1);
+-- 
+2.43.0
+
