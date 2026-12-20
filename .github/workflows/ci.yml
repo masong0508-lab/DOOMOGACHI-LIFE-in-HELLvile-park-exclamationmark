@@ -960,6 +960,21 @@ jobs:
           cd sequel/ports/ps1/build && sha256sum -c SHA256SUMS.txt && cd "$GITHUB_WORKSPACE"
           python3 sequel/ports/ps1/test_card.py --build sequel/ports/ps1/build \
             --out sequel/ports/ps1/build/journey --emu "$PS1_EMULATOR" --bios "$PS1_BIOS"
+      - name: Profile the PS1 Hoof field, shipped and GTE 3D discs (not a gate)
+        if: ${{ !cancelled() && steps.ps1_emulator.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          set +e
+          python3 sequel/ports/ps1/profile_field.py --build sequel/ports/ps1/build \
+            --out sequel/ports/ps1/build/profile --emu "$PS1_EMULATOR" --bios "$PS1_BIOS" 2>&1 | grep -v "^shot:" | tail -90
+          if [ -s sequel/ports/ps1/build-gte3d/hoof.cue ]; then
+            echo "=== GTE 3D field disc"
+            python3 sequel/ports/ps1/profile_field.py --build sequel/ports/ps1/build-gte3d \
+              --out sequel/ports/ps1/build-gte3d/profile --emu "$PS1_EMULATOR" --bios "$PS1_BIOS" 2>&1 | grep -v "^shot:" | tail -90
+          fi
+          exit 0
+
       - name: Boot and exercise the experimental PS1 GPU disc
         if: ${{ !cancelled() && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/dot/hoof-') || github.event_name == 'workflow_dispatch') && steps.ps1_emulator.outcome == 'success' }}
         run: |
