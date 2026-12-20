@@ -146,9 +146,20 @@ void plat_checker(int x,int y,int w,int h,uint8_t color)
 #ifdef HOOF_PS1_FIELD_NATIVE
     if (field_capture) { hoof_ps1_gpu_blend(&field_gpu,x,y,w,h,doomo_palette[color]); return; }
 #endif
-    for (int row=0;row<h;row++)
-        for (int col=row&1;col<w;col+=2)
-            plat_rect(x+col,y+row,1,1,color);
+    /* Every other pixel, the rect-relative phase as before ((x+y) of the
+     * rect's own corner is even), clipped once per rect: the lawn and the
+     * near/far blend band draw a checker row per field row, and a clipped
+     * plat_rect per pixel cost thousands of calls a frame. */
+    int left=DOOMO_MAX(x,0), right=DOOMO_MIN(x+w,W);
+    int top=DOOMO_MAX(y,0), bottom=DOOMO_MIN(y+h,H);
+    if (left>=right) return;
+    uint16_t rgb=doomo_palette[color];
+    for (int py=top;py<bottom;py++) {
+        int c=left-x;
+        if ((c^(py-y))&1) c++;
+        uint16_t *p=frame[py];
+        for (int px=x+c;px<right;px+=2) p[px]=rgb;
+    }
 }
 
 void plat_text(int x,int y,const char *s,uint8_t color)
