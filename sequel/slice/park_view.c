@@ -1561,7 +1561,9 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
     camera_y = ease_y;
     walker_x = x;
     walker_y = y;
-    camera_z = hoof_slice_ground(camera_x-SHOULDER,camera_y-ARM) + CAMERA_HEIGHT;
+    int ground = hoof_slice_ground(x,y);
+    camera_z = ((camera_x == target_x && camera_y == target_y) ? ground :
+                hoof_slice_ground(camera_x-SHOULDER,camera_y-ARM)) + CAMERA_HEIGHT;
     int dusk = call_stage == HOOF_CALL_EN_ROUTE || (play && play->mode==FIREFLIES);
     park_light_begin(dusk);
     if (dusk) {
@@ -1614,6 +1616,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
     park_avenue_ground();
     pond_scenery();
     survey_basin();
+    int next_figure = 0;
     for (int row = first; row <= last; ++row) {
         int wy = row*CELL+CELL/2;
         int spread = (camera_y-row*CELL)+CELL;
@@ -1639,9 +1642,11 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
         for (int i = HOOF_PLACE_EDGE; i <= HOOF_PLACE_SAMPLE; ++i)
             if (anchor[i][1]/CELL == row) peg(i);
         int verge_y = park_fixture_row_y(row);
-        for (int i=0;i<count;++i) {
-            struct Figure f=figures[i];
-            if (f.y/CELL != row) continue;
+        /* Sorted by world y with stable ties. Retire each field figure
+         * once, leaving the same painter order around verge fixtures. */
+        while (next_figure < count && figures[next_figure].y/CELL < row) ++next_figure;
+        while (next_figure < count && figures[next_figure].y/CELL == row) {
+            struct Figure f=figures[next_figure++];
             if (verge_y >= 0 && verge_y <= f.y) {
                 park_avenue_fixtures(row);
                 verge_y = -1;
@@ -1650,7 +1655,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
             else if (f.kind >= TARGET) target_art(&play->targets[f.kind-TARGET],play,f.kind-TARGET);
             else if (f.kind == CART) broth_cart(f.x,f.y,facing);
             else {
-                Point feet = project(x,y,camera_z-CAMERA_HEIGHT+lift);
+                Point feet = project(x,y,ground+lift);
                 contact_shadow(x,y,8-lift/10,4-lift/16);
                 if (play && (play->dash || play->trail) && (play->dx || play->dy))
                     trail_art(feet,play);

@@ -8,8 +8,9 @@
 #include "park_view.h"
 #include "slice.h"
 #include "pvr_field.h"
+#include "../../../ps2/src/hoof3d/h3_tex.h"
 
-static unsigned fail_at = 19, allocated, released, uploaded, waits, fallback;
+static unsigned fail_at = H3T_COUNT, allocated, released, uploaded, waits, fallback;
 static unsigned active_list, commands[5], listed[5], textured, fogged, additive;
 
 pvr_ptr_t pvr_mem_malloc(size_t n) { return allocated < fail_at ? (++allocated, malloc(n)) : NULL; }
@@ -91,10 +92,10 @@ static void send_lists(void)
 int main(int argc, char **argv)
 {
     const DoomoImage *body = &doomo_art_frames[173];
-    if (argc > 1) fail_at = (unsigned)atoi(argv[1]);
+    if (argc > 1) fail_at = strcmp(argv[1], "last") ? (unsigned)atoi(argv[1]) : H3T_COUNT - 1u;
     dc_hoof_pvr_init();
     assert(allocated == fail_at && uploaded == allocated);
-    if (fail_at != 19) {
+    if (fail_at != H3T_COUNT) {
         assert(released == fail_at);
         hoof_park_view(224, 905, body, 0, 0, 0, 0, 0, NULL, NULL, 0);
         send_lists();

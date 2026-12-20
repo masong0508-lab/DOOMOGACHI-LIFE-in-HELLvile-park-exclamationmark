@@ -6,6 +6,8 @@ HOOF_HOST_FLAGS := -std=c99 -O2 -Wall -Wextra -Werror -DDOOMO_HOOF_SLICE=1 \
                    -DDOOMO_PLATFORM_PS2=1 -Itests/mock -Isrc -I../core/include
 test-hoof:
 	@mkdir -p build/hoof/tests
+	$(CC) $(HOOF_HOST_FLAGS) tests/hoof_sky_test.c -lm -o build/hoof/tests/sky
+	build/hoof/tests/sky
 	$(CC) $(HOOF_HOST_FLAGS) -ffunction-sections -fdata-sections -Wl,--gc-sections \
 		src/game2d.c ../core/src/font.c tests/game2d_present_test.c -o build/hoof/tests/present
 	build/hoof/tests/present

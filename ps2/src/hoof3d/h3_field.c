@@ -6,6 +6,7 @@
 #include <string.h>
 #include "h3_field.h"
 #include "h3_tex.h"
+#include "h3_sky.h"
 #include "doomo/palette.h"
 #include "../../../sequel/slice/slice.h"
 #include "../../../sequel/slice/score.h"
@@ -1384,8 +1385,9 @@ static void sky(H3Packet *p, const H3View *v)
     h3_ad(p, H3_ALPHA, h3_alpha(0, 1, 0, 1, 0));
     h3_begin(p, H3_SPRITE | H3_TME | H3_ABE);
     for (int i = 0; i < 7; ++i) {
-        float w = 120 + (i * 53 % 90), h = w * 0.36f;
-        float x = fmodf(i * 211.0f + v->clock * 0.12f * (1 + i % 3) - cam_x / (10.0f + i * 3), H3_W + 300) - 150;
+        float w = h3_cloud_width((unsigned)i), h = w * 0.36f;
+        float x = h3_cloud_x((unsigned)i, v->clock, cam_x);
+        if (x >= H3_W || x + w <= 0.0f) continue;
         float y = H3_VIEW_TOP + 6 + (i * 37 % 52);
         H3Vert a = {x, y, 0, 0, 1, 0, dusk ? 230 : 128, dusk ? 140 : 128, dusk ? 170 : 132, 128, 255};
         H3Vert b = a; b.x = x + w; b.y = y + h; b.s = 1; b.t = 1;
@@ -1402,9 +1404,10 @@ static void sky(H3Packet *p, const H3View *v)
             hc[k] = (uint8_t)((fog[k] * (layer ? 3 : 5) + (k == 1 ? far_col + 20 : far_col) * (layer ? 5 : 3)) / 8);
             lc[k] = (uint8_t)((fog[k] * 6 + hc[k] * 2) / 8);
         }
+        float origin = -16 + shift;
+        float h0 = (layer ? 18 : 30) + (layer ? 10 : 16) * sinf(origin * (layer ? 0.011f : 0.006f)) + 7 * sinf(origin * 0.029f + layer);
         for (int x = -16; x < H3_W + 16; x += 16) {
-            float wx0 = x + shift, wx1 = x + 16 + shift;
-            float h0 = (layer ? 18 : 30) + (layer ? 10 : 16) * sinf(wx0 * (layer ? 0.011f : 0.006f)) + 7 * sinf(wx0 * 0.029f + layer);
+            float wx1 = x + 16 + shift;
             float h1 = (layer ? 18 : 30) + (layer ? 10 : 16) * sinf(wx1 * (layer ? 0.011f : 0.006f)) + 7 * sinf(wx1 * 0.029f + layer);
             float base = HY + 3;
             H3Vert a = {(float)x, base - h0, 0, 0, 1, 1, hc[0], hc[1], hc[2], 128, 255};
@@ -1413,6 +1416,7 @@ static void sky(H3Packet *p, const H3View *v)
             H3Vert d = {(float)x, base, 0, 0, 1, 1, lc[0], lc[1], lc[2], 128, 255};
             h3_vert(p, &a); h3_vert(p, &b); h3_vert(p, &c2);
             h3_vert(p, &a); h3_vert(p, &c2); h3_vert(p, &d);
+            h0 = h1;
         }
     }
 }
@@ -1485,25 +1489,38 @@ static void waterwheel(unsigned clock)
 {
     enum { BACK = 294, FRONT = 310, R = 32 };
     float phase = (float)((clock >> 1) & 63u) * 6.2831853f / 64.0f;
+    /* Identical angle samples are used by both rims and the reflection.
+     * Keep both angle expressions: reassociating a1 with the next a0 can
+     * change floating rounding and subtly alter clip-plane vertices. */
+    struct { float c0, s0, c1, s1, hubc, hubs, spkc, spks, paddc, padds; } rim[16];
+    for (int j = 0; j < 16; ++j) {
+        float a0 = phase + j * 0.3927f, a1 = a0 + 0.3927f;
+        rim[j].c0 = cosf(a0); rim[j].s0 = sinf(a0);
+        rim[j].c1 = cosf(a1); rim[j].s1 = sinf(a1);
+        if (!(j & 1)) {
+            rim[j].hubc = cosf(a0+0.15f); rim[j].hubs = sinf(a0+0.15f);
+            rim[j].spkc = cosf(a0+0.08f); rim[j].spks = sinf(a0+0.08f);
+            rim[j].paddc = cosf(a0+0.2f); rim[j].padds = sinf(a0+0.2f);
+        }
+    }
     for (int m = 0; m < 2; ++m) {
         mirror = m;
         material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,4), 24);
         for (int plane = 0; plane < 2; ++plane) {
             float y = plane ? FRONT : BACK;
             for (int j = 0; j < 16; ++j) {
-                float a0 = phase + j * 0.3927f, a1 = a0 + 0.3927f;
-                P3 p0 = {145 + cosf(a0)*R, y, 28 + sinf(a0)*R}, p1 = {145 + cosf(a1)*R, y, 28 + sinf(a1)*R};
-                P3 q0 = {145 + cosf(a0)*(R-4), y, 28 + sinf(a0)*(R-4)}, q1 = {145 + cosf(a1)*(R-4), y, 28 + sinf(a1)*(R-4)};
+                P3 p0 = {145 + rim[j].c0*R, y, 28 + rim[j].s0*R}, p1 = {145 + rim[j].c1*R, y, 28 + rim[j].s1*R};
+                P3 q0 = {145 + rim[j].c0*(R-4), y, 28 + rim[j].s0*(R-4)}, q1 = {145 + rim[j].c1*(R-4), y, 28 + rim[j].s1*(R-4)};
                 quad_n(p0, p1, q1, q0, 0, 1, 0);
                 if (plane && !(j & 1)) {
-                    P3 h0 = {145 + cosf(a0)*3, y, 28 + sinf(a0)*3}, h1 = {145 + cosf(a0+0.15f)*3, y, 28 + sinf(a0+0.15f)*3};
-                    P3 s1 = {145 + cosf(a0+0.08f)*(R-3), y, 28 + sinf(a0+0.08f)*(R-3)};
+                    P3 h0 = {145 + rim[j].c0*3, y, 28 + rim[j].s0*3}, h1 = {145 + rim[j].hubc*3, y, 28 + rim[j].hubs*3};
+                    P3 s1 = {145 + rim[j].spkc*(R-3), y, 28 + rim[j].spks*(R-3)};
                     quad_n(h0, h1, s1, q0, 0, 1, 0);
                 }
                 if (!plane && !(j & 1)) {
                     material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 24);
-                    P3 a = {145 + cosf(a0)*(R+2), BACK, 28 + sinf(a0)*(R+2)}, b = {a.x, FRONT, a.z};
-                    P3 c = {145 + cosf(a0+0.2f)*(R-7), FRONT, 28 + sinf(a0+0.2f)*(R-7)}, d = {c.x, BACK, c.z};
+                    P3 a = {145 + rim[j].c0*(R+2), BACK, 28 + rim[j].s0*(R+2)}, b = {a.x, FRONT, a.z};
+                    P3 c = {145 + rim[j].paddc*(R-7), FRONT, 28 + rim[j].padds*(R-7)}, d = {c.x, BACK, c.z};
                     quad_auto(a, b, c, d);
                     material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,4), 24);
                 }
