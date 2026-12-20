@@ -97,6 +97,7 @@ static uint8_t terrain_paint(char t)
 }
 
 static void prepare_cast_shadows(void);
+static void prepare_pond_bands(void);
 #ifdef DOOMO_PLATFORM_GBA
 static void bake_sky(int dusk);
 #endif
@@ -144,6 +145,7 @@ void hoof_park_prepare(void)
     for (int i = 0; i < HOOF_PLACES; ++i)
         hoof_slice_anchor((HoofSlicePlace)i, &anchor[i][0], &anchor[i][1]);
     prepare_cast_shadows();
+    prepare_pond_bands();
 #ifdef DOOMO_PLATFORM_GBA
     /* Entering a timed evening game must not build an atlas on its first tick. */
     bake_sky(0);
@@ -722,6 +724,24 @@ static const Pond ponds[] = {
     {1280,64,192,90,POND_SECTIONS(eastern_water)},
     {448,960,256,118,POND_SECTIONS(south_water)}
 };
+/* A shoreline section belongs to the one tile row containing its north
+ * vertex. Sorted controls allow a two-byte interval per pond/row. The
+ * frame never revisits the other sections even when the lens turns. */
+static struct { uint8_t first, end; } pond_bands[sizeof ponds/sizeof ponds[0]][HOOF_SLICE_H];
+static void prepare_pond_bands(void)
+{
+    for (unsigned p=0;p<sizeof ponds/sizeof ponds[0];++p) {
+        const Pond *pond=&ponds[p];
+        unsigned i=0;
+        for (unsigned row=0;row<HOOF_SLICE_H;++row) {
+            int first=(int)row*CELL-pond->y;
+            while (i+1<pond->count && pond->sections[i].y<first) ++i;
+            pond_bands[p][row].first=(uint8_t)i;
+            while (i+1<pond->count && pond->sections[i].y<first+CELL) ++i;
+            pond_bands[p][row].end=(uint8_t)i;
+        }
+    }
+}
 
 /* Mirror the north-bank tree through the water plane at z=-4. Restrict
  * its silhouette to the current strip, including the bend in the inlet.
@@ -754,8 +774,9 @@ static void pond_reflection(const Pond *p, World l0, World r0, World l1, World r
 
 static void pond_strip(int col, int row)
 {
-    const Pond *p=&ponds[row>=15 ? 2 : col>=20 ? 1 : 0];
-    int first=row*CELL-p->y, depth=camera_y-row*CELL;
+    unsigned pond=row>=15 ? 2u : col>=20 ? 1u : 0u;
+    const Pond *p=&ponds[pond];
+    int depth=camera_y-row*CELL;
     if (p->x+p->width < camera_x-depth || p->x > camera_x+depth) return;
     /* A far pond projects to a few rows. Submit the entire shoreline once,
      * even when the first row lies just beyond the far clipping distance. */
@@ -770,9 +791,15 @@ static void pond_strip(int col, int row)
         polygon(outline,(int)p->count*2,park_surface_ink(COL(SKY,4),depth));
         return;
     }
+#ifdef HOOF_POND_REFERENCE
+    int first=row*CELL-p->y;
     for (unsigned i=0;i+1<p->count;++i) {
         PondSection a=p->sections[i], b=p->sections[i+1];
         if (a.y<first || a.y>=first+CELL) continue;
+#else
+    for (unsigned i=pond_bands[pond][row].first;i<pond_bands[pond][row].end;++i) {
+        PondSection a=p->sections[i], b=p->sections[i+1];
+#endif
         int y0=p->y+a.y,y1=p->y+b.y;
         if (y0>=camera_y-NEAR_Z) break;
         int l0=p->x+a.left,r0=p->x+a.right,l1=p->x+b.left,r1=p->x+b.right;
@@ -1561,7 +1588,9 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
     camera_y = ease_y;
     walker_x = x;
     walker_y = y;
-    camera_z = hoof_slice_ground(camera_x-SHOULDER,camera_y-ARM) + CAMERA_HEIGHT;
+    int ground = hoof_slice_ground(x,y);
+    camera_z = ((camera_x == target_x && camera_y == target_y) ? ground :
+                hoof_slice_ground(camera_x-SHOULDER,camera_y-ARM)) + CAMERA_HEIGHT;
     int dusk = call_stage == HOOF_CALL_EN_ROUTE || (play && play->mode==FIREFLIES);
     park_light_begin(dusk);
     if (dusk) {
@@ -1614,6 +1643,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
     park_avenue_ground();
     pond_scenery();
     survey_basin();
+    int next_figure = 0;
     for (int row = first; row <= last; ++row) {
         int wy = row*CELL+CELL/2;
         int spread = (camera_y-row*CELL)+CELL;
@@ -1639,9 +1669,11 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
         for (int i = HOOF_PLACE_EDGE; i <= HOOF_PLACE_SAMPLE; ++i)
             if (anchor[i][1]/CELL == row) peg(i);
         int verge_y = park_fixture_row_y(row);
-        for (int i=0;i<count;++i) {
-            struct Figure f=figures[i];
-            if (f.y/CELL != row) continue;
+        /* Sorted by world y with stable ties. Retire each field figure
+         * once, leaving the same painter order around verge fixtures. */
+        while (next_figure < count && figures[next_figure].y/CELL < row) ++next_figure;
+        while (next_figure < count && figures[next_figure].y/CELL == row) {
+            struct Figure f=figures[next_figure++];
             if (verge_y >= 0 && verge_y <= f.y) {
                 park_avenue_fixtures(row);
                 verge_y = -1;
@@ -1650,7 +1682,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
             else if (f.kind >= TARGET) target_art(&play->targets[f.kind-TARGET],play,f.kind-TARGET);
             else if (f.kind == CART) broth_cart(f.x,f.y,facing);
             else {
-                Point feet = project(x,y,camera_z-CAMERA_HEIGHT+lift);
+                Point feet = project(x,y,ground+lift);
                 contact_shadow(x,y,8-lift/10,4-lift/16);
                 if (play && (play->dash || play->trail) && (play->dx || play->dy))
                     trail_art(feet,play);

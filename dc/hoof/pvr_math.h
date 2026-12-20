@@ -27,7 +27,10 @@ static inline DcHoofPV dc_hoof_vertex(const H3Vert *v, int textured, int fogged,
     return (DcHoofPV){
         2*HOOF_DC_X + v->x * (480.0f/H3_W),
         2*(HOOF_DC_Y+15) + (v->y-H3_VIEW_TOP) * (218.0f/(H3_VIEW_BOTTOM-H3_VIEW_TOP)),
-        fogged ? q : (1 + sky_layer) * 0.000025f,
+        /* Match dc3d depth normalization. The KOS background sits at
+         * 0.0001; never put sky behind it or world below the HUD. Scale
+         * only emitted depth, not the reciprocal used to undo GS S/T. */
+        fogged ? 64.0f * q : 0.0002f + sky_layer * 0.00004f,
         textured ? v->s / q : 0, textured ? v->t / q : 0,
         dc_hoof_double(v->a) << 24 | rgb, off
     };

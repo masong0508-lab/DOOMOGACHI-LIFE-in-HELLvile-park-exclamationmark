@@ -6,11 +6,12 @@ name: Dreamcast console CI
 on:
   workflow_dispatch:
   push:
-    branches: [main, dot/hoof-console-gpu, dot/hoof-dc-ram]
+    branches: [main, dot/hoof-console-gpu, dot/hoof-dc-ram, dot/hoof-bip16, dot/hoof-bip17, dot/hoof-bip17-pvr-depth, dot/hoof-bip17-pvr-pond-plug]
     paths:
       - "dc/**"
       - "core/**"
       - "sequel/**"
+      - "ps2/src/hoof3d/**"
       - ".github/actions/setup-kos/**"
       - ".github/workflows/dreamcast.yml"
   # PRs need a real KOS/Flycast gate before their Talk or rendering
@@ -21,6 +22,7 @@ on:
       - "dc/**"
       - "core/**"
       - "sequel/**"
+      - "ps2/src/hoof3d/**"
       - ".github/actions/setup-kos/**"
       - ".github/workflows/dreamcast.yml"
 
@@ -119,6 +121,10 @@ jobs:
           make -C dc/tests/hoof_pvr test
           make -C dc hoof-pvr-flycast
           (cd dc/build/hoof-pvr && sha256sum hoof.cdi > SHA256SUMS.txt)
+
+      - name: Play the full household and cold-restart route on the native PVR disc
+        if: github.ref_name == 'dot/hoof-bip16' || github.ref_name == 'dot/hoof-bip17' || github.ref_name == 'dot/hoof-bip17-pvr-depth' || github.ref_name == 'dot/hoof-bip17-pvr-pond-plug'
+        run: make -C dc HOOF_SLICE=1 DC_HOOF_FIELD=pvr hoof-flycast
 
       - name: Upload experimental Hoof Dreamcast PVR disc
         if: (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/dot/hoof-') || github.event_name == 'workflow_dispatch')

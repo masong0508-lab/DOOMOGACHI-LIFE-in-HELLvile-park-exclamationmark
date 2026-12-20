@@ -6,6 +6,7 @@
 #include <string.h>
 #include "h3_field.h"
 #include "h3_tex.h"
+#include "h3_sky.h"
 #include "doomo/palette.h"
 #include "../../../sequel/slice/slice.h"
 #include "../../../sequel/slice/score.h"
@@ -284,6 +285,23 @@ typedef struct { int y, l, r; } Section;
 static Section pond_sec[3][16];
 static unsigned pond_n[3];
 static int pond_tree[3][2];
+static struct { float left, right, top, bottom; } pond_bounds[3];
+
+/* ground() only uses signed distances > -10. A larger broad-phase margin
+ * keeps far points out of the interpolation without affecting any shore. */
+static void bounds_pond(unsigned p)
+{
+    if (!pond_n[p]) return;
+    int left=pond_sec[p][0].l, right=pond_sec[p][0].r;
+    for (unsigned i=1;i<pond_n[p];++i) {
+        if (pond_sec[p][i].l<left) left=pond_sec[p][i].l;
+        if (pond_sec[p][i].r>right) right=pond_sec[p][i].r;
+    }
+    pond_bounds[p].left=left-12;
+    pond_bounds[p].right=right+12;
+    pond_bounds[p].top=pond_sec[p][0].y-12;
+    pond_bounds[p].bottom=pond_sec[p][pond_n[p]-1].y+12;
+}
 
 /* Signed distance into the water of one pond, horizontal (+ inside). */
 static float pond_depth(unsigned p, float x, float y)
@@ -319,7 +337,13 @@ static float water_depth(float x, float y)
 static float ground(float x, float y)
 {
     float h = (float)hoof_slice_ground((int)x, (int)y);
-    float d = water_depth(x, y);
+    float d = -99;
+    for (unsigned p=0;p<3;++p) {
+        if (!pond_n[p] || x<pond_bounds[p].left || x>pond_bounds[p].right ||
+            y<pond_bounds[p].top || y>pond_bounds[p].bottom) continue;
+        float local=pond_depth(p,x,y);
+        if (local>d) d=local;
+    }
     /* A rounded bank: smoothstep from the lawn down to the waterline,
      * then a shelf that eases into the deep. */
     if (d > 0) { float t = d > 12 ? 1 : d / 12; h = -4 - 11 * t * (2 - t); }
@@ -1017,10 +1041,18 @@ static void pond_floor(void)
             if (pond_sec[p][i].r > x1) x1 = (float)pond_sec[p][i].r;
         }
         begin_object(O_GROUND, x0, y0, x1, y1, -4);
-        material(H3T_NONE, M_OPAQUE, RAMP(SKY,6), 64);
         float up[3] = {0, 0, 1};
+#ifndef HOOF_PVR_FIELD
+        material(H3T_NONE, M_OPAQUE, RAMP(SKY,6), 64);
         P3 f[4] = {{x0-400,y0-900,-260}, {x1+400,y0-900,-260}, {x1+400,y1+60,-260}, {x0-400,y1+60,-260}};
         poly(f, 4, up, 1);
+#endif
+        /* This oversized GS reflection backdrop extends as much as 900
+         * world units past the shoreline. On pinned Flycast the opaque
+         * PVR backdrop covers nearer land and cottage walls despite their
+         * higher inverse depth. Use the sky already behind the scene
+         * as the PVR reflection background; keep the bounded water and
+         * actual reflective geometry in both renderers. */
         /* The water surface over the whole pond. */
         material(H3T_WATER, M_WATER, RAMP(SKY,4), 48);
         P3 w[4] = {{x0-4,y0-4,-4}, {x1+4,y0-4,-4}, {x1+4,y1+4,-4}, {x0-4,y1+4,-4}};
@@ -1111,6 +1143,7 @@ unsigned h3_field_init(unsigned tbp_base, uint64_t zbuf_reg)
         if (pond_n[p] > 16) pond_n[p] = 16;
         for (unsigned s = 0; s < pond_n[p]; ++s)
             hoof_park_pond_section(p, s, &pond_sec[p][s].y, &pond_sec[p][s].l, &pond_sec[p][s].r);
+        bounds_pond(p);
     }
     world.n = 0; object_count = 0; pool = &world; glow_count = 0;
     outer_ground();
@@ -1312,14 +1345,15 @@ static void draw_pool(H3Packet *p, const Pool *pl, int mode_from, int mode_to)
 static int box_inside(const Object *o)
 {
     if (o->z0 > o->z1) return 0;
-    for (int k = 0; k < 8; ++k) {
-        CV c;
-        c.vx = (k & 1 ? o->x1 : o->x0) - cam_x;
-        c.d = cam_y - (k & 2 ? o->y1 : o->y0);
-        c.vy = cam_z - (k & 4 ? o->z1 : o->z0);
-        for (int pl = 0; pl < 5; ++pl)
-            if (plane(&c, pl) < 1.0f) return 0;
-    }
+    /* All four side planes have positive depth coefficients on both
+     * backends. Test their minimum support corners at the nearest depth.
+     * Choose the low/high x or z by the sign of that plane's axis term. */
+    CV c = {.d = cam_y - o->y1, .vx = o->x0 - cam_x, .vy = cam_z - o->z1};
+    if (plane(&c, 0) < 1.0f || plane(&c, 1) < 1.0f) return 0;
+    c.vx = o->x1 - cam_x;
+    if (plane(&c, 2) < 1.0f || plane(&c, 3) < 1.0f) return 0;
+    c.vy = cam_z - o->z0;
+    if (plane(&c, 4) < 1.0f) return 0;
     return 1;
 }
 
@@ -1386,8 +1420,9 @@ static void sky(H3Packet *p, const H3View *v)
     h3_ad(p, H3_ALPHA, h3_alpha(0, 1, 0, 1, 0));
     h3_begin(p, H3_SPRITE | H3_TME | H3_ABE);
     for (int i = 0; i < 7; ++i) {
-        float w = 120 + (i * 53 % 90), h = w * 0.36f;
-        float x = fmodf(i * 211.0f + v->clock * 0.12f * (1 + i % 3) - cam_x / (10.0f + i * 3), H3_W + 300) - 150;
+        float w = h3_cloud_width((unsigned)i), h = w * 0.36f;
+        float x = h3_cloud_x((unsigned)i, v->clock, cam_x);
+        if (x >= H3_W || x + w <= 0.0f) continue;
         float y = H3_VIEW_TOP + 6 + (i * 37 % 52);
         H3Vert a = {x, y, 0, 0, 1, 0, dusk ? 230 : 128, dusk ? 140 : 128, dusk ? 170 : 132, 128, 255};
         H3Vert b = a; b.x = x + w; b.y = y + h; b.s = 1; b.t = 1;
@@ -1404,9 +1439,10 @@ static void sky(H3Packet *p, const H3View *v)
             hc[k] = (uint8_t)((fog[k] * (layer ? 3 : 5) + (k == 1 ? far_col + 20 : far_col) * (layer ? 5 : 3)) / 8);
             lc[k] = (uint8_t)((fog[k] * 6 + hc[k] * 2) / 8);
         }
+        float origin = -16 + shift;
+        float h0 = (layer ? 18 : 30) + (layer ? 10 : 16) * sinf(origin * (layer ? 0.011f : 0.006f)) + 7 * sinf(origin * 0.029f + layer);
         for (int x = -16; x < H3_W + 16; x += 16) {
-            float wx0 = x + shift, wx1 = x + 16 + shift;
-            float h0 = (layer ? 18 : 30) + (layer ? 10 : 16) * sinf(wx0 * (layer ? 0.011f : 0.006f)) + 7 * sinf(wx0 * 0.029f + layer);
+            float wx1 = x + 16 + shift;
             float h1 = (layer ? 18 : 30) + (layer ? 10 : 16) * sinf(wx1 * (layer ? 0.011f : 0.006f)) + 7 * sinf(wx1 * 0.029f + layer);
             float base = HY + 3;
             H3Vert a = {(float)x, base - h0, 0, 0, 1, 1, hc[0], hc[1], hc[2], 128, 255};
@@ -1415,6 +1451,7 @@ static void sky(H3Packet *p, const H3View *v)
             H3Vert d = {(float)x, base, 0, 0, 1, 1, lc[0], lc[1], lc[2], 128, 255};
             h3_vert(p, &a); h3_vert(p, &b); h3_vert(p, &c2);
             h3_vert(p, &a); h3_vert(p, &c2); h3_vert(p, &d);
+            h0 = h1;
         }
     }
 }
@@ -1464,21 +1501,32 @@ static void billboard(int tex, float x, float y, float z, float w, float h, floa
     for (int i = 0; i < 4; ++i) dyn_light(p[i].c, r, g, b, a);
     emit_tri(&p[0], &p[1], &p[2]); emit_tri(&p[0], &p[2], &p[3]);
 }
+/* Follow the actual height at all corners instead of a horizontal sheet.
+ * Shared samples and the same diagonal meet exactly in the two triangles;
+ * the slight lift keeps the decal on top of the sampled park surface. */
+static void decal_corners(WV p[4], float x, float y, float rx, float ry, float bias)
+{
+    p[0]=(WV){x-rx,y-ry,0,0,0,{{0}}};
+    p[1]=(WV){x+rx,y-ry,0,1,0,{{0}}};
+    p[2]=(WV){x+rx,y+ry,0,1,1,{{0}}};
+    p[3]=(WV){x-rx,y+ry,0,0,1,{{0}}};
+    for (int i=0;i<4;++i) p[i].z=ground(p[i].x,p[i].y)+bias;
+}
+
 static void blob_shadow(float x, float y, float rx, float ry, int a)
 {
+    if (rx<=0 || ry<=0) return;
     cur_tex = H3T_BLOB; cur_mode = M_DECAL;
-    float z = ground(x, y) + 0.8f;
-    WV p[4] = {{x - rx, y - ry, z, 0, 0, {{0}}}, {x + rx, y - ry, z, 1, 0, {{0}}},
-               {x + rx, y + ry, z, 1, 1, {{0}}}, {x - rx, y + ry, z, 0, 1, {{0}}}};
+    WV p[4];
+    decal_corners(p,x,y,rx,ry,0.8f);
     for (int i = 0; i < 4; ++i) dyn_light(p[i].c, 0, 0, 0, a);
     emit_tri(&p[0], &p[1], &p[2]); emit_tri(&p[0], &p[2], &p[3]);
 }
 static void light_pool(float x, float y, float r, int strength)
 {
     cur_tex = H3T_GLOW; cur_mode = M_ADD;
-    float z = ground(x, y) + 1.0f;
-    WV p[4] = {{x - r, y - r*0.7f, z, 0, 0, {{0}}}, {x + r, y - r*0.7f, z, 1, 0, {{0}}},
-               {x + r, y + r*0.7f, z, 1, 1, {{0}}}, {x - r, y + r*0.7f, z, 0, 1, {{0}}}};
+    WV p[4];
+    decal_corners(p,x,y,r,r*0.7f,1.0f);
     for (int i = 0; i < 4; ++i) dyn_light(p[i].c, 255, 170, 90, strength);
     emit_tri(&p[0], &p[1], &p[2]); emit_tri(&p[0], &p[2], &p[3]);
 }
@@ -1487,25 +1535,38 @@ static void waterwheel(unsigned clock)
 {
     enum { BACK = 294, FRONT = 310, R = 32 };
     float phase = (float)((clock >> 1) & 63u) * 6.2831853f / 64.0f;
+    /* Identical angle samples are used by both rims and the reflection.
+     * Keep both angle expressions: reassociating a1 with the next a0 can
+     * change floating rounding and subtly alter clip-plane vertices. */
+    struct { float c0, s0, c1, s1, hubc, hubs, spkc, spks, paddc, padds; } rim[16];
+    for (int j = 0; j < 16; ++j) {
+        float a0 = phase + j * 0.3927f, a1 = a0 + 0.3927f;
+        rim[j].c0 = cosf(a0); rim[j].s0 = sinf(a0);
+        rim[j].c1 = cosf(a1); rim[j].s1 = sinf(a1);
+        if (!(j & 1)) {
+            rim[j].hubc = cosf(a0+0.15f); rim[j].hubs = sinf(a0+0.15f);
+            rim[j].spkc = cosf(a0+0.08f); rim[j].spks = sinf(a0+0.08f);
+            rim[j].paddc = cosf(a0+0.2f); rim[j].padds = sinf(a0+0.2f);
+        }
+    }
     for (int m = 0; m < 2; ++m) {
         mirror = m;
         material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,4), 24);
         for (int plane = 0; plane < 2; ++plane) {
             float y = plane ? FRONT : BACK;
             for (int j = 0; j < 16; ++j) {
-                float a0 = phase + j * 0.3927f, a1 = a0 + 0.3927f;
-                P3 p0 = {145 + cosf(a0)*R, y, 28 + sinf(a0)*R}, p1 = {145 + cosf(a1)*R, y, 28 + sinf(a1)*R};
-                P3 q0 = {145 + cosf(a0)*(R-4), y, 28 + sinf(a0)*(R-4)}, q1 = {145 + cosf(a1)*(R-4), y, 28 + sinf(a1)*(R-4)};
+                P3 p0 = {145 + rim[j].c0*R, y, 28 + rim[j].s0*R}, p1 = {145 + rim[j].c1*R, y, 28 + rim[j].s1*R};
+                P3 q0 = {145 + rim[j].c0*(R-4), y, 28 + rim[j].s0*(R-4)}, q1 = {145 + rim[j].c1*(R-4), y, 28 + rim[j].s1*(R-4)};
                 quad_n(p0, p1, q1, q0, 0, 1, 0);
                 if (plane && !(j & 1)) {
-                    P3 h0 = {145 + cosf(a0)*3, y, 28 + sinf(a0)*3}, h1 = {145 + cosf(a0+0.15f)*3, y, 28 + sinf(a0+0.15f)*3};
-                    P3 s1 = {145 + cosf(a0+0.08f)*(R-3), y, 28 + sinf(a0+0.08f)*(R-3)};
+                    P3 h0 = {145 + rim[j].c0*3, y, 28 + rim[j].s0*3}, h1 = {145 + rim[j].hubc*3, y, 28 + rim[j].hubs*3};
+                    P3 s1 = {145 + rim[j].spkc*(R-3), y, 28 + rim[j].spks*(R-3)};
                     quad_n(h0, h1, s1, q0, 0, 1, 0);
                 }
                 if (!plane && !(j & 1)) {
                     material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 24);
-                    P3 a = {145 + cosf(a0)*(R+2), BACK, 28 + sinf(a0)*(R+2)}, b = {a.x, FRONT, a.z};
-                    P3 c = {145 + cosf(a0+0.2f)*(R-7), FRONT, 28 + sinf(a0+0.2f)*(R-7)}, d = {c.x, BACK, c.z};
+                    P3 a = {145 + rim[j].c0*(R+2), BACK, 28 + rim[j].s0*(R+2)}, b = {a.x, FRONT, a.z};
+                    P3 c = {145 + rim[j].paddc*(R-7), FRONT, 28 + rim[j].padds*(R-7)}, d = {c.x, BACK, c.z};
                     quad_auto(a, b, c, d);
                     material(H3T_WOOD, M_OPAQUE, RAMP(WOOD,4), 24);
                 }

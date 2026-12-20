@@ -394,7 +394,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mode: ${{ fromJSON(github.ref_name == 'dot/hoof-ps2-native' && '["stable","native","native-480p"]' || '["stable"]') }}
+        mode: ${{ fromJSON(github.ref_name == 'dot/hoof-ps2-native' && '["stable","native","native-480p"]' || (github.ref_name == 'dot/hoof-bip16' || github.ref_name == 'dot/hoof-bip17') && '["stable","gs","gs-480p"]' || '["stable"]') }}
     runs-on: ubuntu-24.04
     needs: [hoof-elf]
     # Keep the full 637 seconds of input waits even on a cold Flatpak install.
@@ -408,7 +408,7 @@ jobs:
       - name: Retrieve the Hoof disc compiled in this workflow
         uses: actions/download-artifact@v4
         with:
-          name: ${{ matrix.mode == 'stable' && 'hoof-ps2' || 'hoof-ps2-native' }}
+          name: ${{ startsWith(matrix.mode, 'native') && 'hoof-ps2-native' || 'hoof-ps2' }}
           path: ps2/build/hoof-release
       - name: Restore the verified emulator
         id: play
@@ -466,7 +466,7 @@ jobs:
           fi
       - name: Play Hoof from disc and recover the same walk after reboot
         env:
-          HOOF_ISO: ${{ matrix.mode == 'native-480p' && 'hoof_ps2_native_480p.iso' || matrix.mode == 'native' && 'hoof_ps2_native.iso' || 'hoof_ps2.iso' }}
+          HOOF_ISO: ${{ matrix.mode == 'gs-480p' && 'hoof_ps2_480p_gs.iso' || matrix.mode == 'gs' && 'hoof_ps2_gs.iso' || matrix.mode == 'native-480p' && 'hoof_ps2_native_480p.iso' || matrix.mode == 'native' && 'hoof_ps2_native.iso' || 'hoof_ps2.iso' }}
         run: |
           # Keep the verified keyboard-repeat setting across separate Play! boots.
           dbus-run-session -- xvfb-run -a -s '-screen 0 1024x768x24 -noreset' python3 ps2/tests/hoof_play.py \

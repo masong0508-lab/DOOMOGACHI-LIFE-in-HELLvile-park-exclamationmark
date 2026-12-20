@@ -16,7 +16,7 @@ name: CI
 on:
   push:
     # Main produces canonical builds; the Hoof test branch runs the PS1 disc gates.
-    branches: [main, dot/hoof-console-gpu]
+    branches: [main, dot/hoof-console-gpu, dot/hoof-bip16, dot/hoof-bip16-ps1-offset, dot/hoof-bip17]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -48,7 +48,7 @@ defaults:
 jobs:
   # --------------------------------------------------------------------------
   core:
-    if: github.event_name != 'push' || github.ref != 'refs/heads/dot/hoof-console-gpu'
+    if: github.event_name != 'push' || !startsWith(github.ref, 'refs/heads/dot/hoof-')
     name: Core (native tests, sanitizers, xcheck, check-gen)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -151,7 +151,7 @@ jobs:
   # The complete host suite builds its own core objects. Run it concurrently
   # so the native/sanitizer/cross-compiler job keeps its 30-minute budget.
   dc_host:
-    if: github.event_name != 'push' || github.ref != 'refs/heads/dot/hoof-console-gpu'
+    if: github.event_name != 'push' || !startsWith(github.ref, 'refs/heads/dot/hoof-')
     name: Dreamcast host tests (graphics, VMU, audio, FMV)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -189,7 +189,7 @@ jobs:
 
   # --------------------------------------------------------------------------
   gba:
-    if: github.event_name != 'push' || github.ref != 'refs/heads/dot/hoof-console-gpu'
+    if: github.event_name != 'push' || !startsWith(github.ref, 'refs/heads/dot/hoof-')
     name: GBA ROM + headless mGBA tests
     runs-on: ubuntu-24.04
     timeout-minutes: 30
@@ -1012,7 +1012,7 @@ jobs:
   # The trailer only re-renders when something it is built from changed (or on
   # a manual run). Plain git, no third-party path-filter action.
   changes:
-    if: github.event_name != 'push' || github.ref != 'refs/heads/dot/hoof-console-gpu'
+    if: github.event_name != 'push' || !startsWith(github.ref, 'refs/heads/dot/hoof-')
     name: Detect trailer changes
     runs-on: ubuntu-24.04
     timeout-minutes: 5
