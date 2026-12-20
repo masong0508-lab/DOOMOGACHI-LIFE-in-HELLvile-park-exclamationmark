@@ -45,7 +45,11 @@ with drifting clouds and two ranges of hills, distance fog, soft roof and tree s
 in the ponds, and lamp light at dusk. Residents are 2x (Scale2x) billboards with contact shadows. The HUD
 bars of the indexed frame sit above and below the field at 2x. The shipped disc still uses the indexed
 field: on Play! the GS field ran the game at about half speed (Dec 19), below the 30 ticks a second every
-screen must hold. CI builds both discs and reports the GS disc's walking speed. `make -C ps2 test-hoof` renders eleven views through a
+screen must hold. CI builds both discs and reports the GS disc's walking speed. On the GS field the
+camera orbits: the right stick or L2/R2 turn it, holding Square makes the D-pad orbit and tilt and L1/R1 zoom,
+and a tap of Square or R3 returns it behind the walker ([controls](../sequel/slice/README.md)). The host
+preview adds sixteen turned, tilted and zoomed views and the park's four edges (worst 10,005 triangles,
+within the 12,000 budget). `make -C ps2 test-hoof` renders eleven views through a
 host software GS that reads the real GIF packets and checks them against the triangle and packet budgets;
 the previews land in `build/hoof/tests/gs/` (old field left, GS field right).
 
@@ -62,7 +66,7 @@ For progressive displays, run `make -C ps2 hoof-disc PS2_VIDEO=480p` to build
 transport tests with a native C compiler.
 
 Cross enters the district and performs the nearby activity. The D-pad or left
-stick walks, Select toggles the street view and overhead map, and Circle opens
+stick walks, Select cycles the raised and lower street views and the overhead map, and Circle opens
 the notebook. At home, L1 switches resident and R1 rests. Start saves to the
 first memory card. The two 512-byte field records live in
 `mc0:/HOOF/FIELDA` and `mc0:/HOOF/FIELDB`. The GS shows the 240×160

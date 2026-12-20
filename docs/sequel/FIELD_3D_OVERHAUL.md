@@ -97,3 +97,28 @@ cost 1.1 ms. On the other ports the pair paint covers pixels where x+y is even, 
 The avenue now has about 4 ms of mean headroom on its heaviest leg and spike frames reach
 35 ms (33.5 ms at the start), so further shared work should be near free.
 Sheet: `/tmp/claude-0/s/714817622532/scratchpad/field3d/sheet-round2.png` (phase 1 | round 2).
+
+## Camera controls (December 20, 2026)
+
+Owner's ask: a controllable camera on the PlayStation ports of the sequel, and only two
+views (raised and lower) on the handhelds. Controls: `sequel/slice/README.md`.
+
+* Software field (`park_view.c`): the lower view is a 146-unit arm 54 up (PS2 lens: 162 and
+  58) with the horizon 24 rows lower; the skyline strip moves down with the far edge of
+  the land and the extra rows are open sky. The walker pose scales by the arm ratio. The
+  horizon is now a variable: +0.1 ms on the GBA raised view.
+* field3d (`f3_field.c`, PS2 and Dreamcast): `F3View` carries yaw, tilt and zoom. 0, 0, 0
+  takes the old north-up code paths exactly. A turned lens uses camera rows (yaw, then
+  pitch = elevation minus the chase elevation, so the walker keeps its place on screen),
+  box supports for the frustum and box-inside tests, the horizontal distance ahead for the
+  level-of-detail swaps, and a lens-to-walker segment test (feet and head) instead of the
+  north-up occlusion rules. Billboards and tufts face the lens. The hills now have whole
+  waves per turn (n / FOCAL a pixel) so an orbit wraps without a seam. Side woodland cards
+  gained a crossing card and a south ring closes the view south.
+* PS1 GTE field (`p3_*.c`): the same camera in integer maths, one GTE rotation a frame.
+  The low tilt stops at 14 degrees (faces crossing the near plane are dropped). The side
+  woodland cards stand at 45 degrees and a single object holds the south ring, because the
+  world tables had no room for more objects.
+
+Captures: `/tmp/claude-0/s/714817622532/scratchpad/camera/` (gba-raised-lower.png,
+ps2-gs-orbit.png, ps2-gs-edges.png, dc-pvr-orbit.png, ps1-gte3d-orbit.png).

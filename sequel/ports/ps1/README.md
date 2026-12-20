@@ -7,10 +7,20 @@ This standalone NTSC disc plays the two-resident field study in the shared seque
 | D-pad or left analog stick | Walk |
 | Cross (A) | Interact or confirm |
 | Circle (B) | Open or close the notebook |
-| Select | Toggle the perspective field and map overview |
+| Select | Cycle the field view: raised, lower, then the map overview |
+| Right stick, L2 / R2 | GTE field only: orbit and tilt the camera |
+| Square (hold) + D-pad / L1 / R1 | GTE field only: orbit and tilt / zoom; tap Square or R3 to reset behind the walker |
 | L1 | Switch residents at home |
 | R1 | Rest at home |
 | Start | Save |
+
+The default (soft) disc has the raised and lower views. The GTE field
+(`-DHOOF_PS1_FIELD=gte3d`) has the orbit camera of the
+[controls table](../../slice/README.md): one GTE rotation per frame, the
+same cull rules turned with it, and tilt from 14 to 55 degrees (the GPU field
+drops faces that cross the near plane, so the lens stays higher than on the PS2).
+On PCSX-Redux the GTE disc measured 29.35 frames a second at home with the chase
+camera (29.51 before) and 21–23 with the camera turned or lowered: it stays opt-in.
 
 After filing the shelter relief receipt, **Cross at home** opens Home Together.
 Choose supper, the usual routine, or Maybe tomorrow with Up/Down and Cross.

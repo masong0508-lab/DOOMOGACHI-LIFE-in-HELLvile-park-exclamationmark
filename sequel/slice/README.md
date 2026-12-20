@@ -28,12 +28,24 @@ On GBA, press **A** or **START** at the title to begin or continue. A new househ
 | Control | In the district |
 | --- | --- |
 | D-pad | Walk. The upper bar names the current station and resident. The lower bar shows the next objective and its compass bearing. |
-| SELECT | Switch between the perspective field and an overhead map at your current position. Movement and station controls work in either view. |
+| SELECT | Cycle the view: raised (the chase view), lower (a closer, lower view over the shoulder with more sky) and the overhead map at your current position. The bottom bar names the next view. Movement and station controls work in every view. |
 | A | Perform the activity shown at the station. Relief stops open a two-page scene; read on with A, then confirm the named action on the second page. After filing the relief receipt, A at home opens Home Together, at the market opens its food counter, and at Park Lab opens its work desk. Release and press again for a separate input. |
 | B | Open or close the shared notebook anywhere. Inside, Left opens the household overview and returns to the case file. A switches between the case file and collection. R opens the Parks work order; press R again for the case file. |
 | L | Switch between Riley and Jules at home. Deliver a carried specimen or linen bundle before switching. |
 | R | Spend one household day at home. The residents follow their routines using their current needs and shared resources. At the bandstand after completing the relief order, read the shelter follow-up. |
 | START | Save progress to cartridge flash. Save before quitting, including after filing the report. |
+
+On GBA the camera has exactly these two views. Over the 20 timed district-walk legs (Riley and Jules), mean frame work is 27.0 ms raised and 25.8 ms lower against a 33.3 ms budget; the heaviest leg averages 30.2 ms raised and 28.3 ms lower, and every leg draws 30.0 frames a second. The lower view adds 672 bytes of EWRAM (its scaled walker pose).
+
+**Camera on the 3D fields.** The PS2 GS field, the Dreamcast PVR field and the PS1 GTE field (each opt-in, see the port pages) have a camera you control. Walking is camera-relative: Up walks away from the camera, turned to the park's nearest axis and kept while you hold a direction. The camera never goes under the ground; a building or tree between the camera and the walker is hidden, as is one round the camera. The choice lasts for the session; it is not saved.
+
+| Control | 3D field camera |
+| --- | --- |
+| Right analog stick | Orbit (left/right) and tilt (up looks up, from a high view down to a low view over the shoulder). PS1 DualShock, PS2 DualShock 2, and Dreamcast pads with a second stick. |
+| L2 / R2 | Orbit left / right (PlayStation). |
+| Hold Square (X on Dreamcast) | The D-pad orbits (Left/Right) and tilts (Up/Down); L1 / R1 (the triggers on Dreamcast) zoom in and out. Walking and station controls wait while it is held. |
+| Tap Square (X on Dreamcast), or R3 | Swing the camera back behind the walker at the chase height and distance. |
+| SELECT (Y on Dreamcast) | The same cycle as above: lower swings the camera down over the shoulder, the map follows, and leaving the map returns to the chase height, keeping the turn. |
 
 The GBA controller test measured 30.0–30.2 drawn frames per second across 26 third-person walking segments. Riley and Jules each walked from home past the bandstand to the lab, crossed the sloping basin, and returned through the park. Drawing adjoining stretches of level ground together reduced mean frame work from 21.37 to 20.30 ms across these walks. All 544 moving frames captured for comparison matched pixel for pixel. [Terrain measurements](../../docs/benchmarks/hoof-field-terrain-batching-2026-12-03.json) · [Route timings, audio and screenshot hashes](../../docs/benchmarks/hoof-field-collection-studio-gba.json)
 

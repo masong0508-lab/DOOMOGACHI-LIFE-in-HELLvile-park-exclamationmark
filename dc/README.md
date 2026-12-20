@@ -34,7 +34,7 @@ The 240×160 picture is shown at exactly 2× (480×320, every pixel a 2×2 block
 * `make -C dc hoof-tour` builds a disc that shows the PS2 preview's twelve views (old field, then PVR field) and logs each view's SH4 time; `build/hoof-tour/shots/sheet.png` pairs them.
 * `make -C dc/tests/hoof_pvr test` drives field3d on the host with the Dreamcast's build options and checks every pass, the guard band, the TA vertex budget and the mesh's RAM.
 
-Walk through United Park with the D-pad or stick, press A at a field station or specimen marker, and use B to open the shared notebook. START saves. Y switches between the perspective park and its overhead map. START+Y also works. At home, the left trigger switches resident and the right trigger rests.
+Walk through United Park with the D-pad or stick, press A at a field station or specimen marker, and use B to open the shared notebook. START saves. Y cycles the raised and lower park views and the overhead map. START+Y also works. On the PVR field the camera orbits: hold X and use the D-pad to orbit and tilt and the triggers to zoom; tap X to swing it back behind the walker; a pad with a second stick orbits with it ([controls](../sequel/slice/README.md)). Turned and walking on Flycast it held 301 ticks in 600 video frames (worst tick 20.4 ms). At home, the left trigger switches resident and the right trigger rests.
 
 After filing the relief receipt, A at home opens Home Together. Up/Down selects
 supper, the usual routine, or Maybe tomorrow; A chooses and B cancels. Supper
