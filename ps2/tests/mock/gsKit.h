@@ -7,7 +7,13 @@ typedef uint16_t u16;
 typedef uint32_t u32;
 typedef uint64_t u64;
 
+#ifdef PS2_TOWN_GS
+typedef struct { int Width, Height, ZBuffering; u32 ZBuffer, PSMZ; } GSGLOBAL;
+enum { GS_SETTING_ON=1 };
+u64 *gsKit_heap_alloc_dma(GSGLOBAL *gs, int n, int bytes);
+#else
 typedef struct { int Width, Height; } GSGLOBAL;
+#endif
 typedef struct { int Width, Height, PSM, Filter, ClutPSM, ClutStorageMode; u32 *Mem, *Clut; u32 Vram, VramClut, TBW; } GSTEXTURE;
 
 enum { GS_PSM_T8 = 19, GS_PSM_CT32 = 0, GS_PSM_CT16 = 2, GS_CLUT_STORAGE_CSM1 = 0, GS_CLUT_PALLETE = 1, GS_CLUT_NONE = 0, GS_FILTER_NEAREST = 0, GSKIT_ALLOC_USERBUFFER = 1, GS_CMODE_CLAMP = 1 };

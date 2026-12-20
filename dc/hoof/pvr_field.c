@@ -129,7 +129,8 @@ void h3_begin(H3Packet *p, unsigned mode)
             bound->w, bound->h, bound->ptr, linear ? PVR_FILTER_BILINEAR : PVR_FILTER_NONE);
     } else pvr_poly_cxt_col(&cx, hw_list[list]);
     cx.depth.comparison = PVR_DEPTHCMP_GEQUAL;
-    cx.depth.write = !no_z;
+    /* The PVR header stores the disable bit, so zero writes depth. */
+    cx.depth.write = no_z ? PVR_DEPTHWRITE_DISABLE : PVR_DEPTHWRITE_ENABLE;
     cx.gen.culling = PVR_CULLING_NONE;
     cx.gen.shading = true;
     cx.gen.fog_type = PVR_FOG_DISABLE;
@@ -211,4 +212,47 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int supplied,
     pending = 0;
     hoof_park_view_soft(x, y, resident, supplied, route_stage, call_stage, escorting,
                         facing, housemate, play, lift);
+}
+
+/* Static faces wholly inside the field can use native UVs. The PVR does
+ * perspective correction itself. Bypass the GS round trip and strip
+ * shared diagonals so each corner is transformed only once per quad. */
+#include "pvr_mesh.h"
+static inline void mesh_vertex(pvr_vertex_t *out, const HoofMeshVertex *w, unsigned flag,
+                               int dusk, float cx, float cy, float cz)
+{
+    float d = cy - w->y, q = 1.0f / d;
+    const uint8_t *c = w->c[dusk];
+    unsigned r=c[0], g=c[1], b=c[2];
+    if (bound) { r=dc_hoof_double(r); g=dc_hoof_double(g); b=dc_hoof_double(b); }
+    unsigned rgb = (r<<16) | (g<<8) | b, add = 0;
+    if (d > 330.0f) {
+        unsigned f = d >= 1400.0f ? 40u : (unsigned)(255.0f-(d-330.0f)*(215.0f/1070.0f));
+        rgb = dc_hoof_modulate(rgb, f);
+        add = dc_hoof_modulate(tint,255-f);
+    }
+    out->flags = flag;
+    out->x = (2*HOOF_DC_X + 392.0f*(480.0f/H3_W)) + (w->x-cx)*(312.0f*480/H3_W)*q;
+    out->y = (2*(HOOF_DC_Y+15) + (134.0f-H3_VIEW_TOP)*(218.0f/(H3_VIEW_BOTTOM-H3_VIEW_TOP))) +
+             (cz-w->z)*(312.0f*218/(H3_VIEW_BOTTOM-H3_VIEW_TOP))*q;
+    out->z = dc_hoof_z(q); out->u = w->u; out->v = w->v;
+    out->argb = (dc_hoof_double(c[3]) << 24) | rgb;
+    out->oargb = add;
+}
+
+void dc_hoof_mesh_run(H3Packet *p, const HoofMeshVertex *v, const uint8_t *paired,
+                      unsigned faces, int dusk, float cx, float cy, float cz)
+{
+    for (unsigned i=0; i<faces; ) {
+        unsigned quad = paired[i];
+        Cmd *cmd = reserve(p,3+quad);
+        if (!cmd) return;
+        /* BACD preserves the A-C diagonal of ABC + ACD. No face culling. */
+        for (unsigned j=0;j<3+quad;++j) {
+            unsigned k = !quad ? j : j<2 ? 1-j : j==2 ? 2 : 5;
+            mesh_vertex(&cmd[j].v,&v[i*3+k],j==2+quad ? PVR_CMD_VERTEX_EOL : PVR_CMD_VERTEX,
+                        dusk,cx,cy,cz);
+        }
+        i += 1+quad;
+    }
 }

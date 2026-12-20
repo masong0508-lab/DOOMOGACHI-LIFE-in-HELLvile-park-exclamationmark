@@ -162,11 +162,11 @@ static int hearts(void)
     return n;
 }
 
-static int nests_flagged(void)
+/* A cleared street is not a cleared Breach. Rivet calls on the second
+ * rescue, even if the player fought all four street battles first. */
+static int rivet_due(void)
 {
-    int k, n = 0;
-    for (k = 0; k < STORY_NESTS; k++) n += has(SF_NEST0 + k);
-    return n;
+    return hearts() == 2 && !has(SF_RIVET_UPGRADE);
 }
 
 /* ---- derived state: what every episode before the current one left ---------------- */
@@ -347,7 +347,7 @@ static void nest_heart(int nest)
     }
     if (hearts() == STORY_NESTS && ep() == E33) finish();
     else {
-        if (nests_flagged() == 2 && !has(SF_RIVET_UPGRADE)) conv(SCR_S33_RIVET_CALL);
+        if (rivet_due()) conv(SCR_S33_RIVET_CALL);
         story_objective_refresh();
         ow_refresh_cast();
     }
@@ -594,8 +594,9 @@ static int npc(int id)
         if (k >= 0) { retry_breach = (uint8_t)nest_lv(k); retry_choice(); return 1; }
         if (id == ID_RIVET && !has(SF_RIVET_UPGRADE)) {
             flag(SF_RIVET_UPGRADE);
-            conv(SCR_S33_RIVET_UPGRADE);
-            story_push_scene(&SCENE_WORKSHOP, 0, PEND_WORKSHOP, CTX_FREE, 0);
+            story_objective_refresh();
+            ow_refresh_cast();
+            conv(SCR_S33_RIVET_UPGRADE); /* the invitation precedes the workshop */
             return 1;
         }
         if (id == ID_MAYOR) return idle(id, SCR_S33_MAYOR_IDLE);
@@ -755,7 +756,8 @@ static int trigger(int tag)
     case STORY_TAG_EVENT_SPIRE:
         if (e == E36) { conv(SCR_S36_BASE); return 1; }
         if (e >= E33 && e < E36) {
-            story_say(NAR, "(The cloud tower is sealed by a wall of screaming vapor. The nests first!)");
+            /* After the last nest, direct the player to the actual block. */
+            story_say(NAR, ch34_objective());
             return 1;
         }
         break;
@@ -899,7 +901,7 @@ void ch34_resume(const StoryPending *p, int result)
     case PEND_PET:
         if (p->extra == X_PETBOSS && e == E45) {
             story_set_step(3);
-            conv(SCR_S45_TURN);
+            story_conv_arg(SCR_S45_TURN, 0, result); /* v1: full calm or a helping hand */
             conv_cb(SCR_S45_FINE, CB_C34_FINISH);
         }
         break;
@@ -989,7 +991,7 @@ const char *ch34_objective(void)
     case E33:
         for (k = 0; k < STORY_NESTS; k++)
             if (has(SF_NEST0 + k) && !heart(k)) return obj(TXT_O33_HEART, 0);
-        if (nests_flagged() == 2 && !has(SF_RIVET_UPGRADE)) return obj(TXT_O33_RIVET, 0);
+        if (rivet_due()) return obj(TXT_O33_RIVET, 0);
         return obj(TXT_O33_NESTS, hearts());
     case E34: case EF3: return obj(TXT_O34_FOUNTAIN, 0);
     case E35: return obj(TXT_O35_RITES, has(SF_C3_EXO0) + has(SF_C3_EXO0 + 1));
@@ -1048,6 +1050,10 @@ static Target target(void)
                 AT(nest_host[k], MAPID_HAHALAND_INVADED, nest_hx[k], nest_hy[k]);
                 return t;
             }
+        if (rivet_due()) {
+            AT(ID_RIVET, MAPID_HAHALAND_INVADED, 53, 10);
+            break;
+        }
         for (k = 0; k < STORY_NESTS; k++)
             if (!has(SF_NEST0 + k)) {
                 int cx, cy;
@@ -1191,7 +1197,7 @@ int ch34_cast(int map, StoryNpcSpot *out, int max)
             y = nest_hy[k];
         }
         if (id == t.id && map == t.map) fl |= NPCF_MAIN;
-        if (e == E33 && id == ID_RIVET && !has(SF_RIVET_UPGRADE)) fl |= NPCF_SIDE;
+        else if (e == E33 && id == ID_RIVET && !has(SF_RIVET_UPGRADE)) fl |= NPCF_SIDE;
         out[n].id = (int16_t)id;
         out[n].x = (uint8_t)x;
         out[n].y = (uint8_t)y;

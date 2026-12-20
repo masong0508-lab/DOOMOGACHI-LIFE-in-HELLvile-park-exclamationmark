@@ -299,6 +299,7 @@ hoof-field-capture: $(CDI) $(BUILD)/hoof.nm
 	    --run-dir $(BUILD)/field-capture-run --script $(DC)/hoof/field.txt \
 	    --shots $(BUILD)/field-capture --timeout 300 >$(BUILD)/field-capture.log 2>&1 || \
 	    { tail -80 $(BUILD)/field-capture.log; exit 1; }
+	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --sync --run-dir $(BUILD)/pond-capture-run --script $(DC)/hoof/pond_capture.txt --shots $(BUILD)/field-capture --timeout 300 >$(BUILD)/pond-capture.log 2>&1 || { tail -80 $(BUILD)/pond-capture.log; exit 1; }
 
 hoof-cadence: $(CDI) $(BUILD)/hoof.nm
 	@test -f "$(FLYCAST)" || { echo "hoof-cadence requires Flycast" >&2; exit 1; }

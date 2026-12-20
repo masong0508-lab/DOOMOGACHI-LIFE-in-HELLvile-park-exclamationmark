@@ -32,7 +32,7 @@ enum {
     C12A_ODDS,        /* v1 = exorcism_odds(Steamy)                            */
     C12A_SOUL_LOST,   /* Sprinklepop's scripted rite: her soul is lost          */
     C12A_CLUE,        /* STRY.clues |= 1 << P; v2 = clues found                */
-    C12A_CLUES,       /* v2 = clues found (0..5)                               */
+    C12A_CLUES,       /* v2 = count, or for P=1..5, was clue P found?         */
     C12A_NIGHT,       /* v2 = 1 at night                                       */
     C12A_PET_FORM,    /* STRY.pet_form |= P (1 nubs, 2 horns)                  */
     C12A_REFRESH,     /* the cast is placed again (after a scripted walk)      */

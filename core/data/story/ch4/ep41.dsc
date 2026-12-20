@@ -106,6 +106,13 @@ script s41_tally_name
 me:
   setf SF_TALLY_THAT_WAS_ME
   befriend tallyworn 3
+  jif SF_STEAMY_LOST cold
+  say nar "You draw a duck in / chalk. Tallyworn adds / a very small towel."
+  jmp answer
+cold:
+  say nar "You write STEAMY below / his name. He puts his / coat over the chalk."
+  say tallyworn SAD "She said she was cold. / I heard her."
+answer:
   [R8]
   say tallyworn LOVE "...Oh.{..} Thank you for / saying it right." [HEART]
   jmp beep

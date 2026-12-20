@@ -200,20 +200,23 @@ static void s_night(ArtImg *im, int f, int n)
         else if (k < 8) PX(sx, sy, RP(RAMP_SKY, 6));
         else PX(sx, sy, RP(RAMP_SKY, 4));
     }
-    /* crescent moon with a halo */
-    for (y = -16; y <= 16; y++)
-        for (x = -16; x <= 16; x++) {
-            int d = art_dist(x * 16, y * 16) / 16;
-            int d2 = art_dist((x - 5) * 16, (y + 3) * 16) / 16;
-            if (d <= 9 && d2 > 8) PX(200 + x, 24 + y, (x + y < -6) ? PAL_WHITE : RP(RAMP_CANDY, 7));
-            else if (d <= 9 && d2 <= 8) continue;
-            else if (d <= 13 && ((x + y) & 1)) PX(200 + x, 24 + y, RP(RAMP_SKY, 2));
+    /* One turn is just 256 columns. Compensate for the projection
+     * here so the edge of the moon reads as a circle in the game. */
+    for (y = -21; y <= 21; y++)
+        for (x = -6; x <= 6; x++) {
+            int d = art_dist(x * 7, y * 2);
+            int notch = art_dist(x * 7 - 9, y * 2 + 6);
+            uint8_t ink = GX(184 + x, 48 + y);
+            if (d <= 28 && notch > 24) ink = RP(RAMP_CANDY, d > 24 ? 6 : 7);
+            else if (d <= 34) ink = RP(RAMP_SKY, 3);
+            else if (d <= 40 && ink < RP(RAMP_SKY, 3)) ink = RP(RAMP_SKY, 2);
+            PX(184 + x, 48 + y, ink);
         }
-    PX(196, 22, RP(RAMP_CANDY, 6)); PX(195, 27, RP(RAMP_CANDY, 6));
     /* shooting star */
     for (i = 0; i < 9; i++) PX(80 + i, 12 + i / 2, i < 6 ? RP(RAMP_SKY, 4 + i / 2) : PAL_WHITE);
     /* dark hills with cosy windows */
     hills(im, 84, 10, 3, 0x444u, RP(RAMP_SKY, 1), RP(RAMP_SKY, 2), 0);
+    park_silhouette(im, RP(RAMP_SKY, 0), RP(RAMP_SKY, 3), RP(RAMP_VAPE, 3), RP(RAMP_CANDY, 5));
     hills(im, 91, 6, 6, 0x555u, RP(RAMP_SKY, 0), RP(RAMP_SKY, 1), 0);
     for (i = 0; i < 12; i++) {
         uint32_t h = art_hash((uint32_t)i, 1u, 0x9174u);

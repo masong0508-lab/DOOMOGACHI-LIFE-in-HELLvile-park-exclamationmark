@@ -9,6 +9,8 @@
  */
 #include "overworld_int.h"
 #include "doomo/talk.h"
+#include "doomo/lang.h"
+#include "story_ch34.h"
 
 enum { QT_STORY, QT_SIDE, QT_ITEMS, QT_MAP, QT_FRIENDS, QT_TROPHIES, QT_COUNT };
 static const char *const tab_names[QT_COUNT] = { "Story", "Side", "Items", "Map", "Friends", "Trophies" };
@@ -123,6 +125,71 @@ static int style_now(void)
     return m == MAPID_HAHALAND_INVADED ? WIN_HELL : m == MAPID_HELLVILE ? WIN_DARK : WIN_CUTE;
 }
 
+/* The case board and other any-order goals use their original saved bits.
+ * A street win only opens a Breach. Mark it with an arrow until the rescue.
+ * Five rows fit below a two-line objective even on the 240x160 screen. */
+typedef struct { const char *en, *es; } TaskLabel;
+static const TaskLabel neighbours[] = {
+    { "Steamy / pond", "Steamy / estanque" }, { "Hattie / open mic", "Hattie / escenario" },
+    { "Grampy / tomatoes", "Grampy / tomates" }
+};
+static const TaskLabel evidence[] = {
+    { "Sandwichy / taste test", "Sandwichy / sabores" },
+    { "Ribbonetta / voices", "Ribbonetta / voces" },
+    { "Bonejangles / photo", "Bonejangles / foto" },
+    { "Cantor / bells at night", "Cantor / de noche" },
+    { "Lulla / drawings", "Lulla / dibujos" }
+};
+static const TaskLabel rescues[] = {
+    { "Plaza / Nana", "Plaza / Nana" }, { "Beach / Pip", "Playa / Pip" },
+    { "Fun Fair", "Feria" }, { "Graveyard / Mayor", "Cementerio / alcalde" }
+};
+static const TaskLabel pumps[] = {
+    { "Clinker", "Clinker" }, { "Ploddy", "Ploddy" }, { "Wheezle", "Wheezle" },
+    { "Haze", "Haze" }, { "Thumpkin", "Thumpkin" }
+};
+static const TaskLabel favours[] = {
+    { "Sootkin / flowers", "Sootkin / flores" }, { "Lady Smog / rite", "Lady Smog / rito" },
+    { "Anvil / forge", "Anvil / forja" }
+};
+static const TaskLabel stalls[] = {
+    { "Nana / cookies", "Nana / galletas" }, { "Wheezle / fishing", "Wheezle / pesca" },
+    { "Shutterbug / photo", "Shutterbug / foto" }, { "Hattie / comedy", "Hattie / comedia" }
+};
+
+static int draw_tasks(int x, int y, const UiStyle *st)
+{
+    const TaskLabel *row;
+    int i, n, step = story_step(), mask = step, ready = 0;
+    switch (story_beat()) {
+    case BEAT_C1_FRIENDS: row = neighbours; n = DOOMO_COUNTOF(neighbours); break;
+    case BEAT_C2_WEIRD:
+        if (step != 1 && step != 2) return 0;
+        mask = story_stry()->clues;
+        row = evidence; n = DOOMO_COUNTOF(evidence); break;
+    case BEAT_C3_NESTS:
+        if (ch34_episode() != BEAT_EP3_3) return 0;
+        mask = story_stry()->nests;
+        for (i = 0; i < STORY_NESTS; i++) ready |= story_flag(SF_NEST0 + i) << i;
+        row = rescues; n = DOOMO_COUNTOF(rescues); break;
+    case BEAT_C4_PRISONERS: row = pumps; n = DOOMO_COUNTOF(pumps); break;
+    case BEAT_C4_HELP:
+        if (ch34_episode() != BEAT_EP4_3 || !step) return 0;
+        mask = story_flag(SF_C4_SOOTKIN) | (story_flag(SF_C4_LADY_SMOG) << 1) |
+               (story_flag(SF_C4_RIVET_HOME) << 2);
+        row = favours; n = DOOMO_COUNTOF(favours); break;
+    case BEAT_C4_FESTIVAL: row = stalls; n = DOOMO_COUNTOF(stalls); break;
+    default: return 0;
+    }
+    for (i = 0; i < n; i++, y += FONT_LINE + 1) {
+        int done = mask & (1 << i);
+        plat_text(x, y, done ? STR_ICON_CHECK : (ready & (1 << i)) ? STR_ICON_ARROW_R : "-",
+                  done ? PAL_UI_MINT_D : PAL_UI_GOLD);
+        ui_text(x + 12, y, lang_get() == LANG_ES ? row[i].es : row[i].en, done ? st->text_dim : st->text);
+    }
+    return 1;
+}
+
 static void draw_story(int x, int y, int w, int h, int style)
 {
     const UiStyle *st = ui_style(style);
@@ -138,6 +205,7 @@ static void draw_story(int x, int y, int w, int h, int style)
     for (i = 0; i < BEAT_COUNT; i++) { total++; if (i < b) done_n++; }
     ui_bar(x, yy, w - 4, 6, done_n, total - 1, PAL_UI_PINK);
     yy += 11;
+    if (draw_tasks(x + 2, yy, st)) return;
     /* this chapter's beats */
     for (i = 0; i < BEAT_COUNT && yy < y + h - 9; i++) {
         static const char *const nice[BEAT_COUNT] = {

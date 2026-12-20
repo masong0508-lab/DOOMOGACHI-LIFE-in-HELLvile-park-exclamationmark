@@ -71,6 +71,9 @@ int  pet_lights_off(void);
 int  pet_is_sick(void);
 /* Result of the last pet_feed(): 1 ate, 0 refused (full / sick / asleep). */
 int  pet_last_fed(void);
+/* Read immediately after the Underbelly care scene. Normal pet visits
+ * and a rescue finished with help both return zero. */
+int  pet_rescue_calm(void);
 /* The line the next evolution would pick right now (a forecast). */
 int  pet_line_forecast(void);
 /* Force the evolution check now (story beats, tests). Returns 1 if the

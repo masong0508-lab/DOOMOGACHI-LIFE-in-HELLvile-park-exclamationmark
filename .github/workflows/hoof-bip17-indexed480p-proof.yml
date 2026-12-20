@@ -1,0 +1,116 @@
+name: Hoof BIP17 indexed 480p exact Play smoke
+on:
+  push:
+    branches: [dot/hoof-bip17-indexed480p-proof]
+    paths: [.github/workflows/hoof-bip17-indexed480p-proof.yml]
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install virtual display, controller and capture tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends xvfb xauth xdotool x11-xserver-utils imagemagick libgl1-mesa-dri libgl1 libegl1 libx11-xcb1
+      - name: Retrieve existing BIP17 build, no rebuild
+        uses: actions/download-artifact@v4
+        with:
+          name: hoof-ps2
+          run-id: 50568608927
+          github-token: ${{ github.token }}
+          path: ps2/build/hoof-release
+      - name: Verify exact indexed progressive ISO
+        run: echo "538a52b6f16f1f587f3f7b52bfc8cc53b47b657091d73b7031aa5807be46c924  ps2/build/hoof-release/hoof_ps2_480p.iso" | sha256sum -c -
+      - name: Restore the verified emulator
+        id: play
+        uses: ./.github/actions/setup-play
+      - name: Prepare Play! for the Hoof cold boots
+        env:
+          PINNED_PLAY: ${{ steps.play.outputs.launcher }}
+        run: |
+          set -eu
+          mkdir -p "$RUNNER_TEMP/hoof-emulator"
+          cd "$RUNNER_TEMP/hoof-emulator"
+          if [ -n "$PINNED_PLAY" ]; then
+            echo "HOOF_PLAY=$PINNED_PLAY" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Pinned AppImage unavailable. Trying the Hoof disc with Flathub Play!."
+            sudo apt-get install -y --no-install-recommends flatpak
+            dbus-run-session -- bash -ec '
+              flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+              flatpak install --user --noninteractive --assumeyes flathub org.purei.Play
+              flatpak info --user org.purei.Play
+            '
+            # Mirror the profile and card for each independent test session.
+            cat > play-flatpak <<'SH'
+          #!/bin/sh
+          set -eu
+          config="${XDG_CONFIG_HOME:?}"
+          unset XDG_CONFIG_HOME
+          # Set Play's working directory inside the sandbox. Its Qt launcher
+          # recognizes portable.txt there and places the VFS beside the exact
+          # controller profile seeded by hoof_play.py for this boot.
+          touch "$config/portable.txt"
+          # Terminating the outer launcher can leave the sandbox rendering.
+          # Stop this boot's own instance before the next card is selected.
+          instance=$(mktemp)
+          stop_instance() {
+            if [ -s "$instance" ]; then flatpak kill "$(cat "$instance")" || true; fi
+            rm -f "$instance"
+          }
+          trap stop_instance EXIT
+          trap 'exit 0' TERM INT
+          flatpak run --user --instance-id-fd=3 --command=sh --filesystem="$(dirname "$2"):ro" \
+            --filesystem="$config" --env=QT_QPA_PLATFORM=xcb --env=ALSOFT_DRIVERS=null \
+            --env=LIBGL_ALWAYS_SOFTWARE=1 --env=GALLIUM_DRIVER=llvmpipe \
+            --env=MESA_LOADER_DRIVER_OVERRIDE=llvmpipe org.purei.Play -ec '
+              cd "$1"
+              export XDG_CONFIG_HOME="$PWD"
+              test -f portable.txt && test -r "Play Data Files/inputprofiles/default.xml"
+              shift
+              exec /app/bin/Play "$@"
+            ' play "$config" "$@" 3>"$instance" &
+          wait "$!"
+          SH
+            chmod +x play-flatpak
+            echo "HOOF_PLAY=$PWD/play-flatpak" >> "$GITHUB_ENV"
+          fi
+      - name: Cold boot, walk, save, reopen and compare both banks
+        run: |
+          set -eu
+          # The same first journey as the full pinned Play! gate, with this exact ISO.
+          dbus-run-session -- xvfb-run -a -s '-screen 0 1024x768x24 -noreset' python3 - "$HOOF_PLAY" <<'PYCODE'
+          from pathlib import Path
+          import os, sys
+          sys.path.insert(0, "ps2/tests")
+          import hoof_play as h
+          play = Path(sys.argv[1]).resolve()
+          iso = Path("ps2/build/hoof-release/hoof_ps2_480p.iso").resolve()
+          out = Path("ps2/build/hoof-play-indexed480p").resolve()
+          out.mkdir(parents=True)
+          config = out / "config"
+          h.setup_pad(config)
+          env = dict(os.environ, XDG_CONFIG_HOME=str(config), QT_QPA_PLATFORM="xcb", LIBGL_ALWAYS_SOFTWARE="1", GALLIUM_DRIVER="llvmpipe", ALSOFT_DRIVERS="null")
+          h.disable_key_repeat(out, env)
+          card = config / "Play Data Files/vfs/mc0/HOOF"
+          h.run_disc(play, iso, out, env, False)
+          first = h.record(card, "FIELDA", 1)
+          h.verify_field(out)
+          h.run_disc(play, iso, out, env, True)
+          h.require(h.record(card, "FIELDB", 2) == first, "Cold boot did not restore the walk and kit")
+          h.require(h.record(card, "FIELDA", 1) == first, "Reload lost the first bank")
+          print(f"Indexed Hoof 480p walked to {first[:2]}, saved and cold restored both banks")
+          PYCODE
+      - name: Retain exact indexed 480p Play evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: hoof-bip17-indexed480p-play-smoke
+          path: |
+            ps2/build/hoof-play-indexed480p/*.png
+            ps2/build/hoof-play-indexed480p/*.log
+            ps2/build/hoof-play-indexed480p/config/Play Data Files/vfs/mc0/HOOF/FIELD*

@@ -595,7 +595,9 @@ static int pending_result(const StoryPending *p)
         if (r->status == RES_ALIVE || r->status == RES_GHOST) return 1;
         if (r->status == RES_POSSESSED) return 0;
         return -1;                                  /* soul lost / laid to rest */
-    case PEND_PET: return pet_exists() ? 1 : 0;
+    case PEND_PET:
+        if (p->ctx == CTX_BEAT && p->arg == PET_ARG_BOSS) return autowin || pet_rescue_calm();
+        return pet_exists() ? 1 : 0;
     case PEND_TIMING: return autowin ? 3 : story_timing_result();
     case PEND_MINIGAME_SIDE: return autowin ? 1 : story_mg_result();
     case PEND_MSLOT: return mslot_result();

@@ -92,9 +92,11 @@ cc -std=c99 -O2 -Wall -Wextra -Werror -ffunction-sections -fdata-sections \
 
 Configure a separate build directory with the same toolchain flags plus
 `-DHOOF_PS1_FIELD=gpu`. The default `soft` keeps the indexed field draws.
-The new renderer keeps the authored projection, silhouettes and painter order,
-but replaces eligible stone, timber, lawn and roof faces with native PS1
-Gouraud-textured triangles. Scissor bounds protect the two HUD strips. Skyline
+The new renderer keeps the authored projection and painter order. Eligible
+stone, timber, lawn, roof and siding faces use native PS1 Gouraud-textured
+triangles. Nearby avenue tiles split at world boundaries to limit texture
+stretch. The field station has a dormer, porch details and window boxes. The
+laboratory has a projecting canopy. Scissor bounds protect the two HUD strips. Skyline
 and non-field screens stay on the original path, and intricate surfaces or
 near-plane crossings retain the original span edges. An oversized command
 list triggers a complete software redraw of the same game state before

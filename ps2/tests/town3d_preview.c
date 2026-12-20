@@ -70,11 +70,9 @@ int main(int argc, char **argv)
     };
     const char *outdir = argc > 1 ? argv[1] : ".";
     const char *only = argc > 2 ? argv[2] : NULL;
-    NatOptions no = {0};
-    no.w = 320; no.h = 240; no.quiet = 1;
+    NatOptions no = {.w = 320, .h = 240, .quiet = 1, .seed = 0x5eed1234u};
     nat_init(&no);
-    palette_init();
-    textures_init();
+    doomo_init();
     h3soft_reset();
     unsigned end = t3_init(0x2000, (uint64_t)0x1c0 | (uint64_t)0x2 << 24);
     printf("town textures and sprite cache: %u blocks (%u KiB)\n", end - 0x2000, (end - 0x2000) / 4);
@@ -115,6 +113,7 @@ int main(int argc, char **argv)
         h3_packet_reset(&p, packet, T3_PACKET_QW);
         clock_t t0 = clock();
         int frames = getenv("T3_FRAMES") ? atoi(getenv("T3_FRAMES")) : 3;
+        if (frames < 1 || frames > 10000) return 2;
         for (int warm = 0; warm < frames; ++warm) { h3_packet_reset(&p, packet, T3_PACKET_QW); t3_frame(&p, &ov, 600 + warm, &st); }
         clock_t t1 = clock();
         h3_finish(&p);

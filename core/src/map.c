@@ -13,6 +13,8 @@
  *   LIFT  def floor_h = rest height, (int8_t)tag = the other height.
  */
 #include "doomo/map.h"
+#include "doomo/town.h"
+#include "doomo/actor.h"
 #include "doomo/textures.h"
 #include "doomo/audio.h"
 
@@ -247,11 +249,59 @@ static void load_fallback(void)
                 (x == 0 || y == 0 || x == 7 || y == 7) ? fb_wall : fb_open;
 }
 
+/* Static combat lamps and torches light the surfaces around their feet.
+ * Only the live sector bytes change. A radius of two cells needs at most
+ * one intermediate sample on each axis. Keep both sides of a diagonal
+ * open so light cannot pass through a corner. */
+static int lamp_reaches(int x, int y, int floor)
+{
+    const DoomoCell *c = map_cell_safe(&doomo_map, x, y);
+    return !c->wall && !(c->flags & (CELL_SECRET | CELL_DOOR | CELL_LIFT)) &&
+           c->floor_h >= floor - 4 && c->floor_h <= floor + 4;
+}
+
+static void light_fixtures(const DoomoMapDef *d)
+{
+#ifdef DOOMO_PLATFORM_GBA
+    /* A light change splits both floor and ceiling spans on ARM7.
+     * Keep the bright pool directly under the fixture on this port. */
+    enum { radius = 0 };
+#else
+    enum { radius = 2 };
+#endif
+    int i;
+    for (i = 0; i < d->thing_count; i++) {
+        const DoomoThing *t = &d->things[i];
+        int x = t->x, y = t->y, dx, dy, floor;
+        if (t->type != THING_PROP_LAMP && t->type != THING_PROP_TORCH) continue;
+        floor = map_cell_safe(&doomo_map, x, y)->floor_h;
+        if (!lamp_reaches(x, y, floor)) continue;
+        for (dy = -radius; dy <= radius; dy++) {
+            for (dx = -radius; dx <= radius; dx++) {
+                int r2 = dx * dx + dy * dy;
+                int level = r2 == 0 ? 15 : r2 == 1 ? 13 : r2 == 2 ? 12 : 11;
+                DoomoCell *c;
+                if (r2 > radius * radius || !lamp_reaches(x + dx, y + dy, floor)) continue;
+                if (r2 == 2 && (!lamp_reaches(x + dx, y, floor) ||
+                                !lamp_reaches(x, y + dy, floor))) continue;
+                if (r2 == 4 && !lamp_reaches(x + dx / 2, y + dy / 2, floor)) continue;
+                c = &doomo_map.cells[(y + dy) * doomo_map.w + x + dx];
+                if ((c->light ? c->light : doomo_map.ambient) < level) c->light = (uint8_t)level;
+            }
+        }
+    }
+}
+
 void map_load(int map_id)
 {
     const DoomoMapDef *d = (map_id >= 0 && map_id < MAPID_COUNT) ? doomo_maps[map_id] : NULL;
     if (d && d->cells) {
         map_load_def(d);
+        /* The later scripted rooms own their light state (e.g. the
+         * Buffet switches and the Undercroft lantern). */
+        if (d->kind != MAP_OVERWORLD &&
+            (map_id <= MAPID_HELLVILE_UNDERBELLY || map_id == MAPID_BONE_CAPITAL))
+            light_fixtures(d);
         cur_map_id = map_id;
     } else {
         load_fallback();

@@ -107,6 +107,7 @@ void ch12_action(int arg)
         break;
     case C12A_BIT:
         story_set_step(stage() | (1 << (p & 7)));
+        ow_refresh_cast();  /* move the main marker to the next neighbour */
         if (cur() == BEAT_C1_FRIENDS && met(C12_MET_STEAMY) && met(C12_MET_HATTIE) && met(C12_MET_GRAMPY))
             run(SCR_E14_DONE);
         story_objective_refresh();
@@ -137,9 +138,10 @@ void ch12_action(int arg)
     case C12A_CLUE:
         st->clues = (uint8_t)(st->clues | (1u << (p & 7)));
         vm_set_var(2, clues());
+        ow_refresh_cast();
         story_objective_refresh();
         break;
-    case C12A_CLUES: vm_set_var(2, clues()); break;
+    case C12A_CLUES: vm_set_var(2, p ? p <= 5 && clue(p - 1) : clues()); break;
     case C12A_NIGHT: vm_set_var(2, town_is_night()); break;
     case C12A_PET_FORM: st->pet_form = (uint8_t)(st->pet_form | p); break;
     case C12A_REFRESH: ow_refresh_cast(); break;

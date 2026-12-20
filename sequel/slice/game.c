@@ -30,7 +30,7 @@
 #define MINT PAL_RAMP(RAMP_MINT, 6)
 #define DONE(a) ((game.flags & (1u << (a))) != 0)
 
-enum Page { TITLE, FIELD, NOTEBOOK, FINISHED, STUDIO, PEG_WATCH, RELIEF_SCENE, HOME_DAY, HOME_PREVIEW, PLATE_SCENE, NIGHT_CALL, BELL_WATCH, WARDROBE, CREATOR, PARK_ARCADE };
+enum Page { TITLE, FIELD, NOTEBOOK, FINISHED, STUDIO, PEG_WATCH, RELIEF_SCENE, HOME_DAY, HOME_PREVIEW, PLATE_SCENE, NIGHT_CALL, BELL_WATCH, WARDROBE, CREATOR, PARK_ARCADE, QUIET_BEAT };
 static enum Page page;
 static enum Page studio_return;
 static HoofCaseStep plate_step;
@@ -491,6 +491,33 @@ static const char *load_error(void)
     return "Save storage unavailable.";
 }
 
+#include "quiet_beat.inc"
+
+static const char *field_headline(void)
+{
+    if (game.call.stage == HOOF_BELL_CLEAR)
+        return game.quiet.stage >= HOOF_QUIET_KITCHEN ? "THE SHOVEL SHED  /  OPEN" : "THE QUIET BEAT";
+    if (game.call.stage >= HOOF_CALL_ANSWERED) return "THE SECOND BELL";
+    if (game.plates.stage >= HOOF_ROUTE_CHALK) return "THE NIGHT CALL";
+    if (game.relief.stage == HOOF_RELIEF_FILED) return "THE RIM PATH";
+    if (game.watch_confirmed) return "SHELTER UNDER THE STAGE";
+    if (DONE(HOOF_ACT_REPORT)) return "TWO WITNESSES";
+    return "FIRST IMPRESSION  /  THE TWO PEGS";
+}
+
+static const char *field_lead(void)
+{
+    if (game.call.stage == HOOF_BELL_CLEAR) return quiet_goal();
+    if (game.call.stage >= HOOF_CALL_ANSWERED) return "Two carts. One blind bend.";
+    if (game.plates.stage >= HOOF_ROUTE_CHALK) return "Who opens the hatch after dark?";
+    if (game.relief.stage == HOOF_RELIEF_FILED) return "A wheel wiped out our chalk line.";
+    if (game.watch_confirmed) return "The crew needs a dry place to sleep.";
+    if (DONE(HOOF_ACT_REPORT)) return "The print moved. Get two witnesses.";
+    if (DONE(HOOF_ACT_COLLECT)) return "Can this jar stop the fill order?";
+    if (DONE(HOOF_ACT_KIT)) return "A wheel would leave a single rut.";
+    return "They'll fill the print by morning.";
+}
+
 static void cover(void)
 {
     int done = page == FINISHED;
@@ -503,18 +530,18 @@ static void cover(void)
     title_text(21, 40, INK);
     plat_rect(151, 35, 74, 50, PAL_RAMP(RAMP_PEACH, 5));
     plat_image(161, 45, &imprint, 2, 0, 0);
-    plat_text(12, 103, done ? "FILL ORDER HELD   /   KEEP BOTH PEGS" : "FIRST IMPRESSION  /  THE TWO PEGS", GOLD);
+    plat_text(12, 103, done ? "FILL ORDER HELD   /   KEEP BOTH PEGS" : field_headline(), GOLD);
     if (done) {
         plat_text(12, 117, "Sample", MINT); plat_text(59, 117, resident(game.collector), PAPER);
         plat_text(116, 117, "Analyst", MINT); plat_text(168, 117, resident(game.analyst), PAPER);
-        plat_text(8, 130, filed_note(), PAPER);
+        plat_text(8, 129, filed_note(), PAPER);
+        plat_text(8, 139, "A peg just moved. Go back south.", MINT);
         plat_text(12, 148, notice_ticks ? notice : HOOF_A_KEY "/" HOOF_B_KEY " Back to field    START Save", MINT);
     } else if (load_status < 0) {
         plat_text(12, 119, load_error(), PAPER);
         plat_text(12, 141, load_status == HOOF_SAVE_IO ? HOOF_A_KEY " Retry  " HOOF_B_KEY " Play without saving" : "Storage protected.  " HOOF_A_KEY " Retry", MINT);
     } else {
-        plat_text(12, 119, DONE(HOOF_ACT_REPORT) ? "The fill order is on hold." :
-                                                  "Parks sent a shovel for a cart rut.", PAPER);
+        plat_text(12, 119, field_lead(), PAPER);
         plat_text(12,130,HOOF_R_KEY " Creator   " HOOF_L_KEY " Park games",MINT);
         plat_text(12, 141, load_status ? HOOF_A_KEY " Continue fieldwork" : HOOF_A_KEY " Begin fieldwork", MINT);
     }
@@ -632,7 +659,8 @@ static void order_peg(int y, HoofSliceAction action, const char *place)
 
 static void work_order(void)
 {
-    plat_text(8, 28, DONE(HOOF_ACT_REPORT) ? "FILL ORDER HELD  /  KEEP BOTH PEGS" :
+    plat_text(8, 28, game.quiet.stage >= HOOF_QUIET_VOTE ? "FILL ORDER WITHDRAWN  /  TRACK KEPT" :
+                       DONE(HOOF_ACT_REPORT) ? "FILL ORDER HELD  /  KEEP BOTH PEGS" :
                                             "JOB  /  FILL CART RUT IN SURVEY BASIN", INK);
     order_peg(43, HOOF_ACT_EDGE, "WEST RIM");
     order_peg(69, HOOF_ACT_SOIL, "EAST SOIL");
@@ -642,7 +670,8 @@ static void work_order(void)
     if (DONE(HOOF_ACT_COMPARE)) plat_text(8, 107, grain_match, INK);
     else if (DONE(HOOF_ACT_DELIVER)) plat_text(8, 107, "Jar at Park Lab. Compare to soil card.", INK);
     else if (DONE(HOOF_ACT_COLLECT)) plat_text(8, 107, "Take the south-peg jar to Park Lab.", INK);
-    if (DONE(HOOF_ACT_REPORT)) plat_text(8, 120, filed_note(), INK);
+    if (game.quiet.stage >= HOOF_QUIET_VOTE) plat_text(8,120,"Cord moved after both wheels passed.",INK);
+    else if (DONE(HOOF_ACT_REPORT)) plat_text(8, 120, filed_note(), INK);
     else if (DONE(HOOF_ACT_SEAL)) plat_text(8, 120, "Sealed. The fill order needs a reply.", INK);
 }
 
@@ -709,6 +738,10 @@ static void plate_notes(void)
     plat_text(168,94,resident(game.plates.poster-1u),INK);
     plat_text(8,112,game.plates.stage >= HOOF_ROUTE_CHALK ? route_notice() :
               plate_goal[hoof_case_step(&game)],INK);
+    if (game.call.stage==HOOF_BELL_CLEAR) {
+        plat_text(8,124,quiet_goal(),TEAL);
+        if (game.quiet.proposer) plat_text(186,124,resident(game.quiet.proposer-1u),INK);
+    }
 }
 
 static void notebook(void)
@@ -902,6 +935,10 @@ static void field(int x, int y, int lift)
         plat_text(5,129,"NEXT",GOLD);
         plat_text(35,129,goal,PAPER);
         plat_text(208,129,hoof_call_bearing(&game),MINT);
+    } else if (game.call.stage==HOOF_BELL_CLEAR && game.quiet.stage<HOOF_QUIET_KITCHEN) {
+        plat_text(5,129,"NEXT",GOLD);
+        plat_text(35,129,quiet_goal(),PAPER);
+        plat_text(208,129,hoof_quiet_bearing(&game),MINT);
     } else {
         plat_text(5, 129, sing ? "Sing field verse at the bandstand" :
                                  "Arrange a field verse in the studio", GOLD);
@@ -909,6 +946,10 @@ static void field(int x, int y, int lift)
     int context = contextual(p);
     if (notice_ticks) {
         plat_text(5, 140, notice, MINT);
+    } else if (quiet_here(p)) {
+        plat_text(5,140,p==HOOF_PLACE_SAMPLE ? HOOF_R_KEY " Quiet Beat  " HOOF_A_KEY " Tracing" :
+            p==HOOF_PLACE_MARKET ? HOOF_R_KEY " Kitchen  " HOOF_A_KEY " Shop  " HOOF_L_KEY " Porter" :
+            HOOF_R_KEY " Quiet Beat  " HOOF_A_KEY " Work desk",PAPER);
     } else if (stage && game.call.stage == HOOF_CALL_EN_ROUTE && game.call.escort == actor()+1) {
         plat_text(5,140,HOOF_R_KEY " Unload cart  " HOOF_L_KEY " Route  " HOOF_A_KEY " Stage",PAPER);
     } else if (stage && game.call.stage >= HOOF_BELL_WAITING) {
@@ -1024,6 +1065,12 @@ static void open_home_day(unsigned section)
         game.world.home.day,actor(),game.world.campaign.serial);
 }
 
+static unsigned lab_pay(unsigned job)
+{
+    return hoof_lab_jobs[job].wage +
+        (!job && game.quiet.stage == HOOF_QUIET_LISTEN ? HOOF_QUIET_PAY : 0u);
+}
+
 static const char *home_plan_refusal(void)
 {
     HoofSliceAction action=hoof_home_scene_action(&home_scene);
@@ -1031,13 +1078,15 @@ static const char *home_plan_refusal(void)
     const HoofHomeMember *m=&home->members[actor()];
     if(action==HOOF_ACT_SOUP) return "Need 5 funds for one bowl.";
     if(action==HOOF_ACT_TWO_SOUPS) return "Need 9 funds for two bowls.";
+    if(action==HOOF_ACT_STOCK && game.quiet.stage==HOOF_QUIET_KITCHEN && home->food>96)
+        return "Need room for three more portions.";
     if(action==HOOF_ACT_STOCK) return home->food>97?"Need room for two more portions.":
         "Stocking needs rest and health.";
     if(action>=HOOF_ACT_CATALOG&&action<=HOOF_ACT_LEAD) {
         const HoofLabJob *job=&hoof_lab_jobs[action-HOOF_ACT_CATALOG];
         if(m->wage_skill<job->minimum) return action==HOOF_ACT_MAP?
             "Reach skill 40 to map trails.":"Reach skill 80 to lead a census.";
-        if(home->funds>HOOF_HOME_FUNDS_MAX-job->wage) return "No room for today's wage.";
+        if(home->funds>HOOF_HOME_FUNDS_MAX-lab_pay(action-HOOF_ACT_CATALOG)) return "No room for today's wage.";
         if(m->hunger<57) return "Eat first. Need 57 fullness.";
         if(m->health<35) return "Recover first. Need 35 health.";
         return action==HOOF_ACT_CATALOG?"Rest first. Need 55 energy.":
@@ -1151,10 +1200,11 @@ static void draw_station_result(const HoofHome *home,int result)
         plat_text(8,108,lab_rank(skill),TEAL);
         plat_text(76,108,"Skill",TEAL); number(112,108,skill,INK);
         plat_text(150,108,"Pay",TEAL);
-        number(182,108,hoof_lab_jobs[result-HOOF_HOME_SCENE_CATALOG].wage,INK);
+        number(182,108,lab_pay(result-HOOF_HOME_SCENE_CATALOG),INK);
     } else {
         plat_text(8,108,result==HOOF_HOME_SCENE_SOUP?"One bowl for 5 funds.":
             result==HOOF_HOME_SCENE_TWO_SOUPS?"Two bowls. Both spent the day.":
+            game.quiet.stage==HOOF_QUIET_KITCHEN ? "Morning kitchen paid 3 food." :
             "Earned 2 food instead of a wage.",TEAL);
     }
 }
@@ -1180,7 +1230,7 @@ static void draw_station_choices(int jobs)
         if(choice<3) {
             const HoofLabJob *job=&hoof_lab_jobs[choice];
             plat_text(8,43,"Need skill",INK); number(74,43,job->minimum,INK);
-            plat_text(104,43,"Pay",INK); number(130,43,job->wage,INK);
+            plat_text(104,43,"Pay",INK); number(130,43,lab_pay(choice),INK);
             plat_text(148,43,"funds",INK);
             plat_text(8,55,"Full",INK); number(38,55,57,INK);
             plat_text(68,55,"Health",INK); number(110,55,35,INK);
@@ -1200,7 +1250,8 @@ static void draw_station_choices(int jobs)
     } else {
         plat_text(8,43,choice==2?"Start with 40 rest and 35 health.":
             choice==3?"The kettle stays on until late.":"Each bowl adds 50 full and 20 rest.",INK);
-        plat_text(8,55,choice==2?"Make room for two in the pantry.":
+        plat_text(8,55,choice==2 && game.quiet.stage==HOOF_QUIET_KITCHEN ?
+            "Make room for three in the pantry." : choice==2?"Make room for two in the pantry.":
             choice==1?"Both gain 8 health and 15 social.":choice==0?
             "Gain 8 health. No food fee.":"No day will pass.",INK);
         draw_home_resources(home,67);
@@ -1210,7 +1261,9 @@ static void draw_station_choices(int jobs)
         int y=83+(int)i*13;
         if(choice==i) plat_rect(5,y-2,230,13,MINT);
         plat_text(8,y,choice==i?">":" ",INK);
-        plat_text(20,y,jobs?lab[i]:i==1&&covered?"Soup for two (shelter pays)":meals[i],INK);
+        plat_text(20,y,jobs ? (i==0 && game.quiet.stage==HOOF_QUIET_LISTEN ? "Catalog in listening room" : lab[i]) :
+            i==1&&covered?"Soup for two (shelter pays)":
+            i==2 && game.quiet.stage==HOOF_QUIET_KITCHEN ? "Stock shelves (earn 3 food)" : meals[i],INK);
     }
     plat_text(8,136,hint,TEAL);
 }
@@ -1547,7 +1600,9 @@ static void draw_night_call(void)
         plat_text(8,28,"Night shift / delivery signed in",TEAL);
         plat_text(8,42,game.plates.stage == HOOF_ROUTE_CHALK ?
             "Chalk on my boots. Soup on my cuffs." : "A broth stain marks the last turn.",INK);
-        plat_text(8,54,"We heard you through the shutters.",INK);
+        plat_text(8,54,game.quiet.stage==HOOF_QUIET_KITCHEN ? "I take breakfast down to the shed." :
+                  game.quiet.stage==HOOF_QUIET_LISTEN ? "I mark each turn for the recorders." :
+                  "We heard you through the shutters.",INK);
         plat_text(8,71,"Sang from the cart",slip.replay==SLIP_ESCORT ? INK : TEAL);
         plat_text(160,71,resident(game.call.escort-1u),INK);
         plat_text(8,84,"Answered inside",slip.replay==SLIP_REPLY ? INK : TEAL);
@@ -1613,7 +1668,9 @@ static void draw_plates(void)
         plat_text(10,53,route_notice(),INK);
         plat_text(10,72,game.plates.stage == HOOF_ROUTE_CHALK ?
             "White dust rings the cart wheels." : "A driver traced the turn in pencil.",INK);
-        plat_text(10,88,"The driver left a note: 'Dry sheets!'",INK);
+        plat_text(10,88,game.quiet.stage==HOOF_QUIET_KITCHEN ? "Breakfast before the first delivery." :
+                  game.quiet.stage==HOOF_QUIET_LISTEN ? "The lab logs every wheel we hear." :
+                  "The driver left a note: 'Dry sheets!'",INK);
         plat_text(10,108,"Route signed by",TEAL);
         plat_text(112,108,resident(game.plates.poster-1u),INK);
         button = "Close";
@@ -1966,6 +2023,8 @@ void hoof_game_tick(uint32_t buttons)
         }
     } else if (pressed & BTN_START) {
         save();
+    } else if (page == QUIET_BEAT) {
+        quiet_input(pressed);
     } else if (page == BELL_WATCH) {
         bell_input(pressed);
     } else if (page == NIGHT_CALL) {
@@ -2125,6 +2184,7 @@ void hoof_game_tick(uint32_t buttons)
             page = PLATE_SCENE;
             notice_ticks = 0;
         } else if (pressed & BTN_L) perform(HOOF_ACT_SWITCH, p);
+        else if ((pressed & BTN_R) && quiet_here(p)) quiet_open();
         else if ((pressed & BTN_R) && at_bandstand(p) && game.call.stage == HOOF_CALL_EN_ROUTE &&
                  game.call.escort == actor()+1) {
             page = NIGHT_CALL;
@@ -2178,6 +2238,7 @@ void hoof_game_draw(int halfway)
     else if (page == WARDROBE) draw_wardrobe();
     else if (page == RELIEF_SCENE) draw_relief_scene();
     else if (page == PLATE_SCENE) draw_plates();
+    else if (page == QUIET_BEAT) draw_quiet();
     else if (page == BELL_WATCH) draw_bell();
     else if (page == NIGHT_CALL) draw_night_call();
     else if (page == HOME_DAY) draw_home_day();

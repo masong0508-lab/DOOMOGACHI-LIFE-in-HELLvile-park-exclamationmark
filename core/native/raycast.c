@@ -19,6 +19,7 @@
  *  - light = the cell's light (0 = map ambient) minus distance fade,
  *    plus a northwest key on upright faces. North and west faces catch
  *    the light; y-boundaries keep their extra one-step orientation cue.
+ *    Floors receive the same corner shadows as the polygon views.
  *  - whatever stays open at the end shows the sky (or dark fog indoors)
  *  - billboards are sorted far to near and clipped per column against the
  *    window that was open at their depth, so low walls hide feet only
@@ -28,6 +29,7 @@
 
 #include "doomo/depth_clip.h"
 #include "doomo/surface_light.h"
+#include "doomo/view_tint.h"
 
 #define NEAR_UNITS 4            /* sprites closer than this are not drawn */
 #define MAX_STEPS 96
@@ -143,14 +145,19 @@ static void face(int x, int ys, int bottom, int64_t d, int tex, int u,
 
 /* Floor or ceiling between projected rows and distances d0..d1. */
 static void flat(int x, int64_t rdx, int64_t rdy, int64_t z, int64_t d0, int64_t d1,
-                 int tex, int light, int ys, int bottom, int ytop, int ybot)
+                 int tex, int light, int ys, int bottom, int ytop, int ybot, int mx, int my)
 {
+    unsigned shadow = 0;
     const uint8_t *tp;
     uint8_t avg;
     int ye = bottom - 1, y;
     if (ys < ytop) ys = ytop;
     if (ye > ybot) ye = ybot;
     if (ys > ye) return;
+    /* Compute the three NW key samples once per visible floor span.
+     * Roofs and ceilings don't receive ground contact shadows. */
+    if ((unsigned)mx < M->w && (unsigned)my < M->h && !map_cell(M, mx, my)->wall)
+        shadow = surface_floor_shadow(M, mx, my, (int)(z >> 16));
     tp = tex_of(tex);
     avg = tp ? 0 : texture_avg(tex);
     for (y = ys; y <= ye; y++) {
@@ -168,8 +175,16 @@ static void flat(int x, int64_t rdx, int64_t rdy, int64_t z, int64_t d0, int64_t
         if (d > d1) d = d1;
         u = (int)(((camx + ((rdx * d) >> 16)) >> 16) & 63);
         v = (int)(((camy + ((rdy * d) >> 16)) >> 16) & 63);
-        nat_fb[y * nat_w + vx0 + x] =
-            doomo_colormap[fade(light, d)][tp ? tp[v * 64 + u] : avg];
+        int level = fade(light, d);
+        if (shadow) {
+            /* Interpolate the 0..3 corner strengths at the world-space
+             * texel. SE is the receiver itself (zero occlusion). */
+            int north = (int)(shadow & 3u) * (64 - u) + (int)((shadow >> SURFACE_NE) & 3u) * u;
+            int south = (int)((shadow >> SURFACE_SW) & 3u) * (64 - u);
+            int loss = (north * (64 - v) + south * v + 2048) >> 12;
+            level = DOOMO_MAX(1, level - loss);
+        }
+        nat_fb[y * nat_w + vx0 + x] = doomo_colormap[level][tp ? tp[v * 64 + u] : avg];
     }
 }
 
@@ -256,9 +271,9 @@ static void cast_column(int x, int32_t camx_c, int64_t dirx, int64_t diry, int64
          * their faces and clip window. Carry it into the next step. */
         far_floor = proj_y(cur_f, d1);
         far_ceil = cur_sky ? 0 : proj_y(cur_c, d1);
-        flat(x, rdx, rdy, cur_f, d0, d1, cur_ftex, cur_light, far_floor, floor_row, ytop, ybot);
+        flat(x, rdx, rdy, cur_f, d0, d1, cur_ftex, cur_light, far_floor, floor_row, ytop, ybot, mx, my);
         if (!cur_sky)
-            flat(x, rdx, rdy, cur_c, d0, d1, cur_ctex, cur_light, ceil_row, far_ceil, ytop, ybot);
+            flat(x, rdx, rdy, cur_c, d0, d1, cur_ctex, cur_light, ceil_row, far_ceil, ytop, ybot, -1, -1);
         /* texture u along the face we hit */
         if (side == 0) u = (int)(((camy + ((rdy * d1) >> 16)) >> 16) & 63);
         else u = (int)(((camx + ((rdx * d1) >> 16)) >> 16) & 63);
@@ -535,14 +550,14 @@ void plat_view3d(const DoomoView3D *v)
     }
     for (i = 0; i < n; i++) draw_sprite(spr_order[i], spr_depth[i], dirx, diry);
 
-    /* tint (damage flash, holy flash, vape haze) with an ordered dither */
+    /* Fade to the target palette once per colour. The same stone now
+     * keeps the same tint as it crosses the screen during a hit. */
     if (v->tint != TINT_NONE && v->tint < TINT_COUNT && v->tint_level > 0) {
+        const uint8_t *blend = palette_tint_blend(v->tint, v->tint_level);
         int y;
-        for (y = vy0; y < vy0 + vh0; y++)
-            for (x = vx0; x < vx0 + vw0; x++)
-                if (nat_bayer(x, y) < v->tint_level) {
-                    uint8_t *p = &nat_fb[y * nat_w + x];
-                    *p = doomo_tintmap[v->tint][*p];
-                }
+        for (y = vy0; y < vy0 + vh0; y++) {
+            uint8_t *row = &nat_fb[y * nat_w + vx0];
+            for (x = 0; x < vw0; x++) row[x] = blend[row[x]];
+        }
     }
 }
