@@ -1164,14 +1164,15 @@ typedef struct { float vx, vy, d, u, v; uint8_t c[4]; } CV;
 static void project(H3Packet *p, const CV *c, int textured)
 {
     H3Vert o;
-    float q = 1.0f / c->d;
-    o.x = CX + c->vx * FOCAL * q;
-    o.y = HY + c->vy * FOCAL * q;
+    float q = 1.0f / c->d, fq = FOCAL * q;
+    o.x = CX + c->vx * fq;
+    o.y = HY + c->vy * fq;
     o.q = q; o.s = c->u * q; o.t = c->v * q;
     float z = NEAR * 60000.0f * q;
     o.z = z > 65535 ? 65535 : (uint32_t)z;
     o.r = c->c[0]; o.g = c->c[1]; o.b = c->c[2]; o.a = c->c[3];
-    float f = (c->d - FOG_START) / (FOG_END - FOG_START);
+    /* No divide per vertex: the EE's divider stalls the FPU. */
+    float f = (c->d - FOG_START) * (1.0f / (FOG_END - FOG_START));
     f = f < 0 ? 0 : f > 1 ? 1 : f;
     o.fog = (uint8_t)(255 - f * 215);
     (void)textured;
@@ -1197,12 +1198,13 @@ static float plane(const CV *c, int k)
 #else
     const float G = 1000.0f, top = 0.0f, bottom = H3_H;
 #endif
+    /* Constant slopes: a multiply per plane, not a divide. */
     switch (k) {
     case 0: return c->d - NEAR;
-    case 1: return (G + CX) * c->d / FOCAL + c->vx;
-    case 2: return (G + H3_W - CX) * c->d / FOCAL - c->vx;
-    case 3: return (G + HY - top) * c->d / FOCAL + c->vy;
-    default: return (G + bottom - HY) * c->d / FOCAL - c->vy;
+    case 1: return ((G + CX) * (1.0f / FOCAL)) * c->d + c->vx;
+    case 2: return ((G + H3_W - CX) * (1.0f / FOCAL)) * c->d - c->vx;
+    case 3: return ((G + HY - top) * (1.0f / FOCAL)) * c->d + c->vy;
+    default: return ((G + bottom - HY) * (1.0f / FOCAL)) * c->d - c->vy;
     }
 }
 
