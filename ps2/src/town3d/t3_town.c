@@ -1586,6 +1586,8 @@ static void setup_light(const DoomoOverworldView *v)
     int t = v->tint < TINT_COUNT ? v->tint : 0;
     for (int k = 0; k < 3; ++k) {
         tint[k] = 1 + (tints[t][k] - 1) * lvl;
+        /* the invaded town stays a dim red, as on every port */
+        if (t == TINT_RED && v->tint_level) tint[k] *= 0.66f;
         fogc[k] *= 1 + (tints[t][k] - 1) * lvl * 1.4f;
     }
     hell = map->def && map->sky == SKY_HELL;
