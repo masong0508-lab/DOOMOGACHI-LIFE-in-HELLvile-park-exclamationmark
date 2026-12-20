@@ -160,18 +160,18 @@ static void bake_light(void)
             if (rise > 10) ao -= rise > 40 ? 0.075f : 0.04f;
         }
         float lit = 0;
-        for (int r = -1; r <= 1; ++r) {
-            float a = 0.16f * r, dx = sun_dir[0] * cosf(a) - sun_dir[1] * sinf(a), dy = sun_dir[0] * sinf(a) + sun_dir[1] * cosf(a);
+        for (int r = -1; r <= 1; r += 2) {
+            float a = 0.12f * r, dx = sun_dir[0] * cosf(a) - sun_dir[1] * sinf(a), dy = sun_dir[0] * sinf(a) + sun_dir[1] * cosf(a);
             float l = sqrtf(dx * dx + dy * dy), blocked = 0;
             dx /= l; dy /= l;
-            for (float s = 10; s < 260; s += 14) {
+            for (float s = 12; s < 240; s += 19) {
                 const DoomoCell *c = cell((int)floorf((px + dx * s) / CELL), (int)floorf((py + dy * s) / CELL));
                 if (shadow_top(c) > z + s * tan_e + 2) { blocked = 1; break; }
             }
             lit += blocked ? 0 : 1;
         }
         grid_ao[gy * GRID + gx] = (uint8_t)(ao < 0.5f ? 127 : ao * 255);
-        grid_sun[gy * GRID + gx] = (uint8_t)(lit * 85);
+        grid_sun[gy * GRID + gx] = (uint8_t)(lit * 127);
     }
 }
 
@@ -327,7 +327,9 @@ static void bind(const T3Tex *t, int mode, int clamp, int prim)
 
 /* ---- Transform, clip, emit ----------------------------------------------- */
 typedef struct { float x, y, z, s, t; uint8_t c[4]; } WV;
-typedef struct { float vx, vy, d, s, t; uint8_t c[4]; } CV;
+/* A camera-space vertex; sx, sy, q are its screen position and 1/depth,
+ * valid when d >= NEAR. */
+typedef struct { float vx, vy, d, s, t, sx, sy, q; uint8_t c[4]; } CV;
 
 /* The story's props are drawn by the art taller than a model of the same
  * world size would look under the steep town camera: models of props are
@@ -335,15 +337,25 @@ typedef struct { float vx, vy, d, s, t; uint8_t c[4]; } CV;
 static float stretch_base, stretch = 1;
 static const float PROP_STRETCH = 1.7f, TREE_STRETCH = 2.0f, FOUNTAIN_STRETCH = 2.2f;
 static void stretch_from(float base, float k) { stretch_base = base; stretch = k; }
+static float guard_l, guard_r, guard_t, guard_b;
+
+static void screen(CV *c)
+{
+    if (c->d < NEAR) { c->q = 0; return; }
+    c->q = 1.0f / c->d;
+    c->sx = scx + c->vx * focal * c->q;
+    c->sy = scy + c->vy * focal * c->q;
+}
 
 static CV to_cam(const WV *w)
 {
     float wz = stretch != 1 ? stretch_base + (w->z - stretch_base) * stretch : w->z;
     float y = w->y - ey, z = wz - ez;
-    CV c = {w->x - ex, SP * y - CP * z, -CP * y - SP * z, w->s, w->t, {w->c[0], w->c[1], w->c[2], w->c[3]}};
+    CV c = {w->x - ex, SP * y - CP * z, -CP * y - SP * z, w->s, w->t, 0, 0, 0, {w->c[0], w->c[1], w->c[2], w->c[3]}};
     /* Props stand upright on screen like the art they replace: undo the
      * outward lean of their verticals under the steep camera. */
     if (stretch != 1) c.vx *= c.d / (-CP * y - SP * (stretch_base - ez));
+    screen(&c);
     ++st->transforms;
     return c;
 }
@@ -358,11 +370,9 @@ static uint8_t fog_of(float d)
 static void out(const CV *c)
 {
     H3Vert o;
-    float q = 1.0f / c->d;
-    o.x = scx + c->vx * focal * q;
-    o.y = scy + c->vy * focal * q;
-    o.q = q; o.s = c->s * q; o.t = c->t * q;
-    float z = ZK * q;
+    o.x = c->sx; o.y = c->sy;
+    o.q = c->q; o.s = c->s * c->q; o.t = c->t * c->q;
+    float z = ZK * c->q;
     o.z = z > 65535 ? 65535 : (uint32_t)z;
     o.r = c->c[0]; o.g = c->c[1]; o.b = c->c[2]; o.a = c->c[3];
     o.fog = fog_of(c->d);
@@ -376,6 +386,7 @@ static CV lerp_cv(const CV *a, const CV *b, float t)
     r.vx = a->vx + (b->vx - a->vx) * t; r.vy = a->vy + (b->vy - a->vy) * t; r.d = a->d + (b->d - a->d) * t;
     r.s = a->s + (b->s - a->s) * t; r.t = a->t + (b->t - a->t) * t;
     for (int k = 0; k < 4; ++k) r.c[k] = (uint8_t)(a->c[k] + (b->c[k] - a->c[k]) * t);
+    screen(&r);
     return r;
 }
 /* >= 0 inside: the near plane, then the four sides of the GS guard band. */
@@ -390,37 +401,25 @@ static float plane(const CV *c, int k)
     default: return (G + H3_H - scy) * c->d / focal - c->vy;
     }
 }
-/* Outside the viewport entirely: cheap reject before clipping. */
-static int off_view(const CV *c, int n)
-{
-    int l = 0, r = 0, t = 0, b = 0;
-    for (int i = 0; i < n; ++i) {
-        if (c[i].d < NEAR) return 0;
-        float q = focal / c[i].d, sx = scx + c[i].vx * q, sy = scy + c[i].vy * q;
-        l += sx < clip_l; r += sx > clip_r; t += sy < clip_t; b += sy > clip_b;
-    }
-    return l == n || r == n || t == n || b == n;
-}
 
 static void tri_cv(const CV *c0, const CV *c1, const CV *c2)
 {
-    CV c[3] = {*c0, *c1, *c2};
-    if (off_view(c, 3)) return;
-    int inside = 1;
-    for (int k = 0; k < 5 && inside; ++k) {
-        int o = 0;
-        for (int i = 0; i < 3; ++i) o += plane(&c[i], k) < 0;
-        if (o == 3) return;
-        if (o) inside = 0;
-    }
-    if (inside) {
-        out(&c[0]); out(&c[1]); out(&c[2]);
-        ++st->triangles;
-        return;
+    if (c0->q > 0 && c1->q > 0 && c2->q > 0) {
+        /* All in front: reject off the viewport, accept inside the guard band. */
+        if ((c0->sx < clip_l && c1->sx < clip_l && c2->sx < clip_l) || (c0->sx > clip_r && c1->sx > clip_r && c2->sx > clip_r) ||
+            (c0->sy < clip_t && c1->sy < clip_t && c2->sy < clip_t) || (c0->sy > clip_b && c1->sy > clip_b && c2->sy > clip_b))
+            return;
+        if (c0->sx > guard_l && c0->sx < guard_r && c1->sx > guard_l && c1->sx < guard_r && c2->sx > guard_l &&
+            c2->sx < guard_r && c0->sy > guard_t && c0->sy < guard_b && c1->sy > guard_t && c1->sy < guard_b &&
+            c2->sy > guard_t && c2->sy < guard_b) {
+            out(c0); out(c1); out(c2);
+            ++st->triangles;
+            return;
+        }
     }
     CV a[9], b[9];
     int n = 3;
-    memcpy(a, c, sizeof c);
+    a[0] = *c0; a[1] = *c1; a[2] = *c2;
     for (int k = 0; k < 5; ++k) {
         int m = 0;
         for (int i = 0; i < n; ++i) {
@@ -455,16 +454,30 @@ static void quad(const WV *a, const WV *b, const WV *c, const WV *d)
 /* ---- Lighting ------------------------------------------------------------- */
 static uint8_t c8(float v) { v *= 128.0f; return (uint8_t)(v < 0 ? 0 : v > 255 ? 255 : v + 0.5f); }
 
-/* Drifting cloud shadow over the ground, by day. */
+/* Drifting cloud shadow over the ground, by day: a wrapping 64x64 table
+ * of soft cloud cover (built once), 24 world units a cell, sampled with
+ * bilinear weights. */
+static uint8_t cloud_tab[64 * 64];
+static void build_clouds(void)
+{
+    for (int y = 0; y < 64; ++y) for (int x = 0; x < 64; ++x) {
+        float u = x * PI2 / 64, v = y * PI2 / 64;
+        float n = sinf(u * 2 + 0.7f) * sinf(v * 3 + 1.3f) + 0.6f * sinf(u * 5 - v * 2 + 2.1f) + 0.3f * sinf(u * 3 + v * 7);
+        float sh = n > 0.35f ? (n - 0.35f) * 1.4f : 0;
+        cloud_tab[y * 64 + x] = (uint8_t)(sh > 1 ? 255 : sh * 255);
+    }
+}
 static float cloud_shade(float x, float y)
 {
     if (cloud_amount <= 0) return 1;
     float t = clk * 0.9f;
-    float u = (x + t) * 0.0021f, v = (y + t * 0.35f) * 0.0029f;
-    float n = sinf(u * 2.1f + 0.7f) * sinf(v * 1.7f + 1.3f) + 0.6f * sinf(u * 3.7f - v * 2.3f + 2.1f);
-    float s = n > 0.35f ? (n - 0.35f) * 1.6f : 0;
-    if (s > 1) s = 1;
-    return 1 - s * 0.32f * cloud_amount;
+    float u = (x + t) * (1 / 24.0f) + 4096.0f, v = (y + t * 0.35f) * (1 / 24.0f) + 4096.0f;
+    int iu = (int)u, iv = (int)v;
+    float fu = u - iu, fv = v - iv;
+    const uint8_t *r0 = &cloud_tab[(iv & 63) * 64], *r1 = &cloud_tab[((iv + 1) & 63) * 64];
+    float a = r0[iu & 63] + (r0[(iu + 1) & 63] - r0[iu & 63]) * fu;
+    float b = r1[iu & 63] + (r1[(iu + 1) & 63] - r1[iu & 63]) * fu;
+    return 1 - (a + (b - a) * fv) * (0.32f / 255.0f) * cloud_amount;
 }
 
 /* albedo * (sky * hemisphere * ao + sun * lambert * shadow) * tint, plus
@@ -497,8 +510,9 @@ static const float *paint(uint8_t index)
 /* Corner light at a world point on the ground (grid of 32 units). */
 static void ground_light(float x, float y, float *ao, float *vis)
 {
-    int gx = (int)floorf(x / 32.0f + 0.5f), gy = (int)floorf(y / 32.0f + 0.5f);
-    if (gx < 0 || gy < 0 || gx > map->w * 2 || gy > map->h * 2) { *ao = 1; *vis = 1; return; }
+    if (x < -16 || y < -16) { *ao = 1; *vis = 1; return; }
+    int gx = (int)(x * (1 / 32.0f) + 0.5f), gy = (int)(y * (1 / 32.0f) + 0.5f);
+    if (gx > map->w * 2 || gy > map->h * 2) { *ao = 1; *vis = 1; return; }
     *ao = grid_ao[gy * GRID + gx] / 255.0f;
     *vis = grid_sun[gy * GRID + gx] / 255.0f;
 }
@@ -523,18 +537,30 @@ static int floor_tex_of(const DoomoCell *c)
     return c->floor_tex ? c->floor_tex : TEX_GRASS;
 }
 
+/* Flat ground faces the same sun everywhere: its sky and sun terms are
+ * worked out once a frame. */
+static float flat_sky[3], flat_sun[3];
+static void flat_light(void)
+{
+    float lam = sun_dir[2] > 0 ? sun_dir[2] : 0;
+    for (int k = 0; k < 3; ++k) { flat_sky[k] = amb[k] * tint[k] * 128; flat_sun[k] = sun[k] * lam * tint[k] * 128; }
+}
+
 static void ground_cell(int cx, int cy, const DoomoCell *c)
 {
     float z = (float)floor_z(c, cx, cy), x0 = cx * (float)CELL, y0 = cy * (float)CELL;
     float dark = c->light && c->light < 8 ? 0.55f + 0.05f * c->light : 1.0f;
-    static const float up[3] = {0, 0, 1};
     CV v[9];
     for (int j = 0; j < 3; ++j) for (int i = 0; i < 3; ++i) {
-        WV w = {x0 + i * 32.0f, y0 + j * 32.0f, z, (x0 + i * 32.0f) / CELL, (y0 + j * 32.0f) / CELL, {0}};
+        WV w = {x0 + i * 32.0f, y0 + j * 32.0f, z, (x0 + i * 32.0f) * (1.0f / CELL), (y0 + j * 32.0f) * (1.0f / CELL), {0, 0, 0, 128}};
         float ao, vis;
         ground_light(w.x, w.y, &ao, &vis);
-        vis *= cloud_shade(w.x, w.y);
-        lit(&w, up, ao * dark, vis * dark, WHITE, 0, 128);
+        vis *= cloud_shade(w.x, w.y) * dark;
+        ao *= dark;
+        for (int k = 0; k < 3; ++k) {
+            float l = flat_sky[k] * ao + flat_sun[k] * vis;
+            w.c[k] = (uint8_t)(l > 255 ? 255 : l);
+        }
         v[j * 3 + i] = to_cam(&w);
     }
     for (int j = 0; j < 2; ++j) for (int i = 0; i < 2; ++i) {
@@ -1635,8 +1661,11 @@ static void draw_world(void)
                 ground_cell(cx, cy, c);
             }
             if (c->wall == TEX_HEDGE && tex == TEX_HEDGE) hedge_cell(cx, cy, c);
-            cell_faces(cx, cy, tex, 0);
-            cell_faces(cx, cy, tex, 1);
+            int wt = is_building(c) ? c->wall : floor_tex_of(c);
+            if (tex == wt || tex == TEX_HELL_ROCK || (is_building(c) && tex == upper_tex(c->wall, cx, cy))) {
+                cell_faces(cx, cy, tex, 0);
+                cell_faces(cx, cy, tex, 1);
+            }
         }
         for (unsigned i = 0; i < comp_count; ++i)
             if (comps[i].seen == frame_no && comps[i].roof != RF_FLAT) { gable_roof(&comps[i], tex, 0); gable_roof(&comps[i], tex, 1); }
@@ -1929,7 +1958,9 @@ void t3_frame(H3Packet *p, const DoomoOverworldView *v, unsigned clock, T3Stats 
     scx = (vx + 0.5f * w) * T3_SCALE;
     scy = (vy + 0.5f * h) * T3_SCALE;
     focal = w * T3_SCALE * (0.5f / 0.45f);
+    guard_l = -890; guard_r = H3_W + 890; guard_t = -890; guard_b = H3_H + 890;
     setup_light(v);
+    flat_light();
     h3_ad(p, H3_SCISSOR, (uint64_t)(unsigned)clip_l | (uint64_t)((unsigned)clip_r - 1) << 16 |
                          (uint64_t)(unsigned)clip_t << 32 | (uint64_t)((unsigned)clip_b - 1) << 48);
     h3_ad(p, T3_REG_TEXA, T3_TEXA);
@@ -1982,6 +2013,7 @@ unsigned t3_init(unsigned tbp_base, uint64_t zbuf_reg)
 {
     zbuf_value = zbuf_reg;
     baked_def = 0;
+    build_clouds();
     prop_n = 0;
     static const struct { int spr; uint8_t kind; } art[] = {
         {SPR_TREE, P_TREE}, {SPR_LAMP, P_LAMP}, {SPR_BENCH, P_BENCH}, {SPR_FOUNTAIN, P_FOUNTAIN}};

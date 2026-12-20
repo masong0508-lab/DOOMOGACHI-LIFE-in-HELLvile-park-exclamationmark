@@ -114,7 +114,8 @@ int main(int argc, char **argv)
         T3Stats st;
         h3_packet_reset(&p, packet, T3_PACKET_QW);
         clock_t t0 = clock();
-        for (int warm = 0; warm < 3; ++warm) { h3_packet_reset(&p, packet, T3_PACKET_QW); t3_frame(&p, &ov, 600 + warm, &st); }
+        int frames = getenv("T3_FRAMES") ? atoi(getenv("T3_FRAMES")) : 3;
+        for (int warm = 0; warm < frames; ++warm) { h3_packet_reset(&p, packet, T3_PACKET_QW); t3_frame(&p, &ov, 600 + warm, &st); }
         clock_t t1 = clock();
         h3_finish(&p);
         h3soft_reset();
@@ -122,7 +123,7 @@ int main(int argc, char **argv)
         if (st.triangles > 9000 || p.used > T3_PACKET_QW - 1024) { fprintf(stderr, "%s: over the town budget\n", v->name); bad = 1; }
         printf("%-12s tris %5u clipped %3u verts %6u xforms %5u sprites %3u particles %3u props %u shadows %u qwords %6u fill %7lu px (%.2f screens) host %.2f ms\n",
                v->name, st.triangles, st.clipped, st.vertices, st.transforms, st.sprites, st.particles, st.props3d, st.shadows, p.used,
-               h3soft_pixels, h3soft_pixels / (double)(H3_W * H3_H), (t1 - t0) * 1000.0 / CLOCKS_PER_SEC / 3);
+               h3soft_pixels, h3soft_pixels / (double)(H3_W * H3_H), (t1 - t0) * 1000.0 / CLOCKS_PER_SEC / frames);
         for (int y = 0; y < H3_H; ++y) for (int x = 0; x < H3_W; ++x) {
             uint32_t c = h3soft_frame[y * H3_W + x];
             for (int k = 0; k < 3; ++k) sheet[y][H3_W + x][k] = (uint8_t)(c >> (8 * k));
