@@ -6,7 +6,7 @@ name: Dreamcast console CI
 on:
   workflow_dispatch:
   push:
-    branches: [main, dot/hoof-console-gpu, dot/hoof-dc-ram, dot/hoof-bip16]
+    branches: [main, dot/hoof-console-gpu, dot/hoof-dc-ram, dot/hoof-bip16, dot/hoof-bip17]
     paths:
       - "dc/**"
       - "core/**"
@@ -123,7 +123,7 @@ jobs:
           (cd dc/build/hoof-pvr && sha256sum hoof.cdi > SHA256SUMS.txt)
 
       - name: Play the full household and cold-restart route on the native PVR disc
-        if: github.ref_name == 'dot/hoof-bip16'
+        if: github.ref_name == 'dot/hoof-bip16' || github.ref_name == 'dot/hoof-bip17'
         run: make -C dc HOOF_SLICE=1 DC_HOOF_FIELD=pvr hoof-flycast
 
       - name: Upload experimental Hoof Dreamcast PVR disc

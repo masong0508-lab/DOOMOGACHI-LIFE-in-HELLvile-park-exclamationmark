@@ -285,6 +285,23 @@ typedef struct { int y, l, r; } Section;
 static Section pond_sec[3][16];
 static unsigned pond_n[3];
 static int pond_tree[3][2];
+static struct { float left, right, top, bottom; } pond_bounds[3];
+
+/* ground() only uses signed distances > -10. A larger broad-phase margin
+ * keeps far points out of the interpolation without affecting any shore. */
+static void bounds_pond(unsigned p)
+{
+    if (!pond_n[p]) return;
+    int left=pond_sec[p][0].l, right=pond_sec[p][0].r;
+    for (unsigned i=1;i<pond_n[p];++i) {
+        if (pond_sec[p][i].l<left) left=pond_sec[p][i].l;
+        if (pond_sec[p][i].r>right) right=pond_sec[p][i].r;
+    }
+    pond_bounds[p].left=left-12;
+    pond_bounds[p].right=right+12;
+    pond_bounds[p].top=pond_sec[p][0].y-12;
+    pond_bounds[p].bottom=pond_sec[p][pond_n[p]-1].y+12;
+}
 
 /* Signed distance into the water of one pond, horizontal (+ inside). */
 static float pond_depth(unsigned p, float x, float y)
@@ -320,7 +337,13 @@ static float water_depth(float x, float y)
 static float ground(float x, float y)
 {
     float h = (float)hoof_slice_ground((int)x, (int)y);
-    float d = water_depth(x, y);
+    float d = -99;
+    for (unsigned p=0;p<3;++p) {
+        if (!pond_n[p] || x<pond_bounds[p].left || x>pond_bounds[p].right ||
+            y<pond_bounds[p].top || y>pond_bounds[p].bottom) continue;
+        float local=pond_depth(p,x,y);
+        if (local>d) d=local;
+    }
     /* A rounded bank: smoothstep from the lawn down to the waterline,
      * then a shelf that eases into the deep. */
     if (d > 0) { float t = d > 12 ? 1 : d / 12; h = -4 - 11 * t * (2 - t); }
@@ -1112,6 +1135,7 @@ unsigned h3_field_init(unsigned tbp_base, uint64_t zbuf_reg)
         if (pond_n[p] > 16) pond_n[p] = 16;
         for (unsigned s = 0; s < pond_n[p]; ++s)
             hoof_park_pond_section(p, s, &pond_sec[p][s].y, &pond_sec[p][s].l, &pond_sec[p][s].r);
+        bounds_pond(p);
     }
     world.n = 0; object_count = 0; pool = &world; glow_count = 0;
     outer_ground();
@@ -1311,14 +1335,15 @@ static void draw_pool(H3Packet *p, const Pool *pl, int mode_from, int mode_to)
 static int box_inside(const Object *o)
 {
     if (o->z0 > o->z1) return 0;
-    for (int k = 0; k < 8; ++k) {
-        CV c;
-        c.vx = (k & 1 ? o->x1 : o->x0) - cam_x;
-        c.d = cam_y - (k & 2 ? o->y1 : o->y0);
-        c.vy = cam_z - (k & 4 ? o->z1 : o->z0);
-        for (int pl = 0; pl < 5; ++pl)
-            if (plane(&c, pl) < 1.0f) return 0;
-    }
+    /* All four side planes have positive depth coefficients on both
+     * backends. Test their minimum support corners at the nearest depth.
+     * Choose the low/high x or z by the sign of that plane's axis term. */
+    CV c = {.d = cam_y - o->y1, .vx = o->x0 - cam_x, .vy = cam_z - o->z1};
+    if (plane(&c, 0) < 1.0f || plane(&c, 1) < 1.0f) return 0;
+    c.vx = o->x1 - cam_x;
+    if (plane(&c, 2) < 1.0f || plane(&c, 3) < 1.0f) return 0;
+    c.vy = cam_z - o->z0;
+    if (plane(&c, 4) < 1.0f) return 0;
     return 1;
 }
 
@@ -1466,21 +1491,32 @@ static void billboard(int tex, float x, float y, float z, float w, float h, floa
     for (int i = 0; i < 4; ++i) dyn_light(p[i].c, r, g, b, a);
     emit_tri(&p[0], &p[1], &p[2]); emit_tri(&p[0], &p[2], &p[3]);
 }
+/* Follow the actual height at all corners instead of a horizontal sheet.
+ * Shared samples and the same diagonal meet exactly in the two triangles;
+ * the slight lift keeps the decal on top of the sampled park surface. */
+static void decal_corners(WV p[4], float x, float y, float rx, float ry, float bias)
+{
+    p[0]=(WV){x-rx,y-ry,0,0,0,{{0}}};
+    p[1]=(WV){x+rx,y-ry,0,1,0,{{0}}};
+    p[2]=(WV){x+rx,y+ry,0,1,1,{{0}}};
+    p[3]=(WV){x-rx,y+ry,0,0,1,{{0}}};
+    for (int i=0;i<4;++i) p[i].z=ground(p[i].x,p[i].y)+bias;
+}
+
 static void blob_shadow(float x, float y, float rx, float ry, int a)
 {
+    if (rx<=0 || ry<=0) return;
     cur_tex = H3T_BLOB; cur_mode = M_DECAL;
-    float z = ground(x, y) + 0.8f;
-    WV p[4] = {{x - rx, y - ry, z, 0, 0, {{0}}}, {x + rx, y - ry, z, 1, 0, {{0}}},
-               {x + rx, y + ry, z, 1, 1, {{0}}}, {x - rx, y + ry, z, 0, 1, {{0}}}};
+    WV p[4];
+    decal_corners(p,x,y,rx,ry,0.8f);
     for (int i = 0; i < 4; ++i) dyn_light(p[i].c, 0, 0, 0, a);
     emit_tri(&p[0], &p[1], &p[2]); emit_tri(&p[0], &p[2], &p[3]);
 }
 static void light_pool(float x, float y, float r, int strength)
 {
     cur_tex = H3T_GLOW; cur_mode = M_ADD;
-    float z = ground(x, y) + 1.0f;
-    WV p[4] = {{x - r, y - r*0.7f, z, 0, 0, {{0}}}, {x + r, y - r*0.7f, z, 1, 0, {{0}}},
-               {x + r, y + r*0.7f, z, 1, 1, {{0}}}, {x - r, y + r*0.7f, z, 0, 1, {{0}}}};
+    WV p[4];
+    decal_corners(p,x,y,r,r*0.7f,1.0f);
     for (int i = 0; i < 4; ++i) dyn_light(p[i].c, 255, 170, 90, strength);
     emit_tri(&p[0], &p[1], &p[2]); emit_tri(&p[0], &p[2], &p[3]);
 }

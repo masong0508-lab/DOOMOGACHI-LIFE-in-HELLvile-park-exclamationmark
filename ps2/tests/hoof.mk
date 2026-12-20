@@ -9,13 +9,19 @@ test-hoof:
 	$(CC) $(HOOF_HOST_FLAGS) tests/hoof_sky_test.c -lm -o build/hoof/tests/sky
 	build/hoof/tests/sky
 	$(CC) $(HOOF_HOST_FLAGS) -ffunction-sections -fdata-sections -Wl,--gc-sections \
+		tests/hoof_geometric_test.c -lm -o build/hoof/tests/geometry
+	build/hoof/tests/geometry
+	$(CC) $(HOOF_HOST_FLAGS) -DHOOF_PVR_FIELD=1 -ffunction-sections -fdata-sections -Wl,--gc-sections \
+		tests/hoof_geometric_test.c -lm -o build/hoof/tests/pvr-geometry
+	build/hoof/tests/pvr-geometry
+	$(CC) $(HOOF_HOST_FLAGS) -ffunction-sections -fdata-sections -Wl,--gc-sections \
 		src/game2d.c ../core/src/font.c tests/game2d_present_test.c -o build/hoof/tests/present
 	build/hoof/tests/present
 	$(CC) $(HOOF_HOST_FLAGS) src/memcard.c tests/memcard_mock_test.c \
 		../sequel/slice/slice.c ../sequel/slice/slice_save.c \
 		$(addprefix ../sequel/prototype/,$(addsuffix .c,$(HOOF_MODEL))) -o build/hoof/tests/card
 	build/hoof/tests/card
-	$(CC) $(HOOF_HOST_FLAGS) -DHOOF_PS2_RASTER_REFERENCE=1 \
+	$(CC) $(HOOF_HOST_FLAGS) -DHOOF_PS2_RASTER_REFERENCE=1 -DHOOF_POND_REFERENCE=1 \
 		-Dhoof_park_prepare=ref_park_prepare -Dhoof_park_phase=ref_park_phase \
 		-Dhoof_park_ps2_tick=ref_park_ps2_tick -Dhoof_park_view=ref_park_view \
 		-Dhoof_park_evening_pose=ref_park_evening_pose \
