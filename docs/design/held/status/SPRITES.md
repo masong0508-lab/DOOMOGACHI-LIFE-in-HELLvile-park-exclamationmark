@@ -115,3 +115,8 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
   renderer is gone (one PVR field: `dc/hoof/f3_pvr.c`). Flycast, PVR disc: twelve-view tour 7.5-18.1 ms
   mean, worst 20.6 ms of SH4 work a frame; walking holds 301 ticks in 600 frames, worst tick 19.7 ms.
   `DC_HOOF_FIELD=pvr` stays opt-in until seen on a console (it passes the 30 Hz gate with room).
+* 2026-12-20 (Claude, Hoof 3D pass): the PS2 GS field is the default `hoof_ps2.iso` (`PS2_FIELD=soft`
+  builds `hoof_ps2_soft.iso`). It skips back faces of closed solids and terrain (`-DF3_CULL_BACK=1`, as on
+  the Dreamcast: about a fifth fewer triangles, under 100 pixels differ per view at silhouette ties), and
+  `game_main.c` gives up the odd field when a tick's frame ran past it. On Play! the disc walk reaches
+  x=380 (100%) and the full disc test passes on the GS disc; CI runs it on both discs. Emulator only.
