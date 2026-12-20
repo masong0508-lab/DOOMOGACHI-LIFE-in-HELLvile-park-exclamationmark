@@ -82,3 +82,8 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
   `PS2_TOWN=soft` keeps the EE town. Billboards keep their flags; the story's tree, lamp, bench and
   fountain props are recognised by their sprite images and drawn as models. Contact shadows use
   `ow_contact_radius` as before. When the shared field3d layer lands, the town should move to it.
+* 2026-12-20 (Claude, PS1 3D field): `sequel/ports/ps1/field3d/` draws Hoof's park as a GTE/GPU 3D scene
+  (opt-in `-DHOOF_PS1_FIELD=gte3d`; `soft` stays the default and `gpu` is the other session's native list).
+  It links park_view.c with its entry points renamed `*_soft` (as the PS2 GS field does) and reads the same
+  scene accessors. No shared file changed. When the backend-neutral field layer lands, the world builder
+  (`p3_world.c`) is the part to move onto it. Measured 26-30 fps; not yet 30 while walking.

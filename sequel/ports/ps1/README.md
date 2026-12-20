@@ -58,6 +58,36 @@ physical card removal during a write and PAL timing remain unverified.
 PCSX-Redux build 516 with its bundled OpenBIOS measured 30.00 presented frames per second at home, on the overview, walking east along the avenue, and in the notebook. Each 90-frame window (96 on the avenue) displayed one game frame every two NTSC refreshes. These measurements cover active play and exclude synchronous card access and disc boot. Each run records its FPS samples and longest display interval in `tty.log`.
 
 
+## 3D park field (opt-in)
+
+`-DHOOF_PS1_FIELD=gte3d` draws the park as a 3D scene with the GTE and the
+GPU, after the PS2 GS field: textured and Gouraud-lit polygons from the game
+palette, ordering-table layers instead of a z-buffer, fog by CLUT steps, a sky
+with hills and clouds, subtractive shadows, additive dusk lamps, a
+semi-transparent pond over mirrored trees, and residents as Scale2x
+billboards. It fills the 320x240 screen; the HUD bars stay 1:1. See
+[field3d/README.md](field3d/README.md) for the design and VRAM plan.
+
+It stays opt-in because it does not yet hold 30 frames per second everywhere.
+PCSX-Redux (build 516, OpenBIOS) measured 28.4 at home, 26.2 walking the
+avenue and 30.0 on the overview in the `test_card.py` journey. The view tour
+measured 26 to 30 in the park and 22 in the slalom. The EXE uses 1.74 MB of
+the 2 MB RAM (static world 14,465 vertices, 6,014 polygons, 1,228 objects;
+two 76 KiB primitive buffers).
+
+Check the world builder on the host from the repository root:
+
+```sh
+cc -std=c99 -O2 -Wall -Wextra -Werror -ffunction-sections -fdata-sections \
+  -Wl,--gc-sections -DDOOMO_HOOF_SLICE=1 -Icore/include -Icore/gen -Isequel/slice \
+  sequel/ports/ps1/field3d/test_world.c sequel/ports/ps1/field3d/p3_world.c \
+  sequel/slice/park_view.c sequel/slice/slice.c core/src/font.c core/src/palette.c \
+  core/gen/art_data.c core/src/game.c $(for m in aging campaign control household life_ledger \
+  research resident successors traits vice world world_actions; do echo sequel/prototype/$m.c; done) \
+  -o /tmp/hoof-field3d-world
+/tmp/hoof-field3d-world
+```
+
 ## Experimental PS1 field renderer
 
 Configure a separate build directory with the same toolchain flags plus
