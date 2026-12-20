@@ -54,11 +54,12 @@ typedef struct CompDesc {
     int roof_t, roof_b;            /* OW_ROOF_* bits of this cell / below */
 } CompDesc;
 
-/* the last few exact roofs found (doomo_roof_exact): a cell inside one
- * with its key needs no scan (the Mode 4 frames ask every frame) */
-#define ROOF_CACHE 6
+/* the last few exact roofs found (doomo_roof_exact), and long flat runs:
+ * a cell inside one with its key needs no scan (the Mode 4 frames ask
+ * every frame) */
+#define ROOF_CACHE 12
 static struct { const DoomoMapDef *def; DoomoRoof r; } roof_cache[ROOF_CACHE];
-static uint8_t roof_cache_next;
+static uint8_t roof_cache_next, roof_cache_hit;
 
 static int roof_find(const DoomoMap *m, int cx, int cy, DoomoRoof *r)
 {
@@ -68,21 +69,37 @@ static int roof_find(const DoomoMap *m, int cx, int cy, DoomoRoof *r)
     c = &m->cells[cy * m->w + cx];
     if (!doomo_roof_wall_ok(c->wall) || c->ceil_h <= c->floor_h) return OWROOF_NONE;
     if (doomo_roof_flat_tex(c->floor_tex) || c->ceil_h - c->floor_h < DOOMO_ROOF_MIN_H) return OWROOF_FLAT;
+    /* the last hit first: neighbouring cells share a roof */
     for (i = 0; i < ROOF_CACHE; i++) {
-        const DoomoRoof *k = &roof_cache[i].r;
-        if (roof_cache[i].def == m->def && k->kind && cx >= k->x0 && cx <= k->x1 && cy >= k->y0 && cy <= k->y1 &&
-            doomo_roof_same(&m->cells[k->y0 * m->w + k->x0], c) &&
-            doomo_roof_wall_ok(m->cells[k->y0 * m->w + k->x0].wall)) {
+        int e = i ? i - 1 + (i - 1 >= roof_cache_hit) : roof_cache_hit;
+        const DoomoRoof *k = &roof_cache[e].r;
+        if (cx >= k->x0 && cx <= k->x1 && cy >= k->y0 && cy <= k->y1 && k->kind &&
+            roof_cache[e].def == m->def && doomo_roof_same(&m->cells[k->y0 * m->w + k->x0], c)) {
+            roof_cache_hit = (uint8_t)e;
             *r = *k;
             return r->kind;
         }
     }
-    if (doomo_roof_at(m, cx, cy, r) >= OWROOF_GABLE_X && doomo_roof_exact(m, r)) {
-        roof_cache[roof_cache_next].def = m->def;
-        roof_cache[roof_cache_next].r = *r;
-        roof_cache_next = (uint8_t)((roof_cache_next + 1) % ROOF_CACHE);
+    {
+        int kind = doomo_roof_at(m, cx, cy, r);
+        DoomoRoof keep = *r;
+        int ok = kind >= OWROOF_GABLE_X && doomo_roof_exact(m, r);
+        /* a run too long for a gable (the Unity Stage, a terrace): every
+         * cell of its row (or column) run is flat as well */
+        if (kind == OWROOF_FLAT && r->x1 - r->x0 + 1 > DOOMO_ROOF_MAX_SPAN) {
+            keep.y0 = keep.y1 = (uint8_t)cy;
+            ok = 1;
+        } else if (kind == OWROOF_FLAT && r->y1 - r->y0 + 1 > DOOMO_ROOF_MAX_SPAN) {
+            keep.x0 = keep.x1 = (uint8_t)cx;
+            ok = 1;
+        }
+        if (ok) {
+            roof_cache[roof_cache_next].def = m->def;
+            roof_cache[roof_cache_next].r = keep;
+            roof_cache_next = (uint8_t)((roof_cache_next + 1) % ROOF_CACHE);
+        }
+        return kind;
     }
-    return r->kind;
 }
 
 /* the roof over a raised cell, as its top shows it (ow_int.h) */
