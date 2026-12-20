@@ -333,7 +333,7 @@ typedef struct { float vx, vy, d, s, t; uint8_t c[4]; } CV;
  * world size would look under the steep town camera: models of props are
  * stretched upwards from their base by this factor. */
 static float stretch_base, stretch = 1;
-static const float PROP_STRETCH = 1.6f;
+static const float PROP_STRETCH = 1.7f, TREE_STRETCH = 2.0f, FOUNTAIN_STRETCH = 2.2f;
 static void stretch_from(float base, float k) { stretch_base = base; stretch = k; }
 
 static CV to_cam(const WV *w)
@@ -1220,7 +1220,7 @@ static void fountain_spray(const Prop *p)
         float x = p->x + cosf(a) * sp * t, y = p->y + sinf(a) * sp * t;
         float z = p->z + 64 + 40 * t - 52 * t * t;
         if (z < p->z + 50 && sp * t < 26) continue;
-        particle(x, y, z, 4.5f, FX_DROP, col, 0);
+        particle(x, y, z, 6.5f, FX_DROP, col, 0);
     }
     /* splashes where the curtain meets the basin */
     uint8_t sp_col[4] = {c8(0.9f * tint[0]), c8(0.95f * tint[1]), c8(1.0f * tint[2]), 90};
@@ -1250,15 +1250,15 @@ static void lamp_model(const Prop *p)
 {
     float x = p->x, y = p->y, z = p->z;
     ring_wall(x, y, z, z + 10, 7, 5, 6, LAMP_IRON, 0.5f, 0, 128, 0);
-    ring_wall(x, y, z + 10, z + 112, 4.5f, 3.5f, 6, LAMP_IRON, 0.5f, 0, 128, 0);
+    ring_wall(x, y, z + 10, z + 112, 6, 4.5f, 6, LAMP_IRON, 0.5f, 0, 128, 0);
     /* the curled arm and the lantern hanging from it */
     float up[3] = {0, 0.3f, 0.95f};
-    WV a[4] = {{x - 1, y, z + 112, 0, 0, {0}}, {x + 16, y, z + 116, 0, 0, {0}}, {x + 16, y, z + 112, 0, 0, {0}}, {x - 1, y, z + 108, 0, 0, {0}}};
+    WV a[4] = {{x - 1, y, z + 114, 0, 0, {0}}, {x + 18, y, z + 118, 0, 0, {0}}, {x + 18, y, z + 113, 0, 0, {0}}, {x - 1, y, z + 108, 0, 0, {0}}};
     for (int i = 0; i < 4; ++i) lit(&a[i], up, 1, 1, LAMP_IRON, 0, 128);
     quad(&a[0], &a[1], &a[2], &a[3]);
     float glow = night * 1.1f + dusk * 0.4f;
-    ring_wall(x + 16, y, z + 92, z + 108, 6, 6, 6, LAMP_LIGHT, 0.5f, 0.35f + glow, 128, 0);
-    ring_wall(x + 16, y, z + 108, z + 113, 7, 2, 6, LAMP_IRON, 0.5f, 0, 128, 0);
+    ring_wall(x + 18, y, z + 88, z + 108, 9, 8, 6, LAMP_LIGHT, 0.5f, 0.35f + glow, 128, 0);
+    ring_wall(x + 18, y, z + 108, z + 114, 10, 2, 6, LAMP_IRON, 0.5f, 0, 128, 0);
 }
 
 static void bench_model(const Prop *p)
@@ -1438,7 +1438,7 @@ static void blossoms(void)
     for (unsigned i = 0; i < prop_count; ++i) {
         const Prop *p = &props[i];
         if (p->kind != P_TREE) continue;
-        stretch_from(p->z, PROP_STRETCH);
+        stretch_from(p->z, TREE_STRETCH);
         for (int j = 0; j < 9; ++j) {
             uint32_t h = hash(p->seed + (uint32_t)j * 7717u);
             float a = hashf(h) * PI2, r = 18 + hashf(h >> 5) * 20, zz = p->z + 80 + hashf(h >> 11) * 34;
@@ -1654,13 +1654,13 @@ static void draw_trees(void)
         if (c->wall == TEX_TREE) forest_cell(vis_x[i], vis_y[i], c);
     }
     for (unsigned i = 0; i < prop_count; ++i)
-        if (props[i].kind == P_TREE) { stretch_from(props[i].z, PROP_STRETCH); tree_prop(props[i].x, props[i].y, props[i].z, props[i].seed); }
+        if (props[i].kind == P_TREE) { stretch_from(props[i].z, TREE_STRETCH); tree_prop(props[i].x, props[i].y, props[i].z, props[i].seed); }
     stretch = 1;
     const T3Tex *bark = t3_world_tex(TEX_WOOD_WALL, 0);
     if (bark) {
         bind(bark, M_OPAQUE, 0, H3_TRI);
         for (unsigned i = 0; i < prop_count; ++i)
-            if (props[i].kind == P_TREE) { stretch_from(props[i].z, PROP_STRETCH); trunk(props[i].x, props[i].y, props[i].z, props[i].z + 64, 9, 6, 6); }
+            if (props[i].kind == P_TREE) { stretch_from(props[i].z, TREE_STRETCH); trunk(props[i].x, props[i].y, props[i].z, props[i].z + 64, 9, 6, 6); }
         stretch = 1;
         for (unsigned i = 0; i < vis_n; ++i) {
             const DoomoCell *c = cell(vis_x[i], vis_y[i]);
@@ -1694,7 +1694,7 @@ static void draw_models(void)
     const T3Tex *stone = t3_world_tex(TEX_COBBLE, 0);
     for (unsigned i = 0; i < prop_count; ++i) {
         const Prop *p = &props[i];
-        if (p->kind == P_FOUNTAIN && stone) { bind(stone, M_OPAQUE, 0, H3_TRI); stretch_from(p->z, PROP_STRETCH); fountain_stone(p); ++st->props3d; }
+        if (p->kind == P_FOUNTAIN && stone) { bind(stone, M_OPAQUE, 0, H3_TRI); stretch_from(p->z, FOUNTAIN_STRETCH); fountain_stone(p); ++st->props3d; }
     }
     bind(0, M_OPAQUE, 0, H3_TRI);
     for (unsigned i = 0; i < prop_count; ++i) {
@@ -1756,7 +1756,7 @@ static void draw_water(void)
         if (is_water(c)) water_cell(vis_x[i], vis_y[i], c, 0.84f);
     }
     for (unsigned i = 0; i < prop_count; ++i)
-        if (props[i].kind == P_FOUNTAIN) { stretch_from(props[i].z, PROP_STRETCH); fountain_water(&props[i]); }
+        if (props[i].kind == P_FOUNTAIN) { stretch_from(props[i].z, FOUNTAIN_STRETCH); fountain_water(&props[i]); }
     stretch = 1;
     bind(t3_cloud_tex(), M_ADD, 0, H3_TRI);
     for (unsigned i = 0; i < vis_n; ++i) {
@@ -1824,7 +1824,7 @@ static void draw_shadows_and_light(const DoomoOverworldView *v)
     if (glow > 0.05f) {
         bind(t3_fx_tex(), M_ADD, 1, H3_TRI);
         for (unsigned i = 0; i < prop_count; ++i)
-            if (props[i].kind == P_LAMP) ground_glow(props[i].x + 16, props[i].y, props[i].z + 1.5f, 120, LAMP_LIGHT, 0.55f * glow);
+            if (props[i].kind == P_LAMP) ground_glow(props[i].x + 18, props[i].y, props[i].z + 1.5f, 120, LAMP_LIGHT, 0.55f * glow);
         /* lamp-lit cells of the map glow softly too */
         for (unsigned i = 0; i < vis_n; ++i) {
             const DoomoCell *c = cell(vis_x[i], vis_y[i]);
@@ -1856,7 +1856,7 @@ static void draw_window_glow(void)
         uint8_t k = c8(g * 0.8f);
         uint8_t col[4] = {k, (uint8_t)(k * 0.8f), (uint8_t)(k * 0.5f), 128};
         stretch_from(props[i].z, PROP_STRETCH);
-        particle(props[i].x + 16, props[i].y, props[i].z + 100, 70, FX_GLOW, col, 0);
+        particle(props[i].x + 18, props[i].y, props[i].z + 100, 70, FX_GLOW, col, 0);
         stretch = 1;
     }
 }
@@ -1865,7 +1865,7 @@ static void draw_particles(void)
 {
     bind(t3_fx_tex(), M_BLEND, 1, H3_SPRITE);
     for (unsigned i = 0; i < prop_count; ++i)
-        if (props[i].kind == P_FOUNTAIN) { stretch_from(props[i].z, PROP_STRETCH); fountain_spray(&props[i]); }
+        if (props[i].kind == P_FOUNTAIN) { stretch_from(props[i].z, FOUNTAIN_STRETCH); fountain_spray(&props[i]); }
     stretch = 1;
     smoke();
     falling_leaves();
@@ -1876,7 +1876,7 @@ static void draw_particles(void)
     birds();
     bind(t3_fx_tex(), M_ADD, 1, H3_SPRITE);
     for (unsigned i = 0; i < prop_count; ++i)
-        if (props[i].kind == P_FOUNTAIN) { stretch_from(props[i].z, PROP_STRETCH); fountain_sparkle(&props[i]); }
+        if (props[i].kind == P_FOUNTAIN) { stretch_from(props[i].z, FOUNTAIN_STRETCH); fountain_sparkle(&props[i]); }
     stretch = 1;
     water_glints();
     fireflies();
