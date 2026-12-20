@@ -4,9 +4,10 @@
 #include <stdint.h>
 #include "field3d/f3.h"
 
-/* The field's share of each PVR vertex buffer (pvr2d.c adds it to the 2D
- * layer's own when Hoof is built with the PVR field). */
-#define F3_PVR_VBUF (1280u * 1024u)
+/* What the field adds to each PVR vertex buffer (pvr2d.c, Hoof built with
+ * the PVR field). A field frame's small HUD leaves the field most of the
+ * 2D layer's share too: about 1.4 MB, some 14000 triangles. */
+#define F3_PVR_VBUF (512u * 1024u)
 
 typedef struct {
     F3Stats field;               /* triangles, clipped, vertices          */

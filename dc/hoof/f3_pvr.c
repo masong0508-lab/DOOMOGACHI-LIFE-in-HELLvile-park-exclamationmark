@@ -35,9 +35,12 @@
 #include "f3_pvr.h"
 #include "doomo/palette.h"
 
-/* Bytes of TA vertex data the field may send in one frame (its part of
- * the vertex buffer; the 2D layer budgets its own, DC2D_VBUF_BUDGET). */
-#define FIELD_BUDGET (F3_PVR_VBUF - 32u * 1024u)
+/* Bytes of TA vertex data the field may send in one frame: the vertex
+ * buffer (the 2D layer's size plus F3_PVR_VBUF) less this frame's 2D list
+ * (dc2d_stats.vbytes, known before the scene is sent) and a margin for the
+ * TA's own list overhead. */
+static uint32_t field_budget;
+#define FIELD_BUDGET field_budget
 
 typedef struct {
     pvr_ptr_t ptr[2];
@@ -450,6 +453,7 @@ void dc_f3_list(int list)
         const uint8_t *fog = f3_fog_rgb(f3_last_view.dusk);
         pvr_fog_table_color(1.0f, fog[0] / 255.0f, fog[1] / 255.0f, fog[2] / 255.0f);
         bytes = 0;
+        field_budget = DC2D_VBUF_SIZE + F3_PVR_VBUF - dc2d_stats.vbytes - 64u * 1024u;
         f3_pvr_stats.strips = f3_pvr_stats.headers = f3_pvr_stats.dropped = 0;
         f3_pvr_stats.emit_us = 0;
     }

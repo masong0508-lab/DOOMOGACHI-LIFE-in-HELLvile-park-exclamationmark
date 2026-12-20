@@ -40,10 +40,10 @@ void dc2d_be_init(void)
 {
     pvr_init_params_t params = {
 #ifdef HOOF_PVR_FIELD
-        /* Hoof's 3D field (dc/hoof/f3_pvr.c): bigger opaque bins, the
-         * punch-through list for its leaf cards and its own share of the
-         * vertex buffer next to the 2D layer's. */
-        .opb_sizes = { PVR_BINSIZE_32, PVR_BINSIZE_0, PVR_BINSIZE_32, PVR_BINSIZE_0, PVR_BINSIZE_16 },
+        /* Hoof's 3D field (dc/hoof/f3_pvr.c): the punch-through list for
+         * its leaf cards and its own share of the vertex buffer next to
+         * the 2D layer's. */
+        .opb_sizes = { PVR_BINSIZE_16, PVR_BINSIZE_0, PVR_BINSIZE_32, PVR_BINSIZE_0, PVR_BINSIZE_16 },
         .vertex_buf_size = DC2D_VBUF_SIZE + F3_PVR_VBUF,
 #else
         .opb_sizes = { PVR_BINSIZE_16, PVR_BINSIZE_0, PVR_BINSIZE_32, PVR_BINSIZE_0, PVR_BINSIZE_0 },
