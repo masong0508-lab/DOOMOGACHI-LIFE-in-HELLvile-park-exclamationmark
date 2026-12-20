@@ -19,18 +19,6 @@
 #ifdef HOOF_GS_FIELD
 int ps2_h3_init(GSGLOBAL *gs);
 extern int h3_gs_ready;
-/* The GS field builds one packet per game tick. When that frame runs past
- * the odd field's vblank, the odd field is skipped instead of costing a
- * third vblank, so the game keeps 30 ticks a second. */
-static volatile uint32_t gs_vblanks;
-static int gs_vblank_handler = -1;
-static int gs_count_vblank(int cause)
-{
-    (void)cause;
-    gs_vblanks++;
-    ExitHandler();
-    return 0;
-}
 #endif
 #include "game2d.h"
 #ifdef DOOMO_HOOF_SLICE
@@ -317,8 +305,6 @@ int main(void)
     if(!ps2_game2d_init(gs)){printf("PS2 GS texture memory exhausted\n");return 2;}
 #ifdef HOOF_GS_FIELD
     if(!ps2_h3_init(gs))printf("PS2 Hoof: GS field unavailable, using the indexed field\n");
-    else if((gs_vblank_handler=AddIntcHandler(INTC_VBLANK_S,gs_count_vblank,0))>=0)
-        EnableIntc(INTC_VBLANK_S);
 #endif
 #ifdef DOOMO_HOOF_SLICE
     hoof_game_init();
@@ -338,18 +324,12 @@ int main(void)
 #if defined(PS2_CADENCE)
     cadence_start();
 #endif
-#ifdef HOOF_GS_FIELD
-    uint32_t tick_vblank=0;
-#endif
     for(;;){
         CADENCE_MARK(PS2_CADENCE_UPDATE);
         /* Input is sampled each game tick; 60Hz GS fields never advance
          * the simulation twice. Present the last complete 8bpp image. */
         if((field&1u)==0){
             uint32_t buttons;
-#ifdef HOOF_GS_FIELD
-            tick_vblank=gs_vblanks;
-#endif
 #if defined(PS2_SCRIPTED_STORY_PROBE)
             /* This variant exercises the REAL scene/input/update code
              * with deterministic synthetic button pulses. It is never
@@ -403,12 +383,9 @@ int main(void)
             hoof_game_sample(read_pad());
 #ifdef HOOF_GS_FIELD
             if(h3_gs_ready){
-                /* One GS packet per tick: resend it. If this tick's frame
-                 * already ran past the odd vblank, give the field up. */
-                if(gs_vblank_handler>=0 && gs_vblanks-tick_vblank>=2u){
-                    field++;
-                    continue;
-                }
+                /* One GS packet per tick: the odd field resends it. Skipping
+                 * a late odd field instead (Dec 20) reached full speed but
+                 * Play! then showed a nearly flat picture after the walk. */
                 ps2_game2d_present(gs,0);
             }else
 #endif

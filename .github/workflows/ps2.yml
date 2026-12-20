@@ -473,7 +473,7 @@ jobs:
             "$HOOF_PLAY" \
             "ps2/build/hoof-release/${HOOF_ISO}" ps2/build/hoof-play
       - name: Report the opt-in GS field disc's walking speed
-        if: matrix.mode == 'stable'
+        if: matrix.mode == 'stable' && !cancelled()
         continue-on-error: true
         run: |
           dbus-run-session -- xvfb-run -a -s '-screen 0 1024x768x24 -noreset' python3 ps2/tests/hoof_walk_speed.py \
