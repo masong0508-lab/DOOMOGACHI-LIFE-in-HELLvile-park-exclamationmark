@@ -40,7 +40,7 @@ int main(void)
         {"pond", 168, 404, 0}, {"dusk", 640, 900, 1},
     };
     for (unsigned n = 0; n < sizeof views / sizeof views[0]; ++n) {
-        P3View v = {views[n].x, views[n].y, 0, 0, views[n].dusk, 0, 0, 0, 0, 40, NULL, NULL, NULL};
+        P3View v = {views[n].x, views[n].y, 0, 0, views[n].dusk, 0, 0, 0, 0, 40, NULL, NULL, NULL, 0, 0, 0};
         int cy = v.y + P3_ARM;
         p3_world_frame(&v, v.x + P3_SHOULDER, cy, hoof_slice_ground(v.x, v.y) + P3_CAM_H);
         unsigned verts = 0, polys = 0, objects = 0;

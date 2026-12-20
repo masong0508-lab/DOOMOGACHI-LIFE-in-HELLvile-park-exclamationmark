@@ -11,6 +11,7 @@
 #include "doomo/ui.h"
 #include "../../slice/hoof_platform.h"
 #include "../../slice/game.h"
+#include "../../slice/park_camera.h"
 #ifdef HOOF_PS1_GPU_FIELD
 #include "field3d/p3.h"
 #endif
@@ -89,6 +90,7 @@ volatile uint32_t g_loop_frames;
 void pad_init(void);
 void audio_hw_init(void);
 uint32_t pad_read(void);
+int pad_analog(int *lx, int *ly, int *rx, int *ry);
 
 uint32_t hoof_platform_ticks(void) { return g_loop_frames; }
 int plat_draw_skipped(void) { return 0; }
@@ -352,6 +354,12 @@ int main(void)
 #endif
         const uint32_t buttons = pad_read();
         g_hoof_pad_sample = buttons;
+        {   /* the DualShock's right stick orbits the field camera */
+            int lx, ly, rx, ry;
+            int analog = pad_analog(&lx, &ly, &rx, &ry);
+            hoof_camera_rx = analog ? rx : 0;
+            hoof_camera_ry = analog ? ry : 0;
+        }
         hoof_game_frame(buttons);
 #ifdef HOOF_PS1_FIELD_NATIVE
         if (field_gpu.overflow) {

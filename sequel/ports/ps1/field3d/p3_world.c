@@ -878,6 +878,11 @@ static void tree(int x, int y, int z, int variation)
     if (mirror) { instance(tree_mirror[variation], x, y, 0, O_MIRROR, L_UNDER); return; }
     instance(tree_farm[variation], x, y, z, O_TREE_FAR, L_OBJ);
     instance(tree_card[variation & 1], x, y, z, O_TREE_FAR, L_OBJ);
+    if (p3_obj_n) {   /* the card turns to face an orbiting lens */
+        P3Object *c = &p3_obj[p3_obj_n - 1];
+        c->spin = 3;
+        c->y0 = (int16_t)(c->y0 - 32); c->y1 = (int16_t)(c->y1 + 32);
+    }
     instance(tree_near[variation], x, y, z, O_TREE, L_OBJ);
     instance(tree_shadow[variation & 1], x, y, z, O_GROUND, L_SHADOW);
 }
@@ -1544,9 +1549,24 @@ static void woodland(void)
         int s = 80 + (i * 41 % 40);
         begin_object(O_TREE, L_OBJ);
         material(P3T_LEAF, RAMP(MINT,3), 64);
-        card(x, y, -2, s, s * 11 / 10, 0, 0, 63, 63, 0);
+        /* Turned 45 degrees to the park, so a lens facing north or
+         * facing the side both see it (the tables have no room for a
+         * second card). */
+        int n[3] = {side ? -2809 : 2809, 2809, 993}, hw = s * 181 / 512, dx = side ? hw : -hw;
+        int idx[4] = {vtx(x - dx, y - hw, -2, n, 256), vtx(x + dx, y + hw, -2, n, 256),
+                      vtx(x + dx, y + hw, -2 + s * 11 / 10, n, 256), vtx(x - dx, y - hw, -2 + s * 11 / 10, n, 256)};
+        int uv[4][2] = {{0, 63}, {63, 63}, {63, 0}, {0, 0}};
+        emit(idx, 4, uv, P3F_TWO);
         end_object();
     }
+    /* The south ring, seen when the camera turns to face south. */
+    begin_object(O_TREE, L_OBJ);
+    material(P3T_LEAF, RAMP(MINT,3), 64);
+    for (int i = 0; i < 15; ++i) {
+        int x = -200 + i * 124 + (i * 41 % 23), y = MH*CELL + 140 + (i * 53 % 90), s = 130 + (i * 29 % 50);
+        card(x, y, -2, s, s * 11 / 10, 0, 0, 63, 63, 0);
+    }
+    end_object();
 }
 
 static void waterwheel_models(void);
@@ -1617,8 +1637,10 @@ static void billboard(int tex, int x, int y, int z, int w, int h)
     raw_mode = 1;
     raw_c[0] = raw_c[1] = raw_c[2] = 128;
     int n[3] = {0, 4096, 0};
-    int idx[4] = {vtx(x - w/2, y, z, n, 256), vtx(x + w/2, y, z, n, 256),
-                  vtx(x + w/2, y, z + h, n, 256), vtx(x - w/2, y, z + h, n, 256)};
+    /* Across the view: x on the chase camera, turned with an orbit. */
+    int ax = p3_cam.rx[0] * (w/2) >> 12, ay = p3_cam.rx[1] * (w/2) >> 12;
+    int idx[4] = {vtx(x - ax, y - ay, z, n, 256), vtx(x + ax, y + ay, z, n, 256),
+                  vtx(x + ax, y + ay, z + h, n, 256), vtx(x - ax, y - ay, z + h, n, 256)};
     int uv[4][2] = {{0, 48}, {32, 48}, {32, 0}, {0, 0}};
     emit(idx, 4, uv, P3F_TWO);
     raw_mode = 0;
@@ -1734,6 +1756,8 @@ static void targets(const ParkPlay *pl)
 }
 
 static int dyn_cam_y;
+/* The chase camera until p3_build sets the frame's lens. */
+P3Cam p3_cam = {0, 0, 0, 1, P3_ARM, P3_HY, 0, {4096, 0, 0}, {0, 0, -4096}, {0, -4096, 0}, 0, -4096};
 static void resident_texture(int slot, const DoomoImage *img)
 {
     static const DoomoImage *last[2];
@@ -1747,7 +1771,7 @@ static void figures(const P3View *v)
     int w = 20, h = 30;
     if (v->housemate) {
         int hx = anchor[HOOF_PLACE_HOME][0] + 37, hy = anchor[HOOF_PLACE_HOME][1] - 22;
-        if (dyn_cam_y - hy > P3_NEAR) {
+        if ((p3_cam.axis ? dyn_cam_y - hy : ((hx - p3_cam.x) * p3_cam.fx + (hy - p3_cam.y) * p3_cam.fy) >> 12) > P3_NEAR) {
             resident_texture(1, v->housemate);
             begin_object(O_DYN, L_SHADOW); shadow_fan(hx + 2, hy - 1, 9, 5, 80, 8); end_object();
             begin_object(O_DYN, L_OBJ); billboard(P3T_RES1, hx, hy, ground(hx, hy), w, h); end_object();
@@ -1843,10 +1867,71 @@ static void post_models(void)
     }
 }
 
+/* The orbiting lens (p3_cam): the least value of a row (4096 = 1) times
+ * the offset from the lens over an object's box; the park dips to -40. */
+static int box_min(const P3Object *o, const int a[3])
+{
+    const P3Cam *c = &p3_cam;
+    return (a[0] * ((a[0] > 0 ? o->x0 : o->x1) - c->x) + a[1] * ((a[1] > 0 ? o->y0 : o->y1) - c->y) +
+            a[2] * ((a[2] > 0 ? -40 : o->z1) - c->z)) >> 12;
+}
+/* Whether the lens-to-walker segment crosses the footprint (padded),
+ * as a fraction of the segment in 1/4096. */
+static int segment_hits(const P3Object *o, int wx, int wy, int pad)
+{
+    const P3Cam *c = &p3_cam;
+    int a[2] = {c->x, c->y}, d[2] = {wx - c->x, wy - c->y};
+    int lo[2] = {o->x0 - pad, o->y0 - pad}, hi[2] = {o->x1 + pad, o->y1 + pad};
+    int t0 = 0, t1 = 4096;
+    for (int k = 0; k < 2; ++k) {
+        if (!d[k]) { if (a[k] < lo[k] || a[k] > hi[k]) return 0; continue; }
+        int ta = (lo[k] - a[k]) * 4096 / d[k], tb = (hi[k] - a[k]) * 4096 / d[k];
+        if (ta > tb) { int t = ta; ta = tb; tb = t; }
+        if (ta > t0) t0 = ta;
+        if (tb < t1) t1 = tb;
+        if (t0 > t1) return 0;
+    }
+    return 1;
+}
+/* The same rules for a turned lens: off-view boxes drop, levels of detail
+ * swap by the horizontal distance ahead, and no solid may stand between
+ * the lens (below its top) and the walker, nor round the lens. */
+static void cull_orbit(int walker_x, int walker_y, int dusk)
+{
+    const P3Cam *c = &p3_cam;
+    int right[3], left[3], fwd[3] = {c->fx, c->fy, 0}, side[3] = {c->rx[0], c->rx[1], 0};
+    int nside[3] = {-c->rx[0], -c->rx[1], 0}, back[3] = {-c->rd[0], -c->rd[1], -c->rd[2]};
+    for (int i = 0; i < 3; ++i) {
+        /* Rows over 16 keep FOCAL x offset inside 32 bits. */
+        right[i] = (c->rx[i] * P3_FOCAL - c->rd[i] * (P3_W - P3_CX + 40)) >> 4;
+        left[i] = (-c->rx[i] * P3_FOCAL - c->rd[i] * (P3_CX + 40)) >> 4;
+    }
+    for (unsigned i = 0; i < p3_obj_n; ++i) {
+        P3Object *o = &p3_obj[i];
+        int hide = o->kind == O_MODEL || (o->dusk_only && !dusk);
+        if (!hide) hide = -box_min(o, back) < P3_NEAR || box_min(o, c->rd) > P3_FAR;
+        if (!hide) hide = box_min(o, right) > 0 || box_min(o, left) > 0;
+        int near_d = box_min(o, fwd);
+        int k = o->kind;
+        int solid = (k >= O_BUILDING && k <= O_MARKET) ||
+                    ((k == O_TREE || k == O_TREE_FAR || k == O_LAMP || k == O_BENCH) && o->z1 > 20);
+        if (!hide && solid && c->z < o->z1 + 10) {
+            if (c->x > o->x0 - 10 && c->x < o->x1 + 10 && c->y > o->y0 - 10 && c->y < o->y1 + 10) hide = 1;
+            else if (segment_hits(o, walker_x, walker_y, k >= O_BUILDING ? 4 : 8)) hide = 1;
+        }
+        if (!hide && o->near_max8 && near_d > o->near_max8 * 8) hide = 1;
+        if (!hide && o->far_min8 && near_d <= o->far_min8 * 8) hide = 1;
+        if (!hide && (k == O_TREE || k == O_TREE_FAR || k == O_MIRROR) && near_d < c->arm - 20 &&
+            box_min(o, side) < 60 && -box_min(o, nside) > -P3_SHOULDER - 90 && o->z1 > 12) hide = 1;
+        o->hidden = (uint8_t)hide;
+    }
+}
+
 /* Objects outside the view or between the lens and the walker are hidden
  * (the park_view rules, as on the PS2). */
 static void cull(int walker_x, int walker_y, int cam_x, int cam_y, int dusk)
 {
+    if (!p3_cam.axis) { cull_orbit(walker_x, walker_y, dusk); return; }
     for (unsigned i = 0; i < p3_obj_n; ++i) {
         P3Object *o = &p3_obj[i];
         int near_d = cam_y - o->y1, far_d = cam_y - o->y0;

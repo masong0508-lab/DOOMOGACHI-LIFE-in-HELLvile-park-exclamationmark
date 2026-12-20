@@ -23,6 +23,7 @@ typedef struct {
     unsigned route_stage, call_stage, clock;
     const DoomoImage *resident, *housemate;
     const ParkPlay *play;
+    int yaw, tilt, zoom;   /* the orbit camera (park_camera.h); 0 = chase */
 } P3View;
 
 typedef struct {
@@ -51,7 +52,8 @@ typedef struct {
     int16_t ox, oy, oz;        /* an instance of a model: drawn moved by this */
     uint8_t near_max8, far_min8;  /* level of detail: shown only nearer than
                                    * near_max8*8 / farther than far_min8*8 */
-    uint8_t spin;              /* 1: turns by p3_wheel_angle about the y axis, 2: backwards */
+    uint8_t spin;              /* 1: turns by p3_wheel_angle about the y axis, 2: backwards,
+                                * 3: a card turned about z to face the lens */
     uint8_t dusk_only;         /* lamp light: drawn only at dusk */
 } P3Object;
 extern int p3_wheel_angle;     /* 4096 = one turn */
@@ -82,6 +84,15 @@ extern const uint8_t p3_fog_rgb[2][3];
 enum { P3_ARM = 196, P3_CAM_H = 102, P3_SHOULDER = 64, P3_FOCAL = 156,
        P3_CX = 196, P3_HY = 67, P3_NEAR = 28, P3_FAR = 960,
        P3_FOG_START = 260, P3_FOG_END = 920 };
+
+/* The frame's lens (p3_build): position, the rows that take a world
+ * offset to camera x (right), y (down) and depth, 4096 = 1, and the
+ * horizontal forward. axis: the chase camera, whose rows are unit axes. */
+typedef struct {
+    int x, y, z, axis, arm, horizon, turn;
+    int rx[3], ry[3], rd[3], fx, fy;
+} P3Cam;
+extern P3Cam p3_cam;
 
 void p3_world_build(void);
 /* Rebuild the per-frame objects after the static ones and mark hidden

@@ -300,6 +300,10 @@ static int sinb(int a) /* a in 1/256 turns -> -127..127 */
 }
 static __attribute__((noinline)) void sky(const P3View *v, int cam_x)
 {
+    /* hz: the horizon (P3_HY on the chase camera, moved by pitch); turn:
+     * the yaw in pixels, 1024 a turn, so the hills (whole waves in 1024)
+     * and the clouds (940 a turn, two wraps) go round without a seam. */
+    const int hz = p3_cam.horizon, turn = p3_cam.turn;
     static const uint8_t top[2][3] = {{92, 150, 214}, {58, 44, 104}};
     static const uint8_t mid[2][3] = {{150, 196, 236}, {200, 104, 132}};
     const uint8_t *fog = p3_fog_rgb[dusk];
@@ -309,21 +313,25 @@ static __attribute__((noinline)) void sky(const P3View *v, int cam_x)
     /* Drawn first: the texture window (64x64 repeat at each page origin). */
     uint32_t *tw = alloc_prim(3);
     if (tw) { tw[1] = 0xe2000000u | 24u | 24u << 5; tw[2] = 0xe1000000u | getTPage(0, 1, TEX_X, 0) | (1u << 9); add(base + 7, tw); }
-    g4(base + 6, 0, P3_TOP, P3_W, P3_HY - 17, t, m, 0);
-    g4(base + 6, 0, P3_HY - 17, P3_W, P3_HY + 1, m, f, 0);
-    g4(base + 6, 0, P3_HY + 1, P3_W, P3_BOTTOM, f, f, 0);
+    int h1 = hz - 17 < P3_TOP ? P3_TOP : hz - 17 > P3_BOTTOM ? P3_BOTTOM : hz - 17;
+    int h2 = hz + 1 < h1 ? h1 : hz + 1 > P3_BOTTOM ? P3_BOTTOM : hz + 1;
+    if (h1 > P3_TOP) g4(base + 6, 0, P3_TOP, P3_W, h1, t, m, 0);
+    if (h2 > h1) g4(base + 6, 0, h1, P3_W, h2, m, f, 0);
+    if (P3_BOTTOM > h2) g4(base + 6, 0, h2, P3_W, P3_BOTTOM, f, f, 0);
     /* Sun glow and drifting clouds (additive), scrolling with the camera. */
-    int sx = 235 - cam_x / 28, sy = dusk ? P3_HY - 8 : P3_HY - 32, r = dusk ? 30 : 22;
-    fan2d(base + 5, sx, sy, r, r, dusk ? rgb(150, 80, 40) : rgb(90, 84, 60), 12);
+    int sx = 235 - cam_x / 28 - p3_cam.turn * 490 / 512, sy = dusk ? hz - 8 : hz - 32, r = dusk ? 30 : 22;
+    if (sx > -r && sx < P3_W + r && sy > P3_TOP - r) fan2d(base + 5, sx, sy, r, r, dusk ? rgb(150, 80, 40) : rgb(90, 84, 60), 12);
     for (int i = 0; i < 6; ++i) {
         int w = 60 + (i * 53 % 45), h = w * 36 / 200;
-        int x = (int)(((unsigned)(i * 211) + v->clock * (1u + (unsigned)i % 3) / 16u - (unsigned)(cam_x / (10 + i * 3))) % (P3_W + 150)) - 75;
-        int y = P3_TOP + 6 + (i * 37 % 26);
+        int x = (int)(((unsigned)(i * 211) + v->clock * (1u + (unsigned)i % 3) / 16u - (unsigned)(cam_x / (10 + i * 3))
+                       - (unsigned)(turn * 940 / 1024)) % (P3_W + 150)) - 75;
+        int y = P3_TOP + 6 + (i * 37 % 26) + hz - P3_HY;
+        if (y + h / 2 >= hz) continue;
         fan2d(base + 4, x + w / 2, y + h / 2, w / 2, h / 2, dusk ? rgb(60, 34, 44) : rgb(48, 48, 50), 12);
     }
     /* Two ranges of hills, far and near, with parallax. */
     for (int layer = 0; layer < 2; ++layer) {
-        int shift = cam_x / (layer ? 9 : 22);
+        int shift = cam_x / (layer ? 9 : 22) + turn;
         int hc[3], lc[3];
         for (int k = 0; k < 3; ++k) {
             int far_col = dusk ? (layer ? 96 : 120) : (layer ? 130 : 160);
@@ -331,11 +339,11 @@ static __attribute__((noinline)) void sky(const P3View *v, int cam_x)
             lc[k] = (fog[k] * 6 + hc[k] * 2) / 8;
         }
         uint32_t hcol = rgb(hc[0], hc[1], hc[2]), lcol = rgb(lc[0], lc[1], lc[2]);
-        int base_y = P3_HY + 2;
+        int base_y = hz + 2;
         for (int x = -8; x < P3_W + 8; x += 8) {
             int w0 = x + shift, w1 = x + 8 + shift;
-            int h0 = (layer ? 9 : 15) + (layer ? 5 : 8) * sinb(w0 * (layer ? 45 : 25) / 100) / 127 + 3 * sinb(w0 * 119 / 100 + layer * 40) / 127;
-            int h1 = (layer ? 9 : 15) + (layer ? 5 : 8) * sinb(w1 * (layer ? 45 : 25) / 100) / 127 + 3 * sinb(w1 * 119 / 100 + layer * 40) / 127;
+            int h0 = (layer ? 9 : 15) + (layer ? 5 : 8) * sinb(w0 * (layer ? 50 : 25) / 100) / 127 + 3 * sinb(w0 * 125 / 100 + layer * 40) / 127;
+            int h1 = (layer ? 9 : 15) + (layer ? 5 : 8) * sinb(w1 * (layer ? 50 : 25) / 100) / 127 + 3 * sinb(w1 * 125 / 100 + layer * 40) / 127;
             uint32_t *w = alloc_prim(9);
             if (!w) return;
             w[1] = hcol | 0x38u << 24; w[2] = (uint32_t)(x & 0xffff) | (uint32_t)(base_y - h0) << 16;
@@ -385,6 +393,52 @@ static void hud_bars(const uint16_t *hud)
     }
 }
 
+/* ---- Camera ------------------------------------------------------------------- */
+/* The lens (park_camera.h), as the shared field3d one: yaw, tilt and zoom
+ * 0 are the chase camera (196 behind, 102 up, 64 right). An orbit turns
+ * it about the walker; tilt raises it to 55 degrees (1.15x as far) or
+ * lowers it to 9 degrees (0.7x as far); zoom scales the arm 0.65x-1.5x.
+ * The lens pitches with the elevation (4096 = a turn) and stays 16 units
+ * over the ground under it. */
+static void camera(const P3View *v)
+{
+    P3Cam *c = &p3_cam;
+    int gz = hoof_slice_ground(v->x, v->y);
+    c->axis = !v->yaw && !v->tilt && !v->zoom;
+    if (c->axis) {
+        *c = (P3Cam){v->x + P3_SHOULDER, v->y + P3_ARM, gz + P3_CAM_H, 1, P3_ARM, P3_HY, 0,
+                     {4096, 0, 0}, {0, 0, -4096}, {0, -4096, 0}, 0, -4096};
+        return;
+    }
+    enum { E0 = 313, E_LOW = 102, E_HIGH = 626, DIST0 = 221 };
+    int t = v->tilt, z = v->zoom;
+    int elev = t >= 0 ? E0 + t * (E_HIGH - E0) / 256 : E0 + t * (E0 - E_LOW) / 256;
+    int dist = DIST0 * (t >= 0 ? 256 + 38 * t / 256 : 256 + 77 * t / 256) / 256;
+    dist = dist * (z >= 0 ? 256 + 128 * z / 256 : 256 + 90 * z / 256) / 256;
+    int yaw = v->yaw & 4095, sy = isin(yaw), cy = icos(yaw);
+    int arm = dist * icos(elev) >> 12, h = dist * isin(elev) >> 12;
+    c->axis = 0;
+    c->arm = arm;
+    c->fx = sy; c->fy = -cy;
+    c->x = v->x - (sy * arm >> 12) + (cy * P3_SHOULDER >> 12);
+    c->y = v->y + (cy * arm >> 12) + (sy * P3_SHOULDER >> 12);
+    c->z = gz + h;
+    int under = hoof_slice_ground(c->x, c->y) + 16;
+    if (c->z < under) c->z = under;
+    int pitch = elev - E0, sp = isin(pitch), cp = icos(pitch);
+    c->rx[0] = cy; c->rx[1] = sy; c->rx[2] = 0;
+    c->ry[0] = -sp * sy >> 12; c->ry[1] = sp * cy >> 12; c->ry[2] = -cp;
+    c->rd[0] = cp * sy >> 12; c->rd[1] = -cp * cy >> 12; c->rd[2] = -sp;
+    c->horizon = P3_HY - P3_FOCAL * sp / cp;
+    c->turn = (yaw >= 2048 ? yaw - 4096 : yaw) / 4;   /* 1024 a turn */
+}
+/* m = a * b (4096 = 1). */
+static void mat_mul(int16_t m[3][3], const int a[3][3], const int b[3][3])
+{
+    for (int i = 0; i < 3; ++i) for (int j = 0; j < 3; ++j)
+        m[i][j] = (int16_t)((a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j]) >> 12);
+}
+
 /* ---- Frame -------------------------------------------------------------------- */
 uint32_t *p3_build(int page, const uint16_t *hud, P3Stats *stats)
 {
@@ -393,12 +447,20 @@ uint32_t *p3_build(int page, const uint16_t *hud, P3Stats *stats)
     memset(st, 0, sizeof *st);
     const P3View *v = &p3_last_view;
     dusk = v->dusk ? 1 : 0;
-    int cam_x = v->x + P3_SHOULDER, cam_y = v->y + P3_ARM, cam_z = hoof_slice_ground(v->x, v->y) + P3_CAM_H;
+    camera(v);
+    const P3Cam *cam = &p3_cam;
+    int cam_x = cam->x, cam_y = cam->y, cam_z = cam->z;
     p3_world_frame(v, cam_x, cam_y, cam_z);
     cur_ot = ot[page];
     ClearOTagR(cur_ot, OT_LEN);
     next = prims[page]; limit = prims[page] + PRIM_BYTES;
     MATRIX m = {{{4096, 0, 0}, {0, 0, -4096}, {0, -4096, 0}}, {-cam_x, cam_z, cam_y}};
+    const int rot[3][3] = {{cam->rx[0], cam->rx[1], cam->rx[2]}, {cam->ry[0], cam->ry[1], cam->ry[2]},
+                           {cam->rd[0], cam->rd[1], cam->rd[2]}};
+    if (!cam->axis) {
+        for (int i = 0; i < 3; ++i) for (int j = 0; j < 3; ++j) m.m[i][j] = (int16_t)rot[i][j];
+        m.t[0] = m.t[1] = m.t[2] = 0;
+    }
     gte_SetRotMatrix(&m);
     gte_SetTransMatrix(&m);
     sky(v, cam_x);
@@ -412,14 +474,29 @@ uint32_t *p3_build(int page, const uint16_t *hud, P3Stats *stats)
     for (unsigned i = 0; i < p3_obj_n; ++i) {
         const P3Object *o = &p3_obj[i];
         if (o->hidden || !o->pn) continue;
-        int lod = o->coarse && cam_y - o->y1 > 300;
+        int lod = o->coarse && (cam->axis ? cam_y - o->y1 :
+            ((cam->fx > 0 ? o->x0 : o->x1) - cam_x) * cam->fx + ((cam->fy > 0 ? o->y0 : o->y1) - cam_y) * cam->fy >> 12) > 300;
         unsigned v0 = lod ? o->v0 + o->vn - 4u : o->v0, vn = lod ? 4u : o->coarse ? o->vn - 4u : o->vn;
         if (vn > RAM_VERTS) continue;
         if (vn <= PAD_VERTS) { vxy = PAD; vz = PAD + PAD_VERTS; vc = PAD + 2 * PAD_VERTS; }
         else { vxy = ram_xy; vz = ram_z; vc = ram_c; }
-        m.t[0] = o->ox - cam_x; m.t[1] = cam_z - o->oz; m.t[2] = cam_y - o->oy;
+        if (cam->axis) { m.t[0] = o->ox - cam_x; m.t[1] = cam_z - o->oz; m.t[2] = cam_y - o->oy; }
+        else {
+            int dx = o->ox - cam_x, dy = o->oy - cam_y, dz = o->oz - cam_z;
+            for (int k = 0; k < 3; ++k) m.t[k] = (rot[k][0] * dx + rot[k][1] * dy + rot[k][2] * dz) >> 12;
+        }
         gte_SetTransMatrix(&m);
-        if (o->spin) {
+        if (o->spin && !cam->axis) {
+            /* A turned lens times the object's own turn: the wheel about
+             * world y, or a card about z to face the lens. */
+            int a = o->spin == 2 ? -p3_wheel_angle : p3_wheel_angle, c = icos(a), sn = isin(a);
+            int yaw = p3_last_view.yaw & 4095, cy = icos(yaw), sy = isin(yaw);
+            const int wheel[3][3] = {{c, 0, -sn}, {0, 4096, 0}, {sn, 0, c}};
+            const int face[3][3] = {{cy, -sy, 0}, {sy, cy, 0}, {0, 0, 4096}};
+            MATRIX r = {{{0}}, {0, 0, 0}};
+            mat_mul(r.m, rot, o->spin == 3 ? face : wheel);
+            gte_SetRotMatrix(&r);
+        } else if (o->spin == 1 || o->spin == 2) {
             /* Camera times a turn about y: x' = cx - sz, z' = sx + cz. */
             int a = o->spin == 2 ? -p3_wheel_angle : p3_wheel_angle, c = icos(a), sn = isin(a);
             MATRIX r = {{{(int16_t)c, 0, (int16_t)-sn}, {(int16_t)-sn, 0, (int16_t)-c}, {0, -4096, 0}}, {0, 0, 0}};

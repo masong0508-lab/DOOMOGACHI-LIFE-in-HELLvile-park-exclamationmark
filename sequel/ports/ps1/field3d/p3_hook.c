@@ -6,6 +6,7 @@
 #include "p3.h"
 #include "../../../slice/park_view.h"
 #include "../../../slice/slice.h"
+#include "../../../slice/park_camera.h"
 
 void hoof_park_prepare_soft(void);
 void hoof_park_view_soft(int, int, const DoomoImage *, int, unsigned, unsigned, int, int,
@@ -18,6 +19,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int supplied, unsi
                     unsigned call_stage, int escorting, int facing, const DoomoImage *housemate,
                     const ParkPlay *play, int lift)
 {
+    hoof_camera_free = p3_ready;   /* the GTE field's camera orbits */
     if (!p3_ready) {
         hoof_park_view_soft(x, y, resident, supplied, route_stage, call_stage, escorting, facing,
                             housemate, play, lift);
@@ -30,6 +32,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int supplied, unsi
         housemate = hoof_park_evening_pose(housemate);
     }
     p3_last_view = (P3View){x, y, lift, facing, dusk, escorting, supplied, route_stage, call_stage,
-                            g_loop_frames, resident, housemate, play};
+                            g_loop_frames, resident, housemate, play,
+                            hoof_camera.yaw, hoof_camera.tilt, hoof_camera.zoom};
     p3_view_pending = 1;
 }
