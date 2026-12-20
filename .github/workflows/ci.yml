@@ -792,7 +792,8 @@ jobs:
     name: PS1 body continuity and Hoof controller/card journey
     runs-on: ubuntu-24.04
     needs: ps1
-    timeout-minutes: 55
+    # The shipped disc and the opt-in GPU disc journeys run back to back.
+    timeout-minutes: 100
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
