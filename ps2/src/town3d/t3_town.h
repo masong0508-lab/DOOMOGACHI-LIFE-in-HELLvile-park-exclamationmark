@@ -50,7 +50,7 @@ void t3_frame(H3Packet *p, const DoomoOverworldView *v, unsigned clock, T3Stats 
 void t3_shade(H3Packet *p, int x, int y, int w, int h, int level);
 
 /* Per-frame packet budget (quadwords) the backend reserves. */
-enum { T3_PACKET_QW = 56 * 1024 };
+enum { T3_PACKET_QW = 24 * 1024 };
 /* GS VRAM the town needs after tbp_base, in 256-byte blocks. */
 unsigned t3_vram_blocks(void);
 #endif
