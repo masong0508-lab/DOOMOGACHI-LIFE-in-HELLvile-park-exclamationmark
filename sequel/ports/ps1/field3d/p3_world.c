@@ -1845,8 +1845,9 @@ static void cull(int walker_x, int walker_y, int cam_x, int cam_y, int dusk)
         P3Object *o = &p3_obj[i];
         int near_d = cam_y - o->y1, far_d = cam_y - o->y0;
         int hide = far_d < P3_NEAR || near_d > P3_FAR;
-        int reach = far_d * (P3_W - P3_CX + 40) / P3_FOCAL, reach_l = far_d * (P3_CX + 40) / P3_FOCAL;
-        if (!hide && (o->x0 > cam_x + reach || o->x1 < cam_x - reach_l)) hide = 1;
+        /* Outside the frustum's sides at the object's far edge (no division). */
+        if (!hide && ((o->x0 - cam_x) * P3_FOCAL > far_d * (P3_W - P3_CX + 40) ||
+                      (cam_x - o->x1) * P3_FOCAL > far_d * (P3_CX + 40))) hide = 1;
         if (!hide && o->kind >= O_HOME && o->kind <= O_MARKET &&
             walker_y < o->y0 + 14 && walker_x >= o->x0 && walker_x <= o->x1) hide = 1;
         if (!hide && (o->kind == O_TREE || o->kind == O_LAMP || o->kind == O_BENCH) &&

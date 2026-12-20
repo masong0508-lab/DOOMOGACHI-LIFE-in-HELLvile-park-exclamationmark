@@ -107,6 +107,7 @@ static void layer_blend(int layer, int abr)
 
 /* ---- Fog ------------------------------------------------------------------ */
 static uint8_t fog_of[256];       /* by screen z / 8 */
+static uint8_t fog_step[256];     /* the CLUT step (0..15) for that fog */
 static inline uint32_t rgb(int r, int g, int b) { return (uint32_t)r | (uint32_t)g << 8 | (uint32_t)b << 16; }
 
 /* ---- Init ----------------------------------------------------------------- */
@@ -121,6 +122,7 @@ void p3_init(void)
         int z = i * 8, f = (z - P3_FOG_START) * 256 / (P3_FOG_END - P3_FOG_START);
         f = f < 0 ? 0 : f > 255 ? 255 : f;
         fog_of[i] = (uint8_t)((f * 3 + (f * f >> 8)) >> 2);
+        fog_step[i] = (uint8_t)((fog_of[i] * 15 + 128) >> 8);
     }
     /* The game palette for the residents: index 0 clear, black kept opaque. */
     static uint16_t pal[256] __attribute__((aligned(4)));
@@ -230,7 +232,7 @@ static __attribute__((noinline)) void draw_object(const P3Object *o, unsigned v0
             const P3Skin *s = &p3_skin[sf & 255u];
             unsigned fz = (unsigned)otz >> 3;
             unsigned clut = s->clut;
-            if (s->tex < P3T_RES0) clut += (unsigned)dusk * 16 + (fog_of[fz > 255 ? 255 : fz] * 15 + 128 >> 8);
+            if (s->tex < P3T_RES0) clut += (unsigned)dusk * 16 + fog_step[fz > 255 ? 255 : fz];
             const uint32_t uv01 = pw[2], uv23 = pw[3];
             uint32_t *w = alloc_prim(quad ? 13 : 10);
             if (!w) return;
