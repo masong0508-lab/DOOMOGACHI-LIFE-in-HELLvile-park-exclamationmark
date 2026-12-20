@@ -243,7 +243,9 @@ int h3soft_run(const H3Qword *q, unsigned n)
         unsigned flg = (tag >> 58) & 3, nreg = (unsigned)(tag >> 60);
         if (!nreg) nreg = 16;
         ++i;
-        if (pre) write_reg(H3_PRIM, (tag >> 47) & 0x7ff);
+        /* GIF PRE does not load PRIM in REGLIST mode. The host used to
+         * apply it anyway, masking the stale HUD primitive on real GS. */
+        if (pre && flg == 0) write_reg(H3_PRIM, (tag >> 47) & 0x7ff);
         if (flg == 0) {
             for (unsigned l = 0; l < nloop; ++l) for (unsigned r = 0; r < nreg; ++r, ++i) {
                 if (i >= n) return 0;
