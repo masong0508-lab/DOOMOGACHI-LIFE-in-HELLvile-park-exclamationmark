@@ -7,8 +7,12 @@ press A
 expect-log Hoof: enter home
 shot park
 press SELECT
+wait 12
+shot lower
+press SELECT
 shot overview
 press SELECT
+wait 12
 press A
 expect-log Hoof: kit ok
 hold RIGHT 208

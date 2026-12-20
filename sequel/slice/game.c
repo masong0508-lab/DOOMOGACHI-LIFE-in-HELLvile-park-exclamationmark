@@ -1003,7 +1003,7 @@ static void field(int x, int y, int lift)
     }
     plat_text(5, 151, p == HOOF_PLACE_HOME ? HOOF_L_KEY " Switch  " HOOF_R_KEY " Day START Save" : "START Save", PAPER);
     plat_text(186, 151, overview ? HOOF_VIEW_KEY " 3D" :
-              !hoof_camera_free && !hoof_camera.lower ? HOOF_VIEW_KEY " Low" : HOOF_VIEW_KEY " Map", MINT);
+              !hoof_camera.lower ? HOOF_VIEW_KEY " Low" : HOOF_VIEW_KEY " Map", MINT);
 }
 
 static const char *rejection(int a, HoofSlicePlace p)
@@ -1993,6 +1993,7 @@ static void walk(uint32_t pad)
  * tap nudges and a hold sweeps. Returns 1 while the camera button holds
  * the pad, so nothing else reads it. */
 static int cam_turn, cam_lift, cam_reach, cam_button, cam_used, cam_homing, cam_home_yaw;
+static int cam_goal = HOOF_CAM_RANGE + 1;   /* a tilt the view button asked for; out of range = none */
 static int ease_speed(int speed, int want)
 {
     if (want > speed) return speed + (want - speed + 3) / 4;
@@ -2029,6 +2030,13 @@ static int camera_input(uint32_t held, uint32_t pressed)
         cam_home_yaw = world_dir[facing & 3] * (HOOF_CAM_TURN / 4);
     }
     if (turn || lift || reach) cam_homing = 0;
+    if (lift) cam_goal = HOOF_CAM_RANGE + 1;
+    if (cam_goal <= HOOF_CAM_RANGE) {
+        int gap = cam_goal - c->tilt, step = gap / 4 + (gap > 0 ? 4 : gap < 0 ? -4 : 0);
+        if (gap > 0 ? step > gap : step < gap) step = gap;
+        c->tilt += step;
+        if (c->tilt == cam_goal) cam_goal = HOOF_CAM_RANGE + 1;
+    }
     cam_turn = ease_speed(cam_turn, turn);
     cam_lift = ease_speed(cam_lift, lift);
     cam_reach = ease_speed(cam_reach, reach);
@@ -2241,11 +2249,16 @@ void hoof_game_tick(uint32_t buttons)
         if (hoof_camera_free && camera_input(buttons | pressed, pressed)) {
             /* The camera button holds the pad: no walking or actions. */
         } else if (pressed & HOOF_VIEW_BUTTON) {
-            /* 3D fields: field <-> map. Software field: raised -> lower -> map. */
-            if (hoof_camera_free) overview = !overview;
-            else if (overview) { overview = 0; hoof_camera.lower = 0; }
-            else if (!hoof_camera.lower) hoof_camera.lower = 1;
-            else overview = 1;
+            /* Raised -> lower -> map. On a 3D field "lower" swings the orbit
+             * camera down over the shoulder and the map returns to the
+             * chase height; the turn is kept. */
+            if (overview) {
+                overview = 0; hoof_camera.lower = 0;
+                if (hoof_camera_free) cam_goal = 0;
+            } else if (!hoof_camera.lower) {
+                hoof_camera.lower = 1;
+                if (hoof_camera_free) cam_goal = -HOOF_CAM_RANGE;
+            } else overview = 1;
         }
         else if (p==HOOF_PLACE_NONE && !at_bandstand(p) && !overview && (pressed&(BTN_A|BTN_R))) {
             if ((pressed&BTN_A) && !field_air) field_air=23;

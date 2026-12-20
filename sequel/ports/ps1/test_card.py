@@ -386,7 +386,8 @@ def main():
     save = "press START\nexpect-log Hoof: save ok\n"
     walk = AVENUE.replace("hold RIGHT 96", "fps avenue\nhold RIGHT 96\nfpsend avenue")
     field = ("dshot home\nfps home\nwait 90\nfpsend home\n"
-             "press SELECT\ndshot overview\nfps overview\nwait 90\nfpsend overview\npress SELECT\n")
+             "press SELECT\nwait 12\ndshot lower\nfps lower\nwait 90\nfpsend lower\n"
+             "press SELECT\ndshot overview\nfps overview\nwait 90\nfpsend overview\npress SELECT\nwait 12\n")
     practice = """press B
 press L
 press R

@@ -11,6 +11,8 @@
 #include "card.h"
 #ifdef HOOF_PVR_FIELD
 #include "f3_pvr.h"
+#include "park_camera.h"
+#include "doomo/input.h"
 #endif
 
 static volatile uint32_t card_epoch;
@@ -106,6 +108,12 @@ void dc_hoof_run(void)
     for (;;) {
         dc_harness_hold();
         uint32_t buttons = dc_read_pad();
+        {   /* a second stick, where the pad has one, orbits the field camera */
+            int lx, ly, rx, ry;
+            int two = input_analog(&lx, &ly, &rx, &ry) && (input_caps() & INPUT_CAP_RSTICK);
+            hoof_camera_rx = two ? rx : 0;
+            hoof_camera_ry = two ? ry : 0;
+        }
         plat_begin_frame();
 #ifdef HOOF_PVR_FIELD
         f3_hook_tick();
