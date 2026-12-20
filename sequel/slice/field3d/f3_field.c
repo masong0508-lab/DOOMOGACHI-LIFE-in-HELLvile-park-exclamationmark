@@ -350,6 +350,14 @@ static void card(float x, float y, float z, float w, float h, float u0, float v0
     WV c = vert(x + w/2, y, z + h, u1, v0, n, 1), d = vert(x - w/2, y, z + h, u0, v0, n, 1);
     emit_tri(&a, &b, &c); emit_tri(&a, &c, &d);
 }
+/* The same card in the plane x = const, facing east (+x). */
+static void card_x(float x, float y, float z, float w, float h)
+{
+    float n[3] = {1, 0, 0.25f};
+    WV a = vert(x, y + w/2, z, 0, 1, n, 1), b = vert(x, y - w/2, z, 1, 1, n, 1);
+    WV c = vert(x, y - w/2, z + h, 1, 0, n, 1), d = vert(x, y + w/2, z + h, 0, 0, n, 1);
+    emit_tri(&a, &b, &c); emit_tri(&a, &c, &d);
+}
 /* ---- Scene data --------------------------------------------------------- */
 static char tile[MH][MW];
 static int anchor[HOOF_PLACES][2];
@@ -1206,6 +1214,15 @@ static void woodland(void)
     for (int side = 0; side < 2; ++side) for (int i = 0; i < 16; ++i) {
         float x = side ? MW*CELL + 120 + (i * 31 % 60) : -120 - (i * 31 % 60), y = -60 + i * 80;
         float s = 80 + (i * 41 % 40);
+        begin_object(O_TREE, x - s, y - s, x + s, y + s, s);
+        card(x, y, -2, s, s * 1.1f, 0, 0, 1, 1);
+        /* A crossing card facing the park, for a camera turned east or west. */
+        card_x(x, y, -2, s, s * 1.1f);
+    }
+    /* The south ring, seen when the camera turns to face south. */
+    for (int i = 0; i < 40; ++i) {
+        float x = -200 + i * 46 + (i * 41 % 23), y = MH*CELL + 140 + (i * 53 % 90);
+        float s = 90 + (i * 29 % 50);
         begin_object(O_TREE, x - s, y - 4, x + s, y + 4, s);
         card(x, y, -2, s, s * 1.1f, 0, 0, 1, 1);
     }
