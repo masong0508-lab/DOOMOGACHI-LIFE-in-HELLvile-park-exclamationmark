@@ -62,7 +62,7 @@ int pvr_prim(const void *data, size_t len)
             header = 1;
         } else {
             assert(header && isfinite(v.x) && isfinite(v.y) && isfinite(v.u) && isfinite(v.v));
-            assert(v.x >= 67 && v.x <= 573 && v.y >= 109.99f && v.y <= 328.01f && v.z > 0);
+            assert(v.x >= 67 && v.x <= 573 && v.y >= 109.99f && v.y <= 328.01f && v.z > 0.0001f);
             assert(v.flags == PVR_CMD_VERTEX || v.flags == PVR_CMD_VERTEX_EOL);
             ++strip;
             fogged += v.oargb != 0;
