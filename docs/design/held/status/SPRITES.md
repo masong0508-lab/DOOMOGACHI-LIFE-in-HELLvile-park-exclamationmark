@@ -86,4 +86,4 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
   (opt-in `-DHOOF_PS1_FIELD=gte3d`; `soft` stays the default and `gpu` is the other session's native list).
   It links park_view.c with its entry points renamed `*_soft` (as the PS2 GS field does) and reads the same
   scene accessors. No shared file changed. When the backend-neutral field layer lands, the world builder
-  (`p3_world.c`) is the part to move onto it. Measured 26-30 fps; not yet 30 while walking.
+  (`p3_world.c`) is the part to move onto it. Measured 27.1 fps walking the avenue (24-30 across the views); not yet 30 while walking.

@@ -68,12 +68,12 @@ semi-transparent pond over mirrored trees, and residents as Scale2x
 billboards. It fills the 320x240 screen; the HUD bars stay 1:1. See
 [field3d/README.md](field3d/README.md) for the design and VRAM plan.
 
-It stays opt-in because it does not yet hold 30 frames per second everywhere.
-PCSX-Redux (build 516, OpenBIOS) measured 28.4 at home, 26.2 walking the
-avenue and 30.0 on the overview in the `test_card.py` journey. The view tour
-measured 26 to 30 in the park and 22 in the slalom. The EXE uses 1.74 MB of
-the 2 MB RAM (static world 14,465 vertices, 6,014 polygons, 1,228 objects;
-two 76 KiB primitive buffers).
+It stays opt-in because it does not yet hold 30 frames per second while
+walking. PCSX-Redux (build 516, OpenBIOS) measured 29.4 at home, 27.1 walking
+east along the avenue and 30.0 on the overview and in the notebook in the
+`test_card.py` journey. The view tour measured 27 to 30 in the park and 24 in
+the slalom. The EXE uses 1.76 MB of the 2 MB RAM (static world 14,465
+vertices, 6,014 polygons, 1,228 objects; two 76 KiB primitive buffers).
 
 Check the world builder on the host from the repository root:
 
