@@ -164,7 +164,7 @@ DC_OBJS := $(call dc_obj,$(filter-out $(DC)/src/vmusave.c,$(DC_SRCS)) $(addprefi
 # DC_FIELD=soft keeps the 2x indexed field.
 DC_FIELD ?= pvr
 ifeq ($(DC_FIELD),pvr)
-CFLAGS += -DHOOF_PVR_FIELD=1 -DF3_GUARD=64.0f -DF3_LITE_VERTS=1 -DF3_LOD=1 -DF3_OUTER_TILE=1300 -DF3_CULL_BACK=1
+CFLAGS += -DHOOF_PVR_FIELD=1 -DF3_GUARD=64.0f -DF3_LITE_VERTS=1 -DF3_LOD=1 -DF3_OUTER_TILE=1300 -DF3_CULL_BACK=1 -DF3_LOD_TREE_FAR=1500.0f
 HOOF_GAME_SRCS += $(addprefix $(ROOT)/sequel/slice/field3d/,f3_field.c f3_tex.c f3_hook.c)
 DC_OBJS += $(call dc_obj,$(DC)/hoof/f3_pvr.c)
 # DC_TOUR=1 (make -C dc hoof-tour): the disc shows the field view tour
@@ -184,6 +184,8 @@ $(OBJ)/sequel/slice/park_view.o: CFLAGS += $(HOOF_PARK_RENAME)
 # The SH4 has no fast divide: let the field's divisions by constants be
 # multiplies (the PS2 build keeps its exact arithmetic).
 $(OBJ)/sequel/slice/field3d/f3_field.o: CFLAGS += -freciprocal-math -fno-math-errno
+# Its build options live in this file: rebuild the field when they change.
+$(OBJ)/sequel/slice/field3d/f3_field.o $(OBJ)/dc/hoof/f3_pvr.o: $(DC)/Makefile
 else
 # The fallback builds apart, so switching DC_FIELD never mixes objects.
 BUILD := $(DC)/build/hoof-soft

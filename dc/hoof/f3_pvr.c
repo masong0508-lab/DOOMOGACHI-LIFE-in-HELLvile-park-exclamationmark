@@ -51,6 +51,7 @@ static uint16_t scratch[128 * 128 * 4 / 3 + 64] __attribute__((aligned(32)));
 static uint32_t level_a[64 * 64], level_b[32 * 32];
 
 F3PvrStats f3_pvr_stats;
+static float uv_du, uv_dv;     /* the water's drift this frame */
 
 /* ---- textures ---------------------------------------------------------------------------- */
 static uint32_t spread(uint32_t v)
@@ -179,6 +180,8 @@ static void fog_init(void)
         table[i] = f * 215.0f / 255.0f;
     }
     pvr_fog_far_depth(FOG_FAR);
+    /* KOS scales the table by the fog colour's alpha: set it first. */
+    pvr_fog_table_color(1.0f, 0.77f, 0.84f, 0.90f);
     pvr_fog_table_custom(table);
 }
 
@@ -338,6 +341,14 @@ void f3b_state(const F3State *s)
     /* The sky sits just in front of the background plane (z 0.0001) and
      * behind the farthest field vertex: bands, then glow and clouds, then
      * the hills in front of them. */
+    /* Beyond the GS: the pond's ripples drift slowly (the texture
+     * repeats, so the offset wraps without a seam). */
+    uv_du = uv_dv = 0;
+    if (s->mode == F3M_WATER) {
+        unsigned c = f3_last_view.clock;
+        uv_du = (float)(c % 1024u) / 1024.0f;
+        uv_dv = (float)(c % 1536u) / 1536.0f * 2.0f;
+    }
     off_cur = s->tex < F3T_COUNT ? (const uint32_t (*)[256])off_tab[s->tex] : NULL;
     sky_z = 0;
     if (s->mode == F3M_SKY) sky_z = sky_count++ ? 0.000140f : 0.000110f;
@@ -349,7 +360,7 @@ void f3b_state(const F3State *s)
 static inline void convert(const F3Vert *v, pvr_vertex_t *o)
 {
     o->x = v->x; o->y = v->y; o->z = v->q;
-    o->u = v->u; o->v = v->v;
+    o->u = v->u + uv_du; o->v = v->v + uv_dv;
     if (off_cur) {
         o->argb = base_tab[0][v->a] | base_tab[1][v->r] | base_tab[2][v->g] | base_tab[3][v->b];
         o->oargb = off_cur[0][v->r] | off_cur[1][v->g] | off_cur[2][v->b];
