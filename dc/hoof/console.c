@@ -9,10 +9,10 @@
 #include "hoof_dc.h"
 #include "hoof_platform.h"
 #include "card.h"
-#ifdef HOOF_PVR_FIELD
-#include "f3_pvr.h"
 #include "park_camera.h"
 #include "doomo/input.h"
+#ifdef HOOF_PVR_FIELD
+#include "f3_pvr.h"
 #endif
 
 static volatile uint32_t card_epoch;
