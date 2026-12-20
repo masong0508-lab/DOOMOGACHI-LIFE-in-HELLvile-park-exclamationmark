@@ -31,6 +31,7 @@ cell # wall=PASTEL_BRICK floor=ROOF_TILES ch=12
 cell W wall=WOOD_WALL floor=WOOD_FLOOR ch=12
 cell d wall=DOOR_CUTE floor=ROOF_TILES ch=12
 cell e wall=DOOR_CUTE floor=WOOD_FLOOR ch=12
+cell k wall=DOOR_CUTE floor=CANDY_STRIPE ch=10   # a fair tent's door: the tent's roof
 cell S wall=SHOP_FRONT floor=CANDY_STRIPE ch=12
 cell C wall=CAFE_FRONT floor=ROOF_TILES ch=12
 cell K wall=CHURCH_WALL floor=WOOD_WALL ch=20
@@ -111,7 +112,7 @@ TTFFFFFFFFFFF............::......::......:......~~..:Q..ZZffffff
 TT.......................::......::......:......~~..:..OZZffffff
 TT.XXXX..XXXX..XXXX......::......::......:......~~..:..OZZffffff
 TT.XXXX..XXXX..XXXX:::::::::::::::::::::::::::::bb:::..OZZffffff
-TT.XjXX..XdXX..XdXX:::::::::::::::::::::::::::::bb:::..OZZffffff
+TT.XjXX..XkXX..XkXX:::::::::::::::::::::::::::::bb:::..OZZffffff
 TT::::::::::::::::::.............::.............~~..:..OZZffffff
 TT.pppppppppppppppp..............::.............~~..:..OZZffffff
 TT.pppppppppppppppp......~~~~~~..::..,,,,,,,,...~~..:..OZZffffff
