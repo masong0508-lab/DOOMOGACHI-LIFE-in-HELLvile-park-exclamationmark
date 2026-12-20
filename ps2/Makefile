@@ -262,6 +262,13 @@ $(HOOF_DIR)/game2d.o: src/game2d.c src/game2d.h
 $(HOOF_DIR)/hoof3d/%.o: src/hoof3d/%.c src/hoof3d/h3_gif.h src/hoof3d/h3_field.h
 	@mkdir -p $(@D)
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 -c $< -o $@
+# The GS field skips static triangles that face away from the camera on
+# closed solids and the terrain (as on the Dreamcast): about a fifth fewer
+# triangles to transform, the same picture (Dec 20).
+F3_PS2_FLAGS := -DF3_CULL_BACK=1
+$(HOOF_DIR)/sequel/slice/field3d/%.o: ../sequel/slice/field3d/%.c
+	@mkdir -p $(@D)
+	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 $(F3_PS2_FLAGS) -c $< -o $@
 $(HOOF_DIR)/sequel/%.o: ../sequel/%.c
 	@mkdir -p $(@D)
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -DDOOMO_HOOF_SLICE=1 $(HOOF_NATIVE_FLAGS) -c $< -o $@
