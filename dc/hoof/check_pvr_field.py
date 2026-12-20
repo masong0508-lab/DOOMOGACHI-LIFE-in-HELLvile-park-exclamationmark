@@ -45,7 +45,8 @@ def main(soft, native):
             raise ValueError(f"{name}: the PVR field is blank or matches the indexed fallback")
     # Landmark proof beyond color-count: both fixed route cameras must
     # contain walkable ochre road/sand, not a blue screen-sized overwrite.
-    for name, box in (("park", (200, 225, 470, 310)), ("specimen", (180, 230, 460, 310))):
+    # (Boxes in the PVR layout: the paving in front of home, the basin soil.)
+    for name, box in (("park", (40, 280, 600, 318)), ("specimen", (180, 230, 460, 310))):
         colors = list(shot(native, name).crop(box).getdata())
         warm = sum(r - b >= 27 and g - b >= 12 for r, g, b in colors) / len(colors)
         print(f"{name} warm path witness: {warm:.1%}")
