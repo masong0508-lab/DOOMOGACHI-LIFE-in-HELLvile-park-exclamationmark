@@ -1193,6 +1193,7 @@ static void sort_pool(Pool *pl, WV *tv, uint8_t *tb, uint16_t *to)
     }
 }
 
+static void build_runs(void);
 void f3_field_init(void)
 {
     f3_tex_init();
@@ -1250,6 +1251,7 @@ void f3_field_init(void)
 #endif
     sort_pool(&world, sort_v, sort_b, sort_o);
     world.v = sort_v; world.bucket = sort_b; world.obj = sort_o;
+    build_runs();
 }
 
 unsigned f3_field_static_triangles(void) { return world.n; }
@@ -1423,11 +1425,49 @@ static void bucket_state(int bucket)
     f3b_state(&st);
 }
 
+/* The static world as runs of one object's triangles inside a bucket, so
+ * a frame skips a hidden object's triangles without visiting each. */
+enum { RUNS = 12000 };
+static uint16_t run_obj[RUNS];
+static uint32_t run_end[RUNS];
+static unsigned run_first[BUCKETS + 1], runs_ok;
+static void build_runs(void)
+{
+    unsigned n = 0;
+    runs_ok = 0;
+    for (int b = 0; b < BUCKETS; ++b) {
+        run_first[b] = n;
+        for (unsigned i = world.start[b]; i < world.start[b + 1]; ++i) {
+            if (n > run_first[b] && run_obj[n - 1] == world.obj[i]) { run_end[n - 1] = i + 1; continue; }
+            if (n >= RUNS) return;
+            run_obj[n] = world.obj[i]; run_end[n] = i + 1; ++n;
+        }
+    }
+    run_first[BUCKETS] = n;
+    runs_ok = 1;
+}
+
 static void draw_pool(const Pool *pl, int mode_from, int mode_to)
 {
     for (int b = mode_from * (F3T_COUNT + 1); b < (mode_to + 1) * (F3T_COUNT + 1); ++b) {
         unsigned s = pl->start[b], e = pl->start[b + 1];
         int open = 0;
+        if (pl == &world && runs_ok) {
+            unsigned i = s;
+            for (unsigned r = run_first[b]; r < run_first[b + 1]; i = run_end[r++]) {
+                const Object *o = &objects[run_obj[r]];
+                if (o->hidden) continue;
+                for (unsigned k = i; k < run_end[r]; ++k) {
+#ifdef F3_CULL_BACK
+                    const float *w = world_pl[k];
+                    if (w[0] * cam_x + w[1] * cam_y + w[2] * cam_z + w[3] < 0) continue;
+#endif
+                    if (!open) { bucket_state(b); open = 1; }
+                    draw_tri(&pl->v[k*3], o->inside);
+                }
+            }
+            continue;
+        }
         for (unsigned i = s; i < e; ++i) {
             if (objects[pl->obj[i]].hidden) continue;
 #ifdef F3_CULL_BACK
