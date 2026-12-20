@@ -55,8 +55,9 @@ static void field_present(int page_y)
     if (!field_gpu.used || field_gpu.overflow) return;
     DRAWENV draw;
     SetDefDrawEnv(&draw,40,page_y+HOOF_GPU_TOP,W,HOOF_GPU_END-HOOF_GPU_TOP);
-    /* Offset is the logical image origin, not the top of the field scissor. */
-    draw.ofs[1]=page_y;
+    /* PSn00bSDK adds ofs to the clip origin. Keep the field scissor at
+     * logical TOP but restore the actual frame origin for draw coordinates. */
+    draw.ofs[1]=-HOOF_GPU_TOP;
     draw.dtd=0;
     draw.isbg=0;
     PutDrawEnv(&draw);
