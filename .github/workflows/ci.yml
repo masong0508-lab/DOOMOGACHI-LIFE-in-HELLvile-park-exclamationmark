@@ -16,7 +16,7 @@ name: CI
 on:
   push:
     # Main produces canonical builds; the Hoof test branch runs the PS1 disc gates.
-    branches: [main, dot/hoof-console-gpu]
+    branches: [main, dot/hoof-console-gpu, dot/bip16-bore-renderer]
   pull_request:
   workflow_dispatch:
     inputs:

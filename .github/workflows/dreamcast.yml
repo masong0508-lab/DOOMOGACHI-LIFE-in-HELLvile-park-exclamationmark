@@ -6,7 +6,7 @@ name: Dreamcast console CI
 on:
   workflow_dispatch:
   push:
-    branches: [main, dot/hoof-console-gpu, dot/hoof-dc-ram]
+    branches: [main, dot/hoof-console-gpu, dot/hoof-dc-ram, dot/bip16-bore-renderer]
     paths:
       - "dc/**"
       - "core/**"
