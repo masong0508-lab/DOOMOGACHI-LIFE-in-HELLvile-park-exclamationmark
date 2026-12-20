@@ -1655,6 +1655,39 @@ TEST(combat_chase_camera_never_crosses_immediate_wall)
     CHECK(fx_dist(v.x - doomo_player.x, v.y - doomo_player.y) > INT2FIX(116));
 }
 
+TEST(combat_chase_camera_never_eases_inside_a_corner)
+{
+    DoomoView3D v;
+    fix16 want_x, want_y, want_z;
+    open_combat_floor();
+    doomo_player.camera = CAM_THIRD_PERSON;
+    doomo_player.angle = 0;
+    input_set_feel(0);
+    combat_px.view_h = INT2FIX(24);
+    combat_build_view(&v);
+    want_x = v.x; want_y = v.y; want_z = v.z;
+    /* The target arm clears the corner. A stale spring point from a
+     * 90-degree turn lies just north of it, so its midpoint lands
+     * 1/4 unit inside a wall. Combat LOS permits that final skin. */
+    int corner_y = cell_of(want_y) + 1;
+    int corner_x = cell_of(want_x);
+    doomo_map.cells[corner_y * doomo_map.w + corner_x].wall = 1;
+    combat_px.cam_x = want_x;
+    combat_px.cam_y = 2 * INT2FIX(corner_y * CELLU) + FIX_HALF - want_y;
+    combat_px.cam_z = want_z;
+    combat_build_view(&v);
+    CHECK_MSG(!cw_solid(cell_of(v.x), cell_of(v.y)),
+              "camera accepted a near-contact point inside a solid corner");
+    CHECK_EQ(v.x, want_x);
+    CHECK_EQ(v.y, want_y);
+
+    /* Easing in empty space is still gradual, not an unconditional snap. */
+    doomo_map.cells[corner_y * doomo_map.w + corner_x].wall = 0;
+    combat_px.cam_y = want_y + INT2FIX(16);
+    combat_build_view(&v);
+    CHECK_EQ(v.y, want_y + INT2FIX(8));
+}
+
 TEST(combat_chase_camera_fits_inside_crush_gap)
 {
     DoomoView3D v;

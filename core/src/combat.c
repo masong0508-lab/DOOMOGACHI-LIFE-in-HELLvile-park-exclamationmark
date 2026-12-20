@@ -1902,10 +1902,13 @@ static void update_camera(void)
         fix16 ny = combat_px.cam_y + (want_y - combat_px.cam_y) / 2;
         fix16 nz = combat_px.cam_z + (want_z - combat_px.cam_z) / 2;
         /* Check a different smoothed point before putting the camera
-         * there. If it is already at the target, the fallback is identical. */
+         * there. If it is already at the target, the fallback is identical.
+         * Actor LOS intentionally tolerates near-contact endpoints. A
+         * camera eye cannot occupy a wall tile even if that ray passes. */
         if ((nx != want_x || ny != want_y || nz != want_z) &&
             (blocked || (!cw_camera_open_box(px, py, headz, nx, ny, nz) &&
-                         !cw_los(px, py, FIX2INT(headz), nx, ny, FIX2INT(nz))))) {
+                         (cw_solid(FIX2INT(nx) / CELLU, FIX2INT(ny) / CELLU) ||
+                          !cw_los(px, py, FIX2INT(headz), nx, ny, FIX2INT(nz)))))) {
             nx = want_x; ny = want_y; nz = want_z;
         }
         combat_px.cam_x = nx; combat_px.cam_y = ny; combat_px.cam_z = nz;
