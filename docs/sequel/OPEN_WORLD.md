@@ -207,3 +207,61 @@ software field (it is opt-in; its tables need the same slots).
 - Survey Wood and the river row (the laundry slip, the mill bridge, the far bank and the
   disused landing); residents walking the streets; far-chunk skyline cards on the GBA.
 - More desk jobs as the story grows (the chapel's suppers, the ferry crew).
+- The relief text still says "File receipt at Park Lab"; the Parks Office takes it too.
+
+### 7.1 Elevation that differs in every save (owner, December 21)
+
+Each new household gets its own landform. A seed made when the save is created shapes the hills,
+dips and banks of the town, so no two games share the same ground. The plan:
+
+- **One seed per save.** A 32-bit terrain seed is written once, at "New story", in the save's
+  extension block. Old saves get a fixed seed that reproduces today's flat-ish town exactly, so
+  nothing moves under an existing player.
+- **Height from the seed, never stored.** Each chunk's corner heights come from the seed and the
+  chunk's grid position (value noise with two or three octaves on the existing 64-unit cell grid,
+  fixed point). Any port can rebuild any chunk from the seed alone, so streaming stays cheap and
+  the save stays small.
+- **Rules that keep the town coherent.** The generator works around the plan, not over it:
+  - Story places keep their ground: the survey basin, the pegs, home, the lab, the bandstand and
+    each district's gate and street stay at authored heights.
+  - Streets and paths follow the land within a gentle slope. Where a slope is steeper, the
+    generator cuts steps or a ramp with kerbs.
+  - Buildings sit on level pads. A pad that meets a slope gets a plinth or a retaining wall, so
+    no building floats or sinks.
+  - Water lies flat. The Mere and the river keep their level; banks slope down to them.
+  - Hills rise most in the outer districts (East Fields, Survey Wood, the far bank) and least
+    in the town centre.
+- **What the player sees.** Raised lookouts over the Mere, a hill road out of East Fields, a
+  sunken lane, terraces of houses, and views from high ground across the town to the clock tower.
+- **Per port.** The heights already feed every renderer (`height[][]` in the software field,
+  field3d's terrain, the PS1 GTE field). The GBA and PS1 budgets must still hold 30 fps: steeper
+  land shows more ground rows, so measure the worst seed, not an average one.
+- **Tests.** The same seed always gives the same town on every port (hash the generated heights
+  on each). A sweep of seeds must pass the rules above: no step in a street beyond the slope limit,
+  every building pad level, every story place at its authored height, every district reachable.
+
+### 7.2 Livelier and less like a tile editor (owner, December 21)
+
+The owner's note: the world should look less like a tile-based RPG Maker game. What gives that
+look away today, and what replaces it:
+
+- **The grid shows.** Ground materials change on cell edges in straight lines. Replace with
+  blended edges: worn grass at path sides, irregular verges, soil patches, puddles, curved paths
+  that follow the land, corners rounded where streets meet.
+- **Everything is repeated.** Same tree, same bench, same house. Use variation from the kit:
+  several tree shapes and sizes, seasonal and per-seed tint shifts, houses with different doors,
+  window boxes, chimneys, paint and roof colours, gardens and fences that differ per plot.
+- **Nothing moves.** Add ambient life (as the PS2 town did): residents walking errands on the
+  streets with their own routines, pets, birds, laundry and flags in the wind, chimney smoke,
+  rippling water, boats at the ferry, swaying crops, lit windows that switch on at dusk.
+- **Flat lighting.** Time of day should carry the scene: long shadows morning and evening, warm
+  dusk, night with lamp pools and lit interiors, weather (rain with puddles, fog by the Mere,
+  wind days).
+- **Hard world edges.** Distant layers instead of walls of trees: hills, the far bank, the town
+  skyline from far chunks (skyline cards on the GBA), so the world reads as larger than its map.
+- **Sound follows the place** (handled with the audio work): birds in the park, market bustle,
+  water at the Mere.
+
+Each item is measured like the field overhaul: before/after captures on every port, frame work
+on the GBA walking legs, and memory per port. The GPU fields (PS2, Dreamcast, PS1) take the
+richer versions; the GBA gets the cheapest form that still reads.
