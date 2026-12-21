@@ -44,6 +44,8 @@ elseif(NOT HOOF_PS1_FIELD STREQUAL "soft" AND NOT HOOF_PS1_FIELD STREQUAL "gte3d
     message(FATAL_ERROR "HOOF_PS1_FIELD must be soft, gpu or gte3d")
 endif()
 target_include_directories(hoof PRIVATE ${CORE}/include ${CORE}/gen ${SLICE} ${ROOT}/ps1/src)
+# park_view.c's PS1 hooks into main.c (the lawn's one-pass rows)
+target_compile_definitions(hoof PRIVATE HOOF_PS1=1)
 if(HOOF_PS1_FIELD STREQUAL "gte3d")
     target_compile_definitions(hoof PRIVATE HOOF_PS1_GPU_FIELD=1)
 endif()

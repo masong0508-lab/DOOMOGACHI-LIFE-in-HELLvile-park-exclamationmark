@@ -147,6 +147,20 @@ void plat_rect(int x,int y,int w,int h,uint8_t color)
 
 void plat_clear(uint8_t color) { plat_rect(0,0,W,H,color); }
 
+#ifndef HOOF_PS1_FIELD_NATIVE
+/* park_view.c's lawn row: plat_rect(0,y,W,1,a) then, when b differs,
+ * plat_checker(y&1,y,W-(y&1),1,b), as one word per pixel pair (b sits on
+ * the pixels whose x has y's parity). */
+void hoof_ps1_dither_row(int y,uint8_t a,uint8_t b)
+{
+    if ((unsigned)y>=H) return;
+    Pair ca=doomo_palette[a], cb=doomo_palette[b];
+    Pair word=(y&1) ? ca | cb<<16 : cb | ca<<16;
+    Pair *q=(Pair *)frame[y];
+    for (int n=W/2; n; n-=4, q+=4) { q[0]=word; q[1]=word; q[2]=word; q[3]=word; }
+}
+#endif
+
 void plat_checker(int x,int y,int w,int h,uint8_t color)
 {
 #ifdef HOOF_PS1_FIELD_NATIVE

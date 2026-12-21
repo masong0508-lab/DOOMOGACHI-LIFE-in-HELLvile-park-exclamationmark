@@ -671,9 +671,16 @@ static void blit_ridge(int dusk, int scroll)
  * own ground distance: mown stripes stay fixed to the world as the walker
  * moves, and the far rows dither into the distant colour bank. On GBA a
  * two-colour row costs the same word stores as a plain one. */
+#if defined(HOOF_PS1) && !defined(HOOF_PS1_FIELD_NATIVE)
+/* ps1/main.c: the row as one word store per pixel pair (the same pixels
+ * as the plat_rect and plat_checker pair below, in half the stores). */
+void hoof_ps1_dither_row(int y, uint8_t a, uint8_t b);
+#endif
 static void ground_row(int y, uint8_t a, uint8_t b)
 {
-#ifdef DOOMO_PLATFORM_GBA
+#if defined(HOOF_PS1) && !defined(HOOF_PS1_FIELD_NATIVE)
+    hoof_ps1_dither_row(y, a, b);
+#elif defined(DOOMO_PLATFORM_GBA)
     uint32_t ink = (y & 1) ? (uint32_t)b | a << 8 : (uint32_t)a | b << 8;
     /* DMA reads the fixed source word every cycle: keep it in IWRAM. */
     IWRAM_BSS static volatile uint32_t word;
