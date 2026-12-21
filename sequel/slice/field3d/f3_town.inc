@@ -116,6 +116,7 @@ static void town_shaped(int col, int row, int sub)
     CULL_OFF();
 }
 
+#ifdef F3_LOD
 /* Two cells by two of hill ground as one quad (the Dreamcast). */
 static void town_block(int col, int row, char t)
 {
@@ -136,6 +137,8 @@ static void town_block(int col, int row, char t)
     emit_tri(&v[0], &v[2], &v[3]);
     CULL_OFF();
 }
+
+#endif
 
 /* A cell the save's landform raises at any corner (town.h terrain). */
 static int hilly(int col, int row)
