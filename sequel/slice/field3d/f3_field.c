@@ -62,7 +62,13 @@ static Pool world = {static_v, static_b, static_o, 0, STATIC_TRIS, {0}};
  * closed solid (box, cylinder, blob) or the terrain, facing out, so a
  * triangle the camera sees from behind is skipped before any work; other
  * triangles get a plane that never culls. */
+#ifdef F3_SORT_IN_PLACE
+/* The in-place sort moves each plane with its triangle: one copy. */
+static float static_pl[STATIC_TRIS][4];
+#define world_pl static_pl
+#else
 static float static_pl[STATIC_TRIS][4], world_pl[STATIC_TRIS][4];
+#endif
 static int cull_mode;            /* 0 none, 1 away from cull_c, 2 up */
 static float cull_c[3];
 static void cull_solid(float x, float y, float z);
@@ -1279,6 +1285,12 @@ static void sort_pool(Pool *pl, WV *tv, uint8_t *tb, uint16_t *to)
                 memcpy(&tv[d*3], tri, sizeof tri);
                 tb[i] = tb[d]; tb[d] = b;
                 to[i] = to[d]; to[d] = o;
+#ifdef F3_CULL_BACK
+                float plane_i[4];
+                memcpy(plane_i, static_pl[i], sizeof plane_i);
+                memcpy(static_pl[i], static_pl[d], sizeof plane_i);
+                memcpy(static_pl[d], plane_i, sizeof plane_i);
+#endif
                 sort_destination[i] = sort_destination[d];
                 sort_destination[d] = (uint16_t)d;
             }
@@ -1350,7 +1362,7 @@ void f3_field_init(void)
     town_buildings();
     town_props();
     pegs();
-#ifdef F3_CULL_BACK
+#if defined(F3_CULL_BACK) && !defined(F3_SORT_IN_PLACE)
     {
         /* The planes follow their triangles into bucket order. */
         unsigned count[BUCKETS + 1] = {0};
