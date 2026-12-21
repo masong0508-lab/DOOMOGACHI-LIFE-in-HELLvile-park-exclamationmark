@@ -18,20 +18,24 @@ static const char district[HOOF_SLICE_H][HOOF_SLICE_W + 1u] = {
     "#.....:..##.....=.=....#",
     "#.###.:...M.....=.=###.#",
     "#.###.:.........=.=###.#",
-    "#==H===============L===#",
-    "#......................#",
-    "#......~~~~............#",
-    "#......~~~~............#",
-    "########################"
+    "#==H===============L====",
+    "#............=.........#",
+    "#......~~~~..=.........#",
+    "#......~~~~..=.........#",
+    "#############=##########"
 };
 static const uint16_t places[HOOF_PLACES][2] = {
     {224, 864}, {1056, 352}, {1184, 352}, {1120, 416}, {1248, 864}, {0,0}, {640,736}
 };
 
+#include "town.inc"
+
+/* The town map: void (no chunk built) is a wall for walking. */
 char hoof_slice_tile(unsigned x, unsigned y)
 {
-    if (x >= HOOF_SLICE_W || y >= HOOF_SLICE_H) return '#';
-    return district[y][x];
+    if (x >= HOOF_TOWN_W || y >= HOOF_TOWN_H) return '#';
+    char t = hoof_town_tile((int)x, (int)y);
+    return t == ' ' ? '#' : t;
 }
 
 int hoof_slice_anchor(HoofSlicePlace place, int *x, int *y)
@@ -63,7 +67,7 @@ static int walkable(int x, int y)
     char t;
     if (x < 0 || y < 0) return 0;
     t = hoof_slice_tile((unsigned)x / HOOF_SLICE_CELL, (unsigned)y / HOOF_SLICE_CELL);
-    return t != '#' && t != '~';
+    return t != '#' && t != '~' && t != 'B' && t != 'T';
 }
 
 static int distance(int x, int y, HoofSlicePlace place)

@@ -5,6 +5,7 @@
 #include "score.h"
 #include "profile.h"
 #include "relief.h"
+#include "town.h"
 
 #define HOOF_SLICE_PEOPLE 2u
 #define HOOF_SLICE_WIRE 512u

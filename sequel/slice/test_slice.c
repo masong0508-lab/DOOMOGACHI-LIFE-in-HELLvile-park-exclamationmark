@@ -835,10 +835,65 @@ static void creators(void)
     CHECK(!decoded.profile[1].name[0] && decoded.profile[1].best[2]==240);
 }
 
+/* The town around the park (town.h): the east gate leads onto Market Row,
+ * the south gate over the Mere's footbridge to the promenade. Town
+ * positions save in the old x, y fields. */
+static void town_walks(void)
+{
+    HoofSlice s, back;
+    uint8_t wire[HOOF_SLICE_WIRE];
+    hoof_slice_new(&s);
+    CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_PARK && !hoof_town_place(s.x, s.y));
+    CHECK(hoof_slice_tile(23, 12) == '#' && hoof_slice_tile(23, 13) == '=' && hoof_slice_tile(24, 13) == '=');
+    CHECK(hoof_slice_tile(13, 17) == '=' && hoof_slice_tile(12, 17) == '#');
+    CHECK(hoof_slice_tile(50, 13) == '#' && hoof_slice_tile(30, 40) == '#' && hoof_town_tile(30, 40) == ' ');
+    walk(&s, 1600, 864);
+    CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_MARKET_ROW);
+    CHECK(!strcmp(hoof_town_place(s.x, s.y), "HIGH STREET"));
+    CHECK(!strcmp(hoof_slice_bearing(&s, HOOF_ACT_KIT), "W"));
+    walk(&s, 2336, 864);
+    walk(&s, 2336, 480);
+    CHECK(!strcmp(hoof_town_place(s.x, s.y), "CLOCK SQUARE"));
+    CHECK(hoof_slice_encode(&s, 7, wire, sizeof wire) && hoof_slice_decode(&back, wire, sizeof wire));
+    CHECK(back.x == 2336 && back.y == 480 && hoof_slice_valid(&back));
+    walk(&s, 2272, 480);
+    while (s.y > 448 && hoof_slice_move(&s, 0, -4)) {}
+    CHECK(s.y == 448);
+    CHECK(!hoof_slice_move(&s, 0, -4));          /* the clock tower */
+    walk(&s, 2272, 480);
+    walk(&s, 2336, 480);
+    walk(&s, 2336, 864);
+    CHECK(!strcmp(hoof_town_place(2336, 864), "HIGH STREET"));
+    CHECK(!strcmp(hoof_town_place(25*64+100, 12*64+20), "BAKERY"));
+    walk(&s, 864, 864);
+    walk(&s, 864, 1600);
+    CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_MERE);
+    CHECK(!strcmp(hoof_town_place(s.x, s.y), "FOOTBRIDGE"));
+    CHECK(hoof_town_lake_depth(s.x - 200, s.y) == HOOF_LAKE_BED && hoof_town_lake_depth(s.x, 19*64) == 0);
+    while (s.x > 832 && hoof_slice_move(&s, -4, 0)) {}
+    CHECK(s.x == 832);
+    CHECK(!hoof_slice_move(&s, -4, 0));          /* the water */
+    walk(&s, 864, 1600);
+    walk(&s, 864, 2016);
+    CHECK(!strcmp(hoof_town_place(s.x, s.y), "PROMENADE") && hoof_slice_valid(&s));
+    CHECK(!strcmp(hoof_town_place(4*64+32, 2016), "LAUNDRY"));
+    CHECK(!hoof_slice_move(&s, 0, 4) || s.y < 33*64);
+    for (unsigned i = 0; i < hoof_town_kit_count(); ++i) {
+        const HoofKit *k = hoof_town_kit(i);
+        /* Every kit footprint is all 'B', its door opens onto walkable ground. */
+        for (int r = k->row; r < k->row + k->d; ++r)
+            for (int c = k->col; c < k->col + k->w; ++c) CHECK(hoof_town_tile(c, r) == 'B');
+        int dx = (k->col * 64 + k->door * 32) / 64, dy = k->north ? k->row - 1 : k->row + k->d;
+        char t = hoof_town_tile(dx, dy);
+        CHECK(t == '=' || t == ':' || t == '.' || t == ',');
+        CHECK(hoof_kit_rise(k) > 0 && hoof_kit_rise(k) <= HOOF_KIT_RISE_MAX);
+    }
+}
+
 int main(void)
 {
     creators();
-    opening(); journey(0); journey(1); boundaries(); terrain(); objective_bearings(); survey_approach(); second_collector(); evidence_credits(); wardrobe_records(); malformed();
+    opening(); journey(0); journey(1); boundaries(); terrain(); objective_bearings(); survey_approach(); second_collector(); evidence_credits(); wardrobe_records(); malformed(); town_walks();
     printf("Hoof footprint journey: %u checks, %u failures\n", checks, failures);
     return failures != 0;
 }
