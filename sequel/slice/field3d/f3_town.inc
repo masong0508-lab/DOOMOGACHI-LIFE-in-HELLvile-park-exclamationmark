@@ -503,7 +503,7 @@ static void town_woodland(int only)
 #define F3_TOWN_SLOTS 4
 #endif
 #endif
-enum { SLOTS = F3_TOWN_SLOTS, SLOT_STEPS = HOOF_CHUNK_H + 4 };
+enum { SLOTS = F3_TOWN_SLOTS, SLOT_STEPS = 2 * HOOF_CHUNK_H + 4 };
 enum { SLOT_FREE, SLOT_BUILDING, SLOT_SHOWN };
 typedef struct { Pool p; int district, state, step; unsigned obj0, obj_n; } Slot;
 static WV slot_v[SLOTS][SLOT_TRIS * 3];
@@ -527,7 +527,7 @@ static void slot_clear_objects(Slot *s)
         objects[s->obj0 + i] = (Object){-1e7f, -1e7f, -1e7f + 1, -1e7f + 1, -1e9f, -1e9f, O_GROUND, 1, 0};
 }
 
-/* One build step of a district: a row of ground (with its water, kerbs,
+/* One build step of a district: half a row of ground (with its water, kerbs,
  * hedges and decks), a third of the kit, the props and woods, then sort. */
 static void slot_step(Slot *s)
 {
@@ -539,11 +539,13 @@ static void slot_step(Slot *s)
     object_limit = s->obj0 + SLOT_OBJS;
     slot_building = 1;
     span_c0 = c0; span_c1 = c0 + MW;
-    if (s->step < MH) {
-        span_r0 = r0 + s->step; span_r1 = span_r0 + 1;
+    if (s->step < 2 * MH) {
+        /* Half a row of ground a step. */
+        span_r0 = r0 + s->step / 2; span_r1 = span_r0 + 1;
+        span_c0 = c0 + (s->step & 1) * (MW / 2); span_c1 = span_c0 + MW / 2;
         town_terrain(); town_kerbs(); town_hedges(); town_decks();
-    } else if (s->step < MH + 3) {
-        unsigned n = hoof_town_kit_count(), third = (n + 2) / 3, k = (unsigned)(s->step - MH);
+    } else if (s->step < 2 * MH + 3) {
+        unsigned n = hoof_town_kit_count(), third = (n + 2) / 3, k = (unsigned)(s->step - 2 * MH);
         span_r0 = r0; span_r1 = r0 + MH;
         town_buildings(d, k * third, (k + 1) * third);
     } else {

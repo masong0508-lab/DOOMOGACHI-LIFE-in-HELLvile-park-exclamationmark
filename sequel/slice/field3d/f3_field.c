@@ -136,7 +136,11 @@ static int mirror;             /* reflect geometry through the pond plane */
 static int dusk_now;
 
 #ifndef F3_STREAM_STEPS
-#define F3_STREAM_STEPS 2    /* town slot build steps a frame */
+#ifdef F3_LOD
+#define F3_STREAM_STEPS 1    /* town slot build steps a frame (the SH4: one) */
+#else
+#define F3_STREAM_STEPS 2
+#endif
 #endif
 static unsigned object_limit = OBJECTS;   /* a slot build caps at its range */
 static int slot_building;                  /* a town slot is building: no glows */
