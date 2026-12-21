@@ -77,7 +77,7 @@ static inline const HoofReliefPage *hoof_relief_scene_content(const HoofReliefSc
              {"My elbows are glad to hear it.", "The label is facing you."}},
             {"HAND OVER THE SHEETS",
              {"The covered space is ready.", "Pass the bundle across the table.",
-              "Take the receipt back to Park Lab."},
+              "Back to Park Lab or Parks Office."},
              {"I'll keep the paper dry too.", "I'll wait for your signature."}}
         },
         {

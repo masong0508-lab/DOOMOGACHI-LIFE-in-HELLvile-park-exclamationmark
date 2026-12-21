@@ -694,7 +694,7 @@ static void work_order(void)
 
 static const char *const relief_objectives[] = {
     "Accept relief order at lab", "Collect linens at home",
-    "Deliver to the bandstand", "File receipt at Park Lab"
+    "Deliver to the bandstand", "File receipt: Lab or Parks"
 };
 static const char *const relief_prompts[] = {
     HOOF_A_KEY " Read relief order", HOOF_A_KEY " Collect donated linens",
@@ -705,7 +705,7 @@ static void relief_order(void)
 {
     static const char *const tasks[] = {
         "Accept order at Park Lab", "Collect donated linens at home",
-        "Deliver to the bandstand", "File signed receipt at lab"
+        "Deliver to the bandstand", "File receipt: lab or Parks Office"
     };
     plat_text(8,29,"UNITED PARK / SHELTER SUPPLIES",TEAL);
     for (unsigned i=0;i<4;++i) {
