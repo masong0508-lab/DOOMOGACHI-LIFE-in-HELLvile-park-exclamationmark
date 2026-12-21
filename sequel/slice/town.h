@@ -72,5 +72,15 @@ const HoofProp *hoof_town_prop(unsigned i);
 /* Water outside the park: the bank's depth at a point (0 on dry land,
  * down to HOOF_LAKE_BED in open water) and the water surface. */
 enum { HOOF_LAKE_SURFACE = -6, HOOF_LAKE_BED = -18 };
+
+/* Per-save terrain (docs/sequel/OPEN_WORLD.md 7.1). The seed lives in the
+ * save; 0 keeps the authored ground. Setting it rebuilds a small cache and
+ * bumps the generation, so renderers know to rebuild their ground.
+ * hoof_slice_ground includes the relief. */
+void hoof_town_set_seed(uint32_t seed);
+uint32_t hoof_town_seed(void);
+unsigned hoof_town_terrain_generation(void);
+int hoof_town_relief(int x, int y);       /* units above the authored ground */
+uint32_t hoof_town_height_hash(void);     /* the same on every port for a seed */
 int hoof_town_lake_depth(int x, int y);
 #endif

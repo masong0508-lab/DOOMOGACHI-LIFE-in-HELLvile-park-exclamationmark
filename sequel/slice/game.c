@@ -2124,10 +2124,29 @@ static void save(void)
     hoof_platform_stack("save");
 }
 
+/* The household's landform (OPEN_WORLD.md 7.1): a story never saved gets
+ * a seed when it first enters the field; saves keep theirs (old saves 0). */
+static void apply_terrain(void)
+{
+    hoof_town_set_seed(game.terrain_seed);
+    hoof_platform_logf("Hoof: terrain seed=%08x hash=%08x", (unsigned)game.terrain_seed,
+                       (unsigned)hoof_town_height_hash());
+}
+
+static void new_terrain(void)
+{
+    if (game.terrain_seed || game.world.generation) return;
+    uint32_t t = (uint32_t)hoof_platform_ticks() * 0x9E3779B1u ^ (uint32_t)stride * 0x85EBCA77u;
+    t ^= t >> 16; t *= 0x7feb352du; t ^= t >> 15;
+    game.terrain_seed = t ? t : 1u;
+    apply_terrain();
+}
+
 static void load(void)
 {
     load_status = hoof_platform_load(&game);
     if (load_status == HOOF_SAVE_EMPTY) hoof_slice_new(&game);
+    apply_terrain();
     if (load_status >= 0) {
         for (unsigned i=0;i<HOOF_SLICE_PEOPLE;++i) prepare_resident(i,game.wardrobe[i]);
     }
@@ -2300,6 +2319,7 @@ void hoof_game_tick(uint32_t buttons)
             else if (load_status == HOOF_SAVE_IO && (pressed & BTN_B)) {
                 hoof_slice_new(&game);
                 for (unsigned i=0;i<HOOF_SLICE_PEOPLE;++i) prepare_resident(i,0);
+                new_terrain();
                 page = FIELD;
                 tell("Playing without saving.");
                 hoof_platform_log("Hoof: guest fieldwork");
@@ -2308,6 +2328,7 @@ void hoof_game_tick(uint32_t buttons)
         else if (pressed & BTN_L) play_open(TITLE);
         else if (pressed & (BTN_START | BTN_A)) {
             page = FIELD;
+            new_terrain();
             hoof_platform_logf("Hoof: enter %s", markers[hoof_slice_near(&game)]);
             log_state();
         }
