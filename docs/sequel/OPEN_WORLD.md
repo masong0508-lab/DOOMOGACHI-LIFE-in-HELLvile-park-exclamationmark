@@ -158,7 +158,7 @@ Budgets and measurements (emulators):
 | Port | Walk | Memory |
 |---|---|---|
 | GBA (mGBA harness) | Park legs 30.0 drawn fps, as before (avenue work 31.8 ms, 1.1 ms over the old build). High street, square and promenade 29.3-30.0. The gate approach (x 1344-1600, park and street both in view) draws 22.6 fps: the open item for phase 2. Window shifts cost up to about 20 ms once. | EWRAM `.bss` 212,996 B (+2.7 KB: 128 cast patches). IWRAM unchanged. |
-| PS1 soft (PCSX-Redux) | Same walk: park 22.8 fps (base 23.1), street 23.0, the Mere 23.2 (base build, same script: 22.2-24.3). | 875 KB below the stack top. |
+| PS1 soft (PCSX-Redux) | With the merged PS1 speed fix: park, gate, high street and the Mere walks 30.00 fps (back leg 29.96); `test_card.py` home, lower, overview, avenue and notebook 30.00. | 875 KB below the stack top. |
 | PS2 GS (host GS) | 35 previews, all within 12,000 triangles a view; town views 1,036-8,298. | 31,628 static triangles (cap 36,000), 272 KiB textures. |
 | Dreamcast PVR (Flycast) | Town walk: 301 ticks every 600 frames, worst work 29.8 ms, 0 ticks over 33.3 ms. | 24,730 static triangles (cap 24,880); mesh BSS under the 3.5 MiB gate. |
 
