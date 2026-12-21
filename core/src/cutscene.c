@@ -468,7 +468,7 @@ static void draw_card(int ch)
     if (ch == 4) {
         plat_ui_loops();
         plat_checker(sw / 2, 0, sw / 2, sh, PAL_RAMP(RAMP_VAPE, 2));
-        ui_heart(sw / 2, sh / 2 + 34, 10 + ui_wave((int)ct, 30, 2), PAL_UI_PINK);
+        ui_heart_live(sw / 2, sh / 2 + 34, 10 + ui_wave((int)ct, 30, 2), PAL_UI_PINK);   /* (its size pulses) */
     }
     doomo_snprintf(num, sizeof(num), "Chapter %d", ch);
     s = ui_pop_scale((int)ct);

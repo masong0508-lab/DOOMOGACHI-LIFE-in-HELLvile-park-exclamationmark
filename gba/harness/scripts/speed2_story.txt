@@ -145,7 +145,7 @@ push CUTSCENE 3
 wait 50
 fps start
 wait 90
-fps story: cutscene chapter card 4
+expect-fps 29.5 story: cutscene chapter card 4
 shot story_cut3
 seed 1
 scene STORY 101

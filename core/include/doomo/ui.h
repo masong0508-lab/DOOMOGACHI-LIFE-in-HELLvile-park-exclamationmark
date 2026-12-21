@@ -237,6 +237,9 @@ void ui_frame(int x, int y, int w, int h, uint8_t c);   /* 1 px outline */
 void ui_heart(int cx, int cy, int size, uint8_t fill);
 /* Same with squash & stretch: sx256/sy256 scale x/y (256 = 1.0). */
 void ui_heart_squash(int cx, int cy, int size, int sx256, int sy256, uint8_t fill);
+/* ui_heart's pixels without the shape cache: for a heart whose size changes every few frames, whose
+ * new sizes would fill the GBA's small cache and push out the cached big text (a 60 ms redraw each time). */
+void ui_heart_live(int cx, int cy, int size, uint8_t fill);
 /* Unshaded heart of any size (iris wipes, silhouettes). */
 void ui_heart_flat(int cx, int cy, int size, uint8_t c);
 /* Shaded 5-point star; r = outer radius. */
