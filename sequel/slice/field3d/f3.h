@@ -93,6 +93,7 @@ void f3_field_stream(int x, int y, int steps);
 unsigned f3_field_slot_peak(void);    /* triangles of the largest district */
 unsigned f3_field_base_triangles(void); /* the park and the ground round the town */
 unsigned f3_field_slot_cap(void), f3_field_base_cap(void);
+unsigned f3_field_slot_peak_objects(void), f3_field_slot_object_cap(void);
 /* A whole frame in stream order (the GS). */
 void f3_field_frame(const F3View *view, F3Stats *stats);
 /* The same frame in passes: prepare once, then emit any passes in any

@@ -89,6 +89,7 @@ int main(void)
     assert(uploads == F3T_COUNT);
     printf("Hoof DC field host: %u static triangles (park %u, largest district %u) in %u objects\n",
            f3_field_static_triangles(), f3_field_base_triangles(), f3_field_slot_peak(), f3_field_objects());
+    printf("district objects: most %u of %u\n", f3_field_slot_peak_objects(), f3_field_slot_object_cap());
     /* Nothing truncated: the park and every district fit their pools. */
     assert(f3_field_base_triangles() < f3_field_base_cap() && f3_field_slot_peak() < f3_field_slot_cap());
     f3_ready = 1;
@@ -124,6 +125,8 @@ int main(void)
         assert(op > (town ? 300u : 1000u) && (town || pt > 4) && tr > 10 && sprites >= 2 && st.triangles == op + pt + tr);
         /* The field's share of the TA vertex buffer (f3_pvr.h): about 1.4 MB. */
         assert(bytes < 1400u * 1024u && st.triangles < 9000);
+        /* No district merged objects (a full object range would). */
+        assert(f3_field_slot_peak_objects() < f3_field_slot_object_cap() && f3_field_slot_peak() < f3_field_slot_cap());
     }
     assert(!fallback);
     puts("Hoof DC field host: 12 views, every pass, finite vertices in the guard band, within the TA budget");

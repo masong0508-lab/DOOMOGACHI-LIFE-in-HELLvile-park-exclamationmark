@@ -195,7 +195,9 @@ int main(int argc, char **argv)
     }
     printf("park %u triangles (cap %u), largest town district %u (slot cap %u)\n", f3_field_base_triangles(),
            f3_field_base_cap(), f3_field_slot_peak(), f3_field_slot_cap());
-    if (f3_field_base_triangles() >= f3_field_base_cap() || f3_field_slot_peak() >= f3_field_slot_cap()) {
+    printf("district objects: most %u of %u\n", f3_field_slot_peak_objects(), f3_field_slot_object_cap());
+    if (f3_field_base_triangles() >= f3_field_base_cap() || f3_field_slot_peak() >= f3_field_slot_cap() ||
+        f3_field_slot_peak_objects() >= f3_field_slot_object_cap()) {
         fprintf(stderr, "a static pool is full\n"); bad = 1;
     }
     return bad;

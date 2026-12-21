@@ -20,6 +20,28 @@ static char tile_at(int col, int row)
     return col < 0 || row < 0 || col >= TW || row >= TH ? ' ' : tile[row][col];
 }
 
+/* Inside a slot build, ground pieces of one step (half a row) and the
+ * woodland cards of one side share an object each: objects are 32 bytes
+ * and every district has a fixed range of them. */
+enum { STEP_KINDS = 16 };
+static int step_object[STEP_KINDS];
+static void step_objects_reset(void) { for (int k = 0; k < STEP_KINDS; ++k) step_object[k] = -1; }
+static void town_object(int kind, float x0, float y0, float x1, float y1, float z1)
+{
+    if (slot_building && kind < STEP_KINDS && step_object[kind] >= 0) {
+        Object *o = &objects[step_object[kind]];
+        if (x0 < o->x0) o->x0 = x0;
+        if (y0 < o->y0) o->y0 = y0;
+        if (x1 > o->x1) o->x1 = x1;
+        if (y1 > o->y1) o->y1 = y1;
+        if (z1 > o->z1) o->z1 = z1;
+        cur_obj = (unsigned)step_object[kind];
+        return;
+    }
+    begin_object(kind, x0, y0, x1, y1, z1);
+    if (slot_building && kind < STEP_KINDS) step_object[kind] = (int)cur_obj;
+}
+
 static uint8_t town_paint(char t)
 {
     switch (t) {
@@ -47,7 +69,7 @@ static void town_flat(int col, int end, int row)
 {
     char t = tile[row][col];
     float x0 = col*CELL, x1 = (end+1)*CELL, y0 = row*CELL, y1 = y0 + CELL;
-    begin_object(O_GROUND, x0, y0, x1, y1, 0);
+    town_object(O_GROUND, x0, y0, x1, y1, 0);
     CULL_UP();
     int tex = town_tex(t);
     material(tex, M_OPAQUE, tex == F3T_GRASS ? RAMP(BONE,7) : town_paint(t), tex == F3T_GRASS ? 56 : 64);
@@ -67,7 +89,7 @@ static void town_shaped(int col, int row, int sub)
 {
     char t = tile[row][col];
     float step = (float)CELL / sub;
-    begin_object(O_GROUND, col*CELL, row*CELL, (col+1)*CELL, (row+1)*CELL, 0);
+    town_object(O_GROUND, col*CELL, row*CELL, (col+1)*CELL, (row+1)*CELL, 0);
     CULL_UP();
     int tex = town_tex(t);
     for (int j = 0; j < sub; ++j) for (int i = 0; i < sub; ++i) {
@@ -118,7 +140,7 @@ static void town_terrain(void)
                         ++end;
                     }
                     float x0 = col*CELL, x1 = (end+1)*CELL, y0 = row*CELL, y1 = y0 + CELL;
-                    begin_object(O_GROUND, x0, y0, x1, y1, HOOF_LAKE_BED);
+                    town_object(O_GROUND, x0, y0, x1, y1, HOOF_LAKE_BED);
                     CULL_UP();
                     material(F3T_NONE, M_OPAQUE, RAMP(SKY,3), 64);
                     float up[3] = {0, 0, 1};
@@ -155,7 +177,7 @@ static void town_terrain(void)
             int end = col;
             while (end + 1 < span_c1 && end - col < 3 && lakeish(tile[row][end+1])) ++end;
             float x0 = col*CELL, x1 = (end+1)*CELL, y0 = row*CELL, y1 = (row+1)*CELL;
-            begin_object(O_GROUND, x0, y0, x1, y1, HOOF_LAKE_SURFACE);
+            town_object(O_GROUND, x0, y0, x1, y1, HOOF_LAKE_SURFACE);
             material(F3T_WATER, M_WATER, RAMP(SKY,4), 48);
             float up[3] = {0, 0, 1};
             P3 w[4] = {{x0,y0,HOOF_LAKE_SURFACE}, {x1,y0,HOOF_LAKE_SURFACE}, {x1,y1,HOOF_LAKE_SURFACE}, {x0,y1,HOOF_LAKE_SURFACE}};
@@ -171,9 +193,9 @@ static void town_kerbs(void)
         if (!town_cell(col, row) || tile[row][col] != 'r') continue;
         float x0 = col*CELL, x1 = x0 + CELL, y0 = row*CELL, y1 = y0 + CELL;
 #ifdef F3_LOD
-        begin_object(O_KERB, x0, y0, x1, y1, 4);
+        town_object(O_KERB, x0, y0, x1, y1, 4);
 #else
-        begin_object(O_GROUND, x0, y0, x1, y1, 4);
+        town_object(O_GROUND, x0, y0, x1, y1, 4);
 #endif
         material(F3T_STONE, M_OPAQUE, RAMP(STONE,6), 16);
         if (tile_at(col, row - 1) != 'r') box(x0, x1, y0, y0 + 5, 0, 3);
@@ -437,7 +459,7 @@ static void town_decks(void)
         float x0 = col*CELL, x1 = x0 + CELL, y0 = row*CELL, y1 = y0 + CELL;
         int wet_w = tile_at(col - 1, row) == '~', wet_e = tile_at(col + 1, row) == '~';
         float l = wet_w ? x0 + 8 : x0, r = wet_e ? x1 - 8 : x1;
-        begin_object(O_GROUND, l - 4, y0, r + 4, y1, 22);
+        town_object(O_GROUND, l - 4, y0, r + 4, y1, 22);
         material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 32);
         box(l, r, y0, y1, -2, 1);
         material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,3), 24);
@@ -474,6 +496,7 @@ static void town_woodland(int only)
                 hoof_town_built(nr * HOOF_TOWN_COLS + nc)) continue;
             if (d == HOOF_DISTRICT_PARK) continue;   /* woodland() rings the park */
             int along_x = side == 0 || side == 2, n = along_x ? 34 : 26;
+            step_objects_reset();
 #ifdef F3_LOD
             n /= 2;
 #endif
@@ -481,7 +504,7 @@ static void town_woodland(int only)
                 float t = (i + 0.5f) / n, s = 80 + (i * 29 % 50), off = 130 + (i * 53 % 90);
                 float x = along_x ? x0 + (x1 - x0) * t : (side == 1 ? x1 + off : x0 - off);
                 float y = along_x ? (side == 0 ? y0 - off : y1 + off) : y0 + (y1 - y0) * t;
-                begin_object(O_TREE, x - s, y - s, x + s, y + s, s);
+                town_object(O_TREE, x - s, y - s, x + s, y + s, s);
                 card(x, y, -2, s, s * 1.1f, 0, 0, 1, 1);
                 if (!along_x) card_x(x, y, -2, s, s * 1.1f);
             }
@@ -520,6 +543,7 @@ static uint32_t slot_run_end[SLOTS][SLOT_RUNS];
 static Runs slot_runs[SLOTS];
 static unsigned base_objects;     /* the park's objects; the slots' ranges follow */
 static unsigned slot_peak_tris;   /* the largest district built (for the tests) */
+static unsigned slot_peak_objs;   /* and its most objects (a full range merges objects) */
 
 static void slot_clear_objects(Slot *s)
 {
@@ -538,6 +562,7 @@ static void slot_step(Slot *s)
     object_count = s->obj0 + s->obj_n;
     object_limit = s->obj0 + SLOT_OBJS;
     slot_building = 1;
+    step_objects_reset();
     span_c0 = c0; span_c1 = c0 + MW;
     if (s->step < 2 * MH) {
         /* Half a row of ground a step. */
@@ -564,6 +589,7 @@ static void slot_step(Slot *s)
     span_c0 = 0; span_c1 = TW; span_r0 = 0; span_r1 = TH;
     slot_building = 0;
     s->obj_n = object_count - s->obj0;
+    if (s->obj_n > slot_peak_objs) slot_peak_objs = s->obj_n;
     pool = keep_pool; object_count = keep_count; object_limit = keep_limit;
     ++s->step;
 }
@@ -648,4 +674,6 @@ static void draw_slots(int mode_from, int mode_to)
 unsigned f3_field_slot_peak(void) { return slot_peak_tris; }
 unsigned f3_field_base_triangles(void) { return world.n; }
 unsigned f3_field_slot_cap(void) { return SLOT_TRIS; }
+unsigned f3_field_slot_peak_objects(void) { return slot_peak_objs; }
+unsigned f3_field_slot_object_cap(void) { return SLOT_OBJS; }
 unsigned f3_field_base_cap(void) { return STATIC_TRIS; }
