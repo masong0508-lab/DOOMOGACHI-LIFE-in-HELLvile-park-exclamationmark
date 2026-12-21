@@ -289,7 +289,7 @@ const char *hoof_town_place(int x, int y)
  * slopes stay gentle and every pad is level. Hills grow toward the outer
  * districts. Heights are never saved: a cache of corner reliefs is rebuilt
  * from the seed (4 KB). */
-enum { RELIEF_W = HOOF_TOWN_W + 1, RELIEF_H = HOOF_TOWN_H + 1, RELIEF_EASE = 6, RELIEF_LATTICE = 8 };
+enum { RELIEF_W = HOOF_TOWN_W + 1, RELIEF_H = HOOF_TOWN_H + 1, RELIEF_EASE = 6, RELIEF_LATTICE_SHIFT = 3 };
 static int8_t relief[RELIEF_H][RELIEF_W];
 static uint32_t terrain_seed;
 static unsigned terrain_generation = 1;
@@ -303,9 +303,10 @@ static uint32_t terrain_hash(uint32_t seed, int ix, int iy)
 
 /* Value noise in [0, 255] at a corner, on a lattice of `step` corners,
  * smoothstep between lattice points. Integer only (same on every port). */
-static int terrain_noise(uint32_t seed, int cx, int cy, int step)
+static int terrain_noise(uint32_t seed, int cx, int cy, int shift)
 {
-    int ix = cx / step, iy = cy / step, fx = (cx % step) * 256 / step, fy = (cy % step) * 256 / step;
+    int step = 1 << shift;
+    int ix = cx >> shift, iy = cy >> shift, fx = (cx & (step - 1)) << (8 - shift), fy = (cy & (step - 1)) << (8 - shift);
     fx = fx * fx * (768 - 2 * fx) / 65536; fy = fy * fy * (768 - 2 * fy) / 65536;
     int a = (int)(terrain_hash(seed, ix, iy) >> 24), b = (int)(terrain_hash(seed, ix + 1, iy) >> 24);
     int c = (int)(terrain_hash(seed, ix, iy + 1) >> 24), d = (int)(terrain_hash(seed, ix + 1, iy + 1) >> 24);
@@ -313,13 +314,24 @@ static int terrain_noise(uint32_t seed, int cx, int cy, int step)
     return (top * (256 - fy) + bottom * fy) >> 16;
 }
 
-/* Grass, hedges, street trees and sand may rise, outside the park. */
+/* Grass, hedges, street trees and sand may rise, outside the park
+ * (filled once a seed, row by row). */
+static uint8_t terrain_free[HOOF_TOWN_H][HOOF_TOWN_W];
+static void terrain_free_fill(void)
+{
+    char line[HOOF_TOWN_W];
+    for (int r = 0; r < HOOF_TOWN_H; ++r) {
+        hoof_town_row(0, r, HOOF_TOWN_W, line);
+        for (int c = 0; c < HOOF_TOWN_W; ++c) {
+            char t = line[c];
+            terrain_free[r][c] = (uint8_t)(!(c < HOOF_CHUNK_W && r < HOOF_CHUNK_H) &&
+                                           (t == '.' || t == '#' || t == 'T' || t == ','));
+        }
+    }
+}
 static int terrain_free_cell(int c, int r)
 {
-    if (c < 0 || r < 0 || c >= HOOF_TOWN_W || r >= HOOF_TOWN_H) return 0;
-    if (c < HOOF_CHUNK_W && r < HOOF_CHUNK_H) return 0;
-    char t = hoof_town_tile(c, r);
-    return t == '.' || t == '#' || t == 'T' || t == ',';
+    return c >= 0 && r >= 0 && c < HOOF_TOWN_W && r < HOOF_TOWN_H && terrain_free[r][c];
 }
 
 /* The hills a district allows (units), the centre least, the fields most;
@@ -345,6 +357,7 @@ void hoof_town_set_seed(uint32_t seed)
 {
     if (seed == terrain_seed && terrain_generation > 1) return;
     terrain_seed = seed;
+    if (seed) terrain_free_fill();
     /* Distance (in corners, up to RELIEF_EASE) from each corner to ground
      * that holds its height: a two-pass chamfer over the corner grid. */
     for (int cy = 0; cy < RELIEF_H; ++cy)
@@ -373,8 +386,8 @@ void hoof_town_set_seed(uint32_t seed)
         for (int cx = 0; cx < RELIEF_W; ++cx) {
             int d = relief[cy][cx];
             if (!d) continue;
-            int n = (terrain_noise(seed, cx, cy, RELIEF_LATTICE) * 3 +
-                     terrain_noise(seed ^ 0x5bd1e995u, cx, cy, RELIEF_LATTICE / 2)) / 4;
+            int n = (terrain_noise(seed, cx, cy, RELIEF_LATTICE_SHIFT) * 3 +
+                     terrain_noise(seed ^ 0x5bd1e995u, cx, cy, RELIEF_LATTICE_SHIFT - 1)) / 4;
             int h = corner_amplitude(cx, cy) * n / 255 * d / RELIEF_EASE;
             relief[cy][cx] = (int8_t)(h & ~3);
         }

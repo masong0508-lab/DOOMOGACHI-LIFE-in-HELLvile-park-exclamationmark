@@ -218,6 +218,9 @@ static void town_prop(const HoofProp *p)
     if (depth < NEAR_Z || depth > 520 || x+20 < camera_x-depth || x-20 > camera_x+depth) return;
     int arm = camera_y-walker_y;
     if (depth < arm && x > walker_x-24 && x < walker_x+24) return;   /* keep the walker in sight */
+    /* Props on a hill: lift the whole prop by lowering the lens. */
+    int lift = hoof_slice_ground(x, y);
+    camera_z -= lift;
     switch (p->kind) {
     case HOOF_PROP_LAMP:
         if (depth < 300) avenue_lantern(x,y,depth);
@@ -233,6 +236,7 @@ static void town_prop(const HoofProp *p)
         break;
     default: box(x-3,x+3,y-3,y+3,0,12,COL(WOOD,4),COL(WOOD,3),COL(WOOD,2)); break;
     }
+    camera_z += lift;
 }
 
 /* Footbridge and jetty rails where a deck meets open water. */
