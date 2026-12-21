@@ -2161,9 +2161,11 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
      * before its next use, so every body missed; now the slots keep the first BLH_N of the tick and the rest go
      * through a spare record on the stack (unmemoised, as before). */
     {
-        static uint8_t blh_next, blh_hint[64];
+        /* Dec 20: 256 hints, not 64: the parade's ~46 residents collided in 64 (ids up to 1000) and fell to the
+         * linear scan, 0.2 ms a frame on the GBA */
+        static uint8_t blh_next, blh_hint[256];
         uint8_t tk = (uint8_t)now();
-        int bi, hi = resident_id & 63, k;
+        int bi, hi = resident_id & 255, k;
         m = NULL;
         /* MS-P2: the slot this id used last is tried first (a choir asks for the same 25 every frame) */
         bi = blh_hint[hi];

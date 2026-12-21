@@ -22,13 +22,13 @@ first-person view) replaces the last placeholder in `src/plat_stub.c`.
 
 ## Universe’s Hoof field study
 
-Build the sequel with `make -C dc hoof` after installing KallistiOS. Its ELF and self-booting disc use the separate paths `dc/build/hoof/hoof.elf` and `dc/build/hoof/hoof.cdi`.
+Build the sequel with `make -C dc hoof` after installing KallistiOS. Since December 20 this builds the PVR 3D field (below) as `dc/build/hoof-pvr/hoof.elf` and `dc/build/hoof-pvr/hoof.cdi`. `make -C dc hoof DC_HOOF_FIELD=soft` builds the 2× indexed field as `dc/build/hoof/hoof.elf` and `dc/build/hoof/hoof.cdi`.
 
 The 240×160 picture is shown at exactly 2× (480×320, every pixel a 2×2 block, no filtering), centred in the 640×480 screen with an 80-pixel dark matte (RGB 8,8,16, the nearest 15-bit colour to the PS2 matte). `HOOF_EVERY=1 dc/build/host/hoof_dc_test STEP DIR` checks every frame of a route step: each source pixel one 2×2 block equal to the native frame, and a one-colour matte.
 
-### The PVR 3D field (`DC_HOOF_FIELD=pvr`)
+### The PVR 3D field (`DC_HOOF_FIELD=pvr`, the default)
 
-`make -C dc hoof DC_HOOF_FIELD=pvr` builds `dc/build/hoof-pvr/hoof.cdi`, where the PVR draws the park in 3D at 640×480. The world is the shared field3d layer (`sequel/slice/field3d/`, the same as the PS2's GS field) and `hoof/f3_pvr.c` sends it to the PVR: opaque and punch-through lists for the solid world and leaf cards, then the translucent list for shadows, water and glows before the 2D HUD. Textures are filtered, with mipmaps on the square ones; fog is the PVR's per-pixel fog table; the pond ripples drift; colour is dithered into the 16-bit frame. The HUD bars sit at 2× above and below the field over full-width ink, as on the PS2 (`dc2d_field_layout` in `src/gfx2d.c`). It stays opt-in until it has been seen on a console.
+`make -C dc hoof` builds `dc/build/hoof-pvr/hoof.cdi`, where the PVR draws the park in 3D at 640×480. The world is the shared field3d layer (`sequel/slice/field3d/`, the same as the PS2's GS field) and `hoof/f3_pvr.c` sends it to the PVR: opaque and punch-through lists for the solid world and leaf cards, then the translucent list for shadows, water and glows before the 2D HUD. Textures are filtered, with mipmaps on the square ones; fog is the PVR's per-pixel fog table; the pond ripples drift; colour is dithered into the 16-bit frame. The HUD bars sit at 2× above and below the field over full-width ink, as on the PS2 (`dc2d_field_layout` in `src/gfx2d.c`). It became the default Hoof disc on December 20: on Flycast it walks at 30 ticks a second and plays the full household and cold-restart route. It has not been seen on a console yet.
 
 * `make -C dc hoof-pvr-flycast` plays the same route on both discs and checks the HUD, the unchanged non-park screens and a real field (`hoof/check_pvr_field.py`), then the 30 Hz gate: 600 video frames of walking must run 288-301 ticks (`hoof/walk_speed.txt`).
 * `make -C dc hoof-tour` builds a disc that shows the PS2 preview's twelve views (old field, then PVR field) and logs each view's SH4 time; `build/hoof-tour/shots/sheet.png` pairs them.
@@ -256,8 +256,9 @@ should verify memory linker gates and repeated 3D screenshots.
 
 ### Hoof native PVR field candidate
 
-`make -C dc hoof DC_HOOF_FIELD=pvr` builds `dc/build/hoof-pvr/hoof.cdi` and
-`hoof.elf`. The indexed release remains `make -C dc hoof` in `dc/build/hoof`.
+`make -C dc hoof` builds `dc/build/hoof-pvr/hoof.cdi` and `hoof.elf` (the
+default since December 20). The indexed field is `make -C dc hoof
+DC_HOOF_FIELD=soft` in `dc/build/hoof`.
 Only the 3D park view changes: the indexed game HUD, matte, overview, notebook,
 input, audio and VMU formats stay unchanged. If park texture allocation fails
 or a frame exceeds its command buffer, Hoof draws that frame with the indexed

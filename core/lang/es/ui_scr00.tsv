@@ -210,6 +210,12 @@ Your mailbox! A letter: "Welcome, neighbour! Love, everyone." Aww.	¡Tu buzón! 
 Somebody else's mail. Snooping is not cute. (It's a catalogue for hats.)	Correo ajeno. Husmear no es tierno. (Es un catálogo de sombreros.)	# overworld.c
 The fountain bubbles red and growls at you.	La fuente burbujea roja y te gruñe.	# overworld.c
 The fountain giggles. You toss in a coin and make a wish. It giggles harder.	La fuente se ríe. Lanzas una moneda y pides un deseo. Se ríe más fuerte.	# overworld.c
+Your coin skips twice and plinks in. The water sparkles. Wish heard!	Tu moneda rebota dos veces y cae. El agua brilla. ¡Deseo escuchado!	# overworld.c
+A bubble shaped like a heart floats up and pops. Aww.	Sube una burbuja con forma de corazón y explota. Ay.	# overworld.c
+A frog pops up, takes your coin and bows. Wish granted, probably.	Sale una rana, toma tu moneda y hace una reverencia. Deseo concedido, seguramente.	# overworld.c
+The fountain hums your favourite song back at you. Spooky. Lovely.	La fuente te tararea tu canción favorita. Escalofriante. Precioso.	# overworld.c
+Your pockets are empty. The fountain giggles anyway.	Tienes los bolsillos vacíos. La fuente se ríe igual.	# overworld.c
+The fountain spits your coin back with a friend! +H$5	¡La fuente te devuelve la moneda con una amiga! +H$5	# overworld.c
 Quest Log	Misiones	# overworld.c
 Armory	Arsenal	# overworld.c
 Title Screen	Pantalla título	# overworld.c

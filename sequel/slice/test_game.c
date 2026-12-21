@@ -889,6 +889,54 @@ static void jump_refresh(void)
 }
 #endif
 
+/* Skipping stones at a pond: L by the water aims, L again throws, and
+ * the mark's distance from the gold middle sets 0 to 7 skips. */
+static void field_line(const char *wanted)
+{
+    field_message[0]=0;
+    hoof_game_draw(0);
+    if (strcmp(field_message,wanted)) {
+        ++failures;
+        fprintf(stderr,"Field line: expected '%s', got '%s'\n",wanted,field_message);
+    }
+    ++checks;
+}
+
+static void stone_journey(void)
+{
+    int x0=live->x, y0=live->y;
+    controller_walk(424,1024);
+    CHECK(hoof_slice_near(live)==HOOF_PLACE_NONE);
+    for (unsigned i=0;i<80;i++) hoof_game_tick(0);
+    field_line(HOOF_L_KEY " Skip a stone  " HOOF_A_KEY " Jump  " HOOF_R_KEY " Dash");
+    HoofSlice before=*live;
+    press(BTN_L);                         /* aim: the mark starts at 0 */
+    field_line(HOOF_L_KEY " Throw");
+    for (unsigned i=0;i<8;i++) hoof_game_tick(BTN_RIGHT);   /* no walking while aiming */
+    CHECK(live->x==424 && live->y==1024);
+    hoof_game_tick(0);                    /* the mark reaches the middle */
+    hoof_game_tick(BTN_L);
+    field_line("Seven skips! Perfect throw.");
+    CHECK(!memcmp(live,&before,sizeof before));   /* nothing saved or moved */
+    for (unsigned i=0;i<80;i++) hoof_game_tick(0);
+    hoof_game_tick(BTN_L); hoof_game_tick(0); hoof_game_tick(BTN_L);
+    field_line("One skip.");
+    for (unsigned i=0;i<80;i++) hoof_game_tick(0);
+    hoof_game_tick(BTN_L);
+    for (unsigned i=0;i<4;i++) hoof_game_tick(0);
+    hoof_game_tick(BTN_L);
+    field_line("3 skips!");
+    for (unsigned i=0;i<80;i++) hoof_game_tick(0);
+    hoof_game_tick(BTN_L);
+    for (unsigned i=0;i<170;i++) hoof_game_tick(0);
+    field_line("The stone stays in your pocket.");
+    for (unsigned i=0;i<80;i++) hoof_game_tick(0);
+    /* Away from the water L is the household switch as before. */
+    controller_walk(384,864);
+    field_line(HOOF_A_KEY " Jump  " HOOF_R_KEY " Dash  D-pad Walk");
+    controller_walk(x0,y0);
+}
+
 static void park_journey(void)
 {
     unsigned id=live->world.campaign.life.actor;
@@ -1102,6 +1150,7 @@ int main(int argc,char **argv)
 #ifdef HOOF_TWO_REFRESHES
     jump_refresh();
 #endif
+    stone_journey();
     park_journey();
     gallery_match();
     *live=initial;

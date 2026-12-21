@@ -809,6 +809,94 @@ static int at_bandstand(HoofSlicePlace place)
     return place == HOOF_PLACE_NONE && hoof_music_place(&game) == HOOF_BANDSTAND;
 }
 
+/* Skipping stones at the three ponds (Dec 20). L by the water starts a
+ * throw; a mark swings along a bar and L again throws. The closer the
+ * mark is to the gold middle, the more skips (0 to 7). Nothing is saved:
+ * the best count lasts until the game is switched off. */
+#include "park_scene.h"
+static struct { uint8_t aim, mark, waited, plinks, plink_tick, pitch; int8_t best; } stone;
+static char stone_note[32];
+
+static int by_pond(void)
+{
+    for (unsigned i = 0; i < hoof_park_pond_count(); ++i) {
+        int tx, ty, near_y = 1 << 30, near_l = 0, near_r = 0;
+        unsigned n;
+        if (!hoof_park_pond(i, &tx, &ty, &n)) continue;
+        for (unsigned k = 0; k < n; ++k) {
+            int y, l, r;
+            if (!hoof_park_pond_section(i, k, &y, &l, &r)) continue;
+            int d = y > (int)game.y ? y - (int)game.y : (int)game.y - y;
+            if (d < near_y) { near_y = d; near_l = l; near_r = r; }
+        }
+        if (near_y <= 40 && (int)game.x >= near_l - 40 && (int)game.x <= near_r + 40) return 1;
+    }
+    return 0;
+}
+
+static int stone_ready(HoofSlicePlace p)
+{
+    return p == HOOF_PLACE_NONE && !at_bandstand(p) && !overview && !field_air &&
+        !hoof_case_here(&game, hoof_case_step(&game)) && by_pond();
+}
+
+static int stone_position(void)
+{
+    /* 0..20 and back over 40 ticks; the gold middle is 10. */
+    return stone.mark <= 20 ? stone.mark : 40 - stone.mark;
+}
+
+static void stone_throw(void)
+{
+    int d = stone_position() - 10;
+    if (d < 0) d = -d;
+    int skips = 7 - (d * 7 + 5) / 10;
+    stone.aim = 0;
+    stone.plinks = (uint8_t)skips;
+    stone.plink_tick = 6;
+    stone.pitch = 0;
+    int best = skips > stone.best;
+    if (best) stone.best = (int8_t)skips;
+    /* "N skips! Best yet." without stdio. */
+    char *o = stone_note;
+    const char *tail = skips == 0 ? "Plop. No skips." : skips == 7 ? "Seven skips! Perfect throw." :
+                       best ? " skips! Best yet." : " skips!";
+    if (skips == 1) tail = "One skip.";
+    else if (skips > 1 && skips < 7) *o++ = (char)('0' + skips);
+    while (*tail && o < stone_note + sizeof stone_note - 1) *o++ = *tail++;
+    *o = 0;
+    tell(stone_note);
+    hoof_platform_logf("Hoof: stone skips=%d best=%d", skips, stone.best);
+}
+
+static void stone_tick(void)
+{
+    if (stone.aim) {
+        stone.mark = (uint8_t)((stone.mark + 1) % 40);
+        if (++stone.waited >= 160) {
+            stone.aim = 0;
+            tell("The stone stays in your pocket.");
+        }
+    }
+    if (stone.plink_tick && !--stone.plink_tick) {
+        if (stone.plinks) {
+            --stone.plinks;
+            /* Each skip a little higher and quieter. */
+            plat_tone(0, (uint16_t)(880 + 110 * stone.pitch), (uint8_t)(10 - stone.pitch), WAVE_TRIANGLE);
+            ++stone.pitch;
+            stone.plink_tick = 6;
+        } else plat_tone(0, 0, 0, 0);
+    } else if (stone.plink_tick == 3) plat_tone(0, 0, 0, 0);
+}
+
+static void stone_bar(void)
+{
+    plat_text(5, 140, HOOF_L_KEY " Throw", PAPER);
+    plat_rect(48, 142, 84, 5, TEAL);
+    plat_rect(88, 141, 4, 7, GOLD);
+    plat_rect(48 + stone_position() * 4, 140, 4, 9, PAPER);
+}
+
 static int field_verse_ready(void)
 {
     for (int line = 0; line < HOOF_LINES; ++line)
@@ -978,7 +1066,9 @@ static void field(int x, int y, int lift)
                                  "Arrange a field verse in the studio", GOLD);
     }
     int context = contextual(p);
-    if (notice_ticks) {
+    if (stone.aim) {
+        stone_bar();
+    } else if (notice_ticks) {
         plat_text(5, 140, notice, MINT);
     } else if (quiet_here(p)) {
         plat_text(5,140,p==HOOF_PLACE_SAMPLE ? HOOF_R_KEY " Quiet Beat  " HOOF_A_KEY " Tracing" :
@@ -1025,6 +1115,8 @@ static void field(int x, int y, int lift)
         else
             plat_text(5, 140, sing ? "Bandstand east, halfway to Park Lab." :
                                     HOOF_B_KEY " Notebook then " HOOF_L_KEY " Home studio", PAPER);
+    } else if (stone_ready(p)) {
+        plat_text(5, 140, HOOF_L_KEY " Skip a stone  " HOOF_A_KEY " Jump  " HOOF_R_KEY " Dash", PAPER);
     } else {
         plat_text(5, 140, p == HOOF_PLACE_HOME ? "Household field station" : HOOF_A_KEY " Jump  " HOOF_R_KEY " Dash  D-pad Walk", PAPER);
     }
@@ -2112,6 +2204,9 @@ void hoof_game_tick(uint32_t buttons)
         if (field_air) --field_air;
         if (field_dash) --field_dash;
         if (field_cool) --field_cool;
+        stone_tick();
+    } else if (stone.aim || stone.plink_tick) {
+        stone.aim = stone.plinks = stone.plink_tick = 0;
     }
     if (page == TITLE) {
         if (load_status < 0) {
@@ -2286,6 +2381,16 @@ void hoof_game_tick(uint32_t buttons)
                 hoof_camera.lower = 1;
                 if (hoof_camera_free) cam_goal = -HOOF_CAM_RANGE;
             } else overview = 1;
+        }
+        else if (stone.aim) {
+            /* Stand still while aiming; L throws. */
+            if (pressed & BTN_L) stone_throw();
+        } else if ((pressed & BTN_L) && stone_ready(p)) {
+            stone.aim = 1;
+            stone.mark = 0;
+            stone.waited = 0;
+            notice_ticks = 0;
+            hoof_platform_log("Hoof: stone aim");
         }
         else if (p==HOOF_PLACE_NONE && !at_bandstand(p) && !overview && (pressed&(BTN_A|BTN_R))) {
             if ((pressed&BTN_A) && !field_air) field_air=23;

@@ -114,6 +114,8 @@ On the **Band** row, Left and Right still select the accompaniment. Press **A** 
 
 Walk east from home along the main avenue to the pink-roofed **MUSIC** bandstand, halfway to Park Lab. Press **A** at “Take the stage,” then **A** to perform once. **B** returns to the field. While the band plays, press **Up** to clap along. A clap within a quarter beat of a word counts, once per beat. At the end the stage shows how many of the 16 beats you caught, and a full set reads “Perfect time!” Entering through notebook **L** returns you to the notebook instead. Elsewhere in the district, notebook **L** opens the jukebox for continuous replay. A concert admits both living residents. At home the rehearsal checks their attendance. The jukebox follows the saved cast. Four accompaniment settings range from unaccompanied singing to harp and percussion. The words appear on the beat, and the two chip-synthesized voices use different timbres.
 
+**Skipping stones.** Stand on the bank of any of the three ponds and the field line reads “L Skip a stone.” Press **L** to pick up a stone. A white mark swings along a bar; press **L** again when it sits on the gold middle. A dead-centre throw skips seven times, and each skip plinks a little higher. The field line shows the count and says when you beat your best. Nothing is saved, and L away from the water still switches residents at home.
+
 ## Follow the specimen
 
 1. **Prepare the kit at home.** Press A to move 14 household materials into institutional supplies. Six materials remain at home.

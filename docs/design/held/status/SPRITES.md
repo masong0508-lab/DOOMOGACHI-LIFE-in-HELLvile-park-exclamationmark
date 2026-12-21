@@ -82,6 +82,10 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
   `PS2_TOWN=soft` keeps the EE town. Billboards keep their flags; the story's tree, lamp, bench and
   fountain props are recognised by their sprite images and drawn as models. Contact shadows use
   `ow_contact_radius` as before. When the shared field3d layer lands, the town should move to it.
+* 2026-12-20 (Claude, PS2 town default): `PS2_TOWN=gs` is now the default PS2 game disc. A CI-only
+  disc (`PS2_TOWN_BENCH=1`) opens a story town and walks a square; in Play! both towns hold 30 ticks a
+  second (GS town: update+draw 12 to 16 ms, about one late refresh per 4 s; indexed town 8 to 10 ms).
+  `PS2_TOWN=soft` builds the indexed town as `doomogachi_ps2_game_softtown.iso`.
 * 2026-12-20 (Claude, PS1 3D field): `sequel/ports/ps1/field3d/` draws Hoof's park as a GTE/GPU 3D scene
   (opt-in `-DHOOF_PS1_FIELD=gte3d`; `soft` stays the default and `gpu` is the other session's native list).
   It links park_view.c with its entry points renamed `*_soft` (as the PS2 GS field does) and reads the same
@@ -115,6 +119,8 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
   renderer is gone (one PVR field: `dc/hoof/f3_pvr.c`). Flycast, PVR disc: twelve-view tour 7.5-18.1 ms
   mean, worst 20.6 ms of SH4 work a frame; walking holds 301 ticks in 600 frames, worst tick 19.7 ms.
   `DC_HOOF_FIELD=pvr` stays opt-in until seen on a console (it passes the 30 Hz gate with room).
+  Later on Dec 20 it became the default Hoof disc: it also plays the full household route on Flycast.
+  `DC_HOOF_FIELD=soft` builds the indexed field.
 * 2026-12-20 (Claude, Hoof 3D pass): the PS2 GS field is the default `hoof_ps2.iso` (`PS2_FIELD=soft`
   builds `hoof_ps2_soft.iso`). It skips back faces of closed solids and terrain (`-DF3_CULL_BACK=1`, as on
   the Dreamcast: about a fifth fewer triangles, under 100 pixels differ per view at silhouette ties), and

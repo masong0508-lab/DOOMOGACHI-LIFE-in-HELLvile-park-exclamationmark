@@ -693,6 +693,33 @@ jobs:
           cd sequel/ports/ps1/build-gpu
           sha256sum hoof.bin hoof.cue hoof.exe hoof.map > SHA256SUMS.txt
 
+      # The GTE 3D field (field3d/) is opt-in until it holds 30 ticks a
+      # second while walking. Build it here and time it in the journey job.
+      - name: Build Hoof's opt-in PS1 GTE 3D field disc
+        id: ps1_gte3d
+        if: (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/dot/hoof-') || github.event_name == 'workflow_dispatch')
+        continue-on-error: true
+        run: |
+          cmake -S sequel/ports/ps1 -B sequel/ports/ps1/build-gte3d -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$PSN00BSDK_LIBS/cmake/sdk.cmake" \
+            -DPSN00BSDK_TARGET=mipsel-linux-gnu -DCMAKE_BUILD_TYPE=Release -DHOOF_PS1_FIELD=gte3d
+          cmake --build sequel/ports/ps1/build-gte3d --target hoof_disc
+          python3 sequel/ports/ps1/check_disc.py sequel/ports/ps1/build-gte3d
+          cd sequel/ports/ps1/build-gte3d
+          sha256sum hoof.bin hoof.cue hoof.exe hoof.map > SHA256SUMS.txt
+      - name: Upload Hoof's opt-in PS1 GTE 3D field disc
+        if: steps.ps1_gte3d.outcome == 'success'
+        uses: actions/upload-artifact@v4
+        with:
+          name: hoof-ps1-gte3d
+          path: |
+            sequel/ports/ps1/build-gte3d/hoof.bin
+            sequel/ports/ps1/build-gte3d/hoof.cue
+            sequel/ports/ps1/build-gte3d/hoof.exe
+            sequel/ports/ps1/build-gte3d/hoof.map
+            sequel/ports/ps1/build-gte3d/SHA256SUMS.txt
+          retention-days: 3
+
       - name: Upload Hoof's experimental PS1 GPU disc
         if: (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/dot/hoof-') || github.event_name == 'workflow_dispatch')
         uses: actions/upload-artifact@v4
@@ -792,8 +819,9 @@ jobs:
     name: PS1 body continuity and Hoof controller/card journey
     runs-on: ubuntu-24.04
     needs: ps1
-    # The shipped disc and the opt-in GPU disc journeys run back to back.
-    timeout-minutes: 100
+    # The shipped disc and the opt-in GPU and GTE 3D disc journeys run
+    # back to back (about 20 minutes each).
+    timeout-minutes: 130
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -806,6 +834,14 @@ jobs:
         with:
           name: hoof-ps1-native-gpu
           path: sequel/ports/ps1/build-gpu
+      - name: Download opt-in PS1 GTE 3D field disc
+        id: ps1_gte3d_disc
+        if: (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/dot/hoof-') || github.event_name == 'workflow_dispatch')
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: hoof-ps1-gte3d
+          path: sequel/ports/ps1/build-gte3d
 
       - uses: actions/download-artifact@v4
         with:
@@ -924,6 +960,21 @@ jobs:
           cd sequel/ports/ps1/build && sha256sum -c SHA256SUMS.txt && cd "$GITHUB_WORKSPACE"
           python3 sequel/ports/ps1/test_card.py --build sequel/ports/ps1/build \
             --out sequel/ports/ps1/build/journey --emu "$PS1_EMULATOR" --bios "$PS1_BIOS"
+      - name: Profile the PS1 Hoof field, shipped and GTE 3D discs (not a gate)
+        if: ${{ !cancelled() && steps.ps1_emulator.outcome == 'success' }}
+        continue-on-error: true
+        timeout-minutes: 15
+        run: |
+          set +e
+          python3 sequel/ports/ps1/profile_field.py --build sequel/ports/ps1/build \
+            --out sequel/ports/ps1/build/profile --emu "$PS1_EMULATOR" --bios "$PS1_BIOS" 2>&1 | grep -v "^shot:" | tail -90
+          if [ -s sequel/ports/ps1/build-gte3d/hoof.cue ]; then
+            echo "=== GTE 3D field disc"
+            python3 sequel/ports/ps1/profile_field.py --build sequel/ports/ps1/build-gte3d \
+              --out sequel/ports/ps1/build-gte3d/profile --emu "$PS1_EMULATOR" --bios "$PS1_BIOS" 2>&1 | grep -v "^shot:" | tail -90
+          fi
+          exit 0
+
       - name: Boot and exercise the experimental PS1 GPU disc
         if: ${{ !cancelled() && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/dot/hoof-') || github.event_name == 'workflow_dispatch') && steps.ps1_emulator.outcome == 'success' }}
         run: |
@@ -932,6 +983,18 @@ jobs:
             --out sequel/ports/ps1/build-gpu/journey --emu "$PS1_EMULATOR" --bios "$PS1_BIOS"
           python3 sequel/ports/ps1/check_field_capture.py \
             sequel/ports/ps1/build/journey sequel/ports/ps1/build-gpu/journey
+
+      - name: Play the journey on the opt-in PS1 GTE 3D field disc and time it (not a gate)
+        if: ${{ !cancelled() && steps.ps1_gte3d_disc.outcome == 'success' && steps.ps1_emulator.outcome == 'success' }}
+        continue-on-error: true
+        run: |
+          set +e
+          python3 sequel/ports/ps1/test_card.py --build sequel/ports/ps1/build-gte3d \
+            --out sequel/ports/ps1/build-gte3d/journey --emu "$PS1_EMULATOR" --bios "$PS1_BIOS" 2>&1 | tee gte3d-journey.log
+          status=${PIPESTATUS[0]}
+          echo "GTE 3D field frame rates (the shipped disc's are in the journey step above):"
+          grep "run.py: fps" gte3d-journey.log || true
+          exit $status
 
       - name: Retain experimental PS1 GPU emulator evidence
         if: ${{ always() && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/dot/hoof-') || github.event_name == 'workflow_dispatch') }}

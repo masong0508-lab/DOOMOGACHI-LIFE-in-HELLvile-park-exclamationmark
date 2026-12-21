@@ -1,0 +1,25 @@
+# Fountain wishes (Dec 20): each wish at the HaHaland fountain costs H$1.
+# The first wish of a session reads as it always did; an empty purse still
+# gets a giggle. (Answers 2 to 5 and the payback come from the town seed.)
+scene STORY 102
+wait 60
+money 3
+warp 34 21
+wait 60
+hold UP 4
+press A
+wait 2
+expect-text "The fountain giggles. You toss in a coin"
+skip-talk
+press A
+wait 2
+shot wish2
+skip-talk
+press A
+wait 2
+shot wish3
+skip-talk
+press A
+wait 2
+expect-text "Your pockets are empty"
+skip-talk
