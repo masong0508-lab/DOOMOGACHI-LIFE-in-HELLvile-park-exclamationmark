@@ -758,23 +758,42 @@ static void lobby_update(void)
 }
 
 /* ---- lobby drawing --------------------------------------------------------- */
+/* The info panel's body (ui_window_rows' bounds), which lobby_draw paints over every frame:
+ * the wall, wainscot and floor skip it, so those pixels are not filled twice. Empty: none. */
+static int wall_hx0, wall_hy0, wall_hx1, wall_hy1;
+
+static void wall_rect(int x, int y, int w, int h, uint8_t c)
+{
+    int x1 = x + w, y1 = y + h, a, b;
+    if (w <= 0 || h <= 0) return;
+    if (x >= wall_hx1 || x1 <= wall_hx0 || y >= wall_hy1 || y1 <= wall_hy0) {
+        plat_rect(x, y, w, h, c);
+        return;
+    }
+    if (y < wall_hy0) plat_rect(x, y, w, wall_hy0 - y, c);
+    a = DOOMO_MAX(y, wall_hy0); b = DOOMO_MIN(y1, wall_hy1);
+    if (x < wall_hx0) plat_rect(x, a, wall_hx0 - x, b - a, c);
+    if (x1 > wall_hx1) plat_rect(wall_hx1, a, x1 - wall_hx1, b - a, c);
+    if (y1 > wall_hy1) plat_rect(x, wall_hy1, w, y1 - wall_hy1, c);
+}
+
 static void draw_wall(int sw, int sh, int floor_y)
 {
     int x;
-    plat_rect(0, 0, sw, floor_y, PAL_RAMP(RAMP_PEACH, 6));
+    wall_rect(0, 0, sw, floor_y, PAL_RAMP(RAMP_PEACH, 6));
     plat_rect(0, 0, sw, 16, PAL_RAMP(RAMP_PEACH, 5));
     plat_checker(0, 16, sw, 1, PAL_RAMP(RAMP_PEACH, 5));
     /* wallpaper: soft stripes with tiny hearts */
     for (x = 6; x < sw; x += 16) {
-        plat_rect(x, 17, 3, floor_y - 17, PAL_RAMP(RAMP_PEACH, 7));
+        wall_rect(x, 17, 3, floor_y - 17, PAL_RAMP(RAMP_PEACH, 7));
         ui_heart(x + 9, 26 + ((x / 16) & 1) * 30, 2, PAL_RAMP(RAMP_PASTEL_PINK, 6));
     }
     /* wainscot + floor boards */
-    plat_rect(0, floor_y - 6, sw, 6, PAL_RAMP(RAMP_WOOD, 4));
-    plat_rect(0, floor_y - 6, sw, 1, PAL_RAMP(RAMP_WOOD, 6));
-    plat_rect(0, floor_y, sw, sh - floor_y, PAL_RAMP(RAMP_WOOD, 3));
-    for (x = 0; x < sw; x += 22) plat_rect(x + ((x / 22) & 1) * 9, floor_y + 1, 1, sh - floor_y, PAL_RAMP(RAMP_WOOD, 2));
-    plat_rect(0, floor_y, sw, 1, PAL_RAMP(RAMP_WOOD, 5));
+    wall_rect(0, floor_y - 6, sw, 6, PAL_RAMP(RAMP_WOOD, 4));
+    wall_rect(0, floor_y - 6, sw, 1, PAL_RAMP(RAMP_WOOD, 6));
+    wall_rect(0, floor_y, sw, sh - floor_y, PAL_RAMP(RAMP_WOOD, 3));
+    for (x = 0; x < sw; x += 22) wall_rect(x + ((x / 22) & 1) * 9, floor_y + 1, 1, sh - floor_y, PAL_RAMP(RAMP_WOOD, 2));
+    wall_rect(0, floor_y, sw, 1, PAL_RAMP(RAMP_WOOD, 5));
 }
 
 static void draw_window(int cx, int y, int w, int h)
@@ -810,6 +829,16 @@ static void draw_window(int cx, int y, int w, int h)
     plat_rect(x - 5, y + h, w + 10, 1, PAL_RAMP(RAMP_WOOD, 6));
 }
 
+/* x % d for d = 3, 5 or 7 with 32-bit multiplies only: the GBA's Thumb code has no long multiply,
+ * so a plain % by a constant there is a divide call (checked against % for every 32-bit x). */
+static inline uint32_t umod_small(uint32_t x, uint32_t d)
+{
+    uint32_t v = (x >> 16) * (65536u % d) + (x & 0xFFFFu);
+    uint32_t m = 131072u / d + 1u;
+    v = (v >> 8) * (256u % d) + (v & 0xFFu);
+    return v - ((v * m) >> 17) * d;
+}
+
 /* A small shelf of tiny book spines (decor). */
 static void draw_mini_shelf(int x, int y, int w, uint32_t seed)
 {
@@ -819,11 +848,11 @@ static void draw_mini_shelf(int x, int y, int w, uint32_t seed)
     plat_rect(x, y + 15, w, 1, PAL_RAMP(RAMP_WOOD, 1));
     while (cx < x + w - 4) {
         uint32_t s = doomo_hash32(seed++);
-        int bw = 3 + (int)(s % 3), bh = 8 + (int)((s >> 4) % 5);
+        int bw = 3 + (int)umod_small(s, 3u), bh = 8 + (int)umod_small(s >> 4, 5u);
         int p = (int)((s >> 9) % 32u);
         uint8_t c = PAL_PAINT(p, 1);
         if (cx + bw > x + w - 2) break;
-        if ((s >> 15) % 7 == 0) {                          /* a leaning one */
+        if (umod_small(s >> 15, 7u) == 0) {                /* a leaning one */
             plat_rect(cx, y + 12 - bh + 3, bw + 1, bh - 3, PAL_PAINT(p, 0));
             cx += bw + 2;
             continue;
@@ -957,7 +986,14 @@ static void lobby_draw(void)
     const DoomoResident *q = quillby(&status);
     const UiStyle *st = ui_style(WIN_CREAM);
     if (plat_draw_skipped()) return;
+    {
+        /* the info panel below (x, y, w, h as there): ui_window_rows' bounds of its body */
+        int px = big ? 72 : 56, py = shelf_y + (big ? 14 : 12);
+        wall_hx0 = px + 4; wall_hx1 = sw - 8;
+        wall_hy0 = py + 5; wall_hy1 = sh - 17;
+    }
     draw_wall(sw, sh, floor_y);
+    wall_hx0 = wall_hx1 = wall_hy0 = wall_hy1 = 0;
     draw_window(sw / 2, big ? 26 : 22, big ? 64 : 48, big ? 44 : 26);
     draw_mini_shelf(6, big ? 26 : 18, sw / 2 - (big ? 50 : 38), 11u);
     draw_mini_shelf(sw / 2 + (big ? 44 : 32), big ? 26 : 18, sw / 2 - (big ? 50 : 38), 77u);

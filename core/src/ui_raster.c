@@ -1293,6 +1293,16 @@ void ui_heart_squash(int cx, int cy, int size, int sx256, int sy256, uint8_t fil
     if (!ur_cache_end()) heart_draw(cx, cy, s, hw, hh, fill);
 }
 
+void ui_heart_live(int cx, int cy, int size, uint8_t fill)
+{
+    int s = DOOMO_CLAMP(size, 2, 32), hw, hh;
+    if (plat_draw_skipped()) return;
+    if (s <= 2) { tiny_heart_draw(cx, cy, fill); return; }
+    hw = DOOMO_CLAMP(s, 2, (UR_MASK_MAX - 1) / 2);
+    hh = DOOMO_CLAMP(s, 2, (UR_MASK_MAX - 1) / 2);
+    heart_draw(cx, cy, s, hw, hh, fill);
+}
+
 /* Spans of row y (relative to the centre) of the flat heart of half-size
  * s: two lobes and the point, merged; returns the count (<= 3). *run is
  * the lobe half-width of the previous row (-1 at the first row): the

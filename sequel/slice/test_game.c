@@ -102,7 +102,10 @@ void plat_clear(uint8_t color)
 }
 void plat_rect(int x,int y,int w,int h,uint8_t color)
 {
-    (void)x; (void)y; (void)w; (void)h; (void)color;
+    (void)h; (void)color;
+    /* The 3D field paints its top HUD band first instead of clearing the
+     * whole frame (Dec 21): a new screen's text starts there too. */
+    if (x==0 && y==0 && w==240) notebook_text_count=0;
 }
 void plat_checker(int x,int y,int w,int h,uint8_t color)
 {

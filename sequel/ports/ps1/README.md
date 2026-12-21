@@ -65,7 +65,9 @@ keeps its card snapshot, controller script, log and screenshots; `summary.json`
 and `home-day-state.json` collect the observed state. A physical console,
 physical card removal during a write and PAL timing remain unverified.
 
-PCSX-Redux build 516 with its bundled OpenBIOS measured 30.00 presented frames per second at home, on the overview, walking east along the avenue, and in the notebook. Each 90-frame window (96 on the avenue) displayed one game frame every two NTSC refreshes. These measurements cover active play and exclude synchronous card access and disc boot. Each run records its FPS samples and longest display interval in `tty.log`.
+PCSX-Redux build 516 with its bundled OpenBIOS measured 30.00 presented frames per second at home, in the lower view, on the overview, walking east along the avenue, and in the notebook (December 21, 2026). Each 90-frame window (96 on the avenue) displayed one game frame every two NTSC refreshes. These measurements cover active play and exclude synchronous card access and disc boot. Each run records its FPS samples and longest display interval in `tty.log`.
+
+From December 19 to 21 the default disc ran at about 15 fps at home and on the avenue: a merged `plat_checker` drew one `plat_rect` per pixel, and the graded lawn and band blends call it on most field rows. `main.c` now fills the lawn rows and blends in one pass of word stores (`hoof_ps1_pair_rect`), clears only the HUD bands, and keeps the sky strip tiles as RGB555. The pictures are unchanged.
 
 
 ## 3D park field (opt-in)

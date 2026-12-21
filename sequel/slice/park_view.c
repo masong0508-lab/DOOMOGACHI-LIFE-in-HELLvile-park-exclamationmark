@@ -347,6 +347,12 @@ static inline __attribute__((always_inline)) uint32_t ink_word(uint8_t color)
 }
 #endif
 
+#ifdef HOOF_PS1_SOFT_FILL
+/* The PS1 CPU frame: a and b alternate in one pass of word stores, b where
+ * x+y is even. Returns 0 while the native field records the draw. */
+int hoof_ps1_pair_rect(int x, int y, int w, int h, uint8_t a, uint8_t b);
+#endif
+
 #if !defined(DOOMO_PLATFORM_GBA) && !defined(HOOF_PS2_SPANS)
 /* The pair paint covers the pixels where x+y is even. Ports differ on
  * whether plat_checker's phase follows the rect or the screen, so each
@@ -355,6 +361,9 @@ static void pair_rect(int x, int y, int w, int h, uint8_t color)
 {
 #ifdef HOOF_PS1_FIELD_NATIVE
     if (pair_ink && pair_ink != color && hoof_ps1_field_blend(x,y,w,h,color,pair_ink)) return;
+#endif
+#ifdef HOOF_PS1_SOFT_FILL
+    if (pair_ink && pair_ink != color && hoof_ps1_pair_rect(x,y,w,h,color,pair_ink)) return;
 #endif
     plat_rect(x, y, w, h, color);
     if (!pair_ink || pair_ink == color) return;
@@ -720,6 +729,9 @@ static void ground_row(int y, uint8_t a, uint8_t b)
     word = ink | ink << 16;
     dma3_fill32((uint32_t *)gba_back + y * (WIDTH / 4), &word, WIDTH / 4);
 #else
+#ifdef HOOF_PS1_SOFT_FILL
+    if (b != a && hoof_ps1_pair_rect(0, y, WIDTH, 1, a, b)) return;
+#endif
     plat_rect(0, y, WIDTH, 1, a);
     if (b != a) plat_checker(y & 1, y, WIDTH - (y & 1), 1, b);
 #endif
@@ -747,13 +759,14 @@ static void skyline(int dusk)
     static int baked=-1;
     if (dusk!=baked) { bake_sky(dusk); baked=dusk; }
 #endif
-#ifdef DOOMO_PLATFORM_GBA
-    /* The ridge and lawn cover every field row; clear only the HUD bands. */
+    /* The ridge and lawn cover every field row; clear only the HUD bands
+     * (every port since Dec 21: the PS1 spent a sixth of a field frame on
+     * the full clear). */
     plat_rect(0,0,WIDTH,TOP,park_surface_ink(COL(GRASS,4),0));
     plat_rect(0,BOTTOM,WIDTH,160-BOTTOM,park_surface_ink(COL(GRASS,4),0));
+#ifdef DOOMO_PLATFORM_GBA
     if (!plat_draw_skipped()) lawn();
 #else
-    plat_clear(park_surface_ink(COL(GRASS,4),0));
     lawn();
 #endif
     int scroll=(camera_x/16)&~1;

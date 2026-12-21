@@ -35,14 +35,15 @@ def main():
     script = out / "profile.txt"
     script.write_text("wait 5\npress A\nwait 30\n"
                       "prof\nfps home\nwait 150\nfpsend home\nprofend home\n"
-                      "prof\nfps walk\nhold RIGHT 120\nfpsend walk\nprofend walk\n")
+                      "prof\nfps walk\nhold RIGHT 120\nfpsend walk\nprofend walk\n"
+                      "press SELECT\nwait 12\nprof\nfps lower\nwait 150\nfpsend lower\nprofend lower\n")
     subprocess.run([sys.executable, str(ROOT / "ps1/harness/run.py"),
                     "--cue", str(build / "hoof.cue"), "--map", str(build / "hoof.map"),
                     "--out", str(run), "--script", str(script), "--card", str(card),
                     "--emu", a.emu, "--bios", a.bios],
                    env=dict(os.environ, SDL_AUDIODRIVER="dummy", LIBGL_ALWAYS_SOFTWARE="1"),
                    check=True)
-    for name in ("home", "walk"):
+    for name in ("home", "walk", "lower"):
         print(f"=== {name}: per-function samples")
         subprocess.run([sys.executable, str(ROOT / "ps1/harness/prof.py"),
                         str(build / "hoof.map"), str(run / f"prof_{name}.txt"), "-n", "30"],
