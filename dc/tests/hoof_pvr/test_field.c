@@ -81,7 +81,8 @@ int main(void)
         {"fireflies",610,292,1,FIREFLIES}, {"starfall",1120,510,0,STARFALL}, {"southpond",520,930,0,FREE_WALK},
         /* The town around the park (docs/sequel/OPEN_WORLD.md). */
         {"town-gate",1440,864,0,FREE_WALK}, {"high-street",2336,864,0,FREE_WALK},
-        {"clock-square",2336,520,0,FREE_WALK}, {"footbridge",864,1600,0,FREE_WALK}, {"promenade",864,2016,1,FREE_WALK}
+        {"clock-square",2336,520,0,FREE_WALK}, {"footbridge",864,1600,0,FREE_WALK}, {"promenade",864,2016,1,FREE_WALK},
+        {"ferry-lane",2400,2016,0,FREE_WALK}, {"st-cuddles",2592,1720,0,FREE_WALK}, {"farm-lane",3400,870,0,FREE_WALK}
     };
     hoof_park_prepare();
     f3_field_init();

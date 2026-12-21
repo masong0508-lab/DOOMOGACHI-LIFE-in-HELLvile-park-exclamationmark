@@ -846,7 +846,7 @@ static void town_walks(void)
     CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_PARK && !hoof_town_place(s.x, s.y));
     CHECK(hoof_slice_tile(23, 12) == '#' && hoof_slice_tile(23, 13) == '=' && hoof_slice_tile(24, 13) == '=');
     CHECK(hoof_slice_tile(13, 17) == '=' && hoof_slice_tile(12, 17) == '#');
-    CHECK(hoof_slice_tile(50, 13) == '#' && hoof_slice_tile(30, 40) == '#' && hoof_town_tile(30, 40) == ' ');
+    CHECK(hoof_slice_tile(50, 0) == '#' && hoof_slice_tile(30, 40) == '#' && hoof_town_tile(30, 40) == ' ');
     walk(&s, 1600, 864);
     CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_MARKET_ROW);
     CHECK(!strcmp(hoof_town_place(s.x, s.y), "HIGH STREET"));
@@ -878,6 +878,17 @@ static void town_walks(void)
     CHECK(!strcmp(hoof_town_place(s.x, s.y), "PROMENADE") && hoof_slice_valid(&s));
     CHECK(!strcmp(hoof_town_place(4*64+32, 2016), "LAUNDRY"));
     CHECK(!hoof_slice_move(&s, 0, 4) || s.y < 33*64);
+    /* Phase 2: the promenade runs on east into Ferry Lane; a lane climbs
+     * to Market Row; the high street leaves as the farm lane. */
+    walk(&s, 864, 2016);
+    walk(&s, 1600, 2016);
+    CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_FERRY_LANE);
+    walk(&s, 2080, 2016);
+    walk(&s, 2080, 864);
+    CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_MARKET_ROW);
+    walk(&s, 3200, 864);
+    CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_EAST_FIELDS && !strcmp(hoof_town_place(s.x, s.y), "FARM LANE"));
+    CHECK(!strcmp(hoof_town_place(2080, 1300), "FERRY LANE") && !strcmp(hoof_town_place(4*64+1536+20, 18*64+4*64+20), "ALLOTMENTS"));
     for (unsigned i = 0; i < hoof_town_kit_count(); ++i) {
         const HoofKit *k = hoof_town_kit(i);
         /* Every kit footprint is all 'B', its door opens onto walkable ground. */

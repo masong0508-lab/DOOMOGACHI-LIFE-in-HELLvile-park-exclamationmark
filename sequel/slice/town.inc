@@ -18,11 +18,11 @@ static const char market_row[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
     ".BBBBBBBBBB==BBBBBBBBBB#",
     ".BBBBBBBBBB==BBBBBBBBBB#",
     ".======================#",
-    "=rrrrrrrrrrrrrrrrrrrrrr#",
+    "=rrrrrrrrrrrrrrrrrrrrrr=",
     ".======================#",
     "..BBBBBB..BBBBBB..BBBB.#",
     "..BBBBBB..BBBBBB..BBBB.#",
-    "########################"
+    "########=###############"
 };
 
 /* (0,1) The Mere: the park's south gate leads to a footbridge over the
@@ -42,15 +42,60 @@ static const char mere[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
     "#,,~w~~~~~~~~w~~~~w~~,,#",
     "#,,,w~~~~~~~~w~~~~w~,,,#",
     "#,,,=,,,,,,,,=,,,,=,,,,#",
-    "#======================#",
+    "#=======================",
     "#.BBBBB..BBB..T..BBBB..#",
     "#.BBBBB..BBB.....BBBB..#",
     "#.BBBBB.....T..........#",
     "########################"
 };
 
+/* (1,1) Ferry Lane and (2,0) East Fields (phase 2): the promenade runs on
+ * east as Ferry Lane's street, a lane drops from Market Row past the
+ * allotments, St. Cuddles stands on its green; the high street leaves the
+ * town as a farm lane past the farm, the barn and the survey line. */
+static const char ferry_lane[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
+    "........=..............#",
+    "........=............T.#",
+    "..,,,,,.=.....BBBBBB...#",
+    "........=.....BBBBBB...#",
+    "..,,,,,.=.....BBBBBB...#",
+    "........=.....BBBBBB...#",
+    "..,,,,,.=.......=......#",
+    "........=...T...=....T.#",
+    "........=.......=......#",
+    ".BBB....=.BBB...=.BBB..#",
+    ".BBB....=.BBB...=.BBB..#",
+    ".BBB....=.BBB...=.BBB..#",
+    ".======================#",
+    "=rrrrrrrrrrrrrrrrrrrrrr#",
+    ".======================#",
+    "..BBB..BBB...BBB..BBB..#",
+    "..BBB..BBB.T.BBB..BBB..#",
+    "########################"
+};
+static const char east_fields[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
+    "########################",
+    "............T..........#",
+    "...T............,~~~~,.#",
+    ".........T......,~~~~,.#",
+    "......T.........,,,,,,.#",
+    ".......................#",
+    ".#####.########.########",
+    ".......................#",
+    "..........BBBBB.....T..#",
+    "....BBBB..BBBBB........#",
+    "....BBBB..BBBBB..T.....#",
+    "....BBBB..BBBBB........#",
+    "....====..=====........#",
+    ":::::::::::::::::::::::#",
+    ".........T.............#",
+    "....T..................#",
+    ".##########.############",
+    "########################"
+};
+
 static const char (*const chunks[HOOF_DISTRICTS])[HOOF_CHUNK_W + 1] = {
-    district, market_row, NULL, mere, NULL, NULL, NULL, NULL, NULL
+    district, market_row, east_fields, mere, ferry_lane, NULL, NULL, NULL, NULL
 };
 static const char *const district_names[HOOF_DISTRICTS] = {
     "UNITED PARK", "MARKET ROW", "EAST FIELDS", "THE MERE", "FERRY LANE",
@@ -73,6 +118,18 @@ static const HoofKit kit[] = {
     { 2, 32, 5, 3, 2, HOOF_WALL_PLASTER, HOOF_ROOF_SLATE, HOOF_KIT_SHOP,    1,  5, 1, "LAUNDRY"},
     { 9, 32, 3, 2, 1, HOOF_WALL_BRICK,   HOOF_ROOF_TILE,  HOOF_KIT_SHOP,    1,  3, 1, "CAFE"},
     {17, 32, 4, 2, 1, HOOF_WALL_MINT,    HOOF_ROOF_GREEN, HOOF_KIT_SHOP,    1,  3, 1, "FERRY"},
+    /* Ferry Lane: St. Cuddles on its green, houses both sides. */
+    {38, 20, 6, 4, 2, HOOF_WALL_STONE,   HOOF_ROOF_SLATE, HOOF_KIT_HALL,    0,  5, 1, "ST CUDDLES"},
+    {25, 27, 3, 3, 2, HOOF_WALL_BRICK,   HOOF_ROOF_TILE,  HOOF_KIT_HOUSE,   0,  3, 1, NULL},
+    {34, 27, 3, 3, 2, HOOF_WALL_PLASTER, HOOF_ROOF_SLATE, HOOF_KIT_HOUSE,   0,  3, 1, NULL},
+    {42, 27, 3, 3, 2, HOOF_WALL_TIMBER,  HOOF_ROOF_TILE,  HOOF_KIT_HOUSE,   0,  3, 1, NULL},
+    {26, 33, 3, 2, 2, HOOF_WALL_PLASTER, HOOF_ROOF_TILE,  HOOF_KIT_HOUSE,   1,  3, 1, NULL},
+    {31, 33, 3, 2, 2, HOOF_WALL_BRICK,   HOOF_ROOF_SLATE, HOOF_KIT_HOUSE,   1,  3, 1, NULL},
+    {37, 33, 3, 2, 2, HOOF_WALL_MINT,    HOOF_ROOF_GREEN, HOOF_KIT_HOUSE,   1,  3, 1, NULL},
+    {42, 33, 3, 2, 2, HOOF_WALL_TIMBER,  HOOF_ROOF_TILE,  HOOF_KIT_HOUSE,   1,  3, 1, NULL},
+    /* East Fields: the farm and its barn on the farm lane. */
+    {52,  9, 4, 3, 2, HOOF_WALL_PLASTER, HOOF_ROOF_TILE,  HOOF_KIT_HOUSE,   0,  4, 1, "FARM"},
+    {58,  8, 5, 4, 1, HOOF_WALL_TIMBER,  HOOF_ROOF_GREEN, HOOF_KIT_HOUSE,   0,  5, 1, NULL},
 };
 
 #define P(x, y, k, f) {(uint16_t)(x), (uint16_t)(y), (uint8_t)(k), (uint8_t)(f)}
@@ -92,6 +149,18 @@ static const HoofProp props[] = {
     P(16*64, 31*64+6, HOOF_PROP_LAMP, 0), P(21*64, 31*64+6, HOOF_PROP_LAMP, 0),
     P(10*64+32, 31*64+20, HOOF_PROP_BENCH, 0), P(20*64, 31*64+20, HOOF_PROP_BENCH, 0),
     P(13*64-6, 21*64+8, HOOF_PROP_BOLLARD, 0), P(14*64+6, 21*64+8, HOOF_PROP_BOLLARD, 0),
+    /* Phase 2 gates: Market Row east and south, the promenade east. */
+    P(47*64+32, 13*64-4, HOOF_PROP_GATEPOST, 0), P(47*64+32, 14*64+4, HOOF_PROP_GATEPOST, 0),
+    P(32*64-4, 17*64+32, HOOF_PROP_GATEPOST, 0), P(33*64+4, 17*64+32, HOOF_PROP_GATEPOST, 0),
+    P(23*64+32, 31*64-4, HOOF_PROP_GATEPOST, 0), P(23*64+32, 32*64+4, HOOF_PROP_GATEPOST, 0),
+    /* Ferry Lane: lamps on the north kerb, benches on the chapel green. */
+    P(28*64, 31*64-6, HOOF_PROP_LAMP, 0), P(34*64, 31*64-6, HOOF_PROP_LAMP, 0),
+    P(40*64, 31*64-6, HOOF_PROP_LAMP, 0), P(46*64, 31*64-6, HOOF_PROP_LAMP, 0),
+    P(38*64, 25*64+40, HOOF_PROP_BENCH, 0), P(43*64, 25*64+40, HOOF_PROP_BENCH, 0),
+    /* East Fields: the survey line, staked east toward the long ridge. */
+    P(62*64+32, 15*64+32, HOOF_PROP_BOLLARD, 0), P(64*64+32, 15*64+32, HOOF_PROP_BOLLARD, 0),
+    P(66*64+32, 15*64+32, HOOF_PROP_BOLLARD, 0), P(68*64+32, 15*64+32, HOOF_PROP_BOLLARD, 0),
+    P(70*64+32, 15*64+32, HOOF_PROP_BOLLARD, 0),
 };
 #undef P
 
@@ -195,5 +264,8 @@ const char *hoof_town_place(int x, int y)
     if (d == HOOF_DISTRICT_MARKET_ROW && t == ':') return "CLOCK SQUARE";
     if (d == HOOF_DISTRICT_MARKET_ROW && t == 'r') return "HIGH STREET";
     if (d == HOOF_DISTRICT_MERE && y / HOOF_TOWN_CELL == 31) return "PROMENADE";
+    if (d == HOOF_DISTRICT_FERRY_LANE && t == ',') return "ALLOTMENTS";
+    if (d == HOOF_DISTRICT_EAST_FIELDS && t == ':') return "FARM LANE";
+    if (d == HOOF_DISTRICT_EAST_FIELDS && y / HOOF_TOWN_CELL == 15 && x / HOOF_TOWN_CELL >= 61) return "SURVEY LINE";
     return district_names[d];
 }

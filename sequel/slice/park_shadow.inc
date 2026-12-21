@@ -7,7 +7,7 @@ typedef struct {
     uint8_t count, ink;
 } CastPatch;
 
-static CastPatch cast_patches[128];
+static CastPatch cast_patches[200];
 static unsigned cast_count;
 
 static uint8_t shadow_ink(char ground)

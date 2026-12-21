@@ -84,6 +84,12 @@ int main(int argc, char **argv)
         {"promenade", 864, 2016, 0, FREE_WALK, 0, 0, 0},
         {"edge-mere-south", 1100, 2000, 0, FREE_WALK, 2048, -40, 0},
         {"mere-dusk", 864, 1800, 1, FREE_WALK, 300, 60, 120},
+        /* Phase 2: Ferry Lane and East Fields. */
+        {"ferry-lane", 2400, 2016, 0, FREE_WALK, 0, 0, 0},
+        {"st-cuddles", 2592, 1720, 0, FREE_WALK, 0, 0, 0},
+        {"ferry-lane-east", 2100, 1980, 0, FREE_WALK, 1024, -60, 0},
+        {"farm-lane", 3400, 870, 0, FREE_WALK, 0, 0, 0},
+        {"survey-line", 4100, 1000, 0, FREE_WALK, 0, -80, 0},
     };
     const char *out = argc > 1 ? argv[1] : ".";
     int only = argc > 2 ? atoi(argv[2]) : (int)(sizeof views / sizeof views[0]);
