@@ -172,9 +172,13 @@ static int next_action(void)
     return a;
 }
 
-static void make_district(void)
+static int map_district = -1;
+/* The overview of one district (town.h): the park, or a town chunk. */
+static void make_district(int d)
 {
     unsigned x, y;
+    int ox = d % HOOF_TOWN_COLS * HOOF_CHUNK_W, oy = d / HOOF_TOWN_COLS * HOOF_CHUNK_H;
+    map_district = d;
     /* Assemble the overview in its existing engine cell buffer. */
     doomo_map.def = &district;
     doomo_map.w = district.w;
@@ -184,9 +188,17 @@ static void make_district(void)
     doomo_map.ambient = district.ambient;
     for (y = 0; y < district.h; ++y) {
         for (x = 0; x < district.w; ++x) {
-            char tile = hoof_slice_tile(x, y);
+            char tile = hoof_slice_tile(ox + x, oy + y);
             DoomoCell c = { .floor_tex = TEX_GRASS, .ceil_tex = DOOMO_TEX_SKY, .ceil_h = 8, .light = 15 };
-            if (tile == '#') {
+            if (d) {
+                if (tile == '#' || tile == 'T') { c.wall = TEX_HEDGE; c.floor_tex = TEX_HEDGE; }
+                else if (tile == 'B') { c.wall = TEX_SHOP_FRONT; c.floor_tex = TEX_ROOF_TILES; }
+                else if (tile == '~') { c.floor_tex = TEX_WATER; c.flags = CELL_WATER; }
+                else if (tile == 'w') c.floor_tex = TEX_WOOD_FLOOR;
+                else if (tile == ',') c.floor_tex = TEX_SAND;
+                else if (tile == ':' || tile == 'r') c.floor_tex = TEX_COBBLE;
+                else if (tile == '=') c.floor_tex = TEX_PATH;
+            } else if (tile == '#') {
                 if (y >= 11 && y <= 12 && x >= 2 && x <= 4) {
                     c.wall = TEX_APARTMENT_FRONT; c.floor_tex = TEX_ROOF_TILES;
                 } else if (y >= 11 && y <= 12 && x >= 19 && x <= 21) {
@@ -806,14 +818,28 @@ static int field_verse_ready(void)
 
 static void field_map(const DoomoImage *body)
 {
-    int cx = DOOMO_CLAMP((int)game.x, 480, HOOF_SLICE_W * 64 - 480);
-    int cy = DOOMO_CLAMP((int)game.y, 224, HOOF_SLICE_H * 64 - 224);
+    int d = hoof_town_district(game.x, game.y);
+    if (d < 0) d = 0;
+    if (d != map_district) make_district(d);
+    int ox = d % HOOF_TOWN_COLS * HOOF_CHUNK_W * 64, oy = d / HOOF_TOWN_COLS * HOOF_CHUNK_H * 64;
+    int gx = (int)game.x - ox, gy = (int)game.y - oy;
+    int cx = DOOMO_CLAMP(gx, 480, (int)HOOF_SLICE_W * 64 - 480);
+    int cy = DOOMO_CLAMP(gy, 224, (int)HOOF_SLICE_H * 64 - 224);
     DoomoOverworldView view = {
         .map = &doomo_map, .cx = cx * FIX_ONE, .cy = cy * FIX_ONE, .daylight = 15,
         .time = (uint16_t)hoof_platform_ticks()
     };
     int scrollx = (cx / 4 - 120) & ~1, scrolly = cy / 4 - 80;
     hoof_ground_draw(&view);
+    if (d) {
+        /* A town district: its name, then the walker. */
+        plat_rect(4,18,72,9,TEAL);
+        plat_text(8,18,hoof_town_district_name(d),PAPER);
+        int px = gx / 4 - scrollx, py = gy / 4 - scrolly;
+        plat_rect(px - 4, py - 1, 8, 2, PAL_RAMP(RAMP_GRASS, 1));
+        plat_image(px - BODYSPR_W / 2, py - BODYSPR_H, body, 1, 0, 0);
+        return;
+    }
     int mx,my;
     hoof_slice_anchor(HOOF_PLACE_MARKET,&mx,&my);
     mx=mx/4-scrollx; my=my/4-scrolly;
@@ -903,7 +929,8 @@ static void field(int x, int y, int lift)
             field_dash || (motion.trail && (step_x || step_y)) ? &motion : NULL,lift);
     }
     plat_rect(0, 0, 240, 15, INK);
-    plat_text(6, 4, stage ? "BANDSTAND" : places[p], MINT);
+    const char *where = hoof_town_place(game.x, game.y);
+    plat_text(6, 4, stage ? "BANDSTAND" : p != HOOF_PLACE_NONE || !where ? places[p] : where, MINT);
     plat_text(122, 4, resident(actor()), PAPER);
     plat_text(169, 4, HOOF_B_KEY " Notebook", PAPER);
     plat_rect(0, 124, 240, 36, INK);
@@ -1949,7 +1976,7 @@ void hoof_game_init(void)
     field_air=field_dash=field_cool=0;
     palette_init();
     textures_init();
-    make_district();
+    make_district(0);
     hoof_park_prepare();
     hoof_watch_prepare(&imprint);
     load();

@@ -23,6 +23,8 @@ enum { HOOF_DISTRICT_PARK, HOOF_DISTRICT_MARKET_ROW, HOOF_DISTRICT_EAST_FIELDS,
  * town adds 'r' road, 'B' a kit building's footprint, 'w' a boardwalk or
  * footbridge deck, 'T' a street tree, and ' ' void (no chunk built). */
 char hoof_town_tile(int col, int row);
+/* n tiles of one row from col eastwards (fast: one division a chunk). */
+void hoof_town_row(int col, int row, int n, char *out);
 int hoof_town_district(int x, int y);           /* -1 off the grid */
 int hoof_town_built(int district);
 const char *hoof_town_district_name(int district);

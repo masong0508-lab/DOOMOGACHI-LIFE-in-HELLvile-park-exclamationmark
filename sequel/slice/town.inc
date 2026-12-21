@@ -6,22 +6,22 @@
  * and the town hall; terraces back onto the south pavement. */
 static const char market_row[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
     "########################",
-    "#.T.....BBBBBBBB.....T.#",
-    "#.......BBBBBBBB.......#",
-    "#.......BBBBBBBB.......#",
-    "#..T::::::::::::::::T..#",
-    "#...::::::BB::::::::...#",
-    "#...::::::BB::::::::...#",
-    "#...::::::::::::::::...#",
-    "#..T...T...==...T...T..#",
-    "#BBBBBBBBBB==BBBBBBBBBB#",
-    "#BBBBBBBBBB==BBBBBBBBBB#",
-    "#BBBBBBBBBB==BBBBBBBBBB#",
-    "#======================#",
+    "..T.....BBBBBBBB.....T.#",
+    "........BBBBBBBB.......#",
+    "........BBBBBBBB.......#",
+    "...T::::::::::::::::T..#",
+    "....::::::BB::::::::...#",
+    "....::::::BB::::::::...#",
+    "....::::::::::::::::...#",
+    "...T...T...==...T...T..#",
+    ".BBBBBBBBBB==BBBBBBBBBB#",
+    ".BBBBBBBBBB==BBBBBBBBBB#",
+    ".BBBBBBBBBB==BBBBBBBBBB#",
+    ".======================#",
     "=rrrrrrrrrrrrrrrrrrrrrr#",
-    "#======================#",
-    "#.BBBBBB..BBBBBB..BBBB.#",
-    "#.BBBBBB..BBBBBB..BBBB.#",
+    ".======================#",
+    "..BBBBBB..BBBBBB..BBBB.#",
+    "..BBBBBB..BBBBBB..BBBB.#",
     "########################"
 };
 
@@ -29,7 +29,7 @@ static const char market_row[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
  * lake. The boathouse looks across the water from the north shore; the
  * laundry slip and the ferry landing jut out from the promenade. */
 static const char mere[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
-    "#############=##########",
+    "#............=.........#",
     "#..BBBB..T...=..T....T.#",
     "#..BBBB......=.........#",
     "#,,,,,,,,,,,,w,,,,,,,,,#",
@@ -101,6 +101,23 @@ char hoof_town_tile(int col, int row)
     const char (*map)[HOOF_CHUNK_W + 1] =
         chunks[(row / HOOF_CHUNK_H) * HOOF_TOWN_COLS + col / HOOF_CHUNK_W];
     return map ? map[row % HOOF_CHUNK_H][col % HOOF_CHUNK_W] : ' ';
+}
+
+void hoof_town_row(int col, int row, int n, char *out)
+{
+    if (row < 0 || row >= HOOF_TOWN_H) { memset(out, ' ', (size_t)n); return; }
+    int band = row / HOOF_CHUNK_H * HOOF_TOWN_COLS, local = row - row / HOOF_CHUNK_H * HOOF_CHUNK_H;
+    int chunk = -1, start = 0;
+    const char *line = NULL;
+    for (int i = 0; i < n; ++i, ++col) {
+        if (col < 0 || col >= HOOF_TOWN_W) { out[i] = ' '; continue; }
+        if (chunk < 0 || col - start >= HOOF_CHUNK_W) {
+            chunk = col / HOOF_CHUNK_W;
+            start = chunk * HOOF_CHUNK_W;
+            line = chunks[band + chunk] ? chunks[band + chunk][local] : NULL;
+        }
+        out[i] = line ? line[col - start] : ' ';
+    }
 }
 
 int hoof_town_district(int x, int y)

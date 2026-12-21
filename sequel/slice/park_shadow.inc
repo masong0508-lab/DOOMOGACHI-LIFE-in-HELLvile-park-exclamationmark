@@ -7,7 +7,7 @@ typedef struct {
     uint8_t count, ink;
 } CastPatch;
 
-static CastPatch cast_patches[64];
+static CastPatch cast_patches[128];
 static unsigned cast_count;
 
 static uint8_t shadow_ink(char ground)
@@ -42,9 +42,9 @@ static void cache_cast_strip(Point start, Point end, int dx, int dy)
     int top = min(start.y,end.y)/CELL, bottom = (max(start.y,end.y)+dy-1)/CELL;
     for (int r = top; r <= bottom; ++r) {
         for (int c = left; c <= right;) {
-            uint8_t ink = shadow_ink(tile[r][c]);
+            uint8_t ink = shadow_ink(hoof_town_tile(c,r));
             int last = c;
-            while (last < right && shadow_ink(tile[r][last+1]) == ink) ++last;
+            while (last < right && shadow_ink(hoof_town_tile(last+1,r)) == ink) ++last;
             Point a[8], b[8];
             int n = clip_ground_edge(shape,4,a,0,c*CELL,1);
             n = clip_ground_edge(a,n,b,0,(last+1)*CELL,0);
@@ -89,6 +89,14 @@ static void prepare_cast_shadows(void)
     cache_roof(9*CELL,11*CELL,9*CELL+2,front,22,14);
     front = HOOF_BANDSTAND_Y-25;
     cache_roof(HOOF_BANDSTAND_X-51,HOOF_BANDSTAND_X+51,front-46,front,25,19);
+    /* The town's kit buildings throw the same low western light. */
+    for (unsigned i = 0; i < hoof_town_kit_count(); ++i) {
+        const HoofKit *k = hoof_town_kit(i);
+        int x0, x1, y0, y1, h = hoof_kit_eave(k);
+        hoof_kit_box(k,&x0,&x1,&y0,&y1);
+        int dx = min(56, 32*h/66), dy = min(44, 25*h/66);
+        cache_roof(x0,x1,y0,y1+4,dx,dy);
+    }
 }
 
 static void draw_cast_shadows(void)

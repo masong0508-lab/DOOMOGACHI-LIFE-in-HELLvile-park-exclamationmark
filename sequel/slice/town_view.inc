@@ -1,0 +1,242 @@
+/* The town's buildings and street furniture in the software field
+ * (park_view.c). Kit buildings follow town.h's proportions and the shared
+ * roof rule (docs/ROOFS.md): walls, a wall foot, a shopfront or windows on
+ * each storey, the door on the street side, a gable roof with eaves 5
+ * units out, gable walls on the ends the camera sees, and a sign. */
+static const uint8_t kit_walls[][3] = {          /* front, side, trim */
+    {COL(BONE,6),  COL(PEACH,4), COL(WOOD,3)},
+    {COL(FLESH,4), COL(FLESH,3), COL(BONE,7)},
+    {COL(STONE,5), COL(STONE,4), COL(BONE,6)},
+    {COL(WOOD,5),  COL(WOOD,4),  COL(BONE,7)},
+    {COL(MINT,6),  COL(MINT,4),  COL(BONE,7)},
+};
+static const uint8_t kit_roofs[][2] = {
+    {COL(PASTEL_PINK,3), COL(PASTEL_PINK,2)}, {COL(STEEL,3), COL(STEEL,2)}, {COL(MINT,2), COL(MINT,1)}
+};
+
+/* Kit buildings and props in this window, in painter (row) order. */
+enum { TOWN_ITEMS = 40 };
+static uint8_t town_items[TOWN_ITEMS], town_rows[TOWN_ITEMS], town_count;
+
+static int kit_last_row(const HoofKit *k) { return k->row + k->d - 1; }
+
+static void town_window_items(void)
+{
+    town_count = 0;
+    for (unsigned i = 0; i < hoof_town_kit_count(); ++i) {
+        const HoofKit *k = hoof_town_kit(i);
+        if (k->col + k->w <= win_c || k->col >= win_c + WIN_W ||
+            k->row + k->d <= win_r || k->row >= win_r + WIN_H || town_count >= TOWN_ITEMS) continue;
+        town_items[town_count] = (uint8_t)i;
+        town_rows[town_count++] = (uint8_t)kit_last_row(k);
+    }
+    for (unsigned i = 0; i < hoof_town_prop_count(); ++i) {
+        const HoofProp *p = hoof_town_prop(i);
+        int c = p->x / CELL, r = p->y / CELL;
+        if (c < win_c || c >= win_c + WIN_W || r < win_r || r >= win_r + WIN_H ||
+            town_count >= TOWN_ITEMS) continue;
+        town_items[town_count] = (uint8_t)(128u + i);
+        town_rows[town_count++] = (uint8_t)r;
+    }
+    /* Insertion sort by row keeps ties in table order. */
+    for (unsigned i = 1; i < town_count; ++i) {
+        uint8_t it = town_items[i], rw = town_rows[i];
+        unsigned j = i;
+        while (j && town_rows[j-1] > rw) { town_items[j] = town_items[j-1]; town_rows[j] = town_rows[j-1]; --j; }
+        town_items[j] = it; town_rows[j] = rw;
+    }
+}
+
+static void kit_window(int x, int y, int z, uint8_t trim, int depth)
+{
+    if (depth >= 360) { facade(x-12,x+12,y,z-1,z+23,park_glass_ink(COL(SKY,4))); return; }
+    facade(x-14,x+14,y,z-3,z+25,trim);
+    facade(x-11,x+11,y,z,z+22,park_glass_ink(COL(SKY,4)));
+    if (depth < 330) {
+        facade(x-11,x+11,y,z+11,z+13,trim);
+        if (!park_is_evening()) facade(x-8,x-2,y,z+14,z+20,COL(SKY,6));
+    }
+}
+
+static void kit_door(int x, int y, uint8_t trim, int shop, int depth)
+{
+    facade(x-17,x+17,y,0,HOOF_KIT_DOOR_H+4,trim);
+    facade(x-14,x+14,y,0,HOOF_KIT_DOOR_H,shop ? COL(MINT,3) : COL(WOOD,2));
+    facade(x-9,x+9,y,24,38,park_glass_ink(COL(SKY,5)));
+    if (depth < 300) {
+        facade(x+7,x+10,y,16,20,COL(CANDY,7));
+        box(x-19,x+19,y,y+6,0,3,COL(STONE,6),COL(STONE,4),COL(STONE,3));
+    }
+}
+
+static int kit_door_x(const HoofKit *k, int i)
+{
+    int x0, x1, y0, y1, d = k->col*CELL + k->door*CELL/2;
+    hoof_kit_box(k,&x0,&x1,&y0,&y1);
+    return i ? x0 + x1 - d : d;
+}
+
+static void kit_roof(const HoofKit *k, int x0, int x1, int y0, int y1, int eave, int rise)
+{
+    const uint8_t *rf = kit_roofs[k->roof];
+    uint8_t side = kit_walls[k->wall][1];
+    int top = eave + rise, e = HOOF_KIT_EAVE;
+    if (k->style == HOOF_KIT_TOWER) {
+        World apex = {(x0+x1)/2,(y0+y1)/2,top};
+        if (camera_x < x0) triangle((World){x0-e,y0-e,eave},apex,(World){x0-e,y1+e,eave},rf[1]);
+        if (camera_x > x1) triangle((World){x1+e,y1+e,eave},apex,(World){x1+e,y0-e,eave},rf[1]);
+        if (project(apex.x,apex.y,top).y < project(apex.x,y1+e,eave).y)
+            triangle((World){x0-e,y1+e,eave},apex,(World){x1+e,y1+e,eave},rf[0]);
+        facade(apex.x-2,apex.x+2,apex.y,top,top+22,COL(STEEL,2));
+        facade(apex.x-7,apex.x+7,apex.y,top+16,top+19,COL(CANDY,6));
+        return;
+    }
+    int ym = (y0+y1)/2;
+    int lip = eave - rise*e/(ym-y0+e);
+    /* Gable walls on the ends the camera sees, then the street slope when
+     * it faces the camera (from below the eaves it does not). */
+    if (camera_x < x0) {
+        triangle((World){x0,y0,eave},(World){x0,ym,top},(World){x0,y1,eave},side);
+        face((World){x0-e,y0-e,lip},(World){x0-e,ym,top+1},(World){x0-e,ym,top-3},(World){x0-e,y0-e,lip-4},COL(WOOD,3));
+    }
+    if (camera_x > x1) {
+        triangle((World){x1,y1,eave},(World){x1,ym,top},(World){x1,y0,eave},side);
+    }
+    Point ridge = project(x0,ym,top), lower = project(x0,y1+e,lip);
+    if (ridge.y < lower.y) {
+        face((World){x0-e,ym,top},(World){x1+e,ym,top},(World){x1+e,y1+e,lip},(World){x0-e,y1+e,lip},rf[0]);
+        if (camera_y-y1 < 420) {
+            int my = ym+(y1+e-ym)/2, mz = top-(top-lip)/2;
+            face((World){x0-e,my,mz},(World){x1+e,my,mz},(World){x1+e,my+3,mz-2},(World){x0-e,my+3,mz-2},rf[1]);
+        }
+        face((World){x0-e,ym-2,top+2},(World){x1+e,ym-2,top+2},(World){x1+e,ym+3,top},(World){x0-e,ym+3,top},rf[1]);
+    } else {
+        /* From below the eaves: the overhang's shadowed soffit. */
+        face((World){x0-e,y1,eave},(World){x1+e,y1,eave},(World){x1+e,y1+e,lip},(World){x0-e,y1+e,lip},COL(WOOD,1));
+        if (k->style == HOOF_KIT_TERRACE || k->style == HOOF_KIT_HALL)
+            for (int c = k->col + 1; c < k->col + k->w; c += 2) {
+                int cx = c*CELL;
+                box(cx-6,cx+6,ym-6,ym+6,top-8,top+14,COL(STONE,5),COL(CANDY,3),COL(CANDY,2));
+            }
+    }
+    facade(x0-e,x1+e,y1+e,lip-4,lip+1,COL(WOOD,3));
+}
+
+static void kit_clock(int x, int y, int z, int depth)
+{
+    facade(x-17,x+17,y,z-17,z+17,COL(STONE,6));
+    facade(x-14,x+14,y,z-14,z+14,COL(BONE,7));
+    if (depth < 520) {
+        facade(x-1,x+1,y,z,z+11,COL(STONE,1));
+        facade(x,x+9,y,z-1,z+1,COL(STONE,1));
+    }
+    facade(x-12,x+12,y,z-40,z-24,COL(STONE,2));   /* the belfry */
+}
+
+static void kit_building(const HoofKit *k)
+{
+    int x0, x1, y0, y1;
+    hoof_kit_box(k,&x0,&x1,&y0,&y1);
+    int eave = hoof_kit_eave(k), rise = hoof_kit_rise(k);
+    if (!visible_building(x0-HOOF_KIT_EAVE,x1+HOOF_KIT_EAVE,y0-HOOF_KIT_EAVE,y1+HOOF_KIT_EAVE)) return;
+    const uint8_t *w = kit_walls[k->wall];
+    int depth = camera_y-y1, street = !k->north;
+    if (camera_x < x0) wall_side(x0,y0,y1,0,eave,w[1]);
+    if (camera_x > x1) wall_side(x1,y0,y1,0,eave,w[1]);
+    int shopfront = street && k->style == HOOF_KIT_SHOP && depth < 520;
+    /* Terraced neighbours share a party wall: close the inset gap. */
+    if (hoof_town_tile(k->col-1, k->row+k->d-1) == 'B') x0 -= HOOF_KIT_INSET;
+    if (hoof_town_tile(k->col+k->w, k->row+k->d-1) == 'B') x1 += HOOF_KIT_INSET;
+    if (shopfront) {
+        facade(x0,x1,y1,56,eave,w[0]);
+        facade(x0,x0+9,y1,0,44,w[0]);
+        facade(x1-9,x1,y1,0,44,w[0]);
+        facade(x0+9,x1-9,y1,0,10,w[1]);
+    } else facade(x0,x1,y1,0,eave,w[0]);
+    wall_foot(x0,x1,y1,0,w[1]);
+    if (depth < 520) {
+        for (int s = 0; s < k->storeys; ++s) {
+            int z = s*HOOF_KIT_STOREY;
+            if (s) facade(x0,x1,y1,z-2,z+2,w[2]);
+            if (k->style == HOOF_KIT_TOWER) {
+                if (s == k->storeys-1) kit_clock((x0+x1)/2,y1,z+30,depth);
+                else if (s) kit_window((x0+x1)/2,y1,z+20,w[2],depth);
+                continue;
+            }
+            if (s == 0 && shopfront) {
+                /* Display glass either side of the door, a fascia above. */
+                facade(x0+9,x1-9,y1,10,13,w[2]);
+                facade(x0+9,x1-9,y1,13,40,park_glass_ink(COL(SKY,4)));
+                facade(x0+9,x1-9,y1,40,44,w[2]);
+                facade(x0+4,x1-4,y1,44,56,COL(WOOD,2));
+                if (depth < 380) {
+                    face((World){x0+6,y1,58},(World){x1-6,y1,58},(World){x1-6,y1+14,46},(World){x0+6,y1+14,46},COL(CANDY,6));
+                    facade(x0+6,x1-6,y1+14,42,46,COL(BONE,7));
+                }
+                continue;
+            }
+            for (int c = k->col; c < k->col + k->w; ++c) {
+                int cx = c*CELL+CELL/2, skip = 0;
+                for (int i = 0; s == 0 && street && i < k->doors; ++i) {
+                    int d = kit_door_x(k,i) - cx;
+                    if (d > -40 && d < 40) skip = 1;
+                }
+                if (!skip) kit_window(cx,y1,z+23,w[2],depth);
+            }
+        }
+        if (street || k->style == HOOF_KIT_TOWER)
+            for (int i = 0; i < k->doors; ++i) kit_door(kit_door_x(k,i),y1,w[2],k->style==HOOF_KIT_SHOP,depth);
+    }
+    kit_roof(k,x0,x1,y0,y1,eave,rise);
+    if (k->sign && street) {
+        int half = 3;
+        for (const char *c = k->sign; *c; ++c) half += 3;
+        signboard((x0+x1)/2,y1,k->style == HOOF_KIT_SHOP ? 46 : eave-16,half,400,k->sign);
+    }
+}
+
+static void town_prop(const HoofProp *p)
+{
+    int x = p->x, y = p->y, depth = camera_y-y;
+    if (depth < NEAR_Z || depth > 520 || x+20 < camera_x-depth || x-20 > camera_x+depth) return;
+    int arm = camera_y-walker_y;
+    if (depth < arm && x > walker_x-24 && x < walker_x+24) return;   /* keep the walker in sight */
+    switch (p->kind) {
+    case HOOF_PROP_LAMP: avenue_lantern(x,y,depth); break;
+    case HOOF_PROP_BENCH: if (depth < 370) avenue_bench(x,y,depth); break;
+    case HOOF_PROP_GATEPOST:
+        box(x-7,x+7,y-7,y+7,0,36,COL(STONE,6),COL(STONE,5),COL(STONE,4));
+        box(x-9,x+9,y-9,y+9,36,41,COL(BONE,7),COL(STONE,6),COL(STONE,5));
+        break;
+    default: box(x-3,x+3,y-3,y+3,0,12,COL(WOOD,4),COL(WOOD,3),COL(WOOD,2)); break;
+    }
+}
+
+/* Footbridge and jetty rails where a deck meets open water. */
+static void deck_rails(int row, int west, int east)
+{
+    int wy = row*CELL;
+    if (camera_y-wy > 470 || row < win_r) return;
+    for (int col = west; col <= east; ++col) {
+        if (TILE(row,col) != 'w') continue;
+        int wx = col*CELL, front = min(wy+CELL, camera_y-NEAR_Z);
+        if (front <= wy) continue;
+        for (int side = 0; side < 2; ++side) {
+            int c = side ? col+1 : col-1;
+            if (c < win_c || c >= win_c+WIN_W || TILE(row,c) != '~') continue;
+            int rx = side ? wx+CELL-4 : wx+4;
+            wall_side(rx,wy,front,16,20,COL(WOOD,3));
+            if (wy+60 < camera_y-NEAR_Z) facade(rx-2,rx+2,wy+60,-6,22,COL(WOOD,2));
+        }
+    }
+}
+
+static void town_row(int row, int last, int west, int east)
+{
+    deck_rails(row,west,east);
+    for (unsigned i = 0; i < town_count; ++i) {
+        if (town_items[i] < 128) {
+            if (min(town_rows[i],last) == row) kit_building(hoof_town_kit(town_items[i]));
+        } else if (town_rows[i] == row) town_prop(hoof_town_prop(town_items[i]-128));
+    }
+}
