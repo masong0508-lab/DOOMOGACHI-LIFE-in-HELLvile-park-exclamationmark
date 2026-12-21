@@ -165,12 +165,44 @@ Budgets and measurements (emulators):
 Saves: positions are town positions; old saves load (GBA journey with old ROM flash, PS2 and
 host fixtures, `test_slice` town save round trip).
 
-## 6. Next phases
+## 6. Phase 2 results (December 21, 2026)
 
-- Phase 2: GBA gate approach back to 30 fps (cull kit walls hidden behind nearer ones, or a
-  cheaper far kit); field3d per-chunk slots rebuilt over several frames, so the world can grow
-  past one static pool; the PS1 GTE field rebuilt per chunk; Ferry Lane and East Fields; a
-  saved "places seen" byte under a new extension tag; errands that use the shops (bulk shop at
-  the grocer, care days at the clinic, the Parks Office for the order).
-- Phase 3: Survey Wood and the river row (the laundry slip, the mill bridge, the far bank and
-  the disused landing), residents walking the streets, far-chunk skyline cards on the GBA.
+Built:
+
+- **GBA east gate back to 30 fps.** A HUD cache (the field records its HUD with a hash; a page
+  that already shows it keeps its bands: about 3 ms a frame everywhere), the park's hedges
+  toward the town keep a tree every other cell (the high street and the Mere show through),
+  buildings wholly behind the walker are left out, and a window shift is staged three rows a
+  frame into a second copy (one 15 ms fill became about 2.5 ms on six frames).
+- **3D field slots.** The static pool holds the park and the ground round the town; each town
+  district is built into a slot of its own (pool, back-face planes, runs, object range) when it
+  is among the districts nearest the walker, two build steps a frame, the district underfoot at
+  once. Three slots on the Dreamcast (two shown, one building), four on the PS2. The Dreamcast
+  keeps byte normals for back faces (4 bytes, not 16, a triangle) and moves each plane with its
+  triangle in the in-place sort.
+- **Ferry Lane and East Fields** with the same kit and rules (gates with posts, kerbs, hedges
+  with gaps, signs). The promenade runs on into Ferry Lane; a lane drops from Market Row past
+  the allotments; St. Cuddles stands on its green; the high street leaves as the farm lane past
+  the farm, the barn, a pond and the survey line.
+- **Places seen** (districts walked into) saved under a new `HFXT` extension tag. Records with
+  no district seen keep their old tag byte for byte; older builds see an unknown tag and keep
+  the bank safe. The map view counts districts seen.
+- **Desks with jobs.** The Stores sell the market's provisions (basket and bulk shop), the
+  Two-Door Clinic hosts a personal care day, and the Parks Office takes the filed relief
+  receipt as Park Lab does. Each needs the relief order filed, as the market does.
+
+Not done in phase 2: the PS1 GTE field still draws the park only and hands the town to the
+software field (it is opt-in; its tables need the same slots).
+
+| Port | Phase 2 measurements |
+|---|---|
+| GBA | Phase 1 walk, ten legs: every leg 29.8-30.1 drawn fps (gate approach 22.6 -> 30.0; avenue work 31.8 -> 29.2 ms); worst frame 35.8 ms (was 53). Ferry Lane and East Fields legs 29.8-30.0. EWRAM `.bss` 219,732 B. |
+| PS2 GS | Park 20,422 triangles (cap 22,000); largest district 5,573 (slot cap 8,000); 42 previews within budget. |
+| Dreamcast PVR | Park 16,202 triangles (cap 16,400); largest district 4,638 (slot cap 5,200); mesh BSS 3,641,868 of 3,670,016 B. |
+
+## 7. Next phases
+
+- The PS1 GTE field in chunk slots (as field3d now does).
+- Survey Wood and the river row (the laundry slip, the mill bridge, the far bank and the
+  disused landing); residents walking the streets; far-chunk skyline cards on the GBA.
+- More desk jobs as the story grows (the chapel's suppers, the ferry crew).
