@@ -101,7 +101,12 @@ static void town_terrain(void)
                 int open = 1;
                 for (int dr = -1; dr <= 1; ++dr) for (int dc = -1; dc <= 1; ++dc)
                     if (!lakeish(tile_at(col + dc, row + dr))) open = 0;
+#ifdef F3_LOD
+                (void)open;
+                town_shaped(col, row, 1);   /* the Dreamcast's mesh RAM */
+#else
                 town_shaped(col, row, open ? 1 : 2);
+#endif
                 ++col;
                 continue;
             }
@@ -154,7 +159,7 @@ static void town_kerbs(void)
     }
 }
 
-/* Hedges round the town's districts carry a tree every third cell. */
+/* Hedges round the town's districts carry a tree every fourth cell. */
 static void town_hedges(void)
 {
     for (int row = 0; row < TH; ++row)
@@ -171,7 +176,16 @@ static void town_hedges(void)
             while (end + 1 < TW && town_cell(end + 1, row) && tile[row][end+1] == '#') ++end;
             hedge(col, end, row);
             for (int t = col; t <= end; ++t)
-                if ((t + row) % 3 == 0) tree(t*CELL + CELL/2, row*CELL + CELL/2, 0, (t + row*3) & 3);
+                if ((t + row) % 4 == 0) {
+#ifdef F3_LOD
+                    /* The Dreamcast's mesh RAM (dc/tests/hoof_pvr): border
+                     * trees keep the faceted far model at every distance. */
+                    tree_far(t*CELL + CELL/2, row*CELL + CELL/2, 0, (t + row*3) & 3);
+                    objects[cur_obj].kind = O_LAMP;
+#else
+                    tree(t*CELL + CELL/2, row*CELL + CELL/2, 0, (t + row*3) & 3);
+#endif
+                }
             col = end + 1;
         }
 }
@@ -193,7 +207,6 @@ static void kit_pane(float x0, float x1, float y, float z0, float z1, float dir,
     P3 f[4] = {{x0-3,fy,z0-3}, {x1+3,fy,z0-3}, {x1+3,fy,z1+3}, {x0-3,fy,z1+3}};
     if (dir < 0) { P3 s = f[1]; f[1] = f[3]; f[3] = s; }
     poly(f, 4, n, 1);
-    box(x0 - 5, x1 + 5, dir > 0 ? y : y - 5, dir > 0 ? y + 5 : y, z0 - 5, z0 - 2);
     material(F3T_GLASS, M_OPAQUE, RAMP(BONE,7), 32);
     cur_emit = 1;
     P3 g[4] = {{x0,gy,z0}, {x1,gy,z0}, {x1,gy,z1}, {x0,gy,z1}};
@@ -430,6 +443,9 @@ static void town_woodland(void)
                 hoof_town_built(nr * HOOF_TOWN_COLS + nc)) continue;
             if (d == HOOF_DISTRICT_PARK) continue;   /* woodland() rings the park */
             int along_x = side == 0 || side == 2, n = along_x ? 34 : 26;
+#ifdef F3_LOD
+            n /= 2;
+#endif
             for (int i = 0; i < n; ++i) {
                 float t = (i + 0.5f) / n, s = 80 + (i * 29 % 50), off = 130 + (i * 53 % 90);
                 float x = along_x ? x0 + (x1 - x0) * t : (side == 1 ? x1 + off : x0 - off);

@@ -33,7 +33,7 @@ typedef struct {
     unsigned start[BUCKETS + 1];
 } Pool;
 #ifdef F3_LOD
-enum { STATIC_TRIS = 32000, DYN_TRIS = 3000, OBJECTS = 2600 };
+enum { STATIC_TRIS = 24880, DYN_TRIS = 3000, OBJECTS = 1680 };
 #else
 enum { STATIC_TRIS = 36000, DYN_TRIS = 3000, OBJECTS = 2400 };
 #endif

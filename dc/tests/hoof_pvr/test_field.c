@@ -78,7 +78,10 @@ int main(void)
         {"home",224,905,0,FREE_WALK}, {"avenue",470,880,0,FREE_WALK}, {"bandstand",768,930,0,FREE_WALK},
         {"market",640,790,0,FREE_WALK}, {"lab",1240,905,0,FREE_WALK}, {"basin",1120,470,0,FREE_WALK},
         {"pond",168,404,0,FREE_WALK}, {"dusk",640,900,1,FREE_WALK}, {"slalom",1120,920,0,SLALOM},
-        {"fireflies",610,292,1,FIREFLIES}, {"starfall",1120,510,0,STARFALL}, {"southpond",520,930,0,FREE_WALK}
+        {"fireflies",610,292,1,FIREFLIES}, {"starfall",1120,510,0,STARFALL}, {"southpond",520,930,0,FREE_WALK},
+        /* The town around the park (docs/sequel/OPEN_WORLD.md). */
+        {"town-gate",1440,864,0,FREE_WALK}, {"high-street",2336,864,0,FREE_WALK},
+        {"clock-square",2336,520,0,FREE_WALK}, {"footbridge",864,1600,0,FREE_WALK}, {"promenade",864,2016,1,FREE_WALK}
     };
     hoof_park_prepare();
     f3_field_init();
@@ -112,7 +115,9 @@ int main(void)
         fflush(stdout);
         printf("%-10s opaque %5u cutout %4u blend %4u triangles, %2u sprites, %3u states, %6u TA bytes\n",
                s->name, op, pt, tr, sprites, headers, bytes);
-        assert(op > 1000 && pt > 4 && tr > 10 && sprites >= 2 && st.triangles == op + pt + tr);
+        /* Town streets may show no leaf cards: only the park needs them. */
+        int town = hoof_town_district(s->x, s->y) != HOOF_DISTRICT_PARK;
+        assert(op > (town ? 300u : 1000u) && (town || pt > 4) && tr > 10 && sprites >= 2 && st.triangles == op + pt + tr);
         /* The field's share of the TA vertex buffer (f3_pvr.h): about 1.4 MB. */
         assert(bytes < 1400u * 1024u && st.triangles < 9000);
     }
