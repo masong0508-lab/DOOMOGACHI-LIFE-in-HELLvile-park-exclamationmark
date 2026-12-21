@@ -148,6 +148,42 @@ void plat_rect(int x,int y,int w,int h,uint8_t color)
 void plat_clear(uint8_t color) { plat_rect(0,0,W,H,color); }
 
 #ifndef HOOF_PS1_FIELD_NATIVE
+/* park_view.c's ridge strips: eight 64x27 images, each converted to
+ * RGB555 once (a new uid on every rebake) and copied a pixel pair at a
+ * time; an image with a transparent pixel or another size takes plat_image. */
+typedef struct { uint32_t uid; int w, h, opaque; uint16_t rgb[64 * 32]; } Ridge;
+static Ridge ridges[8];
+
+void hoof_ps1_ridge(int x, int y, const DoomoImage *im)
+{
+    if (!im || !im->pix || !im->uid || im->w > 64 || im->h > 32) { plat_image(x,y,im,1,0,0); return; }
+    Ridge *r = &ridges[im->uid & 7];
+    if (r->uid != im->uid) {
+        r->uid = im->uid; r->w = im->w; r->h = im->h; r->opaque = 1;
+        for (int i = 0; i < im->w * im->h; i++) {
+            if (!im->pix[i]) r->opaque = 0;
+            r->rgb[i] = doomo_palette[im->pix[i]];
+        }
+    }
+    if (!r->opaque) { plat_image(x,y,im,1,0,0); return; }
+    int left = DOOMO_MAX(0, -x), right = DOOMO_MIN(im->w, W - x);
+    int top = DOOMO_MAX(0, -y), bottom = DOOMO_MIN(im->h, H - y);
+    if (left >= right) return;
+    for (int row = top; row < bottom; row++) {
+        const uint16_t *src = r->rgb + row * im->w + left;
+        uint16_t *dst = frame[y + row] + (x + left);
+        int n = right - left;
+        if (!(((unsigned long)src | (unsigned long)dst) & 2)) {
+            const Pair *ps = (const Pair *)src;
+            Pair *pd = (Pair *)dst;
+            for (; n >= 2; n -= 2) *pd++ = *ps++;
+            if (n) *(uint16_t *)pd = *(const uint16_t *)ps;
+        } else {
+            for (int i = 0; i < n; i++) dst[i] = src[i];
+        }
+    }
+}
+
 /* park_view.c's lawn row: plat_rect(0,y,W,1,a) then, when b differs,
  * plat_checker(y&1,y,W-(y&1),1,b), as one word per pixel pair (b sits on
  * the pixels whose x has y's parity). */

@@ -675,6 +675,9 @@ static void blit_ridge(int dusk, int scroll)
 /* ps1/main.c: the row as one word store per pixel pair (the same pixels
  * as the plat_rect and plat_checker pair below, in half the stores). */
 void hoof_ps1_dither_row(int y, uint8_t a, uint8_t b);
+/* ps1/main.c: a ridge strip image (opaque, at most 64x32) from RGB rows
+ * it converts once per image, the same pixels as plat_image. */
+void hoof_ps1_ridge(int x, int y, const DoomoImage *image);
 #endif
 static void ground_row(int y, uint8_t a, uint8_t b)
 {
@@ -731,7 +734,11 @@ static void skyline(int dusk)
     blit_ridge(dusk,scroll);
 #else
     for (int x=-(scroll%SKY_TILE_W), i=scroll/SKY_TILE_W; x<WIDTH; x+=SKY_TILE_W,++i)
+#if defined(HOOF_PS1) && !defined(HOOF_PS1_FIELD_NATIVE)
+        hoof_ps1_ridge(x,TOP+sky_drop,&ridge_images[i&(SKY_TILES-1)]);
+#else
         plat_image(x,TOP+sky_drop,&ridge_images[i&(SKY_TILES-1)],1,0,0);
+#endif
 #endif
     /* Three cumulus puffs at different heights slide past at their own
      * parallax as the walker moves. A still view is redrawn identically. */
