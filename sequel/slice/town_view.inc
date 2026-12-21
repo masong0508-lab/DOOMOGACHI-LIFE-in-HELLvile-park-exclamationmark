@@ -143,6 +143,10 @@ static void kit_building(const HoofKit *k)
     hoof_kit_box(k,&x0,&x1,&y0,&y1);
     int eave = hoof_kit_eave(k), rise = hoof_kit_rise(k);
     if (!visible_building(x0-HOOF_KIT_EAVE,x1+HOOF_KIT_EAVE,y0-HOOF_KIT_EAVE,y1+HOOF_KIT_EAVE)) return;
+    /* A building wholly behind the walker only shows the lens a wall
+     * edge-on at the side of the screen: leave it out (the walker's own
+     * side of the street stays in view). */
+    if (y0 - HOOF_KIT_EAVE > walker_y) return;
     const uint8_t *w = kit_walls[k->wall];
     int depth = camera_y-y1, street = !k->north;
     if (camera_x < x0) wall_side(x0,y0,y1,0,eave,w[1]);

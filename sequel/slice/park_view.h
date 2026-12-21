@@ -24,4 +24,7 @@ const DoomoImage *hoof_park_evening_pose(const DoomoImage *source);
 /* Draw the 240-wide walking viewport from the resident's world position. */
 void hoof_park_view(int world_x, int world_y, const DoomoImage *resident, int shelter_supplied, unsigned route_stage, unsigned call_stage, int escorting, int facing, const DoomoImage *housemate, const ParkPlay *play, int lift);
 
+/* The game kept this page's HUD bands from an identical earlier frame
+ * (game.c, GBA): the field leaves the bands alone. */
+extern int hoof_park_hud_kept;
 #endif

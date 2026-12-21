@@ -66,6 +66,9 @@ HoofCamera hoof_camera;
 int hoof_camera_free, hoof_camera_rx, hoof_camera_ry;
 #endif
 static int camera_x, camera_y, camera_z;
+#ifndef HOOF_PS2_RASTER_REFERENCE
+int hoof_park_hud_kept;
+#endif
 /* The view: raised (the chase lens) or lower. */
 #ifdef DOOMO_PLATFORM_GBA
 IWRAM_DATA static int horizon = HORIZON;   /* read by every projection */
@@ -111,16 +114,6 @@ static int max(int a, int b) { return a > b ? a : b; }
 
 static int grass_tuft(int x, int y) { return (x * 11 + y * 7) % 5 == 0; }
 
-static int shrub(int col, int row)
-{
-    WINDOW_ORIGIN;
-    char t = TILE(row,col);
-    if (t == 'T') return 1;
-    if (t != '#') return 0;
-    if (row >= (int)HOOF_SLICE_H || col >= (int)HOOF_SLICE_W) return 1;
-    if (row>=9 && row<=10 && col>=9 && col<=10) return 0;
-    return row < 11 || row > 12 || !((col >= 2 && col <= 4) || (col >= 19 && col <= 21));
-}
 
 static uint8_t terrain_paint(char t)
 {
@@ -144,48 +137,75 @@ static void bake_sky(int dusk);
 /* Fill the window from the town map: tiles, corner heights and the
  * per-row links to the next column with something to draw. */
 static void town_window_items(void);
-static void load_window(int c0, int r0)
+/* Whether a window cell grows a hedge or a lone tree (shrub()'s rule). */
+static int shrub_tile(char t, int col, int row)
 {
-    win_c = c0; win_r = r0; win_loaded = 1;
-    WINDOW_ORIGIN;
-    for (int y = 0; y <= WIN_H; ++y) {
+    if (t == 'T') return 1;
+    if (t != '#') return 0;
+    if (row >= (int)HOOF_SLICE_H || col >= (int)HOOF_SLICE_W) return 1;
+    if (row>=9 && row<=10 && col>=9 && col<=10) return 0;
+    return row < 11 || row > 12 || !((col >= 2 && col <= 4) || (col >= 19 && col <= 21));
+}
+
+/* Fill window rows y0..y1-1 of the given arrays for origin (c0, r0):
+ * tiles, corner heights and the per-row links to the next column with
+ * something to draw. */
+static void fill_window(char (*tl)[WIN_W], int8_t (*ht)[WIN_W + 1], Column (*nx)[WIN_W + 1],
+                        int c0, int r0, int y0, int y1)
+{
+    for (int y = y0; y <= y1; ++y) {
         for (int x = 0; x <= WIN_W; ++x)
-            height[y][x] = hoof_slice_ground((wc + x) * CELL, (wr + y) * CELL);
-        if (y < WIN_H) hoof_town_row(wc, wr + y, WIN_W, tile[y]);
+            ht[y][x] = hoof_slice_ground((c0 + x) * CELL, (r0 + y) * CELL);
+        if (y < y1) hoof_town_row(c0, r0 + y, WIN_W, tl[y]);
     }
     /* Flat, unmarked grass already has the background color. Index painted
      * ground and hedge cells separately so both passes can skip directly
      * to their next column while preserving the painter order. */
-    for (int y = 0; y < WIN_H; ++y) {
+    for (int y = y0; y < y1; ++y) {
         Column next = {WIN_W, WIN_W, WIN_W, 0, 0};
-        next_column[y][WIN_W] = next;
+        nx[y][WIN_W] = next;
         /* grass_tuft without a division: (11x + 7y) % 5 == (x + 2y) % 5. */
-        int tuft = (wc + WIN_W - 1 + 2 * (wr + y)) % 5;
+        int tuft = (c0 + WIN_W - 1 + 2 * (r0 + y)) % 5;
         for (int x = WIN_W - 1; x >= 0; --x, tuft = tuft ? tuft - 1 : 4) {
-            char t = tile[y][x];
-            int h = height[y][x];
-            int level = h == height[y][x+1] && h == height[y+1][x] && h == height[y+1][x+1];
+            char t = tl[y][x];
+            int h = ht[y][x];
+            int level = h == ht[y][x+1] && h == ht[y+1][x] && h == ht[y+1][x+1];
             if ((t != '.' && t != '#' && t != 'T' && t != ' ' && t != 'B') || (t == '.' && !tuft) || !level)
                 next.surface = x;
-            if (shrub(wc + x, wr + y)) next.shrub = x;
+            if (shrub_tile(t, c0 + x, r0 + y)) next.shrub = x;
             /* Equal-height, equally painted tiles share the exact projected
              * edge. Only their outer edges need scan conversion. */
             uint8_t adjacent = next.paint;
             next.paint = terrain_paint(t);
             if (x+1 == WIN_W || !level || !next.paint || next.paint != adjacent ||
-                h != height[y][x+2] || h != height[y+1][x+2])
+                h != ht[y][x+2] || h != ht[y+1][x+2])
                 next.last_surface = x;
-            int gx = (wc + x) * CELL, gy = (wr + y) * CELL;
+            int gx = (c0 + x) * CELL, gy = (r0 + y) * CELL;
             if (next.paint == COL(PEACH,6))
                 next.mark_height = hoof_slice_ground(gx+19,gy+39);
             else if (t == '~' || t == ':' || t == ',')
                 next.mark_height = hoof_slice_ground(gx+21,gy+25);
             else next.mark_height = 0;
-            next_column[y][x] = next;
+            nx[y][x] = next;
         }
     }
+}
+
+static void load_window(int c0, int r0)
+{
+    win_c = c0; win_r = r0; win_loaded = 1;
+    fill_window(tile, height, next_column, c0, r0, 0, WIN_H);
     town_window_items();
 }
+
+/* A window shift is staged: a few rows a frame into a second copy, then
+ * one copy into place (a whole fill costs the GBA about 15 ms). The old
+ * window still covers the walker meanwhile. */
+enum { STAGE_ROWS = 3 };
+static char stage_tile[WIN_H][WIN_W];
+static int8_t stage_height[WIN_H + 1][WIN_W + 1];
+static Column stage_next[WIN_H][WIN_W + 1];
+static int stage_c, stage_r, stage_row = -1;
 
 /* The window for a walker: the park while it is in view, else centred
  * near the walker (the camera looks north, so mostly ahead). */
@@ -194,7 +214,24 @@ static void follow_window(int x, int y)
     int pc = x / CELL, pr = y / CELL;
     int c0 = pc <= 18 ? 0 : max(0, min((int)HOOF_TOWN_W - WIN_W, (pc - 10) / 4 * 4));
     int r0 = pr <= 15 ? 0 : max(0, min((int)HOOF_TOWN_H - WIN_H, (pr - 12) / 4 * 4));
-    if (!win_loaded || c0 != win_c || r0 != win_r) load_window(c0, r0);
+    if (win_loaded && c0 == win_c && r0 == win_r) { stage_row = -1; return; }
+    /* A jump (a new game, a load) or a walker near the old window's edge:
+     * fill it now. */
+    if (!win_loaded || pc < win_c + 3 || pc > win_c + WIN_W - 4 || pr < win_r + 8 || pr > win_r + WIN_H - 2) {
+        stage_row = -1;
+        load_window(c0, r0);
+        return;
+    }
+    if (stage_row < 0 || stage_c != c0 || stage_r != r0) { stage_c = c0; stage_r = r0; stage_row = 0; }
+    int end = min(WIN_H, stage_row + STAGE_ROWS);
+    fill_window(stage_tile, stage_height, stage_next, c0, r0, stage_row, end);
+    stage_row = end;
+    if (stage_row < WIN_H) return;
+    memcpy(tile, stage_tile, sizeof tile);
+    memcpy(height, stage_height, sizeof height);
+    memcpy(next_column, stage_next, sizeof next_column);
+    win_c = c0; win_r = r0; stage_row = -1;
+    town_window_items();
 }
 
 void hoof_park_prepare(void)
@@ -762,8 +799,10 @@ static void skyline(int dusk)
     /* The ridge and lawn cover every field row; clear only the HUD bands
      * (every port since Dec 21: the PS1 spent a sixth of a field frame on
      * the full clear). */
-    plat_rect(0,0,WIDTH,TOP,park_surface_ink(COL(GRASS,4),0));
-    plat_rect(0,BOTTOM,WIDTH,160-BOTTOM,park_surface_ink(COL(GRASS,4),0));
+    if (!hoof_park_hud_kept) {
+        plat_rect(0,0,WIDTH,TOP,park_surface_ink(COL(GRASS,4),0));
+        plat_rect(0,BOTTOM,WIDTH,160-BOTTOM,park_surface_ink(COL(GRASS,4),0));
+    }
 #ifdef DOOMO_PLATFORM_GBA
     if (!plat_draw_skipped()) lawn();
 #else
@@ -1936,6 +1975,10 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
             hedge(col,end,row,y);
             for (int t = col; t <= end; ++t) {
                 int wx = t*CELL+CELL/2;
+                /* The park's hedges toward the town keep a tree every
+                 * other cell, so the high street and the Mere show through. */
+                if (((t == (int)HOOF_SLICE_W-1 && row < (int)HOOF_SLICE_H) ||
+                     (row == (int)HOOF_SLICE_H-1 && t < (int)HOOF_SLICE_W)) && ((t + row) & 1)) continue;
                 tree(wx,wy,hoof_slice_ground(wx,wy),(t+row*3)&3);
             }
             col = end + 1;

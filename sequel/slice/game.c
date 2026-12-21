@@ -3,6 +3,7 @@
 #include "game.h"
 #ifdef DOOMO_PLATFORM_GBA
 #include "iwram_ovl.h"
+#include "gba_plat.h"
 #endif
 #include "controls.h"
 #include "studio.h"
@@ -989,33 +990,46 @@ static const char *field_requirement(int action)
     return "Bring the south-peg specimen here.";
 }
 
-static void field(int x, int y, int lift)
+#ifdef DOOMO_PLATFORM_GBA
+/* A HUD cache for the field (GBA): the HUD bands cost about 4 ms a frame
+ * in text and fills. Ops are recorded with a hash of their content; a
+ * page that already shows the same hash keeps its bands. Any other screen
+ * forgets both pages (hud_forget). */
+typedef struct { int16_t x, y, w, h; const char *s; uint8_t c; } HudOp;
+enum { HUD_OPS = 32 };
+static HudOp hud_ops[HUD_OPS];
+static unsigned hud_n;
+static uint32_t hud_hash, hud_page_hash[2];
+static int hud_recording, hud_live;
+static void hud_forget(void) { hud_page_hash[0] = hud_page_hash[1] = 0; }
+static void hud_mix(uint32_t v) { hud_hash = (hud_hash ^ v) * 16777619u; }
+static void hud_rect(int x, int y, int w, int h, uint8_t c)
 {
-    int action = next_action();
-    HoofSlicePlace p = hoof_slice_near(&game);
-    int stage = at_bandstand(p);
-    HoofCaseStep step = hoof_case_step(&game);
-    int sing = game.watch_signature && field_verse_ready();
-    /* The pose faces the way the walker goes as the camera sees it. */
-    static const uint8_t world_dir[4] = {2, 3, 1, 0};   /* facing -> N E S W */
-    int shown = walk_facing[(world_dir[facing & 3] - hoof_camera_quarter(hoof_camera.yaw)) & 3];
-    const DoomoImage *body = &bodies[(actor() * 4 + shown) * 4 + (field_air ? 1 : (stride / 8) & 3)];
-    if (overview) field_map(body);
-    else {
-        static ParkPlay motion;
-        motion.mode=FREE_WALK;
-        motion.dash=field_dash;
-        motion.trail=hoof_trail(&game.profile[actor()]);
-        motion.ticks=stride;
-        motion.dx=step_x;
-        motion.dy=step_y;
-        hoof_park_phase((unsigned)stride);
-        hoof_park_view(x, y, body, game.relief.stage >= HOOF_RELIEF_DELIVERED,
-            game.plates.stage, game.call.stage,
-            game.call.stage == HOOF_CALL_EN_ROUTE && game.call.escort == actor()+1, facing,
-            game.world.home.members[1-actor()].flags & HOOF_HOME_PRESENT ? &bodies[(1-actor())*16] : NULL,
-            field_dash || (motion.trail && (step_x || step_y)) ? &motion : NULL,lift);
-    }
+    if (hud_n >= HUD_OPS) { hud_live = 1; return; }
+    hud_ops[hud_n++] = (HudOp){(int16_t)x, (int16_t)y, (int16_t)w, (int16_t)h, NULL, c};
+    hud_mix((uint32_t)x); hud_mix((uint32_t)y); hud_mix((uint32_t)w); hud_mix((uint32_t)h); hud_mix(c);
+}
+static void hud_text(int x, int y, const char *s, uint8_t c)
+{
+    if (hud_n >= HUD_OPS) { hud_live = 1; return; }
+    hud_ops[hud_n++] = (HudOp){(int16_t)x, (int16_t)y, 0, 0, s, c};
+    hud_mix((uint32_t)x); hud_mix((uint32_t)y); hud_mix(c);
+    for (const char *t = s; *t; ++t) hud_mix((uint8_t)*t);
+}
+static void hud_stone(void)
+{
+    hud_live = 1;   /* the aiming bar moves every frame */
+    if (hud_n < HUD_OPS) hud_ops[hud_n++] = (HudOp){0, 0, -1, 0, NULL, 0};
+}
+#define plat_rect hud_rect
+#define plat_text hud_text
+#define HUD_STONE_BAR() hud_stone()
+#else
+#define HUD_STONE_BAR() stone_bar()
+#endif
+/* The HUD bands: top line, objective, prompt and keys. */
+static void field_hud(HoofSlicePlace p, int stage, HoofCaseStep step, int sing, int action)
+{
     plat_rect(0, 0, 240, 15, INK);
     const char *where = hoof_town_place(game.x, game.y);
     plat_text(6, 4, stage ? "BANDSTAND" : p != HOOF_PLACE_NONE || !where ? places[p] : where, MINT);
@@ -1067,7 +1081,7 @@ static void field(int x, int y, int lift)
     }
     int context = contextual(p);
     if (stone.aim) {
-        stone_bar();
+        HUD_STONE_BAR();
     } else if (notice_ticks) {
         plat_text(5, 140, notice, MINT);
     } else if (quiet_here(p)) {
@@ -1123,6 +1137,63 @@ static void field(int x, int y, int lift)
     plat_text(5, 151, p == HOOF_PLACE_HOME ? HOOF_L_KEY " Switch  " HOOF_R_KEY " Day START Save" : "START Save", PAPER);
     plat_text(186, 151, overview ? HOOF_VIEW_KEY " 3D" :
               !hoof_camera.lower ? HOOF_VIEW_KEY " Low" : HOOF_VIEW_KEY " Map", MINT);
+}
+#ifdef DOOMO_PLATFORM_GBA
+#undef plat_rect
+#undef plat_text
+#endif
+
+static void field(int x, int y, int lift)
+{
+    int action = next_action();
+    HoofSlicePlace p = hoof_slice_near(&game);
+    int stage = at_bandstand(p);
+    HoofCaseStep step = hoof_case_step(&game);
+    int sing = game.watch_signature && field_verse_ready();
+    /* The pose faces the way the walker goes as the camera sees it. */
+    static const uint8_t world_dir[4] = {2, 3, 1, 0};   /* facing -> N E S W */
+    int shown = walk_facing[(world_dir[facing & 3] - hoof_camera_quarter(hoof_camera.yaw)) & 3];
+    const DoomoImage *body = &bodies[(actor() * 4 + shown) * 4 + (field_air ? 1 : (stride / 8) & 3)];
+#ifdef DOOMO_PLATFORM_GBA
+    /* Record the HUD first: when this page already shows the same HUD
+     * (two frames ago), the field and the HUD leave its bands alone. */
+    hud_n = 0; hud_hash = 2166136261u; hud_live = 0; hud_recording = 1;
+    field_hud(p, stage, step, sing, action);
+    hud_recording = 0;
+    int page_index = gba_back == (uint16_t *)VRAM_PAGE1;
+    int kept = !hud_live && !overview && hud_page_hash[page_index] == hud_hash;
+    hoof_park_hud_kept = kept;
+#endif
+    if (overview) field_map(body);
+    else {
+        static ParkPlay motion;
+        motion.mode=FREE_WALK;
+        motion.dash=field_dash;
+        motion.trail=hoof_trail(&game.profile[actor()]);
+        motion.ticks=stride;
+        motion.dx=step_x;
+        motion.dy=step_y;
+        hoof_park_phase((unsigned)stride);
+        hoof_park_view(x, y, body, game.relief.stage >= HOOF_RELIEF_DELIVERED,
+            game.plates.stage, game.call.stage,
+            game.call.stage == HOOF_CALL_EN_ROUTE && game.call.escort == actor()+1, facing,
+            game.world.home.members[1-actor()].flags & HOOF_HOME_PRESENT ? &bodies[(1-actor())*16] : NULL,
+            field_dash || (motion.trail && (step_x || step_y)) ? &motion : NULL,lift);
+    }
+#ifdef DOOMO_PLATFORM_GBA
+    hoof_park_hud_kept = 0;
+    if (!kept) {
+        for (unsigned i = 0; i < hud_n; ++i) {
+            const HudOp *o = &hud_ops[i];
+            if (o->s) plat_text(o->x, o->y, o->s, o->c);
+            else if (o->w < 0) stone_bar();
+            else plat_rect(o->x, o->y, o->w, o->h, o->c);
+        }
+        hud_page_hash[page_index] = hud_live || overview ? 0 : hud_hash;
+    }
+#else
+    field_hud(p, stage, step, sing, action);
+#endif
 }
 
 static const char *rejection(int a, HoofSlicePlace p)
@@ -2458,6 +2529,9 @@ int hoof_game_needs_endpoint(void)
 void hoof_game_draw(int halfway)
 {
     if (plat_draw_skipped()) return;
+#ifdef DOOMO_PLATFORM_GBA
+    if (page != FIELD || overview) hud_forget();
+#endif
     if (page == FIELD) {
         int x = game.x, y = game.y;
         int lift=park_lift(field_air);
