@@ -4,6 +4,8 @@
  * park_view.c, clips them at the near plane and a guard band, and sends
  * the triangles to the backend (f3.h) bucket by bucket. */
 #include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "f3.h"
 #include "f3_tex.h"
@@ -48,10 +50,10 @@ typedef struct Runs { uint16_t *obj; uint32_t *end; unsigned cap, ok, first[BUCK
 /* The static pool holds the park (and the ground round the town); each
  * town district is built into a slot (f3_town.inc). */
 #ifdef F3_LOD
-enum { STATIC_TRIS = 16400, DYN_TRIS = 3000, SLOT_TRIS = 5200, SLOT_OBJS = 180,
+enum { STATIC_TRIS = 16400, DYN_TRIS = 3000, SLOT_TRIS = 5200, SLOT_OBJS = 240,
        OBJECTS = 1300 + 3 * SLOT_OBJS + 200 };
 #else
-enum { STATIC_TRIS = 22000, DYN_TRIS = 3000, SLOT_TRIS = 8000, SLOT_OBJS = 260,
+enum { STATIC_TRIS = 22000, DYN_TRIS = 3000, SLOT_TRIS = 10000, SLOT_OBJS = 320,
        OBJECTS = 1300 + 4 * SLOT_OBJS + 200 };
 #endif
 static WV sort_v[(STATIC_TRIS+DYN_TRIS)*3];

@@ -92,6 +92,12 @@ int main(int argc, char **argv)
         {"survey-line", 4100, 1000, 0, FREE_WALK, 0, -80, 0},
     };
     const char *out = argc > 1 ? argv[1] : ".";
+    /* HOOF_SEED (hex): preview a save's landform (OPEN_WORLD.md 7.1). */
+    const char *seed_text = getenv("HOOF_SEED");
+    if (seed_text) {
+        hoof_town_set_seed((uint32_t)strtoul(seed_text, NULL, 16));
+        printf("terrain seed=%08x hash=%08x\n", (unsigned)hoof_town_seed(), (unsigned)hoof_town_height_hash());
+    }
     int only = argc > 2 ? atoi(argv[2]) : (int)(sizeof views / sizeof views[0]);
     if (only < 1 || (size_t)only > sizeof views / sizeof views[0]) return 2;
     palette_init();

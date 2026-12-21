@@ -116,12 +116,65 @@ static void town_shaped(int col, int row, int sub)
     CULL_OFF();
 }
 
+/* Two cells by two of hill ground as one quad (the Dreamcast). */
+static void town_block(int col, int row, char t)
+{
+    float x0 = col*CELL, y0 = row*CELL, x1 = x0 + 2*CELL, y1 = y0 + 2*CELL;
+    town_object(O_GROUND, x0, y0, x1, y1, 0);
+    CULL_UP();
+    int tex = town_tex(t);
+    material(tex, M_OPAQUE, tex == F3T_GRASS ? RAMP(BONE,7) : town_paint(t), tex == F3T_GRASS ? 56 : 64);
+    WV v[4];
+    for (int k = 0; k < 4; ++k) {
+        float x = (k == 1 || k == 2) ? x1 : x0, y = k >= 2 ? y1 : y0, e = 8;
+        float n[3] = {ground(x - e, y) - ground(x + e, y), ground(x, y - e) - ground(x, y + e), 2*e};
+        float l = sqrtf(n[0]*n[0] + n[1]*n[1] + n[2]*n[2]);
+        n[0] /= l; n[1] = -n[1] / l; n[2] /= l;
+        v[k] = vert(x, y, ground(x, y), x / uv_scale, y / uv_scale, n, tint_noise(x, y));
+    }
+    emit_tri(&v[0], &v[1], &v[2]);
+    emit_tri(&v[0], &v[2], &v[3]);
+    CULL_OFF();
+}
+
+/* A cell the save's landform raises at any corner (town.h terrain). */
+static int hilly(int col, int row)
+{
+    int x = col * CELL, y = row * CELL;
+    return hoof_town_relief(x, y) || hoof_town_relief(x + CELL - 1, y) ||
+           hoof_town_relief(x, y + CELL - 1) || hoof_town_relief(x + CELL - 1, y + CELL - 1);
+}
+
 static void town_terrain(void)
 {
     for (int row = span_r0; row < span_r1; ++row)
         for (int col = span_c0; col < span_c1;) {
             char t = tile[row][col];
             if (!town_cell(col, row) || t == ' ') { ++col; continue; }
+            if (hilly(col, row)) {
+#ifdef F3_LOD
+                /* The Dreamcast's mesh RAM: hill grass two cells by two
+                 * where a whole block is hill grass of one kind. */
+                int bc = col & ~1, br = row & ~1, whole = 1;
+                for (int k = 0; k < 4; ++k) {
+                    int cc = bc + (k & 1), rr = br + (k >> 1);
+                    if (!town_cell(cc, rr) && !(rr != row && cc >= span_c0 && cc < span_c1)) whole = 0;
+                    if (tile_at(cc, rr) != t || !hilly(cc, rr)) whole = 0;
+                    for (int dr = -1; dr <= 1; ++dr) for (int dc = -1; dc <= 1; ++dc)
+                        if (lakeish(tile_at(cc + dc, rr + dr))) whole = 0;
+                }
+                if (whole) {
+                    if (col == bc && row == br) town_block(bc, br, t);
+                    ++col;
+                    continue;
+                }
+                town_shaped(col, row, 1);
+#else
+                town_shaped(col, row, 2);
+#endif
+                ++col;
+                continue;
+            }
             int near_water = 0;
             for (int dr = -1; dr <= 1; ++dr) for (int dc = -1; dc <= 1; ++dc)
                 if (lakeish(tile_at(col + dc, row + dr))) near_water = 1;
@@ -160,7 +213,8 @@ static void town_terrain(void)
                 continue;
             }
             int end = col;
-            while (end + 1 < span_c1 && end - col < 3 && tile[row][end+1] == t && town_cell(end+1, row)) {
+            while (end + 1 < span_c1 && end - col < 3 && tile[row][end+1] == t && town_cell(end+1, row) &&
+                   !hilly(end + 1, row)) {
                 int wet = 0;
                 for (int dr = -1; dr <= 1; ++dr) for (int dc = -1; dc <= 1; ++dc)
                     if (lakeish(tile_at(end + 1 + dc, row + dr))) wet = 1;
@@ -216,13 +270,16 @@ static void town_hedges(void)
             if (!town_cell(col, row) || tile[row][col] != '#') {
                 if (town_cell(col, row) && tile[row][col] == 'T') {
                     float wx = col*CELL + CELL/2, wy = row*CELL + CELL/2;
-                    tree(wx, wy, 0, (col + row*3) & 3);
+                    tree(wx, wy, ground(wx, wy), (col + row*3) & 3);
                 }
                 ++col;
                 continue;
             }
             int end = col;
-            while (end + 1 < span_c1 && town_cell(end + 1, row) && tile[row][end+1] == '#') ++end;
+            /* A hedge run keeps one height: hills split it. */
+            while (end + 1 < span_c1 && town_cell(end + 1, row) && tile[row][end+1] == '#' &&
+                   hoof_slice_ground((end + 1) * CELL, row * CELL) == hoof_slice_ground(col * CELL, row * CELL) &&
+                   hoof_slice_ground((end + 2) * CELL - 1, (row + 1) * CELL - 1) == hoof_slice_ground(col * CELL, row * CELL)) ++end;
             hedge(col, end, row);
             for (int t = col; t <= end; ++t)
                 if ((t + row) % 4 == 0) {
@@ -364,7 +421,12 @@ static void kit3d(const HoofKit *k)
             }
             if (!(s == 0 && (shop || by_door)))
                 kit_pane(cx - 11, cx + 11, street, z + 23, z + 45, dir, trim);
-            if (!(s == 0 && by_door && 0)) kit_pane(cx - 11, cx + 11, back, z + 23, z + 45, -dir, trim);
+#ifdef F3_LOD
+            /* The Dreamcast's mesh RAM: the back walls keep their upper windows only. */
+            if (s) kit_pane(cx - 11, cx + 11, back, z + 23, z + 45, -dir, trim);
+#else
+            kit_pane(cx - 11, cx + 11, back, z + 23, z + 45, -dir, trim);
+#endif
         }
         if (k->d >= 2) for (int r = k->row; r < k->row + k->d; ++r) {
             float cy = r*CELL + CELL/2;
@@ -417,35 +479,35 @@ static void town_props(int d)
     for (unsigned i = 0; i < hoof_town_prop_count(); ++i) {
         const HoofProp *p = hoof_town_prop(i);
         if (hoof_town_district(p->x, p->y) != d) continue;
-        float x = p->x, y = p->y;
+        float x = p->x, y = p->y, z = ground(x, y);   /* props on a hill stand on it */
         switch (p->kind) {
         case HOOF_PROP_LAMP:
-            begin_object(O_LAMP, x - 10, y - 10, x + 10, y + 10, 62);
-            lantern(x, y, 0, 1);
+            begin_object(O_LAMP, x - 10, y - 10, x + 10, y + 10, z + 62);
+            lantern(x, y, z, 1);
             break;
         case HOOF_PROP_BENCH:
-            begin_object(O_BENCH, x - 24, y - 8, x + 24, y + 8, 24);
+            begin_object(O_BENCH, x - 24, y - 8, x + 24, y + 8, z + 24);
             material(F3T_STONE, M_OPAQUE, RAMP(MINT,1), 16);
             for (int f = -14; f <= 14; f += 28) {
-                box(x + f - 2, x + f + 2, y - 5, y + 4, 0, 10);
-                box(x + f - 1, x + f + 1, y - 6, y - 3, 7, 22);
+                box(x + f - 2, x + f + 2, y - 5, y + 4, z, z + 10);
+                box(x + f - 1, x + f + 1, y - 6, y - 3, z + 7, z + 22);
             }
             material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 24);
-            box(x - 21, x + 21, y - 4, y + 5, 9, 11);
-            box(x - 20, x + 20, y - 7, y - 4, 13, 21);
+            box(x - 21, x + 21, y - 4, y + 5, z + 9, z + 11);
+            box(x - 20, x + 20, y - 7, y - 4, z + 13, z + 21);
             break;
         case HOOF_PROP_GATEPOST:
-            begin_object(O_LAMP, x - 10, y - 10, x + 10, y + 10, 44);
+            begin_object(O_LAMP, x - 10, y - 10, x + 10, y + 10, z + 44);
             material(F3T_STONE, M_OPAQUE, RAMP(STONE,5), 24);
-            box(x - 7, x + 7, y - 7, y + 7, 0, 36);
+            box(x - 7, x + 7, y - 7, y + 7, z, z + 36);
             material(F3T_STONE, M_OPAQUE, RAMP(BONE,7), 24);
-            box(x - 9, x + 9, y - 9, y + 9, 36, 41);
-            cylinder(x, y, 41, 46, 5, 0.5f, 6, 0);
+            box(x - 9, x + 9, y - 9, y + 9, z + 36, z + 41);
+            cylinder(x, y, z + 41, z + 46, 5, 0.5f, 6, 0);
             break;
         default:
-            begin_object(O_GROUND, x - 6, y - 6, x + 6, y + 6, 14);
+            begin_object(O_GROUND, x - 6, y - 6, x + 6, y + 6, z + 14);
             material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,3), 24);
-            cylinder(x, y, -6, 12, 3.5f, 3, 6, 1);
+            cylinder(x, y, z - 6, z + 12, 3.5f, 3, 6, 1);
             break;
         }
     }
@@ -584,6 +646,7 @@ static void slot_step(Slot *s)
             build_runs_of(&s->p, &slot_runs[i]);
         }
         if (s->p.n > slot_peak_tris) slot_peak_tris = s->p.n;
+        if (getenv("F3_SLOT_DEBUG")) fprintf(stderr, "district %d: %u tris %u objects\n", d, s->p.n, object_count - s->obj0);
         s->state = SLOT_SHOWN;
     }
     span_c0 = 0; span_c1 = TW; span_r0 = 0; span_r1 = TH;
@@ -613,6 +676,16 @@ static int district_gap(int d, int x, int y)
  * slot spare to build the next. steps < 0 finishes every build now. */
 void f3_field_stream(int x, int y, int steps)
 {
+    /* A new landform (a load, a new story): every district rebuilds. */
+    static unsigned terrain_seen;
+    if (terrain_seen != hoof_town_terrain_generation()) {
+        terrain_seen = hoof_town_terrain_generation();
+        for (int s = 0; s < SLOTS; ++s) {
+            slots[s].state = SLOT_FREE;
+            slots[s].district = -1;
+            slot_clear_objects(&slots[s]);
+        }
+    }
     int want[HOOF_DISTRICTS], n = 0;
     for (int d = 1; d < HOOF_DISTRICTS; ++d) {
         if (!hoof_town_built(d)) continue;
