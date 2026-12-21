@@ -167,6 +167,10 @@ static unsigned relief_station(const HoofSlice *s)
     HoofSlicePlace p = hoof_slice_near(s);
     if (p == HOOF_PLACE_HOME) return HOOF_RELIEF_HOME;
     if (p == HOOF_PLACE_LAB) return HOOF_RELIEF_LAB;
+    /* The Parks Office keeps the order: the delivery receipt may be filed
+     * there as well as at Park Lab. */
+    if (s->relief.stage == HOOF_RELIEF_DELIVERED && hoof_town_desk(s->x, s->y) == HOOF_DESK_PARKS)
+        return HOOF_RELIEF_LAB;
     /* Match the existing bandstand interaction rectangle. */
     int dx = (int)s->x - HOOF_BANDSTAND_X, dy = (int)s->y - HOOF_BANDSTAND_Y;
     if (dx >= -48 && dx <= 48 && dy >= -40 && dy <= 40) return HOOF_RELIEF_STAGE;
@@ -552,8 +556,13 @@ int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event)
         if (action != HOOF_ACT_REST && s->relief.stage != HOOF_RELIEF_FILED) return 0;
         int market = action>=HOOF_ACT_BULK_SHOP && action<=HOOF_ACT_STOCK;
         int lab = action==HOOF_ACT_SHIFT || action>=HOOF_ACT_CATALOG;
+        int desk = hoof_town_desk(s->x, s->y);
         int visiting = (p==HOOF_PLACE_MARKET && (market||action==HOOF_ACT_SHOP)) ||
-                       (p==HOOF_PLACE_LAB && (lab||action==HOOF_ACT_WORK_PRACTICE));
+                       (p==HOOF_PLACE_LAB && (lab||action==HOOF_ACT_WORK_PRACTICE)) ||
+                       /* The grocer: the market's provisions trips; the
+                        * clinic: a personal care day. */
+                       (desk==HOOF_DESK_GROCER && (action==HOOF_ACT_SHOP||action==HOOF_ACT_BULK_SHOP)) ||
+                       (desk==HOOF_DESK_CLINIC && action==HOOF_ACT_PERSONAL_CARE);
         if (!visiting && (p!=HOOF_PLACE_HOME || market || lab)) return 0;
         /* Offsite shopping/work is a real featured activity for the visitor.
          * Stage participation privately, then retain their actual location;

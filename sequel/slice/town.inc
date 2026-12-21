@@ -245,6 +245,16 @@ int hoof_town_lake_depth(int x, int y)
     return HOOF_LAKE_BED * t / 4096;
 }
 
+int hoof_town_desk(int x, int y)
+{
+    const char *p = hoof_town_place(x, y);
+    if (!p) return HOOF_DESK_NONE;
+    if (!strcmp(p, "STORES")) return HOOF_DESK_GROCER;
+    if (!strcmp(p, "CLINIC")) return HOOF_DESK_CLINIC;
+    if (!strcmp(p, "PARKS")) return HOOF_DESK_PARKS;
+    return HOOF_DESK_NONE;
+}
+
 const char *hoof_town_place(int x, int y)
 {
     int d = hoof_town_district(x, y);

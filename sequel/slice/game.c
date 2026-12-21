@@ -1126,6 +1126,13 @@ static void field_hud(HoofSlicePlace p, int stage, HoofCaseStep step, int sing, 
         plat_text(5,140,HOOF_A_KEY " Home plans: meals, care, supplies",PAPER);
     } else if (p == HOOF_PLACE_LAB && game.relief.stage == HOOF_RELIEF_FILED) {
         plat_text(5,140,HOOF_A_KEY " Work desk: paid shift or practice",PAPER);
+    } else if (p == HOOF_PLACE_NONE && hoof_town_desk(game.x, game.y) != HOOF_DESK_NONE) {
+        int desk = hoof_town_desk(game.x, game.y);
+        plat_text(5,140,game.relief.stage!=HOOF_RELIEF_FILED ?
+            (desk==HOOF_DESK_PARKS ? "Parks Office: relief orders." : "Opens after the relief order.") :
+            desk==HOOF_DESK_GROCER ? HOOF_A_KEY " Stores: provisions" :
+            desk==HOOF_DESK_CLINIC ? HOOF_A_KEY " Clinic: personal care day" :
+            "Parks Office: order on file.",PAPER);
     } else if (p == HOOF_PLACE_MARKET) {
         plat_text(5,140,game.relief.stage==HOOF_RELIEF_FILED?
             HOOF_A_KEY " Market: choose a food basket":"Market opens after the relief order.",PAPER);
@@ -2486,6 +2493,15 @@ void hoof_game_tick(uint32_t buttons)
             else hoof_platform_log("Hoof: peg watch opened");
         } else if (pressed & BTN_A) {
             if (at_bandstand(p)) open_studio();
+            else if(game.relief.stage==HOOF_RELIEF_FILED && p==HOOF_PLACE_NONE &&
+                    hoof_town_desk(game.x,game.y)==HOOF_DESK_GROCER)
+                open_home_day(HOOF_HOME_MARKET);
+            else if(game.relief.stage==HOOF_RELIEF_FILED && p==HOOF_PLACE_NONE &&
+                    hoof_town_desk(game.x,game.y)==HOOF_DESK_CLINIC)
+                open_home_day(HOOF_HOME_MORE);
+            else if(p==HOOF_PLACE_NONE && hoof_town_desk(game.x,game.y)!=HOOF_DESK_NONE &&
+                    game.relief.stage!=HOOF_RELIEF_FILED)
+                tell("Open after the relief order is filed.");
             else if(game.relief.stage==HOOF_RELIEF_FILED &&
                 (p==HOOF_PLACE_HOME||p==HOOF_PLACE_MARKET||p==HOOF_PLACE_LAB))
                 open_home_day(p==HOOF_PLACE_MARKET?HOOF_HOME_MARKET:

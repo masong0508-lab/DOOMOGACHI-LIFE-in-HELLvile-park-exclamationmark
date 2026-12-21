@@ -31,6 +31,11 @@ const char *hoof_town_district_name(int district);
 /* The kit place, street or district at a position outside the park, or
  * NULL inside it (the game names its own stations). */
 const char *hoof_town_place(int x, int y);
+/* Town desks that take a household errand (docs/sequel/OPEN_WORLD.md):
+ * the grocer sells the market's provisions, the Two-Door Clinic hosts a
+ * personal care day, the Parks Office takes the filed relief receipt. */
+enum { HOOF_DESK_NONE, HOOF_DESK_GROCER, HOOF_DESK_CLINIC, HOOF_DESK_PARKS };
+int hoof_town_desk(int x, int y);
 
 /* The building kit. A footprint in whole cells, inset 5 units from its
  * cell edges. Storeys are 60 units. The roof follows docs/ROOFS.md: a
