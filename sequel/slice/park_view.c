@@ -1846,6 +1846,43 @@ static const DoomoImage *walker_pose(const DoomoImage *src)
     return &pose;
 }
 
+/* A resident on the street (town.h's crowd): the game's 16x24 chibi,
+ * shrunk with distance into a buffer of its own (kept while the pose and
+ * size hold, so ports that cache images by uid do not re-upload). Never
+ * nearer the lens than the walker, so it never grows past its art. */
+#ifdef DOOMO_PLATFORM_GBA
+enum { CROWD_BUFFERS = 1 };   /* the GBA draws each image at once: one scratch */
+#else
+enum { CROWD_BUFFERS = HOOF_CROWD_MAX };
+#endif
+static void crowd_figure(unsigned figure)
+{
+    static struct { uint32_t source; DoomoImage image; uint8_t pixels[16*24]; } fit[CROWD_BUFFERS];
+    const HoofCrowdFigure *c = &hoof_crowd[figure];
+    unsigned k = figure % CROWD_BUFFERS;
+    const DoomoImage *src = c->pose;
+    int depth = camera_y-c->y;
+    if (figure >= HOOF_CROWD_MAX || !src || src->w != 16 || src->h != 24 || depth < ARM || depth > FAR_Z) return;
+    int w = (16*ARM+depth/2)/depth, h = (24*ARM+depth/2)/depth;
+    if (c->kid) { w = w*4/5; h = h*4/5; }
+    if (w < 2 || h < 3) return;
+    Point feet = project(c->x,c->y,hoof_slice_ground(c->x,c->y));
+    if (feet.x+w/2 < 0 || feet.x-w/2 >= WIDTH || feet.y <= TOP || feet.y-h >= BOTTOM) return;
+    if (depth < 400) contact_shadow(c->x,c->y,7,3);
+    if (w == 16 && h == 24) { plat_image(feet.x-8,feet.y-24,src,1,c->flip ? IMG_FLIPX : 0,0); return; }
+    if (CROWD_BUFFERS == 1 || fit[k].image.w != w || fit[k].image.h != h || fit[k].source != src->uid) {
+        uint8_t column[16];
+        for (int i = 0; i < w; ++i) column[i] = (uint8_t)(((2*i+1)*16)/(2*w));
+        for (int j = 0; j < h; ++j) {
+            const uint8_t *row = src->pix + ((2*j+1)*24/(2*h))*16;
+            for (int i = 0; i < w; ++i) fit[k].pixels[j*w+i] = row[column[i]];
+        }
+        fit[k].image = (DoomoImage){w,h,fit[k].pixels,doomo_image_new_uid()};
+        fit[k].source = src->uid;
+    }
+    plat_image(feet.x-w/2,feet.y-h,&fit[k].image,1,c->flip ? IMG_FLIPX : 0,0);
+}
+
 /* Put the axles, pot, lid and handle in world space. Long axis follows
  * travel; the cart and its escort can pass in front of each other. */
 static void broth_cart(int x, int y, int facing)
@@ -1900,7 +1937,8 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
     int ground = hoof_slice_ground(x,y);
     camera_z = ((camera_x == target_x && camera_y == target_y) ? ground :
                 hoof_slice_ground(camera_x-SHOULDER,camera_y-cam_arm)) + cam_height;
-    int dusk = call_stage == HOOF_CALL_EN_ROUTE || (play && play->mode==FIREFLIES);
+    int dusk = call_stage == HOOF_CALL_EN_ROUTE || (play && play->mode==FIREFLIES)
+        || ((!play || play->mode == FREE_WALK) && hoof_life_light() >= HOOF_LIGHT_DUSK);
     park_light_begin(dusk);
     if (dusk) {
         resident = hoof_park_evening_pose(resident);
@@ -1918,8 +1956,8 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
     WINDOW_ORIGIN;
     int first = max(wr,(camera_y-FAR_Z)/CELL);
     int last = min(wr+WIN_H-1,(near_y-1)/CELL);
-    enum { PORCH, CART, WALKER, TARGET };
-    struct Figure { int x, y, kind; } figures[3+PLAY_TARGETS];
+    enum { PORCH, CART, WALKER, TARGET, CROWD = TARGET+PLAY_TARGETS };
+    struct Figure { int x, y, kind; } figures[3+PLAY_TARGETS+HOOF_CROWD_MAX];
     int count=0;
     if (housemate) figures[count++] = (struct Figure){anchor[HOOF_PLACE_HOME][0]+37,
                                                        anchor[HOOF_PLACE_HOME][1]-22,PORCH};
@@ -1929,6 +1967,8 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
         const ParkTarget *t=&play->targets[i];
         if (t->live) figures[count++]=(struct Figure){t->x,t->y,TARGET+i};
     }
+    for (unsigned i=0;i<hoof_crowd_count && i<HOOF_CROWD_MAX;++i)
+        figures[count++] = (struct Figure){hoof_crowd[i].x,hoof_crowd[i].y,CROWD+(int)i};
     figures[count++] = (struct Figure){x,y,WALKER};
     for (int i=1;i<count;++i) {
         struct Figure f=figures[i];
@@ -2002,6 +2042,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
                 verge_y = -1;
             }
             if (f.kind == PORCH) porch_resident(housemate,f.x,f.y);
+            else if (f.kind >= CROWD) crowd_figure((unsigned)(f.kind-CROWD));
             else if (f.kind >= TARGET) target_art(&play->targets[f.kind-TARGET],play,f.kind-TARGET);
             else if (f.kind == CART) broth_cart(f.x,f.y,facing);
             else {

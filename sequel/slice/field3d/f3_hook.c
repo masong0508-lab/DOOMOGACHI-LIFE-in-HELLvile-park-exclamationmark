@@ -36,7 +36,8 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int supplied, unsi
         f3_view_pending = 0;
         return;
     }
-    int dusk = call_stage == HOOF_CALL_EN_ROUTE || (play && play->mode == FIREFLIES);
+    int dusk = call_stage == HOOF_CALL_EN_ROUTE || (play && play->mode == FIREFLIES)
+        || ((!play || play->mode == FREE_WALK) && hoof_life_light() >= HOOF_LIGHT_DUSK);
     if (dusk) {
         resident = hoof_park_evening_pose(resident);
         housemate = hoof_park_evening_pose(housemate);

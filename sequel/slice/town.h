@@ -73,4 +73,74 @@ const HoofProp *hoof_town_prop(unsigned i);
  * down to HOOF_LAKE_BED in open water) and the water surface. */
 enum { HOOF_LAKE_SURFACE = -6, HOOF_LAKE_BED = -18 };
 int hoof_town_lake_depth(int x, int y);
+
+/* ---- Town life (docs/sequel/OPEN_WORLD.md 7.2; town_life.inc) ----------
+ * Everything here is a pure function of the life clock, the day counter
+ * and a position: no allocation, no per-frame state, so every port shows
+ * the same town at the same moment.
+ *
+ * The life clock counts field ticks (30 a second). It stands still until
+ * the walker first moves, so a fresh still view redraws identically; the
+ * game advances it each field tick after that. A game minute is one
+ * second: the outdoor day starts at 08:00 and dusk falls after ten
+ * minutes of walking. The day counter (the household's home day) picks
+ * the weather. */
+extern uint32_t hoof_life_tick;
+extern uint32_t hoof_life_day;
+extern uint8_t hoof_life_awake;
+enum { HOOF_LIFE_TICKS_PER_MIN = 30, HOOF_LIFE_START_MIN = 8 * 60 };
+void hoof_life_advance(void);                   /* one field tick */
+int hoof_life_minute(void);                     /* minute of the day, 0..1439 */
+/* Light: day, the warm low sun (morning and evening), dusk, night. */
+enum { HOOF_LIGHT_DAY, HOOF_LIGHT_LOW_SUN, HOOF_LIGHT_DUSK, HOOF_LIGHT_NIGHT };
+int hoof_life_light(void);
+/* The sun's ground shadow offset for a 64-unit object (long at low sun,
+ * none at night): dx east, dy south, in units. */
+void hoof_life_shadow(int *dx, int *dy);
+enum { HOOF_WEATHER_CLEAR, HOOF_WEATHER_RAIN, HOOF_WEATHER_FOG, HOOF_WEATHER_WIND };
+int hoof_life_weather(void);
+/* Wind sway, -4..4 units, for a thing at (x, y) (stronger on wind days). */
+int hoof_life_sway(int x, int y);
+/* A stable hash of a position (variation in the kit and the trees). */
+uint32_t hoof_town_hash(int x, int y);
+
+/* Residents on the streets. A walker keeps an errand route between two
+ * places (a home and a shop, the clinic, the ferry, the chapel, the park)
+ * and keeps its own hours. Busy streets have more walkers, busy hours
+ * more out, the night few. A kid walker only goes out by day, at the side
+ * of a grown-up walker (the cute filter: docs/sequel/OPEN_WORLD.md 7.2). */
+enum { HOOF_LIFE_WALKERS = 62 };
+typedef struct {
+    int16_t x, y;      /* town units, feet */
+    uint8_t dir;       /* 0 south, 1 west, 2 east, 3 north (pose rows) */
+    uint8_t phase;     /* chibi walk frame: 0 standing, 1 and 3 steps */
+    uint8_t kid;       /* a child walking beside a grown-up */
+    uint8_t slot;      /* the walker's index */
+} HoofWalker;
+/* The resident each walker is: roster ids (0..999) the game picks once
+ * (grown-ups for grown-up slots, children for kid slots). */
+extern uint16_t hoof_life_cast[HOOF_LIFE_WALKERS];
+int hoof_life_walker_is_kid(unsigned i);
+/* Where walker i is now; 0 when indoors (out of hours or bad weather). */
+int hoof_life_walker(unsigned i, HoofWalker *out);
+unsigned hoof_life_out_count(void);             /* walkers out now */
+/* Walkers are listed route by route. Does route r meet the box x0..x1,
+ * y0..y1? (its bounds: cheap, so a renderer skips far routes whole) */
+unsigned hoof_life_walker_route(unsigned i);
+int hoof_life_route_meets(unsigned r, int x0, int y0, int x1, int y1);
+/* Route checks for the tests: segment s of route r (0 past the end). */
+unsigned hoof_life_route_count(void);
+int hoof_life_route_point(unsigned r, unsigned k, int *col, int *row);
+
+/* The walkers a renderer draws this frame (the game fills it before each
+ * field view: capped per port, nearest kept, in walker order). */
+struct DoomoImage;
+enum { HOOF_CROWD_MAX = 12 };
+typedef struct {
+    int16_t x, y;
+    const struct DoomoImage *pose;   /* a 16x24 chibi, the game's own art */
+    uint8_t flip, kid;
+} HoofCrowdFigure;
+extern HoofCrowdFigure hoof_crowd[HOOF_CROWD_MAX];
+extern unsigned hoof_crowd_count;
 #endif

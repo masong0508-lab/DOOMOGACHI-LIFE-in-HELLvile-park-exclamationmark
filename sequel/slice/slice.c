@@ -29,6 +29,7 @@ static const uint16_t places[HOOF_PLACES][2] = {
 };
 
 #include "town.inc"
+#include "town_life.inc"
 
 /* The town map: void (no chunk built) is a wall for walking. */
 char hoof_slice_tile(unsigned x, unsigned y)

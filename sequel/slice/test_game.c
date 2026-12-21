@@ -69,6 +69,11 @@ void hoof_ground_draw(const DoomoOverworldView *view) { (void)view; }
 
 void textures_init(void) {}
 uint32_t doomo_image_new_uid(void) { static uint32_t uid; return ++uid; }
+/* No roster here: the town crowd (crowd.inc) finds no citizens and paints nothing. */
+const DoomoResident *roster_premade(int id) { (void)id; return NULL; }
+int roster_premade_record(int id, DoomoResident *out) { (void)id; memset(out,0,sizeof *out); return 0; }
+void res_look(const DoomoResident *r, DoomoLook *out) { (void)r; memset(out,0,sizeof *out); }
+uint32_t gene_get(const uint8_t *gene, int field) { (void)gene; (void)field; return 0; }
 static unsigned body_renders;
 static int body_y;
 void bodyspr_render(const DoomoLook *look,int status,int dir,int frame,uint8_t *out)

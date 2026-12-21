@@ -304,6 +304,7 @@ static DoomoLook resident_look(int id, unsigned outfit)
 }
 
 #include "character.inc"
+#include "crowd.inc"
 static unsigned fitting_revision;
 
 static void prepare_resident(int id, unsigned outfit)
@@ -1188,6 +1189,7 @@ static void field(int x, int y, int lift)
         motion.dx=step_x;
         motion.dy=step_y;
         hoof_park_phase((unsigned)stride);
+        crowd_prepare(x, y, game.call.stage == HOOF_CALL_EN_ROUTE || hoof_life_light() >= HOOF_LIGHT_DUSK);
         hoof_park_view(x, y, body, game.relief.stage >= HOOF_RELIEF_DELIVERED,
             game.plates.stage, game.call.stage,
             game.call.stage == HOOF_CALL_EN_ROUTE && game.call.escort == actor()+1, facing,
@@ -1196,6 +1198,7 @@ static void field(int x, int y, int lift)
     }
 #ifdef DOOMO_PLATFORM_GBA
     hoof_park_hud_kept = 0;
+    if (!overview) crowd_paint_slices();
     if (!kept) {
         for (unsigned i = 0; i < hud_n; ++i) {
             const HudOp *o = &hud_ops[i];
@@ -2186,6 +2189,7 @@ static void walk(uint32_t pad)
         stride = (stride + 1) & 31;
         step_x = game.x - old_x;
         step_y = game.y - old_y;
+        hoof_life_awake = 1;   /* the town wakes with the first step */
     } else stride = 0;
 }
 
@@ -2286,6 +2290,8 @@ void hoof_game_tick(uint32_t buttons)
 #endif
     if (notice_ticks) --notice_ticks;
     if (page == FIELD) {
+        hoof_life_day = game.world.home.day;
+        if (!overview) hoof_life_advance();
         if (field_air) --field_air;
         if (field_dash) --field_dash;
         if (field_cool) --field_cool;

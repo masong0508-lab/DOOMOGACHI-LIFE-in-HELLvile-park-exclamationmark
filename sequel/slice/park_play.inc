@@ -513,6 +513,7 @@ static void draw_play(int halfway)
 #else
     (void)halfway;
 #endif
+    hoof_crowd_count = 0;   /* the park games keep the lawn to themselves */
     hoof_park_view(scene->x,scene->y,pose,0,0,0,0,play.dir,NULL,scene,lift);
     plat_rect(0,0,240,15,INK);
     plat_text(5,4,sports[play.mode],MINT);

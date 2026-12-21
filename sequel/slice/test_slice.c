@@ -3,6 +3,7 @@
 #include "test_slice_legacy.h"
 #include <limits.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 static unsigned checks, failures;
@@ -914,10 +915,62 @@ static void town_walks(void)
     }
 }
 
+/* Town life (town.h): every errand route runs along rows and columns of
+ * walkable ground; a walker stays on walkable ground at every tick; the
+ * streets are busier at noon than at night; kids are out only by day,
+ * beside a grown-up; the same clock always gives the same town. */
+static int walkable_tile(char t) { return t != '#' && t != '~' && t != 'B' && t != 'T' && t != ' '; }
+static void town_life(void)
+{
+    for (unsigned r = 0; r < hoof_life_route_count(); ++r) {
+        int c0, r0, c1, r1;
+        CHECK(hoof_life_route_point(r, 0, &c0, &r0));
+        CHECK(walkable_tile(hoof_town_tile(c0, r0)));
+        for (unsigned k = 1; hoof_life_route_point(r, k, &c1, &r1); ++k) {
+            CHECK(c0 == c1 || r0 == r1);
+            int dc = c1 > c0 ? 1 : c1 < c0 ? -1 : 0, dr = r1 > r0 ? 1 : r1 < r0 ? -1 : 0;
+            for (int c = c0, rr = r0;; c += dc, rr += dr) {
+                if (!walkable_tile(hoof_town_tile(c, rr))) printf("route %u cell %d,%d '%c'\n", r, c, rr, hoof_town_tile(c, rr));
+                CHECK(walkable_tile(hoof_town_tile(c, rr)));
+                if (c == c1 && rr == r1) break;
+            }
+            c0 = c1; r0 = r1;
+        }
+    }
+    uint32_t keep_tick = hoof_life_tick, keep_day = hoof_life_day;
+    unsigned noon = 0, night = 0;
+    hoof_life_day = 0;
+    for (uint32_t t = 0; t < 24u * 60u * HOOF_LIFE_TICKS_PER_MIN; t += 97) {
+        hoof_life_tick = t;
+        int m = hoof_life_minute();
+        for (unsigned i = 0; i < HOOF_LIFE_WALKERS; ++i) {
+            HoofWalker w, again;
+            if (!hoof_life_walker(i, &w)) continue;
+            CHECK(hoof_life_walker(i, &again) && !memcmp(&w, &again, sizeof w));
+            char tl = hoof_town_tile(w.x / 64, w.y / 64);
+            if (!walkable_tile(tl)) printf("walker %u at %d,%d '%c' t=%u\n", i, w.x, w.y, tl, (unsigned)t);
+            CHECK(walkable_tile(tl) && w.dir < 4 && w.phase < 4);
+            if (w.kid) {
+                HoofWalker lead;
+                CHECK(m >= 9 * 60 && m < 17 * 60 && hoof_life_walker(i - 1, &lead) && !lead.kid);
+                CHECK(abs(lead.x - w.x) + abs(lead.y - w.y) < 64);
+            }
+        }
+        if (m / 60 == 12) noon = noon > hoof_life_out_count() ? noon : hoof_life_out_count();
+        if (m / 60 == 2) night = night > hoof_life_out_count() ? night : hoof_life_out_count();
+    }
+    CHECK(noon >= 30 && night <= 4 && noon > 4 * night + 10);
+    for (uint32_t d = 0; d < 64; ++d) {
+        hoof_life_day = d;
+        CHECK(hoof_life_weather() <= HOOF_WEATHER_WIND && (d >= 2 || hoof_life_weather() == HOOF_WEATHER_CLEAR));
+    }
+    hoof_life_tick = keep_tick; hoof_life_day = keep_day;
+}
+
 int main(void)
 {
     creators();
-    opening(); journey(0); journey(1); boundaries(); terrain(); objective_bearings(); survey_approach(); second_collector(); evidence_credits(); wardrobe_records(); malformed(); town_walks();
+    opening(); journey(0); journey(1); boundaries(); terrain(); objective_bearings(); survey_approach(); second_collector(); evidence_credits(); wardrobe_records(); malformed(); town_walks(); town_life();
     printf("Hoof footprint journey: %u checks, %u failures\n", checks, failures);
     return failures != 0;
 }
