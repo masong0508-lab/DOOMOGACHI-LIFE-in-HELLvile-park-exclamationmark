@@ -133,3 +133,10 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
   O_MARKET, STATIC_TRIS 36,000 PS2 / 24,880 DC, OBJECTS 2,400 / 1,680), `field3d/f3_tex.c` (sign atlas
   128x128: park words keep their texels), `sequel/ports/ps1/field3d/p3_hook.c` (soft field outside the
   park). See docs/sequel/OPEN_WORLD.md.
+* 2026-12-21 (Claude, Hoof terrain 7.1): shared files touched: `sequel/slice/park_view.c` (a `hill[][]`
+  window table, `hill_blocks`/`hill_face` in the terrain pass, hedge runs split by height, town hedgerow
+  trees every other cell, the window refills on a terrain generation change), `town_view.inc` (props
+  lifted onto the ground by lowering `camera_z` around them), `field3d/f3_town.inc` (`hilly`, the
+  Dreamcast `town_block`, props/trees at `ground()`, hedges split, slots reset on a new landform, a debug
+  print under `F3_SLOT_DEBUG`), `field3d/f3_field.c` (PS2 slot caps 10,000 triangles / 320 objects;
+  Dreamcast 240 objects). The 7.2 stream may change looks freely; heights must stay `hoof_slice_ground`.

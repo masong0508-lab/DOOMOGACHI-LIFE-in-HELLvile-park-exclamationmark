@@ -240,6 +240,35 @@ dips and banks of the town, so no two games share the same ground. The plan:
   on each). A sweep of seeds must pass the rules above: no step in a street beyond the slope limit,
   every building pad level, every story place at its authored height, every district reachable.
 
+#### 7.1 built (December 21, phase 3)
+
+- **Seed.** `HoofSlice.terrain_seed`, given when a story that was never saved first enters the
+  field (from the frame count at that moment). Saves keep it under a new `HFXU` tag (HFXT with
+  the four IDs packed one byte each and the seed after them). Saves made before keep seed 0 and
+  their ground exactly; the late-game fixture re-encodes to its original bytes.
+- **Generator** (`town.inc`, integer only). A corner cache (4 KB) rebuilt from the seed: a
+  chamfer distance to held ground (streets, paving, pads, water, void, the whole park), two
+  octaves of value noise on an 8- and 4-corner lattice, an amplitude blended between district
+  centres (Market Row 32, Ferry Lane 56, the Mere 88, East Fields 120 units), eased in over six
+  corners, whole steps of four units. `hoof_slice_ground` adds it, so walking, props and every
+  renderer follow the same hills. Setup: about 0.2 s once on the GBA (entering a new story).
+- **Rules, checked over 400 seeds** (`test_slice`): park, story anchors, streets, paving, pads
+  and water at authored height; worst step 24 units between neighbouring corners (about 20
+  degrees); highest hill 72; every seed hilly; the same seed always gives the same hash.
+- **Cross-port hash.** Each port logs `Hoof: terrain seed=... hash=...`. Host, GBA, PS1, PS2
+  previews and the Dreamcast host test agree for every seed tried (d1308195, f6ed96f6, 565e0810,
+  4cf932c6, 99b27a1e, 4b90d777, c0ffee, 64c4b906).
+- **Renderers.** Software field: hill grass as one face per two-by-two block (a cell at a time
+  where a block mixes ground), far off only the shaded slopes; hedges split where heights
+  change; town hedgerows keep a tree every other cell; props and street trees stand on the hill.
+  field3d: hill cells shaped (PS2 two by two a cell; Dreamcast blocks of two cells), props and
+  trees on the hill, districts rebuilt when the landform changes; previews and the Dreamcast
+  host test run two seeds and fail if a pool fills.
+- **Worst seed** (4b90d777, the hilliest of 2,000): GBA every walking leg 29.8-30.0 drawn fps
+  except the east-gate approach at 28.9; PS1 30.00 on every leg; Dreamcast over 200 seeds the
+  largest district is 5,040 triangles (cap 5,200) and 194 objects (cap 240); PS2 largest 7,501
+  (cap 10,000).
+
 ### 7.2 Livelier and less like a tile editor (owner, December 21)
 
 The owner's note: the world should look less like a tile-based RPG Maker game. What gives that
