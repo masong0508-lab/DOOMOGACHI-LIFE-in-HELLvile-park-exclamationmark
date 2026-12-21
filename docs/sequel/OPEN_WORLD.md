@@ -135,4 +135,42 @@ window; field3d town building; the PS1 GTE fallback; HUD place names; tests for 
 between districts and for old saves. Verify on GBA (both views), PS2 host GS, Dreamcast
 Flycast and PCSX-Redux.
 
-Results are recorded in section 5 when phase 1 lands.
+Results are recorded in section 5.
+
+## 5. Phase 1 results (December 21, 2026)
+
+Built:
+
+- `sequel/slice/town.h`, `town.inc` (included by `slice.c`): the 3x3 chunk grid, Market Row
+  and the Mere as ROM maps, 13 kit buildings, 25 props, lake depth, place names. Gates in the
+  park hedge: east at the avenue (row 13), south at column 13 with a new path.
+- Software field (`park_view.c`, `town_view.inc`): a sliding 24x18 window (no new arrays; it
+  is the park while the park is in view, so park frames are unchanged), the kit, lamps,
+  benches, gateposts, deck rails, lake water, road kerbs and centre line, kit roof shadows.
+- 3D field (`field3d/f3_town.inc`): the town built once with the park on the PS2 and the
+  Dreamcast; the sign atlas gains the town's words; figures stand on decks.
+- PS1 GTE field (opt-in): outside the park it hands over to the software field.
+- The HUD names the place (HIGH STREET, CLOCK SQUARE, BAKERY, FOOTBRIDGE, PROMENADE...).
+  The map view shows the district you stand in.
+
+Budgets and measurements (emulators):
+
+| Port | Walk | Memory |
+|---|---|---|
+| GBA (mGBA harness) | Park legs 30.0 drawn fps, as before (avenue work 31.8 ms, 1.1 ms over the old build). High street, square and promenade 29.3-30.0. The gate approach (x 1344-1600, park and street both in view) draws 22.6 fps: the open item for phase 2. Window shifts cost up to about 20 ms once. | EWRAM `.bss` 212,996 B (+2.7 KB: 128 cast patches). IWRAM unchanged. |
+| PS1 soft (PCSX-Redux) | Same walk: park 22.8 fps (base 23.1), street 23.0, the Mere 23.2 (base build, same script: 22.2-24.3). | 875 KB below the stack top. |
+| PS2 GS (host GS) | 35 previews, all within 12,000 triangles a view; town views 1,036-8,298. | 31,628 static triangles (cap 36,000), 272 KiB textures. |
+| Dreamcast PVR (Flycast) | Town walk: 301 ticks every 600 frames, worst work 29.8 ms, 0 ticks over 33.3 ms. | 24,730 static triangles (cap 24,880); mesh BSS under the 3.5 MiB gate. |
+
+Saves: positions are town positions; old saves load (GBA journey with old ROM flash, PS2 and
+host fixtures, `test_slice` town save round trip).
+
+## 6. Next phases
+
+- Phase 2: GBA gate approach back to 30 fps (cull kit walls hidden behind nearer ones, or a
+  cheaper far kit); field3d per-chunk slots rebuilt over several frames, so the world can grow
+  past one static pool; the PS1 GTE field rebuilt per chunk; Ferry Lane and East Fields; a
+  saved "places seen" byte under a new extension tag; errands that use the shops (bulk shop at
+  the grocer, care days at the clinic, the Parks Office for the order).
+- Phase 3: Survey Wood and the river row (the laundry slip, the mill bridge, the far bank and
+  the disused landing), residents walking the streets, far-chunk skyline cards on the GBA.

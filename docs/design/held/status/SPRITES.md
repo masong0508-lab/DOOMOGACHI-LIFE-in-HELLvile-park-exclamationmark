@@ -126,3 +126,10 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
   the Dreamcast: about a fifth fewer triangles, under 100 pixels differ per view at silhouette ties), and
   `game_main.c` gives up the odd field when a tick's frame ran past it. On Play! the disc walk reaches
   x=380 (100%) and the full disc test passes on the GS disc; CI runs it on both discs. Emulator only.
+* 2026-12-21 (Claude, Hoof open town): shared renderer files touched: `sequel/slice/park_view.c` (a
+  sliding town window: TILE/HEIGHT/NEXT macros with a local origin, `follow_window`, `town_view.inc`),
+  `park_shadow.inc` (128 cast patches, town tiles), `field3d/f3_field.c` (town-size tile array, outer
+  ground and woodland around the town grid, `f3_town.inc`, `stand()` for decks, a camera-inside cull for
+  O_MARKET, STATIC_TRIS 36,000 PS2 / 24,880 DC, OBJECTS 2,400 / 1,680), `field3d/f3_tex.c` (sign atlas
+  128x128: park words keep their texels), `sequel/ports/ps1/field3d/p3_hook.c` (soft field outside the
+  park). See docs/sequel/OPEN_WORLD.md.
