@@ -197,8 +197,9 @@ software field (it is opt-in; its tables need the same slots).
 | Port | Phase 2 measurements |
 |---|---|
 | GBA | Phase 1 walk, ten legs: every leg 29.8-30.1 drawn fps (gate approach 22.6 -> 30.0; avenue work 31.8 -> 29.2 ms); worst frame 35.8 ms (was 53). Ferry Lane and East Fields legs 29.8-30.0. EWRAM `.bss` 219,732 B. |
-| PS2 GS | Park 20,422 triangles (cap 22,000); largest district 5,573 (slot cap 8,000); 42 previews within budget. |
-| Dreamcast PVR | Park 16,202 triangles (cap 16,400); largest district 4,638 (slot cap 5,200); mesh BSS 3,641,868 of 3,670,016 B. |
+| PS2 GS | Park 20,422 triangles (cap 22,000); largest district 5,613 (slot cap 8,000), 140 objects (range 260); 42 previews within budget. |
+| Dreamcast PVR | Park 16,202 triangles (cap 16,400); largest district 4,678 (slot cap 5,200), 123 objects (range 180); mesh BSS 3,641,936 of 3,670,016 B. Flycast walks through all five districts: 301 ticks every 600 frames, no tick over 33.3 ms (worst 33.2 ms). |
+| PS1 soft | Ferry Lane and East Fields walk 30.00 fps on every leg; `test_card.py` 38 boots, 30.00 fps on its five screens. |
 
 ## 7. Next phases
 
