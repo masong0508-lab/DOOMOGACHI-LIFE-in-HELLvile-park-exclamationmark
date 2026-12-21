@@ -456,7 +456,7 @@ static void boundaries(void)
     reject_action(&s, HOOF_ACT_KIT, UINT32_MAX);
     walk(&s,224,832);
     reject_move(&s,0,-1);
-    CHECK(hoof_slice_tile(UINT_MAX,3) == '#' && hoof_slice_tile(2,HOOF_SLICE_H) == '#');
+    CHECK(hoof_slice_tile(UINT_MAX,3) == '#' && hoof_slice_tile(2,HOOF_TOWN_H) == '#' && hoof_slice_tile(2,HOOF_SLICE_H-1) == '#');
     hoof_slice_new(&s);
     s.world.home.materials = 13;
     reject_action(&s, HOOF_ACT_KIT, 1);

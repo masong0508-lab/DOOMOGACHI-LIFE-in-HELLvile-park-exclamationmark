@@ -91,9 +91,11 @@ enum { WIN_W = HOOF_SLICE_W, WIN_H = HOOF_SLICE_H };
 static int win_c, win_r, win_loaded;
 static char tile[WIN_H][WIN_W];
 static int8_t height[WIN_H + 1][WIN_W + 1];
-#define TILE(r,c) tile[(r)-win_r][(c)-win_c]
-#define HEIGHT(r,c) height[(r)-win_r][(c)-win_c]
-#define NEXT(r,c) next_column[(r)-win_r][(c)-win_c]
+/* Functions that use these copy the origin once: WINDOW_ORIGIN. */
+#define WINDOW_ORIGIN const int wc = win_c, wr = win_r
+#define TILE(r,c) tile[(r)-wr][(c)-wc]
+#define HEIGHT(r,c) height[(r)-wr][(c)-wc]
+#define NEXT(r,c) next_column[(r)-wr][(c)-wc]
 /* Each link includes its own column when that cell has something to draw. */
 typedef struct {
     uint8_t surface, shrub;
@@ -111,6 +113,7 @@ static int grass_tuft(int x, int y) { return (x * 11 + y * 7) % 5 == 0; }
 
 static int shrub(int col, int row)
 {
+    WINDOW_ORIGIN;
     char t = TILE(row,col);
     if (t == 'T') return 1;
     if (t != '#') return 0;
@@ -144,10 +147,11 @@ static void town_window_items(void);
 static void load_window(int c0, int r0)
 {
     win_c = c0; win_r = r0; win_loaded = 1;
+    WINDOW_ORIGIN;
     for (int y = 0; y <= WIN_H; ++y) {
         for (int x = 0; x <= WIN_W; ++x)
-            height[y][x] = hoof_slice_ground((win_c + x) * CELL, (win_r + y) * CELL);
-        if (y < WIN_H) hoof_town_row(win_c, win_r + y, WIN_W, tile[y]);
+            height[y][x] = hoof_slice_ground((wc + x) * CELL, (wr + y) * CELL);
+        if (y < WIN_H) hoof_town_row(wc, wr + y, WIN_W, tile[y]);
     }
     /* Flat, unmarked grass already has the background color. Index painted
      * ground and hedge cells separately so both passes can skip directly
@@ -156,14 +160,14 @@ static void load_window(int c0, int r0)
         Column next = {WIN_W, WIN_W, WIN_W, 0, 0};
         next_column[y][WIN_W] = next;
         /* grass_tuft without a division: (11x + 7y) % 5 == (x + 2y) % 5. */
-        int tuft = (win_c + WIN_W - 1 + 2 * (win_r + y)) % 5;
+        int tuft = (wc + WIN_W - 1 + 2 * (wr + y)) % 5;
         for (int x = WIN_W - 1; x >= 0; --x, tuft = tuft ? tuft - 1 : 4) {
             char t = tile[y][x];
             int h = height[y][x];
             int level = h == height[y][x+1] && h == height[y+1][x] && h == height[y+1][x+1];
             if ((t != '.' && t != '#' && t != 'T' && t != ' ' && t != 'B') || (t == '.' && !tuft) || !level)
                 next.surface = x;
-            if (shrub(win_c + x, win_r + y)) next.shrub = x;
+            if (shrub(wc + x, wr + y)) next.shrub = x;
             /* Equal-height, equally painted tiles share the exact projected
              * edge. Only their outer edges need scan conversion. */
             uint8_t adjacent = next.paint;
@@ -171,7 +175,7 @@ static void load_window(int c0, int r0)
             if (x+1 == WIN_W || !level || !next.paint || next.paint != adjacent ||
                 h != height[y][x+2] || h != height[y+1][x+2])
                 next.last_surface = x;
-            int gx = (win_c + x) * CELL, gy = (win_r + y) * CELL;
+            int gx = (wc + x) * CELL, gy = (wr + y) * CELL;
             if (next.paint == COL(PEACH,6))
                 next.mark_height = hoof_slice_ground(gx+19,gy+39);
             else if (t == '~' || t == ':' || t == ',')
@@ -914,10 +918,13 @@ static void pond_strip(int col, int row)
 
 static void terrain_mark(int x, int y)
 {
+    WINDOW_ORIGIN;
     int wx = x*CELL, wy = y*CELL;
     char t = TILE(y,x);
     int z = NEXT(y,x).mark_height;
-    if (t == '=' || t == 'L' || t == 'H' || t == 'M') {
+    if ((t == '=' && (x >= (int)HOOF_SLICE_W || y >= (int)HOOF_SLICE_H)) || t == 'B') {
+        /* Town pavements: plain slabs; the kerbs carry the detail. */
+    } else if (t == '=' || t == 'L' || t == 'H' || t == 'M') {
         /* The avenue has staggered stone joints, the narrower survey paths
          * have individual markers. All marks follow the walking surface. */
         if (y == 13) {
@@ -957,6 +964,7 @@ static void lake_strip(int x, int end, int y, int near_y)
 
 static void terrain(int x, int end, int y, int near_y)
 {
+    WINDOW_ORIGIN;
     int wx = x*CELL, wy = y*CELL, n = wy + CELL;
     char t = TILE(y,x);
     if (t == '~') {
@@ -1014,10 +1022,10 @@ static void terrain(int x, int end, int y, int near_y)
      * Their side edges follow the four sampled elevations into the basin. */
     if (y!=13 && (t==':' || t=='=') && camera_y-wy<335) {
         uint8_t edge=t==':' ? COL(STONE,3) : COL(PEACH,4);
-        if (x>win_c && TILE(y,x-1)!=t)
+        if (x>wc && TILE(y,x-1)!=t)
             face((World){wx,wy,a},(World){wx+5,wy,a+1},
                  (World){wx+5,n,d+1},(World){wx,n,d},edge);
-        if (end+1<win_c+WIN_W && TILE(y,end+1)!=t)
+        if (end+1<wc+WIN_W && TILE(y,end+1)!=t)
             face((World){wx1-5,wy,b+1},(World){wx1,wy,b},
                  (World){wx1,n,c},(World){wx1-5,n,c+1},edge);
         if (y==8 && t==':')
@@ -1032,7 +1040,7 @@ static void terrain(int x, int end, int y, int near_y)
     if (y == 13 && color == COL(PEACH,6)) {
         int start = wx;
         for (int i=x; i<=end; ++i) {
-            char approach = y-1 >= win_r ? TILE(y-1,i) : '#';
+            char approach = y-1 >= wr ? TILE(y-1,i) : '#';
             if (approach == ':' || approach == '=') {
                 if (i*CELL > start) horizontal(start,wy+3,i*CELL,wy+8,a,COL(PEACH,4));
                 start = (i+1)*CELL;
@@ -1607,6 +1615,7 @@ static void hedge_bank(int left, int right, int back, int front, int z)
 
 static void hedge(int west, int east, int row, int player_y)
 {
+    WINDOW_ORIGIN;
     int back=row*CELL+3, front=min(back+CELL-6,camera_y-NEAR_Z);
     int l=west*CELL+2, r=(east+1)*CELL-2;
     int z=HEIGHT(row,west);
@@ -1854,8 +1863,9 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
 #endif
     int near_y = camera_y-NEAR_Z;
     follow_window(x,y);
-    int first = max(win_r,(camera_y-FAR_Z)/CELL);
-    int last = min(win_r+WIN_H-1,(near_y-1)/CELL);
+    WINDOW_ORIGIN;
+    int first = max(wr,(camera_y-FAR_Z)/CELL);
+    int last = min(wr+WIN_H-1,(near_y-1)/CELL);
     enum { PORCH, CART, WALKER, TARGET };
     struct Figure { int x, y, kind; } figures[3+PLAY_TARGETS];
     int count=0;
@@ -1876,13 +1886,13 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
     }
     for (int row = first; row <= last; ++row) {
         int spread = (camera_y-row*CELL)+CELL;
-        int west = max(win_c,(x-spread)/CELL);
-        int east = min(win_c+WIN_W-1,(x+spread)/CELL);
+        int west = max(wc,(x-spread)/CELL);
+        int east = min(wc+WIN_W-1,(x+spread)/CELL);
         if (west > east) continue;
-        for (int col = NEXT(row,west).surface+win_c; col <= east;) {
-            int end = min(east, NEXT(row,col).last_surface+win_c);
+        for (int col = NEXT(row,west).surface+wc; col <= east;) {
+            int end = min(east, NEXT(row,col).last_surface+wc);
             terrain(col, end, row, near_y);
-            col = NEXT(row,end+1).surface+win_c;
+            col = NEXT(row,end+1).surface+wc;
         }
     }
 #ifdef HOOF_PS2_NATIVE
@@ -1896,10 +1906,10 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
     for (int row = first; row <= last; ++row) {
         int wy = row*CELL+CELL/2;
         int spread = (camera_y-row*CELL)+CELL;
-        int west = max(win_c,(x-spread)/CELL);
-        int east = min(win_c+WIN_W-1,(x+spread)/CELL);
+        int west = max(wc,(x-spread)/CELL);
+        int east = min(wc+WIN_W-1,(x+spread)/CELL);
         for (int col = west; col <= east;) {
-            col = NEXT(row,col).shrub+win_c;
+            col = NEXT(row,col).shrub+wc;
             if (col > east) break;
             if (TILE(row,col) == 'T') {
                 int wx = col*CELL+CELL/2;
@@ -1909,7 +1919,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
                 continue;
             }
             int end = col;
-            while (end < east && NEXT(row,end+1).shrub+win_c == end+1 && TILE(row,end+1) != 'T') ++end;
+            while (end < east && NEXT(row,end+1).shrub+wc == end+1 && TILE(row,end+1) != 'T') ++end;
             hedge(col,end,row,y);
             for (int t = col; t <= end; ++t) {
                 int wx = t*CELL+CELL/2;

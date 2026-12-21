@@ -76,6 +76,7 @@ static void cache_roof(int left, int right, int back, int front, int dx, int dy)
     cache_cast_strip((Point){right,front},(Point){right,back},dx,dy);
 }
 
+static unsigned park_casts;   /* the park's own; the town's follow */
 static void prepare_cast_shadows(void)
 {
     cast_count = 0;
@@ -89,6 +90,7 @@ static void prepare_cast_shadows(void)
     cache_roof(9*CELL,11*CELL,9*CELL+2,front,22,14);
     front = HOOF_BANDSTAND_Y-25;
     cache_roof(HOOF_BANDSTAND_X-51,HOOF_BANDSTAND_X+51,front-46,front,25,19);
+    park_casts = cast_count;
     /* The town's kit buildings throw the same low western light. */
     for (unsigned i = 0; i < hoof_town_kit_count(); ++i) {
         const HoofKit *k = hoof_town_kit(i);
@@ -104,7 +106,7 @@ static void draw_cast_shadows(void)
     for (unsigned j=0; j<cast_count; ++j) {
         const CastPatch *p = &cast_patches[j];
         int far_depth = camera_y-p->back, near_depth = camera_y-p->front;
-        if (far_depth < NEAR_Z || near_depth > 550 ||
+        if (far_depth < NEAR_Z || near_depth > (j < park_casts ? 550 : 420) ||
             p->right < camera_x-far_depth || p->left > camera_x+far_depth) continue;
         if (near_depth >= NEAR_Z) {
             Point screen[8];

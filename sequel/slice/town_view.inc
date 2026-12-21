@@ -16,24 +16,27 @@ static const uint8_t kit_roofs[][2] = {
 
 /* Kit buildings and props in this window, in painter (row) order. */
 enum { TOWN_ITEMS = 40 };
-static uint8_t town_items[TOWN_ITEMS], town_rows[TOWN_ITEMS], town_count;
+static uint8_t town_items[TOWN_ITEMS], town_rows[TOWN_ITEMS], town_count, town_decks;
 
 static int kit_last_row(const HoofKit *k) { return k->row + k->d - 1; }
 
 static void town_window_items(void)
 {
+    WINDOW_ORIGIN;
     town_count = 0;
+    town_decks = 0;
+    for (int r = 0; r < WIN_H; ++r) for (int c = 0; c < WIN_W; ++c) if (tile[r][c] == 'w') town_decks = 1;
     for (unsigned i = 0; i < hoof_town_kit_count(); ++i) {
         const HoofKit *k = hoof_town_kit(i);
-        if (k->col + k->w <= win_c || k->col >= win_c + WIN_W ||
-            k->row + k->d <= win_r || k->row >= win_r + WIN_H || town_count >= TOWN_ITEMS) continue;
+        if (k->col + k->w <= wc || k->col >= wc + WIN_W ||
+            k->row + k->d <= wr || k->row >= wr + WIN_H || town_count >= TOWN_ITEMS) continue;
         town_items[town_count] = (uint8_t)i;
         town_rows[town_count++] = (uint8_t)kit_last_row(k);
     }
     for (unsigned i = 0; i < hoof_town_prop_count(); ++i) {
         const HoofProp *p = hoof_town_prop(i);
         int c = p->x / CELL, r = p->y / CELL;
-        if (c < win_c || c >= win_c + WIN_W || r < win_r || r >= win_r + WIN_H ||
+        if (c < wc || c >= wc + WIN_W || r < wr || r >= wr + WIN_H ||
             town_count >= TOWN_ITEMS) continue;
         town_items[town_count] = (uint8_t)(128u + i);
         town_rows[town_count++] = (uint8_t)r;
@@ -49,7 +52,7 @@ static void town_window_items(void)
 
 static void kit_window(int x, int y, int z, uint8_t trim, int depth)
 {
-    if (depth >= 360) { facade(x-12,x+12,y,z-1,z+23,park_glass_ink(COL(SKY,4))); return; }
+    if (depth >= 250) { facade(x-12,x+12,y,z-1,z+23,park_glass_ink(COL(SKY,4))); return; }
     facade(x-14,x+14,y,z-3,z+25,trim);
     facade(x-11,x+11,y,z,z+22,park_glass_ink(COL(SKY,4)));
     if (depth < 330) {
@@ -60,6 +63,7 @@ static void kit_window(int x, int y, int z, uint8_t trim, int depth)
 
 static void kit_door(int x, int y, uint8_t trim, int shop, int depth)
 {
+    if (depth >= 300) { facade(x-15,x+15,y,0,HOOF_KIT_DOOR_H+2,shop ? COL(MINT,3) : COL(WOOD,2)); return; }
     facade(x-17,x+17,y,0,HOOF_KIT_DOOR_H+4,trim);
     facade(x-14,x+14,y,0,HOOF_KIT_DOOR_H,shop ? COL(MINT,3) : COL(WOOD,2));
     facade(x-9,x+9,y,24,38,park_glass_ink(COL(SKY,5)));
@@ -105,7 +109,7 @@ static void kit_roof(const HoofKit *k, int x0, int x1, int y0, int y1, int eave,
     Point ridge = project(x0,ym,top), lower = project(x0,y1+e,lip);
     if (ridge.y < lower.y) {
         face((World){x0-e,ym,top},(World){x1+e,ym,top},(World){x1+e,y1+e,lip},(World){x0-e,y1+e,lip},rf[0]);
-        if (camera_y-y1 < 420) {
+        if (camera_y-y1 < 300) {
             int my = ym+(y1+e-ym)/2, mz = top-(top-lip)/2;
             face((World){x0-e,my,mz},(World){x1+e,my,mz},(World){x1+e,my+3,mz-2},(World){x0-e,my+3,mz-2},rf[1]);
         }
@@ -143,7 +147,7 @@ static void kit_building(const HoofKit *k)
     int depth = camera_y-y1, street = !k->north;
     if (camera_x < x0) wall_side(x0,y0,y1,0,eave,w[1]);
     if (camera_x > x1) wall_side(x1,y0,y1,0,eave,w[1]);
-    int shopfront = street && k->style == HOOF_KIT_SHOP && depth < 520;
+    int shopfront = street && k->style == HOOF_KIT_SHOP && depth < 300;
     /* Terraced neighbours share a party wall: close the inset gap. */
     if (hoof_town_tile(k->col-1, k->row+k->d-1) == 'B') x0 -= HOOF_KIT_INSET;
     if (hoof_town_tile(k->col+k->w, k->row+k->d-1) == 'B') x1 += HOOF_KIT_INSET;
@@ -153,8 +157,17 @@ static void kit_building(const HoofKit *k)
         facade(x1-9,x1,y1,0,44,w[0]);
         facade(x0+9,x1-9,y1,0,10,w[1]);
     } else facade(x0,x1,y1,0,eave,w[0]);
-    wall_foot(x0,x1,y1,0,w[1]);
-    if (depth < 520) {
+    if (depth < 300) wall_foot(x0,x1,y1,0,w[1]);
+    if (depth >= 300) {
+        /* Far: one band of glass a storey, the roof does the rest. */
+        if (k->style == HOOF_KIT_TOWER) kit_clock((x0+x1)/2,y1,(k->storeys-1)*HOOF_KIT_STOREY+30,depth);
+        else if (depth < 560) {
+            for (int s = 0; s < k->storeys; ++s)
+                facade(x0+12,x1-12,y1,s*HOOF_KIT_STOREY+22,s*HOOF_KIT_STOREY+42,park_glass_ink(COL(SKY,4)));
+            if (street && k->style == HOOF_KIT_SHOP) facade(x0+4,x1-4,y1,44,56,COL(WOOD,2));
+            if (street) for (int i = 0; i < k->doors; ++i) kit_door(kit_door_x(k,i),y1,w[2],k->style==HOOF_KIT_SHOP,depth);
+        }
+    } else {
         for (int s = 0; s < k->storeys; ++s) {
             int z = s*HOOF_KIT_STOREY;
             if (s) facade(x0,x1,y1,z-2,z+2,w[2]);
@@ -202,11 +215,17 @@ static void town_prop(const HoofProp *p)
     int arm = camera_y-walker_y;
     if (depth < arm && x > walker_x-24 && x < walker_x+24) return;   /* keep the walker in sight */
     switch (p->kind) {
-    case HOOF_PROP_LAMP: avenue_lantern(x,y,depth); break;
+    case HOOF_PROP_LAMP:
+        if (depth < 300) avenue_lantern(x,y,depth);
+        else {
+            facade(x-2,x+2,y,1,40,COL(MINT,1));
+            facade(x-5,x+5,y,40,52,park_is_evening() ? PARK_GLASS+6 : COL(SKY,6));
+        }
+        break;
     case HOOF_PROP_BENCH: if (depth < 370) avenue_bench(x,y,depth); break;
     case HOOF_PROP_GATEPOST:
         box(x-7,x+7,y-7,y+7,0,36,COL(STONE,6),COL(STONE,5),COL(STONE,4));
-        box(x-9,x+9,y-9,y+9,36,41,COL(BONE,7),COL(STONE,6),COL(STONE,5));
+        facade(x-9,x+9,y+9,36,41,COL(BONE,7));
         break;
     default: box(x-3,x+3,y-3,y+3,0,12,COL(WOOD,4),COL(WOOD,3),COL(WOOD,2)); break;
     }
@@ -215,15 +234,17 @@ static void town_prop(const HoofProp *p)
 /* Footbridge and jetty rails where a deck meets open water. */
 static void deck_rails(int row, int west, int east)
 {
+    WINDOW_ORIGIN;
+    if (!town_decks) return;
     int wy = row*CELL;
-    if (camera_y-wy > 470 || row < win_r) return;
+    if (camera_y-wy > 470 || row < wr) return;
     for (int col = west; col <= east; ++col) {
         if (TILE(row,col) != 'w') continue;
         int wx = col*CELL, front = min(wy+CELL, camera_y-NEAR_Z);
         if (front <= wy) continue;
         for (int side = 0; side < 2; ++side) {
             int c = side ? col+1 : col-1;
-            if (c < win_c || c >= win_c+WIN_W || TILE(row,c) != '~') continue;
+            if (c < wc || c >= wc+WIN_W || TILE(row,c) != '~') continue;
             int rx = side ? wx+CELL-4 : wx+4;
             wall_side(rx,wy,front,16,20,COL(WOOD,3));
             if (wy+60 < camera_y-NEAR_Z) facade(rx-2,rx+2,wy+60,-6,22,COL(WOOD,2));
