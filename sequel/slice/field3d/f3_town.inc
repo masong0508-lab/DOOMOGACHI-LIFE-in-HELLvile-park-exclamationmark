@@ -7,7 +7,13 @@
  * with gable walls, chimneys on terraces and the hall, a pyramid and a
  * clock on the tower. */
 
-static int town_cell(int col, int row) { return col >= MW || row >= MH; }
+/* The cells a build step covers (a slot builds one district a few rows at
+ * a time; see the slots at the end of this file). */
+static int span_c0, span_c1 = TW, span_r0, span_r1 = TH;
+static int town_cell(int col, int row)
+{
+    return (col >= MW || row >= MH) && col >= span_c0 && col < span_c1 && row >= span_r0 && row < span_r1;
+}
 static int lakeish(char t) { return t == '~' || t == 'w'; }
 static char tile_at(int col, int row)
 {
@@ -90,8 +96,8 @@ static void town_shaped(int col, int row, int sub)
 
 static void town_terrain(void)
 {
-    for (int row = 0; row < TH; ++row)
-        for (int col = 0; col < TW;) {
+    for (int row = span_r0; row < span_r1; ++row)
+        for (int col = span_c0; col < span_c1;) {
             char t = tile[row][col];
             if (!town_cell(col, row) || t == ' ') { ++col; continue; }
             int near_water = 0;
@@ -101,6 +107,27 @@ static void town_terrain(void)
                 int open = 1;
                 for (int dr = -1; dr <= 1; ++dr) for (int dc = -1; dc <= 1; ++dc)
                     if (!lakeish(tile_at(col + dc, row + dr))) open = 0;
+                if (open) {
+                    /* Open water: the bed is flat, so runs share a quad. */
+                    int end = col;
+                    while (end + 1 < span_c1 && end - col < 3 && town_cell(end + 1, row)) {
+                        int all = 1;
+                        for (int dr = -1; dr <= 1; ++dr) for (int dc = -1; dc <= 1; ++dc)
+                            if (!lakeish(tile_at(end + 1 + dc, row + dr))) all = 0;
+                        if (!all) break;
+                        ++end;
+                    }
+                    float x0 = col*CELL, x1 = (end+1)*CELL, y0 = row*CELL, y1 = y0 + CELL;
+                    begin_object(O_GROUND, x0, y0, x1, y1, HOOF_LAKE_BED);
+                    CULL_UP();
+                    material(F3T_NONE, M_OPAQUE, RAMP(SKY,3), 64);
+                    float up[3] = {0, 0, 1};
+                    P3 bed[4] = {{x0,y0,HOOF_LAKE_BED}, {x1,y0,HOOF_LAKE_BED}, {x1,y1,HOOF_LAKE_BED}, {x0,y1,HOOF_LAKE_BED}};
+                    poly(bed, 4, up, 1);
+                    CULL_OFF();
+                    col = end + 1;
+                    continue;
+                }
 #ifdef F3_LOD
                 (void)open;
                 town_shaped(col, row, 1);   /* the Dreamcast's mesh RAM */
@@ -111,7 +138,7 @@ static void town_terrain(void)
                 continue;
             }
             int end = col;
-            while (end + 1 < TW && end - col < 3 && tile[row][end+1] == t && town_cell(end+1, row)) {
+            while (end + 1 < span_c1 && end - col < 3 && tile[row][end+1] == t && town_cell(end+1, row)) {
                 int wet = 0;
                 for (int dr = -1; dr <= 1; ++dr) for (int dc = -1; dc <= 1; ++dc)
                     if (lakeish(tile_at(end + 1 + dc, row + dr))) wet = 1;
@@ -122,11 +149,11 @@ static void town_terrain(void)
             col = end + 1;
         }
     /* The Mere's surface over runs of open water and decks. */
-    for (int row = 0; row < TH; ++row)
-        for (int col = 0; col < TW;) {
+    for (int row = span_r0; row < span_r1; ++row)
+        for (int col = span_c0; col < span_c1;) {
             if (!town_cell(col, row) || !lakeish(tile[row][col])) { ++col; continue; }
             int end = col;
-            while (end + 1 < TW && end - col < 3 && lakeish(tile[row][end+1])) ++end;
+            while (end + 1 < span_c1 && end - col < 3 && lakeish(tile[row][end+1])) ++end;
             float x0 = col*CELL, x1 = (end+1)*CELL, y0 = row*CELL, y1 = (row+1)*CELL;
             begin_object(O_GROUND, x0, y0, x1, y1, HOOF_LAKE_SURFACE);
             material(F3T_WATER, M_WATER, RAMP(SKY,4), 48);
@@ -140,7 +167,7 @@ static void town_terrain(void)
 /* Kerb stones where the high street meets its pavements. */
 static void town_kerbs(void)
 {
-    for (int row = 0; row < TH; ++row) for (int col = 0; col < TW; ++col) {
+    for (int row = span_r0; row < span_r1; ++row) for (int col = span_c0; col < span_c1; ++col) {
         if (!town_cell(col, row) || tile[row][col] != 'r') continue;
         float x0 = col*CELL, x1 = x0 + CELL, y0 = row*CELL, y1 = y0 + CELL;
 #ifdef F3_LOD
@@ -162,8 +189,8 @@ static void town_kerbs(void)
 /* Hedges round the town's districts carry a tree every fourth cell. */
 static void town_hedges(void)
 {
-    for (int row = 0; row < TH; ++row)
-        for (int col = 0; col < TW;) {
+    for (int row = span_r0; row < span_r1; ++row)
+        for (int col = span_c0; col < span_c1;) {
             if (!town_cell(col, row) || tile[row][col] != '#') {
                 if (town_cell(col, row) && tile[row][col] == 'T') {
                     float wx = col*CELL + CELL/2, wy = row*CELL + CELL/2;
@@ -173,7 +200,7 @@ static void town_hedges(void)
                 continue;
             }
             int end = col;
-            while (end + 1 < TW && town_cell(end + 1, row) && tile[row][end+1] == '#') ++end;
+            while (end + 1 < span_c1 && town_cell(end + 1, row) && tile[row][end+1] == '#') ++end;
             hedge(col, end, row);
             for (int t = col; t <= end; ++t)
                 if ((t + row) % 4 == 0) {
@@ -363,10 +390,11 @@ static void kit3d(const HoofKit *k)
     }
 }
 
-static void town_props(void)
+static void town_props(int d)
 {
     for (unsigned i = 0; i < hoof_town_prop_count(); ++i) {
         const HoofProp *p = hoof_town_prop(i);
+        if (hoof_town_district(p->x, p->y) != d) continue;
         float x = p->x, y = p->y;
         switch (p->kind) {
         case HOOF_PROP_LAMP:
@@ -404,7 +432,7 @@ static void town_props(void)
 /* Footbridge and jetty decks: boards on posts, rails over open water. */
 static void town_decks(void)
 {
-    for (int row = 0; row < TH; ++row) for (int col = 0; col < TW; ++col) {
+    for (int row = span_r0; row < span_r1; ++row) for (int col = span_c0; col < span_c1; ++col) {
         if (!town_cell(col, row) || tile[row][col] != 'w') continue;
         float x0 = col*CELL, x1 = x0 + CELL, y0 = row*CELL, y1 = y0 + CELL;
         int wet_w = tile_at(col - 1, row) == '~', wet_e = tile_at(col + 1, row) == '~';
@@ -423,18 +451,21 @@ static void town_decks(void)
     }
 }
 
-static void town_buildings(void)
+static void town_buildings(int d, unsigned from, unsigned to)
 {
-    for (unsigned i = 0; i < hoof_town_kit_count(); ++i) kit3d(hoof_town_kit(i));
+    for (unsigned i = from; i < to && i < hoof_town_kit_count(); ++i) {
+        const HoofKit *k = hoof_town_kit(i);
+        if (hoof_town_district(k->col * CELL, k->row * CELL) == d) kit3d(k);
+    }
 }
 
 /* Woodland cards past every district side that faces no built district,
  * so the town sits in woods that fade into the fog. */
-static void town_woodland(void)
+static void town_woodland(int only)
 {
     material(F3T_LEAF, M_CUTOUT, RAMP(MINT,3), 64);
     for (int d = 0; d < HOOF_DISTRICTS; ++d) {
-        if (!hoof_town_built(d)) continue;
+        if (!hoof_town_built(d) || d != only) continue;
         int cc = d % HOOF_TOWN_COLS, cr = d / HOOF_TOWN_COLS;
         float x0 = cc * MW * CELL, y0 = cr * MH * CELL, x1 = x0 + MW * CELL, y1 = y0 + MH * CELL;
         for (int side = 0; side < 4; ++side) {
@@ -457,3 +488,162 @@ static void town_woodland(void)
         }
     }
 }
+
+/* ---- Town slots ----------------------------------------------------------
+ * The park is built once into the static pool. Each town district is built
+ * into a slot of its own (a small pool, its own back-face planes and a
+ * fixed range of objects) when it is one of the districts nearest the
+ * walker, a few build steps a frame, then sorted and shown. A slot whose
+ * district fell out of the nearest set is reused. The Dreamcast keeps
+ * three slots (two shown, one building); the PS2 four. */
+#ifndef F3_TOWN_SLOTS
+#ifdef F3_LOD
+#define F3_TOWN_SLOTS 3
+#else
+#define F3_TOWN_SLOTS 4
+#endif
+#endif
+enum { SLOTS = F3_TOWN_SLOTS, SLOT_STEPS = HOOF_CHUNK_H + 4 };
+enum { SLOT_FREE, SLOT_BUILDING, SLOT_SHOWN };
+typedef struct { Pool p; int district, state, step; unsigned obj0, obj_n; } Slot;
+static WV slot_v[SLOTS][SLOT_TRIS * 3];
+static uint8_t slot_b[SLOTS][SLOT_TRIS];
+static uint16_t slot_o[SLOTS][SLOT_TRIS];
+#ifdef F3_CULL_BACK
+#define SLOT_PLANES 1
+static PlaneT slot_pl[SLOTS][SLOT_TRIS];
+#endif
+static Slot slots[SLOTS];
+enum { SLOT_RUNS = 1600 };
+static uint16_t slot_run_obj[SLOTS][SLOT_RUNS];
+static uint32_t slot_run_end[SLOTS][SLOT_RUNS];
+static Runs slot_runs[SLOTS];
+static unsigned base_objects;     /* the park's objects; the slots' ranges follow */
+static unsigned slot_peak_tris;   /* the largest district built (for the tests) */
+
+static void slot_clear_objects(Slot *s)
+{
+    for (unsigned i = 0; i < SLOT_OBJS; ++i)
+        objects[s->obj0 + i] = (Object){-1e7f, -1e7f, -1e7f + 1, -1e7f + 1, -1e9f, -1e9f, O_GROUND, 1, 0};
+}
+
+/* One build step of a district: a row of ground (with its water, kerbs,
+ * hedges and decks), a third of the kit, the props and woods, then sort. */
+static void slot_step(Slot *s)
+{
+    int d = s->district, c0 = d % HOOF_TOWN_COLS * MW, r0 = d / HOOF_TOWN_COLS * MH;
+    Pool *keep_pool = pool;
+    unsigned keep_count = object_count, keep_limit = object_limit;
+    pool = &s->p;
+    object_count = s->obj0 + s->obj_n;
+    object_limit = s->obj0 + SLOT_OBJS;
+    slot_building = 1;
+    span_c0 = c0; span_c1 = c0 + MW;
+    if (s->step < MH) {
+        span_r0 = r0 + s->step; span_r1 = span_r0 + 1;
+        town_terrain(); town_kerbs(); town_hedges(); town_decks();
+    } else if (s->step < MH + 3) {
+        unsigned n = hoof_town_kit_count(), third = (n + 2) / 3, k = (unsigned)(s->step - MH);
+        span_r0 = r0; span_r1 = r0 + MH;
+        town_buildings(d, k * third, (k + 1) * third);
+    } else {
+        span_r0 = r0; span_r1 = r0 + MH;
+        town_props(d);
+        town_woodland(d);
+        sort_pool(&s->p, s->p.v, s->p.bucket, s->p.obj);
+        {
+            int i = (int)(s - slots);
+            slot_runs[i] = (Runs){slot_run_obj[i], slot_run_end[i], SLOT_RUNS, 0, {0}};
+            build_runs_of(&s->p, &slot_runs[i]);
+        }
+        if (s->p.n > slot_peak_tris) slot_peak_tris = s->p.n;
+        s->state = SLOT_SHOWN;
+    }
+    span_c0 = 0; span_c1 = TW; span_r0 = 0; span_r1 = TH;
+    slot_building = 0;
+    s->obj_n = object_count - s->obj0;
+    pool = keep_pool; object_count = keep_count; object_limit = keep_limit;
+    ++s->step;
+}
+
+static void slot_begin(Slot *s, int d)
+{
+    s->district = d; s->state = SLOT_BUILDING; s->step = 0; s->obj_n = 0; s->p.n = 0; s->p.runs = NULL;
+    slot_clear_objects(s);
+}
+
+/* Distance from a point to a district's rectangle. */
+static int district_gap(int d, int x, int y)
+{
+    int x0 = d % HOOF_TOWN_COLS * MW * CELL, y0 = d / HOOF_TOWN_COLS * MH * CELL;
+    int dx = x < x0 ? x0 - x : x > x0 + MW*CELL ? x - x0 - MW*CELL : 0;
+    int dy = y < y0 ? y0 - y : y > y0 + MH*CELL ? y - y0 - MH*CELL : 0;
+    return dx > dy ? dx : dy;
+}
+
+/* Keep the town districts nearest (x, y) built: SLOTS - 1 of them, one
+ * slot spare to build the next. steps < 0 finishes every build now. */
+void f3_field_stream(int x, int y, int steps)
+{
+    int want[HOOF_DISTRICTS], n = 0;
+    for (int d = 1; d < HOOF_DISTRICTS; ++d) {
+        if (!hoof_town_built(d)) continue;
+        int gap = district_gap(d, x, y), at = n++;
+        while (at && district_gap(want[at - 1], x, y) > gap) { want[at] = want[at - 1]; --at; }
+        want[at] = d;
+    }
+    if (n > SLOTS - 1) n = SLOTS - 1;
+    for (int i = 0; i < n; ++i) {
+        int d = want[i], have = -1, free = -1;
+        for (int s = 0; s < SLOTS; ++s) if (slots[s].state != SLOT_FREE && slots[s].district == d) have = s;
+        if (have < 0) {
+            for (int s = 0; s < SLOTS && free < 0; ++s) {
+                int wanted = 0;
+                for (int j = 0; j < n; ++j) if (slots[s].state != SLOT_FREE && slots[s].district == want[j]) wanted = 1;
+                if (!wanted && slots[s].state != SLOT_BUILDING) free = s;
+            }
+            if (free < 0) for (int s = 0; s < SLOTS && free < 0; ++s) {
+                int wanted = 0;
+                for (int j = 0; j < n; ++j) if (slots[s].district == want[j]) wanted = 1;
+                if (!wanted) free = s;   /* abandon a build nobody wants now */
+            }
+            if (free < 0) continue;
+            slot_begin(&slots[free], d);
+            have = free;
+        }
+        /* The district underfoot is built at once; the others a few steps
+         * a frame. */
+        Slot *s = &slots[have];
+        int now = steps < 0 || district_gap(d, x, y) == 0 ? SLOT_STEPS : steps;
+        while (s->state == SLOT_BUILDING && now-- > 0) slot_step(s);
+        if (steps >= 0 && s->state == SLOT_BUILDING) break;   /* one build at a time */
+    }
+}
+
+static void slots_init(void)
+{
+    base_objects = object_count;
+    for (int s = 0; s < SLOTS; ++s) {
+        slots[s] = (Slot){{slot_v[s], slot_b[s], slot_o[s], 0, SLOT_TRIS, {0},
+#ifdef SLOT_PLANES
+                           slot_pl[s]
+#else
+                           NULL
+#endif
+                           , NULL}, -1, SLOT_FREE, 0, base_objects + (unsigned)s * SLOT_OBJS, 0};
+        slot_clear_objects(&slots[s]);
+    }
+    object_count = base_objects + SLOTS * SLOT_OBJS;
+    /* The park's neighbours, as seen from its middle. */
+    f3_field_stream(MW * CELL / 2, MH * CELL / 2, -1);
+}
+
+static void draw_slots(int mode_from, int mode_to)
+{
+    for (int s = 0; s < SLOTS; ++s)
+        if (slots[s].state == SLOT_SHOWN) draw_pool(&slots[s].p, mode_from, mode_to);
+}
+unsigned f3_field_slot_peak(void) { return slot_peak_tris; }
+unsigned f3_field_base_triangles(void) { return world.n; }
+unsigned f3_field_slot_cap(void) { return SLOT_TRIS; }
+unsigned f3_field_base_cap(void) { return STATIC_TRIS; }

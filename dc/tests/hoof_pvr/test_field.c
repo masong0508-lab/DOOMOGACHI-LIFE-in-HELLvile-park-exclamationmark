@@ -86,8 +86,10 @@ int main(void)
     hoof_park_prepare();
     f3_field_init();
     assert(uploads == F3T_COUNT);
-    printf("Hoof DC field host: %u static triangles in %u objects\n",
-           f3_field_static_triangles(), f3_field_objects());
+    printf("Hoof DC field host: %u static triangles (park %u, largest district %u) in %u objects\n",
+           f3_field_static_triangles(), f3_field_base_triangles(), f3_field_slot_peak(), f3_field_objects());
+    /* Nothing truncated: the park and every district fit their pools. */
+    assert(f3_field_base_triangles() < f3_field_base_cap() && f3_field_slot_peak() < f3_field_slot_cap());
     f3_ready = 1;
     for (unsigned i = 0; i < sizeof scenes / sizeof *scenes; ++i) {
         const struct Scene *s = &scenes[i];
@@ -103,6 +105,7 @@ int main(void)
         memset(states, 0, sizeof states); memset(tris, 0, sizeof tris);
         sprites = verts = 0;
         F3Stats st;
+        f3_field_stream(s->x, s->y, -1);
         f3_field_prepare(&f3_last_view, &st);
         static const unsigned order[3] = {F3_PASS_OPAQUE, F3_PASS_CUTOUT, F3_PASS_BLEND};
         for (int k = 0; k < 3; ++k) { pass = order[k]; f3_field_emit(pass); }

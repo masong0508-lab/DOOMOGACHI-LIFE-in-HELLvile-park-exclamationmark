@@ -12,6 +12,7 @@
 #include "h3_soft_gs.h"
 #include "../src/hoof3d/h3_hook.h"
 #include "../../sequel/slice/park_view.h"
+#include "../../sequel/slice/field3d/f3.h"
 #include "../../sequel/slice/slice.h"
 #include "../../sequel/slice/park_camera.h"
 #include "doomo/palette.h"
@@ -142,6 +143,7 @@ int main(int argc, char **argv)
         H3Packet p;
         h3_packet_reset(&p, packet, sizeof packet / sizeof packet[0]);
         H3Stats st;
+        f3_field_stream(v->x, v->y, -1);   /* the districts near this view, built now */
         h3_field_frame(&p, &hv, &st);
         h3_finish(&p);
         memset(h3soft_frame, 0, sizeof h3soft_frame);
@@ -184,6 +186,11 @@ int main(int argc, char **argv)
         fprintf(f, "P6\n%d %d\n255\n", 2*H3_W, H3_H);
         fwrite(sheet, 1, sizeof sheet, f);
         fclose(f);
+    }
+    printf("park %u triangles (cap %u), largest town district %u (slot cap %u)\n", f3_field_base_triangles(),
+           f3_field_base_cap(), f3_field_slot_peak(), f3_field_slot_cap());
+    if (f3_field_base_triangles() >= f3_field_base_cap() || f3_field_slot_peak() >= f3_field_slot_cap()) {
+        fprintf(stderr, "a static pool is full\n"); bad = 1;
     }
     return bad;
 }

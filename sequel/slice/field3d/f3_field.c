@@ -27,24 +27,42 @@ static const float FOG_START = 330.0f, FOG_END = 1400.0f, FAR = 1500.0f;
 enum { M_OPAQUE, M_CUTOUT, M_DECAL, M_WATER, M_ADD, M_MODES };
 enum { BUCKETS = M_MODES * (F3T_COUNT + 1) };
 typedef struct { float x, y, z, u, v; uint8_t c[2][4]; } WV;
+/* A back-face plane a triangle (F3_CULL_BACK). The Dreamcast (F3_LOD) keeps
+ * a byte normal and tests against the triangle's first vertex: 4 bytes,
+ * not 16, of its mesh RAM. A zero normal never culls. */
+#ifdef F3_LOD
+typedef int8_t PlaneT[4];
+#define PLANE_BACK(w, v) ((w)[0] * (cam_x - (v)->x) + (w)[1] * (cam_y - (v)->y) + (w)[2] * (cam_z - (v)->z) < 0)
+#else
+typedef float PlaneT[4];
+#define PLANE_BACK(w, v) ((w)[0] * cam_x + (w)[1] * cam_y + (w)[2] * cam_z + (w)[3] < 0)
+#endif
 typedef struct {
     WV *v; uint8_t *bucket; uint16_t *obj;
     unsigned n, cap;
     unsigned start[BUCKETS + 1];
+    PlaneT *pl;           /* F3_CULL_BACK: a back-face plane a triangle */
+    struct Runs *runs;    /* sorted pools: runs of one object in a bucket */
 } Pool;
+typedef struct Runs { uint16_t *obj; uint32_t *end; unsigned cap, ok, first[BUCKETS + 1]; } Runs;
+/* The static pool holds the park (and the ground round the town); each
+ * town district is built into a slot (f3_town.inc). */
 #ifdef F3_LOD
-enum { STATIC_TRIS = 24880, DYN_TRIS = 3000, OBJECTS = 1680 };
+enum { STATIC_TRIS = 16400, DYN_TRIS = 3000, SLOT_TRIS = 5200, SLOT_OBJS = 180,
+       OBJECTS = 1300 + 3 * SLOT_OBJS + 200 };
 #else
-enum { STATIC_TRIS = 36000, DYN_TRIS = 3000, OBJECTS = 2400 };
+enum { STATIC_TRIS = 22000, DYN_TRIS = 3000, SLOT_TRIS = 8000, SLOT_OBJS = 260,
+       OBJECTS = 1300 + 4 * SLOT_OBJS + 200 };
 #endif
 static WV sort_v[(STATIC_TRIS+DYN_TRIS)*3];
 static uint8_t sort_b[STATIC_TRIS+DYN_TRIS];
 static uint16_t sort_o[STATIC_TRIS+DYN_TRIS];
+/* In-place sorts (the town slots, and the Dreamcast's static mesh) */
+typedef char static_tri_index_fits_u16[STATIC_TRIS <= UINT16_MAX ? 1 : -1];
+static uint16_t sort_destination[STATIC_TRIS > SLOT_TRIS ? STATIC_TRIS : SLOT_TRIS];
 #ifdef F3_SORT_IN_PLACE
 /* A backend short of RAM (the Dreamcast) builds the static mesh in its
  * final storage: a boot-time triangle permutation, not a second copy. */
-typedef char static_tri_index_fits_u16[STATIC_TRIS <= UINT16_MAX ? 1 : -1];
-static uint16_t sort_destination[STATIC_TRIS];
 #define static_v sort_v
 #define static_b sort_b
 #define static_o sort_o
@@ -56,7 +74,7 @@ static uint16_t static_o[STATIC_TRIS];
 static WV dyn_v[DYN_TRIS*3];
 static uint8_t dyn_b[DYN_TRIS];
 static uint16_t dyn_o[DYN_TRIS];
-static Pool world = {static_v, static_b, static_o, 0, STATIC_TRIS, {0}};
+static Pool world = {static_v, static_b, static_o, 0, STATIC_TRIS, {0}, NULL, NULL};
 #ifdef F3_CULL_BACK
 /* F3_CULL_BACK builds (the PVR): the plane of each static triangle of a
  * closed solid (box, cylinder, blob) or the terrain, facing out, so a
@@ -64,10 +82,10 @@ static Pool world = {static_v, static_b, static_o, 0, STATIC_TRIS, {0}};
  * triangles get a plane that never culls. */
 #ifdef F3_SORT_IN_PLACE
 /* The in-place sort moves each plane with its triangle: one copy. */
-static float static_pl[STATIC_TRIS][4];
+static PlaneT static_pl[STATIC_TRIS];
 #define world_pl static_pl
 #else
-static float static_pl[STATIC_TRIS][4], world_pl[STATIC_TRIS][4];
+static PlaneT static_pl[STATIC_TRIS], world_pl[STATIC_TRIS];
 #endif
 static int cull_mode;            /* 0 none, 1 away from cull_c, 2 up */
 static float cull_c[3];
@@ -81,7 +99,7 @@ static void cull_off(void) { cull_mode = 0; }
 #define CULL_UP() ((void)0)
 #define CULL_OFF() ((void)0)
 #endif
-static Pool dyn = {dyn_v, dyn_b, dyn_o, 0, DYN_TRIS, {0}};
+static Pool dyn = {dyn_v, dyn_b, dyn_o, 0, DYN_TRIS, {0}, NULL, NULL};
 static Pool *pool = &world;
 
 /* z0 is the lowest point of the object's static triangles (1e9 when it
@@ -117,9 +135,14 @@ static float base_z = -1000;   /* wall AO: darken towards this ground height */
 static int mirror;             /* reflect geometry through the pond plane */
 static int dusk_now;
 
+#ifndef F3_STREAM_STEPS
+#define F3_STREAM_STEPS 2    /* town slot build steps a frame */
+#endif
+static unsigned object_limit = OBJECTS;   /* a slot build caps at its range */
+static int slot_building;                  /* a town slot is building: no glows */
 static void begin_object(int kind, float x0, float y0, float x1, float y1, float z1)
 {
-    if (object_count >= OBJECTS) { cur_obj = OBJECTS - 1; return; }
+    if (object_count >= object_limit) { cur_obj = object_limit - 1; return; }
     objects[object_count] = (Object){x0, y0, x1, y1, z1, 1e9f, (uint8_t)kind, 0, 0};
     cur_obj = object_count++;
 }
@@ -177,8 +200,8 @@ static void emit_tri(const WV *a, const WV *b, const WV *c)
     pool->bucket[pool->n] = (uint8_t)(cur_mode * (F3T_COUNT + 1) + cur_tex);
     pool->obj[pool->n] = (uint16_t)cur_obj;
 #ifdef F3_CULL_BACK
-    if (pool == &world) {
-        float *pl = static_pl[pool->n];
+    if (pool->pl) {
+        float pl[4];
         float ux = b->x - a->x, uy = b->y - a->y, uz = b->z - a->z, vx = c->x - a->x, vy = c->y - a->y, vz = c->z - a->z;
         float n[3] = {uy*vz - uz*vy, uz*vx - ux*vz, ux*vy - uy*vx};
         float h[3] = {0, 0, 1};
@@ -195,10 +218,17 @@ static void emit_tri(const WV *a, const WV *b, const WV *c)
             pl[0] = n[0] * sgn; pl[1] = n[1] * sgn; pl[2] = n[2] * sgn;
             pl[3] = -(pl[0] * a->x + pl[1] * a->y + pl[2] * a->z);
         }
+#ifdef F3_LOD
+        float len = sqrtf(pl[0]*pl[0] + pl[1]*pl[1] + pl[2]*pl[2]);
+        for (int k = 0; k < 3; ++k) pool->pl[pool->n][k] = (int8_t)(len > 0 ? lrintf(pl[k] / len * 127.0f) : 0);
+        pool->pl[pool->n][3] = 0;
+#else
+        memcpy(pool->pl[pool->n], pl, sizeof pl);
+#endif
     }
 #endif
     pool->n++;
-    if (pool == &world) { grow(a->x, a->y, a->z); grow(b->x, b->y, b->z); grow(c->x, c->y, c->z); }
+    if (pool != &dyn) { grow(a->x, a->y, a->z); grow(b->x, b->y, b->z); grow(c->x, c->y, c->z); }
 }
 #ifdef F3_CULL_BACK
 static void cull_solid(float x, float y, float z) { cull_mode = 1; cull_c[0] = x; cull_c[1] = y; cull_c[2] = z; }
@@ -740,7 +770,7 @@ static float glow_at[GLOWS][4];
 static unsigned glow_count;
 static void remember_glow(float x, float y, float z, float size)
 {
-    if (glow_count < GLOWS) { glow_at[glow_count][0] = x; glow_at[glow_count][1] = y;
+    if (!slot_building && glow_count < GLOWS) { glow_at[glow_count][0] = x; glow_at[glow_count][1] = y;
         glow_at[glow_count][2] = z; glow_at[glow_count][3] = size; ++glow_count; }
 }
 static void window_pane(float x0, float x1, float y, float z0, float z1)
@@ -1268,8 +1298,7 @@ static void sort_pool(Pool *pl, WV *tv, uint8_t *tb, uint16_t *to)
     for (unsigned i = 0; i < pl->n; ++i) count[pl->bucket[i] + 1]++;
     for (int b = 0; b < BUCKETS; ++b) count[b + 1] += count[b];
     memcpy(pl->start, count, sizeof pl->start);
-#ifdef F3_SORT_IN_PLACE
-    if (pl == &world) {
+    if (pl->v == tv) {
         /* Compute every destination before moving anything. Assigning
          * slots in emission order keeps the original stable bucket order. */
         for (unsigned i = 0; i < pl->n; ++i)
@@ -1285,19 +1314,18 @@ static void sort_pool(Pool *pl, WV *tv, uint8_t *tb, uint16_t *to)
                 memcpy(&tv[d*3], tri, sizeof tri);
                 tb[i] = tb[d]; tb[d] = b;
                 to[i] = to[d]; to[d] = o;
-#ifdef F3_CULL_BACK
-                float plane_i[4];
-                memcpy(plane_i, static_pl[i], sizeof plane_i);
-                memcpy(static_pl[i], static_pl[d], sizeof plane_i);
-                memcpy(static_pl[d], plane_i, sizeof plane_i);
-#endif
+                if (pl->pl) {
+                    PlaneT plane_i;
+                    memcpy(plane_i, pl->pl[i], sizeof plane_i);
+                    memcpy(pl->pl[i], pl->pl[d], sizeof plane_i);
+                    memcpy(pl->pl[d], plane_i, sizeof plane_i);
+                }
                 sort_destination[i] = sort_destination[d];
                 sort_destination[d] = (uint16_t)d;
             }
         }
         return;
     }
-#endif
     for (unsigned i = 0; i < pl->n; ++i) {
         unsigned d = count[pl->bucket[i]]++;
         memcpy(&tv[d*3], &pl->v[i*3], sizeof(WV) * 3);
@@ -1305,6 +1333,8 @@ static void sort_pool(Pool *pl, WV *tv, uint8_t *tb, uint16_t *to)
     }
 }
 
+static void draw_pool(const Pool *pl, int mode_from, int mode_to);
+static void build_runs_of(Pool *pl, Runs *r);
 #include "f3_town.inc"
 
 static void build_runs(void);
@@ -1321,17 +1351,15 @@ void f3_field_init(void)
         bounds_pond(p);
     }
     world.n = 0; object_count = 0; pool = &world; glow_count = 0;
+#ifdef F3_CULL_BACK
+    world.pl = static_pl;
+#endif
     outer_ground();
     for (int r = 0; r < MH; ++r) for (int c = 0; c < MW; ++c) terrain_cell(c, r);
     kerbs();
     pond_floor();
     survey_basin();
     woodland();
-    town_woodland();
-    town_terrain();
-    town_kerbs();
-    town_hedges();
-    town_decks();
     for (int row = 0; row < MH; ++row) {
         for (int col = 0; col < MW;) {
             if (!is_shrub(col, row)) { ++col; continue; }
@@ -1359,8 +1387,6 @@ void f3_field_init(void)
     market();
     bandstand();
     avenue_fixtures();
-    town_buildings();
-    town_props();
     pegs();
 #if defined(F3_CULL_BACK) && !defined(F3_SORT_IN_PLACE)
     {
@@ -1373,10 +1399,19 @@ void f3_field_init(void)
 #endif
     sort_pool(&world, sort_v, sort_b, sort_o);
     world.v = sort_v; world.bucket = sort_b; world.obj = sort_o;
+#ifdef F3_CULL_BACK
+    world.pl = world_pl;
+#endif
     build_runs();
+    slots_init();
 }
 
-unsigned f3_field_static_triangles(void) { return world.n; }
+unsigned f3_field_static_triangles(void)
+{
+    unsigned n = world.n;
+    for (int i = 0; i < SLOTS; ++i) if (slots[i].state == SLOT_SHOWN) n += slots[i].p.n;
+    return n;
+}
 unsigned f3_field_objects(void) { return object_count; }
 
 /* ---- Per frame --------------------------------------------------------- */
@@ -1587,38 +1622,39 @@ static void bucket_state(int bucket)
 enum { RUNS = 12000 };
 static uint16_t run_obj[RUNS];
 static uint32_t run_end[RUNS];
-static unsigned run_first[BUCKETS + 1], runs_ok;
-static void build_runs(void)
+static Runs world_runs = {run_obj, run_end, RUNS, 0, {0}};
+static void build_runs_of(Pool *pl, Runs *r)
 {
     unsigned n = 0;
-    runs_ok = 0;
+    r->ok = 0;
+    pl->runs = NULL;
     for (int b = 0; b < BUCKETS; ++b) {
-        run_first[b] = n;
-        for (unsigned i = world.start[b]; i < world.start[b + 1]; ++i) {
-            if (n > run_first[b] && run_obj[n - 1] == world.obj[i]) { run_end[n - 1] = i + 1; continue; }
-            if (n >= RUNS) return;
-            run_obj[n] = world.obj[i]; run_end[n] = i + 1; ++n;
+        r->first[b] = n;
+        for (unsigned i = pl->start[b]; i < pl->start[b + 1]; ++i) {
+            if (n > r->first[b] && r->obj[n - 1] == pl->obj[i]) { r->end[n - 1] = i + 1; continue; }
+            if (n >= r->cap) return;
+            r->obj[n] = pl->obj[i]; r->end[n] = i + 1; ++n;
         }
     }
-    run_first[BUCKETS] = n;
-    runs_ok = 1;
+    r->first[BUCKETS] = n;
+    r->ok = 1;
+    pl->runs = r;
 }
+static void build_runs(void) { build_runs_of(&world, &world_runs); }
 
 static void draw_pool(const Pool *pl, int mode_from, int mode_to)
 {
     for (int b = mode_from * (F3T_COUNT + 1); b < (mode_to + 1) * (F3T_COUNT + 1); ++b) {
         unsigned s = pl->start[b], e = pl->start[b + 1];
         int open = 0;
-        if (pl == &world && runs_ok) {
+        if (pl->runs) {
+            const Runs *rn = pl->runs;
             unsigned i = s;
-            for (unsigned r = run_first[b]; r < run_first[b + 1]; i = run_end[r++]) {
-                const Object *o = &objects[run_obj[r]];
+            for (unsigned r = rn->first[b]; r < rn->first[b + 1]; i = rn->end[r++]) {
+                const Object *o = &objects[rn->obj[r]];
                 if (o->hidden) continue;
-                for (unsigned k = i; k < run_end[r]; ++k) {
-#ifdef F3_CULL_BACK
-                    const float *w = world_pl[k];
-                    if (w[0] * cam_x + w[1] * cam_y + w[2] * cam_z + w[3] < 0) continue;
-#endif
+                for (unsigned k = i; k < rn->end[r]; ++k) {
+                    if (pl->pl && PLANE_BACK(pl->pl[k], &pl->v[k*3])) continue;
                     if (!open) { bucket_state(b); open = 1; }
                     draw_tri(&pl->v[k*3], o->inside);
                 }
@@ -1627,12 +1663,7 @@ static void draw_pool(const Pool *pl, int mode_from, int mode_to)
         }
         for (unsigned i = s; i < e; ++i) {
             if (objects[pl->obj[i]].hidden) continue;
-#ifdef F3_CULL_BACK
-            if (pl == &world) {
-                const float *w = world_pl[i];
-                if (w[0] * cam_x + w[1] * cam_y + w[2] * cam_z + w[3] < 0) continue;
-            }
-#endif
+            if (pl->pl && PLANE_BACK(pl->pl[i], &pl->v[i*3])) continue;
             if (!open) { bucket_state(b); open = 1; }
             draw_tri(&pl->v[i*3], objects[pl->obj[i]].inside);
         }
@@ -2439,6 +2470,7 @@ void f3_field_prepare(const F3View *v, F3Stats *st)
     memset(stats, 0, sizeof *stats);
     frame_view = v;
     dusk_now = v->dusk ? 1 : 0;
+    f3_field_stream(v->x, v->y, F3_STREAM_STEPS);
     camera(v);
     cull(v->x, v->y);
     saved_objects = object_count;
@@ -2459,7 +2491,7 @@ void f3_field_prepare(const F3View *v, F3Stats *st)
     if (v->dusk) lamps_at_dusk();
     pool = &world;
     sort_pool(&dyn, sort_v + world.n*3, sort_b + world.n, sort_o + world.n);
-    dyn_sorted = (Pool){sort_v + world.n*3, sort_b + world.n, sort_o + world.n, dyn.n, dyn.n, {0}};
+    dyn_sorted = (Pool){sort_v + world.n*3, sort_b + world.n, sort_o + world.n, dyn.n, dyn.n, {0}, NULL, NULL};
     memcpy(dyn_sorted.start, dyn.start, sizeof dyn_sorted.start);
     f3b_frame_begin(F3_VIEW_TOP, F3_VIEW_BOTTOM);
 }
@@ -2471,16 +2503,20 @@ void f3_field_emit(unsigned passes)
     if (passes & F3_PASS_OPAQUE) f3b_fog(fog_rgb[dusk_now]);
     if ((passes & F3_PASS_OPAQUE) && (passes & F3_PASS_CUTOUT)) {
         draw_pool(&world, M_OPAQUE, M_CUTOUT);
+        draw_slots(M_OPAQUE, M_CUTOUT);
         draw_pool(d, M_OPAQUE, M_CUTOUT);
     } else if (passes & (F3_PASS_OPAQUE | F3_PASS_CUTOUT)) {
         int m = (passes & F3_PASS_OPAQUE) ? M_OPAQUE : M_CUTOUT;
         draw_pool(&world, m, m);
+        draw_slots(m, m);
         draw_pool(d, m, m);
     }
     if (passes & F3_PASS_BLEND) {
         draw_pool(&world, M_DECAL, M_DECAL);
+        draw_slots(M_DECAL, M_DECAL);
         draw_pool(d, M_DECAL, M_DECAL);
         draw_pool(&world, M_WATER, M_ADD);
+        draw_slots(M_WATER, M_ADD);
         draw_pool(d, M_WATER, M_ADD);
     }
 }

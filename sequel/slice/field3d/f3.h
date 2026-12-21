@@ -86,6 +86,13 @@ typedef struct { unsigned triangles, clipped, vertices, qwords; } F3Stats;
 void f3_field_init(void);
 unsigned f3_field_static_triangles(void);
 unsigned f3_field_objects(void);      /* static objects (cull units) */
+/* Keep the town districts nearest a walker built (f3_town.inc): a few
+ * build steps a call, every remaining step when steps < 0. Each frame
+ * calls it with the walker; previews may call it to finish at once. */
+void f3_field_stream(int x, int y, int steps);
+unsigned f3_field_slot_peak(void);    /* triangles of the largest district */
+unsigned f3_field_base_triangles(void); /* the park and the ground round the town */
+unsigned f3_field_slot_cap(void), f3_field_base_cap(void);
 /* A whole frame in stream order (the GS). */
 void f3_field_frame(const F3View *view, F3Stats *stats);
 /* The same frame in passes: prepare once, then emit any passes in any
