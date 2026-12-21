@@ -128,14 +128,20 @@ void plat_rect(int x,int y,int w,int h,uint8_t color)
     if (left>=right) return;
     uint16_t rgb=doomo_palette[color];
     Pair pair = rgb | ((Pair)rgb << 16);
+    /* The same words on every row: an odd first pixel, whole pairs (four
+     * a turn, then the rest) and an odd last pixel. Spans are most of a
+     * field frame, so the row's shape is worked out once. */
+    int head = left & 1;
+    int pairs = (right - left - head) >> 1;
+    int tail = (right - left - head) & 1;
     for (int row = top; row < bottom; row++) {
-        uint16_t *p = frame[row] + left, *end = frame[row] + right;
-        if (left & 1) *p++ = rgb;
-        while (end - p >= 2) {
-            *(Pair *)p = pair;
-            p += 2;
-        }
-        if (p < end) *p = rgb;
+        uint16_t *p = frame[row] + left;
+        if (head) *p++ = rgb;
+        Pair *q = (Pair *)p;
+        int n = pairs;
+        for (; n >= 4; n -= 4, q += 4) { q[0] = pair; q[1] = pair; q[2] = pair; q[3] = pair; }
+        for (; n; n--) *q++ = pair;
+        if (tail) *(uint16_t *)q = rgb;
     }
 }
 
