@@ -51,7 +51,15 @@ void plat_image(int x, int y, const DoomoImage *image, int scale,
                 int flags, uint8_t color)
 {
     image_w=image->w; image_h=image->h; image_x=x; image_y=y; last_uid=image->uid;
-    (void)scale; (void)flags; (void)color;
+    (void)color;
+    if (scale < 1 || !image->pix) return;
+    for (int row = 0; row < image->h * scale; ++row)
+        for (int col = 0; col < image->w * scale; ++col) {
+            int sx = col / scale, sy = row / scale;
+            if (flags & IMG_FLIPX) sx = image->w - 1 - sx;
+            uint8_t c = image->pix[sy * image->w + sx];
+            if (c && x+col >= 0 && x+col < 240 && y+row >= 0 && y+row < 160) pixels[y+row][x+col] = c;
+        }
 }
 
 static int ink_pixels(int color)
@@ -265,6 +273,30 @@ static void moving_hillside_actor(void)
     ++failures;
 }
 
+/* The field paints every pixel of the frame itself (Dec 21: only the HUD
+ * bands are cleared, not the whole frame): a frame drawn over garbage must
+ * equal one drawn over a clean surface, in both views and at dusk. */
+static void covers_the_frame(void)
+{
+    static uint8_t person[16*24];
+    DoomoImage body={16,24,person,77};
+    static const int spots[][2]={{224,864},{640,600},{1100,400},{500,1100},{300,300},{1300,900}};
+    for (int lower=0;lower<=1;++lower)
+        for (unsigned i=0;i<sizeof spots/sizeof spots[0];++i) {
+            hoof_camera.lower=(uint8_t)lower;
+            memset(pixels,0,sizeof pixels);
+            hoof_park_view(spots[i][0],spots[i][1],&body,0,0,0,0,i&3,NULL,NULL,0);
+            memcpy(reference,pixels,sizeof pixels);
+            memset(pixels,0xA5,sizeof pixels);
+            hoof_park_view(spots[i][0],spots[i][1],&body,0,0,0,0,i&3,NULL,NULL,0);
+            if (memcmp(reference,pixels,sizeof pixels)) {
+                fprintf(stderr,"Field view %u (lower %d) leaves pixels of the previous frame\n",i,lower);
+                ++failures;
+            }
+        }
+    hoof_camera.lower=0;
+}
+
 int main(void)
 {
     /* At depths 136 and 68, projection scale is exactly 1 and 2. These
@@ -344,6 +376,7 @@ int main(void)
     material_lighting();
     evening_fitting_and_casts();
     moving_hillside_actor();
+    covers_the_frame();
     printf("Hoof field: %u horizontal fixtures, clipped faces and landmarks, %u failures\n",
            (unsigned)(sizeof cases / sizeof cases[0]), failures);
     return failures != 0;

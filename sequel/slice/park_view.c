@@ -707,13 +707,14 @@ static void skyline(int dusk)
     static int baked=-1;
     if (dusk!=baked) { bake_sky(dusk); baked=dusk; }
 #endif
-#ifdef DOOMO_PLATFORM_GBA
-    /* The ridge and lawn cover every field row; clear only the HUD bands. */
+    /* The ridge and lawn cover every field row; clear only the HUD bands
+     * (every port since Dec 21: the PS1 spent a sixth of a field frame on
+     * the full clear). */
     plat_rect(0,0,WIDTH,TOP,park_surface_ink(COL(GRASS,4),0));
     plat_rect(0,BOTTOM,WIDTH,160-BOTTOM,park_surface_ink(COL(GRASS,4),0));
+#ifdef DOOMO_PLATFORM_GBA
     if (!plat_draw_skipped()) lawn();
 #else
-    plat_clear(park_surface_ink(COL(GRASS,4),0));
     lawn();
 #endif
     int scroll=(camera_x/16)&~1;
