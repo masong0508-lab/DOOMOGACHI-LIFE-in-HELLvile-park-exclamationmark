@@ -17,7 +17,7 @@
  * of the walker, focal 156 in the 240-wide band. The 640x480 frame shows
  * that band at 2x, centred, and extends the same projection to the full
  * width. */
-enum { CELL = HOOF_SLICE_CELL, MW = HOOF_SLICE_W, MH = HOOF_SLICE_H,
+enum { CELL = HOOF_SLICE_CELL, MW = HOOF_SLICE_W, MH = HOOF_SLICE_H, TW = HOOF_TOWN_W, TH = HOOF_TOWN_H,
        ARM = 196, CAM_H = 102, SHOULDER = 64 };
 static const float FOCAL = 312.0f, CX = 392.0f, HY = 134.0f, NEAR = 18.0f;
 static const float FOG_START = 330.0f, FOG_END = 1400.0f, FAR = 1500.0f;
@@ -33,9 +33,9 @@ typedef struct {
     unsigned start[BUCKETS + 1];
 } Pool;
 #ifdef F3_LOD
-enum { STATIC_TRIS = 24000, DYN_TRIS = 3000, OBJECTS = 1400 };
+enum { STATIC_TRIS = 32000, DYN_TRIS = 3000, OBJECTS = 2600 };
 #else
-enum { STATIC_TRIS = 32000, DYN_TRIS = 3000, OBJECTS = 900 };
+enum { STATIC_TRIS = 36000, DYN_TRIS = 3000, OBJECTS = 2400 };
 #endif
 static WV sort_v[(STATIC_TRIS+DYN_TRIS)*3];
 static uint8_t sort_b[STATIC_TRIS+DYN_TRIS];
@@ -359,7 +359,7 @@ static void card_x(float x, float y, float z, float w, float h)
     emit_tri(&a, &b, &c); emit_tri(&a, &c, &d);
 }
 /* ---- Scene data --------------------------------------------------------- */
-static char tile[MH][MW];
+static char tile[TH][TW];   /* the town (town.h); the park is its top-left */
 static int anchor[HOOF_PLACES][2];
 typedef struct { int y, l, r; } Section;
 static Section pond_sec[3][16];
@@ -416,7 +416,7 @@ static float water_depth(float x, float y)
 }
 static float ground(float x, float y)
 {
-    float h = (float)hoof_slice_ground((int)x, (int)y);
+    float h = (float)(hoof_slice_ground((int)x, (int)y) + hoof_town_lake_depth((int)x, (int)y));
     float d = -99;
     for (unsigned p=0;p<3;++p) {
         if (!pond_n[p] || x<pond_bounds[p].left || x>pond_bounds[p].right ||
@@ -429,6 +429,14 @@ static float ground(float x, float y)
     if (d > 0) { float t = d > 12 ? 1 : d / 12; h = -4 - 11 * t * (2 - t); }
     else if (d > -10) { float t = 1 + d / 10; h = -4.0f * t * t * (3 - 2 * t); }
     return h;
+}
+
+/* Where figures stand: the ground, or the deck of a footbridge or jetty. */
+static float stand(float x, float y)
+{
+    int c = (int)x / CELL, r = (int)y / CELL;
+    if (x >= 0 && y >= 0 && c < TW && r < TH && tile[r][c] == 'w') return 1;
+    return ground(x, y);
 }
 
 static uint8_t tile_paint(char t)
@@ -463,7 +471,7 @@ static float ground_ao(float x, float y)
     int c = (int)x / CELL, r = (int)y / CELL;
     for (int dr = -1; dr <= 1; ++dr) for (int dc = -1; dc <= 1; ++dc) {
         int cc = c + dc, rr = r + dr;
-        if (cc < 0 || rr < 0 || cc >= MW || rr >= MH || tile[rr][cc] != '#') continue;
+        if (cc < 0 || rr < 0 || cc >= TW || rr >= TH || (tile[rr][cc] != '#' && tile[rr][cc] != 'B')) continue;
         float nx = x < cc*CELL ? cc*CELL : x > (cc+1)*CELL ? (cc+1)*CELL : x;
         float ny = y < rr*CELL ? rr*CELL : y > (rr+1)*CELL ? (rr+1)*CELL : y;
         float d = sqrtf((x-nx)*(x-nx) + (y-ny)*(y-ny));
@@ -577,7 +585,7 @@ static void kerbs(void)
         float x0 = col*CELL, x1 = x0 + CELL, y0 = row*CELL, y1 = y0 + CELL, z = 1.5f;
         for (int side = 0; side < 4; ++side) {
             int cc = col + (side == 0 ? -1 : side == 1 ? 1 : 0), rr = row + (side == 2 ? -1 : side == 3 ? 1 : 0);
-            char o = (cc >= 0 && rr >= 0 && cc < MW && rr < MH) ? tile[rr][cc] : '#';
+            char o = (cc >= 0 && rr >= 0 && cc < TW && rr < TH) ? tile[rr][cc] : '#';
             int other = o == ':' || o == '=' || o == 'L' || o == 'H' || o == 'M';
             if (other) continue;
             float g = (float)hoof_slice_ground((int)(x0+x1)/2, (int)(y0+y1)/2);
@@ -590,22 +598,37 @@ static void kerbs(void)
     }
 }
 
+static void outer_tile(float x, float y, float x1, float y1)
+{
+    float up[3] = {0, 0, 1};
+    WV a = vert(x, y, -0.5f, x/56, y/56, up, 0.9f), b = vert(x1, y, -0.5f, x1/56, y/56, up, 0.9f);
+    WV c = vert(x1, y1, -0.5f, x1/56, y1/56, up, 0.9f), d = vert(x, y1, -0.5f, x/56, y1/56, up, 0.9f);
+    emit_tri(&a, &b, &c); emit_tri(&a, &c, &d);
+}
 static void outer_ground(void)
 {
-    begin_object(O_GROUND, -2600, -3000, 4200, 2600, 0);
+    /* A ring of meadow round the whole town grid, then the districts not
+     * built yet (town.h), each in 384-unit tiles. */
+    const float W = TW*CELL, H = TH*CELL;
+    begin_object(O_GROUND, -2600, -3000, W + 2600, H + 2600, 0);
     material(F3T_GRASS, M_OPAQUE, RAMP(GRASS,4), 56);
-    float up[3] = {0, 0, 1};
-    const float r[4][4] = {{-2600,-3000,4200,0}, {-2600,MH*CELL,4200,2600}, {-2600,0,0,MH*CELL}, {MW*CELL,0,4200,MH*CELL}};
+    const float r[4][4] = {{-2600,-3000,W+2600,0}, {-2600,H,W+2600,H+2600}, {-2600,0,0,H}, {W,0,W+2600,H}};
     for (int k = 0; k < 4; ++k) {
         /* Split into 400-unit tiles so vertex fog and clipping stay smooth
          * (a backend with per-pixel fog may use bigger ones). */
         for (float y = r[k][1]; y < r[k][3]; y += F3_OUTER_TILE) for (float x = r[k][0]; x < r[k][2]; x += F3_OUTER_TILE) {
             float x1 = x + F3_OUTER_TILE > r[k][2] ? r[k][2] : x + F3_OUTER_TILE;
             float y1 = y + F3_OUTER_TILE > r[k][3] ? r[k][3] : y + F3_OUTER_TILE;
-            WV a = vert(x, y, -0.5f, x/56, y/56, up, 0.9f), b = vert(x1, y, -0.5f, x1/56, y/56, up, 0.9f);
-            WV c = vert(x1, y1, -0.5f, x1/56, y1/56, up, 0.9f), d = vert(x, y1, -0.5f, x/56, y1/56, up, 0.9f);
-            emit_tri(&a, &b, &c); emit_tri(&a, &c, &d);
+            outer_tile(x, y, x1, y1);
         }
+    }
+    for (int d = 0; d < HOOF_DISTRICTS; ++d) {
+        if (hoof_town_built(d)) continue;
+        float x0 = d % HOOF_TOWN_COLS * MW * CELL, y0 = d / HOOF_TOWN_COLS * MH * CELL;
+        begin_object(O_GROUND, x0, y0, x0 + MW*CELL, y0 + MH*CELL, 0);
+        material(F3T_GRASS, M_OPAQUE, RAMP(GRASS,4), 56);
+        for (float y = y0; y < y0 + MH*CELL; y += 384) for (float x = x0; x < x0 + MW*CELL; x += 384)
+            outer_tile(x, y, x + 384, y + 384);
     }
 }
 
@@ -741,19 +764,23 @@ static void side_window(float x, float y0, float y1, float z0, float z1, float o
     emit_tri(&a, &b, &c); emit_tri(&a, &c, &d);
     cur_emit = 0;
 }
-static void sign(float x, float y, float z, float half, int word)
+static void sign_dir(float x, float y, float z, float half, int word, float dir)
 {
-    static const int len[4] = {4, 3, 6, 5};
-    float u0 = (128 - len[word] * 12) / 2 / 128.0f - 0.02f, u1 = 1 - u0;
+    int tb[4];
+    f3_sign_box(word, tb);
+    /* The park's words keep their old margins (0.02 of the width). */
+    float u0 = tb[0] / 128.0f - (word < 4 ? 0.02f : 0.01f), u1 = word < 4 ? 1 - u0 : tb[2] / 128.0f + 0.01f;
+    float v0 = tb[1] / 128.0f, v1 = tb[3] / 128.0f;
+    float h = 2 * half * (tb[3] - tb[1]) / ((u1 - u0) * 128);
     material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 32);
-    box(x - half - 2, x + half + 2, y - 2, y + 1, z - 2, z + 2 * half * 16.0f / ((u1 - u0) * 128) + 2);
+    box(x - half - 2, x + half + 2, y - 2*(dir > 0) - 1*(dir < 0), y + 1*(dir > 0) + 2*(dir < 0), z - 2, z + h + 2);
     material(F3T_SIGN, M_OPAQUE, RAMP(BONE,7), 64);
-    float h = 2 * half * 16.0f / ((u1 - u0) * 128);
-    float n[3] = {0, 1, 0};
-    WV a = vert(x - half, y + 1.5f, z, u0, (word + 1) / 4.0f, n, 1), b = vert(x + half, y + 1.5f, z, u1, (word + 1) / 4.0f, n, 1);
-    WV c = vert(x + half, y + 1.5f, z + h, u1, word / 4.0f, n, 1), d = vert(x - half, y + 1.5f, z + h, u0, word / 4.0f, n, 1);
+    float n[3] = {0, dir, 0}, fy = y + 1.5f * dir, l = x - half * dir, r = x + half * dir;
+    WV a = vert(l, fy, z, u0, v1, n, 1), b = vert(r, fy, z, u1, v1, n, 1);
+    WV c = vert(r, fy, z + h, u1, v0, n, 1), d = vert(l, fy, z + h, u0, v0, n, 1);
     emit_tri(&a, &b, &c); emit_tri(&a, &c, &d);
 }
+static void sign(float x, float y, float z, float half, int word) { sign_dir(x, y, z, half, word, 1); }
 
 /* Roof shadow on the ground: the footprint swept away from the sun with
  * a soft outer ring (alpha fades to 0). */
@@ -1212,6 +1239,7 @@ static void woodland(void)
         card(x, y, -2, s, s * 1.1f, 0, 0, 1, 1);
     }
     for (int side = 0; side < 2; ++side) for (int i = 0; i < 16; ++i) {
+        if (side && hoof_town_built(HOOF_DISTRICT_MARKET_ROW)) break;
         float x = side ? MW*CELL + 120 + (i * 31 % 60) : -120 - (i * 31 % 60), y = -60 + i * 80;
         float s = 80 + (i * 41 % 40);
         begin_object(O_TREE, x - s, y - s, x + s, y + s, s);
@@ -1220,7 +1248,7 @@ static void woodland(void)
         card_x(x, y, -2, s, s * 1.1f);
     }
     /* The south ring, seen when the camera turns to face south. */
-    for (int i = 0; i < 40; ++i) {
+    for (int i = 0; i < 40 && !hoof_town_built(HOOF_DISTRICT_MERE); ++i) {
         float x = -200 + i * 46 + (i * 41 % 23), y = MH*CELL + 140 + (i * 53 % 90);
         float s = 90 + (i * 29 % 50);
         begin_object(O_TREE, x - s, y - 4, x + s, y + 4, s);
@@ -1265,11 +1293,13 @@ static void sort_pool(Pool *pl, WV *tv, uint8_t *tb, uint16_t *to)
     }
 }
 
+#include "f3_town.inc"
+
 static void build_runs(void);
 void f3_field_init(void)
 {
     f3_tex_init();
-    for (int y = 0; y < MH; ++y) for (int x = 0; x < MW; ++x) tile[y][x] = hoof_slice_tile((unsigned)x, (unsigned)y);
+    for (int y = 0; y < TH; ++y) hoof_town_row(0, y, TW, tile[y]);
     for (int i = 0; i < HOOF_PLACES; ++i) hoof_slice_anchor((HoofSlicePlace)i, &anchor[i][0], &anchor[i][1]);
     for (unsigned p = 0; p < 3 && p < hoof_park_pond_count(); ++p) {
         hoof_park_pond(p, &pond_tree[p][0], &pond_tree[p][1], &pond_n[p]);
@@ -1285,6 +1315,11 @@ void f3_field_init(void)
     pond_floor();
     survey_basin();
     woodland();
+    town_woodland();
+    town_terrain();
+    town_kerbs();
+    town_hedges();
+    town_decks();
     for (int row = 0; row < MH; ++row) {
         for (int col = 0; col < MW;) {
             if (!is_shrub(col, row)) { ++col; continue; }
@@ -1312,6 +1347,8 @@ void f3_field_init(void)
     market();
     bandstand();
     avenue_fixtures();
+    town_buildings();
+    town_props();
     pegs();
 #ifdef F3_CULL_BACK
     {
@@ -1742,6 +1779,10 @@ static void cull(int walker_x, int walker_y)
         if (!hide && o->kind >= O_HOME && o->kind <= O_BANDSTAND &&
             walker_y < o->y0 + 14 && walker_x >= o->x0 && walker_x <= o->x1 && o->kind != O_BANDSTAND)
             hide = 1;
+        /* A town building the lens stands in (a walker in the lane behind it). */
+        if (!hide && o->kind == O_MARKET && cam_x > o->x0 - 10 && cam_x < o->x1 + 10 &&
+            cam_y > o->y0 - 10 && cam_y < o->y1 + 10 && cam_z < o->z1 + 10)
+            hide = 1;
         if (!hide && (o->kind == O_TREE || o->kind == O_LAMP || o->kind == O_BENCH) && o->kind != O_GROUND &&
             o->y0 > walker_y + 4 && o->x0 < walker_x + 30 && o->x1 > walker_x - 30 && o->z1 > 20)
             hide = 1;
@@ -1907,7 +1948,7 @@ static void decal_corners(WV p[4], float x, float y, float rx, float ry, float b
     p[1]=(WV){x+rx,y-ry,0,1,0,{{0}}};
     p[2]=(WV){x+rx,y+ry,0,1,1,{{0}}};
     p[3]=(WV){x-rx,y+ry,0,0,1,{{0}}};
-    for (int i=0;i<4;++i) p[i].z=ground(p[i].x,p[i].y)+bias;
+    for (int i=0;i<4;++i) p[i].z=stand(p[i].x,p[i].y)+bias;
 }
 
 static void blob_shadow(float x, float y, float rx, float ry, int a)
@@ -2045,16 +2086,16 @@ static void figures(const F3View *v)
         if (depth_h(hx, hy) > NEAR) {
             upload_resident(1, v->housemate);
             blob_shadow(hx + 2, hy - 1, 9, 5, 80);
-            billboard(F3T_RES1, hx, hy, ground(hx, hy), w, h, 0.75f, light, light, light, 128);
+            billboard(F3T_RES1, hx, hy, stand(hx, hy), w, h, 0.75f, light, light, light, 128);
         }
     }
     upload_resident(0, v->resident);
     float lift = (float)v->lift;
     blob_shadow(v->x + 2, v->y - 1, 9 - lift / 10, 5 - lift / 16, 90);
-    if (v->resident) billboard(F3T_RES0, v->x, v->y, ground(v->x, v->y) + lift, w, h, 0.75f, light, light, light, 128);
+    if (v->resident) billboard(F3T_RES0, v->x, v->y, stand(v->x, v->y) + lift, w, h, 0.75f, light, light, light, 128);
     if (v->escorting) {
         float cx = v->x + (v->facing == 1 ? 26 : v->facing == 2 ? -26 : 0);
-        float cy = v->y + (v->facing == 0 ? -26 : v->facing == 3 ? 26 : 0), z = ground(cx, cy);
+        float cy = v->y + (v->facing == 0 ? -26 : v->facing == 3 ? 26 : 0), z = stand(cx, cy);
         blob_shadow(cx, cy, 16, 12, 70);
         material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,5), 16);
         box(cx - 12, cx + 12, cy - 8, cy + 8, z + 4, z + 10);
@@ -2195,7 +2236,7 @@ static void tuft(const F3View *v, int x, int y, unsigned *n)
     if ((h & 3u) < 2) return;
     float tx = x + (float)(h >> 8 & 15) * 1.6f, ty = y + (float)(h >> 12 & 15) * 1.6f;
     int c = (int)tx / CELL, r = (int)ty / CELL;
-    if (c < 0 || r < 0 || c >= MW || r >= MH || tile[r][c] != '.') return;
+    if (c < 0 || r < 0 || c >= TW || r >= TH || tile[r][c] != '.') return;
     if (water_depth(tx, ty) > -14) return;
     if (fabsf(tx - v->x) < 12 && fabsf(ty - v->y) < 10) return;
     float s = 7 + (float)(h >> 16 & 7), z = ground(tx, ty);

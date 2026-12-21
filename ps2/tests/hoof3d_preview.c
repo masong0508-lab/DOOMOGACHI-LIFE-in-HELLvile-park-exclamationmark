@@ -74,6 +74,15 @@ int main(int argc, char **argv)
         {"edge-east", 1480, 600, 0, FREE_WALK, 1024, -256, 0},
         {"edge-west", 60, 600, 0, FREE_WALK, 3072, -256, 0},
         {"edge-north", 700, 60, 0, FREE_WALK, 0, -256, 0},
+        /* The town around the park (docs/sequel/OPEN_WORLD.md). */
+        {"town-gate", 1440, 864, 0, FREE_WALK, 0, 0, 0},
+        {"high-street", 2336, 864, 0, FREE_WALK, 0, 0, 0},
+        {"high-street-east", 2000, 900, 0, FREE_WALK, 1024, -60, 0},
+        {"clock-square", 2336, 520, 0, FREE_WALK, 0, 0, 0},
+        {"footbridge", 864, 1600, 0, FREE_WALK, 0, 0, 0},
+        {"promenade", 864, 2016, 0, FREE_WALK, 0, 0, 0},
+        {"promenade-south", 1100, 2000, 0, FREE_WALK, 2048, -40, 0},
+        {"mere-dusk", 864, 1800, 1, FREE_WALK, 300, 60, 120},
     };
     const char *out = argc > 1 ? argv[1] : ".";
     int only = argc > 2 ? atoi(argv[2]) : (int)(sizeof views / sizeof views[0]);
