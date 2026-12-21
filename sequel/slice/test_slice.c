@@ -856,6 +856,16 @@ static void town_walks(void)
     CHECK(!strcmp(hoof_town_place(s.x, s.y), "CLOCK SQUARE"));
     CHECK(hoof_slice_encode(&s, 7, wire, sizeof wire) && hoof_slice_decode(&back, wire, sizeof wire));
     CHECK(back.x == 2336 && back.y == 480 && hoof_slice_valid(&back));
+    /* Places seen ride the HFXT tag; a park-only record keeps its old tag. */
+    CHECK(s.seen == (1u << HOOF_DISTRICT_MARKET_ROW) && back.seen == s.seen && !memcmp(wire + 460, "HFXT", 4));
+    {
+        HoofSlice park, park_back;
+        uint8_t old[HOOF_SLICE_WIRE];
+        hoof_slice_new(&park);
+        CHECK(hoof_slice_encode(&park, 3, old, sizeof old) && memcmp(old + 460, "HFXT", 4));
+        CHECK(hoof_slice_decode(&park_back, old, sizeof old) && !park_back.seen);
+        CHECK(hoof_slice_read_record(&park_back, wire, sizeof wire) == HOOF_RECORD_VALID && park_back.seen == s.seen);
+    }
     walk(&s, 2272, 480);
     while (s.y > 448 && hoof_slice_move(&s, 0, -4)) {}
     CHECK(s.y == 448);
@@ -888,6 +898,9 @@ static void town_walks(void)
     CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_MARKET_ROW);
     walk(&s, 3200, 864);
     CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_EAST_FIELDS && !strcmp(hoof_town_place(s.x, s.y), "FARM LANE"));
+    CHECK(s.seen == ((1u << HOOF_DISTRICT_MARKET_ROW) | (1u << HOOF_DISTRICT_MERE) |
+                     (1u << HOOF_DISTRICT_FERRY_LANE) | (1u << HOOF_DISTRICT_EAST_FIELDS)));
+    CHECK(hoof_slice_encode(&s, 9, wire, sizeof wire) && hoof_slice_decode(&back, wire, sizeof wire) && back.seen == s.seen);
     CHECK(!strcmp(hoof_town_place(2080, 1300), "FERRY LANE") && !strcmp(hoof_town_place(4*64+1536+20, 18*64+4*64+20), "ALLOTMENTS"));
     for (unsigned i = 0; i < hoof_town_kit_count(); ++i) {
         const HoofKit *k = hoof_town_kit(i);

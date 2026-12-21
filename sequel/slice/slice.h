@@ -70,6 +70,9 @@ typedef struct {
     HoofPlates plates;
     HoofNightCall call;
     HoofQuiet quiet;
+    /* Town districts walked into (bit = district, town.h). The park's bit
+     * is implied. Saved under HFXT (slice.c). */
+    uint16_t seen;
     /* Per resident: hat in bits 0..1, dye in 2..3, style in 4..5. */
     uint8_t wardrobe[HOOF_SLICE_PEOPLE];
     HoofProfile profile[HOOF_SLICE_PEOPLE];

@@ -924,6 +924,13 @@ static void field_map(const DoomoImage *body)
         /* A town district: its name, then the walker. */
         plat_rect(4,18,72,9,TEAL);
         plat_text(8,18,hoof_town_district_name(d),PAPER);
+        /* Districts walked so far (saved under HFXT). */
+        int seen = 0, built = 0;
+        for (int i = 1; i < HOOF_DISTRICTS; ++i) if (hoof_town_built(i)) { ++built; seen += (game.seen >> i) & 1; }
+        static char line[16] = "SEEN 0 OF 0";
+        line[5] = (char)('0' + seen); line[10] = (char)('0' + built);
+        plat_rect(4,28,72,9,INK);
+        plat_text(8,28,line,MINT);
         int px = gx / 4 - scrollx, py = gy / 4 - scrolly;
         plat_rect(px - 4, py - 1, 8, 2, PAL_RAMP(RAMP_GRASS, 1));
         plat_image(px - BODYSPR_W / 2, py - BODYSPR_H, body, 1, 0, 0);

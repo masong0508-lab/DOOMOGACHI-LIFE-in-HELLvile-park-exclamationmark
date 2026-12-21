@@ -302,6 +302,19 @@ int main(int argc,char **argv)
     CHECK(fread(wire,1,sizeof wire,input)==sizeof wire&&fgetc(input)==EOF);
     fclose(input);
     CHECK(hoof_slice_decode(&fixture,wire,sizeof wire));
+    {
+        /* The late-game fixture (an older tag) loads; with a district seen
+         * it saves as HFXT and every story field comes back unchanged. */
+        HoofSlice town=fixture,back;
+        uint8_t out[512],again[512];
+        CHECK(!fixture.seen && memcmp(wire+460,"HFXT",4));
+        town.seen=(uint16_t)(1u<<HOOF_DISTRICT_MARKET_ROW|1u<<HOOF_DISTRICT_MERE);
+        CHECK(hoof_slice_encode(&town,fixture.world.generation+1u,out,sizeof out)&&!memcmp(out+460,"HFXT",4));
+        CHECK(hoof_slice_decode(&back,out,sizeof out)&&back.seen==town.seen);
+        CHECK(hoof_slice_encode(&back,fixture.world.generation+1u,again,sizeof again)&&!memcmp(out,again,sizeof out));
+        back.seen=0;
+        CHECK(hoof_slice_encode(&back,fixture.world.generation,again,sizeof again)&&!memcmp(again,wire,sizeof again));
+    }
     successful_days(&fixture);
     model_boundaries(&fixture);
     scene_and_location_guards(&fixture);
