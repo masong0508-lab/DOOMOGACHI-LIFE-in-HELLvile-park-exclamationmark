@@ -81,7 +81,7 @@ int main(int argc, char **argv)
         {"clock-square", 2336, 520, 0, FREE_WALK, 0, 0, 0},
         {"footbridge", 864, 1600, 0, FREE_WALK, 0, 0, 0},
         {"promenade", 864, 2016, 0, FREE_WALK, 0, 0, 0},
-        {"promenade-south", 1100, 2000, 0, FREE_WALK, 2048, -40, 0},
+        {"edge-mere-south", 1100, 2000, 0, FREE_WALK, 2048, -40, 0},
         {"mere-dusk", 864, 1800, 1, FREE_WALK, 300, 60, 120},
     };
     const char *out = argc > 1 ? argv[1] : ".";
