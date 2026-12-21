@@ -118,6 +118,18 @@ void dbg(const char *fmt,...)
     printf("%s",buffer);
 }
 
+/* n aligned words of two pixels. Most spans are long lawn, road and wall
+ * rows, so store eight words a loop pass. */
+static inline __attribute__((always_inline)) void fill_pairs(uint16_t *p, int n, Pair pair)
+{
+    Pair *d = (Pair *)p;
+    for (; n >= 8; n -= 8, d += 8) {
+        d[0] = pair; d[1] = pair; d[2] = pair; d[3] = pair;
+        d[4] = pair; d[5] = pair; d[6] = pair; d[7] = pair;
+    }
+    while (n-- > 0) *d++ = pair;
+}
+
 void plat_rect(int x,int y,int w,int h,uint8_t color)
 {
 #ifdef HOOF_PS1_FIELD_NATIVE
@@ -128,74 +140,16 @@ void plat_rect(int x,int y,int w,int h,uint8_t color)
     if (left>=right) return;
     uint16_t rgb=doomo_palette[color];
     Pair pair = rgb | ((Pair)rgb << 16);
-    /* The same words on every row: an odd first pixel, whole pairs (four
-     * a turn, then the rest) and an odd last pixel. Spans are most of a
-     * field frame, so the row's shape is worked out once. */
-    int head = left & 1;
-    int pairs = (right - left - head) >> 1;
-    int tail = (right - left - head) & 1;
     for (int row = top; row < bottom; row++) {
-        uint16_t *p = frame[row] + left;
-        if (head) *p++ = rgb;
-        Pair *q = (Pair *)p;
-        int n = pairs;
-        for (; n >= 4; n -= 4, q += 4) { q[0] = pair; q[1] = pair; q[2] = pair; q[3] = pair; }
-        for (; n; n--) *q++ = pair;
-        if (tail) *(uint16_t *)q = rgb;
+        uint16_t *p = frame[row] + left, *end = frame[row] + right;
+        if (left & 1) *p++ = rgb;
+        fill_pairs(p, (end - p) >> 1, pair);
+        p += (end - p) & ~1;
+        if (p < end) *p = rgb;
     }
 }
 
 void plat_clear(uint8_t color) { plat_rect(0,0,W,H,color); }
-
-#ifndef HOOF_PS1_FIELD_NATIVE
-/* park_view.c's ridge strips: eight 64x27 images, each converted to
- * RGB555 once (a new uid on every rebake) and copied a pixel pair at a
- * time; an image with a transparent pixel or another size takes plat_image. */
-typedef struct { uint32_t uid; int w, h, opaque; uint16_t rgb[64 * 32]; } Ridge;
-static Ridge ridges[8];
-
-void hoof_ps1_ridge(int x, int y, const DoomoImage *im)
-{
-    if (!im || !im->pix || !im->uid || im->w > 64 || im->h > 32) { plat_image(x,y,im,1,0,0); return; }
-    Ridge *r = &ridges[im->uid & 7];
-    if (r->uid != im->uid) {
-        r->uid = im->uid; r->w = im->w; r->h = im->h; r->opaque = 1;
-        for (int i = 0; i < im->w * im->h; i++) {
-            if (!im->pix[i]) r->opaque = 0;
-            r->rgb[i] = doomo_palette[im->pix[i]];
-        }
-    }
-    if (!r->opaque) { plat_image(x,y,im,1,0,0); return; }
-    int left = DOOMO_MAX(0, -x), right = DOOMO_MIN(im->w, W - x);
-    int top = DOOMO_MAX(0, -y), bottom = DOOMO_MIN(im->h, H - y);
-    if (left >= right) return;
-    for (int row = top; row < bottom; row++) {
-        const uint16_t *src = r->rgb + row * im->w + left;
-        uint16_t *dst = frame[y + row] + (x + left);
-        int n = right - left;
-        if (!(((unsigned long)src | (unsigned long)dst) & 2)) {
-            const Pair *ps = (const Pair *)src;
-            Pair *pd = (Pair *)dst;
-            for (; n >= 2; n -= 2) *pd++ = *ps++;
-            if (n) *(uint16_t *)pd = *(const uint16_t *)ps;
-        } else {
-            for (int i = 0; i < n; i++) dst[i] = src[i];
-        }
-    }
-}
-
-/* park_view.c's lawn row: plat_rect(0,y,W,1,a) then, when b differs,
- * plat_checker(y&1,y,W-(y&1),1,b), as one word per pixel pair (b sits on
- * the pixels whose x has y's parity). */
-void hoof_ps1_dither_row(int y,uint8_t a,uint8_t b)
-{
-    if ((unsigned)y>=H) return;
-    Pair ca=doomo_palette[a], cb=doomo_palette[b];
-    Pair word=(y&1) ? ca | cb<<16 : cb | ca<<16;
-    Pair *q=(Pair *)frame[y];
-    for (int n=W/2; n; n-=4, q+=4) { q[0]=word; q[1]=word; q[2]=word; q[3]=word; }
-}
-#endif
 
 void plat_checker(int x,int y,int w,int h,uint8_t color)
 {
@@ -216,6 +170,31 @@ void plat_checker(int x,int y,int w,int h,uint8_t color)
         uint16_t *p=frame[py];
         for (int px=x+c;px<right;px+=2) p[px]=rgb;
     }
+}
+
+/* park_view.c's two-colour fills (lawn rows, band blends): b where x+y is
+ * even, a elsewhere, one word store per pixel pair. Declining while the
+ * native field records lets park_view fall back to plat_rect+plat_checker. */
+int hoof_ps1_pair_rect(int x,int y,int w,int h,uint8_t a,uint8_t b)
+{
+#ifdef HOOF_PS1_FIELD_NATIVE
+    if (field_capture) return 0;
+#endif
+    int left=DOOMO_MAX(x,0), right=DOOMO_MIN(x+w,W);
+    int top=DOOMO_MAX(y,0), bottom=DOOMO_MIN(y+h,H);
+    if (left>=right) return 1;
+    uint16_t ca=doomo_palette[a], cb=doomo_palette[b];
+    for (int row=top;row<bottom;row++) {
+        /* Even columns take b on even rows, a on odd rows. */
+        uint16_t even=(row&1) ? ca : cb, odd=(row&1) ? cb : ca;
+        Pair pair=even | ((Pair)odd << 16);
+        uint16_t *p=frame[row]+left, *end=frame[row]+right;
+        if (left & 1) *p++=odd;
+        fill_pairs(p,(end-p)>>1,pair);
+        p+=(end-p)&~1;
+        if (p<end) *p=even;
+    }
+    return 1;
 }
 
 void plat_text(int x,int y,const char *s,uint8_t color)
@@ -271,6 +250,42 @@ static int blit_tile(int x, int y, const DoomoImage *im)
     return 1;
 }
 
+/* park_view's skyline strip: eight opaque 64x27 tiles drawn across every
+ * field frame. Keep their RGB555 rows (one slot per tile, 27.6 KiB) and
+ * copy words, clipped to the frame, instead of a palette lookup a pixel. */
+enum { STRIP_W = 64, STRIP_H = 27, STRIPS = 8 };
+typedef struct {
+    uint32_t uid;
+    int opaque;
+    uint16_t rgb[STRIP_H][STRIP_W];
+} Strip;
+static Strip strips[STRIPS];
+
+static int blit_strip(int x, int y, const DoomoImage *im)
+{
+    if (im->w != STRIP_W || im->h != STRIP_H || !im->uid || (x & 1) ||
+        x <= -STRIP_W || x >= W || y < 0 || y > H - STRIP_H) return 0;
+    Strip *s = &strips[im->uid % STRIPS];
+    if (s->uid != im->uid) {
+        s->uid = im->uid;
+        s->opaque = 1;
+        for (int row = 0; row < STRIP_H; row++)
+            for (int col = 0; col < STRIP_W; col++) {
+                uint8_t color = im->pix[row * STRIP_W + col];
+                if (!color) s->opaque = 0;
+                s->rgb[row][col] = doomo_palette[color];
+            }
+    }
+    if (!s->opaque) return 0;
+    int left = DOOMO_MAX(0, -x), right = DOOMO_MIN(STRIP_W, W - x);
+    for (int row = 0; row < STRIP_H; row++) {
+        Pair *dst = (Pair *)&frame[y + row][x + left];
+        const Pair *src = (const Pair *)&s->rgb[row][left];
+        for (int i = 0; i < (right - left) / 2; i++) dst[i] = src[i];
+    }
+    return 1;
+}
+
 void plat_image(int x,int y,const DoomoImage *image,int scale,int flags,uint8_t light)
 {
     (void)light;
@@ -293,7 +308,7 @@ void plat_image(int x,int y,const DoomoImage *image,int scale,int flags,uint8_t 
     }
 #endif
     if (scale == 1 && !(flags & IMG_FLIPX)) {
-        if (blit_tile(x, y, image)) return;
+        if (blit_tile(x, y, image) || blit_strip(x, y, image)) return;
         int left = DOOMO_MAX(0, -x), right = DOOMO_MIN(image->w, W - x);
         int top = DOOMO_MAX(0, -y), bottom = DOOMO_MIN(image->h, H - y);
         if (left >= right) return;

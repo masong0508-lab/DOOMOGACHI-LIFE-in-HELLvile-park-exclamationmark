@@ -307,6 +307,12 @@ static inline __attribute__((always_inline)) uint32_t ink_word(uint8_t color)
 }
 #endif
 
+#ifdef HOOF_PS1_SOFT_FILL
+/* The PS1 CPU frame: a and b alternate in one pass of word stores, b where
+ * x+y is even. Returns 0 while the native field records the draw. */
+int hoof_ps1_pair_rect(int x, int y, int w, int h, uint8_t a, uint8_t b);
+#endif
+
 #if !defined(DOOMO_PLATFORM_GBA) && !defined(HOOF_PS2_SPANS)
 /* The pair paint covers the pixels where x+y is even. Ports differ on
  * whether plat_checker's phase follows the rect or the screen, so each
@@ -315,6 +321,9 @@ static void pair_rect(int x, int y, int w, int h, uint8_t color)
 {
 #ifdef HOOF_PS1_FIELD_NATIVE
     if (pair_ink && pair_ink != color && hoof_ps1_field_blend(x,y,w,h,color,pair_ink)) return;
+#endif
+#ifdef HOOF_PS1_SOFT_FILL
+    if (pair_ink && pair_ink != color && hoof_ps1_pair_rect(x,y,w,h,color,pair_ink)) return;
 #endif
     plat_rect(x, y, w, h, color);
     if (!pair_ink || pair_ink == color) return;
@@ -671,25 +680,18 @@ static void blit_ridge(int dusk, int scroll)
  * own ground distance: mown stripes stay fixed to the world as the walker
  * moves, and the far rows dither into the distant colour bank. On GBA a
  * two-colour row costs the same word stores as a plain one. */
-#if defined(HOOF_PS1) && !defined(HOOF_PS1_FIELD_NATIVE)
-/* ps1/main.c: the row as one word store per pixel pair (the same pixels
- * as the plat_rect and plat_checker pair below, in half the stores). */
-void hoof_ps1_dither_row(int y, uint8_t a, uint8_t b);
-/* ps1/main.c: a ridge strip image (opaque, at most 64x32) from RGB rows
- * it converts once per image, the same pixels as plat_image. */
-void hoof_ps1_ridge(int x, int y, const DoomoImage *image);
-#endif
 static void ground_row(int y, uint8_t a, uint8_t b)
 {
-#if defined(HOOF_PS1) && !defined(HOOF_PS1_FIELD_NATIVE)
-    hoof_ps1_dither_row(y, a, b);
-#elif defined(DOOMO_PLATFORM_GBA)
+#ifdef DOOMO_PLATFORM_GBA
     uint32_t ink = (y & 1) ? (uint32_t)b | a << 8 : (uint32_t)a | b << 8;
     /* DMA reads the fixed source word every cycle: keep it in IWRAM. */
     IWRAM_BSS static volatile uint32_t word;
     word = ink | ink << 16;
     dma3_fill32((uint32_t *)gba_back + y * (WIDTH / 4), &word, WIDTH / 4);
 #else
+#ifdef HOOF_PS1_SOFT_FILL
+    if (b != a && hoof_ps1_pair_rect(0, y, WIDTH, 1, a, b)) return;
+#endif
     plat_rect(0, y, WIDTH, 1, a);
     if (b != a) plat_checker(y & 1, y, WIDTH - (y & 1), 1, b);
 #endif
@@ -734,11 +736,7 @@ static void skyline(int dusk)
     blit_ridge(dusk,scroll);
 #else
     for (int x=-(scroll%SKY_TILE_W), i=scroll/SKY_TILE_W; x<WIDTH; x+=SKY_TILE_W,++i)
-#if defined(HOOF_PS1) && !defined(HOOF_PS1_FIELD_NATIVE)
-        hoof_ps1_ridge(x,TOP+sky_drop,&ridge_images[i&(SKY_TILES-1)]);
-#else
         plat_image(x,TOP+sky_drop,&ridge_images[i&(SKY_TILES-1)],1,0,0);
-#endif
 #endif
     /* Three cumulus puffs at different heights slide past at their own
      * parallax as the walker moves. A still view is redrawn identically. */
