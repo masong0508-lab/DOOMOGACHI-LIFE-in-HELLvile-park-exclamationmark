@@ -16,7 +16,7 @@ include $(ROOT)/core/sources.mk
 
 SH_CC := $(JO_ROOT)/Compiler/LINUX/bin/sh-elf-gcc
 NEWLIB_INC := $(JO_ROOT)/Compiler/WINDOWS/sh-elf/include
-SAT_DEFS := -DDOOMO_PLATFORM_SATURN=1 -DDOOMO_PLATFORM_PS1=1
+SAT_DEFS := -DDOOMO_PLATFORM_SATURN=1 -DDOOMO_PLATFORM_PS1=1 -DDOOMO_ICONS_RLE=1
 CORE_CFLAGS := -m2 -std=c99 -Os -Wall -Wextra -ffunction-sections -fdata-sections -fno-builtin \
                -fno-strict-aliasing -isystem $(NEWLIB_INC) -I$(CORE_INC) $(SAT_DEFS)
 # S3b: the story text packs come from the disc (cd/TEXT.BIN, src/txtload.c), as on the PS1: not linked

@@ -304,7 +304,7 @@ or the cartridge port), zeroes the cartridge buffers, then purges the CPU cache:
 | high work RAM, boot image `cd/0.bin` | Jo Engine, `saturn/src` (with the story text windows, 22 KB), the code of most scene families (studio, weld, concert, cook, exorcism, fish, dream, cutscene, levels, grumbleguts, family, arena, workshop) | 118 KB left before the stack |
 | low work RAM, `cd/LOW.BIN` | the rest of the core's code | 959 KB of 1,024 |
 | cartridge `0x02400000`, zeroed at boot | the biggest zeroed buffers: raycaster clips, town, map, portrait pool, scene scratch, UI raster pool | 405 KB |
-| cartridge, `cd/CART.BIN` | the core's const data but the story text; the maps' cell grids LZ-packed (`ps1/tools/packmaps.py`, decoded by `saturn/src/packmaps.c` when a map loads) | 1.73 MB |
+| cartridge, `cd/CART.BIN` | the core's const data but the story text; the maps' cell grids LZ-packed (`ps1/tools/packmaps.py`, decoded by `saturn/src/packmaps.c` when a map loads); the part icons RLE-packed (`DOOMO_ICONS_RLE`, the PS1's core switch) | 1.54 MB |
 | disc, `cd/TEXT.BIN` (S3b, first part) | the story text packs, read into three windows when the story needs one (`saturn/src/txtload.c`, the PS1's `ps1/src/txtload.c` with `jo_fs`; `core/tools/textpack.py --bin-be` writes every number big-endian) | 474 KB on the disc |
 
 **No code goes in the cartridge.** On a console the SH-2 can run code from the cartridge port, but Yabause 0.9.15
@@ -882,7 +882,9 @@ from its disc (`ps1/tools/packart.py`, `packmaps.py`, the icons' RLE, `sfxbin.py
    bytes, the same on every CPU), `saturn/src/packmaps.c` decodes them into the live map when it loads. CART.BIN
    2.07 -> 1.73 MB. (The PS1 keeps them packed in RAM, not on the disc; the Saturn can do the same once the cartridge
    goes.)
-2. **Part icons, SFX, roster, languages**: the same pattern, each with its PS1 tool.
+2. **Part icons, SFX, roster, languages**: the same pattern, each with its PS1 tool. Part icons **done 2026-12-22**:
+   `DOOMO_ICONS_RLE=1` in `SAT_DEFS` (a core switch the PS1 uses; `test_part_icons.c` checks the packed icons unpack to
+   the raw ones, also on the big-endian test CPU): CART.BIN 1.73 -> 1.54 MB.
 3. **Art** (816 KB) last, and not the PS1's way alone: `packart.py` works because the PS1 never reads texture pixels
    on the CPU (its GPU caches decode a frame on a miss), while the Saturn's picture is still the native software
    renderer, which reads every texel from `doomo_art_*`. So the art leaves the cartridge together with S4 / S5's VDP1
