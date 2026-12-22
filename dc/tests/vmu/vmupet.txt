@@ -1,0 +1,33 @@
+# The pet on the VMU's screen (dc/src/vmupet.c) and its Peek game: hatch an
+# egg, see it on the VMU, then follow it under a cup.
+wait 40
+expect-log doomo: init
+scene PET
+wait 20
+vmu-shot vmu_none
+press A
+wait 10
+type "Mochi\n"
+wait 30
+vmu-shot vmu_egg
+wait 1800
+shot pet
+vmu-shot vmu_pet
+press L
+wait 24
+shot peek_hide
+vmu-shot vmu_cup
+wait 45
+shot peek_swap
+vmu-shot vmu_ask
+wait 150
+shot peek_pick
+press A
+wait 10
+shot peek_show
+vmu-shot vmu_back
+press B
+wait 10
+press START
+wait 40
+vmu-shot vmu_title

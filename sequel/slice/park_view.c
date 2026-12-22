@@ -3,6 +3,7 @@
 #include "park_view.h"
 #include "park_camera.h"
 #include "park_light.h"
+#include "field_toys.h"
 #include "slice.h"
 #include "doomo/palette.h"
 #include "doomo/platform.h"
@@ -280,6 +281,19 @@ static Point project(int x, int y, int z)
     return (Point){LENS_X + (((x - camera_x) * k) >> 12),
                    horizon + (((camera_z - z) * k) >> 12)};
 }
+
+#if defined(DOOMO_PLATFORM_GBA) || defined(HOOF_HOST_TESTS) || !(defined(PSN00BSDK) || defined(DOOMO_PLATFORM_PS1) || \
+                                     defined(DOOMO_PLATFORM_PS2) || defined(DOOMO_PLATFORM_DC))
+/* Where a point on the ground is in the last picture (the GBA's loupe). */
+int hoof_park_point(int x, int y, int *sx, int *sy)
+{
+    int depth = camera_y - y;
+    if (depth < NEAR_Z || depth > 460) return 0;
+    Point p = project(x, y, hoof_slice_ground(x, y) + 3);
+    *sx = p.x; *sy = p.y;
+    return 1;
+}
+#endif
 
 static PARK_HOT void advance(Edge *e, const Point *p, int n, int y)
 {

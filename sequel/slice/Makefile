@@ -37,7 +37,7 @@ $(OUT)/test_home_shop: $(MODEL) $(OUT)/test_home_shop.o
 $(OUT)/test_home_care: $(MODEL) $(OUT)/test_home_care.o
 	$(CC) $(FLAGS) $(LDFLAGS) $^ $(LDLIBS) -o $@
 
-$(OUT)/game.o $(OUT)/park_view.o $(OUT)/peg_watch.o $(OUT)/test_game.o: CPPFLAGS += -I../../core/include
+$(OUT)/game.o $(OUT)/park_view.o $(OUT)/peg_watch.o $(OUT)/test_game.o: CPPFLAGS += -I../../core/include -DHOOF_HOST_TESTS=1
 # Exercise the same part names and field bounds as the consoles.
 CREATOR_TABLES := ../../core/src/catalog.c ../../core/src/part_meta.c ../../core/src/palette.c ../../core/gen/part_meta_data.c ../../core/gen/art_data.c
 $(OUT)/test_game: $(CREATOR_TABLES) $(MODEL) $(addprefix $(OUT)/,slice_save.o score.o studio.o rehearsal.o game.o park_view.o peg_watch.o test_game.o)

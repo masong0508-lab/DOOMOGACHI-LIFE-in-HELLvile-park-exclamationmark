@@ -811,12 +811,14 @@ static int at_bandstand(HoofSlicePlace place)
     return place == HOOF_PLACE_NONE && hoof_music_place(&game) == HOOF_BANDSTAND;
 }
 
+#include "field_toys.inc"
+
 /* Skipping stones at the three ponds (Dec 20). L by the water starts a
  * throw; a mark swings along a bar and L again throws. The closer the
  * mark is to the gold middle, the more skips (0 to 7). Nothing is saved:
  * the best count lasts until the game is switched off. */
 #include "park_scene.h"
-static struct { uint8_t aim, mark, waited, plinks, plink_tick, pitch; int8_t best; } stone;
+static struct { uint8_t aim, mark, waited, plinks, plink_tick, pitch, feel, hold, steady; int8_t best; } stone;
 static char stone_note[32];
 
 static int by_pond(void)
@@ -844,6 +846,16 @@ static int stone_ready(HoofSlicePlace p)
         !hoof_case_here(&game, hoof_case_step(&game)) && by_pond();
 }
 
+/* The thumb throw (PS2): the mark is how hard L1 is squeezed. Keep it in
+ * the gold, which drifts, and let go: a second held steady is a perfect
+ * throw. Any other pad keeps the timing bar. */
+static int stone_gold(void)
+{
+    if (!stone.feel) return 10;
+    int t = stone.waited % 96;
+    return 6 + (t < 48 ? t : 96 - t) / 6;      /* 6..14 and back in 3.2 s */
+}
+
 static int stone_position(void)
 {
     /* 0..20 and back over 40 ticks; the gold middle is 10. */
@@ -855,6 +867,7 @@ static void stone_throw(void)
     int d = stone_position() - 10;
     if (d < 0) d = -d;
     int skips = 7 - (d * 7 + 5) / 10;
+    if (stone.feel) skips = stone.steady >= 30 ? 7 : stone.steady * 7 / 30;
     stone.aim = 0;
     stone.plinks = (uint8_t)skips;
     stone.plink_tick = 6;
@@ -875,7 +888,18 @@ static void stone_throw(void)
 
 static void stone_tick(void)
 {
-    if (stone.aim) {
+    if (stone.aim && TOY_KIND == HOOF_TOY_THUMB && (stone.feel || hoof_press_graded)) {
+        stone.feel = 1;
+        stone.mark = (uint8_t)(hoof_press_l * 20 / 255);
+        int off = stone.mark - stone_gold();
+        stone.hold = off >= -2 && off <= 2 ? (uint8_t)DOOMO_MIN(stone.hold + 1, 60) : 0;
+        if (stone.hold > stone.steady) stone.steady = stone.hold;
+        if (!hoof_press_l && stone.waited > 2) stone_throw();     /* let go */
+        else if (++stone.waited >= 240) {
+            stone.aim = 0;
+            tell("The stone stays in your pocket.");
+        }
+    } else if (stone.aim) {
         stone.mark = (uint8_t)((stone.mark + 1) % 40);
         if (++stone.waited >= 160) {
             stone.aim = 0;
@@ -895,9 +919,13 @@ static void stone_tick(void)
 
 static void stone_bar(void)
 {
-    plat_text(5, 140, HOOF_L_KEY " Throw", PAPER);
+    plat_text(5, 140, stone.feel ? HOOF_L_KEY " Hold" : HOOF_L_KEY " Throw", PAPER);
     plat_rect(48, 142, 84, 5, TEAL);
-    plat_rect(88, 141, 4, 7, GOLD);
+    if (stone.feel) {
+        plat_rect(40 + stone_gold() * 4, 141, 20, 7, GOLD);
+        plat_rect(140, 142, 62, 5, TEAL);          /* a second held steady */
+        plat_rect(141, 143, stone.steady >= 30 ? 60 : stone.steady * 2, 3, MINT);
+    } else plat_rect(88, 141, 4, 7, GOLD);
     plat_rect(48 + stone_position() * 4, 140, 4, 9, PAPER);
 }
 
@@ -1092,6 +1120,8 @@ static void field_hud(HoofSlicePlace p, int stage, HoofCaseStep step, int sing, 
     int context = contextual(p);
     if (stone.aim) {
         HUD_STONE_BAR();
+    } else if (toy_open()) {
+        /* The toy draws its own line (toy_draw). */
     } else if (notice_ticks) {
         plat_text(5, 140, notice, MINT);
     } else if (quiet_here(p)) {
@@ -1148,6 +1178,8 @@ static void field_hud(HoofSlicePlace p, int stage, HoofCaseStep step, int sing, 
                                     HOOF_B_KEY " Notebook then " HOOF_L_KEY " Home studio", PAPER);
     } else if (stone_ready(p)) {
         plat_text(5, 140, HOOF_L_KEY " Skip a stone  " HOOF_A_KEY " Jump  " HOOF_R_KEY " Dash", PAPER);
+    } else if (toy_ready(p)) {
+        plat_text(5, 140, toy_prompt(), PAPER);
     } else {
         plat_text(5, 140, p == HOOF_PLACE_HOME ? "Household field station" : HOOF_A_KEY " Jump  " HOOF_R_KEY " Dash  D-pad Walk", PAPER);
     }
@@ -1217,6 +1249,7 @@ static void field(int x, int y, int lift)
 #else
     field_hud(p, stage, step, sing, action);
 #endif
+    if (toy_open()) toy_draw();
 }
 
 static const char *rejection(int a, HoofSlicePlace p)
@@ -2384,6 +2417,8 @@ void hoof_game_tick(uint32_t buttons)
             page = studio_return;
             notice_ticks = 0;
         }
+    } else if (page == FIELD && toy_open()) {
+        toy_input(pressed, buttons);           /* the loupe or the echo holds the pad */
     } else if (pressed & BTN_START) {
         save();
     } else if (page == QUIET_BEAT) {
@@ -2527,13 +2562,18 @@ void hoof_game_tick(uint32_t buttons)
         }
         else if (stone.aim) {
             /* Stand still while aiming; L throws. */
-            if (pressed & BTN_L) stone_throw();
+            if ((pressed & BTN_L) && !stone.feel) stone_throw();
         } else if ((pressed & BTN_L) && stone_ready(p)) {
             stone.aim = 1;
             stone.mark = 0;
             stone.waited = 0;
+            stone.feel = TOY_KIND == HOOF_TOY_THUMB && hoof_press_graded;
+            stone.hold = stone.steady = 0;
             notice_ticks = 0;
             hoof_platform_log("Hoof: stone aim");
+        } else if ((pressed & BTN_L) && toy_ready(p)) {
+            notice_ticks = 0;
+            toy_begin();
         }
         else if (p==HOOF_PLACE_NONE && !at_bandstand(p) && !overview && (pressed&(BTN_A|BTN_R))) {
             if ((pressed&BTN_A) && !field_air) field_air=23;
@@ -2593,6 +2633,7 @@ void hoof_game_tick(uint32_t buttons)
         else if (pressed & BTN_R) perform(HOOF_ACT_REST, p);
         else walk(buttons | pressed);
     }
+    toy_tick(page == FIELD);      /* after the walk: the finder beats on steps */
 }
 
 int hoof_game_needs_endpoint(void)

@@ -3,6 +3,7 @@
 A self-booting Dreamcast disc running the shared C99 core on KallistiOS.
 The port is being built in stages (the DC packages of the project plan);
 full documentation: **[docs/DREAMCAST.md](../docs/DREAMCAST.md)**.
+What only this port has: **[docs/CONSOLE_FEATURES.md](../docs/CONSOLE_FEATURES.md)**.
 
 The whole core is linked, boots, runs its 30 Hz loop and changes scenes,
 with the harness mailbox and logging in place (DC2). All of the 2D is drawn

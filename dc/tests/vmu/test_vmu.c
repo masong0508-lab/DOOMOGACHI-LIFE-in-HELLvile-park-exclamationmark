@@ -19,6 +19,10 @@
 #include "../../../core/native/native.h"
 #include "doomo/save.h"
 #include "doomo/pet.h"
+#include "doomo/town.h"
+#include "doomo/lcd48.h"
+#include "doomo/plat_ext.h"
+#include "vmupet.h"
 
 static int fails, checks;
 #define CHECK(c) do { checks++; if (!(c)) { fails++; printf("FAIL %s:%d: %s\n", __FILE__, __LINE__, #c); } } while (0)
@@ -765,6 +769,96 @@ static void write_card(const char *outdir)
     if (f) fclose(f);
 }
 
+/* ---- the pet on the VMU's screen (vmupet.c) ---- */
+extern int pet_peek_view;
+static int lcd_sends, lcd_answer = 1, lcd_there = 1;
+static uint8_t lcd[LCD48_BYTES];
+int plat_lcd48(const uint8_t *bits)
+{
+    if (!lcd_there) return 0;
+    if (!bits) return 1;
+    if (lcd_answer > 0) { lcd_sends++; memcpy(lcd, bits, sizeof lcd); }
+    return lcd_answer;
+}
+
+static int lcd_dark(int x0, int x1)
+{
+    int x, y, n = 0;
+    for (y = 0; y < LCD48_H; y++) for (x = x0; x < x1; x++) n += lcd48_get(lcd, x, y);
+    return n;
+}
+
+static void test_pet_lcd(const char *out)
+{
+    enum { SHOTS = 9 };
+    static uint8_t sheet[SHOTS * 50 * 34 * 3];
+    DoomoPet *p = &doomo_town.pet;
+    uint32_t t = 4;
+    int i, x, y, full, n;
+#define SNAP(k) do { for (y = 0; y < 32; y++) for (x = 0; x < 48; x++) \
+        memset(sheet + ((y + 1) * SHOTS * 50 + (k) * 50 + x + 1) * 3, lcd48_get(lcd, x, y) ? 20 : 190, 3); } while (0)
+    memset(&doomo_town, 0, sizeof doomo_town);
+    pet_peek_view = 0;
+    for (i = 0; i < 400; i++) dc_vmupet_poll(t++);
+    CHECK(lcd_sends == 0);                      /* no pet: the VMU keeps its own picture */
+    pet_new("Mochi");
+    for (i = 0; i < 64; i++) dc_vmupet_poll(t++);
+    CHECK(lcd_sends >= 2 && lcd_sends <= 6);    /* the egg wobbles, and only then is it sent */
+    CHECK(lcd_dark(8, 40) > 60); SNAP(0);
+    p->stage = PET_STAGE_CHILD; p->form = PET_FORM(PET_LINE_CUTE, PET_STAGE_CHILD);
+    p->hunger = p->joy = 4; p->asleep = 0;
+    t = 1220;
+    for (i = 0; i < 8; i++) dc_vmupet_poll(t++);
+    full = lcd_dark(34, 48); SNAP(1);
+    n = lcd_sends;
+    for (i = 0; i < 300; i++) dc_vmupet_poll(t++);
+    CHECK(lcd_sends - n < 40);                  /* never more than its moves */
+    p->hunger = 1; p->joy = 2; t = 1220;
+    for (i = 0; i < 8; i++) dc_vmupet_poll(t++);
+    CHECK(lcd_dark(34, 48) < full); SNAP(2);
+    p->asleep = 4;                              /* it calls */
+    for (i = 0; i < 64 && !lcd48_get(lcd, 40, 0); i++) dc_vmupet_poll(t++);
+    CHECK(lcd48_get(lcd, 40, 0)); SNAP(3);
+    p->asleep = 1;
+    for (i = 0; i < 8; i++) dc_vmupet_poll(t++);
+    SNAP(4);
+    p->asleep = 0;
+    for (i = 1; i <= 3; i++) {                  /* the cup is the one with the pet over it */
+        int c, best = 0, dark[3];
+        pet_peek_view = i;
+        for (n = 0; n < 8; n++) dc_vmupet_poll(t++);
+        for (c = 0; c < 3; c++) {
+            dark[c] = lcd_dark(c * 16, c * 16 + 16);
+            if (dark[c] > dark[best]) best = c;
+        }
+        CHECK(best == i - 1 && dark[best] > dark[(best + 1) % 3] + 15);
+        SNAP(4 + i);
+    }
+    pet_peek_view = 4;
+    for (n = 0; n < 8; n++) dc_vmupet_poll(t++);
+    SNAP(8);
+    CHECK(lcd_dark(0, 14) == 0 && lcd_dark(34, 48) == 0);       /* it gives nothing away */
+    pet_peek_view = 0;
+    lcd_answer = -1; n = lcd_sends;             /* a save is on: tried again, nothing lost */
+    for (i = 0; i < 8; i++) dc_vmupet_poll(t++);
+    CHECK(lcd_sends == n);
+    lcd_answer = 1;
+    for (i = 0; i < 5; i++) dc_vmupet_poll(t++);
+    CHECK(lcd_sends == n + 1);
+    lcd_there = 0;                              /* the VMU is pulled out and put back */
+    for (i = 0; i < 40; i++) dc_vmupet_poll(t++);
+    CHECK(lcd_sends == n + 1);
+    lcd_there = 1;
+    for (i = 0; i < 5; i++) dc_vmupet_poll(t++);
+    CHECK(lcd_sends == n + 2);
+    if (out) {
+        char path[512];
+        snprintf(path, sizeof path, "%s/vmupet.png", out);
+        CHECK(png_write_rgb(path, sheet, SHOTS * 50, 34));
+    }
+    memset(&doomo_town, 0, sizeof doomo_town);
+}
+
 int main(int argc, char **argv)
 {
     const char *out = argc > 1 ? argv[1] : NULL;
@@ -778,6 +872,7 @@ int main(int argc, char **argv)
     test_icons(out);
     test_pad();
     test_rescue_pad(out);
+    test_pet_lcd(out);
     if (out) write_card(out);
     printf("test_vmu: %d checks, %d failed\n", checks, fails);
     return fails ? 1 : 0;

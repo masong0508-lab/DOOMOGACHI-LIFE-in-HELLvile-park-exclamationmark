@@ -3,7 +3,8 @@
 The shared-game ISO boots the portable core in Play! and reaches Story using
 the Qt virtual controller. The independent diagnostic ELFs remain available
 for renderer and startup checks. The ISO also includes disc-backed Talk,
-SPU2 audio and journaled memory-card saves.
+SPU2 audio and journaled memory-card saves. The clock and the pressure
+throw are this port's own: [console features](../docs/CONSOLE_FEATURES.md).
 
 The controller gate compares the same unmodified ISO with and without input.
 It checks the ISO checksum, capture times and input schedule before comparing

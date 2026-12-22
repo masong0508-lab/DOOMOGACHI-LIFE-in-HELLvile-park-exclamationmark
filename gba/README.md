@@ -3,11 +3,13 @@
 A real GBA ROM running the shared C99 core. Full documentation (build,
 mGBA, controls, memory map, renderers, saves, audio, harness, measured
 performance): **[docs/GBA.md](../docs/GBA.md)**.
+What only this port has: **[docs/CONSOLE_FEATURES.md](../docs/CONSOLE_FEATURES.md)**.
 
 ```sh
 make -C gba                 # build/doomogachi.gba        the game
 make -C gba engine-test     # build/doomogachi_et.gba     3D showcase tour (ENGINE_TEST=1)
 make -C gba test            # headless mGBA tests: engine tour, flash save round trip, game smoke
+make -C gba test-nap        # the pet's pocket nap: Stop, the wake buttons, sound and 30 fps after it
 make -C gba test-speed      # speed tour: every scene's fps (gated) + frame hashes, as a table
 make -C gba test-r3d-upscale # 710 independent ARM upscale pixel/ABI cases, both VRAM pages
 make -C gba profile-title    # the title screen: fps, CPU work per tick, hottest functions (idle + menu open)

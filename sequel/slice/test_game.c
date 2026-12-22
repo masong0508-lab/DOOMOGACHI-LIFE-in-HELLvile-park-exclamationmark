@@ -6,6 +6,10 @@
 #include "game.h"
 #include "park_camera.h"
 #include "home_day.h"
+#include "field_toys.h"
+#include "doomo/plat_ext.h"
+#include "doomo/platform.h"
+#include "doomo/lcd48.h"
 #include "controls.h"
 #include "hoof_platform.h"
 #include "doomo/font.h"
@@ -945,6 +949,203 @@ static void stone_journey(void)
     controller_walk(x0,y0);
 }
 
+/* The console-only field toys (field_toys.inc). Host builds hold all four;
+ * none may move the walker or touch the save. */
+static int zoom_calls, zoom_q8, zoom_cx, zoom_cy, reverb_mode, rumbles, lcd_present, lcd_draws;
+static uint8_t lcd[LCD48_BYTES];
+void plat_post_scale(int sx,int sy,int cx,int cy) { CHECK(sx==sy); ++zoom_calls; zoom_q8=sx; zoom_cx=cx; zoom_cy=cy; }
+void plat_reverb(int mode) { reverb_mode=mode; }
+void plat_rumble(int strength,int ticks) { CHECK(strength>0 && strength<=255 && ticks>0); ++rumbles; }
+int plat_lcd48(const uint8_t *bits)
+{
+    if (bits && lcd_present) { memcpy(lcd,bits,sizeof lcd); ++lcd_draws; }
+    return lcd_present;
+}
+
+static void idle(unsigned ticks) { while (ticks--) hoof_game_tick(0); }
+
+static void loupe_journey(void)
+{
+    static const uint16_t stand[5][2]={{352,900},{352,360},{800,780},{1264,620},{768,1080}};
+    static const char ready[]=HOOF_A_KEY " Jump  " HOOF_R_KEY " Dash  D-pad Walk  " HOOF_L_KEY " Loupe";
+    HoofSlice saved=*live;
+    hoof_toy_kind=HOOF_TOY_LOUPE;
+    for (unsigned i=0;i<5;++i) {
+        live->x=stand[i][0]; live->y=stand[i][1];
+        CHECK(hoof_slice_tile(stand[i][0]/64u,stand[i][1]/64u)!='#' && hoof_slice_tile(stand[i][0]/64u,stand[i][1]/64u)!='~');
+        HoofSlice before=*live;
+        idle(80);
+        for (int k=0;k<60;++k) hoof_game_draw(0);        /* the camera settles */
+        field_line(ready);
+        press(BTN_L);
+        zoom_calls=0; hoof_game_draw(0);
+        CHECK(zoom_calls==1 && zoom_q8==512);
+        press(BTN_R); press(BTN_R); hoof_game_draw(0);
+        CHECK(zoom_q8==1024);
+        /* The scaled window never leaves the picture, wherever it looks. */
+        for (int k=0;k<200;++k) hoof_game_tick(k<100 ? BTN_LEFT|BTN_UP : BTN_RIGHT|BTN_DOWN);
+        hoof_game_draw(0);
+        CHECK(zoom_cx==240 && zoom_cy>0 && zoom_cy<=160);
+        /* Look at the grain and wait. */
+        int seen=0;
+        static const uint16_t grain[5][2]={{352,780},{352,232},{800,656},{1290,500},{768,1040}};
+        int sx=0,sy=0;
+        CHECK(hoof_park_point(grain[i][0],grain[i][1],&sx,&sy) && sx>8 && sx<232 && sy>22 && sy<118);
+        /* From the bottom right corner: 210, 104 at 4x. */
+        int px=210,py=104;
+        for (int k=0;k<200 && !seen;++k) {
+            uint32_t b=0;
+            if (px>sx+1) { b|=BTN_LEFT; px-=2; }
+            if (py>sy+1 && py>35) { b|=BTN_UP; py-=2; }
+            hoof_game_tick(b); hoof_game_draw(0);
+            seen=!b && k>150;
+        }
+        idle(20);
+        hoof_game_tick(BTN_START);                         /* START does not save here */
+        CHECK(!memcmp(live,&before,sizeof before));
+        press(BTN_L);
+        zoom_calls=0; hoof_game_draw(0);
+        CHECK(!zoom_calls);
+        if (i<4) field_line(ready);
+        else field_line("All five star grains, from a pocket!");
+        CHECK(!memcmp(live,&before,sizeof before));
+    }
+    hoof_toy_kind=0;
+    *live=saved;
+    idle(80);
+}
+
+static uint32_t echo_heard(void)
+{
+    return echo_hz==392 ? BTN_A : echo_hz==523 ? BTN_B : echo_hz==659 ? BTN_X : echo_hz==784 ? BTN_Y : 0;
+}
+
+static void echo_journey(void)
+{
+    static const char ready[]=HOOF_A_KEY " Jump  " HOOF_R_KEY " Dash  D-pad Walk  " HOOF_L_KEY " Echo";
+    HoofSlice saved=*live;
+    live->x=384; live->y=864;
+    HoofSlice before=*live;
+    hoof_toy_kind=HOOF_TOY_ECHO;
+    idle(80);
+    field_line(ready);
+    press(BTN_L);
+    CHECK(reverb_mode==PLAT_REVERB_HALL);
+    for (unsigned len=3;len<=8;++len) {
+        uint32_t song[8]; unsigned heard=0,quiet=1;
+        for (unsigned t=0;t<len*16;++t) {
+            hoof_game_tick(0);
+            if (t%16==4) hoof_game_draw(0);
+            if (quiet && echo_heard() && heard<8) song[heard++]=echo_heard();
+            quiet=!echo_hz;
+        }
+        CHECK(heard==len);
+        for (unsigned i=0;i<len;++i) { idle(4); hoof_game_tick(song[i]); CHECK(echo_heard()==song[i]); hoof_game_draw(0); }
+        for (unsigned t=0;t<30;++t) hoof_game_tick(0);
+    }
+    field_line("Eight notes! The hill has no more.");
+    CHECK(reverb_mode==PLAT_REVERB_HALL);
+    idle(80);
+    CHECK(reverb_mode==PLAT_REVERB_OFF);
+    /* A wrong answer, a long silence and L each end it. */
+    press(BTN_L); idle(50);
+    hoof_game_tick(BTN_A); idle(1); hoof_game_tick(BTN_B); idle(1); hoof_game_tick(BTN_X); idle(1);
+    hoof_game_tick(BTN_Y); idle(1); hoof_game_tick(BTN_A);
+    idle(230);
+    field_line(ready);
+    press(BTN_L); idle(4); press(BTN_L);
+    field_line("The echo fades away.");
+    CHECK(!memcmp(live,&before,sizeof before));
+    /* The three shapes shared with the notebook work again. */
+    idle(80);
+    press(BTN_B); press(BTN_B);
+    field_line(ready);
+    hoof_toy_kind=0;
+    *live=saved;
+}
+
+static void thumb_journey(void)
+{
+    HoofSlice saved=*live;
+    live->x=424; live->y=1024;
+    HoofSlice before=*live;
+    hoof_toy_kind=HOOF_TOY_THUMB;
+    idle(80);
+    /* A pad that never shows a graded press keeps the timing bar. */
+    press(BTN_L); field_line(HOOF_L_KEY " Throw");
+    for (unsigned i=0;i<9;i++) hoof_game_tick(0);
+    hoof_game_tick(BTN_L);
+    field_line("Seven skips! Perfect throw.");
+    idle(80);
+    /* A graded pad: follow the drifting gold for a second, then let go. */
+    hoof_press_graded=1; hoof_press_l=40;
+    press(BTN_L);
+    field_line(HOOF_L_KEY " Hold");
+    for (int t=0;t<50;++t) {
+        int at=6+(t<48 ? t : 96-t)/6;
+        hoof_press_l=(at*255+19)/20;
+        hoof_game_tick(BTN_L);
+        hoof_game_draw(0);
+    }
+    hoof_press_l=0; hoof_game_tick(0);
+    field_line("Seven skips! Perfect throw.");
+    idle(80);
+    /* Squeezing flat out is no throw at all. */
+    hoof_press_l=255; press(BTN_L);
+    for (int t=0;t<20;++t) hoof_game_tick(BTN_L);
+    hoof_press_l=0; hoof_game_tick(0);
+    field_line("Plop. No skips.");
+    idle(80);
+    hoof_press_graded=0;
+    press(BTN_L); field_line(HOOF_L_KEY " Throw"); hoof_game_tick(0); hoof_game_tick(BTN_L);
+    idle(80);
+    CHECK(!memcmp(live,&before,sizeof before));
+    hoof_toy_kind=0;
+    *live=saved;
+}
+
+static void finder_journey(void)
+{
+    static const uint16_t at[6][2]={{160,440},{544,160},{928,220},{1376,640},{1152,1000},{320,1000}};
+    static const char ready[]=HOOF_A_KEY " Jump  " HOOF_R_KEY " Dash  D-pad Walk  " HOOF_L_KEY " Dig";
+    HoofSlice saved=*live;
+    controller_walk(384,864);
+    hoof_toy_kind=HOOF_TOY_FINDER;
+    idle(80);
+    field_line(HOOF_A_KEY " Jump  " HOOF_R_KEY " Dash  D-pad Walk");   /* no VMU, no finder */
+    lcd_present=1; idle(8);
+    field_line(ready);
+    CHECK(lcd_draws>0);
+    press(BTN_L); field_line("Just dirt. Follow the VMU needle.");
+    idle(80);
+    for (unsigned i=0;i<6;++i) {
+        CHECK(hoof_slice_tile(at[i][0]/64u,at[i][1]/64u)!='#' && hoof_slice_tile(at[i][0]/64u,at[i][1]/64u)!='~');
+        live->x=(uint16_t)at[i][0]; live->y=(uint16_t)(at[i][1]+56);
+        if (hoof_slice_tile(live->x/64u,live->y/64u)=='#') live->y=(uint16_t)(at[i][1]-56);
+        CHECK(hoof_slice_near(live)==HOOF_PLACE_NONE);
+        int north=live->y>at[i][1];
+        idle(8);
+        /* The needle points the way the TV's camera would walk there. */
+        CHECK(lcd48_get(lcd,15,north ? 4 : 26));
+        rumbles=0;
+        for (int k=0;k<6;++k) hoof_game_tick(north ? BTN_UP : BTN_DOWN);
+        idle(8);
+        CHECK(rumbles>0 && lcd48_get(lcd,11,11) && !lcd48_get(lcd,15,15));   /* the X */
+        HoofSlice before=*live;
+        press(BTN_L);
+        hoof_game_draw(0);
+        CHECK(!strncmp(field_message,"Dug up ",7));
+        CHECK(!memcmp(live,&before,sizeof before));
+        idle(80);
+    }
+    press(BTN_L); field_line("Every keepsake is home.");
+    /* A pulled VMU takes the finder with it. */
+    idle(80); lcd_present=0; idle(8);
+    field_line(HOOF_A_KEY " Jump  " HOOF_R_KEY " Dash  D-pad Walk");
+    hoof_toy_kind=0;
+    *live=saved;
+}
+
 static void park_journey(void)
 {
     unsigned id=live->world.campaign.life.actor;
@@ -1159,6 +1360,10 @@ int main(int argc,char **argv)
     jump_refresh();
 #endif
     stone_journey();
+    loupe_journey();
+    echo_journey();
+    thumb_journey();
+    finder_journey();
     park_journey();
     gallery_match();
     *live=initial;

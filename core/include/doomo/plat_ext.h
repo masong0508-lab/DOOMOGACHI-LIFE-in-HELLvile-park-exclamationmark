@@ -98,6 +98,25 @@ void plat_option_changed(int opt, int value);
  * Default: nothing. */
 void plat_rumble(int strength, int ticks);
 
+/* ---- one-console toys (Dec 22) -------------------------------------------------
+ * Each hook exists on one console only; the default says "not here", and the
+ * core then offers nothing (core/src/pet_extra.inc, sequel/slice/field_toys.inc).
+ * plat_lcd48       Dreamcast: the VMU's own screen (doomo/lcd48.h, upright).
+ *                  1 drawn (or, with NULL, there is a screen), 0 no screen,
+ *                  -1 the bus is busy: ask again on a later tick. Never waits.
+ * plat_pocket_nap  GBA: the real sleep mode (STOP). Screen and sound go off
+ *                  until L and R are held together; returns 1 after waking.
+ * plat_card_sniff  PS1: the file names on the memory card in slot 1, read
+ *                  only from the directory (nothing is opened or written).
+ *                  Returns how many were stored (at most cap), -1 no card.
+ * plat_wall_clock  PS2: the console's own clock, in the player's time zone.
+ *                  1 when it could be read. */
+int plat_lcd48(const uint8_t *bits);
+int plat_pocket_nap(void);
+int plat_card_sniff(char (*names)[21], int cap);
+typedef struct PlatClock { uint16_t year; uint8_t month, day, hour, minute, second; } PlatClock;
+int plat_wall_clock(PlatClock *out);
+
 /* ---- test flags ------------------------------------------------------------
  * Set by a test harness (native runner, GBA/PS1/DC harnesses) to switch off
  * interactive steps that would block a scripted run. Default 0 (a real
