@@ -473,10 +473,23 @@ by file). Every failure family reads a generated or packed blob as little-endian
 | content packs | `pack_opens_the_example_and_serves_it`, `e2_*`, `e9_*`, `mslot_*` | the E0 pack format (`pack.h`) |
 | pictures and runs that depend on the above | `portrait_classic_golden`, `part_scripts_pass_the_shape_gate`, `concert_stage_frames_match_the_golden`, `home_visit_determinism`, `sim_x4_*`, `ow_npc_update_exact_trace` | follow-on (they replay music or story data); re-check after the fixes |
 
-The fix belongs in S3, family by family: either the readers use explicit byte reads (as `mus_rd16()` already does),
-or the generator writes the target's byte order and the C file picks it with `__BYTE_ORDER__` (no byte changes on
-the little-endian ports). Each family is done when its tests pass in `make -C core test-be TEST_BE_FILTER=...` and
-`make -C core test` stays green.
+The fix belongs in S3, family by family. Two patterns, both leaving every little-endian port's bytes and code
+unchanged:
+
+- **Bytes packed into words** (the language tables): write those words as `LS(0x...)`, a compile-time swap on a
+  big-endian compiler (done for the languages, see the table).
+- **Packs read through structs and 16/32-bit casts** (story text packs: `core/src/txt.c` `hdr16()`, `off32()`,
+  `StoryOp`; the music bank: `MusBank`, `MusDirEnt`, `MusCue`, `MusNode`; the Talk bank; content packs): the
+  generator already knows each field's width, so it packs a second, big-endian copy (every number with `>`,
+  bytes and strings as they are) and the generated C file holds both under
+  `#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__`. The readers need no change. Packs that
+  come from the disc instead of the program (the Talk bank, `DOOMO_PACK_ON_DISC` content packs) get a Saturn-order
+  copy of the file when the Saturn disc is built. Generators: `core/tools/textpack.py` (story), `tools/mmlc.py`
+  (music; note `mus_rd16()` reads some fields as little-endian on purpose, so those fields keep their order),
+  `core/tools/talkc*.py` (Talk), `pack.h`'s packer (content packs).
+
+Each family is done when its tests pass in `make -C core test-be TEST_BE_FILTER=<test file>`, `make -C core
+check-gen` is clean and `make -C core test` stays green.
 
 8. PS1-only choices in the core: there are about 173 `DOOMO_PLATFORM_PS1`
    conditionals in 81 files (`grep -rn 'DOOMO_PLATFORM_PS1\b' core`). Most are
