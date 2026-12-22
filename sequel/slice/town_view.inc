@@ -50,6 +50,7 @@ static void town_window_items(void)
     }
 }
 
+static void counter_light_pool(int x, int y);
 static void kit_window(int x, int y, int z, uint8_t trim, int depth)
 {
     if (depth >= 250) { facade(x-12,x+12,y,z-1,z+23,park_glass_ink(COL(SKY,4))); return; }
@@ -61,11 +62,16 @@ static void kit_window(int x, int y, int z, uint8_t trim, int depth)
     }
 }
 
+/* Each plot paints its own front door (town.h's position hash). */
+static const uint8_t kit_door_paint[] = {
+    COL(WOOD,2), COL(CANDY,3), COL(MINT,3), COL(SKY,3), COL(PASTEL_PINK,3), COL(STEEL,2), COL(GRASS,3), COL(WOOD,4)
+};
 static void kit_door(int x, int y, uint8_t trim, int shop, int depth)
 {
-    if (depth >= 300) { facade(x-15,x+15,y,0,HOOF_KIT_DOOR_H+2,shop ? COL(MINT,3) : COL(WOOD,2)); return; }
+    uint8_t paint = shop ? COL(MINT,3) : kit_door_paint[hoof_town_hash(x >> 5, y >> 5) & 7u];
+    if (depth >= 300) { facade(x-15,x+15,y,0,HOOF_KIT_DOOR_H+2,paint); return; }
     facade(x-17,x+17,y,0,HOOF_KIT_DOOR_H+4,trim);
-    facade(x-14,x+14,y,0,HOOF_KIT_DOOR_H,shop ? COL(MINT,3) : COL(WOOD,2));
+    facade(x-14,x+14,y,0,HOOF_KIT_DOOR_H,paint);
     facade(x-9,x+9,y,24,38,park_glass_ink(COL(SKY,5)));
     if (depth < 300) {
         facade(x+7,x+10,y,16,20,COL(CANDY,7));
@@ -137,6 +143,36 @@ static void kit_clock(int x, int y, int z, int depth)
     facade(x-12,x+12,y,z-40,z-24,COL(STONE,2));   /* the belfry */
 }
 
+/* A chimney on homes and terraces (shops, the tower and halls have none), on the ridge
+ * at the end the plot's hash picks. Smoke rises from lived-in homes in the
+ * cool of the morning and the evening, and leans with the wind. */
+static void life_smoke(int x, int y, int z, int depth, int seed)
+{
+    int wind = hoof_life_weather() == HOOF_WEATHER_WIND ? 3 : 1;
+    for (int i = 0; i < 3; ++i) {
+        unsigned t = (hoof_life_tick + (unsigned)(seed + i * 24)) % 72u;
+        int rise = (int)t / 2, r = 3 + (int)t / 12;
+        int px = x + rise * wind / 3 + hoof_life_sway(x + i, y), pz = z + 6 + rise;
+        if (r < 2) continue;
+        uint8_t ink = park_is_evening() ? COL(STONE,4) : (t < 36 ? COL(BONE,6) : COL(STONE,6));
+        facade(px-r,px+r,y,pz-r/2,pz+r/2,ink);
+        if (depth < 300) facade(px-r/2,px+r/2,y,pz+r/2,pz+r,ink);
+    }
+}
+
+static void kit_chimney(const HoofKit *k, int x0, int x1, int y0, int y1, int top, int depth)
+{
+    if (k->style == HOOF_KIT_TOWER || k->style == HOOF_KIT_HALL || k->style == HOOF_KIT_SHOP || depth > 470) return;
+    uint32_t h = hoof_town_hash(k->col, k->row);
+    int ym = (y0+y1)/2, span = x1-x0;
+    int cx = (h & 1) ? x0 + span/5 : x1 - span/5;
+    box(cx-6,cx+6,ym-6,ym+6,top-14,top+12,COL(STONE,5),COL(CANDY,3),COL(CANDY,2));
+    facade(cx-7,cx+7,ym+6,top+10,top+14,COL(STONE,3));
+    int m = hoof_life_minute(), cool = m < 10 * 60 || m >= 17 * 60;
+    if (depth < 400 && (cool || (h & 6u) == 0) && (h & 8u))
+        life_smoke(cx,ym+6,top+14,depth,(int)(h & 63u));
+}
+
 static void kit_building(const HoofKit *k)
 {
     int x0, x1, y0, y1;
@@ -199,12 +235,22 @@ static void kit_building(const HoofKit *k)
                     if (d > -40 && d < 40) skip = 1;
                 }
                 if (!skip) kit_window(cx,y1,z+23,w[2],depth);
+                /* Window boxes on some homes' ground floors, each its own flowers. */
+                if (!skip && s == 0 && street && depth < 300 && k->style != HOOF_KIT_SHOP &&
+                    (hoof_town_hash(c, k->row) & 3u) != 0) {
+                    uint32_t h = hoof_town_hash(c * 3, k->row + 7);
+                    box(cx-13,cx+13,y1,y1+5,z+17,z+22,COL(WOOD,4),COL(WOOD,3),COL(WOOD,2));
+                    facade(cx-12,cx+12,y1+5,z+22,z+26,(h & 1) ? COL(GRASS,4) : COL(MINT,4));
+                    facade(cx-9,cx-5,y1+5,z+24,z+28,kit_door_paint[1 + (h >> 3) % 4u]);
+                    facade(cx+3,cx+7,y1+5,z+24,z+28,kit_door_paint[1 + (h >> 5) % 4u]);
+                }
             }
         }
         if (street || k->style == HOOF_KIT_TOWER)
             for (int i = 0; i < k->doors; ++i) kit_door(kit_door_x(k,i),y1,w[2],k->style==HOOF_KIT_SHOP,depth);
     }
     kit_roof(k,x0,x1,y0,y1,eave,rise);
+    kit_chimney(k,x0,x1,y0,y1,eave+rise,depth);
     if (k->sign && street) {
         int half = 3;
         for (const char *c = k->sign; *c; ++c) half += 3;
@@ -220,6 +266,7 @@ static void town_prop(const HoofProp *p)
     if (depth < arm && x > walker_x-24 && x < walker_x+24) return;   /* keep the walker in sight */
     switch (p->kind) {
     case HOOF_PROP_LAMP:
+        if (park_is_evening()) counter_light_pool(x,y+10);
         if (depth < 300) avenue_lantern(x,y,depth);
         else {
             facade(x-2,x+2,y,1,40,COL(MINT,1));
@@ -256,9 +303,79 @@ static void deck_rails(int row, int west, int east)
     }
 }
 
+/* Things that move in the wind and on the water, row by row. */
+static void life_boat(int x, int y, int depth)
+{
+    if (depth < NEAR_Z+10 || depth > 600) return;
+    int bob = hoof_life_sway(x, y) / 2;
+    int z = HOOF_LAKE_SURFACE + bob;
+    box(x-22,x+22,y-9,y+9,z-2,z+6,COL(WOOD,4),COL(WOOD,3),COL(WOOD,2));
+    horizontal(x-18,y-6,x+18,y+6,z+5,COL(WOOD,5));
+    if (depth < 420) facade(x-3,x+3,y,z+6,z+9,COL(STONE,6));
+}
+
+static void life_flag(int x, int y, int depth)
+{
+    if (depth < NEAR_Z+10 || depth > 640) return;
+    int sway = hoof_life_sway(x, y);
+    facade(x-1,x+1,y,0,96,COL(STEEL,2));
+    face((World){x+1,y,94},(World){x+24+sway,y,92+sway/2},(World){x+24+sway,y,80+sway/2},(World){x+1,y,80},COL(CANDY,5));
+    if (depth < 400) face((World){x+1,y,88},(World){x+24+sway,y,87+sway/2},(World){x+24+sway,y,84+sway/2},(World){x+1,y,85},COL(BONE,7));
+}
+
+static void life_laundry(int x0, int x1, int y, int depth)
+{
+    if (depth < NEAR_Z+10 || depth > 520) return;
+    facade(x0-1,x0+1,y,0,40,COL(WOOD,2));
+    facade(x1-1,x1+1,y,0,40,COL(WOOD,2));
+    facade(x0,x1,y,38,39,COL(STONE,6));
+    static const uint8_t cloth[] = {COL(BONE,7), COL(SKY,5), COL(PASTEL_PINK,5), COL(MINT,5), COL(CANDY,6)};
+    int rain = hoof_life_weather() == HOOF_WEATHER_RAIN;   /* taken in when it rains */
+    for (int i = 0; !rain && i < 5; ++i) {
+        int cx = x0 + 10 + i * (x1 - x0 - 20) / 4, sway = hoof_life_sway(cx, y + i * 16);
+        face((World){cx-6,y,38},(World){cx+6,y,38},(World){cx+6+sway,y,24+(i&1)*4},(World){cx-6+sway,y,24+(i&1)*4},cloth[i]);
+    }
+}
+
+/* Rain leaves puddles on the paving and the road (cells picked by the
+ * town's hash), and they shimmer. */
+static void life_puddles(int row, int west, int east)
+{
+    WINDOW_ORIGIN;
+    int wy = row*CELL, depth = camera_y-wy-CELL/2;
+    if (depth < NEAR_Z+20 || depth > 400 || row < wr || row >= wr+WIN_H) return;
+    for (int col = max(west,wc); col <= east && col < wc+WIN_W; ++col) {
+        /* A cheap pick first (one cell in five), then the paving check. */
+        if ((unsigned)(col * 7 + row * 13) % 5u) continue;
+        char t = TILE(row,col);
+        if (t != '=' && t != 'r' && t != ':') continue;
+        uint32_t h = hoof_town_hash(row, col);
+        int px = col*CELL + 14 + (int)(h & 31u), py = wy + 18 + (int)((h >> 5) & 15u), w = 12 + (int)((h >> 9) & 7u);
+        World pool[] = {{px-w,py,1},{px-w/2,py-5,1},{px+w/2,py-6,1},{px+w,py,1},{px+w/2,py+5,1},{px-w/2,py+4,1}};
+        world_polygon(pool,6,park_glass_ink(COL(SKY,4)));
+        if (depth < 330 && ((hoof_life_tick >> 2) + (unsigned)col) & 1) horizontal(px-w/2,py-1,px,py+1,1,COL(SKY,6));
+    }
+}
+
+static void town_life_row(int row, int west, int east)
+{
+    WINDOW_ORIGIN;
+    if (hoof_life_weather() == HOOF_WEATHER_RAIN) life_puddles(row,west,east);
+    if (row == 28 && wr <= 28 && wr + WIN_H > 28 && wc < 24) {      /* moored at the ferry landing and the slip */
+        life_boat(17*CELL+16, 28*CELL+30, camera_y-28*CELL-30);
+        life_boat(19*CELL+48, 27*CELL+40, camera_y-27*CELL-40);
+        life_boat(5*CELL+44, 28*CELL+20, camera_y-28*CELL-20);
+    }
+    if (row == 5 && wc <= 30 && wc + WIN_W > 30 && wr <= 5)        /* the town flag in Clock Square */
+        life_flag(30*CELL+20, 5*CELL+30, camera_y-5*CELL-30);
+    if (row == 30 && wc < 8 && wr <= 30 && wr + WIN_H > 30)        /* the laundry line by the slip */
+        life_laundry(1*CELL+40, 3*CELL+40, 30*CELL+40, camera_y-30*CELL-40);
+}
+
 static void town_row(int row, int last, int west, int east)
 {
     deck_rails(row,west,east);
+    town_life_row(row,west,east);
     for (unsigned i = 0; i < town_count; ++i) {
         if (town_items[i] < 128) {
             if (min(town_rows[i],last) == row) kit_building(hoof_town_kit(town_items[i]));

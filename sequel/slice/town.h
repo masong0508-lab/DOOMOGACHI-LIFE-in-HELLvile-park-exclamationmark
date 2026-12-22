@@ -124,6 +124,10 @@ int hoof_life_walker_is_kid(unsigned i);
 /* Where walker i is now; 0 when indoors (out of hours or bad weather). */
 int hoof_life_walker(unsigned i, HoofWalker *out);
 unsigned hoof_life_out_count(void);             /* walkers out now */
+/* The walkers out now as bits (cached per minute), and a walker's place
+ * once the mask says it is out (no second check). */
+void hoof_life_out_mask(uint32_t mask[2]);
+int hoof_life_walker_out(unsigned i, HoofWalker *out);
 /* Walkers are listed route by route. Does route r meet the box x0..x1,
  * y0..y1? (its bounds: cheap, so a renderer skips far routes whole) */
 unsigned hoof_life_walker_route(unsigned i);

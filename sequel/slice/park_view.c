@@ -790,6 +790,81 @@ static void lawn(void)
     }
 }
 
+/* The sky follows the town clock (town.h): the sun climbs from the east
+ * (right of a north view) to the west and sinks low and warm; at night
+ * the moon and a few stars; birds cross by day; grey cloud on wet and
+ * misty days, mist over the far ridge. All from the life clock. */
+static void life_sky(int dusk)
+{
+    int m = hoof_life_minute(), light = hoof_life_light(), weather = hoof_life_weather();
+    int y0 = TOP + sky_drop;
+    if (weather == HOOF_WEATHER_RAIN || weather == HOOF_WEATHER_FOG) {
+        uint8_t grey = dusk ? COL(STONE,2) : COL(STONE,5), low = dusk ? COL(STONE,1) : COL(STONE,4);
+        unsigned drift = hoof_life_tick / 6u + (unsigned)camera_x / 16u;
+        for (int i = 0; i < 5; ++i) {
+            int w = 40 + i * 7, cx = (int)((i * 97u + drift) % 300u) - 40, cy = y0 + 1 + (i * 3 & 7);
+            plat_rect(cx, cy, w, 3, grey);
+            plat_rect(cx + 4, cy + 3, w - 8, 1, low);
+        }
+        if (weather == HOOF_WEATHER_FOG) {
+            /* Mist over the far ridge: its lower rows fade into one haze. */
+            uint8_t haze = dusk ? COL(VAPE,2) : COL(SKY,6);
+            plat_rect(0, y0 + SKY_ROWS - 14, WIDTH, 14, haze);
+            plat_checker((y0 + SKY_ROWS - 19) & 1, y0 + SKY_ROWS - 19, WIDTH, 5, haze);
+        }
+        return;
+    }
+    if (light == HOOF_LIGHT_NIGHT || (dusk && light >= HOOF_LIGHT_DUSK)) {
+        int moon = 60 + (m % 720) / 6 - camera_x / 64;
+        plat_rect(moon + 1, y0 + 2, 4, 1, COL(BONE,7));
+        plat_rect(moon, y0 + 3, 6, 3, COL(BONE,7));
+        plat_rect(moon + 1, y0 + 6, 4, 1, COL(BONE,7));
+        plat_rect(moon + 3, y0 + 3, 3, 3, COL(VAPE,2));
+        for (int i = 0; i < 9; ++i) {
+            int sx = (int)((i * 53u + (unsigned)camera_x / 32u) % 240u), sy = y0 + 1 + (i * 7) % 11;
+            if (((hoof_life_tick >> 4) + (unsigned)i) % 7u) plat_rect(sx, sy, 1, 1, COL(BONE,7));
+        }
+        return;
+    }
+    /* 06:00 at the right edge to 20:00 at the left; highest at 13:00. */
+    int t = m < 6 * 60 ? 0 : m > 20 * 60 ? 840 : m - 6 * 60;
+    int sun = 226 - t * 216 / 840 - camera_x / 56;
+    int y = y0 + 1 + ((t - 420) * (t - 420)) / 22000;
+    uint8_t glow = light == HOOF_LIGHT_LOW_SUN ? COL(LAVA,6) : dusk ? COL(BONE,7) : COL(CANDY,7);
+    plat_rect(sun+1,y,5,1,glow);
+    plat_rect(sun,y+1,7,4,glow);
+    plat_rect(sun+1,y+5,5,1,glow);
+    if (light != HOOF_LIGHT_DAY && light != HOOF_LIGHT_LOW_SUN) return;
+    /* Two little flocks cross the sky, wings up and down. */
+    for (int f = 0; f < 2; ++f) {
+        unsigned span = 330u, p = (hoof_life_tick * (unsigned)(2 + f) / 3u + (unsigned)f * 170u) % span;
+        int bx = f ? (int)p - 40 : 280 - (int)p, by = y0 + 4 + f * 5 + (int)((p / 9u) & 1u);
+        for (int b = 0; b < 3; ++b) {
+            int x = bx + b * 7 * (f ? -1 : 1), yy = by + (b & 1) * 2, up = ((hoof_life_tick >> 2) + (unsigned)b) & 1;
+            uint8_t ink = COL(STONE,2);
+            plat_rect(x - 2, yy + up, 2, 1, ink);
+            plat_rect(x, yy + 1 - up, 1, 1, ink);
+            plat_rect(x + 1, yy + up, 2, 1, ink);
+        }
+    }
+}
+
+/* Rain over the whole field: short streaks falling with the clock. */
+static void life_rain(void)
+{
+    if (hoof_life_weather() != HOOF_WEATHER_RAIN) return;
+    int h = BOTTOM - TOP - sky_drop;
+    uint8_t ink = park_is_evening() ? COL(VAPE,4) : COL(SKY,6);
+    for (int i = 0; i < 22; ++i) {
+        unsigned seed = (unsigned)i * 2654435761u;
+        int x = (int)(((seed >> 8) + (unsigned)camera_x / 4u) & 255u);
+        int y = (int)(((seed >> 16) + hoof_life_tick * 7u) & 127u);
+        if (x >= WIDTH || y >= h) continue;
+        y += TOP + sky_drop;
+        plat_rect(x, y, 1, y + 4 < BOTTOM ? 4 : BOTTOM - y, ink);
+    }
+}
+
 static void skyline(int dusk)
 {
 #ifndef DOOMO_PLATFORM_GBA
@@ -830,11 +905,7 @@ static void skyline(int dusk)
         plat_rect(cx,cy,w,2,body);
         plat_rect(cx+2,cy+2,w-4,1,belly);
     }
-    int sun=174-camera_x/56, y=TOP+1;
-    uint8_t glow=dusk ? COL(BONE,7) : COL(CANDY,7);
-    plat_rect(sun+1,y,5,1,glow);
-    plat_rect(sun,y+1,7,4,glow);
-    plat_rect(sun+1,y+5,5,1,glow);
+    life_sky(dusk);
 }
 
 /* Cross sections sit inside the three blocked water footprints. Their end
@@ -1007,7 +1078,7 @@ static void lake_strip(int x, int end, int y, int near_y)
     int depth = camera_y-wy;
     if (depth > 470 || n < wy+40) return;
     for (int i = x; i <= end; ++i) {
-        int shimmer = ((int)(park_phase>>3) + i + y) & 3;
+        int shimmer = ((int)(park_phase>>3) + (int)(hoof_life_tick>>3) + i + y) & 3;
         int ax = i*CELL + 12 + shimmer*6;
         horizontal(ax,wy+20,ax+16,wy+23,-4,COL(SKY,6));
         if ((i + y) & 1) horizontal(ax+20,wy+44,ax+30,wy+46,-4,COL(SKY,5));
@@ -1851,7 +1922,7 @@ static const DoomoImage *walker_pose(const DoomoImage *src)
  * size hold, so ports that cache images by uid do not re-upload). Never
  * nearer the lens than the walker, so it never grows past its art. */
 #ifdef DOOMO_PLATFORM_GBA
-enum { CROWD_BUFFERS = 1 };   /* the GBA draws each image at once: one scratch */
+enum { CROWD_BUFFERS = 6 };   /* the GBA's draw cap: a rescale only when a pose or size changes */
 #else
 enum { CROWD_BUFFERS = HOOF_CROWD_MAX };
 #endif
@@ -1859,7 +1930,7 @@ static void crowd_figure(unsigned figure)
 {
     static struct { uint32_t source; DoomoImage image; uint8_t pixels[16*24]; } fit[CROWD_BUFFERS];
     const HoofCrowdFigure *c = &hoof_crowd[figure];
-    unsigned k = figure % CROWD_BUFFERS;
+    unsigned k = c->walker % CROWD_BUFFERS;   /* a walker keeps its buffer from frame to frame */
     const DoomoImage *src = c->pose;
     int depth = camera_y-c->y;
     if (figure >= HOOF_CROWD_MAX || !src || src->w != 16 || src->h != 24 || depth < ARM || depth > FAR_Z) return;
@@ -1868,9 +1939,9 @@ static void crowd_figure(unsigned figure)
     if (w < 2 || h < 3) return;
     Point feet = project(c->x,c->y,hoof_slice_ground(c->x,c->y));
     if (feet.x+w/2 < 0 || feet.x-w/2 >= WIDTH || feet.y <= TOP || feet.y-h >= BOTTOM) return;
-    if (depth < 400) contact_shadow(c->x,c->y,7,3);
+    if (depth < 330) contact_shadow(c->x,c->y,7,3);
     if (w == 16 && h == 24) { plat_image(feet.x-8,feet.y-24,src,1,c->flip ? IMG_FLIPX : 0,0); return; }
-    if (CROWD_BUFFERS == 1 || fit[k].image.w != w || fit[k].image.h != h || fit[k].source != src->uid) {
+    if (fit[k].image.w != w || fit[k].image.h != h || fit[k].source != src->uid) {
         uint8_t column[16];
         for (int i = 0; i < w; ++i) column[i] = (uint8_t)(((2*i+1)*16)/(2*w));
         for (int j = 0; j < h; ++j) {
@@ -2056,6 +2127,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
         }
         if (verge_y >= 0) park_avenue_fixtures(row);
     }
+    life_rain();
 #ifdef HOOF_PS1_FIELD_NATIVE
     hoof_ps1_field_end();
 #endif

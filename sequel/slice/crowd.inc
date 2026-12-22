@@ -16,7 +16,7 @@
 #include "park_light.h"
 
 #if defined(DOOMO_PLATFORM_GBA)
-enum { CROWD_DRAW = 6, CROWD_SLOTS = 16, CROWD_PAINTS = 2, CROWD_FAR = 560 };
+enum { CROWD_DRAW = 6, CROWD_SLOTS = 16, CROWD_PAINTS = 2, CROWD_FAR = 470 };
 #elif defined(DOOMO_PLATFORM_DC)
 enum { CROWD_DRAW = 8, CROWD_SLOTS = 28, CROWD_PAINTS = 2, CROWD_FAR = 760 };
 #elif defined(DOOMO_PLATFORM_PS1)
@@ -34,6 +34,23 @@ static struct {
 } crowd_slot[CROWD_SLOTS];
 static uint8_t crowd_pixels[CROWD_SLOTS][BODYSPR_W * BODYSPR_H];
 static uint8_t crowd_drawn[CROWD_DRAW], crowd_drawn_n;
+/* The GBA's cap follows the frame time: a field frame whose work passed
+ * 30.5 ms lowers it by one (the farthest walker goes), and a second of
+ * frames under 26 ms raises it again; never more than one change in
+ * half a second, so nobody blinks in and out. */
+static unsigned crowd_cap = CROWD_DRAW;
+#ifdef DOOMO_PLATFORM_GBA
+static unsigned crowd_calm, crowd_hold;
+static void crowd_frame_time(uint32_t cycles)
+{
+    enum { HEAVY = 511000, LIGHT = 436000 };   /* 30.5 ms, 26 ms of 16.78 MHz */
+    if (crowd_hold) { --crowd_hold; return; }
+    if (cycles > HEAVY && crowd_cap > 2) { --crowd_cap; crowd_calm = 0; crowd_hold = 15; }
+    else if (cycles < LIGHT) {
+        if (++crowd_calm >= 30 && crowd_cap < CROWD_DRAW) { ++crowd_cap; crowd_calm = 0; crowd_hold = 15; }
+    } else crowd_calm = 0;
+}
+#endif
 static uint32_t crowd_frame;
 static int crowd_cast_ready;
 
@@ -208,7 +225,7 @@ static int crowd_range(const HoofWalker *w, int x, int y)
     }
     int depth = -dy;                                 /* ahead of the walker, north */
     if (depth < 8 || depth > CROWD_FAR) return -1;   /* behind: hidden by the lens */
-    int reach = depth + 140;
+    int reach = depth - depth / 8 + 64;               /* the lens's half width, and a margin */
     if (dx < -reach || dx > reach) return -1;
     return depth + (dx < 0 ? -dx : dx) / 2;
 }
@@ -219,75 +236,91 @@ static void crowd_prepare(int x, int y, int evening)
     crowd_cast();
     ++crowd_frame;
     hoof_crowd_count = 0;
-    struct { uint8_t i; int16_t range; HoofWalker w; } cand[HOOF_LIFE_WALKERS];
-    unsigned n = 0;
-    /* The routes that meet the view's box, then their walkers. */
+    /* The routes that meet the view's box (again only when the walker
+     * crosses into another cell), then the walkers out on them. */
     static uint8_t walker_route[HOOF_LIFE_WALKERS];
-    static int routes_ready;
+    static int routes_ready, box_c = -1, box_r = -1, box_free = -1;
+    static uint32_t near;
     if (!routes_ready) {
         routes_ready = 1;
         for (unsigned i = 0; i < HOOF_LIFE_WALKERS; ++i) walker_route[i] = (uint8_t)hoof_life_walker_route(i);
     }
-    uint32_t near = 0;
     int all_round = hoof_camera_free;
-    for (unsigned r = 0; r < hoof_life_route_count() && r < 32; ++r)
-        if (hoof_life_route_meets(r, x - CROWD_FAR - 160, y - CROWD_FAR - 32,
-                                  x + CROWD_FAR + 160, all_round ? y + CROWD_FAR + 32 : y + 32)) near |= 1u << r;
+    if (x / 64 != box_c || y / 64 != box_r || all_round != box_free) {
+        box_c = x / 64; box_r = y / 64; box_free = all_round;
+        near = 0;
+        for (unsigned r = 0; r < hoof_life_route_count() && r < 32; ++r)
+            if (hoof_life_route_meets(r, x - CROWD_FAR - 128, y - CROWD_FAR - 96,
+                                      x + CROWD_FAR + 128, all_round ? y + CROWD_FAR + 96 : y + 96)) near |= 1u << r;
+    }
+    uint32_t out[2];
+    hoof_life_out_mask(out);
+    static int16_t range_of[HOOF_LIFE_WALKERS];
+    static HoofWalker seen[HOOF_LIFE_WALKERS];
+    uint8_t cand[HOOF_LIFE_WALKERS];
+    unsigned n = 0;
+    /* The GBA moves walkers beyond 300 units every other frame (half a
+     * pixel a tick there); the near ones every frame. */
+    static int16_t last_range[HOOF_LIFE_WALKERS];
+    static uint32_t last_seen[2];
+#ifdef DOOMO_PLATFORM_GBA
+    int stagger = crowd_frame & 1u;
+#else
+    int stagger = 0;
+#endif
+    uint32_t was[2] = {last_seen[0], last_seen[1]};
+    last_seen[0] = last_seen[1] = 0;
     for (unsigned i = 0; i < HOOF_LIFE_WALKERS; ++i) {
-        HoofWalker w;
-        if (!(near >> walker_route[i] & 1u) || !hoof_life_walker(i, &w)) continue;
-        int range = crowd_range(&w, x, y);
+        int had = (was[i >> 5] >> (i & 31)) & 1u;
+        range_of[i] = -1;
+        if (!(out[i >> 5] >> (i & 31) & 1u) || !(near >> walker_route[i] & 1u)) continue;
+        if (!(stagger && had && last_range[i] > 300) && !hoof_life_walker_out(i, &seen[i])) continue;
+        last_seen[i >> 5] |= 1u << (i & 31);
+        int range = crowd_range(&seen[i], x, y);
+        last_range[i] = (int16_t)(range < 0 ? 9999 : range);
         if (range < 0) continue;
-        cand[n].i = (uint8_t)i; cand[n].range = (int16_t)range; cand[n].w = w;
-        ++n;
+        range_of[i] = (int16_t)range;
+        cand[n++] = (uint8_t)i;
     }
     /* Keep last frame's walkers that are still in view (hysteresis). */
-    uint8_t keep[CROWD_DRAW];
+    uint8_t keep[CROWD_DRAW], taken[HOOF_LIFE_WALKERS] = {0};
     unsigned kept = 0;
     for (unsigned d = 0; d < crowd_drawn_n; ++d)
-        for (unsigned c = 0; c < n; ++c)
-            if (cand[c].i == crowd_drawn[d]) { keep[kept++] = cand[c].i; cand[c].range = (int16_t)-cand[c].range - 1; break; }
+        if (range_of[crowd_drawn[d]] >= 0) { keep[kept++] = crowd_drawn[d]; taken[crowd_drawn[d]] = 1; }
+    /* A lowered cap lets the farthest go first. */
+    while (kept > crowd_cap) {
+        unsigned far = 0;
+        for (unsigned k = 1; k < kept; ++k) if (range_of[keep[k]] > range_of[keep[far]]) far = k;
+        keep[far] = keep[--kept];
+    }
     /* Newcomers nearest first; a full list swaps its farthest walker only
      * for one at least 160 units nearer. */
     for (;;) {
         int best = -1;
         for (unsigned c = 0; c < n; ++c)
-            if (cand[c].range >= 0 && (best < 0 || cand[c].range < cand[best].range)) best = (int)c;
+            if (!taken[cand[c]] && (best < 0 || range_of[cand[c]] < range_of[best])) best = cand[c];
         if (best < 0) break;
-        if (kept < CROWD_DRAW) { keep[kept++] = cand[best].i; cand[best].range = (int16_t)-cand[best].range - 1; continue; }
-        int far = -1, far_range = -1;
-        for (unsigned k = 0; k < kept; ++k)
-            for (unsigned c = 0; c < n; ++c)
-                if (cand[c].i == keep[k] && -cand[c].range - 1 > far_range) { far = (int)k; far_range = -cand[c].range - 1; }
-        if (far < 0 || cand[best].range + 160 > far_range) break;
-        for (unsigned c = 0; c < n; ++c)
-            if (cand[c].i == keep[far]) cand[c].range = (int16_t)(far_range);   /* back to a plain candidate */
-        keep[far] = cand[best].i;
-        cand[best].range = (int16_t)-cand[best].range - 1;
+        taken[best] = 1;
+        if (kept < crowd_cap) { keep[kept++] = (uint8_t)best; continue; }
+        unsigned far = 0;
+        for (unsigned k = 1; k < kept; ++k) if (range_of[keep[k]] > range_of[keep[far]]) far = k;
+        if (range_of[best] + 160 > range_of[keep[far]]) break;
+        keep[far] = (uint8_t)best;
     }
-    /* Poses: nearest first gets the paint budget. Order by range. */
+    /* Poses: the nearest get the paint budget first. */
     for (unsigned a = 1; a < kept; ++a)
-        for (unsigned b = a; b > 0; --b) {
-            int ra = 0, rb = 0;
-            for (unsigned c = 0; c < n; ++c) {
-                if (cand[c].i == keep[b]) ra = -cand[c].range - 1;
-                if (cand[c].i == keep[b-1]) rb = -cand[c].range - 1;
-            }
-            if (rb <= ra) break;
+        for (unsigned b = a; b > 0 && range_of[keep[b-1]] > range_of[keep[b]]; --b) {
             uint8_t t = keep[b]; keep[b] = keep[b-1]; keep[b-1] = t;
         }
     int paints = CROWD_PAINTS, quarter = hoof_camera_quarter(hoof_camera.yaw);
     static const uint8_t heading[4] = {2, 3, 1, 0};  /* pose dir 0 S, 1 W, 2 E, 3 N -> N E S W */
     crowd_drawn_n = 0;
     for (unsigned k = 0; k < kept; ++k) {
-        const HoofWalker *w = NULL;
-        for (unsigned c = 0; c < n; ++c) if (cand[c].i == keep[k]) w = &cand[c].w;
-        if (!w) continue;
+        const HoofWalker *w = &seen[keep[k]];
         int id = hoof_life_cast[w->slot];
         int shown = walk_facing[(heading[w->dir] - quarter) & 3];
         int flip = shown == 2, dir = flip ? 1 : shown;
-        int frame = w->phase;
-        const DoomoImage *pose = crowd_pose(id, dir, frame, evening, &paints);
+        const DoomoImage *pose = crowd_pose(id, dir, w->phase, evening, &paints);
         if (!pose) pose = crowd_any_pose(id, evening);
         crowd_drawn[crowd_drawn_n++] = keep[k];      /* placed, even while its pose waits */
         if (!pose) continue;

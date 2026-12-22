@@ -255,7 +255,18 @@ int hoof_town_desk(int x, int y)
     return HOOF_DESK_NONE;
 }
 
+static const char *town_place_at(int x, int y);
+/* The HUD, the desks and the model ask several times a frame for one
+ * spot: remember the last answer. */
 const char *hoof_town_place(int x, int y)
+{
+    static int last_x = -1, last_y = -1;
+    static const char *last;
+    if (x != last_x || y != last_y) { last = town_place_at(x, y); last_x = x; last_y = y; }
+    return last;
+}
+
+static const char *town_place_at(int x, int y)
 {
     int d = hoof_town_district(x, y);
     if (d <= HOOF_DISTRICT_PARK) return NULL;

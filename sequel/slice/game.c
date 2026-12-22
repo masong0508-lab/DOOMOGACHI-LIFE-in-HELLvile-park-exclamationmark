@@ -821,6 +821,8 @@ static char stone_note[32];
 
 static int by_pond(void)
 {
+    /* The ponds are the park's: the town costs no search (GBA frame time). */
+    if (game.x >= HOOF_SLICE_W * HOOF_SLICE_CELL || game.y >= HOOF_SLICE_H * HOOF_SLICE_CELL) return 0;
     for (unsigned i = 0; i < hoof_park_pond_count(); ++i) {
         int tx, ty, near_y = 1 << 30, near_l = 0, near_r = 0;
         unsigned n;
@@ -1207,6 +1209,10 @@ static void field(int x, int y, int lift)
             else plat_rect(o->x, o->y, o->w, o->h, o->c);
         }
         hud_page_hash[page_index] = hud_live || overview ? 0 : hud_hash;
+    }
+    if (!overview) {
+        extern uint32_t gba_work_now(void);
+        crowd_frame_time(gba_work_now());
     }
 #else
     field_hud(p, stage, step, sing, action);

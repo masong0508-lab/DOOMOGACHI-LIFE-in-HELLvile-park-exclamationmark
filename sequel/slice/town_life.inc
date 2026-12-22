@@ -238,9 +238,37 @@ static int life_out(unsigned i)
     return 1;
 }
 
+/* Who is out, worked out again only when the minute, the day or the
+ * weather changes (a renderer asks every frame). */
+static uint32_t life_out_bits[2], life_out_key = ~0u;
+static void life_out_refresh(void)
+{
+    uint32_t key = (uint32_t)hoof_life_minute() | (uint32_t)hoof_life_weather() << 11 | hoof_life_day << 13;
+    if (key == life_out_key) return;
+    life_out_key = key;
+    life_out_bits[0] = life_out_bits[1] = 0;
+    for (unsigned i = 0; i < HOOF_LIFE_WALKERS; ++i)
+        if (life_out(i)) life_out_bits[i >> 5] |= 1u << (i & 31);
+}
+void hoof_life_out_mask(uint32_t mask[2])
+{
+    life_out_refresh();
+    mask[0] = life_out_bits[0];
+    mask[1] = life_out_bits[1];
+}
+
+static int life_walker_at(unsigned i, HoofWalker *out);
 int hoof_life_walker(unsigned i, HoofWalker *out)
 {
-    if (i >= HOOF_LIFE_WALKERS || !life_out(i)) return 0;
+    if (i >= HOOF_LIFE_WALKERS) return 0;
+    life_out_refresh();
+    if (!(life_out_bits[i >> 5] >> (i & 31) & 1u)) return 0;
+    return life_walker_at(i, out);
+}
+int hoof_life_walker_out(unsigned i, HoofWalker *out) { return life_walker_at(i, out); }
+
+static int life_walker_at(unsigned i, HoofWalker *out)
+{
     const LifeWalker *w = &life_walkers[i];
     unsigned lead = w->kid ? i - 1 : i;
     const LifeWalker *g = &life_walkers[lead];
@@ -249,7 +277,19 @@ int hoof_life_walker(unsigned i, HoofWalker *out)
     life_route_boxes();
     int len = life_route_box[lead == i ? w->route : g->route].len, cycle = 2 * len + 2 * DWELL;
     unsigned travelled = hoof_life_tick * g->pace / 2u + (unsigned)g->start * (unsigned)cycle / 256u;
-    int s = (int)(travelled % (unsigned)cycle), back = 0, moving = 1;
+    /* travelled % cycle, remembered per walker: the next tick's answer is a
+     * step on from the last (no division a frame on the GBA). */
+    static uint32_t memo_t[HOOF_LIFE_WALKERS];
+    static uint16_t memo_s[HOOF_LIFE_WALKERS];
+    uint32_t step = travelled - memo_t[i];
+    unsigned phase;
+    if (memo_t[i] && travelled >= memo_t[i] && step < (unsigned)cycle) {
+        phase = memo_s[i] + step;
+        if (phase >= (unsigned)cycle) phase -= (unsigned)cycle;
+    } else phase = travelled % (unsigned)cycle;
+    memo_t[i] = travelled;
+    memo_s[i] = (uint16_t)phase;
+    int s = (int)phase, back = 0, moving = 1;
     if (s < DWELL) { s = 0; moving = 0; }
     else if (s < DWELL + len) s -= DWELL;
     else if (s < 2 * DWELL + len) { s = len; moving = 0; back = 1; }
@@ -292,6 +332,7 @@ int hoof_life_walker(unsigned i, HoofWalker *out)
 unsigned hoof_life_out_count(void)
 {
     unsigned n = 0;
-    for (unsigned i = 0; i < HOOF_LIFE_WALKERS; ++i) n += life_out(i) != 0;
+    life_out_refresh();
+    for (unsigned i = 0; i < HOOF_LIFE_WALKERS; ++i) n += (life_out_bits[i >> 5] >> (i & 31)) & 1u;
     return n;
 }
