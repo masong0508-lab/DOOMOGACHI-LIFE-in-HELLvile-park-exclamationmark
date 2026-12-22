@@ -459,8 +459,19 @@ for the stack) and copied a row at a time in words; `core/native/overworld.c` ga
 skip the 64-bit sampling, and the raised block fronts find their texture row once a row instead of once a pixel.
 Yabause: HaHaland's plaza went from 6.5 to 13.5 fps (ground 67 to 26 ms, residents 37 to 23 ms, blocks 53 to 14 ms).
 
-Next items, in order: the town on the VDP2 (S4: a scrolling tile layer for the ground, which is still the largest
-part), then both CPUs on what is left of the 2D drawing, then the postfx tints on the 3D view's light palettes, then kept backdrops on a second VDP2 layer.
+The town's ground on the VDP2 (2026-12-22, S4 first step, `saturn/src/ground.c`): NBG1 is a second 512x512 bitmap of
+256 colours in VRAM bank B, under the frame buffer (priority 3 against 6) and in the same palette. Each 16x16 ground
+tile has a fixed place in it (the bitmap wraps) and is redrawn only when what it shows changes; NBG1's scroll follows
+the camera (and the postfx shake and zoom). The frame keeps index 0 (see-through) over the ground; a pixel darkened
+over it (a resident's shadow, a block's contact line, a dimmed panel) reads the ground's colour from the VRAM first.
+`core/native/overworld.c` gained this as an option (`NAT_OW_GROUND_LAYER`, off elsewhere). A night or a tint over the
+whole view still draws the ground in the frame, as before. Jo Engine's frame buffer has no call for a second bitmap,
+so `ground.c` writes NBG1's registers in a VBLANK callback (after Jo Engine's own register copy). Yabause: HaHaland
+13.5 to 17 fps (ground 26 to 8.5 ms), and walking around the town shows no seams. `saturn.ld` now keeps 24 KB of stack
+under the high work RAM's end (with 16 KB the disc loader hung): big buffers go to `.sat_lwbss`.
+
+Next items, in order: the residents and objects in the town as VDP1 sprites (now the largest part, about 26 ms),
+then both CPUs on what is left of the 2D drawing, then the postfx tints on the 3D view's light palettes, then kept backdrops on a second VDP2 layer.
 
 ---
 

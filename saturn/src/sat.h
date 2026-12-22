@@ -39,4 +39,16 @@ void sat_prof_pop(void);
 #define SAT_PROF_END ((void)0)
 #endif
 
+
+/* ground.c: the town's ground on NBG1 (overworld.c's NAT_OW_GROUND_LAYER) */
+void     sat_ground_init(void);
+void     sat_ground_begin_frame(void);
+void     sat_ground_present(void);
+void     sat_ground_view(int ox, int oy, int ow, int oh, int scrollx, int scrolly);
+uint8_t *sat_ground_slot(int tx, int ty, uint32_t ka, uint32_t kb);
+void     sat_ground_put(int tx, int ty);
+uint8_t  sat_ground_under(const uint8_t *p);
+/* postfx.c: NBG0's shake and zoom as the VDP2 shows them now (the ground layer follows them) */
+void     sat_postfx_view(int32_t *x0, int32_t *y0, int32_t *incx, int32_t *incy);
+
 #endif

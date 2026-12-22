@@ -29,6 +29,7 @@ static unsigned pf_out_vb, pf_end_vb;              /* VBLANKs from plat_end_fram
 
 void plat_begin_frame(void) {
     sat_fb_present_wait();
+    sat_ground_begin_frame();
     SAT_PROF_END;                                   /* the present: from plat_end_frame to here */
 #ifdef SAT_SHOW_FPS
     pf_out_vb += jo_core_get_vblank_count() - pf_end_vb;
@@ -93,6 +94,7 @@ void plat_end_frame(void)
 #endif
     SAT_PROF(PF_PRES);
     sat_fb_present();
+    sat_ground_present();
     sat_postfx_apply();
     ticks++;
 }
@@ -157,7 +159,11 @@ static void plat_shade_rect_body(int x, int y, int w, int h, int level)
     if (!clip(&x, &y, &w, &h)) return;
     for (j = 0; j < h; j++) {
         uint8_t *p = &nat_fb[(y + j) * nat_w + x];
-        for (i = 0; i < w; i++) p[i] = map[p[i]];
+        for (i = 0; i < w; i++) {
+            uint8_t c = p[i];
+            if (!c) c = sat_ground_under(&p[i]);      /* over the town's see-through ground (ground.c) */
+            p[i] = map[c];
+        }
     }
 }
 void plat_shade_rect(int x, int y, int w, int h, int level)
@@ -321,12 +327,12 @@ static void blit(int x, int y, int w, int h, const uint8_t *pix, int scale, int 
             const uint8_t *src = row + ix;
             if (mode == 0)      { for (; d < e; d++, src++) if (*src) *d = *src; }
             else if (mode == 1) { for (; d < e; d++, src++) if (*src) *d = color; }
-            else                { for (; d < e; d++, src++) if (*src) *d = shade[*d]; }
+            else                { for (; d < e; d++, src++) if (*src) *d = shade[*d ? *d : sat_ground_under(d)]; }
             continue;
         }
         for (; d < e; d++) {
             uint8_t c = row[flip ? w - 1 - ix : ix];
-            if (c) *d = mode == 0 ? c : mode == 1 ? color : shade[*d];
+            if (c) *d = mode == 0 ? c : mode == 1 ? color : shade[*d ? *d : sat_ground_under(d)];
             if (++sub == scale) { sub = 0; ix++; }
         }
     }

@@ -19,7 +19,8 @@ static struct {
     uint8_t set, blend_c, blend_l, pal_id, pal_l;
     uint8_t live_moved, live_tinted;                 /* what the VDP2 shows now */
     uint8_t live_c, live_l, live_pid, live_pl;
-} pf;
+    int32_t live_x0, live_y0, live_incx, live_incy;  /* NBG0's transform now (0, 0, 1, 1 at rest) */
+} pf = { 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, JO_FIXED_1, JO_FIXED_1 };
 
 enum { PF_OFFSET = 1, PF_SCALE = 2, PF_BLEND = 4, PF_PAL = 8 };
 
@@ -79,6 +80,7 @@ void sat_postfx_apply(void)
         y0 = (jo_fixed)(cy * JO_FIXED_1) - (jo_fixed)(cy + dy) * incy;
         jo_vdp2_zoom_nbg0_fixed(incx, incy);
         jo_vdp2_move_nbg0_fixed(x0, y0);
+        pf.live_x0 = x0; pf.live_y0 = y0; pf.live_incx = incx; pf.live_incy = incy;
         pf.live_moved = (uint8_t)moved;
     }
     if (tinted != pf.live_tinted || (tinted && (pid != pf.live_pid || pl != pf.live_pl || bc != pf.live_c ||
@@ -89,4 +91,9 @@ void sat_postfx_apply(void)
         pf.live_pid = (uint8_t)pid; pf.live_pl = (uint8_t)pl;
         pf.live_c = (uint8_t)bc; pf.live_l = (uint8_t)bl;
     }
+}
+
+void sat_postfx_view(int32_t *x0, int32_t *y0, int32_t *incx, int32_t *incy)
+{
+    *x0 = pf.live_x0; *y0 = pf.live_y0; *incx = pf.live_incx; *incy = pf.live_incy;
 }

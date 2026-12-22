@@ -142,5 +142,6 @@ SECTIONS {
     }
 }
 ASSERT(__jo_work_end <= 0x060FBC00, "Program too big: the program and the engine work area overlap the stack at 0x060FBC00")
+ASSERT(__jo_work_end <= 0x060F5C00, "saturn: keep 24 KB of stack under 0x060FBC00 (with 16 KB the disc loader hung at LOW.BIN 8%): move big buffers to .sat_lwbss")
 ASSERT(__sat_lwbss_end <= 0x00300000, "saturn: the overlay slot, core code and const data are over the low work RAM's 1 MB")
 ASSERT(__sat_snd_end <= 0x25A80000, "saturn: the tables in the sound RAM are over its last 384 KB")

@@ -73,6 +73,8 @@ Update this file with every landing: what landed, the numbers, what is open.
   hits) at 15-17 fps (emulator), the 2D title at 10 fps; the frame copy uses DMA. Test switches `SAT_BOOT`, `SAT_FPS`.
   Light by area and distance (4 dimmed palette copies, raycast.c's fade and northwest key) and doorways as the
   raycaster (lintels in the lower ceiling's texture, back faces left out) match the native reference.
+- **Speed (2026-12-22):** 2D drawing rewritten (title 7.6 to 26 fps), town ground tiles cached, then moved to a
+  VDP2 layer (NBG1, `ground.c`): HaHaland 6.5 to 17 fps in Yabause. `SAT_FPS=1` shows ms per kind of drawing.
 - **Next up (was):** S3b (art and maps packed the PS1's way and read from the disc, scene families in overlays, then the
   same run with `SAT_CART=none`), the part shapes and the user packs on the big-endian CPU (music waits for S7),
   then S2's harness.
