@@ -23,16 +23,23 @@ static uint32_t ticks;
 int plat_screen_w(void) { return SAT_W; }
 int plat_screen_h(void) { return SAT_H; }
 
+#ifdef SAT_SHOW_FPS
+static unsigned pf_out_vb, pf_end_vb;              /* VBLANKs from plat_end_frame to plat_begin_frame */
+#endif
+
 void plat_begin_frame(void) {
     sat_fb_present_wait();
     SAT_PROF_END;                                   /* the present: from plat_end_frame to here */
+#ifdef SAT_SHOW_FPS
+    pf_out_vb += jo_core_get_vblank_count() - pf_end_vb;
+#endif
     sat_postfx_begin();
 }
 #ifdef SAT_SHOW_FPS
 /* a test build only (make SAT_FPS=1): the frames drawn per second (counted against the VBLANKs, so the emulator's own
  * speed does not count) in the top left corner, and under it the milliseconds a frame spent in each kind of drawing
  * (the SH-2's free running timer, 32 clocks a tick; a stretch is charged to the innermost kind running) */
-static uint32_t pf_acc[PF_N], pf_ms10[PF_N];
+static uint32_t pf_acc[PF_N], pf_ms10[PF_N], pf_out10;
 static uint8_t pf_stack[8], pf_sp;
 static unsigned pf_mark;
 
@@ -48,13 +55,15 @@ void sat_prof_pop(void) { pf_charge(); if (pf_sp) pf_sp--; }
 static void fps_meter(void)
 {
     static unsigned last_vb, frames, shown;
-    static const char *const nm[PF_N] = { "gm", "im", "rc", "tx", "pr", "3d", "ow" };
+    static const char *const nm[PF_N] = { "gm", "im", "rc", "tx", "pr", "3d", "ow", "og", "os" };
     unsigned vb = jo_core_get_vblank_count();
-    char buf[64];
+    char buf[96];
     int k, n;
     frames++;
     if (vb - last_vb >= 60) {
         shown = frames * 60u * 10u / (vb - last_vb);
+        pf_out10 = pf_out_vb * 10000u / 60u / frames;  /* 0.1 ms */
+        pf_out_vb = 0;
         for (k = 0; k < PF_N; k++) {               /* 1 tick = 32 / 26.85 MHz = 1.19 us */
             pf_ms10[k] = pf_acc[k] * 119u / 10000u / frames;
             pf_acc[k] = 0;
@@ -62,11 +71,15 @@ static void fps_meter(void)
         frames = 0;
         last_vb = vb;
     }
-    jo_sprintf(buf, "%u.%u fps", shown / 10u, shown % 10u);
+    jo_sprintf(buf, "%u.%u fps  out %u.%u", shown / 10u, shown % 10u, (unsigned)pf_out10 / 10u, (unsigned)pf_out10 % 10u);
     plat_text_outline(2, 26, buf, PAL_WHITE, PAL_BLACK);
-    for (n = 0, k = 0; k < PF_N; k++)
+    for (n = 0, k = 0; k < PF_N; k++) {
         n += jo_sprintf(buf + n, "%s%u.%u ", nm[k], (unsigned)pf_ms10[k] / 10u, (unsigned)pf_ms10[k] % 10u);
-    plat_text_outline(2, 36, buf, PAL_WHITE, PAL_BLACK);
+        if (k == 5 || k == PF_N - 1) {
+            plat_text_outline(2, k == 5 ? 36 : 46, buf, PAL_WHITE, PAL_BLACK);
+            n = 0;
+        }
+    }
 }
 #else
 static void fps_meter(void) {}
@@ -75,6 +88,9 @@ static void fps_meter(void) {}
 void plat_end_frame(void)
 {
     fps_meter();
+#ifdef SAT_SHOW_FPS
+    pf_end_vb = jo_core_get_vblank_count();
+#endif
     SAT_PROF(PF_PRES);
     sat_fb_present();
     sat_postfx_apply();
