@@ -3,8 +3,12 @@
 Status (2026-12-22): **S0 done**: Jo Engine builds here and its discs boot in a BIOS-free emulator; `saturn/hello`
 shows the game's palette and font ([picture](img/saturn/s0_hello.png)). **S1 done**: the whole game compiles and links
 for the Saturn (`make -C saturn measure`), and the sizes are measured: 4.5 MB against 991 KB of room for the boot
-image. The big-endian test found the little-endian data (section 11). **Next: S3's memory work, then S2's first
-picture** (the title screen cannot show before the program fits). The first game is
+image. The big-endian test found the little-endian data (section 11). **S3a done**: with the 4 MB RAM cartridge as a
+development layout (section 6, "S3a as built"), the real game runs in Yabause: boot logo, title screen
+([picture](img/saturn/s3_title.png)), Story Mode, New story, the chapter card, the bus intro, the hero pick
+([picture](img/saturn/s3_who.png)) and the first town, HaHaland ([picture](img/saturn/s3_town.png)), driven by pad
+presses. **Next: S3b** (art, maps and scene code from the disc, so no cartridge is needed) and the four remaining
+big-endian data kinds. The first game is
 *BOREagotchi TIME! in HELLVILE PARK...* (the code keeps the `doomo` names). The
 sequel (Hoof) is not part of this plan.
 
@@ -288,6 +292,29 @@ documents this pattern in `memory.md` section 4 ("At a fixed address"). With
 `-flto` the functions a group calls must stay global (`EXTERN()` in a linker
 script given first, `memory.md`).
 
+### S3a as built: the development layout (needs the 4 MB RAM cartridge)
+
+`saturn/saturn.ld` (derived from Jo's `jo.linker`) splits the program in four places; `saturn/src/regions.c` reads
+the two disc files before `doomo_init()` (through a 32 KB buffer in high work RAM, so no DMA touches the low work RAM
+or the cartridge port), zeroes the cartridge buffers, then purges the CPU cache:
+
+| Where | What | Size (2026-12-22) |
+|---|---|---|
+| high work RAM, boot image `cd/0.bin` | Jo Engine, `saturn/src`, the code of most scene families (studio, weld, concert, cook, exorcism, fish, dream, cutscene, levels, grumbleguts, family, arena, workshop) | 142 KB left before the stack |
+| low work RAM, `cd/LOW.BIN` | the rest of the core's code | 959 KB of 1,024 |
+| cartridge `0x02400000`, zeroed at boot | the biggest zeroed buffers: raycaster clips, town, map, portrait pool, scene scratch, UI raster pool | 405 KB |
+| cartridge, `cd/CART.BIN` | all of the core's const data | 2.3 MB |
+
+**No code goes in the cartridge.** On a console the SH-2 can run code from the cartridge port, but Yabause 0.9.15
+only fetches instructions from the first megabyte of that port (`0x020xxxxx`; its `sh2int.c` fetch table), and the
+RAM cartridge starts at `0x02400000`: code there stops with "Illegal instruction". So all code is in work RAM. The
+two margins are small (65 KB in the low work RAM, 142 KB in the high work RAM): a core change that adds code may
+need one more family moved between `.text` and `.sat_low` in `saturn.ld`. The link stops with a clear message when
+a region is over (its `ASSERT` lines).
+
+The cartridge is not the plan (section 16 asks the owner): S3b packs the art and maps the PS1's way, reads them from
+the disc and puts the scene families in overlays, after which the same game must run without it.
+
 The RAM ledger: like `ps1/tools/ram_ledger.py`, a `saturn/tools/ram_ledger.py`
 reads `game.map` (or `jo_map_report.py`'s output) and fails CI when the image
 grows past its target or the headroom goes under 32 KB.
@@ -524,10 +551,19 @@ reads `JO_ROOT ?= /opt/joengine`.
 `.bin`.
 
 **Emulators (BIOS-free only).** Found in S0: **Ubuntu's `yabause-qt` (0.9.15) with `-nb` (its emulated BIOS)
-boots Jo Engine 2026.13 discs** headless under Xvfb. `saturn/tools/run_yabause.sh CUE OUT.png [SECONDS]` boots a disc
-and saves the 320x240 display (shown 640x403 by Yabause: 2x wide, 1.68x high). S0 checked all 255 palette swatches of
-`saturn/hello` in that picture: every one matches the core's palette exactly. Yabause 0.9.15 has no script input or
-RAM mailbox, so S2 still needs the libretro harness below for scripted runs.
+boots Jo Engine 2026.13 discs** headless under Xvfb. `saturn/tools/run_yabause.sh CUE OUTDIR [SECONDS]` boots a disc
+and saves one picture of the 320x240 display per second (Yabause shows it 640x363 at (0,53) in its window: 2x wide,
+about 1.5x high). It also sets up, in Yabause's own settings file (group `[0.9.11]` of
+`~/.config/yabause/qt/yabause.ini`, in a temporary home): the 4 MB RAM cartridge (`Cartridge\Type=7`;
+`SAT_CART=none` for none) and pad 1 on the keyboard (arrows, Return = START, z/x/c = A/B/C, a/s/d = X/Y/Z, q/e = L/R).
+`SAT_KEYS="9:Return 12:z"` presses keys at those seconds (xdotool, XTEST). S0 checked all 255 palette swatches of
+`saturn/hello` in that picture: every one matches the core's palette exactly. Emulator timing is not console timing,
+so key times need slack (the same script reaches a screen a few seconds earlier or later from run to run).
+
+Debug builds turn on Jo Engine's watchdog (`-DJO_CORE_WATCHDOG`, 10 s): when no frame ends, it shows the last PC and
+PR of each CPU (look them up in `saturn/game.map`). Its screen is text, which the frame buffer hides, so
+`saturn/src/main.c` stops the frame buffer half a second before it fires. Jo's exception screen ("Illegal
+instruction", the registers) shows the same way.
 
 The Jo Engine release bundles Windows builds
 (SSF, Nova, Kronos, YabaSanshiro, Yabause) and install notes for Mednafen and
@@ -573,7 +609,8 @@ Each phase ends with something that runs and a check that proves it.
 | **S0** Toolchain spike | Jo Engine builds a sample here; it boots in a BIOS-free emulator; `saturn/hello` shows the game's palette and font | a PNG of the Jo sample and of `saturn/hello` from the emulator, or a written reason why no BIOS-free emulator boots it |
 | **S1** Core on the SH-2 | every core source compiles with `-m2 -Werror`; a stub Saturn platform links; sizes measured; big-endian core tests pass; PS1 conditionals listed | `make -C saturn` links; `make -C core test-be` passes; RAM ledger written; appendix A in this file |
 | **S2** First real picture | 2D software path, pad, 30 Hz loop: the title screen and Options on a real Saturn disc | `satrun` boots to the title; shots match the native runner within the gate; 0 late frames on the title |
-| **S3** Disc data and overlays | CD files, overlays (OVL.BIN), LWRAM data blob, pack and Talk banks: New Game reaches Story | `satrun` plays `new_game` to the first town; no `STUB:` lines (`--assert-no-stubs` equivalent) |
+| **S3a** Development layout (done) | code in work RAM, const data and big buffers in the 4 MB RAM cartridge | the title, then New Game to the first town, in Yabause (done 2026-12-22) |
+| **S3b** Disc data and overlays | CD files, overlays (OVL.BIN), LWRAM data blob, pack and Talk banks, no cartridge | New Game to the first town in Yabause with `SAT_CART=none`; no `STUB:` lines (`--assert-no-stubs` equivalent) |
 | **S4** Towns | S4a software top-down town; S4b VDP2 floor + VDP1 buildings and residents | town walk scripts pass; S4b matches S4a within the gate and holds 30 fps in the emulator |
 | **S5** First person and combat | S5a half-res raycaster on both CPUs; S5b VDP1 walls | breach and combat scripts pass; frame times logged per level |
 | **S6** House, concert, studio, pet | S6a reference room; S6b VDP1 room | family and house scripts pass |
@@ -815,7 +852,16 @@ button names say A/B/C/X/Y/Z.
 
 ### S3: disc data and overlays
 
-Files to create:
+**S3a is done** (2026-12-22): `saturn/saturn.ld`, `saturn/src/regions.c`, `saturn/tools/objcopy_boot.sh`, the
+cartridge and keyboard set-up in `saturn/tools/run_yabause.sh` (section 6, "S3a as built"; section 12). Check it:
+
+```sh
+make -C saturn -j4
+SAT_KEYS="9:Return 12:z 15:z 18:z 21:z 24:z 27:z 30:z 33:z" sh saturn/tools/run_yabause.sh saturn/game.cue /tmp/sat 40
+# /tmp/sat/s00.png .. last.png: loading, title, menu, New story, chapter card, bus, hero pick, HaHaland
+```
+
+**S3b** (next) takes the cartridge away. Files to create:
 
 - `saturn/src/cdfile.c` (open, read at offset, read whole, on `jo_fs_*`)
 - `saturn/src/overlay.c` (from `ps1/src/overlay.c`: header, group table,
@@ -841,9 +887,9 @@ Jo `Documentation/memory.md` section 4, `streaming.md`, `jo/fs.h`.
 Commands: `make -C saturn -j4 disc`; `satrun` with
 `core/tests/scripts/story_newgame_hero.txt` to the first town; `make -C saturn sizes`.
 
-Checks: New Game reaches Story with no `STUB:` lines and no overlay errors;
+Checks: New Game reaches Story with no `STUB:` lines and no overlay errors, with `SAT_CART=none`;
 the ledger stays inside section 6; an overlay guard test like
-`ps1/tools/test_ovl_guard.py` passes.
+`ps1/tools/test_ovl_guard.py` passes. Overlay slots must be in work RAM (Yabause runs no code from the cartridge).
 
 ### S4: towns
 

@@ -13,9 +13,11 @@ static int pitch;
 void sat_fb_init(void)
 {
     int i;
-    jo_create_palette(&pal);
-    for (i = 1; i < 256; ++i)                   /* pal.data[k] is colour index k + 1; index 0 shows the back screen */
-        pal.data[i - 1] = doomo_palette[i];
+    if (!pal.data) {                            /* (once: main.c's watchdog helper may start the frame buffer again) */
+        jo_create_palette(&pal);
+        for (i = 1; i < 256; ++i)               /* pal.data[k] is colour index k + 1; index 0 shows the back screen */
+            pal.data[i - 1] = doomo_palette[i];
+    }
     vram = (unsigned char *)jo_vdp2_start_framebuffer(false, pal.id, &pitch);
 }
 

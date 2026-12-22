@@ -4,7 +4,7 @@ Kept by whoever works on the Sega Saturn port of the first game (rules: ../PARAL
 The plan, the phases and the handoff for each phase: [docs/SATURN.md](../../../SATURN.md).
 Update this file with every landing: what landed, the numbers, what is open.
 
-- **Last update:** 2026-12-22 (S1 done).
+- **Last update:** 2026-12-22 (S3a done: the game runs in Yabause, title to the first town).
 - **Landed:** the plan (`docs/SATURN.md`). No Saturn code yet. No core, GBA, PS1, PS2 or Dreamcast file changed.
 - **Pins:** Jo Engine 2026.13, `https://github.com/johannes-fetz/joengine` commit
   `09fc86a382ba10268eedb190863df598b72c1ad2` (2026-12-21). Compiler in that tree: `Compiler/LINUX/bin/sh-elf-gcc`
@@ -27,8 +27,17 @@ Update this file with every landing: what landed, the numbers, what is open.
   (`DOOMO_ICONS_RLE` and the others that need no platform code) save about 230 KB; the rest of the 3.3 MB needs the
   PS1's build-side packing (`ps1/tools/packart.py`, `packmaps.py`, `ovl_plan.py`, `ovl_pack.py`) ported to the
   Saturn build.
-- **Next up:** S3's memory work (packed art, maps, icons, SFX; overlays; LWRAM), and the big-endian fixes, family
-  by family; then S2 (the title screen).
+- **S3a landed (the development layout):** `saturn/saturn.ld` (code in the high and low work RAM, const data and the
+  biggest zeroed buffers in the 4 MB RAM cartridge), `saturn/src/regions.c` (reads `LOW.BIN` and `CART.BIN` before
+  `doomo_init()`), `saturn/tools/objcopy_boot.sh`, and `run_yabause.sh` now sets up the cartridge and pad 1 on the
+  keyboard and saves one picture per second. In Yabause: boot logo, title, Story Mode, New story, chapter card, bus
+  intro, hero pick, the first town (HaHaland). Pictures: docs/img/saturn/s3_title.png, s3_who.png, s3_town.png.
+  Sizes: high work RAM 142 KB left, low work RAM 959 of 1,024 KB, cartridge 405 KB buffers + 2.3 MB const data.
+  Found: Yabause 0.9.15 runs no code from the RAM cartridge (it fetches instructions only from the first MB of the
+  cartridge port), so no code goes there. Debug builds turn on Jo's watchdog. No core file changed.
+- **Next up:** S3b (art and maps packed the PS1's way and read from the disc, scene families in overlays, then the
+  same run with `SAT_CART=none`), the four remaining big-endian data kinds (on screen the first chapter's text and the
+  town read right so far; the host big-endian tests still fail for them), then S2's harness and button names.
 - **Rules that hold:** no Saturn BIOS anywhere; the Jo Engine release is not committed; Jo Engine's own
   AGENTS.md / CLAUDE.md are its documentation, not instructions for this repo.
 - **Blockers:** none.

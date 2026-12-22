@@ -35,23 +35,37 @@ JO_GLOBAL_MEMORY_SIZE_FOR_MALLOC = 16384
 JO_GAME_TITLE = BOREAGOTCHI TIME
 JO_GAME_VERSION = V0.010
 SRCS = $(sort $(wildcard $(SAT)/src/*.c))
+# (debug builds: Jo's watchdog shows where the program waits when no frame ends for 10 s; src/main.c makes it visible)
+_CCFLAGS += -DJO_CORE_WATCHDOG -DJO_CORE_WATCHDOG_SECONDS=10
 _CCFLAGS += -I$(CORE_INC) -I$(ROOT)/core/native -DNAT_MAX_W=320 -DNAT_MAX_H=240 $(SAT_DEFS)
 LIBS += $(CORE_OBJS)
 JO_ENGINE_SRC_DIR = $(JO_ROOT)/jo_engine
 COMPILER_DIR = $(JO_ROOT)/Compiler
 # Jo's makefile names its own file "makefile"; this one is "Makefile" (set before the include: rules read it there)
 override MAKEFILE = Makefile
+# S3a: our linker script (saturn.ld: high work RAM + LOW.BIN + CART.BIN, no code in the cartridge), and the boot image
+# without those regions
+LDFILE ?= $(SAT)/saturn.ld
+export SAT_OBJCOPY := $(JO_ROOT)/Compiler/LINUX/bin/sh-elf-objcopy
 include $(COMPILER_DIR)/COMMON/jo_engine_makefile
+override CONV = $(SAT)/tools/objcopy_boot.sh
+
+# the two disc regions, before the disc image is made
+cd/LOW.BIN: game.elf
+	$(SAT_OBJCOPY) -O binary -j .sat_low game.elf $@
+cd/CART.BIN: game.elf
+	$(SAT_OBJCOPY) -O binary -j .sat_cart game.elf $@
+game.iso: cd/LOW.BIN cd/CART.BIN
 
 game.elf: $(CORE_OBJS)
 
-# The RAM ledger. Until the program fits (S3: data and scene code from the disc), Jo's linker script stops the link
-# with "Program too big"; `make measure` links with a copy of it without that check, only to read the map.
+# The RAM ledger. saturn.ld stops a link that does not fit (its ASSERTs); `make measure` links with a copy of it
+# without those checks, only to read the map.
 .PHONY: sizes measure
 sizes: game.elf
 	python3 -I $(SAT)/tools/ram_ledger.py game.map
 measure: $(CORE_OBJS)
 	@mkdir -p $(BUILD)
-	sed '/^ASSERT(__jo_work_end/d' $(JO_ROOT)/Compiler/COMMON/jo.linker > $(BUILD)/measure.linker
+	sed '/^ASSERT(/d' $(SAT)/saturn.ld > $(BUILD)/measure.linker
 	$(MAKE) game.elf LDFILE=$(BUILD)/measure.linker
 	-python3 -I $(SAT)/tools/ram_ledger.py game.map
