@@ -247,6 +247,13 @@ static void follow_window(int x, int y)
         load_window(c0, r0);
         return;
     }
+#ifdef DOOMO_PLATFORM_GBA
+    /* The GBA stages a shift in frames with room (the last one under
+     * 29 ms of work); a walker within two cells of the full-fill edge
+     * stages it anyway. */
+    if (!restage && gba_work_last > 29u * 16780u &&
+        pc >= win_c + 5 && pc <= win_c + WIN_W - 6 && pr >= win_r + 10 && pr <= win_r + WIN_H - 4) return;
+#endif
     if (stage_row < 0 || stage_c != c0 || stage_r != r0) { stage_c = c0; stage_r = r0; stage_row = 0; }
     int end = min(WIN_H, stage_row + STAGE_ROWS);
     fill_window(stage_tile, stage_height, stage_next, stage_hill, c0, r0, stage_row, end);
@@ -2083,9 +2090,9 @@ static void broth_cart(int x, int y, int facing)
 #ifdef DOOMO_PLATFORM_GBA
 /* The GBA's town frames are full: sunlit slopes past 250, faces of four
  * cells by two past 400, none past 640 (the lawn's far haze). */
-enum { HILL_LIT = 250, HILL_MID = 400, HILL_FAR = 640 };
+enum { HILL_LIT = 250, HILL_MID = 400, HILL_FAR = 640, HEDGEROW_GAP = 3 };
 #else
-enum { HILL_LIT = 430, HILL_MID = 1 << 20, HILL_FAR = 1 << 20 };
+enum { HILL_LIT = 430, HILL_MID = 1 << 20, HILL_FAR = 1 << 20, HEDGEROW_GAP = 1 };
 #endif
 static void hill_face(int c0, int c1, int r0, int r1, int near_y)
 {
@@ -2258,8 +2265,9 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
                  * other cell, so the high street and the Mere show through. */
                 if (((t == (int)HOOF_SLICE_W-1 && row < (int)HOOF_SLICE_H) ||
                      (row == (int)HOOF_SLICE_H-1 && t < (int)HOOF_SLICE_W)) && ((t + row) & 1)) continue;
-                /* Town hedgerows: a tree every other cell. */
-                if ((t >= (int)HOOF_SLICE_W || row >= (int)HOOF_SLICE_H) && ((t + row) & 1)) continue;
+                /* Town hedgerows: a tree every other cell (the GBA every
+                 * fourth: its town frames are full). */
+                if ((t >= (int)HOOF_SLICE_W || row >= (int)HOOF_SLICE_H) && ((t + row) & HEDGEROW_GAP)) continue;
                 tree(wx,wy,hoof_slice_ground(wx,wy),(t+row*3)&3);
             }
             col = end + 1;

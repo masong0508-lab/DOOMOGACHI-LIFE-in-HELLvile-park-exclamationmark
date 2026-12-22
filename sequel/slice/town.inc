@@ -425,6 +425,7 @@ static uint8_t lattice1[LAT1_H][LAT1_W], lattice2[LAT2_H][LAT2_W];
 /* The build runs a few rows a call (hoof_town_terrain_step); until it is
  * done the relief reads as flat. */
 static int build_row = RELIEF_H;
+static uint32_t built_hash;   /* hoof_town_height_hash, folded in row by row */
 static int terrain_ready = 1;
 
 static void build_rows(int from, int to)
@@ -461,6 +462,9 @@ static void build_rows(int from, int to)
             int h = (int)(((uint32_t)(q * d) * 43691u) >> 18);
             out[cx] = (int8_t)(h & ~3);
         }
+        uint32_t hash = built_hash;
+        for (int cx = 0; cx < RELIEF_W; ++cx) hash = (hash ^ (uint8_t)out[cx]) * 16777619u;
+        built_hash = hash;
     }
 }
 
@@ -490,6 +494,7 @@ void hoof_town_begin_seed(uint32_t seed)
         for (int x = 0; x < LAT2_W; ++x) lattice2[y][x] = (uint8_t)(terrain_hash(seed ^ 0x5bd1e995u, x, y) >> 24);
     terrain_ready = 0;
     build_row = 0;
+    built_hash = 2166136261u ^ seed;
 }
 
 void hoof_town_set_seed(uint32_t seed)
@@ -507,11 +512,12 @@ int hoof_town_relief(int x, int y)
     int cx = x >> 6, cy = y >> 6, fx = x & 63, fy = y & 63;
     int a = relief[cy][cx], b = relief[cy][cx + 1], c = relief[cy + 1][cx], d = relief[cy + 1][cx + 1];
     if (!(a | b | c | d)) return 0;
-    return ((a * (64 - fx) + b * fx) * (64 - fy) + (c * (64 - fx) + d * fx) * fy) / 4096;
+    return ((a * (64 - fx) + b * fx) * (64 - fy) + (c * (64 - fx) + d * fx) * fy) >> 12;   /* all >= 0 */
 }
 
 uint32_t hoof_town_height_hash(void)
 {
+    if (terrain_seed && build_row >= RELIEF_H) return built_hash;
     uint32_t h = 2166136261u ^ terrain_seed;
     for (int cy = 0; cy < RELIEF_H; ++cy)
         for (int cx = 0; cx < RELIEF_W; ++cx) h = (h ^ (uint8_t)relief[cy][cx]) * 16777619u;

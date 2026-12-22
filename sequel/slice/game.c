@@ -2349,10 +2349,16 @@ void hoof_game_sample(uint32_t buttons)
 void hoof_game_tick(uint32_t buttons)
 {
     /* A new landform is built a few rows a tick, then logged: on the GBA
-     * two rows a tick and more in the wait before each flip that has room
-     * (hoof_game_idle), elsewhere eight rows a tick. */
+     * in the wait before each flip that has room (hoof_game_idle), and a
+     * row a tick (about 0.5 ms) only once four seconds have gone by (the
+     * household starts in the park, which the landform never touches, and
+     * needs about six seconds to leave it); elsewhere eight rows a tick. */
 #ifdef DOOMO_PLATFORM_GBA
-    if (hoof_town_terrain_step(2)) {
+    static unsigned building;
+    int built = hoof_town_terrain_step(0);
+    if (built) building = 0;
+    else if (++building > 120u) built = hoof_town_terrain_step(1);
+    if (built) {
 #else
     if (hoof_town_terrain_step(8)) {
 #endif
