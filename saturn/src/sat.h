@@ -8,7 +8,8 @@
 
 void     plat_init_hw(void);
 void     sat_fb_init(void);            /* palette to colour RAM, NBG0 8bpp frame buffer (fb.c) */
-void     sat_fb_present(void);         /* the frame in work RAM -> VDP2 VRAM */
+void     sat_fb_present(void);
+void     sat_fb_present_wait(void);  /* the frame's copy has ended (DMA) */         /* the frame in work RAM -> VDP2 VRAM */
 uint32_t sat_read_pad(void);           /* pad 1 -> BTN_* (pad.c) */
 void     sat_fb_set_colour(int i, uint16_t bgr555);   /* colour RAM entry i of the frame (fb.c) */
 void     sat_postfx_begin(void);       /* the frame's hardware effects: none yet (postfx.c) */
@@ -21,5 +22,8 @@ void sat_art_stats(uint32_t *decodes, uint32_t *drops);
 
 int      sat_overlay_init(const char **why);   /* OVL.BIN's header: the scene overlay groups (overlay.c) */
 uint32_t sat_overlay_loads(void);
+
+int      sat_fb_palette_id(void);      /* the frame's palette (fb.c) */
+uint32_t sat_view3d_uploads(void);    /* textures sent to the VDP1 VRAM (view3d_jo.c) */
 
 #endif

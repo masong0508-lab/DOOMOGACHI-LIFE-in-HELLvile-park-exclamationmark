@@ -51,7 +51,7 @@ $(BUILD)/core/packed/%.o: $(BUILD)/core/packed/%.c $(CORE_FLAGS_STAMP)
 
 # ---- Jo Engine's settings (Compiler/COMMON/jo_engine_makefile reads them) ----
 JO_COMPILE_WITH_VIDEO_MODULE = 0
-JO_COMPILE_WITH_3D_MODULE = 0
+JO_COMPILE_WITH_3D_MODULE = 1
 JO_COMPILE_USING_SGL = 0
 JO_FRAMERATE = 2
 JO_DEBUG = 1
@@ -62,6 +62,13 @@ SRCS = $(sort $(wildcard $(SAT)/src/*.c))
 # (debug builds: Jo's watchdog shows where the program waits when no frame ends for 10 s; src/main.c makes it visible)
 _CCFLAGS += -DJO_CORE_WATCHDOG -DJO_CORE_WATCHDOG_SECONDS=10
 _CCFLAGS += -I$(CORE_INC) -I$(ROOT)/core/native -DNAT_MAX_W=320 -DNAT_MAX_H=240 $(SAT_DEFS)
+# a test build that pushes one scene after the title (src/main.c boot_scene): make SAT_BOOT=COMBAT SAT_BOOT_ARG=3
+ifneq ($(SAT_FPS),)
+_CCFLAGS += -DSAT_SHOW_FPS
+endif
+ifneq ($(SAT_BOOT),)
+_CCFLAGS += -DSAT_BOOT_SCENE=\"$(SAT_BOOT)\" -DSAT_BOOT_ARG=$(or $(SAT_BOOT_ARG),0)
+endif
 LIBS += $(CORE_OBJS)
 JO_ENGINE_SRC_DIR = $(JO_ROOT)/jo_engine
 COMPILER_DIR = $(JO_ROOT)/Compiler

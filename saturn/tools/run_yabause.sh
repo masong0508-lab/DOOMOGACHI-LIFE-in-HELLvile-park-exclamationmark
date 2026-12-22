@@ -52,8 +52,8 @@ while [ "$i" -lt "$secs" ]; do
         fi
     done
     DISPLAY=$disp xwd -root -silent >"$work/shot.xwd"
-    # the emulator's 320x240 display: (0,53) in the window, 640 x 363 (2x wide, about 1.5x high)
-    convert "xwd:$work/shot.xwd" -crop 640x363+0+53 +repage "$outdir/s$(printf %02d "$i").png"
+    # the emulator's 320x240 display: (0,53) in the window, 640 x 427 (2x wide, about 1.8x high)
+    convert "xwd:$work/shot.xwd" -crop 640x427+0+53 +repage "$outdir/s$(printf %02d "$i").png"
     i=$((i + 1))
 done
 cp "$outdir/s$(printf %02d $((secs - 1))).png" "$outdir/last.png"

@@ -6,6 +6,7 @@
  * Jo Engine calls frame() once per frame (JO_FRAMERATE = 2 in the Makefile: 30 Hz). */
 #include <jo/jo.h>
 #include "sat.h"
+#include "doomo/scene.h"
 #include "doomo/game.h"
 
 #if defined(JO_DEBUG) && defined(JO_CORE_WATCHDOG)
@@ -26,9 +27,25 @@ static void sat_watch(void)
 #define SAT_ALIVE() ((void)0)
 #endif
 
+#ifdef SAT_BOOT_SCENE
+/* a test build only (make SAT_BOOT=COMBAT SAT_BOOT_ARG=3): after the title has started, push that scene, as the
+ * runner's scripts do ("scene TITLE", "push COMBAT 3"), to reach a scene without playing up to it */
+static void boot_scene(void)
+{
+    static int n;
+    if (++n == 60) {
+        const DoomoScene *s = scene_by_name(SAT_BOOT_SCENE);
+        if (s) scene_push(s, SAT_BOOT_ARG);
+    }
+}
+#else
+static void boot_scene(void) {}
+#endif
+
 static void frame(void)
 {
     SAT_ALIVE();
+    boot_scene();
     uint32_t buttons = sat_read_pad();
     plat_begin_frame();
     doomo_frame(buttons);
