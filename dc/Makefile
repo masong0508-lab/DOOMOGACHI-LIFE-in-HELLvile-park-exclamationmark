@@ -313,6 +313,7 @@ HARNESS := $(DC)/harness
 FLYCAST ?= $(firstword $(wildcard $(HARNESS)/build/flycast_libretro.so \
                                   $(abspath $(KOS_BASE)/..)/flycast_libretro.so))
 DCRUN   := $(HARNESS)/build/dcrun
+HOOFRUN := sh $(HARNESS)/dcrun_verdict.sh $(DCRUN)
 SHOTS   := $(BUILD)/shots
 ELF_RUN := $(BUILD)/doomogachi-nodebug.elf
 RUNNER  := $(ROOT)/core/build/runner
@@ -328,7 +329,7 @@ hoof-pvr-flycast:
 hoof-walk-speed: $(CDI) $(BUILD)/hoof.nm
 	@test -f "$(FLYCAST)" || { echo "hoof-walk-speed requires Flycast" >&2; exit 1; }
 	@$(MAKE) --no-print-directory -C $(HARNESS) all
-	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --run-dir $(BUILD)/walk-run \
+	$(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --run-dir $(BUILD)/walk-run \
 	    --script $(DC)/hoof/walk_speed.txt --shots $(BUILD)/walk-speed --timeout 300 >$(BUILD)/walk-speed.log 2>&1 || \
 	    { tail -40 $(BUILD)/walk-speed.log; exit 1; }
 	@grep -E "ticks:|work over" $(BUILD)/walk-speed.log
@@ -341,82 +342,82 @@ hoof-field-capture: $(CDI) $(BUILD)/hoof.nm
 	@test -f "$(FLYCAST)" || { echo "hoof-field-capture requires Flycast" >&2; exit 1; }
 	@$(MAKE) --no-print-directory -C $(HARNESS) all
 	mkdir -p $(BUILD)/field-capture
-	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --sync \
+	$(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --sync \
 	    --run-dir $(BUILD)/field-capture-run --script $(DC)/hoof/field.txt \
 	    --shots $(BUILD)/field-capture --timeout 300 >$(BUILD)/field-capture.log 2>&1 || \
 	    { tail -80 $(BUILD)/field-capture.log; exit 1; }
-	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --sync --run-dir $(BUILD)/pond-capture-run --script $(DC)/hoof/pond_capture.txt --shots $(BUILD)/field-capture --timeout 300 >$(BUILD)/pond-capture.log 2>&1 || { tail -80 $(BUILD)/pond-capture.log; exit 1; }
+	$(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --sync --run-dir $(BUILD)/pond-capture-run --script $(DC)/hoof/pond_capture.txt --shots $(BUILD)/field-capture --timeout 300 >$(BUILD)/pond-capture.log 2>&1 || { tail -80 $(BUILD)/pond-capture.log; exit 1; }
 
 hoof-cadence: $(CDI) $(BUILD)/hoof.nm
 	@test -f "$(FLYCAST)" || { echo "hoof-cadence requires Flycast" >&2; exit 1; }
 	@$(MAKE) --no-print-directory -C $(HARNESS) all
-	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --run-dir $(BUILD)/cadence-run \
+	$(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --run-dir $(BUILD)/cadence-run \
 	    --script $(DC)/hoof/cadence.txt --refresh-trace $(BUILD)/hoof-cadence.csv --timeout 300
 	$(PYTHON) $(DC)/hoof/check_cadence.py $(BUILD)/hoof-cadence.csv
 
 hoof-flycast: $(CDI) $(BUILD)/hoof.nm
 	@test -f "$(FLYCAST)" || { echo "hoof-flycast requires Flycast" >&2; exit 1; }
 	@$(MAKE) --no-print-directory -C $(HARNESS) all
-	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --sync --run-dir $(BUILD)/run \
+	$(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --sync --run-dir $(BUILD)/run \
 	    --script $(DC)/hoof/field.txt --shots $(SHOTS) --timeout 300
-	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
+	$(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
 	    --script $(DC)/hoof/continue.txt --shots $(SHOTS) --timeout 300
-	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
+	$(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
 	    --script $(DC)/hoof/relief.txt --shots $(SHOTS) --timeout 300
-	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
+	$(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
 	    --script $(DC)/hoof/relief_continue.txt --shots $(SHOTS) --timeout 300
 	cp $(BUILD)/run/system/dc/vmu_save_A1.bin $(BUILD)/relief-saved-vmu.bin
-	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
+	$(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
 	    --script $(DC)/hoof/relief_readonly.txt --shots $(SHOTS) --timeout 300
 	cmp $(BUILD)/relief-saved-vmu.bin $(BUILD)/run/system/dc/vmu_save_A1.bin
-	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
+	$(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
 	    --script $(DC)/hoof/home_day.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/home-day.log 2>&1
 	cat $(BUILD)/home-day.log
 	cp $(BUILD)/run/system/dc/vmu_save_A1.bin $(BUILD)/home-day-saved-vmu.bin
-	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
+	$(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
 	    --script $(DC)/hoof/home_day_routine.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/home-day-routine.log 2>&1
 	cat $(BUILD)/home-day-routine.log
 	cp $(BUILD)/run/system/dc/vmu_save_A1.bin $(BUILD)/home-day-routine-vmu.bin
-	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
+	$(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
 	    --script $(DC)/hoof/home_day_readonly.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/home-day-readonly.log 2>&1
 	cat $(BUILD)/home-day-readonly.log
 	cmp $(BUILD)/home-day-routine-vmu.bin $(BUILD)/run/system/dc/vmu_save_A1.bin
-	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
+	$(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
 	    --script $(DC)/hoof/home_day_care.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/home-day-care.log 2>&1
 	cat $(BUILD)/home-day-care.log
 	cp $(BUILD)/run/system/dc/vmu_save_A1.bin $(BUILD)/home-day-care-vmu.bin
-	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
+	$(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
 	    --script $(DC)/hoof/home_day_care_restart.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/home-day-care-restart.log 2>&1
 	cat $(BUILD)/home-day-care-restart.log
 	cp $(BUILD)/run/system/dc/vmu_save_A1.bin $(BUILD)/home-day-care-restored-vmu.bin
-	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
+	$(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
 	    --script $(DC)/hoof/home_day_shop.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/home-day-shop.log 2>&1
 	cat $(BUILD)/home-day-shop.log
 	cp $(BUILD)/run/system/dc/vmu_save_A1.bin $(BUILD)/home-day-shop-vmu.bin
-	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
+	$(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/run \
 	    --script $(DC)/hoof/home_day_shop_restart.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/home-day-shop-restart.log 2>&1
 	cat $(BUILD)/home-day-shop-restart.log
 	# Keep the complete care/pantry run; branch only the already earned relief VMU.
 	mkdir -p $(BUILD)/work-run/system/dc
 	cp $(BUILD)/relief-saved-vmu.bin $(BUILD)/work-run/system/dc/vmu_save_A1.bin
 	cp $(BUILD)/relief-saved-vmu.bin $(BUILD)/home-day-work-source-vmu.bin
-	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/work-run \
+	$(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/work-run \
 	    --script $(DC)/hoof/home_work_cancel.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/home-day-work-cancel.log 2>&1
 	cat $(BUILD)/home-day-work-cancel.log
 	cp $(BUILD)/work-run/system/dc/vmu_save_A1.bin $(BUILD)/home-day-work-cancel-vmu.bin
-	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/work-run \
+	$(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/work-run \
 	    --script $(DC)/hoof/home_work_day.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/home-day-work-day.log 2>&1
 	cat $(BUILD)/home-day-work-day.log
 	cp $(BUILD)/work-run/system/dc/vmu_save_A1.bin $(BUILD)/home-day-work-day-vmu.bin
-	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/work-run \
+	$(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/work-run \
 	    --script $(DC)/hoof/home_work_restart.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/home-day-work-restart.log 2>&1
 	cat $(BUILD)/home-day-work-restart.log
 	cp $(BUILD)/work-run/system/dc/vmu_save_A1.bin $(BUILD)/home-day-work-restart-vmu.bin
-	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/work-run \
+	$(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/work-run \
 	    --script $(DC)/hoof/home_work_wages.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/home-day-work-wages.log 2>&1
 	cat $(BUILD)/home-day-work-wages.log
 	cp $(BUILD)/work-run/system/dc/vmu_save_A1.bin $(BUILD)/home-day-work-wages-vmu.bin
-	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/work-run \
+	$(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/work-run \
 	    --script $(DC)/hoof/home_work_wages_restart.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/home-day-work-wages-restart.log 2>&1
 	cat $(BUILD)/home-day-work-wages-restart.log
 	cp $(BUILD)/work-run/system/dc/vmu_save_A1.bin $(BUILD)/home-day-work-wages-restart-vmu.bin
@@ -425,20 +426,23 @@ hoof-flycast: $(CDI) $(BUILD)/hoof.nm
 	cp $(BUILD)/home-day-work-cancel-vmu.bin $(BUILD)/district-market-run/system/dc/vmu_save_A1.bin
 	cp $(BUILD)/home-day-work-day-vmu.bin $(BUILD)/district-household-run/system/dc/vmu_save_A1.bin
 	@set -e; for plan in bulk shift market-restart; do \
-	    $(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/district-market-run \
+	    $(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/district-market-run \
 	        --script $(BUILD)/district-scripts/$$plan.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/district-$$plan.log 2>&1; \
 	    cat $(BUILD)/district-$$plan.log; \
 	    cp $(BUILD)/district-market-run/system/dc/vmu_save_A1.bin $(BUILD)/district-$$plan-vmu.bin; \
 	done
 	@set -e; for plan in learn personal outing household-restart; do \
-	    $(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/district-household-run \
+	    $(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --sync --run-dir $(BUILD)/district-household-run \
 	        --script $(BUILD)/district-scripts/$$plan.txt --shots $(SHOTS) --timeout 300 >$(BUILD)/district-$$plan.log 2>&1; \
 	    cat $(BUILD)/district-$$plan.log; \
 	    cp $(BUILD)/district-household-run/system/dc/vmu_save_A1.bin $(BUILD)/district-$$plan-vmu.bin; \
 	done
-	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --sync --run-dir $(BUILD)/guest-run \
+	$(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --sync --run-dir $(BUILD)/guest-run \
 	    --device 1 keyboard --device 2 none --device 3 none --device 4 none \
 	    --script $(DC)/hoof/guest.txt --shots $(SHOTS) --timeout 300
+	$(HOOFRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --run-dir $(BUILD)/finder-run \
+	    --script $(DC)/hoof/finder.txt --shots $(SHOTS) --timeout 300
+	$(PYTHON) $(DC)/harness/lcd_check.py $(SHOTS) finder-far finder-here finder-next
 	$(PYTHON) $(DC)/hoof/check_flycast.py $(BUILD)
 else
 hoof-flycast hoof-cadence:

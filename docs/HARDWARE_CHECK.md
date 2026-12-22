@@ -16,3 +16,15 @@
 ## Mature slots (only with Mature = "On + pack" and hellvile_after_dark.dmpk loaded)
 9. Date a partner who passes the adult gate, advance days: scene slots queue, play once when the overworld is idle, return to the overworld.
 10. Mature = Off / On / Censored: slots play the plain fade-to-black, never the pack text.
+
+## Console features (December 22, [what they are](CONSOLE_FEATURES.md))
+Only emulators have run these. Each needs the real part.
+
+11. GBA, pet's screen, **L**, **A**: the screen and sound go off. L alone or R alone does nothing. L and R together wake it, with the picture, the music and the speed as before. Leave it asleep for an hour and compare the battery light.
+12. GBA Hoof, open field, **L**: the zoomed view does not tear or flicker while the residents walk through it.
+13. PS1, pet's screen, **L1**: with a card of other games' saves in slot 1, every save is listed. The card still loads in those games. Try with no card, and with a card put in after boot.
+14. PS1 Hoof, open field, **L1**: the notes ring in a hall, and the reverb stops a moment after leaving.
+15. PS2, pet's screen, **L1**: the clock matches the console's own, also with summer time on. Turn the bell on with A before an hour strikes: it rings on the hour, once.
+16. PS2 Hoof at a pond with a DualShock 2: the prompt says Hold after the first gentle squeeze of L1, and the marker follows your thumb. Steady in the gold gives seven skips. An older digital pad keeps the timing bar.
+17. Dreamcast: the pet is upright on the VMU's screen in the controller's window. Save while it moves: the save succeeds. Pull the VMU out and put it back: the pet returns within ten seconds.
+18. Dreamcast Hoof: the needle points at the keepsake as you turn, and the Jump Pack beats faster as you get near.

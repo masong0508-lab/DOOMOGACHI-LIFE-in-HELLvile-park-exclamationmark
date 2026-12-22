@@ -45,6 +45,11 @@ WEAK int plat_dots(int x, int y, int s, const uint8_t *dots, int dw, int dh,
 
 WEAK int plat_hshapes(const DoomoHShape *s, int n) { (void)s; (void)n; return 0; }
 
+WEAK int plat_lcd48(const uint8_t *bits) { (void)bits; return 0; }
+WEAK int plat_pocket_nap(void) { return 0; }
+WEAK int plat_card_sniff(char (*names)[21], int cap) { (void)names; (void)cap; return -1; }
+WEAK int plat_wall_clock(PlatClock *out) { (void)out; return 0; }
+
 WEAK int plat_strip(int op, int y, int h) { (void)op; (void)y; (void)h; return 0; }
 
 WEAK void *plat_scene_scratch(uint32_t bytes, uint32_t *gen)

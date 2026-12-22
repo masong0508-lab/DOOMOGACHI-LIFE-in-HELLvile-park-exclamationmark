@@ -139,8 +139,9 @@ static const char *pinned_opts[][2] = {
     { "reicast_vmu1_screen_position", "Upper Left" },
     { "reicast_vmu1_screen_size_mult", "1x" },
     { "reicast_vmu1_screen_opacity", "100%" },
-    { "reicast_vmu1_pixel_on_color", "BLACK 02" },
-    { "reicast_vmu1_pixel_off_color", "DEFAULT_OFF 01" },
+    /* Flycast calls a dot the game left clear "on" (its decoder writes 0 for a set bit) */
+    { "reicast_vmu1_pixel_on_color", "WHITE 28" },
+    { "reicast_vmu1_pixel_off_color", "BLACK 02" },
     { "reicast_rendering_method", "rasterizer" },
 };
 #define MAX_OPTS 96

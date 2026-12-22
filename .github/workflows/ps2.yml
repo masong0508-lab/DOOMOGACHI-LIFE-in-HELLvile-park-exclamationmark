@@ -38,6 +38,11 @@ jobs:
           cc -std=c99 -O2 -Wall -Wextra -Werror -Icore/include -Ips2/src \
             ps2/src/padmap.c ps2/tests/padmap_test.c -o /tmp/ps2-padmap-test
           /tmp/ps2-padmap-test
+      - name: Check the clock chip's fields
+        run: |
+          cc -std=c99 -O2 -Wall -Wextra -Werror -Icore/include -Ips2/src \
+            ps2/tests/clock_test.c -o /tmp/ps2-clock-test
+          /tmp/ps2-clock-test
       - name: Verify fast indexed sprites against the host oracle
         run: |
           cc -std=c99 -O2 -Wall -Wextra -Werror -Ips2/src \
@@ -566,6 +571,8 @@ jobs:
             python3 ps2/tools/play_biosfree_smoke.py \
               ps2/build/doomogachi_ps2_game.iso \
               --out ps2/build/play-pad-idle --seconds 34 --early-capture 9 --middle-capture 24 --software-gl
+          # The pet's clock (ps2/src/wallclock.c) reads the console's own time.
+          grep "PS2: clock $(date +%Y)-" ps2/build/play-pad-idle/ps2_stdout.txt
       - name: Require Qt virtual-controller progression on the gameplay ISO
         if: always()
         timeout-minutes: 4

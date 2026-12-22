@@ -295,6 +295,22 @@ def music_study(journey, erased):
     require(log.count("music line=1 singers=1") == 2, "the jukebox must loop")
 
 
+def pocket_loupe(journey, erased):
+    """The GBA's own toy: a zoomed live view at full speed, and a star grain."""
+    path = journey.out / "loupe.sav"
+    path.write_bytes(erased)
+    body = ("hold RIGHT 136\nhold DOWN 54\nwait 80\nshot field\n"
+            "press L\nexpect-log Hoof: loupe opened\nshot zoom2\nfps start\nwait 60\n"
+            "expect-fps 29 loupe\nexpect-logic 29 loupe\npress R\nhold DOWN 7\nshot glint\n"
+            "wait 24\nexpect-log Hoof: loupe grain=4 found=1\nshot grain\npress R\nshot zoom4\n"
+            "press L\nwait 2\nshot out\n")
+    journey.run("pocket-loupe", path, body, 0)
+    shots = journey.out / "pocket-loupe"
+    field, *zooms = (shots / f"{name}.png" for name in ("field", "zoom2", "glint", "zoom4"))
+    require(len({p.read_bytes() for p in (field, *zooms)}) == 4, "each zoom must be its own picture")
+    require(path.read_bytes() == erased, "the loupe must leave flash erased")
+
+
 def practice_line(journey, erased):
     path = journey.out / "line-practice.sav"
     path.write_bytes(erased)
@@ -1738,6 +1754,7 @@ def main():
     music_study(journey, erased)
     drum_study(journey, erased)
     practice_line(journey, erased)
+    pocket_loupe(journey, erased)
     peg_watch(journey, founder_path.read_bytes(), completed_image)
     confirmed = second_witness(journey)
     field_lyrics(journey)

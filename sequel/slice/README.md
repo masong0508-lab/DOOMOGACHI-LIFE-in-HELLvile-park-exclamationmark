@@ -84,6 +84,10 @@ Choose any of the three events and use **Select** in the games lobby (**Y** on D
 
 Both residents use their own appearances, handling, voices and trails. Press START on the result to save both personal bests, A for a rematch or B to pick a different event. The individual scores and unlocks persist. The match itself ends when you leave. Your campaign character stays on the same job throughout.
 
+## Play with your console
+
+On an open stretch of the walk, **L** (L1 on PlayStation) opens something only that console has. The Game Boy Advance has a loupe that zooms into the live view to find five star grains. The PlayStation has a call-and-answer echo on the four shape buttons. On the PlayStation 2, skip stones at a pond by how hard you squeeze L1. On the Dreamcast, the VMU's screen leads you to six buried keepsakes. Nothing is saved or spent. [Details for both games](../../docs/CONSOLE_FEATURES.md).
+
 ## Read the household at a glance
 
 In the notebook, **Left** shows both residents' live needs, health, work

@@ -19,6 +19,9 @@
 #   optvol     options_volume.txt (Refresh): the music volume changed 10
 #              times in the Options, no frame over 50 ms, the config record
 #              written to the VMU once, when the Options are left
+#   vmupet     vmupet.txt: the hatched pet lives on the VMU's screen, and
+#              Peek shows a cup there (lcd_check.py: every picture has dark
+#              dots and differs from the others)
 # OUTDIR/<check>/ gets the logs, shots and VMU images; OUTDIR/summary.txt one
 # line per check. Exit status 1 when one fails.
 set -u
@@ -42,7 +45,7 @@ dcrun() {  # dir script [args]
 }
 vmu() { echo "$OUT/$1/run/system/dc/vmu_save_A1.bin"; }
 
-for d in saves inventory full novmu console input optvol; do rm -rf "$OUT/$d"; mkdir -p "$OUT/$d"; done
+for d in saves inventory full novmu console input optvol vmupet; do rm -rf "$OUT/$d"; mkdir -p "$OUT/$d"; done
 
 # ---- saves: two runs on one VMU ----
 dcrun saves saves1.txt --fresh; r1=$?
@@ -105,6 +108,13 @@ dcrun optvol options_volume.txt --fresh; r=$?
 n=$(grep -c 'write DOOMOCFG.SYS' "$OUT/optvol/options_volume.txt.log")
 st="ok"; [ $r -eq 0 ] && [ "$n" -eq 1 ] || st="FAIL"
 res optvol "$st" "(run $r, $n config writes) $(grep -o '^gaps optvol.*' "$OUT/optvol/options_volume.txt.log" | head -1)"
+
+# ---- the pet on the VMU's screen, and Peek ----
+dcrun vmupet vmupet.txt --fresh; r=$?
+python3 "$root/dc/harness/lcd_check.py" "$OUT/vmupet/shots" vmu_egg vmu_pet vmu_cup vmu_ask vmu_back >"$OUT/vmupet/lcd.txt" 2>&1; c=$?
+st="ok"; [ $r -eq 0 ] && [ $c -eq 0 ] || st="FAIL"
+res vmupet "$st" "(run $r, screen $c) $(tail -1 "$OUT/vmupet/lcd.txt")"
+[ "$st" = ok ] || { cat "$OUT/vmupet/lcd.txt"; grep -i "vmu\|scene:" "$OUT/vmupet/vmupet.txt.log" | head -40; }
 
 cat "$sum" >/dev/null
 [ $bad -eq 0 ]
