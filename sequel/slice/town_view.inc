@@ -17,6 +17,9 @@ static const uint8_t kit_roofs[][2] = {
 /* Kit buildings and props in this window, in painter (row) order. */
 enum { TOWN_ITEMS = 40 };
 static uint8_t town_items[TOWN_ITEMS], town_rows[TOWN_ITEMS], town_count, town_decks;
+/* town_first[r]: the first sorted item on window row r or below, so a row
+ * visits only its own items; deck_row[r]: the row has deck cells. */
+static uint8_t town_first[WIN_H + 1], deck_row[WIN_H];
 
 static int kit_last_row(const HoofKit *k) { return k->row + k->d - 1; }
 
@@ -25,7 +28,10 @@ static void town_window_items(void)
     WINDOW_ORIGIN;
     town_count = 0;
     town_decks = 0;
-    for (int r = 0; r < WIN_H; ++r) for (int c = 0; c < WIN_W; ++c) if (tile[r][c] == 'w') town_decks = 1;
+    for (int r = 0; r < WIN_H; ++r) {
+        deck_row[r] = 0;
+        for (int c = 0; c < WIN_W; ++c) if (tile[r][c] == 'w') deck_row[r] = town_decks = 1;
+    }
     for (unsigned i = 0; i < hoof_town_kit_count(); ++i) {
         const HoofKit *k = hoof_town_kit(i);
         if (k->col + k->w <= wc || k->col >= wc + WIN_W ||
@@ -47,6 +53,10 @@ static void town_window_items(void)
         unsigned j = i;
         while (j && town_rows[j-1] > rw) { town_items[j] = town_items[j-1]; town_rows[j] = town_rows[j-1]; --j; }
         town_items[j] = it; town_rows[j] = rw;
+    }
+    for (unsigned r = 0, i = 0; r <= WIN_H; ++r) {
+        while (i < town_count && town_rows[i] < wr + (int)r) ++i;
+        town_first[r] = (uint8_t)i;
     }
 }
 
@@ -292,7 +302,7 @@ static void deck_rails(int row, int west, int east)
     WINDOW_ORIGIN;
     if (!town_decks) return;
     int wy = row*CELL;
-    if (camera_y-wy > 470 || row < wr) return;
+    if (camera_y-wy > 470 || row < wr || row >= wr+WIN_H || !deck_row[row-wr]) return;
     for (int col = west; col <= east; ++col) {
         if (TILE(row,col) != 'w') continue;
         int wx = col*CELL, front = min(wy+CELL, camera_y-NEAR_Z);
@@ -425,7 +435,12 @@ static void town_row(int row, int last, int west, int east)
 {
     deck_rails(row,west,east);
     town_life_row(row,west,east);
-    for (unsigned i = 0; i < town_count; ++i) {
+    /* Sorted by row: this row's items, and on the last row every kit
+     * behind it too (min(row of the kit, last)). */
+    int r = row - win_r;
+    unsigned i = town_first[r < 0 ? 0 : r > WIN_H ? WIN_H : r];
+    while (i < town_count && town_rows[i] < row) ++i;
+    for (; i < town_count && (row == last || town_rows[i] == row); ++i) {
         if (town_items[i] < 128) {
             if (min(town_rows[i],last) == row) kit_building(hoof_town_kit(town_items[i]));
         } else if (town_rows[i] == row) town_prop(hoof_town_prop(town_items[i]-128));
