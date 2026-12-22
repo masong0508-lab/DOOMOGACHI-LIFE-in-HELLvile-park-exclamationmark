@@ -22,6 +22,12 @@
 #define NAT_OW_PROF(k) ((void)0)
 #endif
 
+/* (a platform option) the ground drawn on a layer of its own (the Saturn's VDP2): the frame keeps index 0 (see-through)
+ * where the ground shows, and a pixel darkened over it reads the ground's colour first (NAT_OW_GROUND_PX) */
+#ifndef NAT_OW_UNDER
+#define NAT_OW_UNDER(p) (*(p))
+#endif
+
 #define TILE 16
 #define UNITS_PER_PX (DOOMO_CELL_UNITS / TILE)
 #define BLOCK_H 10
@@ -126,6 +132,41 @@ static void tile_from_tex(int px, int py, int tex, int lvl, int lift_px, unsigne
     }
 }
 
+#ifdef NAT_OW_GROUND_LAYER
+/* A ground tile on the platform's layer: drawn into the layer's slot for (tx, ty) only when what the slot shows changes
+ * (the texture frame, the light, the shadow corners), the same pixels as tile_from_tex() with no lift.
+ * The platform gives: uint8_t *NAT_OW_GROUND_SLOT(tx, ty, key_a, key_b) (a 16x16 buffer to fill, or NULL when the slot
+ * already shows it) and NAT_OW_GROUND_PUT(tx, ty) (the filled buffer to the slot). */
+static void ground_tile(int tx, int ty, int px, int py, int tex, int lvl, unsigned shadow)
+{
+    const uint8_t *vp, *tp, *cm, *shade;
+    uint8_t *buf, avg;
+    int north, west, corner, x, y;
+    if (py + TILE <= oy || py >= oy + oh || px + TILE <= ox || px >= ox + ow) return;
+    vp = (tex > 0 && tex < 255) ? texture_pixels(tex, OV->time) : NULL;
+    lvl = DOOMO_CLAMP(lvl, 0, 15);
+    buf = NAT_OW_GROUND_SLOT(tx, ty, vp ? (uint32_t)(uintptr_t)vp : (uint32_t)(tex + 1),
+                             (uint32_t)lvl | ((uint32_t)shadow << 8));
+    if (!buf) return;
+    tp = vp ? NAT_PIX(vp) : NULL;
+    cm = doomo_colormap[lvl];
+    shade = doomo_colormap[DOOMO_CLAMP(lvl - 4, 0, 15)];
+    avg = tp ? 0 : texture_avg(tex);
+    north = ((shadow >> SURFACE_NE) & 3u) * 3 / 2;
+    west = (((shadow >> SURFACE_SW) & 3u) + 1) / 2;
+    corner = ((shadow >> SURFACE_NW) & 3u) * 3 / 2;
+    for (y = 0; y < TILE; ++y) {
+        int end = y < north ? TILE : west;
+        const uint8_t *row = tp ? tp + (y * 4 + 1) * 64 + 1 : NULL;
+        if (y < corner && end < (corner + 1) / 2) end = (corner + 1) / 2;
+        end = DOOMO_MIN(end, TILE);
+        for (x = 0; x < end; ++x) buf[y * TILE + x] = shade[row ? row[x * 4] : avg];
+        for (; x < TILE; ++x) buf[y * TILE + x] = cm[row ? row[x * 4] : avg];
+    }
+    NAT_OW_GROUND_PUT(tx, ty);
+}
+#endif
+
 static void block_front(int px, int py, int tex, int lvl, int h)
 {
     const uint8_t *tp = (tex > 0 && tex < 255) ? NAT_PIX(texture_pixels(tex, OV->time)) : NULL;
@@ -149,7 +190,7 @@ static void block_front(int px, int py, int tex, int lvl, int h)
             int sx = px + x;
             if (sx >= ox && sx < ox + ow) {
                 uint8_t *p = &nat_fb[(py + TILE - 1) * nat_w + sx];
-                *p = doomo_colormap[3][*p];
+                *p = doomo_colormap[3][NAT_OW_UNDER(p)];
             }
         }
 }
@@ -180,7 +221,7 @@ static void blit_sprite(const DoomoBillboard *b)
                 int sx = x0 + w / 2 + x, sy = fy + k;
                 if (sx >= ox && sx < ox + ow && sy >= oy && sy < oy + oh) {
                     uint8_t *p = &nat_fb[sy * nat_w + sx];
-                    *p = doomo_colormap[8][*p];
+                    *p = doomo_colormap[8][NAT_OW_UNDER(p)];
                 }
             }
     }
@@ -235,6 +276,9 @@ void plat_overworld(const DoomoOverworldView *v)
     nat_calls[NC_VIEW]++;
     const DoomoMap *m;
     int tx0, ty0, tx1, ty1, tx, ty, i, n, si;
+#ifdef NAT_OW_GROUND_LAYER
+    int layer = 0;
+#endif
     if (!v) return;
     OV = v;
     m = v->map;
@@ -259,18 +303,32 @@ void plat_overworld(const DoomoOverworldView *v)
 
     /* ground */
     NAT_OW_PROF(0);
+#ifdef NAT_OW_GROUND_LAYER
+    /* on the layer unless a night or tint colours the whole view this frame (then all in the frame, as before) */
+    {
+        int tint = v->tint > TINT_NONE && v->tint < TINT_COUNT ? v->tint : TINT_NONE;
+        layer = !(v->daylight < 8) && !(tint && DOOMO_CLAMP(v->tint_level, 0, 16));
+    }
+    if (layer) NAT_OW_GROUND_BEGIN(ox, oy, ow, oh, scrollx, scrolly);
+#endif
     for (ty = ty0; ty <= ty1; ty++)
         for (tx = tx0; tx <= tx1; tx++) {
             const DoomoCell *c = map_cell_safe(m, tx, ty);
             int px = ox + tx * TILE - scrollx, py = oy + ty * TILE - scrolly;
             int lvl = cell_level(c);
             if (c->wall) {
+#ifdef NAT_OW_GROUND_LAYER
+                if (layer) { ground_tile(tx, ty, px, py, c->floor_tex ? c->floor_tex : TEX_GRASS, lvl - 3, 0); continue; }
+#endif
                 tile_from_tex(px, py, c->floor_tex ? c->floor_tex : TEX_GRASS, lvl - 3, 0, 0);
                 continue;
             }
             if (c->floor_h < 0) lvl -= 3;
             unsigned shadow = c->floor_h > 0 ? 0 :
                 surface_floor_shadow(m, tx, ty, c->floor_h * DOOMO_HEIGHT_STEP);
+#ifdef NAT_OW_GROUND_LAYER
+            if (layer) { ground_tile(tx, ty, px, py, c->floor_tex, lvl, shadow); continue; }
+#endif
             tile_from_tex(px, py, c->floor_tex, lvl, 0, shadow);
         }
 
