@@ -200,14 +200,14 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/apt-debs/*.deb
-          key: apt-gba-${{ runner.os }}-noble-v1
+          key: apt-gba-${{ runner.os }}-noble-v2
 
       - name: Install arm-none-eabi + newlib, python3, libmgba
         timeout-minutes: 15
         env:
           APT_DEBS: /home/runner/apt-debs
         run: |
-          sh tools/ci_apt.sh gcc make python3 gcc-arm-none-eabi libnewlib-arm-none-eabi libmgba-dev
+          sh tools/ci_apt.sh gcc make python3 python3-numpy gcc-arm-none-eabi libnewlib-arm-none-eabi libmgba-dev
           arm-none-eabi-gcc --version | head -n 1
 
       # Catch ARMv4T video scaler and raycaster syntax/arch regressions before the
@@ -287,7 +287,7 @@ jobs:
       - name: Headless harness (engine tour, flash save round trip, game smoke)
         run: |
           # same targets, same order as `make -C gba test`, with the seconds each one took
-          for t in test-et test-save test-game test-talk test-coresave test-story test-home test-ow test-lang; do
+          for t in test-et test-save test-game test-talk test-coresave test-story test-home test-ow test-lang test-flicker; do
             s=$SECONDS
             make -C gba "$t"
             echo "::notice title=$t::took $((SECONDS - s)) s"
