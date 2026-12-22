@@ -1921,6 +1921,17 @@ the GBA parade shows only the few marchers nearest the middle (pre-existing; the
 of them). Both want the parade's frame under ~26 ms: a held overworld under the parade's text (S2-4 style) or text as
 kept panels.
 
+**December 22: the parade at 30.** Three changes, the same pictures. (1) The body memo's hint index steps 64 entries
+for each 256 ids (`portrait.c` `blh_hint_of`): with the bare low byte a Hillvile citizen and the Hellvile citizen 500
+higher (ranks twelve apart) shared a hint and each turn scanned all 48 slots. (2) `bodyspr_still(1)` while the credits
+run (`credits.c` enter / leave): a body that the full lookup found this spell, still in the same cache entry for the
+same resident and facing, is returned without the look work (about 0.08 ms of each lookup on the GBA); an edit with
+`portrait_invalidate` ends that resident's match (`test_portrait_s27.c` `dec22_still_town_lookups_match_the_full_lookup`
+compares every answer with the full lookup). (3) The name ticker is a retained panel (`PANEL_OW_PROMPT`, the overworld
+HUD is not up). GBA, `speed2_story`: credits 28.6 -> **29.7**, parade 24.4 -> **29.9** fps (work 36.0 -> 32.7 ms);
+floors `expect-fps 29` for both. The card title stays drawn every frame: as a panel its sparkles' phase changed the key
+too often and the capture cost more than it saved.
+
 ### Speed wave 3: S3-3, the creator (2026-11-13)
 
 The speed audit 3's S3-3 (the old G2-CR; docs/CREATOR.md "S3-3" has the table and the detail). On the GBA the creator

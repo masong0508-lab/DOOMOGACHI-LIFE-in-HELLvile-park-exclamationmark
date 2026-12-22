@@ -99,6 +99,9 @@ void bodyspr_warm_turns(int resident_id, int dir);
  * complete stand-ins, prefer the requested facing, and give new jobs a
  * four-tick deadline. Mode 3 applies mode 1 on all ports for offscreen prefetch. */
 void bodyspr_lazy(int on);
+/* bodyspr_still(1) while no look, status or deep run can change (the credits parade), (0) after: a body asked for
+ * again, already found in the cache this spell and still there, skips the look work. The same pictures. */
+void bodyspr_still(int on);
 const DoomoImage *figure_image(const DoomoLook *l, int status, int expr);
 /* portrait_hold(1): until portrait_hold(0), a brand-new expression of a
  * look shown last tick is drawn as a sliced job over a few ticks while the
