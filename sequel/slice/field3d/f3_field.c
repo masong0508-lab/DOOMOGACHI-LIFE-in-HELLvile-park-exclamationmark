@@ -2468,6 +2468,42 @@ static void life_box(float x0, float x1, float y0, float y1, float z0, float z1,
     }
 }
 
+/* The distant town: kit buildings of districts no slot holds now stand as
+ * plain blocks with their wall colour and roof (a few triangles each, live
+ * each frame, fogged with the rest), so the next district's roofs and the
+ * clock tower show over the trees instead of an empty edge. */
+static void town_far3d(void)
+{
+    int shown[HOOF_DISTRICTS];
+    for (int d = 0; d < HOOF_DISTRICTS; ++d) shown[d] = d == HOOF_DISTRICT_PARK || town_district_shown(d);
+    for (unsigned i = 0; i < hoof_town_kit_count(); ++i) {
+        const HoofKit *k = hoof_town_kit(i);
+        int ix0, ix1, iy0, iy1;
+        hoof_kit_box(k, &ix0, &ix1, &iy0, &iy1);
+        float x0 = ix0, x1 = ix1, y0 = iy0, y1 = iy1, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        int d = hoof_town_district((int)cx, (int)cy);
+        if (d < 0 || shown[d]) continue;
+        float dd = depth_h(cx, cy);
+        if (dd < 400 || dd > FAR - 40) continue;
+        float eave = hoof_kit_eave(k), top = eave + hoof_kit_rise(k), z0 = stand(cx, cy);
+        const int wall = k->wall < sizeof kit3d_walls / sizeof kit3d_walls[0] ? k->wall : 0;
+        material(F3T_NONE, M_OPAQUE, kit3d_walls[wall].front, 24);
+        box(x0, x1, y0, y1, z0, z0 + eave);
+        if (k->style == HOOF_KIT_TOWER) {
+            material(F3T_NONE, M_OPAQUE, kit3d_roofs[k->roof % 3u], 24);
+            P3 apex = {cx, cy, z0 + top};
+            tri_auto((P3){x0,y1,z0+eave}, apex, (P3){x1,y1,z0+eave}, 1);
+            tri_auto((P3){x1,y1,z0+eave}, apex, (P3){x1,y0,z0+eave}, 1);
+            tri_auto((P3){x1,y0,z0+eave}, apex, (P3){x0,y0,z0+eave}, 1);
+            tri_auto((P3){x0,y0,z0+eave}, apex, (P3){x0,y1,z0+eave}, 1);
+        } else {
+            gable_ends_x(x0, x1, y0, y1, z0 + eave, z0 + top);
+            material(F3T_NONE, M_OPAQUE, kit3d_roofs[k->roof % 3u], 24);
+            gable_x(x0, x1, y0, y1, z0 + eave, z0 + top, HOOF_KIT_EAVE);
+        }
+    }
+}
+
 static void town_life3d(const F3View *v)
 {
     int weather = hoof_life_weather(), m = hoof_life_minute();
@@ -2745,6 +2781,7 @@ void f3_field_prepare(const F3View *v, F3Stats *st)
     stage_props(v);
     grass_detail(v);
     town_life3d(v);
+    town_far3d();
     if (v->dusk) dusk_bloom();
     else water_glints(v->clock);
     if (v->dusk) lamps_at_dusk();
