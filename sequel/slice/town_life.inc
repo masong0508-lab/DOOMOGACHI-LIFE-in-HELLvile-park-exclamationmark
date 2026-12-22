@@ -70,9 +70,14 @@ int hoof_life_weather(void)
 #else
     /* The first days are fine; then about one day in eight is wet, one
      * misty and one windy. */
-    if (hoof_life_day < 2) return HOOF_WEATHER_CLEAR;
-    uint32_t h = hoof_town_hash((int)hoof_life_day, 77) & 15u;
-    return h < 10 ? HOOF_WEATHER_CLEAR : h < 12 ? HOOF_WEATHER_RAIN : h < 14 ? HOOF_WEATHER_FOG : HOOF_WEATHER_WIND;
+    static uint32_t day = ~0u;
+    static int weather;
+    if (day != hoof_life_day) {   /* one hash a day */
+        day = hoof_life_day;
+        uint32_t h = hoof_town_hash((int)day, 77) & 15u;
+        weather = day < 2 || h < 10 ? HOOF_WEATHER_CLEAR : h < 12 ? HOOF_WEATHER_RAIN : h < 14 ? HOOF_WEATHER_FOG : HOOF_WEATHER_WIND;
+    }
+    return weather;
 #endif
 }
 

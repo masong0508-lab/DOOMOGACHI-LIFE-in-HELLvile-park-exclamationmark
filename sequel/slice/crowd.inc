@@ -35,15 +35,15 @@ static struct {
 static uint8_t crowd_pixels[CROWD_SLOTS][BODYSPR_W * BODYSPR_H];
 static uint8_t crowd_drawn[CROWD_DRAW], crowd_drawn_n;
 /* The GBA's cap follows the frame time: a field frame whose work passed
- * 30.5 ms lowers it by one (the farthest walker goes), and a second of
- * frames under 26 ms raises it again; never more than one change in
+ * 29.5 ms lowers it by one (the farthest walker goes), and a second of
+ * frames under 25 ms raises it again; never more than one change in
  * half a second, so nobody blinks in and out. */
 static unsigned crowd_cap = CROWD_DRAW;
 #ifdef DOOMO_PLATFORM_GBA
 static unsigned crowd_calm, crowd_hold;
 static void crowd_frame_time(uint32_t cycles)
 {
-    enum { HEAVY = 511000, LIGHT = 436000 };   /* 30.5 ms, 26 ms of 16.78 MHz */
+    enum { HEAVY = 494000, LIGHT = 420000 };   /* 29.5 ms, 25 ms of 16.78 MHz */
     if (crowd_hold) { --crowd_hold; return; }
     if (cycles > HEAVY && crowd_cap > 2) { --crowd_cap; crowd_calm = 0; crowd_hold = 15; }
     else if (cycles < LIGHT) {

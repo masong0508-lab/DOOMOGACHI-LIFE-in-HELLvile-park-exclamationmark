@@ -357,10 +357,41 @@ static void life_puddles(int row, int west, int east)
     }
 }
 
+/* Worn verges: where the town's grass meets paving, a ragged strip of
+ * trodden earth and paler grass crosses the cell edge, so the materials do
+ * not meet in a ruled line. Near cells only; the town's hash picks them. */
+static void life_verges(int row, int west, int east)
+{
+    WINDOW_ORIGIN;
+    int wy = row*CELL, depth = camera_y-wy-CELL;
+    if (depth < NEAR_Z+10 || depth > 300 || row <= wr || row >= wr+WIN_H-1) return;
+    for (int col = max(west,wc+1); col <= east && col < wc+WIN_W-1; ++col) {
+        if (TILE(row,col) != '.') continue;
+        char n = TILE(row-1,col), s = TILE(row+1,col);
+        int up = n == '=' || n == ':', down = s == '=' || s == ':';
+        if (!up && !down) continue;
+        uint32_t h = hoof_town_hash(col*5+1, row);
+        if (h & 1u) continue;
+        int x = col*CELL + 8 + (int)(h >> 3 & 15u), len = 22 + (int)(h >> 8 & 15u);
+        int y = up ? wy : wy + CELL, bite = 4 + (int)(h >> 12 & 3u);
+        World v[] = {{x,y-2,0},{x+len/3,y-bite,0},{x+len,y-3,0},{x+len+4,y+2,0},{x+len/2,y+bite+2,0},{x+2,y+3,0}};
+        world_polygon(v,6,(h >> 14 & 1u) ? COL(PEACH,4) : COL(GRASS,5));
+    }
+}
+
+/* Per frame: the weather and whether the lens looks over the town. */
+static struct { uint8_t rain, town; } life_view;
+static void town_life_frame(void)
+{
+    life_view.rain = hoof_life_weather() == HOOF_WEATHER_RAIN;
+    life_view.town = hoof_town_district(camera_x, camera_y - CELL) > HOOF_DISTRICT_PARK;
+}
+
 static void town_life_row(int row, int west, int east)
 {
     WINDOW_ORIGIN;
-    if (hoof_life_weather() == HOOF_WEATHER_RAIN) life_puddles(row,west,east);
+    if (life_view.town) life_verges(row,west,east);
+    if (life_view.rain) life_puddles(row,west,east);
     if (row == 28 && wr <= 28 && wr + WIN_H > 28 && wc < 24) {      /* moored at the ferry landing and the slip */
         life_boat(17*CELL+16, 28*CELL+30, camera_y-28*CELL-30);
         life_boat(19*CELL+48, 27*CELL+40, camera_y-27*CELL-40);

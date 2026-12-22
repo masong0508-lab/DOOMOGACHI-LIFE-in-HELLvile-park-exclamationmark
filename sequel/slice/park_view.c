@@ -849,6 +849,54 @@ static void life_sky(int dusk)
     }
 }
 
+/* The town beyond the drawn land (FAR_Z): each kit building farther off
+ * stands on the horizon as a flat card in the far colours, so the clock
+ * tower and the roofs of the next district show over the trees. */
+static void skyline_cards(int dusk)
+{
+    if (hoof_life_weather() == HOOF_WEATHER_FOG) return;   /* lost in the mist */
+    int base = TOP + sky_drop + SKY_ROWS - 1, roof_top = TOP + sky_drop + 1;
+    enum { KITS = 32 };
+    static struct { int16_t x0, x1, y1; } card[KITS];
+    static unsigned cards;
+    if (!cards) for (unsigned i = 0; i < hoof_town_kit_count() && i < KITS; ++i) {
+        int x0, x1, y0, y1;
+        hoof_kit_box(hoof_town_kit(i), &x0, &x1, &y0, &y1);
+        card[i].x0 = (int16_t)x0; card[i].x1 = (int16_t)x1; card[i].y1 = (int16_t)y1;
+        cards = i + 1;
+    }
+    for (unsigned i = 0; i < cards; ++i) {
+        int depth = camera_y - card[i].y1;
+        if (depth <= FAR_Z + 40 || depth > 2800) continue;
+        const HoofKit *k = hoof_town_kit(i);
+        int k12 = FOCAL * 4096 / depth;
+        int sx0 = LENS_X + (((card[i].x0 - camera_x) * k12) >> 12), sx1 = LENS_X + (((card[i].x1 - camera_x) * k12) >> 12);
+        if (sx1 < 0 || sx0 >= WIDTH || sx1 <= sx0) continue;
+        int eave = (hoof_kit_eave(k) * k12) >> 12, rise = (hoof_kit_rise(k) * k12) >> 12;
+        if (eave < 1) eave = 1;
+        if (sx0 < 0) sx0 = 0;
+        if (sx1 > WIDTH) sx1 = WIDTH;
+        int w = sx1 - sx0;
+        /* The building's own paint in the far bank, its roof a shade
+         * darker; never above the strip (the HUD band is above it). */
+        static const uint8_t walls[] = {COL(PEACH,4), COL(FLESH,3), COL(STONE,4), COL(WOOD,4), COL(MINT,4)};
+        static const uint8_t roofs[] = {COL(PASTEL_PINK,2), COL(STEEL,2), COL(MINT,1)};   /* town_view.inc's sides */
+        uint8_t wall = dusk ? COL(VAPE,2) : park_light_rows[1][walls[k->wall % 5u]];
+        uint8_t roof = dusk ? COL(VAPE,1) : park_light_rows[1][roofs[k->roof % 3u]];
+        int top = max(roof_top, base - eave);
+        plat_rect(sx0, top, w, base - top, wall);
+        if (k->style == HOOF_KIT_TOWER) {
+            int t = max(roof_top, top - rise);
+            if (top > t) plat_rect(sx0 + w / 4, t, max(1, w - w / 2), top - t, roof);
+        } else if (rise > 0 && top > roof_top) {
+            int t = max(roof_top, top - rise / 2);
+            plat_rect(sx0, t, w, top - t, roof);
+            int t2 = max(roof_top, t - (rise - rise / 2));
+            if (w > 4 && t > t2) plat_rect(sx0 + w / 4, t2, w / 2, t - t2, roof);
+        }
+    }
+}
+
 /* Rain over the whole field: short streaks falling with the clock. */
 static void life_rain(void)
 {
@@ -906,6 +954,7 @@ static void skyline(int dusk)
         plat_rect(cx+2,cy+2,w-4,1,belly);
     }
     life_sky(dusk);
+    skyline_cards(dusk);
 }
 
 /* Cross sections sit inside the three blocked water footprints. Their end
@@ -2023,6 +2072,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
     ps2_hoof_terrain_begin();
 #endif
     int near_y = camera_y-NEAR_Z;
+    town_life_frame();
     follow_window(x,y);
     WINDOW_ORIGIN;
     int first = max(wr,(camera_y-FAR_Z)/CELL);
@@ -2077,7 +2127,8 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
             if (TILE(row,col) == 'T') {
                 int wx = col*CELL+CELL/2;
                 if (camera_y-wy < 470) contact_shadow(wx+6,wy+4,20,9);
-                tree(wx,wy,0,(col+row*3)&3);
+                /* The town's street trees vary by place (the park keeps its pattern). */
+                tree(wx,wy,0,col < (int)HOOF_SLICE_W && row < (int)HOOF_SLICE_H ? (col+row*3)&3 : (int)(hoof_town_hash(col,row)&3u));
                 ++col;
                 continue;
             }
