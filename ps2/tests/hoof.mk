@@ -71,6 +71,7 @@ test-hoof-gs:
 		../core/src/palette.c ../core/gen/art_data.c src/game2d.c -lm -o build/hoof/tests/gs_field
 	build/hoof/tests/gs_field build/hoof/tests/gs
 	@# Two saves' landforms (OPEN_WORLD.md 7.1): the same budgets on hills.
-	@mkdir -p build/hoof/tests/gs-seed1 build/hoof/tests/gs-seed2
+	@mkdir -p build/hoof/tests/gs-seed1 build/hoof/tests/gs-seed2 build/hoof/tests/gs-seed3
 	HOOF_SEED=00c0ffee build/hoof/tests/gs_field build/hoof/tests/gs-seed1 | grep -E "terrain|park |objects|town|street|square|bridge|promenade|ferry|cuddles|farm|survey|mere"
 	HOOF_SEED=565e0810 build/hoof/tests/gs_field build/hoof/tests/gs-seed2 | grep -E "terrain|park |objects|farm|survey|ferry"
+	HOOF_SEED=4b90d777 build/hoof/tests/gs_field build/hoof/tests/gs-seed3 | grep -E "terrain|park |objects|survey"

@@ -67,7 +67,7 @@ static const char ferry_lane[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
     ".BBB....=.BBB...=.BBB..#",
     ".BBB....=.BBB...=.BBB..#",
     ".======================#",
-    "=rrrrrrrrrrrrrrrrrrrrrr#",
+    "=rrrrrrrrrrrrrrrrrrrrrr=",
     ".======================#",
     "..BBB..BBB...BBB..BBB..#",
     "..BBB..BBB.T.BBB..BBB..#",
@@ -91,11 +91,35 @@ static const char east_fields[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
     ".........T.............#",
     "....T..................#",
     ".##########.############",
+    "###########=############"
+};
+
+/* (2,1) Survey Wood (phase 3): woods south of the fields and east of Ferry
+ * Lane, a gravel path from each, the survey hut in a clearing and open
+ * ground on the ridge (the save's landform rises most here). */
+static const char survey_wood[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
+    "...........:...........#",
+    ".....T.....:...........#",
+    "..T........:...........#",
+    "........T..:...........#",
+    "...........:...........#",
+    "...T.......:...........#",
+    ".........T.:...........#",
+    "......T....:...........#",
+    "...........:.T.........#",
+    ".T.......T.:........T..#",
+    ".......T...:...BBBB....#",
+    "....T......:...BBBB...T#",
+    "...........:...====....#",
+    "=::::::::::::::::::::::#",
+    ".....T........T......T.#",
+    "..T.........T....T.....#",
+    "........T...........T..#",
     "########################"
 };
 
 static const char (*const chunks[HOOF_DISTRICTS])[HOOF_CHUNK_W + 1] = {
-    district, market_row, east_fields, mere, ferry_lane, NULL, NULL, NULL, NULL
+    district, market_row, east_fields, mere, ferry_lane, survey_wood, NULL, NULL, NULL
 };
 static const char *const district_names[HOOF_DISTRICTS] = {
     "UNITED PARK", "MARKET ROW", "EAST FIELDS", "THE MERE", "FERRY LANE",
@@ -130,6 +154,8 @@ static const HoofKit kit[] = {
     /* East Fields: the farm and its barn on the farm lane. */
     {52,  9, 4, 3, 2, HOOF_WALL_PLASTER, HOOF_ROOF_TILE,  HOOF_KIT_HOUSE,   0,  4, 1, "FARM"},
     {58,  8, 5, 4, 1, HOOF_WALL_TIMBER,  HOOF_ROOF_GREEN, HOOF_KIT_HOUSE,   0,  5, 1, NULL},
+    /* Survey Wood: the survey hut in its clearing. */
+    {63, 28, 4, 2, 1, HOOF_WALL_TIMBER,  HOOF_ROOF_GREEN, HOOF_KIT_HOUSE,   0,  4, 1, "SURVEY HUT"},
 };
 
 #define P(x, y, k, f) {(uint16_t)(x), (uint16_t)(y), (uint8_t)(k), (uint8_t)(f)}
@@ -161,6 +187,9 @@ static const HoofProp props[] = {
     P(62*64+32, 15*64+32, HOOF_PROP_BOLLARD, 0), P(64*64+32, 15*64+32, HOOF_PROP_BOLLARD, 0),
     P(66*64+32, 15*64+32, HOOF_PROP_BOLLARD, 0), P(68*64+32, 15*64+32, HOOF_PROP_BOLLARD, 0),
     P(70*64+32, 15*64+32, HOOF_PROP_BOLLARD, 0),
+    /* Phase 3 gates: East Fields south, Ferry Lane east, into Survey Wood. */
+    P(59*64-4, 17*64+32, HOOF_PROP_GATEPOST, 0), P(60*64+4, 17*64+32, HOOF_PROP_GATEPOST, 0),
+    P(47*64+32, 31*64-4, HOOF_PROP_GATEPOST, 0), P(47*64+32, 32*64+4, HOOF_PROP_GATEPOST, 0),
 };
 #undef P
 
@@ -276,6 +305,7 @@ const char *hoof_town_place(int x, int y)
     if (d == HOOF_DISTRICT_MERE && y / HOOF_TOWN_CELL == 31) return "PROMENADE";
     if (d == HOOF_DISTRICT_FERRY_LANE && t == ',') return "ALLOTMENTS";
     if (d == HOOF_DISTRICT_EAST_FIELDS && t == ':') return "FARM LANE";
+    if (d == HOOF_DISTRICT_SURVEY_WOOD && t == ':') return "WOOD PATH";
     if (d == HOOF_DISTRICT_EAST_FIELDS && y / HOOF_TOWN_CELL == 15 && x / HOOF_TOWN_CELL >= 61) return "SURVEY LINE";
     return district_names[d];
 }

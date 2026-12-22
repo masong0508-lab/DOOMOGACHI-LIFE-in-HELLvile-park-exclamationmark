@@ -917,6 +917,13 @@ static void town_walks(void)
     CHECK(s.seen == ((1u << HOOF_DISTRICT_MARKET_ROW) | (1u << HOOF_DISTRICT_MERE) |
                      (1u << HOOF_DISTRICT_FERRY_LANE) | (1u << HOOF_DISTRICT_EAST_FIELDS)));
     CHECK(hoof_slice_encode(&s, 9, wire, sizeof wire) && hoof_slice_decode(&back, wire, sizeof wire) && back.seen == s.seen);
+    /* Phase 3: Survey Wood, from the fields' south gate. */
+    walk(&s, 59*64+32, 864);
+    walk(&s, 59*64+32, 20*64+32);
+    CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_SURVEY_WOOD && !strcmp(hoof_town_place(s.x, s.y), "WOOD PATH"));
+    walk(&s, 59*64+32, 31*64+32);
+    walk(&s, 46*64+32, 31*64+32);
+    CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_FERRY_LANE);
     CHECK(!strcmp(hoof_town_place(2080, 1300), "FERRY LANE") && !strcmp(hoof_town_place(4*64+1536+20, 18*64+4*64+20), "ALLOTMENTS"));
     for (unsigned i = 0; i < hoof_town_kit_count(); ++i) {
         const HoofKit *k = hoof_town_kit(i);
