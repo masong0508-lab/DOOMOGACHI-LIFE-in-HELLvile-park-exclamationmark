@@ -446,8 +446,14 @@ Test builds: `make -C saturn SAT_BOOT=COMBAT SAT_BOOT_ARG=3` starts the Vape Cel
 runner's `action_combat.txt` does), `SAT_FPS=1` shows the frames per second (counted against the VBLANKs) in the top
 left corner.
 
-Next items, in order: both CPUs on the 2D software drawing (`jo_core_split_rows()`: the title and menus are the slow
-part now), then the postfx tints on the 3D view's light palettes, then kept backdrops on a second VDP2 layer.
+2D drawing (2026-12-22): images are clipped once and copied row by row (scale 1 to 4, flip, silhouette and the drop
+shadow), text draws whole glyphs straight into the frame, and the outlined text draws each glyph's outline mask once
+instead of the string 9 times. `SAT_FPS=1` now also shows the milliseconds a frame spends in each kind of drawing
+(gm game, im images, rc rects, tx text, pr present, 3d, ow town). Yabause: the title menu went from 7.6 to 26 fps
+(images 57 to 14 ms, text 56 to 5 ms), the Vape Cellar from 16 to 22 fps.
+
+Next items, in order: the town view (HaHaland runs at 4.6 fps in Yabause), then both CPUs on what is left of the 2D
+drawing, then the postfx tints on the 3D view's light palettes, then kept backdrops on a second VDP2 layer.
 
 ---
 

@@ -26,4 +26,17 @@ uint32_t sat_overlay_loads(void);
 int      sat_fb_palette_id(void);      /* the frame's palette (fb.c) */
 uint32_t sat_view3d_uploads(void);    /* textures sent to the VDP1 VRAM (view3d_jo.c) */
 
+
+/* SAT_FPS=1 test builds: time spent per kind of drawing a frame (plat_saturn.c); nothing in a normal build */
+enum { PF_GAME, PF_IMG, PF_RECT, PF_TEXT, PF_PRES, PF_3D, PF_OW, PF_N };
+#ifdef SAT_SHOW_FPS
+void sat_prof_push(int kind);
+void sat_prof_pop(void);
+#define SAT_PROF(k)  sat_prof_push(k)
+#define SAT_PROF_END sat_prof_pop()
+#else
+#define SAT_PROF(k)  ((void)0)
+#define SAT_PROF_END ((void)0)
+#endif
+
 #endif
