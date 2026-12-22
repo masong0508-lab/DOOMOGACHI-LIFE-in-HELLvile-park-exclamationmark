@@ -321,6 +321,26 @@ The RAM ledger: like `ps1/tools/ram_ledger.py`, a `saturn/tools/ram_ledger.py`
 reads `game.map` (or `jo_map_report.py`'s output) and fails CI when the image
 grows past its target or the headroom goes under 32 KB.
 
+
+### The road to no cartridge (measured 2026-12-22, `make -C saturn sizes` and `game.map`)
+
+The console has 2 MB of work RAM (1 MB high, 1 MB low). Today the game asks for about 3.4 MB:
+
+| Part | Size now | Where now | Plan without the cartridge |
+|---|---|---|---|
+| Code: Jo Engine, `saturn/src` and the scene families | 504 KB | high work RAM | scene families go to overlays (next) |
+| Code: the rest of the core | 982 KB | low work RAM (`LOW.BIN`) | the PS1's overlay groups: resident code stays, each scene group loads into one slot from `OVL.BIN` (the PS1's `OVL.BIN` is 778 KB) |
+| Const data (`CART.BIN`) | 960 KB | cartridge | art is packed already (170 KB); roster 135 KB, part icons 123 KB and part metadata 23 KB join their groups as on the PS1 (creator, freeplay) |
+| Zeroed buffers in the cartridge | 589 KB | cartridge | the 3D view's clip table (240 KB, `core/native/raycast.c`) goes with S5's Saturn renderer; the art cache (184 KB) shrinks once S4/S5 keep textures in VDP1 VRAM; the town (87 KB) and map (32 KB) stay |
+| High work RAM buffers and Jo's work area | 373 KB | high work RAM | stays |
+
+The Saturn also has memory the PS1 has no match for, which data (never code) can use: VDP1 VRAM (512 KB, textures
+for S4/S5), VDP2 VRAM (512 KB, the frame and kept backdrops) and the sound RAM (512 KB: the sound effects and the
+part scripts, as the PS1 keeps them in SPU RAM).
+
+Order: overlays first (the biggest step, about 850 KB), then the groups' data, then S5's renderer. Each step keeps
+the Yabause run to HaHaland working with the cartridge; the run with `SAT_CART=none` is the last check.
+
 ---
 
 ## 7. Speed plan (30 fps)
