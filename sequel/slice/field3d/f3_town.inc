@@ -616,8 +616,8 @@ static void town_woodland(int only)
 #define F3_TOWN_SLOTS 4
 #endif
 #endif
-/* Ground: two steps a row; the kit in KIT_STEPS; props and woods; the sort. */
-enum { KIT_STEPS = 6, SLOTS = F3_TOWN_SLOTS, SLOT_STEPS = 2 * HOOF_CHUNK_H + KIT_STEPS + 2 };
+/* Ground: two steps a row; the kit in KIT_STEPS; props; woods; the sort. */
+enum { KIT_STEPS = 8, SLOTS = F3_TOWN_SLOTS, SLOT_STEPS = 2 * HOOF_CHUNK_H + KIT_STEPS + 3 };
 enum { SLOT_FREE, SLOT_BUILDING, SLOT_SHOWN };
 typedef struct { Pool p; int district, state, step; unsigned obj0, obj_n; } Slot;
 static WV slot_v[SLOTS][SLOT_TRIS * 3];
@@ -661,7 +661,7 @@ static void slot_step(Slot *s)
         span_c0 = c0 + (s->step & 1) * (MW / 2); span_c1 = span_c0 + MW / 2;
         town_terrain(); town_kerbs(); town_hedges(); town_decks();
     } else if (s->step < 2 * MH + KIT_STEPS) {
-        /* A sixth of the kit a step: homes carry window boxes and chimneys
+        /* An eighth of the kit a step: homes carry window boxes and chimneys
          * (docs/sequel/OPEN_WORLD.md 7.2), so a step stays short on the SH4. */
         unsigned n = hoof_town_kit_count(), part = (n + KIT_STEPS - 1) / KIT_STEPS, k = (unsigned)(s->step - 2 * MH);
         span_r0 = r0; span_r1 = r0 + MH;
@@ -669,6 +669,8 @@ static void slot_step(Slot *s)
     } else if (s->step == 2 * MH + KIT_STEPS) {
         span_r0 = r0; span_r1 = r0 + MH;
         town_props(d);
+    } else if (s->step == 2 * MH + KIT_STEPS + 1) {
+        span_r0 = r0; span_r1 = r0 + MH;
         town_woodland(d);
     } else {
         sort_pool(&s->p, s->p.v, s->p.bucket, s->p.obj);
