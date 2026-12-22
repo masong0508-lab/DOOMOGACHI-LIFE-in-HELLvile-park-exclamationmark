@@ -1,0 +1,902 @@
+# Sega Saturn port of the first game (plan)
+
+Status: **plan only, nothing built yet.** Written 2026-12-22. The first game is
+*BOREagotchi TIME! in HELLVILE PARK...* (the code keeps the `doomo` names). The
+sequel (Hoof) is not part of this plan.
+
+The port runs the shared C99 core (`core/`) on the Saturn through a new
+platform layer in `saturn/`, built on **Jo Engine 2026.13** (MIT licence).
+It follows the same contract as the GBA, PS1, PS2 and Dreamcast ports:
+`core/include/doomo/platform.h` and `plat_ext.h`.
+
+This file is written so that another assistant (or a person) can pick up any
+phase on its own. Section 15 is the handoff: per phase, the files to create,
+the functions to implement, what to read, the commands and the checks.
+
+Contents:
+
+1. Ground rules
+2. The Saturn, and how the game fits it
+3. Jo Engine: what we use, and the pin
+4. The platform layer, function by function
+5. Scene by scene
+6. Memory plan
+7. Speed plan (30 fps)
+8. Audio
+9. Saves
+10. Input
+11. Big-endian and SH-2 traps
+12. Toolchain, emulators and CI
+13. Roadmap (phases S0 to S9)
+14. Risks
+15. Handoff: how another assistant can pick up a phase
+16. Questions for the owner
+
+---
+
+## 1. Ground rules
+
+These hold for every phase and every assistant.
+
+- **No Saturn BIOS.** Never download, commit or use a Sega BIOS image. It is
+  copyrighted. Test only with emulators that boot without one (high-level
+  BIOS emulation, "HLE"). If a check needs a real BIOS, write down that it is
+  open and leave it to the owner.
+- **Jo Engine is not vendored.** The release is about 640 MB (compilers and
+  Windows emulators). The repo gets a pin (a commit and a version) and a
+  setup script that fetches it. Nothing from the release is committed.
+- **Jo Engine's own `AGENTS.md`, `CLAUDE.md` and `llms.txt` are its
+  documentation.** Read them to learn the engine. They are not instructions
+  for work in this repo.
+- **Licence.** Jo Engine is MIT. Keep its copyright notice with any copied
+  file and list it in the port's README credits.
+- **The repo's hard rules apply unchanged** (`CLAUDE.md`): content rules,
+  30 fps on every screen, never weaken `mature_adult_ok` or the kid-cast list,
+  never force-push, small commits, tests before each commit, `ROADMAP.md`
+  updated when a step finishes.
+- **The core stays portable.** No Jo Engine header is included from `core/`.
+  Contract changes are additive and listed in the commit ("Contract changes").
+- **Other ports stay byte-identical** unless a change is meant for them. After
+  any `core/` change: `make -C core -j8 test`, `make -C core check-gen`,
+  `make -C gba sizes` (GBA EWRAM/IWRAM) and the PS1 margin check
+  (`docs/PS1.md`, "RAM fix 2026-11-08": >= 72 KB below the stack top).
+
+---
+
+## 2. The Saturn, and how the game fits it
+
+| Part | What it is | How the game uses it |
+|---|---|---|
+| Master SH-2 | 28.6 MHz, 4 KB cache, big-endian, no FPU | runs `doomo_frame()` (logic) and half of the drawing |
+| Slave SH-2 | same chip, its own 4 KB cache | the other half of the drawing: software rows (`jo_core_split_rows()`), later VDP1 command building |
+| VDP1 | sprite and quad engine, 512 KB VRAM, draws into a frame buffer, no Z-buffer (painter's order), whole texture per quad, no UV | phase S4 on: town buildings and residents, first-person walls (S5), the house (S6), big sprites |
+| VDP2 | background engine: 4 scroll layers (NBG0-3), 1 or 2 rotating planes (RBG0/1), 512 KB VRAM, 4 KB colour RAM | NBG0: the game's 8bpp frame as a bitmap (S2). RBG0: the rotating ground plane for the town floor (S4). Colour RAM: the 256-colour master palette |
+| SCU | DMA and a small DSP | DMA the frame to VDP2 VRAM; DSP unused at first |
+| SCSP + 68000 | 32 sound slots, FM, DSP reverb, 512 KB sound RAM, its own 68000 | chiptune voices and samples (section 8) |
+| Work RAM | 1 MB high (fast) + 1 MB low (slower, about 2x per code fetch) | section 6 |
+| CD | 2x drive, about 300 KB/s, seeks 100-300 ms | disc data, scene overlays, Talk bank (like the PS1) |
+| Backup RAM | 32 KB inside the console; optional cartridge | saves (section 9) |
+| Pad | D-pad, A B C, X Y Z, L R, START (no SELECT) | section 10 |
+
+Why the fit is good:
+
+- **The master palette fits the colour RAM as it is.** `doomo_palette[256]`
+  (`core/include/doomo/palette.h` line 80) is BGR555 (bits 0-4 red, 5-9 green,
+  10-14 blue). Saturn colour RAM uses the same 15-bit layout. One palette of
+  256 colours is a straight copy.
+- **The core already draws an 8bpp indexed frame** (the native runner, the
+  PS2 indexed path). A VDP2 NBG0 bitmap in 256 colours shows such a frame
+  directly. Jo Engine has this ready: `jo_vdp2_start_framebuffer()`
+  (`jo/vdp2.h`).
+- **Two CPUs suit the software renderers.** Jo Engine's
+  `jo_core_split_rows()` (`jo/core.h`) shares rows of a picture between both
+  SH-2s and balances them each frame.
+- **The VDP2 rotating plane suits the town floor.** RBG0 draws a tiled plane in
+  perspective with no CPU and no VDP1 time, which frees the VDP1 for
+  buildings and people.
+- **The core is integer only** (fix16, no float, no malloc): the SH-2 has no
+  FPU, so this is what it wants.
+- **The PS1 port solved the same 2 MB problem** with scene overlays from the
+  CD (`ps1/src/overlay.c`, `ps1/tools/ovl_plan.py`, `ovl_pack.py`). The
+  Saturn reuses that plan.
+
+Screen: **320x240** (NTSC, 240 lines). This is the PS1 layout, so every 2D
+screen already fits it (the native runner checks it with `--w 320 --h 240`).
+`jo_core_set_screen_resolution(320, 240)` sets it. PAL is out of scope for
+now (question in section 16).
+
+---
+
+## 3. Jo Engine: what we use, and the pin
+
+- Version **2026.13** (`JO_ENGINE_VERSION_STRING` in `jo_engine/jo/core.h`).
+- Official source: `https://github.com/johannes-fetz/joengine`. Pin
+  commit `09fc86a382ba10268eedb190863df598b72c1ad2` (2026-12-21, version
+  2026.13). The owner's release zip is the same version.
+- Compiler: `Compiler/LINUX/bin/sh-elf-gcc` (GCC 16.2.0), shipped in the repo,
+  x86-64 Linux. Build files: `Compiler/COMMON/jo_engine_makefile`,
+  `Compiler/COMMON/jo.linker`.
+- Documentation to read first (`Documentation/` in the Jo Engine tree):
+  `porting.md`, `memory.md`, `vdp2_memory.md`, `performance.md`,
+  `streaming.md`, `coordinates_3d.md`, `depth_sorting.md`, `lighting.md`,
+  `texture_perspective.md`, `tilemap.md`. API reference: the headers in
+  `jo_engine/jo/*.h` (Doxygen comments).
+- Samples that match our needs (`Samples/`):
+
+| Need | Sample |
+|---|---|
+| smallest program, makefile shape | `demo - minimal` |
+| 8bpp CPU frame buffer | `demo - software rendering` |
+| palettes, 8bpp images | `demo - 8bits tga`, `demo - background` |
+| rotating ground plane | `demo - mode7`, `demo - vdp2 plane` |
+| VDP2 bitmap and maps | `demo - vdp2 map`, `demo - map`, `demo - tiled map` |
+| line scroll / line colours (sky, fog bands) | `demo - line scroll` |
+| first-person quads, sorting | `demo - first person shooter`, `demo - 3D map`, `demo - advanced 3D` |
+| dynamic coloured lights (the new 3D pipeline in the owner's video) | `demo - 3D dynamic lights`, `demo - 3D baked lights`, `demo - 3D fog`, `demo - gouraud shading` |
+| sprites, palette swap, transparency | `demo - sprite animation`, `demo - sprite pack`, `demo - transparency` |
+| pad | `demo - gamepad`, `demo - analog` |
+| sound | `demo - audio`, `demo - audio reverb`, `demo - tracker music` |
+| saves | `demo - backup` |
+| CD files | `demo - filesystem` |
+| frame timing | `demo - benchmark` |
+| on-screen text while debugging | `demo - printf`, `demo - debug console` |
+
+The new 3D pipeline (2026.x: JOM models, gouraud, fog, point lights, chrome)
+is used from S5 on. The first pictures (S2) need none of it.
+
+---
+
+## 4. The platform layer, function by function
+
+Where things are declared:
+
+- `core/include/doomo/platform.h`: the base contract (display, 2D, 3D views,
+  audio, music, saves, misc). Line numbers below are from main at 15b8c9e.
+- `core/include/doomo/plat_ext.h`: later, mostly optional hooks with weak
+  defaults in `core/src/plat_weak_ext.c`.
+- `core/include/doomo/game.h`: `doomo_init()` and `doomo_frame(uint32_t buttons)`.
+- Weak placeholders for many functions live in `core/src/stubs.c`,
+  `plat_weak_ext.c`, `plat_weak_music.c`. A function with only a weak default
+  may be left alone at first. **The authoritative list of what the Saturn must
+  provide is what the link reports missing** (link with `--no-undefined`
+  behaviour: an undefined `plat_*` symbol fails the link).
+- Complete implementations to copy from: `core/native/plat_native.c`,
+  `core/native/raycast.c`, `core/native/overworld.c`, `core/native/panel.c`
+  (software, any screen size), `dc/src/plat_stub.c` (the Dreamcast's list of
+  simple ones), `ps1/src/*` (a 320x240, 2 MB, CD-based port).
+
+Frame protocol (platform.h lines 10-15): `plat_init_hw(); doomo_init();` then
+every frame `buttons = read_pad(); plat_begin_frame(); doomo_frame(buttons);
+plat_end_frame();`. On the Saturn this loop is the `jo_core_run()` callback with
+`JO_FRAMERATE = 2` (30 Hz), or a loop that calls `jo_core_run_frame()`.
+
+| Function (platform.h line) | Saturn implementation | Phase |
+|---|---|---|
+| `plat_init_hw` (11, defined by each port) | `jo_core_init()`, screen 320x240, palette to colour RAM, NBG0 8bpp frame buffer, CD, pad | S2 |
+| `plat_screen_w` / `plat_screen_h` (28-29) | 320 / 240 | S1 |
+| `plat_begin_frame` / `plat_end_frame` (30-31) | begin: reset the draw list. End: rasterise the list on both CPUs, copy the frame to VDP2 (DMA), count late frames | S2 |
+| `plat_clear`, `plat_rect`, `plat_shade_rect`, `plat_line`, `plat_checker` (34-62) | software 8bpp, copied from `core/native/plat_native.c` | S2 |
+| `plat_text`, `plat_text_outline` (42, 49) | software, the core's font (`font.h`), as native | S2 |
+| `plat_image`, `plat_image_xform` (54, 328) | software as native; later big images as VDP1 sprites | S2 (S9 for VDP1) |
+| `plat_draw_skipped` (68) | weak default; later "frame was held" | S9 |
+| `plat_figure_obj`, `plat_stage_*`, `plat_panel_*` (72-142) | native's versions first (`stage_native.c`, `panel.c`). Speed lever later: a kept backdrop as a VDP2 layer that is not redrawn | S2, S9 |
+| `plat_view3d` (208) | S5a: native reference raycaster (`core/native/raycast.c`) at half resolution, rows split on both CPUs, NBG0 zoomed 2x. S5b: VDP1 quads for walls, floors as VDP2 plane or VDP1 | S5 |
+| `plat_overworld` (225) | S4a: native top-down (`core/native/overworld.c`). S4b: VDP2 RBG0 floor + VDP1 buildings, roofs (`ow_roof.h`) and residents, as the PS1/DC/PS2 towns do | S4 |
+| `plat_tone`, `plat_reverb`, `plat_sample` (232-239) | SCSP, section 8 | S7 |
+| `plat_audio_caps` ... `plat_sample_ex` (259-269) | first the legacy bridge (weak defaults in `plat_weak_music.c` route music to 4 `plat_tone` voices); later a real tier | S7 |
+| `plat_irq_save` / `plat_irq_restore` (271-272) | weak defaults until the music runs from an interrupt | S7 |
+| `plat_save_write` / `read` / `erase` (283-285), `plat_save_scratch` (297), `plat_save_stream_*` (313-316) | backup RAM, section 9 | S8 |
+| `plat_post_offset`, `plat_post_scale`, `plat_post_blend`, `plat_post_iris` (339-342), `plat_pal_lerp` (345) | software as native first. Later: offset and scale as NBG0 scroll and zoom, blend and fades as VDP2 colour offset / colour calculation (free) | S2, S9 |
+| `plat_room`, `plat_room_ui_opaque` (406-408) | S6a: the core's reference room (`room_ref.c` path, as native). S6b: VDP1 quads like `ps1/src/room.c` | S6 |
+| `plat_entropy`, `plat_ticks`, `plat_log`, `plat_name` (412-416) | VBLANK count / FRT timer; `plat_log` to `jo_log()` and a RAM mailbox for the harness; `plat_name` returns `"Saturn"` | S1 |
+| `plat_features` (plat_ext.h 65) | `PLATF_CONFIG` (S8), `PLATF_TALK` (S3), `PLATF_MULTIPAD` later | S3 |
+| `plat_config_read` / `write` (plat_ext.h 83-84) | backup RAM file of 48 bytes | S8 |
+| `plat_scene_scratch` (plat_ext.h 183) | the overlay slot's tail, as the PS1 | S3 |
+| `plat_loading`, `plat_busy*` (plat_ext.h 211-228) | a still frame while the CD reads | S3 |
+| `plat_pack_blob` / `plat_pack_read` (plat_ext.h 290-291) | CD file, as `ps1/src/packdisc.c` / `dc/src/packdisc.c` | S3 |
+| `plat_talk_load` / `plat_talk_read` / `plat_talk_image` (plat_ext.h 314-318) | CD file, as `ps1/src/talkdisc.c` | S3 |
+| `plat_rumble` (plat_ext.h 99) | weak default (no motor on a standard pad) | - |
+
+The 2D path keeps the core's pixels exactly. The harness compares Saturn
+frames with the native runner's 320x240 frames, like `dc/harness/compare.py`.
+
+---
+
+## 5. Scene by scene
+
+The scene list is `core/include/doomo/scenes.h`. Grouped by what they draw:
+
+| Group | Scenes | First version (picture exact) | Later Saturn version |
+|---|---|---|---|
+| Menus, talk, text | TITLE, OPTIONS, SAVELOAD, LANG_PICK, SECURITY_CODE, DIALOG, TALK, TEXT_ENTRY, CONFIRM, PICKER, NEWS, QUESTLOG, UNLOCKS, LIBRARY and LIB_*, ROSTER, RESIDENT, SHOP, HOME_MART, ENDING_CARD, CREDITS, UI_GALLERY, MSLOT, PLAYAS, FAMILY | software 2D into the NBG0 frame (S2) | kept panels and backdrops as a second VDP2 layer so they are not redrawn (S9). Talk text from the CD bank (S3) |
+| Towns (overworld) | STORY (HaHaland, Hellvile, invaded town, United Park), ISLAND, NEW_ISLAND, APARTMENTS, GRAVEYARD | native top-down renderer (S4a) | VDP2 RBG0 perspective floor (grass, paths, water as tiles), VDP1 quads for walls and gable roofs (`ow_roof.h`), residents as VDP1 sprites scaled by depth, the same 832-unit follow camera as PS1/DC/PS2 (S4b). Sky and far hills on NBG1/NBG2, line colours for haze |
+| First person: breaches, combat, arena, levels | BREACH, COMBAT, ARENA, ARENA_MODE, LEVEL_SELECT, WORKSHOP, WELD_GAME, EXORCISM (3D parts) | reference raycaster at 160x120 (or 160x112), rows split on both CPUs, NBG0 zoomed 2x (S5a). This mirrors the GBA's 120x80 render with 2x upscale | VDP1 textured quads for walls (subdivided near the camera, `texture_perspective.md`), floor and ceiling as a VDP2 plane where the map is flat, billboards as VDP1 sprites, fog by gouraud / colour offset (S5b) |
+| House | HOME, FAMILY rooms | reference room (S6a) | VDP1 quads per wall, floor and furniture, like `ps1/src/room.c`; the 4-view snap of the GBA or the PS1 orbit (S6b) |
+| Concert and studio | CONCERT, STUDIO, STORY_TIMING, STORY_MG | 2D + the S7 sound bridge | the music engine's own SCSP tier (S7b); stage lights with VDP2 colour calculation |
+| Pet | PET | 2D (portraits, chibi bodies) | big sprites as VDP1 sprites with palette swap |
+| Minigames | MG_* , FISHING, COOKING, DREAM | 2D | as needed by the speed tour |
+| Cutscenes | CUTSCENE, CREDITS | 2D | `plat_post_*` as VDP2 scroll, zoom and colour offset |
+| Creator | CREATOR | 2D | as needed by the speed tour |
+
+Rule for every "later" column: the software version stays as the reference.
+A hardware path ships only when it matches the reference closely (a pixel
+gate like `dc/harness/compare.py`) and is faster.
+
+---
+
+## 6. Memory plan
+
+The program image loads into high work RAM at `0x06004000`; the master stack
+starts at `0x060FBC00` (Jo Engine `jo.linker`). So **everything in the boot
+image must fit about 991 KB**, Jo Engine's own code and tables included. Code
+marked `JO_LOW_WORK_RAM_CODE` rides in the image and is copied to low work RAM
+at start. Big data must come from the CD at run time.
+
+What the PS1 needs today (`docs/PS1.md`): resident text + rodata about
+1,068-1,128 KB, BSS about 549 KB, an overlay slot of about 116-166 KB, and
+`OVL.BIN` with 19 groups (about 1,278 KB unpacked). SH-2 code is usually
+denser than MIPS R3000 code (16-bit instructions), but this is an estimate:
+**S1 measures the real sizes** with `jo_map_report.py`.
+
+Proposed layout (targets, to confirm in S1):
+
+**High work RAM (1 MB, fast)**
+
+| What | Target | Notes |
+|---|---|---|
+| system area | 16 KB | below `0x06004000` |
+| Jo Engine code + tables | 140 KB | 2D, both CPUs, CD, audio driver, no 3D module before S5 (`memory.md` table: 27 KB code + 107 KB tables) |
+| resident game code + const it reads each frame | 430 KB | core frame loop, UI, sim, save, renderer hot loops |
+| core `.data` + `.bss` | 200 KB | the core rule (ARCHITECTURE.md rule 3) |
+| platform `.bss` | 130 KB | 320x240 8bpp frame 75 KB, draw list 32 KB, small caches |
+| headroom | 60 KB | |
+| stacks | 16 KB master (+ slave) | no big locals (core rule) |
+
+**Low work RAM (1 MB, about 2x slower for code fetches)**
+
+| What | Target | Notes |
+|---|---|---|
+| cold code (`JO_LOW_WORK_RAM_CODE`): loaders, menu builders, save code | 100 KB | `JO_COMPILE_WITH_LOW_WORK_RAM_CODE = 1` |
+| scene overlay slot | 192 KB | the scene's code and const data from `OVL.BIN`; tail = `plat_scene_scratch` |
+| resident const data (art, roster, maps) read from the CD at boot | up to 400 KB | linked at fixed LWRAM addresses, written to a disc file by `objcopy`, loaded before `doomo_init()` |
+| save scratch | 136 KB | `DOOMO_SAVE_SCRATCH_MIN` = slot 1 max (88 KB) + work (save.h line 69). Can be offered as streaming instead (`plat_save_stream_*`) |
+| headroom / Talk window | 196 KB | Talk reads the bank in parts from the CD like the PS1 |
+
+**Video and sound memory (512 KB each)**
+
+| Memory | Use |
+|---|---|
+| VDP2 VRAM | bank A0: NBG0 8bpp bitmap 512x256 (128 KB). A1: RBG0 coefficient tables (S4). B0: RBG0 map, NBG1 map. B1: debug font, line colour tables, game blocks (`vdp2_memory.md`) |
+| VDP2 colour RAM | palette 0: the master palette. Spare palettes: night / tint copies for free fades |
+| VDP1 VRAM | command tables (Jo), from S4: texture cache for walls, roofs and resident sprites (4bpp with colour lookup tables where possible) |
+| Sound RAM | Jo's 68000 driver, single-cycle waveforms for the chiptune voices, SFX samples (the PS1 converts SFX at build time: `ps1/tools/sfxbin.py`) |
+
+Optional RAM cartridge (1 or 4 MB): **not required** by this plan. Jo Engine
+can give it to `jo_malloc()` (`JO_COMPILE_WITH_RAM_CARD_MODULE`). Question in
+section 16.
+
+How the overlays work on the Saturn (same plan as the PS1):
+`ps1/tools/ovl_plan.py` groups object files by scene; a Saturn linker script
+places each group with `OVERLAY` at the LWRAM slot; `ps1/tools/ovl_pack.py`
+packs the groups into `OVL.BIN`; at a scene change the loader reads the group
+into the slot and calls `jo_cpu_cache_purge()` before running it. Jo Engine
+documents this pattern in `memory.md` section 4 ("At a fixed address"). With
+`-flto` the functions a group calls must stay global (`EXTERN()` in a linker
+script given first, `memory.md`).
+
+The RAM ledger: like `ps1/tools/ram_ledger.py`, a `saturn/tools/ram_ledger.py`
+reads `game.map` (or `jo_map_report.py`'s output) and fails CI when the image
+grows past its target or the headroom goes under 32 KB.
+
+---
+
+## 7. Speed plan (30 fps)
+
+Target: every screen at 30 fps, like the other ports. `JO_FRAMERATE = 2`.
+One frame is 33.3 ms. `jo_core_get_late_frame_count()` counts misses.
+
+Budget per frame (targets):
+
+| Work | CPU | Budget |
+|---|---|---|
+| `doomo_frame()` logic (sim, story, UI state) | master | 6 ms (the GBA gives the core 6 ms at 16.8 MHz) |
+| recording draw calls into the draw list | master | inside the logic time |
+| rasterising the draw list | master + slave, rows split | 18 ms |
+| frame copy to VDP2 (75 KB by DMA, or rows written straight to VRAM) | DMA / slave | 3 ms |
+| audio, pad, CD service | master | 2 ms |
+| slack | | 4 ms |
+
+The draw list: the core issues 2D calls in painter's order. In S2 they draw
+straight into the frame (simple, one CPU). In S9 (or S5 if needed earlier)
+`plat_*` records each call into a fixed list (no allocation), and
+`plat_end_frame()` rasterises the list with `jo_core_split_rows()`: each CPU
+draws only its own band of rows, with every call clipped to the band. The
+pixels stay identical, because each pixel still sees the calls in the same
+order. Calls that read back the frame (`plat_build_frame`, `plat_hold_frame`,
+the `plat_stage_*` bakes, `plat_post_*`) flush the list first.
+
+Hardware levers, in the order to try them:
+
+1. Both CPUs on the software rows (`jo_core_split_rows()`).
+2. Half-resolution 3D views zoomed 2x by NBG0 (first person, S5a).
+3. Fades, tints and screen shakes on the VDP2 (colour offset, scroll) instead
+   of touching pixels.
+4. Kept backdrops and panels on a second VDP2 layer, redrawn only when they
+   change (the core's `plat_stage_*` and `plat_panel_*` hooks already say when).
+5. VDP1 for towns, walls, rooms and big sprites (S4b, S5b, S6b).
+6. Hot loops in hand SH-2 assembly only after a profile says so
+   (`JO_COMPILE_WITH_PROFILER_MODULE = 1`, `jo/profile.h`).
+
+How speed is measured: a free-running timer per frame in the game, written to
+a RAM mailbox, read by the harness (like `dc/harness/dc_mailbox.h`).
+Emulator timings are not console timings. Jo Engine's docs say Mednafen is
+closest, but Mednafen needs a real BIOS, so CI cannot use it. CI numbers come
+from a BIOS-free emulator and are marked "emulator"; real numbers wait for
+the owner (section 16).
+
+---
+
+## 8. Audio
+
+What the core asks (platform.h lines 226-275): four chiptune tone channels
+(`plat_tone`, waves `WAVE_PULSE12/25/50`, `TRIANGLE`, `SAW`, `NOISE`), one-shot
+samples (`plat_sample`, `plat_sample_ex`), reverb (`plat_reverb`), and the music
+engine's voice interface (`plat_audio_caps`, `plat_music_plan`, `plat_voice`,
+`plat_tape_*`). The weak defaults in `core/src/plat_weak_music.c` are the
+"legacy bridge": four voices onto `plat_tone`, driven at 30 Hz by the core.
+
+Saturn plan:
+
+- **S7a, the bridge.** Each `plat_tone` channel is a Jo Engine sound channel
+  playing a looped single-cycle waveform from sound RAM (one per `WAVE_*`,
+  256 samples, 8 or 16 bit), with `jo_audio_play_sound_loop_on_channel()`. The
+  pitch is the channel's sample rate (`jo_audio_set_channel_sample_rate()`:
+  rate = frequency x cycle length; range 1,378-88,200 Hz, so pick the cycle
+  length per octave, 32 to 256 samples). Volume with
+  `jo_audio_set_channel_volume()`. Noise from the SCSP noise generator
+  (`jo_audio_play_tone()` with `JoToneNoise`) or a long noise sample.
+  `jo/audio.h`: 14 channels (`JO_SOUND_MAX_CHANNEL`), 2 SCSP slots each.
+- **Samples.** The SFX PCM from `audio_sfx_pcm()` converted to big-endian
+  signed PCM at build time (a `saturn/tools/sfxbin.py` like
+  `ps1/tools/sfxbin.py`), loaded into sound RAM at boot
+  (`jo_audio_load_pcm()` or a resident copy).
+- **Reverb.** `JO_COMPILE_WITH_AUDIO_DSP_MODULE` (the SCSP DSP), mapped to
+  `PLAT_REVERB_ROOM` / `HALL`.
+- **S7b, the music tier.** Either (a) the engine's voices on SCSP slots
+  directly (as GBA and PS1 override `plat_voice`), or (b) the core's software
+  mixer (the Dreamcast has one: `dc/src/mixer.c`, `musvoice.c`) on the slave
+  SH-2 into a Jo Engine stream (`jo_audio_stream_open()`,
+  `jo_audio_stream_write()`). Choose by measuring CPU cost in S7.
+
+---
+
+## 9. Saves
+
+The core's save slots: story up to 40 KB, free play up to 88 KB (save.h
+lines 14-18, non-PS2 ports). The Saturn's internal backup RAM is 32 KB for all
+games together. So the worst case does not fit inside the console.
+
+Plan:
+
+- Back end: Jo Engine's backup functions (`jo/backup.h`:
+  `jo_backup_mount()`, `jo_backup_save_file_contents()`,
+  `jo_backup_load_file_contents()`, `jo_backup_get_free_block_count()`,
+  `jo_backup_delete_file()`), on the internal memory
+  (`JoInternalMemoryBackup`) and on a backup cartridge
+  (`JoCartridgeMemoryBackup`) when one is present.
+- Files: `DOOMO_00` (story), `DOOMO_01` (free play), `DOOMO_CF` (the 48-byte
+  machine config record, `plat_config_*`).
+- A save that does not fit says so on screen. The core already fails cleanly
+  ("If an island is too custom to fit, save_game() fails cleanly", save.h).
+  Typical saves are small (residents are stored as deltas and compressed),
+  so most should fit the internal memory. S8 measures real sizes from the
+  scripted playthroughs.
+- Write the new file, read it back, then remove the old one, like the
+  Dreamcast's VMU code (`dc/src/vmusave.c`).
+- Endianness: the save format is explicit little-endian field by field
+  (save.h), so saves are portable. Do not dump structs.
+
+Question in section 16: allow a "needs a backup cartridge for big islands"
+note, or cap island size on the Saturn.
+
+---
+
+## 10. Input
+
+Saturn pad (`jo/input.h`): Up Down Left Right, A B C, X Y Z, L R, START. No
+SELECT. The 3D Control Pad adds an analog stick and analog L/R.
+
+Proposed mapping (to confirm, section 16):
+
+| Core button (`input.h`) | Saturn |
+|---|---|
+| `BTN_A` (confirm) | A |
+| `BTN_B` (back) | B |
+| `BTN_X` | X |
+| `BTN_Y` | Y |
+| `BTN_L`, `BTN_R` | L, R |
+| `BTN_START` | START |
+| `BTN_SELECT` | C |
+| `BTN_L2`, `BTN_R2` | Z (as R2); no L2 |
+
+Contract changes this needs (additive, `core/include/doomo/input.h`):
+`PAD_SATURN` before `PAD_COUNT` with its `btn_name()` names ("C" for SELECT,
+"Z" for R2, no L2); add `DOOMO_PLATFORM_SATURN` to the `DOOMO_POINTER 0` list
+and to the `DOOMO_TRIGGERS 0` list (digital pad first; the 3D pad's analog
+triggers later). The analog stick feeds the existing stick code
+(`DOOMO_STICKS` stays 1).
+
+---
+
+## 11. Big-endian and SH-2 traps
+
+Every other port so far is little-endian (GBA, PS1, PS2, Dreamcast SH4, host).
+The Saturn is big-endian. Anything that reads multi-byte values from bytes
+with a cast breaks silently.
+
+Checklist for S1:
+
+1. Build and run the core tests on a big-endian target with user-mode QEMU:
+   `mips-linux-gnu-gcc` (big-endian MIPS) or `powerpc-linux-gnu-gcc`, plus
+   `qemu-mips` / `qemu-ppc`. Add a `make -C core test-be` target. Fix each
+   failure in the core so all ports read bytes the same way (shifts, not
+   casts).
+2. Generated blobs (`core/gen/*`, pack files, Talk bank, `OVL.BIN` headers,
+   SFX): write them with an explicit byte order, or read them with explicit
+   byte assembly. List every reader that casts `uint8_t *` to a wider type:
+   `grep -rnE '\((const )?(uint16_t|uint32_t|int16_t|int32_t) *\*\)' core/src`.
+3. Bit-fields and unions over bytes: check each.
+4. Determinism: the `resident_fingerprint` parity test must give the same value
+   on the big-endian build as on the host (ARCHITECTURE.md rule 2).
+5. Alignment: the SH-2 traps on unaligned 16/32-bit access, like the SH4. The
+   Dreamcast port already passes, so this risk is small.
+6. Division and shifts by a variable are slow on SH-2 (Jo `porting.md`
+   section 2). Fix only where a profile shows it.
+7. The two caches: data the master writes and the slave reads must be read
+   through the cache-through address or purged (`JO_SHARED()`,
+   `jo_cpu_cache_purge()`; `jo_core_split_rows()` handles its own data).
+8. PS1-only choices in the core: there are about 173 `DOOMO_PLATFORM_PS1`
+   conditionals in 81 files (`grep -rn 'DOOMO_PLATFORM_PS1\b' core`). Most are
+   about the 320x240 screen or the 2 MB RAM, and the Saturn wants the same
+   choice. S1 lists each one in an appendix of this file with the decision
+   (add `|| defined(DOOMO_PLATFORM_SATURN)`, or not) and why.
+
+---
+
+## 12. Toolchain, emulators and CI
+
+**Install (pinned, like the other consoles).** A new stage `saturn` in
+`tools/dev_setup.sh`:
+
+```sh
+# reads the pin from saturn/tools/jo_pins.env:
+#   JO_REPO=https://github.com/johannes-fetz/joengine
+#   JO_COMMIT=09fc86a382ba10268eedb190863df598b72c1ad2
+#   JO_VERSION=2026.13
+sh tools/dev_setup.sh saturn      # -> /opt/joengine (about 640 MB on disk)
+```
+
+The stage clones the pinned commit with `--depth 1` into `/opt/joengine`,
+checks `jo_engine/jo/core.h` says 2026.13, and runs
+`/opt/joengine/Compiler/LINUX/bin/sh-elf-gcc --version`. `saturn/Makefile`
+reads `JO_ROOT ?= /opt/joengine`.
+
+**Disc image.** Jo Engine's makefile builds `game.iso` and a BIN/CUE with its
+`IP.BIN` (`Compiler/COMMON/IP.BIN`, `ip.S`; game title and version from
+`JO_GAME_TITLE`, `JO_GAME_VERSION`). Linux needs `xorriso` or `mkisofs` (check
+`jo_engine_makefile` in S0). Output: `saturn/build/doomogachi_saturn.cue` and
+`.bin`.
+
+**Emulators (BIOS-free only).** The Jo Engine release bundles Windows builds
+(SSF, Nova, Kronos, YabaSanshiro, Yabause) and install notes for Mednafen and
+Ymir. On Linux CI:
+
+- First choice: a **libretro core with HLE BIOS** in a headless frontend,
+  the way the Dreamcast harness runs Flycast (`dc/harness/dcrun.c`, a small
+  libretro frontend with a RAM mailbox and PNG shots). Candidates: the
+  Yabause libretro core and YabaSanshiro / Kronos libretro cores, built from
+  source at a pinned commit (like `dc/harness/build_flycast.sh`), each run
+  with its HLE BIOS option. S0 finds which one boots a Jo Engine disc.
+- Not usable in CI: Mednafen and Ymir (they need a real BIOS), SSF and Nova
+  (Windows only).
+
+**Harness `satrun`.** `saturn/harness/satrun.c`, adapted from `dcrun.c`: load
+the core, boot the CUE, play a runner script (the same language as the native
+runner, GBA and DC harnesses), press Saturn buttons, read the mailbox, save
+PNG shots. `saturn/harness/compare.py` compares shots with the native runner's
+320x240 shots (copy of `dc/harness/compare.py`).
+
+**CI job.** `.github/workflows/saturn.yml`, built like `dreamcast.yml`:
+on push to main and `dot/*` for `saturn/**`, `core/**`, the workflow file;
+plus `workflow_dispatch`. Steps: cache `/opt/joengine` by `JO_COMMIT`, run the
+`saturn` stage on a miss, `make -C core test` (fast), `make -C saturn -j4`,
+`make -C saturn sizes` (RAM ledger gate), `make -C saturn disc`, build the
+pinned libretro core (cached), `make -C saturn boot-test` (boot to title, shot
+compare), later `make -C saturn family-test`. Upload the disc and shots as
+artifacts. Keep it separate from `ci.yml` so a Saturn failure never blocks
+the other consoles.
+
+**xcheck.** Add a Saturn leg to `core/tools/xcheck.sh`: compile every core
+source with `sh-elf-gcc -m2 -std=c99 -Wall -Wextra -Werror` when
+`/opt/joengine` exists, else print the usual WARNING line.
+
+---
+
+## 13. Roadmap (phases)
+
+Each phase ends with something that runs and a check that proves it.
+
+| Phase | Goal | Done when |
+|---|---|---|
+| **S0** Toolchain spike | Jo Engine builds a sample here; it boots in a BIOS-free emulator; `saturn/hello` shows the game's palette and font | a PNG of the Jo sample and of `saturn/hello` from the emulator, or a written reason why no BIOS-free emulator boots it |
+| **S1** Core on the SH-2 | every core source compiles with `-m2 -Werror`; a stub Saturn platform links; sizes measured; big-endian core tests pass; PS1 conditionals listed | `make -C saturn` links; `make -C core test-be` passes; RAM ledger written; appendix A in this file |
+| **S2** First real picture | 2D software path, pad, 30 Hz loop: the title screen and Options on a real Saturn disc | `satrun` boots to the title; shots match the native runner within the gate; 0 late frames on the title |
+| **S3** Disc data and overlays | CD files, overlays (OVL.BIN), LWRAM data blob, pack and Talk banks: New Game reaches Story | `satrun` plays `new_game` to the first town; no `STUB:` lines (`--assert-no-stubs` equivalent) |
+| **S4** Towns | S4a software top-down town; S4b VDP2 floor + VDP1 buildings and residents | town walk scripts pass; S4b matches S4a within the gate and holds 30 fps in the emulator |
+| **S5** First person and combat | S5a half-res raycaster on both CPUs; S5b VDP1 walls | breach and combat scripts pass; frame times logged per level |
+| **S6** House, concert, studio, pet | S6a reference room; S6b VDP1 room | family and house scripts pass |
+| **S7** Audio | S7a tone bridge and SFX; S7b music tier | audio test: tones at the right pitch (FFT check of a captured stream), no underruns |
+| **S8** Saves | backup RAM saves, config record, cartridge if present | save, power off, load: same world (fingerprint); full-memory message works |
+| **S9** Speed and release | draw list on both CPUs, VDP2 layers for kept backdrops, speed tour at 30 | speed tour table in this file; CI builds the disc; README and ROADMAP updated |
+
+Order: S0 to S3 in order. After S3, S4 to S8 can run side by side on
+different machines (they touch different `saturn/src` files; see the file
+owners in section 15).
+
+---
+
+## 14. Risks
+
+| Risk | Effect | What we do |
+|---|---|---|
+| The boot image (about 991 KB) is too small for the resident code | does not link | measure in S1; move cold code to LWRAM; more overlay groups; data from CD |
+| Big-endian bugs in the core or generated data | wrong pictures, bad saves | big-endian core tests in S1 before any picture work |
+| No BIOS-free emulator boots Jo Engine discs headless | no CI boot tests | try 3 libretro cores in S0; if none work, CI builds and size-checks only, and the owner tests by hand |
+| Emulator speed differs from a console | false "30 fps" | mark numbers "emulator"; ask the owner for console or Mednafen checks |
+| Software 2D too slow at 320x240 | menus under 30 | split rows on both CPUs; VDP2 layers for still parts; VDP2 for fades |
+| VDP1 has no Z-buffer and no UV | towns and walls sort badly or warp | follow Jo Engine's guides (`depth_sorting.md`, `texture_perspective.md`); keep the software reference as the gate |
+| 32 KB internal backup RAM | big islands cannot be saved | clear message; cartridge support; owner decision |
+| Jo Engine changes between versions | build breaks | pin the commit; move the pin on purpose and re-measure |
+| PS1 conditionals chosen wrongly for the Saturn | wrong layout or memory blow-up | the appendix A table, reviewed in S1 |
+| Other streams change the core while the port grows | Saturn build breaks | the Saturn CI job runs on every core change; xcheck leg |
+
+---
+
+## 15. Handoff: how another assistant can pick up a phase
+
+Read first, in this order: this file; `CLAUDE.md`; `ARCHITECTURE.md` (the core
+rules); `core/include/doomo/platform.h` and `plat_ext.h`; `core/native/README.md`
+(what each `plat_*` must do); `docs/PS1.md` (the 2 MB port, overlays);
+`docs/DREAMCAST.md` and `dc/harness/README.md` (the SH CPU port and the libretro
+harness). Then Jo Engine's `Documentation/porting.md` and `memory.md`.
+
+General rules for every phase:
+
+- Work on a branch, one phase per branch. Commit small. Never force-push.
+- Before each commit: `make -C core -j8 test` (must end "N passed, 0 failed"),
+  `make -C core check-gen`. If the commit touched `core/`, also
+  `make -C gba -j8 && make -C gba test && make -C gba sizes` and say whether
+  the PS1 margin was measured.
+- Update `docs/design/held/status/SATURN.md` (what landed, numbers, what is
+  open) and `ROADMAP.md` when a phase finishes.
+- Code style: plain C99 for `saturn/src` where possible (Jo Engine headers
+  compile as gnu99), fixed tables, no allocation in hot paths.
+- Saturn-only files live under `saturn/`. Core changes are additive and listed
+  under "Contract changes" in the commit message.
+
+### S0: toolchain spike
+
+Files to create:
+
+- `saturn/tools/jo_pins.env` (the three pins in section 12)
+- `saturn/tools/setup_jo.sh` (clone the pinned commit to `$JO_ROOT`, check the
+  version, print the compiler version)
+- `saturn/hello/main.c`, `saturn/hello/makefile`
+- `saturn/README.md` (what is in `saturn/`, how to build, credits: Jo Engine,
+  MIT, Johannes Fetz)
+
+Functions: none of the game's. `saturn/hello/main.c` uses `jo_main()`,
+`jo_core_init()`, `jo_core_set_screen_resolution(320, 240)`, a 256-colour
+palette filled from `doomo_palette` (link `core/src/palette.c` or copy the
+table), `jo_vdp2_start_framebuffer(false, palette_id, &pitch)`, then draws a
+strip of all 256 colours and one line of text with the core's font
+(`core/src/font.c`, `font.h`).
+
+Read: Jo `Samples/demo - minimal`, `demo - software rendering`,
+`demo - 8bits tga`; `Documentation/vdp2_memory.md`; `jo/vdp2.h` (search
+`jo_vdp2_start_framebuffer`), `jo/palette.h`.
+
+Commands:
+
+```sh
+sh saturn/tools/setup_jo.sh                 # JO_ROOT=/opt/joengine by default
+cp -r "/opt/joengine/Samples/demo - minimal" /tmp/jo_min
+(cd /tmp/jo_min && sed -i 's#\.\./\.\./#/opt/joengine/#' makefile && ./compile.sh)
+make -C saturn/hello                        # -> saturn/hello/game.cue
+```
+
+Then boot both in the chosen BIOS-free emulator and save a PNG of a frame.
+
+Checks: both build with no warning; the emulator shows the sample and the
+palette strip; the PNG is committed under `docs/img/saturn/` (small); a short
+note in `docs/design/held/status/SATURN.md` names the emulator, its version,
+and the HLE BIOS option used. If no emulator boots without a BIOS, say so
+there and stop.
+
+### S1: core on the SH-2
+
+Files to create:
+
+- `saturn/Makefile` (wraps `$(JO_ROOT)/Compiler/COMMON/jo_engine_makefile`;
+  `SRCS` = `$(CORE_SRCS)` from `core/sources.mk` + `saturn/src/*.c`;
+  `CCFLAGS += -DDOOMO_PLATFORM_SATURN=1 -I../core/include`; targets `all`,
+  `sizes`, `disc`, `clean`)
+- `saturn/src/main.c` (`jo_main`, `plat_init_hw`, the frame callback)
+- `saturn/src/plat_stub.c` (every `plat_*` the link asks for, doing nothing
+  safe; copy the list from `dc/src/plat_stub.c` and the linker's errors)
+- `saturn/tools/ram_ledger.py` (reads `game.map`; prints and gates the
+  numbers of section 6)
+- `core/Makefile`: target `test-be` (big-endian cross build + QEMU)
+- `core/tools/xcheck.sh`: the Saturn leg
+- this file: "Appendix A: PS1 conditionals and the Saturn"
+
+Functions to implement (stubs that compile): all `REQUIRED` ones the linker
+reports. Declarations: `core/include/doomo/platform.h` (lines in section 4),
+`plat_ext.h`, `game.h`. Signatures to copy exactly from those headers, for
+example:
+
+```c
+int  plat_screen_w(void);                                   /* platform.h 28 */
+int  plat_screen_h(void);                                   /* platform.h 29 */
+void plat_begin_frame(void);                                /* platform.h 30 */
+void plat_end_frame(void);                                  /* platform.h 31 */
+uint32_t plat_entropy(void);                                /* platform.h 412 */
+uint32_t plat_ticks(void);                                  /* platform.h 413 */
+void     plat_log(const char *msg);                         /* platform.h 414 */
+const char *plat_name(void);                                /* platform.h 416 */
+```
+
+Contract changes (additive): `DOOMO_PLATFORM_SATURN` in the `input.h` lists
+(section 10), `PAD_SATURN`; and the PS1 conditionals appendix A decides.
+
+Read: Jo `Documentation/porting.md` (sections 1-2), `memory.md` (all);
+`Compiler/COMMON/jo_engine_makefile` (the variables at the top: `JO_MINIMAL`,
+`JO_FRAMERATE`, `JO_COMPILE_WITH_*`, `JO_LOW_WORK_RAM_FOR_MALLOC`,
+`JO_COMPILE_WITH_LOW_WORK_RAM_CODE`); `core/sources.mk`; `dc/Makefile` (how
+the DC port builds the core with its own flags).
+
+Commands:
+
+```sh
+make -C saturn -j4                          # links game.elf, writes game.map
+python3 /opt/joengine/Compiler/COMMON/jo_map_report.py saturn/build/game.map
+make -C saturn sizes                        # ram_ledger.py
+make -C core test-be                        # big-endian core tests under QEMU
+sh core/tools/xcheck.sh                     # all legs, Saturn included
+```
+
+Checks: the link succeeds (or the size report says exactly what is over);
+`test-be` ends "N passed, 0 failed"; `resident_fingerprint` equal on both
+byte orders; the ledger table is in `status/SATURN.md`; GBA sizes and core
+tests unchanged.
+
+### S2: first real picture
+
+Files to create:
+
+- `saturn/src/fb.c`, `fb.h` (the 8bpp frame in high work RAM; copy to VDP2 at
+  the end of the frame)
+- `saturn/src/gfx2d.c` (2D calls; start from `core/native/plat_native.c`)
+- `saturn/src/pad.c` (Saturn pad to `BTN_*`, section 10)
+- `saturn/src/timer.c` (`plat_ticks`, frame timing, late frames)
+- `saturn/src/mailbox.c`, `saturn/harness/sat_mailbox.h` (for the harness)
+- `saturn/harness/satrun.c`, `Makefile`, `build_core.sh`, `compare.py`
+  (from `dc/harness/`)
+
+Functions to implement (platform.h): `plat_clear` (34), `plat_rect` (35),
+`plat_shade_rect` (38), `plat_line` (39), `plat_text` (42), `plat_text_outline`
+(49), `plat_image` (54), `plat_checker` (62), `plat_figure_obj` (72),
+`plat_stage_obj_begin`, `plat_stage_obj`, `plat_stage_bake`, `plat_stage_mini`
+(86-96), `plat_panel_begin`, `plat_panel_end`, `plat_panel_hole`,
+`plat_panel_solid` (134-142), `plat_image_xform` (328), `plat_post_offset`,
+`plat_post_scale`, `plat_post_blend`, `plat_post_iris` (339-342),
+`plat_pal_lerp` (345), `plat_begin_frame`, `plat_end_frame`. Keep
+`plat_view3d`, `plat_overworld`, `plat_room` as stubs that fill the viewport.
+
+Read: `core/native/README.md` (semantics), `core/native/plat_native.c`,
+`panel.c`, `stage_native.c`; Jo `jo/vdp2.h` (`jo_vdp2_start_framebuffer`,
+remarks on 32-bit writes and the B bus), `jo/core.h` (`jo_core_split_rows`,
+`jo_core_get_late_frame_count`), `jo/input.h`; samples `demo - software
+rendering`, `demo - gamepad`, `demo - benchmark`.
+
+Commands:
+
+```sh
+make -C saturn -j4 disc
+make -C saturn/harness && make -C saturn/harness core   # satrun + pinned libretro core
+saturn/harness/build/satrun --cue saturn/build/doomogachi_saturn.cue \
+    --script core/tests/scripts/fp_title.txt --shots /tmp/sat_shots
+make -C core runner && core/build/runner --w 320 --h 240 \
+    --script core/tests/scripts/fp_title.txt --shots /tmp/nat_shots
+python3 saturn/harness/compare.py /tmp/sat_shots /tmp/nat_shots
+```
+
+Checks: the title (`fp_title.txt`, `title_clarity.txt`) and Options
+(`pause_options.txt`) screens match the native runner (same gate as
+the DC's ui-compare, known differences listed in
+`saturn/harness/known_diffs.tsv` with reasons); 0 late frames on the title;
+button names say A/B/C/X/Y/Z.
+
+### S3: disc data and overlays
+
+Files to create:
+
+- `saturn/src/cdfile.c` (open, read at offset, read whole, on `jo_fs_*`)
+- `saturn/src/overlay.c` (from `ps1/src/overlay.c`: header, group table,
+  load into the LWRAM slot, `jo_cpu_cache_purge()`)
+- `saturn/saturn_ovl.ld` (the `OVERLAY` slot in LWRAM, `NOCROSSREFS`, the
+  `EXTERN()` list for LTO)
+- `saturn/src/packdisc.c`, `saturn/src/talkdisc.c` (from `ps1/src/`)
+- `saturn/src/datablob.c` (loads the LWRAM const-data file at boot)
+- `saturn/tools/` wrappers for `ps1/tools/ovl_plan.py`, `ovl_pack.py`,
+  `packart.py` with an SH-2 / big-endian option
+- the disc file list in `saturn/Makefile` (`cd/` directory)
+
+Functions (plat_ext.h): `plat_features` (65), `plat_scene_scratch` (183),
+`plat_loading` (211), `plat_busy`, `plat_busy_step` (227-228),
+`plat_pack_blob`, `plat_pack_read` (290-291), `plat_mslot_buf`,
+`plat_mslot_script_buf` (295-299), `plat_talk_load`, `plat_talk_read`,
+`plat_talk_image` (314-318).
+
+Read: `docs/PS1.md` sections on overlays and RAM (search "overlay", "OVL"),
+`ps1/src/overlay.c`, `ps1/tools/ovl_plan.py`, `ps1/tools/test_ovl_guard.py`;
+Jo `Documentation/memory.md` section 4, `streaming.md`, `jo/fs.h`.
+
+Commands: `make -C saturn -j4 disc`; `satrun` with
+`core/tests/scripts/story_newgame_hero.txt` to the first town; `make -C saturn sizes`.
+
+Checks: New Game reaches Story with no `STUB:` lines and no overlay errors;
+the ledger stays inside section 6; an overlay guard test like
+`ps1/tools/test_ovl_guard.py` passes.
+
+### S4: towns
+
+Files: `saturn/src/overworld.c` (S4a: from `core/native/overworld.c`);
+then `saturn/src/town_vdp.c`, `town_vdp.h` (S4b: RBG0 floor, VDP1 walls,
+roofs, sprites).
+
+Functions: `plat_overworld(const DoomoOverworldView *v)` (platform.h 225; the
+struct is at lines 210-224); `plat_overworld_edge_follow` (plat_ext.h 68) if
+needed.
+
+Read: `core/native/README.md` (overworld semantics); `ps1/src/overworld.c`,
+`dc/src/overworld.c`, `ps2/src/ref_overworld.c` (the polygon towns);
+`core/include/doomo/ow_roof.h`, `town_camera.h`, `surface_light.h`;
+`docs/ROOFS.md`, `docs/PARK_LIGHT_AND_LANDMARKS.md`; Jo `demo - mode7`,
+`demo - vdp2 plane`, `demo - 3D map`, `Documentation/depth_sorting.md`,
+`coordinates_3d.md`.
+
+Checks: town walk scripts pass on `satrun`; S4b compared with S4a by
+`compare.py` (gate set in the phase, written in `status/SATURN.md`);
+frame times per town logged; 30 fps in the emulator or the gap written down.
+
+### S5: first person and combat
+
+Files: `saturn/src/view3d_soft.c` (S5a: `core/native/raycast.c` at half
+resolution, rows through `jo_core_split_rows()`, NBG0 zoom 2x); then
+`saturn/src/view3d_vdp1.c` (S5b).
+
+Functions: `plat_view3d(const DoomoView3D *v)` (platform.h 208; struct
+158-185; billboards 146-152).
+
+Read: `core/native/raycast.c` and its README section; `dc/src/view3d.c` and
+`docs/DREAMCAST.md` section 9 (a polygon version of the same view and its
+parity gate); `ps1/src/view3d.c`, `r3d.c`; Jo `demo - first person shooter`,
+`demo - 3D fog`, `demo - 3D dynamic lights`, `Documentation/texture_perspective.md`,
+`lighting.md`; `jo/vdp2.h` NBG0 zoom (`jo_vdp2_zoom_nbg0_fixed()`).
+
+Checks: the seven breach scripts and the combat scripts pass; parity with the
+native raycaster at full size (S5a gate: same picture scaled; S5b gate like
+`make -C dc v3d-test`); frame times per level.
+
+### S6: house, concert, studio, pet
+
+Files: `saturn/src/room.c` (S6a reference; S6b VDP1 quads).
+
+Functions: `plat_room(const DoomoRoomView *v)` (platform.h 406; struct
+358-405), `plat_room_ui_opaque` (408), `plat_room_project` (plat_ext.h 326).
+
+Read: `ps1/src/room.c`, `dc/src/room.c`, `core/src/room_ref.c`; `docs/HOUSING.md`,
+`docs/STUDIO.md`, `docs/HOUSEHOLD_PLAY.md`.
+
+Checks: house and family scripts pass (`home_visit` and the family list the DC
+uses, `dc/tests/`); concert and studio scripts pass with sound on.
+
+### S7: audio
+
+Files: `saturn/src/audio.c` (tones, samples, reverb), `saturn/tools/sfxbin.py`,
+`saturn/tools/waves.py` (the single-cycle waveforms), later
+`saturn/src/musvoice.c`.
+
+Functions: `plat_tone` (platform.h 232), `plat_reverb` (236), `plat_sample`
+(239); later `plat_audio_caps` (259), `plat_music_plan` (260), `plat_voice`
+(261), `plat_audio_bus` (262), `plat_audio_fx` (263), `plat_music_stall` (264),
+`plat_tape_*` (265-268), `plat_sample_ex` (269), `plat_irq_save` /
+`plat_irq_restore` (271-272); `plat_tone_pan`, `plat_tone_name`
+(plat_ext.h 402-406).
+
+Read: platform.h lines 226-275; `core/src/plat_weak_music.c`;
+`docs/AUDIO.md`; `docs/design/music/SPEC.md` section 9.4; `ps1/src/spu.c`,
+`dc/src/audio.c`, `mixer.c`, `musvoice.c`; Jo `jo/audio.h`, samples
+`demo - audio`, `demo - audio reverb`, `demo - tracker music`.
+
+Checks: a harness audio capture (the libretro core's audio callback into a
+WAV) of the title tune; pitch within a few cents of the core's frequencies
+(FFT); no underruns over a 60-second run.
+
+### S8: saves
+
+Files: `saturn/src/backup.c`.
+
+Functions: `plat_save_write`, `plat_save_read`, `plat_save_erase`
+(platform.h 283-285), `plat_save_scratch` (297), `plat_save_stream_begin`,
+`plat_save_stream_write`, `plat_save_stream_end`, `plat_save_read_at`
+(313-316), `plat_config_read`, `plat_config_write` (plat_ext.h 83-84).
+
+Read: `core/include/doomo/save.h`, `save_budget.h`; `dc/src/vmusave.c`,
+`vmucard.c` (write, verify, replace); `ps1/src/memcard.c`; Jo `jo/backup.h`,
+`demo - backup`.
+
+Checks: save, restart the emulator, load: the world fingerprint is the same;
+a full backup memory shows the core's "could not save" card and the old save
+stays; the config record survives a restart.
+
+### S9: speed and release
+
+Files: `saturn/src/drawlist.c` (record and split rasterising), VDP2 layer use
+for kept backdrops (`plat_stage_*`, `plat_panel_*`), the speed tour script
+list.
+
+Read: section 7; `docs/TIMING.md`, `docs/CI_SLOWFRAMES.md`; the DC speed tour
+(`dc/harness/speed2.sh`).
+
+Checks: the speed tour table in this file (windows at 30 / under 30, worst
+frame); CI `saturn.yml` builds the disc and runs the boot and family tests;
+`README.md` names the Saturn port; `ROADMAP.md` entry.
+
+### File owners inside `saturn/` (for parallel work after S3)
+
+| Phase | Owns |
+|---|---|
+| S4 | `src/overworld.c`, `src/town_vdp.*` |
+| S5 | `src/view3d_*.c` |
+| S6 | `src/room.c` |
+| S7 | `src/audio.c`, `src/musvoice.c`, `tools/sfxbin.py`, `tools/waves.py` |
+| S8 | `src/backup.c` |
+| shared (change with care, say so in status) | `src/main.c`, `src/gfx2d.c`, `src/fb.*`, `Makefile`, `saturn_ovl.ld` |
+
+---
+
+## 16. Questions for the owner
+
+1. **Real timings.** Can you run test discs on a Saturn (or in Mednafen with
+   your own BIOS) and send frame-time screenshots? CI can only use BIOS-free
+   emulators, whose speed is not the console's.
+2. **RAM cartridge.** Should the game require the 1 MB / 4 MB RAM cartridge,
+   support it when present, or ignore it? The plan assumes "not required".
+3. **Big saves.** Inside the console there is 32 KB of backup memory for all
+   games. Should large islands need a backup cartridge, or should the Saturn
+   cap the island size?
+4. **Buttons.** Is A = confirm, B = back, C = SELECT, Z = R2 right for you?
+5. **PAL.** NTSC only for now, or PAL (50 Hz) too?
+6. **Hoof.** This plan is the first game only. Should the sequel follow later?
+7. **Look.** The first pictures are the same 320x240 frames as the PS1. Do you
+   want Saturn-only touches later (VDP2 skies, transparent water, coloured
+   lights from the new Jo Engine 3D pipeline)?
+
+---
+
+## Appendix A: PS1 conditionals and the Saturn
+
+Filled in S1. One row per `DOOMO_PLATFORM_PS1` conditional in `core/`: file,
+line, what it chooses, the Saturn decision, why.
