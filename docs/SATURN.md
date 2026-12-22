@@ -1,6 +1,7 @@
 # Sega Saturn port of the first game (plan)
 
-Status: **plan only, nothing built yet.** Written 2026-12-22. The first game is
+Status: **S0 done** (2026-12-22): Jo Engine builds here and its discs boot in a BIOS-free emulator; `saturn/hello`
+shows the game's palette and font ([picture](img/saturn/s0_hello.png)). Next: S1. The first game is
 *BOREagotchi TIME! in HELLVILE PARK...* (the code keeps the `doomo` names). The
 sequel (Hoof) is not part of this plan.
 
@@ -487,7 +488,13 @@ reads `JO_ROOT ?= /opt/joengine`.
 `jo_engine_makefile` in S0). Output: `saturn/build/doomogachi_saturn.cue` and
 `.bin`.
 
-**Emulators (BIOS-free only).** The Jo Engine release bundles Windows builds
+**Emulators (BIOS-free only).** Found in S0: **Ubuntu's `yabause-qt` (0.9.15) with `-nb` (its emulated BIOS)
+boots Jo Engine 2026.13 discs** headless under Xvfb. `saturn/tools/run_yabause.sh CUE OUT.png [SECONDS]` boots a disc
+and saves the 320x240 display (shown 640x403 by Yabause: 2x wide, 1.68x high). S0 checked all 255 palette swatches of
+`saturn/hello` in that picture: every one matches the core's palette exactly. Yabause 0.9.15 has no script input or
+RAM mailbox, so S2 still needs the libretro harness below for scripted runs.
+
+The Jo Engine release bundles Windows builds
 (SSF, Nova, Kronos, YabaSanshiro, Yabause) and install notes for Mednafen and
 Ymir. On Linux CI:
 
@@ -615,7 +622,15 @@ cp -r "/opt/joengine/Samples/demo - minimal" /tmp/jo_min
 make -C saturn/hello                        # -> saturn/hello/game.cue
 ```
 
-Then boot both in the chosen BIOS-free emulator and save a PNG of a frame.
+Then boot both in the chosen BIOS-free emulator and save a PNG of a frame:
+`saturn/tools/run_yabause.sh saturn/hello/game.cue /tmp/hello.png` (needs `apt install genisoimage yabause-qt xvfb
+x11-apps imagemagick`).
+
+**S0 result (2026-12-22, done):** `demo - minimal` and `saturn/hello` build with the pinned compiler in about 2 s each
+and boot in Yabause 0.9.15 with `-nb`. `saturn/hello` draws all 256 palette swatches and the font into the NBG0 8bpp
+frame buffer (`jo_vdp2_start_framebuffer(false, pal.id, &pitch)`, pitch 512); every swatch in the emulator's picture
+equals the core's colour (worst difference 0). Note for S2: `jo_palette.data[k]` is colour index k + 1 (index 0 is
+the back screen colour), and the frame is drawn in work RAM and copied to VRAM 32 bits at a time.
 
 Checks: both build with no warning; the emulator shows the sample and the
 palette strip; the PNG is committed under `docs/img/saturn/` (small); a short
