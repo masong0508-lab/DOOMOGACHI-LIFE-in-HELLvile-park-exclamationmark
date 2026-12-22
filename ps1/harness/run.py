@@ -498,7 +498,7 @@ def main():
     if "HARNESS: END" not in tty_text:
         fails.append("harness did not finish (emulator crash?) rc=%s" % rc)
     for pat in ("Unrecoverable error", "*** PANIC", "Segmentation fault",
-                "Exception", "assert", "ovl: ERROR"):
+                "Exception", "assert", "ovl: ERROR", "gfx: display list full"):
         if pat in tty_text:
             fails.append("TTY contains '%s'" % pat)
     for e in a.expect + script_expect:
