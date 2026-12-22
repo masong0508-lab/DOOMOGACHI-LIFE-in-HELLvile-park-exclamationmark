@@ -7,6 +7,7 @@ import json
 import operator
 import os
 from pathlib import Path
+import re
 import struct
 import subprocess
 import sys
@@ -480,6 +481,16 @@ press B
     assert sung[new_song + 460:new_song + 472] == saved_again[new + 460:new + 472]
     assert sung[new_song + 472] == 8
     assert sung[new_song + 473:new_song + 484] == saved_again[new + 473:new + 484]
+    before = card.read_bytes()
+    # The echo: hear the call in one boot, sing the same call back in the next.
+    listen = "hold RIGHT 40\nwait 20\npress L\nexpect-log Hoof: echo opened\ndshot echo-listen\nwait 56\n"
+    boot("echo-missed", listen + "wait 200\ndshot echo-over\n")
+    phrases = re.findall(r"Hoof: echo phrase=(\d+)", (out / "echo-missed/tty.log").read_text(errors="replace"))
+    assert len(phrases) == 1 and len(phrases[0]) == 3, phrases
+    sing = "".join(f"press {'ABXY'[int(note) - 1]}\nwait 6\n" for note in phrases[0])
+    boot("echo-sung", listen + sing + "expect-log Hoof: echo call=1\ndshot echo-again\nwait 40\npress L\n"
+         "wait 4\nexpect-log Hoof: echo answered=1 best=1\n")
+    assert card.read_bytes() == before
     relief_and_home_days(boot, card, out, song_states[-1])
     (out / "summary.json").write_text(json.dumps({"processes": len(runs), "runs": runs}, indent=2) + "\n")
     print(f"Hoof PS1: {len(runs)} boots passed; fieldwork, music, both witnesses, relief, "

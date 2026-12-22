@@ -25,6 +25,7 @@
 #include <dc/vblank.h>
 #include <arch/timer.h>
 #include "dc_plat.h"
+#include "vmupet.h"
 #include "dc2d.h"
 #include "dc3d.h"
 #include "room_int.h"
@@ -271,6 +272,7 @@ int main(int argc, char **argv)
         doomo_frame(b);
         plat_end_frame();
         dc_vmu_poll();                  /* DC4: a changed config record, written behind */
+        dc_vmupet_poll(dc_frames);      /* the pet on the VMU's screen (vmupet.c) */
     }
 #endif
     return 0;

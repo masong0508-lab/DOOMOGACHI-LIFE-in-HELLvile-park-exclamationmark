@@ -439,6 +439,9 @@ hoof-flycast: $(CDI) $(BUILD)/hoof.nm
 	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --sync --run-dir $(BUILD)/guest-run \
 	    --device 1 keyboard --device 2 none --device 3 none --device 4 none \
 	    --script $(DC)/hoof/guest.txt --shots $(SHOTS) --timeout 300
+	$(DCRUN) $(FLYCAST) $(CDI) --nm $(BUILD)/hoof.nm --fresh --sync --run-dir $(BUILD)/finder-run \
+	    --script $(DC)/hoof/finder.txt --shots $(SHOTS) --timeout 300
+	$(PYTHON) $(DC)/harness/lcd_check.py $(SHOTS) finder-far finder-here finder-next
 	$(PYTHON) $(DC)/hoof/check_flycast.py $(BUILD)
 else
 hoof-flycast hoof-cadence:

@@ -15,6 +15,7 @@
 #include <gsKit.h>
 #include <dmaKit.h>
 #include "doomo/doomo.h"
+#include "doomo/plat_ext.h"
 #include "padmap.h"
 #ifdef HOOF_GS_FIELD
 int ps2_h3_init(GSGLOBAL *gs);
@@ -39,6 +40,7 @@ int ps2_town_init(GSGLOBAL *gs);
 #ifdef DOOMO_HOOF_SLICE
 #include "../../sequel/slice/game.h"
 #include "../../sequel/slice/park_camera.h"
+#include "../../sequel/slice/field_toys.h"
 #endif
 #if defined(PS2_CADENCE)
 #include <timer.h>
@@ -216,6 +218,35 @@ static int init_pad(void)
     pad_ready=1;
     return padPortOpen(0,0,pad_dma)!=0;
 }
+#ifdef DOOMO_HOOF_SLICE
+/* The DualShock 2's pressure buttons (Hoof's thumb throw). PADMAN turns
+ * them on once per connection, after the analog mode has settled. A pad (or
+ * an emulator's keyboard) that only ever reports nothing or full is not
+ * graded, and the stones keep their timing bar. */
+static int press_tries;
+static void read_pressure(const struct padButtonStatus *st,int state,unsigned len)
+{
+    if(st->mode!=0x79 || len<20){
+        hoof_press_l=0;
+        if(press_tries<3 && state==PAD_STATE_STABLE && st->mode==0x73 &&
+           padGetReqState(0,0)==PAD_RSTAT_COMPLETE){
+            press_tries++;
+            if(padInfoPressMode(0,0)==1)(void)padEnterPressMode(0,0);
+            else press_tries=3;
+        }
+        return;
+    }
+    hoof_press_l=st->l1_p;
+    if(!hoof_press_graded){
+        const unsigned char *p=&st->right_p;
+        for(int i=0;i<12;i++)if(p[i]>8 && p[i]<240){
+            hoof_press_graded=1;
+            printf("PS2 Hoof: pressure buttons ready\n");
+            break;
+        }
+    }
+}
+#endif
 static uint32_t read_pad(void)
 {
     struct padButtonStatus st;
@@ -236,7 +267,12 @@ static uint32_t read_pad(void)
         goto absent;
     }
     state=padGetState(0,0);
-    if(state==PAD_STATE_DISCONN)analog_checked=0;
+    if(state==PAD_STATE_DISCONN){
+        analog_checked=0;
+#ifdef DOOMO_HOOF_SLICE
+        press_tries=0;hoof_press_graded=0;
+#endif
+    }
     if(state!=PAD_STATE_STABLE && state!=PAD_STATE_FINDCTP1)goto absent;
     len=padRead(0,0,&st);
     if(len<4)goto absent;
@@ -265,11 +301,13 @@ static uint32_t read_pad(void)
     input_set_analog(1,lx,ly,rx,ry,stick);
 #ifdef DOOMO_HOOF_SLICE
     hoof_camera_rx=rx; hoof_camera_ry=ry;   /* the right stick orbits the field camera */
+    read_pressure(&st,state,len);
 #endif
     return buttons | stick;
 absent:
     input_set_analog(0,0,0,0,0,0);
 #ifdef DOOMO_HOOF_SLICE
+    hoof_press_l=0;
     hoof_camera_rx=hoof_camera_ry=0;
 #endif
     return 0;
@@ -388,6 +426,12 @@ int main(void)
     printf("PS2 Hoof: field study ready\n");
 #else
     printf("PS2 shared-core prototype: doomo_init complete, 30Hz logic\n");
+    {
+        PlatClock now;                  /* the pet's clock (wallclock.c) */
+        if(plat_wall_clock(&now))
+            printf("PS2: clock %04d-%02d-%02d %02d:%02d\n",now.year,now.month,now.day,now.hour,now.minute);
+        else printf("PS2: clock not set\n");
+    }
 #endif
 #if defined(PS2_CADENCE)
     cadence_start();

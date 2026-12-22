@@ -131,8 +131,8 @@ else ifneq ($(PS2_TOWN_BENCH),0)
 $(error PS2_TOWN_BENCH must be 0 or 1)
 endif
 GAME_MAIN := build/game_main$(GAME_SUFFIX).o
-GAME_OBJS := $(GAME_MAIN) $(GAME2D_OBJ) build/memcard.o build/audio.o build/synth.o build/talkdisc.o $(TOWN_OBJS) build/ref_view3d.o build/padmap.o $(GAME_CORE_OBJS)
-GAME_LIBS := $(EE_LIBS) -laudsrv
+GAME_OBJS := $(GAME_MAIN) $(GAME2D_OBJ) build/memcard.o build/audio.o build/synth.o build/talkdisc.o build/wallclock.o $(TOWN_OBJS) build/ref_view3d.o build/padmap.o $(GAME_CORE_OBJS)
+GAME_LIBS := $(EE_LIBS) -laudsrv -lcdvd
 GAME_BIN := build/doomogachi_ps2_game$(GAME_SUFFIX).elf
 # CI-only synthetic Start -> Story -> New Story acceptance diagnostic.
 # Shared core and subsystem startup are unchanged; just substitute
@@ -199,6 +199,10 @@ build/synth.o: src/synth.c src/synth.h
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -c $< -o $@
 
 build/talkdisc.o: src/talkdisc.c src/talk_path.h
+	@mkdir -p build
+	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -c $< -o $@
+
+build/wallclock.o: src/wallclock.c src/bcd.h
 	@mkdir -p build
 	$(EE_CC) $(EE_CFLAGS) $(EE_INCS) -c $< -o $@
 

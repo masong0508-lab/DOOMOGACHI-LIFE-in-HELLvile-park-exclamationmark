@@ -439,6 +439,7 @@ test:
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-et
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-save
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-game
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-nap
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-talk
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-coresave
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-cutsave
@@ -491,6 +492,16 @@ test-game: harness
 	@mkdir -p $(SHOTS)/game
 	$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/smoke.txt \
 	    --shots $(SHOTS)/game
+
+# The pet's pocket nap (src/nap.c): Stop, L alone does not wake it, L and R do, then the sound and 30 fps are back
+.PHONY: test-nap
+test-nap: harness
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0
+	@mkdir -p $(SHOTS)/nap
+	$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/pet_nap.txt --shots $(SHOTS)/nap > $(BUILD)/nap.log; \
+	    status=$$?; cat $(BUILD)/nap.log; exit $$status
+	@awk '/only L was held/ { held = 1 } /GBA: awake/ { if (!held) early = 1; n++ } \
+	    END { if (early || n != 2) { print "test-nap: woke " n " times" (early ? ", once too early" : ""); exit 1 } }' $(BUILD)/nap.log
 
 # Talk on the GBA: the house host, the conversation, the TALK save chunk, the stack high-water
 test-talk: harness

@@ -287,7 +287,7 @@ jobs:
       - name: Headless harness (engine tour, flash save round trip, game smoke)
         run: |
           # same targets, same order as `make -C gba test`, with the seconds each one took
-          for t in test-et test-save test-game test-talk test-coresave test-story test-home test-ow test-lang test-flicker; do
+          for t in test-et test-save test-game test-nap test-talk test-coresave test-story test-home test-ow test-lang test-flicker; do
             s=$SECONDS
             make -C gba "$t"
             echo "::notice title=$t::took $((SECONDS - s)) s"
@@ -954,6 +954,11 @@ jobs:
           cd ps1/build && sha256sum -c SHA256SUMS.txt && cd "$GITHUB_WORKSPACE"
           python3 ps1/harness/test_body_continuity.py --build ps1/build \
             --out ps1/build/body-continuity --emu "$PS1_EMULATOR" --bios "$PS1_BIOS"
+      - name: Let the pet sniff a memory card with three saves on it
+        if: ${{ !cancelled() && steps.ps1_emulator.outcome == 'success' }}
+        run: |
+          python3 ps1/harness/test_card_sniff.py --build ps1/build \
+            --out ps1/build/card-sniff --emu "$PS1_EMULATOR" --bios "$PS1_BIOS"
       - name: Boot the disc and verify controller input and both card banks
         if: ${{ !cancelled() && steps.ps1_emulator.outcome == 'success' }}
         run: |

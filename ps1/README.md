@@ -4,6 +4,7 @@ A real PlayStation disc running the shared C99 core: PSn00bSDK, GTE 3D
 engine, SPU ADPCM audio, memory card saves. Full documentation (build,
 emulators, real hardware, controls, VRAM / RAM / SPU maps, the 3D engine,
 saves, harness, measured performance): **[docs/PS1.md](../docs/PS1.md)**.
+What only this port has: **[docs/CONSOLE_FEATURES.md](../docs/CONSOLE_FEATURES.md)**.
 
 ## Build
 

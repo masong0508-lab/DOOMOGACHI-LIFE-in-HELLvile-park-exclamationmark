@@ -42,7 +42,7 @@ CORE_OBJS   := $(patsubst $(CORE)/%.c,$(CORE_BUILD)/obj/%.o,$(CORE_SRCS))
 NATIVE_PLAT := $(filter-out $(CORE)/native/runner_main.c,$(sort $(wildcard $(CORE)/native/*.c)))
 NATIVE_OBJS := $(patsubst $(CORE)/%.c,$(CORE_BUILD)/obj/%.o,$(NATIVE_PLAT))
 
-OWN := $(BUILD)/vms.o $(BUILD)/padmap.o $(BUILD)/save_icon.o $(BUILD)/png.o $(BUILD)/test_vmu.o
+OWN := $(BUILD)/vms.o $(BUILD)/padmap.o $(BUILD)/save_icon.o $(BUILD)/vmupet.o $(BUILD)/png.o $(BUILD)/test_vmu.o
 HCMD_OWN := $(BUILD)/hcmd.o $(BUILD)/vmusave.o $(BUILD)/test_hcmd.o $(BUILD)/plat_native_vmu.o \
             $(BUILD)/vms.o $(BUILD)/save_icon.o
 HCMD_NATIVE := $(filter-out $(CORE_BUILD)/obj/native/plat_native.o,$(NATIVE_OBJS))

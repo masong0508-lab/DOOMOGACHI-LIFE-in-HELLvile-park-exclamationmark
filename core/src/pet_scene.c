@@ -27,7 +27,8 @@
 enum { IC_FOOD, IC_LIGHTS, IC_PLAY, IC_MED, IC_CLEAN, IC_HEALTH, IC_DISC, IC_ATTN };
 enum { M_MAIN, M_FOOD, M_EAT, M_LIGHTS, M_PLAY, M_MED, M_CLEAN, M_HEALTH, M_DISC,
        M_EVOLVE, M_DEAD, M_NOPET, M_DEX,
-       M_BOSS };                        /* S3: the pet-care boss (Ep 4.5)   */
+       M_BOSS,                          /* S3: the pet-care boss (Ep 4.5)   */
+       M_EXTRA };                       /* this console's own trick (pet_extra.inc) */
 
 /* 10x6 icons, bit 9 = leftmost dot */
 static const uint16_t icon_bits[ICONS][6] = {
@@ -233,8 +234,15 @@ static void colours(void)
 /* state                                                                    */
 static const DoomoPet *pet(void) { return &doomo_town.pet; }
 
+extern int pet_peek_view;               /* pet_extra.inc */
+static void px_check(void);
+static int  px_can_open(void);
+static void px_open(void);
+static void px_update(void);
+
 static void set_mode(int m)
 {
+    if (m != M_EXTRA) pet_peek_view = 0;
     S.mode = m;
     S.mt = 0;
     S.sub = 0;
@@ -255,6 +263,7 @@ static void on_named(int ok)
 static void leave(void)
 {
     audio_sfx(SFX_CANCEL);
+    pet_peek_view = 0;
     if (scene_depth() > 1) scene_pop(); else scene_set(&SCENE_TITLE, 0);
 }
 
@@ -266,6 +275,7 @@ static void pet_enter(int arg)
     geo_refresh();
     for (i = 0; i < PET_CANVASES; i++) spr_keys[i] = -9999;
     colours();
+    px_check();
     S.x = LW / 2 - PET_SPR / 2;
     S.dir = 1;
     S.last_stage = pet()->stage;
@@ -370,6 +380,8 @@ static void pet_update(void)
         break;
     case M_MAIN:
         if (S.mt > 8 && pet_exists() && tip_once(TIP_PET)) break;     /* CL4 */
+        if (S.mt % 30 == 29) px_check();
+        if (btn_pressed(BTN_L) && px_can_open()) { press_fx(1); px_open(); break; }
         if (btn_pressed(BTN_SELECT)) { press_fx(2); set_mode(M_DEX); break; }
         if (btn_repeat(BTN_RIGHT)) { S.sel = (S.sel + 1) % (ICONS - 1); press_fx(0); }
         if (btn_repeat(BTN_LEFT)) { S.sel = (S.sel + ICONS - 2) % (ICONS - 1); press_fx(0); }
@@ -493,6 +505,7 @@ static void pet_update(void)
             audio_sfx(pet_rescue_calm() ? SFX_EVOLVE : SFX_BEEP);
         }
         break; }                                           /* --- end S3 --- */
+    case M_EXTRA: px_update(); break;
     case M_DEX:
         if (btn_repeat(BTN_RIGHT)) { S.dex_sel = (S.dex_sel + 1) % PET_FORM_COUNT; press_fx(0); }
         if (btn_repeat(BTN_LEFT)) { S.dex_sel = (S.dex_sel + PET_FORM_COUNT - 1) % PET_FORM_COUNT; press_fx(0); }
@@ -1143,6 +1156,8 @@ static void draw_boss(uint32_t t)
 }
 /* --- end S3 --- */
 
+#include "pet_extra.inc"
+
 /* C14: the prompt bar, both sizes (ui.h ui_prompts) */
 static const char *const icon_verb[ICONS] = {
     "Feed", "Lights", "Play", "Medicine", "Clean", "Health", "Scold", "Attention"
@@ -1164,7 +1179,9 @@ static void pet_prompts(void)
         PR(BTN_A, 0, icon_verb[S.sel]);
         PR(BTN_B, 2, "Back");
         PR(BTN_SELECT, 3, "Boredex");
+        if (px_can_open()) PR(BTN_L, 2, px_verb());
         break;
+    case M_EXTRA: n = px_prompts(p); break;
     case M_FOOD: PR(BTN_UP | BTN_DOWN, 1, "Meal / snack"); PR(BTN_A, 0, "Feed"); PR(BTN_B, 2, "Back"); break;
     case M_LIGHTS: PR(BTN_UP | BTN_DOWN, 1, "On / off"); PR(BTN_A, 0, "Set"); PR(BTN_B, 2, "Back"); break;
     case M_PLAY:
@@ -1233,6 +1250,7 @@ static void pet_draw(void)
     case M_EVOLVE: draw_evolve(t); break;
     case M_DEAD: draw_dead(t); break;
     case M_BOSS: draw_boss(t); break;                     /* S3 */
+    case M_EXTRA: px_draw(t); break;
     default: draw_main(t); break;                         /* (M_DEX: the main screen under the Boredex) */
     }
     lcd_flush();
