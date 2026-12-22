@@ -2124,8 +2124,10 @@ static void save(void)
     hoof_platform_stack("save");
 }
 
-/* The household's landform (OPEN_WORLD.md 7.1): a story never saved gets
- * a seed when it first enters the field; saves keep theirs (old saves 0). */
+/* The household's landform (OPEN_WORLD.md 7.1): drawn when a household
+ * that has never walked into the town enters the field, and kept in the
+ * save from its first walk into the town. Households that walked the town
+ * before landforms existed keep seed 0, the authored ground. */
 static void apply_terrain(void)
 {
     hoof_town_set_seed(game.terrain_seed);
@@ -2135,7 +2137,7 @@ static void apply_terrain(void)
 
 static void new_terrain(void)
 {
-    if (game.terrain_seed || game.world.generation) return;
+    if (game.terrain_seed || game.seen) return;
     uint32_t t = (uint32_t)hoof_platform_ticks() * 0x9E3779B1u ^ (uint32_t)stride * 0x85EBCA77u;
     t ^= t >> 16; t *= 0x7feb352du; t ^= t >> 15;
     game.terrain_seed = t ? t : 1u;

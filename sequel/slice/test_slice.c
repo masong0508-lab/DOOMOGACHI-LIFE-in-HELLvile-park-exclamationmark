@@ -864,6 +864,13 @@ static void town_walks(void)
         CHECK(hoof_slice_encode(&seeded, 8, w2, sizeof w2) && hoof_slice_decode(&got, w2, sizeof w2));
         CHECK(got.terrain_seed == 0xC0FFEEu && got.site == seeded.site && got.collector == seeded.collector &&
               got.custodian == seeded.custodian && got.analyst == seeded.analyst && got.seen == seeded.seen);
+        /* Before the first walk into the town the seed is not kept: the
+         * record keeps its older tag, which older cartridges read. */
+        HoofSlice park;
+        hoof_slice_new(&park);
+        park.terrain_seed = 0xC0FFEEu;
+        CHECK(hoof_slice_encode(&park, 2, w2, sizeof w2) && memcmp(w2 + 460, "HFXU", 4) &&
+              hoof_slice_decode(&got, w2, sizeof w2) && !got.terrain_seed);
     }
     /* Places seen ride the HFXU tag; a park-only record keeps its old tag. */
     CHECK(s.seen == (1u << HOOF_DISTRICT_MARKET_ROW) && back.seen == s.seen && !memcmp(wire + 460, "HFXU", 4));

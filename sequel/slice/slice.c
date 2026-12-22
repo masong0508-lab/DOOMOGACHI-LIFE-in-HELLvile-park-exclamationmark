@@ -650,7 +650,8 @@ int hoof_slice_relief_act(HoofSlice *s, uint32_t event)
  * keep the record safe; records without a district seen keep their tag.
  * HFXU (per-save terrain, OPEN_WORLD.md 7.1) is HFXT with the four IDs
  * packed one byte each (0xFF none) and the terrain seed in the four bytes
- * after them. Written whenever a seed or a district seen exists. */
+ * after them. Written once a district has been seen (the landform is
+ * fixed from the household's first walk into the town). */
 enum { WORLD_AT = 4, WORLD_SIZE = 432, X_AT = WORLD_AT + WORLD_SIZE,
        Y_AT = X_AT + 2, FLAGS_AT = Y_AT + 2, IDS_AT = FLAGS_AT + 4,
        EXT_AT = IDS_AT + 16, SIGNATURES_AT = EXT_AT + 4, SCORE_AT = EXT_AT + 8,
@@ -759,7 +760,9 @@ int hoof_slice_encode(const HoofSlice *s, uint32_t generation, uint8_t *out, siz
         }
     }
     uint16_t seen = (uint16_t)(s->seen & ~1u);
-    if ((seen || s->terrain_seed) && s->plates.baseline_day <= 0xFFFFu) {
+    /* The landform is kept from the household's first walk into the town:
+     * a park-only record keeps its older tag (and older cartridges read it). */
+    if (seen && s->plates.baseline_day <= 0xFFFFu) {
         tag = "HFXU";
         const uint32_t ids[4] = {s->site, s->collector, s->custodian, s->analyst};
         memset(out + IDS_AT, 0, 16);
@@ -836,7 +839,7 @@ static HoofRecordStatus read_town_record(HoofSlice *s, const uint8_t *in, unsign
         for (unsigned i = 0; i < 4; ++i) *ids[i] = in[IDS_AT + i] == 0xFFu ? HOOF_NONE : in[IDS_AT + i];
         saved.terrain_seed = read_le(in + IDS_AT + 4, 4);
         for (unsigned i = 8; i < 16; ++i) if (in[IDS_AT + i]) return HOOF_RECORD_UNKNOWN;
-        if (!saved.terrain_seed && !saved.seen) return HOOF_RECORD_DAMAGED;
+        if (!saved.seen) return HOOF_RECORD_DAMAGED;
     } else {
         saved.site = read_le(in + IDS_AT, 4);
         saved.collector = read_le(in + IDS_AT + 4, 4);
