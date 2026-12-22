@@ -222,18 +222,23 @@ static unsigned win_terrain;   /* the terrain generation the window holds */
 static void follow_window(int x, int y)
 {
     int pc = x / CELL, pr = y / CELL;
-    /* A new landform (a load, a new story): refill now. */
+    /* A new landform (a load, a new story): the window refills in stages
+     * like a shift (the old ground stays drawn meanwhile), so a landform
+     * that finishes while the household walks costs no frame. */
+    static int restage;
     if (win_terrain != hoof_town_terrain_generation()) {
         win_terrain = hoof_town_terrain_generation();
-        win_loaded = 0;
+        town_hills = hoof_town_seed() != 0;
+        /* The park window holds the park only, which no landform touches. */
+        if (!win_loaded || win_c || win_r) { restage = 1; stage_row = -1; }
     }
     int c0 = pc <= 18 ? 0 : max(0, min((int)HOOF_TOWN_W - WIN_W, (pc - 10) / 4 * 4));
     int r0 = pr <= 15 ? 0 : max(0, min((int)HOOF_TOWN_H - WIN_H, (pr - 12) / 4 * 4));
-    if (win_loaded && c0 == win_c && r0 == win_r) { stage_row = -1; return; }
+    if (win_loaded && !restage && c0 == win_c && r0 == win_r) { stage_row = -1; return; }
     /* A jump (a new game, a load) or a walker near the old window's edge:
      * fill it now. */
     if (!win_loaded || pc < win_c + 3 || pc > win_c + WIN_W - 4 || pr < win_r + 8 || pr > win_r + WIN_H - 2) {
-        stage_row = -1;
+        stage_row = -1; restage = 0;
         load_window(c0, r0);
         return;
     }
@@ -246,7 +251,7 @@ static void follow_window(int x, int y)
     memcpy(height, stage_height, sizeof height);
     memcpy(next_column, stage_next, sizeof next_column);
     memcpy(hill, stage_hill, sizeof hill);
-    win_c = c0; win_r = r0; stage_row = -1;
+    win_c = c0; win_r = r0; stage_row = -1; restage = 0;
     town_window_items();
 }
 

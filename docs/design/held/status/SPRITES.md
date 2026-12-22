@@ -140,3 +140,8 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
   Dreamcast `town_block`, props/trees at `ground()`, hedges split, slots reset on a new landform, a debug
   print under `F3_SLOT_DEBUG`), `field3d/f3_field.c` (PS2 slot caps 10,000 triangles / 320 objects;
   Dreamcast 240 objects). The 7.2 stream may change looks freely; heights must stay `hoof_slice_ground`.
+* 2026-12-22 (Claude, Hoof terrain 7.1): `gba/src/main.c` `video_flip` calls `hoof_game_idle(lines_to_flip)`
+  in the Hoof build only (where the first game calls `gba_pslice_idle`): it builds a new landform's rows
+  while more than 48 scanlines remain before the flip. `park_view.c`: a new landform refills the window
+  in stages (none for the park window). Survey Wood (2,1) is built in `town.inc` (a gate in the East
+  Fields south hedge and at the east end of Ferry Lane's street; the SURVEY HUT kit).

@@ -2296,8 +2296,20 @@ void hoof_game_sample(uint32_t buttons)
 
 void hoof_game_tick(uint32_t buttons)
 {
-    /* A new landform finishes two rows a tick (about five seconds), then is logged. */
+    /* A new landform is built a row at a time, then logged: on the GBA in
+     * the wait before each flip that has room (hoof_game_idle), with a row
+     * a tick only if it is still unfinished after ten seconds; elsewhere two
+     * rows a tick (about five seconds). The household starts in the park,
+     * which the landform never touches. */
+#ifdef DOOMO_PLATFORM_GBA
+    static unsigned waiting;
+    int built = hoof_town_terrain_step(0);
+    if (built) waiting = 0;
+    else if (++waiting > 300u) built = hoof_town_terrain_step(1);
+    if (built) {
+#else
     if (hoof_town_terrain_step(2)) {
+#endif
         static unsigned logged;
         if (logged != hoof_town_terrain_generation() && game.terrain_seed) {
             logged = hoof_town_terrain_generation();
@@ -2627,6 +2639,13 @@ void hoof_game_draw(int halfway)
         hoof_studio_draw(&game, portraits, notice_ticks ? notice : NULL);
     }
     else cover();
+}
+
+/* Spare time before a flip: build a row of a new landform while at least
+ * lines_left scanlines (of 228 a vblank) remain. GBA only. */
+void hoof_game_idle(int (*lines_left)(void))
+{
+    while (lines_left() > 48 && !hoof_town_terrain_step(1)) { }
 }
 
 void hoof_game_frame(uint32_t buttons)
