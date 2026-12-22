@@ -21,7 +21,9 @@ CORE_CFLAGS := -m2 -std=c99 -Os -Wall -Wextra -ffunction-sections -fdata-section
                -fno-strict-aliasing -isystem $(NEWLIB_INC) -I$(CORE_INC) $(SAT_DEFS)
 # S3b: the story text packs come from the disc (cd/TEXT.BIN, src/txtload.c), as on the PS1: not linked
 # (and, as on the PS1, the full language tables: src/lang_sat.c links each language's resident table)
-SAT_CORE_SRCS := $(filter-out $(DOOMO_CORE)/gen/text_%.c $(DOOMO_CORE)/gen/map_%.c $(DOOMO_CORE)/gen/lang_tab_%.c,\
+# (and the art: textures, skies and sprites LZ-packed by the PS1's tools/packart.py; src/artcache.c decodes them)
+SAT_CORE_SRCS := $(filter-out $(DOOMO_CORE)/gen/text_%.c $(DOOMO_CORE)/gen/map_%.c $(DOOMO_CORE)/gen/lang_tab_%.c \
+                   $(DOOMO_CORE)/gen/art_data.c,\
                    $(CORE_SRCS))
 CORE_OBJS := $(patsubst $(DOOMO_CORE)/%.c,$(BUILD)/core/%.o,$(SAT_CORE_SRCS))
 # S3b: the maps' cell grids LZ-packed, the PS1's way (ps1/tools/packmaps.py; src/packmaps.c decodes a map when it loads)
@@ -38,6 +40,12 @@ $(BUILD)/core/%.o: $(DOOMO_CORE)/%.c $(CORE_FLAGS_STAMP)
 
 $(PACKED_MAPS) &: $(MAP_SRCS) $(ROOT)/ps1/tools/packmaps.py $(ROOT)/ps1/tools/packart.py
 	python3 -I $(ROOT)/ps1/tools/packmaps.py $(BUILD)/core/packed $(MAP_SRCS)
+PACKED_ART := $(BUILD)/core/packart/art_data_ps1.c $(BUILD)/core/packart/packed_art.c
+CORE_OBJS += $(PACKED_ART:.c=.o)
+$(PACKED_ART) &: $(DOOMO_CORE)/gen/art_data.c $(ROOT)/ps1/tools/packart.py
+	python3 -I $(ROOT)/ps1/tools/packart.py $< $(BUILD)/core/packart >/dev/null
+$(BUILD)/core/packart/%.o: $(BUILD)/core/packart/%.c $(CORE_FLAGS_STAMP)
+	$(SH_CC) $(CORE_CFLAGS) -I$(DOOMO_CORE)/gen -c $< -o $@
 $(BUILD)/core/packed/%.o: $(BUILD)/core/packed/%.c $(CORE_FLAGS_STAMP)
 	$(SH_CC) $(CORE_CFLAGS) -I$(DOOMO_CORE)/gen -c $< -o $@
 

@@ -377,6 +377,7 @@ Each item says what the player sees, what it costs, and how it was checked.
 | Hardware screen effects (`saturn/src/postfx.c`) | Screen shakes, camera zoom-ins, flashes, fades and the palette looks (crayon prologue, sepia photos, hellify, the lilac fountain frame) all show. The software path skipped shakes, zooms and tints, and faded with a checker | Free per pixel: two VDP2 register writes, and 256 colour RAM writes only on the frames an effect changes | Yabause: the crayon prologue (`docs/img/saturn/s3_crayon.png`), the town untinted after it |
 | Story, Talk and help text from the disc (`TEXT.BIN`) | Nothing changes on screen | 485 KB of work RAM saved | Yabause run to HaHaland |
 | Packed maps (`LZMC`) and RLE icons | Nothing changes on screen | About 1.5 MB less in `CART.BIN` | Yabause run to HaHaland |
+| Packed art with a decode cache (`saturn/src/artcache.c`, the PS1's `packart.py`) | Nothing changes on screen (the town matched pixel for pixel) | Textures, skies and sprites: 573 KB -> 170 KB packed. A 160 KB arena keeps decoded frames (dropped and refilled when full) and a 24 KB sky buffer. `CART.BIN` 1.37 MB -> 960 KB | Yabause run to HaHaland; the first-person view (S5) is not reached yet |
 | Sound effects from the disc (`SFX.BIN`, `saturn/src/sfxdisc.c`) and the resident language tables (`saturn/src/lang_sat.c`), both the PS1's way | Spanish shows the short UI strings the PS1 shows; the rest stays English until tables load per scene (as the PS1's L6) | 168 KB less in `CART.BIN` (1.37 MB now) | Yabause run to HaHaland; the jukebox's read of `SFX.BIN` is not yet seen in the emulator |
 
 Rules kept: colour 0 is never rewritten (it is see-through and shows the back
@@ -905,7 +906,7 @@ from its disc (`ps1/tools/packart.py`, `packmaps.py`, the icons' RLE, `sfxbin.py
 2. **Part icons, SFX, roster, languages**: the same pattern, each with its PS1 tool. Part icons **done 2026-12-22**:
    `DOOMO_ICONS_RLE=1` in `SAT_DEFS` (a core switch the PS1 uses; `test_part_icons.c` checks the packed icons unpack to
    the raw ones, also on the big-endian test CPU): CART.BIN 1.73 -> 1.54 MB.
-3. **Art** (816 KB) last, and not the PS1's way alone: `packart.py` works because the PS1 never reads texture pixels
+3. **Art** (816 KB): **done 2026-12-22** with a CPU-side cache (`saturn/src/artcache.c`): packed by the PS1's `packart.py`, the three pixel arrays at virtual addresses (`saturn.ld`), and every software reader asks `sat_art_pix()` / `NAT_PIX()` (`core/native/native.h`, identity on other builds) for the decoded frame. Before that, the plan was: `packart.py` works because the PS1 never reads texture pixels
    on the CPU (its GPU caches decode a frame on a miss), while the Saturn's picture is still the native software
    renderer, which reads every texel from `doomo_art_*`. So the art leaves the cartridge together with S4 / S5's VDP1
    texture caches (decode a frame into VDP1 VRAM on a miss, like the PS1's `vram.c`), or with a CPU-side frame cache

@@ -56,6 +56,9 @@ Update this file with every landing: what landed, the numbers, what is open.
 - **Sound effects and language tables off the cartridge (2026-12-22):** `saturn/src/sfxdisc.c` reads `SFX.BIN`
   (`DOOMO_SFX_ON_DISC`); `saturn/src/lang_sat.c` links the resident language tables, as the PS1. CART.BIN 1.37 MB.
   `saturn/Makefile` now rebuilds the core when its flags change. Same Yabause run to HaHaland.
+- **Art packed, decoded on demand (2026-12-22):** `saturn/src/artcache.c` with the PS1's `packart.py` output;
+  `NAT_PIX()` in `core/native/native.h` (identity elsewhere) wraps the software renderers' reads; the Saturn has its
+  own `plat_image_xform` (the core's weak one reads pixels). CART.BIN 960 KB. Host tests pass; same Yabause run.
 - **Next up:** S3b (art and maps packed the PS1's way and read from the disc, scene families in overlays, then the
   same run with `SAT_CART=none`), the part shapes and the user packs on the big-endian CPU (music waits for S7),
   then S2's harness.
