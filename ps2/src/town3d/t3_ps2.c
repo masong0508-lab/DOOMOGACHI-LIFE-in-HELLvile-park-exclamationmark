@@ -159,9 +159,16 @@ void ps2_town_draw(GSGLOBAL *gs, int new_frame, unsigned hud_tbp, unsigned hud_t
         h3_ad(&pk, H3_TEST, (1u << 16) | (1u << 17));
         h3_ad(&pk, H3_ZBUF, zbuf);
         h3_finish(&pk);
-        if (pk.overflow) { printf("PS2 town: packet overflow\n"); last_used = 0; return; }
-        last_used = pk.used;
-        SyncDCache(packets[current], packets[current] + pk.used);
+        if (pk.overflow) {
+            /* Never a black town for a frame: show the last whole packet again (if there is one),
+             * count it and say so at the 1st, 2nd, 4th ... time. */
+            static unsigned overflows;
+            current ^= 1;
+            if (!(++overflows & (overflows - 1))) printf("PS2 town: packet overflow (%u)\n", overflows);
+        } else {
+            last_used = pk.used;
+            SyncDCache(packets[current], packets[current] + pk.used);
+        }
     }
     if (!last_used) return;
     unsigned refs = (last_used + 0xfffe) / 0xffff;
