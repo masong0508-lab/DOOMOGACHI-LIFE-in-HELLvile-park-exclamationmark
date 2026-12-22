@@ -146,7 +146,7 @@ Owner: "no sprite flicker, lag or glitching can happen again", both games, every
 | Depth sort ties | all | native, GBA, DC: stable sorts with submission order as the tie-break; PS1 ordering table: same-bucket order is submission order | unchanged (deterministic); guarded by the replay tests |
 | GBA OBJ budget (OAM, OBJ VRAM, per-line cycles) | GBA | a billboard without an OBJ is drawn into the canvas (no drop) | unchanged; the GBA flicker replay checks the picture |
 | UI prompt at the edge of reach | all | running past a sign flashed "A Read" for 1-2 frames | shows after 3 steady ticks (8 while moving) |
-| Goal arrow at the picture's edge | all | appeared for 1-2 frames when the goal touched the edge | 10 px hysteresis |
+| Goal arrow at the picture's edge | all | appeared for 1-2 frames when the goal touched the edge | a 10 px band (on the hidden side, so it is drawn no more often than before) and each state holds 8 ticks |
 | Region banner on a border | all | re-rose on every crossing (jumped down and back) | words change in place |
 | PS1 display list (`PRIM_BYTES` 53 KB, shared with VRAM uploads) | PS1 | **silently full on a town's first frame** (sky, image cache and textures uploaded at once): primitives dropped | uploads leave `GFX_DRAW_RESERVE` 20 KB for drawing; a full list prints `gfx: display list full` and `run.py` fails on it |
 | PS2 GS packets | PS2 | town: an overflow drew no town that frame (black); Hoof field: a cut packet could be chained | the last whole frame is shown again; counted and printed |
@@ -191,7 +191,12 @@ targets, walker) is already a stable insertion sort.
   fixes: GBA credits 1, walking: plaza 10-31 blinks from the prompt, banner and arrow; now 0-3, all banner
   slides). PS1 crowd_guard: before, 4 dropped primitives on the plaza's first frame; after, none.
 * Billboard list peak: plaza 38, invaded 46, park 35 of 120.
-* Frame rate (mGBA, `sprite_movement.txt`): plaza day idle 29.8, invaded day idle 28.3, park day idle 29.8 drawn
-  fps (logic 30). PS1 (PCSX-Redux, crowd_guard): 29.75-30.0 fps in every window, worst gap 66.7 ms.
-* Memory: GBA EWRAM +18 B (focus, overflow count, prompt key); PS1 +8 B (76,976 B below the stack top,
+* Frame rate, GBA (mGBA, `sprite_movement.txt`, 18 windows, the same ROM built before (71f6155b) and after):
+  idle windows equal (plaza 29.8/29.8, invaded 28.5/28.3, park 29.8/29.8); moving windows within +-0.4 fps
+  (plaza night running 27.8 -> 28.4, park night running 22.1 -> 21.8); average work the same to 0.2 ms. A
+  first version that kept the goal arrow up longer cost up to 2.7 fps while running (the arrow is drawn pixel
+  by pixel); the band was moved to the hidden side. PS1 (PCSX-Redux, crowd_guard): 29.75-30.0 fps in every
+  window, worst gap 66.7 ms. Dreamcast (Flycast, ow-test with `DCRUN_NO_DROPS=1`): 0 dropped primitives
+  or polygons in every run, no tick over 33.3 ms except fp_island's known loading tick (124 ms).
+* Memory: GBA EWRAM +24 B (.bss 262,760 -> 262,784: focus, overflow count, prompt and arrow state), ROM +296 B; PS1 +8 B (76,976 B below the stack top,
   plan gate 73,728); PS2/DC: none.

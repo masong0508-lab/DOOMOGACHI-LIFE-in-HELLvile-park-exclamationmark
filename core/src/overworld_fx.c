@@ -153,6 +153,8 @@ static Firework fw[4];
 static uint32_t arrow_obj_key;     /* the goal arrow's pulse (draw_compass, clarity C7) */
 static uint8_t arrow_pulse;
 static uint8_t arrow_shown;        /* the goal arrow was drawn last frame (its on-screen test has hysteresis) */
+static uint32_t arrow_since;       /* ow.t when it last appeared or went */
+#define OWFX_ARROW_HOLD 8
 
 void owfx_init(void)
 {
@@ -663,14 +665,14 @@ static void draw_compass(int band)
     int32_t wx, wy, dx, dy;
     int id;
     uint32_t t = doomo_frame_count(), ok;
-    if (ow.visit || story_talking()) { arrow_shown = 0; return; }
+    if (ow.visit || story_talking()) { arrow_shown = 0; arrow_since = ow.t; return; }
     ok = ui_key_str(0, story_objective());
     if (ok != arrow_obj_key) { arrow_obj_key = ok; arrow_pulse = 60; }
     else if (arrow_pulse) arrow_pulse--;
     id = story_target(&map, &tx, &ty);
-    if (map < 0) { arrow_shown = 0; return; }
+    if (map < 0) { arrow_shown = 0; arrow_since = ow.t; return; }
     if (map != ow.map && !(map == MAPID_HAHALAND && ow.map == MAPID_HAHALAND_INVADED) &&
-        !(map == MAPID_HAHALAND_INVADED && ow.map == MAPID_HAHALAND)) { arrow_shown = 0; return; }
+        !(map == MAPID_HAHALAND_INVADED && ow.map == MAPID_HAHALAND)) { arrow_shown = 0; arrow_since = ow.t; return; }
     if (id >= 0) {
         int k = ownpc_find(id);
         if (k >= 0) { wx = ow_npcs[k].x; wy = ow_npcs[k].y; }
@@ -680,13 +682,20 @@ static void draw_compass(int band)
         wy = (int32_t)ty * OW_CELL + OW_CELL / 2;
     }
     owfx_world_to_screen(wx, wy, &sx, &sy);
-    /* on screen: no arrow. A shown arrow stays until the goal is 10 px further in, so a goal at the
-     * edge of the picture (or a walk along it) cannot make the arrow blink on and off. */
+    /* on screen: no arrow. A hidden arrow comes back only once the goal is 10 px further out than
+     * where a shown one goes away, so a goal at the edge of the picture (or a walk along it) cannot
+     * make the arrow blink on and off. (The band is on the hidden side: the arrow is drawn pixel by
+     * pixel, and keeping it up longer cost the GBA up to 2.7 fps while running.) */
     {
-        int in = arrow_shown ? 22 : 12;
-        if (sx > in && sx < sw - in && sy > 30 + in - 12 && sy < sh - 22 - (in - 12)) { arrow_shown = 0; return; }
+        int in = arrow_shown ? 12 : 2, inside = sx > in && sx < sw - in && sy > 30 + in - 12 &&
+                                                sy < sh - 22 - (in - 12);
+        /* and either state holds for OWFX_ARROW_HOLD ticks (a run can cross the band in two frames) */
+        if (inside != !arrow_shown && ow.t - arrow_since >= OWFX_ARROW_HOLD) {
+            arrow_shown = (uint8_t)!inside;
+            arrow_since = ow.t;
+        }
+        if (!arrow_shown) return;
     }
-    arrow_shown = 1;
     dx = sx - sw / 2;
     dy = sy - sh / 2;
     {
