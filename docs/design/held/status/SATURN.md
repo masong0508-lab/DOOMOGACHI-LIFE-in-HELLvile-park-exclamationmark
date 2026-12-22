@@ -68,6 +68,9 @@ Update this file with every landing: what landed, the numbers, what is open.
 - **No RAM cartridge (2026-12-22):** const data after the code in the low work RAM (`DATA.BIN`), the packed art and
   part icons in the sound RAM (`SND.BIN`), every buffer in the high work RAM (56 KB left); the 3D view's clip table
   halved until S5. Yabause with no cartridge: title to the hero pick and HaHaland with its goal.
+- **3D on Jo Engine (2026-12-22):** `saturn/src/view3d_jo.c` draws the first-person view with Jo Engine 2026.13's 3D
+  (VDP1 textured quads in the game's palette); the HUD stays in front. Yabause: the Vape Cellar plays (walk, shoot,
+  hits) at 15-17 fps (emulator), the 2D title at 10 fps; the frame copy uses DMA. Test switches `SAT_BOOT`, `SAT_FPS`.
 - **Next up (was):** S3b (art and maps packed the PS1's way and read from the disc, scene families in overlays, then the
   same run with `SAT_CART=none`), the part shapes and the user packs on the big-endian CPU (music waits for S7),
   then S2's harness.

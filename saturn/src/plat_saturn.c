@@ -6,6 +6,7 @@
  * redraws every frame in full: correct, and the place to win speed later (S9).
  * Saves (S8) and sound (S7) are placeholders that fail cleanly or stay silent. */
 #include <string.h>
+#include <jo/jo.h>
 #include "sat.h"
 #include "native.h"
 #include "doomo/plat_ext.h"
@@ -22,9 +23,32 @@ static uint32_t ticks;
 int plat_screen_w(void) { return SAT_W; }
 int plat_screen_h(void) { return SAT_H; }
 
-void plat_begin_frame(void) { sat_postfx_begin(); }
+void plat_begin_frame(void) {
+    sat_fb_present_wait(); sat_postfx_begin(); }
+#ifdef SAT_SHOW_FPS
+/* a test build only (make SAT_FPS=1): the frames drawn per second (counted against the VBLANKs, so the emulator's own
+ * speed does not count) in the top left corner, and the 3D view's polygons */
+static void fps_meter(void)
+{
+    static unsigned last_vb, frames, shown;
+    unsigned vb = jo_core_get_vblank_count();
+    char buf[24];
+    frames++;
+    if (vb - last_vb >= 60) {
+        shown = frames * 60u * 10u / (vb - last_vb);
+        frames = 0;
+        last_vb = vb;
+    }
+    jo_sprintf(buf, "%u.%u fps", shown / 10u, shown % 10u);
+    plat_text_outline(2, 26, buf, PAL_WHITE, PAL_BLACK);
+}
+#else
+static void fps_meter(void) {}
+#endif
+
 void plat_end_frame(void)
 {
+    fps_meter();
     sat_fb_present();
     sat_postfx_apply();
     ticks++;
