@@ -126,6 +126,14 @@ SECTIONS {
         . = ALIGN(16);
         __sat_data_end = . ;
     }
+    /* buffers kept in the low work RAM after the const data (not on the disc: zeroed at start, sat_lw_bss_clear) */
+    .sat_lwbss ALIGN(__sat_data_end, 16) (NOLOAD) :
+    {
+        __sat_lwbss_start = . ;
+        *(.sat_lwbss .sat_lwbss.*)
+        . = ALIGN(16);
+        __sat_lwbss_end = . ;
+    }
     /DISCARD/ :
     {
         *(.comment)
@@ -134,5 +142,5 @@ SECTIONS {
     }
 }
 ASSERT(__jo_work_end <= 0x060FBC00, "Program too big: the program and the engine work area overlap the stack at 0x060FBC00")
-ASSERT(__sat_data_end <= 0x00300000, "saturn: the overlay slot, core code and const data are over the low work RAM's 1 MB")
+ASSERT(__sat_lwbss_end <= 0x00300000, "saturn: the overlay slot, core code and const data are over the low work RAM's 1 MB")
 ASSERT(__sat_snd_end <= 0x25A80000, "saturn: the tables in the sound RAM are over its last 384 KB")
