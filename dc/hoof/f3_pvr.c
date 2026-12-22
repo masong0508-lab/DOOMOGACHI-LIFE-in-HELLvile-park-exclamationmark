@@ -172,19 +172,22 @@ void f3b_upload(int id, unsigned w, unsigned h, const uint32_t *rgba)
  * (1 + (i%16)/16), i.e. at distance FAR_DEPTH / that. The PS2 field fogs
  * linearly from 330 to 1400 units, up to 215/255. */
 #define FOG_FAR 2048.0f
+static float fog_start = 330.0f, fog_end = 1400.0f;
 static void fog_init(void)
 {
     float table[129];
     for (int i = 0; i <= 128; ++i) {
         float z = (float)(1u << (i >> 4)) * (1.0f + (float)(i & 15) / 16.0f);
         float d = FOG_FAR / z;
-        float f = (d - 330.0f) / (1400.0f - 330.0f);
+        float f = (d - fog_start) / (fog_end - fog_start);
         f = f < 0 ? 0 : f > 1 ? 1 : f;
         table[i] = f * 215.0f / 255.0f;
     }
     pvr_fog_far_depth(FOG_FAR);
-    /* KOS scales the table by the fog colour's alpha: set it first. */
-    pvr_fog_table_color(1.0f, 0.77f, 0.84f, 0.90f);
+    /* KOS scales the table by the fog colour's alpha: set it first (the
+     * colour itself is set again every frame in dc_f3_list). */
+    const uint8_t *c = f3_fog_rgb(f3_last_view.dusk);
+    pvr_fog_table_color(1.0f, c[0] / 255.0f, c[1] / 255.0f, c[2] / 255.0f);
     pvr_fog_table_custom(table);
 }
 
@@ -425,7 +428,15 @@ void f3b_vert(const F3Vert *v)
 
 void f3b_fog(const uint8_t rgb[3])
 {
-    (void)rgb;                 /* set once per frame in dc_f3_list */
+    (void)rgb;                 /* the colour is set once per frame in dc_f3_list */
+    /* The day's weather moves the fog in (mist) or out (town.h, f3_fog_range):
+     * rebuild the table only when the distances change. */
+    float start, end;
+    f3_fog_range(&start, &end);
+    if (start != fog_start || end != fog_end) {
+        fog_start = start; fog_end = end;
+        fog_init();
+    }
 }
 
 void f3b_frame_end(void) { flush_held(); }

@@ -1464,6 +1464,7 @@ static void fog_for_weather(void)
     FOG_END = w == HOOF_WEATHER_FOG ? 620.0f : w == HOOF_WEATHER_RAIN ? 1150.0f : 1400.0f;
 }
 const uint8_t *f3_fog_rgb(int dusk) { fog_for_weather(); return fog_rgb[dusk ? 1 : 0]; }
+void f3_fog_range(float *start, float *end) { fog_for_weather(); *start = FOG_START; *end = FOG_END; }
 
 typedef struct { float vx, vy, d, u, v; uint8_t c[4]; } CV;
 
