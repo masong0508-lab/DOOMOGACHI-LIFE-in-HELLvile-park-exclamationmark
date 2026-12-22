@@ -123,7 +123,7 @@ uint32_t hoof_town_hash(int x, int y);
  * and keeps its own hours. Busy streets have more walkers, busy hours
  * more out, the night few. A kid walker only goes out by day, at the side
  * of a grown-up walker (the cute filter: docs/sequel/OPEN_WORLD.md 7.2). */
-enum { HOOF_LIFE_WALKERS = 62 };
+enum { HOOF_LIFE_WALKERS = 68, HOOF_LIFE_MASK_WORDS = (HOOF_LIFE_WALKERS + 31) / 32 };
 typedef struct {
     int16_t x, y;      /* town units, feet */
     uint8_t dir;       /* 0 south, 1 west, 2 east, 3 north (pose rows) */
@@ -140,7 +140,7 @@ int hoof_life_walker(unsigned i, HoofWalker *out);
 unsigned hoof_life_out_count(void);             /* walkers out now */
 /* The walkers out now as bits (cached per minute), and a walker's place
  * once the mask says it is out (no second check). */
-void hoof_life_out_mask(uint32_t mask[2]);
+void hoof_life_out_mask(uint32_t mask[HOOF_LIFE_MASK_WORDS]);
 int hoof_life_walker_out(unsigned i, HoofWalker *out);
 /* Walkers are listed route by route. Does route r meet the box x0..x1,
  * y0..y1? (its bounds: cheap, so a renderer skips far routes whole) */
