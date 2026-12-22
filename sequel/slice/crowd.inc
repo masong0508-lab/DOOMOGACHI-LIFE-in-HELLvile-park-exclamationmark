@@ -280,6 +280,14 @@ static void crowd_lost(void)
 
 static void crowd_prepare(int x, int y, int evening)
 {
+#ifdef DOOMO_PLATFORM_GBA
+    /* The GBA works the crowd out on every other frame (its steps at
+     * 15 Hz) and draws the same list in between: the town's frames with
+     * the terrain's hills have no room for it every frame. A scratch taken
+     * meanwhile empties the list. */
+    static unsigned half;
+    if ((++half & 1u) && crowd_mem && scene_scratch_mine(CROWD_TAG)) return;
+#endif
     crowd_memory();
     crowd_cast();
     ++crowd_frame;

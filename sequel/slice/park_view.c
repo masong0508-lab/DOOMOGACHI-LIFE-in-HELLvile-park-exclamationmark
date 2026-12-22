@@ -2017,7 +2017,9 @@ static void crowd_figure(unsigned figure)
     if (w < 2 || h < 3) return;
     Point feet = project(c->x,c->y,hoof_slice_ground(c->x,c->y));
     if (feet.x+w/2 < 0 || feet.x-w/2 >= WIDTH || feet.y <= TOP || feet.y-h >= BOTTOM) return;
+#ifndef DOOMO_PLATFORM_GBA
     if (depth < 330) contact_shadow(c->x,c->y,7,3);
+#endif
     if (w == 16 && h == 24) { plat_image(feet.x-8,feet.y-24,src,1,c->flip ? IMG_FLIPX : 0,0); return; }
     if (CROWD_BUFFERS == 1 || fit[k].image.w != w || fit[k].image.h != h || fit[k].source != src->uid) {
         uint8_t column[16];

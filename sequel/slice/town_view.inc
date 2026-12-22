@@ -403,7 +403,12 @@ static void town_life_frame(void)
 static void town_life_row(int row, int west, int east)
 {
     WINDOW_ORIGIN;
+#ifndef DOOMO_PLATFORM_GBA
+    /* The GBA's town frames have no room left with the terrain's hills. */
     if (life_view.town) life_verges(row,west,east);
+#else
+    (void)life_verges;
+#endif
     if (life_view.rain) life_puddles(row,west,east);
     if (row == 28 && wr <= 28 && wr + WIN_H > 28 && wc < 24) {      /* moored at the ferry landing and the slip */
         life_boat(17*CELL+16, 28*CELL+30, camera_y-28*CELL-30);
