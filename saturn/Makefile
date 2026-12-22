@@ -95,7 +95,13 @@ game.elf: $(CORE_OBJS)
 # The overlay report (docs/SATURN.md S3b): the PS1's planner on an analysis copy of the core, built with the same
 # flags plus -fdump-ipa-cgraph (saturn/tools/ovl_plan_sh.py: the call graph says which addresses are taken).
 RELAX := $(BUILD)/relax
-RELAX_OBJS := $(patsubst $(BUILD)/%,$(RELAX)/%,$(CORE_OBJS)) $(RELAX)/ovl_root.o
+# (saturn/src too, compiled without -flto: what the platform calls in the core stays resident)
+RELAX_OBJS := $(patsubst $(BUILD)/%,$(RELAX)/%,$(CORE_OBJS)) $(RELAX)/ovl_root.o \
+              $(patsubst $(SAT)/src/%.c,$(RELAX)/plat/%.o,$(sort $(wildcard $(SAT)/src/*.c)))
+$(RELAX)/plat/%.o: $(SAT)/src/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $< $(filter-out -flto,$(DFLAGS) $(CCFLAGS) $(_CCFLAGS)) -O2 -ffunction-sections -fdata-sections \
+	    -fdump-ipa-cgraph -o $@
 $(RELAX)/core/%.o: $(DOOMO_CORE)/%.c $(CORE_FLAGS_STAMP)
 	@mkdir -p $(dir $@)
 	$(SH_CC) $(CORE_CFLAGS) -fdump-ipa-cgraph -c $< -o $@
@@ -111,6 +117,18 @@ $(RELAX)/ovl_root.o: $(SAT)/tools/ovl_root.c
 .PHONY: ovl-report
 ovl-report: $(PACKED_MAPS) $(PACKED_ART) $(RELAX_OBJS)
 	python3 -I $(SAT)/tools/ovl_plan_sh.py --readelf readelf --report $(RELAX_OBJS)
+# the plan itself: saturn.ld INCLUDEs build/ovl_slot.ld, overlay.c reads build/ovl_table.c's scene table
+$(BUILD)/ovl_slot.ld $(BUILD)/ovl_table.c &: $(PACKED_MAPS) $(PACKED_ART) $(RELAX_OBJS) $(SAT)/tools/ovl_plan_sh.py \
+                                            $(ROOT)/ps1/tools/ovl_plan.py
+	python3 -I $(SAT)/tools/ovl_plan_sh.py --readelf readelf --sat-ld $(BUILD)/ovl_slot.ld \
+	    --out-c $(BUILD)/ovl_table.c $(RELAX_OBJS) > $(BUILD)/ovl_plan.log
+$(BUILD)/ovl_table.o: $(BUILD)/ovl_table.c
+	$(SH_CC) $(CORE_CFLAGS) -c $< -o $@
+game.elf: $(BUILD)/ovl_slot.ld $(BUILD)/ovl_table.o
+LIBS += $(BUILD)/ovl_table.o
+cd/OVL.BIN: game.elf $(SAT)/tools/ovl_pack_sat.py
+	python3 -I $(SAT)/tools/ovl_pack_sat.py $(SAT_OBJCOPY) game.elf $@
+game.iso: cd/OVL.BIN
 
 # The RAM ledger. saturn.ld stops a link that does not fit (its ASSERTs); `make measure` links with a copy of it
 # without those checks, only to read the map.

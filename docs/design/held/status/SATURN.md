@@ -62,6 +62,9 @@ Update this file with every landing: what landed, the numbers, what is open.
 - **Overlay plan measured (2026-12-22):** `saturn/tools/ovl_plan_sh.py` (the PS1's planner on SH-2 objects; calls
   told from kept addresses by the compiler's call graph) and `make -C saturn ovl-report`: 804 KB resident, 1,225 KB
   in 19 overlay groups, a 141 KB slot. Not wired into the link yet.
+- **Overlays in the build (2026-12-22):** `build/ovl_slot.ld` + `build/ovl_table.c` from the plan on every build,
+  `cd/OVL.BIN` (`saturn/tools/ovl_pack_sat.py`), `saturn/src/overlay.c` loads a scene's group into the 140 KB slot.
+  Yabause: title to the hero pick and HaHaland as before. High work RAM 493 KB free; CART.BIN 719 KB.
 - **Next up:** S3b (art and maps packed the PS1's way and read from the disc, scene families in overlays, then the
   same run with `SAT_CART=none`), the part shapes and the user packs on the big-endian CPU (music waits for S7),
   then S2's harness.

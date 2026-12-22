@@ -1,10 +1,10 @@
-/* saturn/tools/ovl_root.c - for the overlay report only (saturn/Makefile `ovl-report`): what saturn/src's jo_main
- * calls in the core, as one main() that ovl_plan.py can start its walk from. Never linked into the game. */
-void doomo_init(void);
-void doomo_frame(void);
+/* saturn/tools/ovl_root.c - for the overlay plan only (saturn/Makefile `ovl-report`): Jo Engine's main() calls the
+ * game's jo_main() (saturn/src/main.c), which the planner also reads (an analysis copy of saturn/src), so its walk
+ * starts where the console's does. Never linked into the game. */
+void jo_main(void);
 
 int main(void)
 {
-    doomo_init();
-    for (;;) doomo_frame();
+    jo_main();
+    return 0;
 }

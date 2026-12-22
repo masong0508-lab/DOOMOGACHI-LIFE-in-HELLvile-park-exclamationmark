@@ -19,4 +19,7 @@ int      sat_regions_load(const char **why);  /* LOW.BIN and CART.BIN from the d
 const uint8_t *sat_art_pix(const uint8_t *p);
 void sat_art_stats(uint32_t *decodes, uint32_t *drops);
 
+int      sat_overlay_init(const char **why);   /* OVL.BIN's header: the scene overlay groups (overlay.c) */
+uint32_t sat_overlay_loads(void);
+
 #endif

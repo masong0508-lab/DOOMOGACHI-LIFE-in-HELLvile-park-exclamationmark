@@ -347,7 +347,17 @@ group sets a **141 KB slot** (studio; then the house 125 KB, story 104 KB, free 
 the slot, the core needs about 945 KB instead of 2.4 MB. Add about 960 KB of zeroed buffers (or about 720 KB once
 S5's renderer replaces the 3D view's clip table) and Jo Engine, and the game fits the 2 MB of work RAM.
 
-Next steps for overlays, in order: (1) `--out-ld` / `--out-c` from the same tool into `saturn.ld` (one OVERLAY slot
+**Overlays done (2026-12-22).** `saturn/Makefile` plans them on every build (`build/ovl_slot.ld`, INCLUDEd first by
+`saturn.ld`; `build/ovl_table.c`, the scene table), `saturn/tools/ovl_pack_sat.py` writes `cd/OVL.BIN` (19 groups,
+1.24 MB, raw sectors, a big-endian header), and `saturn/src/overlay.c` reads a scene's group into the 140 KB slot at
+0x00200000 before its entry points run (`plat_scene_code`), then purges the CPU cache. The house's parts are inside
+the house group. Same Yabause run to HaHaland. Now: boot image 125 KB, high work RAM 493 KB free (was 107), `LOW.BIN`
+377 KB after the slot, `CART.BIN` 719 KB, the cartridge's zeroed buffers 589 KB.
+
+What is left for no cartridge: 719 KB of const data and 589 KB of zeroed buffers against about 1 MB free in the two
+work RAMs. The 3D view's clip table (240 KB) and a smaller art arena close most of the gap.
+
+The steps were: (1) `--out-ld` / `--out-c` from the same tool into `saturn.ld` (one OVERLAY slot
 in the low work RAM) and a scene table; (2) `saturn/src/overlay.c` from `ps1/src/overlay.c` (load a group from
 `OVL.BIN` with `jo_fs`, then `jo_cpu_cache_purge()`; `plat_scene_code()` loads before a scene's entry points);
 (3) `OVL.BIN` from the ELF with `ps1/tools/ovl_pack.py`; (4) the Yabause run to HaHaland, then without the cartridge.

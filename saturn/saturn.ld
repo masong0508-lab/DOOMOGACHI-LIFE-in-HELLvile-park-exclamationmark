@@ -23,6 +23,9 @@ _doomo_art_sky_pix = 0x0C800000;
 _doomo_art_spr_pix_v = 0x0D000000;
 
 SECTIONS {
+    /* S3b: the scene overlay slot at the start of the low work RAM (generated: saturn/tools/ovl_plan_sh.py). First,
+    ** so its input sections are matched before the patterns below. */
+    INCLUDE build/ovl_slot.ld
     JO_START 0x06004000 : {
         ___Start = .;
         KEEP(*(JO_START))
@@ -111,7 +114,7 @@ SECTIONS {
     }
 
     /* ---- regions read from the disc at boot (saturn/src/regions.c) ---- */
-    .sat_low 0x00200000 :
+    .sat_low ALIGN(__ovl_slot_end, 16) :
     {
         __sat_low_start = . ;
         */build/core/*(.text .text.*)
