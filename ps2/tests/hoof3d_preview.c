@@ -94,6 +94,10 @@ int main(int argc, char **argv)
         /* Phase 3: Survey Wood. */
         {"survey-wood", 59*64+32, 25*64, 0, FREE_WALK, 0, 0, 0},
         {"survey-hut", 65*64, 31*64+32, 0, FREE_WALK, 0, 40, 0},
+        /* Phase 4: the river row. */
+        {"riverside", 13*64+32, 40*64+32, 0, FREE_WALK, 0, 0, 0},
+        {"mill-bridge", 36*64+32, 44*64+32, 0, FREE_WALK, 0, 0, 0},
+        {"far-bank", 62*64, 50*64+32, 0, FREE_WALK, 0, 0, 0},
     };
     const char *out = argc > 1 ? argv[1] : ".";
     /* HOOF_SEED (hex): preview a save's landform (OPEN_WORLD.md 7.1). */

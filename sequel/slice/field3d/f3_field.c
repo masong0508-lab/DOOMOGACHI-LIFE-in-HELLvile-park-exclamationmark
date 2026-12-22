@@ -758,10 +758,9 @@ static void tree(float x, float y, float z, int variation)
     }
 }
 
-static void hedge(int west, int east, int row)
+static void hedge_at(int west, int east, int row, float z)
 {
     float l = west*CELL + 2, r = (east+1)*CELL - 2, back = row*CELL + 3, front = back + CELL - 6;
-    float z = (float)hoof_slice_ground(west*CELL, row*CELL);
     begin_object(O_TREE, l, back, r, front, z + 14);
     material(F3T_LEAF, M_OPAQUE, RAMP(GRASS,3), 32);
     base_z = z;
@@ -772,6 +771,10 @@ static void hedge(int west, int east, int row)
     quad_n((P3){l,front-3,z+9}, (P3){r,front-3,z+9}, (P3){r,front-9,z+15}, (P3){l,front-9,z+15}, 0, 0.7f, 0.7f);
     quad_n((P3){l,back+3,z+9}, (P3){r,back+3,z+9}, (P3){r,back+9,z+15}, (P3){l,back+9,z+15}, 0, -0.7f, 0.7f);
     quad_n((P3){l,back+9,z+15}, (P3){r,back+9,z+15}, (P3){r,front-9,z+15}, (P3){l,front-9,z+15}, 0, 0, 1);
+}
+static void hedge(int west, int east, int row)
+{
+    hedge_at(west, east, row, (float)hoof_slice_ground(west*CELL, row*CELL));
 }
 
 /* Window centres, for the warm halos at dusk. */

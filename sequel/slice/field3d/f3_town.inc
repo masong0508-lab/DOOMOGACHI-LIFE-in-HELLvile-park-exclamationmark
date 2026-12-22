@@ -65,11 +65,11 @@ static int town_tex(char t)
 }
 
 /* One quad over cells col..end of a row (flat ground). */
-static void town_flat(int col, int end, int row)
+static void town_flat(int col, int end, int row, int z)
 {
     char t = tile[row][col];
     float x0 = col*CELL, x1 = (end+1)*CELL, y0 = row*CELL, y1 = y0 + CELL;
-    town_object(O_GROUND, x0, y0, x1, y1, 0);
+    town_object(O_GROUND, x0, y0, x1, y1, (float)z);
     CULL_UP();
     int tex = town_tex(t);
     material(tex, M_OPAQUE, tex == F3T_GRASS ? RAMP(BONE,7) : town_paint(t), tex == F3T_GRASS ? 56 : 64);
@@ -77,7 +77,7 @@ static void town_flat(int col, int end, int row)
     WV v[4];
     for (int k = 0; k < 4; ++k) {
         float x = (k == 1 || k == 2) ? x1 : x0, y = k >= 2 ? y1 : y0;
-        v[k] = vert(x, y, 0, x / uv_scale, y / uv_scale, up, ground_ao(x, y) * tint_noise(x, y));
+        v[k] = vert(x, y, (float)z, x / uv_scale, y / uv_scale, up, ground_ao(x, y) * tint_noise(x, y));
     }
     emit_tri(&v[0], &v[1], &v[2]);
     emit_tri(&v[0], &v[2], &v[3]);
@@ -141,11 +141,17 @@ static void town_block(int col, int row, char t)
 #endif
 
 /* A cell the save's landform raises at any corner (town.h terrain). */
+/* A town cell on the save's hills: sloped (its corners differ), or a level
+ * plateau (all four at one height, drawn flat at that height in runs). */
+static int plateau_z(int col, int row)
+{
+    return hoof_town_corner_relief(col, row);
+}
 static int hilly(int col, int row)
 {
-    int x = col * CELL, y = row * CELL;
-    return hoof_town_relief(x, y) || hoof_town_relief(x + CELL - 1, y) ||
-           hoof_town_relief(x, y + CELL - 1) || hoof_town_relief(x + CELL - 1, y + CELL - 1);
+    int a = hoof_town_corner_relief(col, row);
+    return a != hoof_town_corner_relief(col + 1, row) || a != hoof_town_corner_relief(col, row + 1) ||
+           a != hoof_town_corner_relief(col + 1, row + 1);
 }
 
 static void town_terrain(void)
@@ -215,16 +221,16 @@ static void town_terrain(void)
                 ++col;
                 continue;
             }
-            int end = col;
+            int end = col, z = plateau_z(col, row);
             while (end + 1 < span_c1 && end - col < 3 && tile[row][end+1] == t && town_cell(end+1, row) &&
-                   !hilly(end + 1, row)) {
+                   !hilly(end + 1, row) && plateau_z(end + 1, row) == z) {
                 int wet = 0;
                 for (int dr = -1; dr <= 1; ++dr) for (int dc = -1; dc <= 1; ++dc)
                     if (lakeish(tile_at(end + 1 + dc, row + dr))) wet = 1;
                 if (wet) break;
                 ++end;
             }
-            town_flat(col, end, row);
+            town_flat(col, end, row, z);
             col = end + 1;
         }
     /* The Mere's surface over runs of open water and decks. */
@@ -278,12 +284,26 @@ static void town_hedges(void)
                 ++col;
                 continue;
             }
+            /* A hedge run on the hills goes on while its ground stays
+             * within one four-unit step; it stands on the lowest (the
+             * ground hides the rest of its foot). */
             int end = col;
-            /* A hedge run keeps one height: hills split it. */
-            while (end + 1 < span_c1 && town_cell(end + 1, row) && tile[row][end+1] == '#' &&
-                   hoof_slice_ground((end + 1) * CELL, row * CELL) == hoof_slice_ground(col * CELL, row * CELL) &&
-                   hoof_slice_ground((end + 2) * CELL - 1, (row + 1) * CELL - 1) == hoof_slice_ground(col * CELL, row * CELL)) ++end;
-            hedge(col, end, row);
+            int lo = hoof_slice_ground(col * CELL, row * CELL), hi = lo;
+            {
+                int g = hoof_slice_ground((col + 1) * CELL - 1, (row + 1) * CELL - 1);
+                if (g < lo) lo = g;
+                if (g > hi) hi = g;
+            }
+            while (end + 1 < span_c1 && town_cell(end + 1, row) && tile[row][end+1] == '#') {
+                int g0 = hoof_slice_ground((end + 1) * CELL, row * CELL);
+                int g1 = hoof_slice_ground((end + 2) * CELL - 1, (row + 1) * CELL - 1);
+                int nlo = lo < g0 ? lo : g0, nhi = hi > g0 ? hi : g0;
+                if (g1 < nlo) nlo = g1;
+                if (g1 > nhi) nhi = g1;
+                if (nhi - nlo > 4) break;
+                lo = nlo; hi = nhi; ++end;
+            }
+            hedge_at(col, end, row, (float)lo);
             for (int t = col; t <= end; ++t)
                 if ((t + row) % 4 == 0) {
 #ifdef F3_LOD

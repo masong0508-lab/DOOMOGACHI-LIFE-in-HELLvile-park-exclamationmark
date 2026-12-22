@@ -130,6 +130,7 @@ char hoof_slice_tile(unsigned x, unsigned y);
 /* Shared world coordinates for interaction sites and the field camera. */
 int hoof_slice_anchor(HoofSlicePlace place, int *x, int *y);
 int hoof_slice_ground(int x, int y);
+int hoof_slice_corner_ground(int c, int r);
 
 /* Exact size, non-overlapping buffers. Encoding does not advance live generation.
  * Decoding commits only after verifying the complete envelope and its joins. */

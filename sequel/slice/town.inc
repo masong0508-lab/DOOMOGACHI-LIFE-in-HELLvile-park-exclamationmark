@@ -43,10 +43,10 @@ static const char mere[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
     "#,,,w~~~~~~~~w~~~~w~,,,#",
     "#,,,=,,,,,,,,=,,,,=,,,,#",
     "#=======================",
-    "#.BBBBB..BBB..T..BBBB..#",
-    "#.BBBBB..BBB.....BBBB..#",
-    "#.BBBBB.....T..........#",
-    "########################"
+    "#.BBBBB..BBB.=T..BBBB..#",
+    "#.BBBBB..BBB.=...BBBB..#",
+    "#.BBBBB.....T=.........#",
+    "#############=##########"
 };
 
 /* (1,1) Ferry Lane and (2,0) East Fields (phase 2): the promenade runs on
@@ -69,9 +69,9 @@ static const char ferry_lane[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
     ".======================#",
     "=rrrrrrrrrrrrrrrrrrrrrr=",
     ".======================#",
-    "..BBB..BBB...BBB..BBB..#",
-    "..BBB..BBB.T.BBB..BBB..#",
-    "########################"
+    "..BBB..BBB..=BBB..BBB..#",
+    "..BBB..BBB.T=BBB..BBB..#",
+    "############=###########"
 };
 static const char east_fields[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
     "########################",
@@ -112,14 +112,82 @@ static const char survey_wood[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
     "....T......:...BBBB...T#",
     "...........:...====....#",
     "=::::::::::::::::::::::#",
-    ".....T........T......T.#",
-    "..T.........T....T.....#",
-    "........T...........T..#",
-    "########################"
+    ".....T.....:..T......T.#",
+    "..T........:T....T.....#",
+    "........T..:........T..#",
+    "###########:############"
 };
 
+/* (0,2) The River (phase 4): the riverside road from a gate in the Mere's
+ * south hedge, the wash house and its river steps, the ferry crossing (a
+ * jetty each bank), the south bank path. The river runs the whole row. */
+static const char river_row[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
+    "#############=##########",
+    "#..BBBBB.....=......T..#",
+    "#..BBBBB.....=..T......#",
+    "#..====......=.........#",
+    "#=======================",
+    "#,,,==,,,,,,,,,,,,,,,,,,",
+    "#,,,==,,,,,,,,,,,w,,,,,,",
+    "~~~~ww~~~~~~~~~~~w~~~~~~",
+    "~~~~ww~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~w~~~~~~",
+    "#,,,,,,,,,,,,,,,,w,,,,,,",
+    "#,,,,,,,,,,,,,,,,:,,,,,,",
+    "#................:......",
+    "#..T....::::::::::::::::",
+    "#.....T.......T......T.#",
+    "#..T.......T.......T...#",
+    "########################"
+};
+/* (1,2) Mill Bridge: the plank bridge over the river from a gate in Ferry
+ * Lane's south hedge, the mill and its race under the road. */
+static const char mill_bridge[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
+    "############=###########",
+    "............=.BBBBB.~~.#",
+    "..T.........=.BBBBB.~~.#",
+    "............=.BBBBB.~~.#",
+    "====================ww==",
+    ",,,,,,,,,,,,w,,,,,,,~~,,",
+    ",,,,,,,,,,,,w,,,,,,,~~,,",
+    "~~~~~~~~~~~~w~~~~~~~~~~~",
+    "~~~~~~~~~~~~w~~~~~~~~~~~",
+    "~~~~~~~~~~~~w~~~~~~~~~~~",
+    "~~~~~~~~~~~~w~~~~~~~~~~~",
+    ",,,,,,,,,,,,w,,,,,,,,,,,",
+    ",,,,,,,,,,,,:,,,,,,,,,,,",
+    "............:...........",
+    "::::::::::::::::::::::::",
+    "..T......T.......T....T.",
+    ".....T.......T......T...",
+    "########################"
+};
+/* (2,2) Far Bank: the road ends at the town's east hedge; the boat shed and
+ * the disused landing (broken planks); a path from Survey Wood's south
+ * gate; open ground on the south bank, where the landform rises. */
+static const char far_bank[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
+    "###########:############",
+    "...........:...........#",
+    "..T........:.....T.....#",
+    "...........:...........#",
+    "=======================#",
+    ",,,,,,,,,,,,,,,,,BBBB,,#",
+    ",,,,,,,,,,,,,,,,,BBBB,,#",
+    "~~~~~~~~~~~~~ww~~~~~~~~#",
+    "~~~~~~~~~~~~~w~w~~~~~~~#",
+    "~~~~~~~~~~~~~~~~~~~~~~~#",
+    "~~~~~~~~~~~~~~~~~~~~~~~#",
+    ",,,,,,,,,,,,,,,,,,,,,,,#",
+    ",,,,,,,,,,,,,,,,,,,,,,,#",
+    ".....................T.#",
+    "::::::::::::.....T.....#",
+    "...T.......T........T..#",
+    "......T........T.......#",
+    "########################"
+};
 static const char (*const chunks[HOOF_DISTRICTS])[HOOF_CHUNK_W + 1] = {
-    district, market_row, east_fields, mere, ferry_lane, survey_wood, NULL, NULL, NULL
+    district, market_row, east_fields, mere, ferry_lane, survey_wood, river_row, mill_bridge, far_bank
 };
 static const char *const district_names[HOOF_DISTRICTS] = {
     "UNITED PARK", "MARKET ROW", "EAST FIELDS", "THE MERE", "FERRY LANE",
@@ -156,6 +224,10 @@ static const HoofKit kit[] = {
     {58,  8, 5, 4, 1, HOOF_WALL_TIMBER,  HOOF_ROOF_GREEN, HOOF_KIT_HOUSE,   0,  5, 1, NULL},
     /* Survey Wood: the survey hut in its clearing. */
     {63, 28, 4, 2, 1, HOOF_WALL_TIMBER,  HOOF_ROOF_GREEN, HOOF_KIT_HOUSE,   0,  4, 1, "SURVEY HUT"},
+    /* The river row: the wash house, the mill, the boat shed. */
+    { 3, 37, 5, 2, 1, HOOF_WALL_PLASTER, HOOF_ROOF_TILE,  HOOF_KIT_HOUSE,   0,  4, 1, "WASH HOUSE"},
+    {38, 37, 5, 3, 2, HOOF_WALL_STONE,   HOOF_ROOF_SLATE, HOOF_KIT_HALL,    0,  4, 1, "MILL"},
+    {65, 41, 4, 2, 1, HOOF_WALL_TIMBER,  HOOF_ROOF_GREEN, HOOF_KIT_HOUSE,   1,  4, 1, "BOAT SHED"},
 };
 
 #define P(x, y, k, f) {(uint16_t)(x), (uint16_t)(y), (uint8_t)(k), (uint8_t)(f)}
@@ -190,6 +262,10 @@ static const HoofProp props[] = {
     /* Phase 3 gates: East Fields south, Ferry Lane east, into Survey Wood. */
     P(59*64-4, 17*64+32, HOOF_PROP_GATEPOST, 0), P(60*64+4, 17*64+32, HOOF_PROP_GATEPOST, 0),
     P(47*64+32, 31*64-4, HOOF_PROP_GATEPOST, 0), P(47*64+32, 32*64+4, HOOF_PROP_GATEPOST, 0),
+    /* Phase 4 gates into the river row: from the Mere, Ferry Lane and Survey Wood. */
+    P(13*64-4, 35*64+32, HOOF_PROP_GATEPOST, 0), P(14*64+4, 35*64+32, HOOF_PROP_GATEPOST, 0),
+    P(36*64-4, 35*64+32, HOOF_PROP_GATEPOST, 0), P(37*64+4, 35*64+32, HOOF_PROP_GATEPOST, 0),
+    P(59*64-4, 35*64+32, HOOF_PROP_GATEPOST, 0), P(60*64+4, 35*64+32, HOOF_PROP_GATEPOST, 0),
 };
 #undef P
 
@@ -317,6 +393,11 @@ static const char *town_place_at(int x, int y)
     if (d == HOOF_DISTRICT_FERRY_LANE && t == ',') return "ALLOTMENTS";
     if (d == HOOF_DISTRICT_EAST_FIELDS && t == ':') return "FARM LANE";
     if (d == HOOF_DISTRICT_SURVEY_WOOD && t == ':') return "WOOD PATH";
+    if (d >= HOOF_DISTRICT_RIVER && t == '=' && y / HOOF_TOWN_CELL == 40) return "RIVERSIDE";
+    if (d == HOOF_DISTRICT_RIVER && t == 'w') return x / HOOF_TOWN_CELL < 10 ? "RIVER STEPS" : "FERRY CROSSING";
+    if (d == HOOF_DISTRICT_MILL_BRIDGE && t == 'w') return x / HOOF_TOWN_CELL >= 44 ? "MILL RACE" : "MILL BRIDGE";
+    if (d == HOOF_DISTRICT_FAR_BANK && t == 'w') return "OLD LANDING";
+    if (d >= HOOF_DISTRICT_RIVER && t == ':' && y / HOOF_TOWN_CELL == 50) return "BANK PATH";
     if (d == HOOF_DISTRICT_EAST_FIELDS && y / HOOF_TOWN_CELL == 15 && x / HOOF_TOWN_CELL >= 61) return "SURVEY LINE";
     return district_names[d];
 }
@@ -513,6 +594,13 @@ int hoof_town_relief(int x, int y)
     int a = relief[cy][cx], b = relief[cy][cx + 1], c = relief[cy + 1][cx], d = relief[cy + 1][cx + 1];
     if (!(a | b | c | d)) return 0;
     return ((a * (64 - fx) + b * fx) * (64 - fy) + (c * (64 - fx) + d * fx) * fy) >> 12;   /* all >= 0 */
+}
+
+/* hoof_town_relief at a cell corner (the same value, without the blend). */
+int hoof_town_corner_relief(int c, int r)
+{
+    if (!terrain_seed || !terrain_ready || c < 0 || r < 0 || c >= HOOF_TOWN_W || r >= HOOF_TOWN_H) return 0;
+    return relief[r][c];
 }
 
 uint32_t hoof_town_height_hash(void)

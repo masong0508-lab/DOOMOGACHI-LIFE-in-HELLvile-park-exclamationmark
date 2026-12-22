@@ -83,7 +83,7 @@ int main(void)
         /* The town around the park (docs/sequel/OPEN_WORLD.md). */
         {"town-gate",1440,864,0,FREE_WALK}, {"high-street",2336,864,0,FREE_WALK},
         {"clock-square",2336,520,0,FREE_WALK}, {"footbridge",864,1600,0,FREE_WALK}, {"promenade",864,2016,1,FREE_WALK},
-        {"ferry-lane",2400,2016,0,FREE_WALK}, {"st-cuddles",2592,1720,0,FREE_WALK}, {"farm-lane",3400,870,0,FREE_WALK}, {"survey-wood",59*64+32,25*64,0,FREE_WALK}
+        {"ferry-lane",2400,2016,0,FREE_WALK}, {"st-cuddles",2592,1720,0,FREE_WALK}, {"farm-lane",3400,870,0,FREE_WALK}, {"survey-wood",59*64+32,25*64,0,FREE_WALK}, {"mill-bridge",36*64+32,44*64+32,0,FREE_WALK}, {"far-bank",62*64,50*64+32,0,FREE_WALK}
     };
     /* HOOF_SEED (hex): a save's landform (OPEN_WORLD.md 7.1). */
     if (getenv("HOOF_SEED")) {
@@ -135,6 +135,6 @@ int main(void)
         assert(f3_field_slot_peak_objects() < f3_field_slot_object_cap() && f3_field_slot_peak() < f3_field_slot_cap());
     }
     assert(!fallback);
-    puts("Hoof DC field host: 12 views, every pass, finite vertices in the guard band, within the TA budget");
+    puts("Hoof DC field host: 14 views, every pass, finite vertices in the guard band, within the TA budget");
     return 0;
 }

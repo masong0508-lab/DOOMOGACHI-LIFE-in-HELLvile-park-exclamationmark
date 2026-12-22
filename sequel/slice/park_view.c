@@ -160,7 +160,7 @@ static void fill_window(char (*tl)[WIN_W], int8_t (*ht)[WIN_W + 1], Column (*nx)
 {
     for (int y = y0; y <= y1; ++y) {
         for (int x = 0; x <= WIN_W; ++x)
-            ht[y][x] = hoof_slice_ground((c0 + x) * CELL, (r0 + y) * CELL);
+            ht[y][x] = (int8_t)hoof_slice_corner_ground(c0 + x, r0 + y);
         if (y < y1) hoof_town_row(c0, r0 + y, WIN_W, tl[y]);
     }
     /* Flat, unmarked grass already has the background color. Index painted
@@ -895,6 +895,12 @@ static void life_sky(int dusk)
     }
 }
 
+/* How far the field draws land and things. The GBA's town windows stop
+ * at 730 units (its town frames are full; the skyline cards stand in
+ * beyond); the park and every other port draw to FAR_Z. */
+static int town_drawn_far = FAR_Z;
+static int town_draw_z(void) { return town_drawn_far; }
+
 /* The town beyond the drawn land (FAR_Z): each kit building farther off
  * stands on the horizon as a flat card in the far colours, so the clock
  * tower and the roofs of the next district show over the trees. */
@@ -907,7 +913,7 @@ static void skyline_cards(int dusk)
         const HoofKit *k = hoof_town_kit(i);
         int y1 = (k->row + k->d) * CELL - HOOF_KIT_INSET;
         int depth = camera_y - y1;
-        if (depth <= FAR_Z + 40 || depth > 2800) continue;
+        if (depth <= town_draw_z() + 40 || depth > 2800) continue;
         int x0 = k->col * CELL + HOOF_KIT_INSET, x1 = (k->col + k->w) * CELL - HOOF_KIT_INSET;
         int k12 = FOCAL * 4096 / depth;
         int sx0 = LENS_X + (((x0 - camera_x) * k12) >> 12), sx1 = LENS_X + (((x1 - camera_x) * k12) >> 12);
@@ -2196,7 +2202,10 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
     town_life_frame();
     follow_window(x,y);
     WINDOW_ORIGIN;
-    int first = max(wr,(camera_y-FAR_Z)/CELL);
+#ifdef DOOMO_PLATFORM_GBA
+    town_drawn_far = (wc || wr) ? 660 : FAR_Z;
+#endif
+    int first = max(wr,(camera_y-town_draw_z())/CELL);
     int last = min(wr+WIN_H-1,(near_y-1)/CELL);
     enum { PORCH, CART, WALKER, TARGET, CROWD = TARGET+PLAY_TARGETS };
     struct Figure { int x, y, kind; } figures[3+PLAY_TARGETS+HOOF_CROWD_DRAWN];
