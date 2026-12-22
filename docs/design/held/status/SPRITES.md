@@ -221,4 +221,10 @@ targets, walker) is already a stable insertion sort.
   `sequel/ports/ps1/CMakeLists.txt` (roster and gene tables), `ps2/tests/hoof.mk` and the preview tools,
   `tools/flicker_suite.py` (two Hoof crowd scenes), `ps2/src/town3d/t3_ps2.c` (a sequence-point fix). GBA:
   the crowd claims the core's scene scratch (tag HCRW, 3.6 KB) while the field runs.
-
+* 2026-12-22 (Claude, Hoof terrain phase 4): shared files touched: `park_view.c` (GBA: hill faces by
+  distance `HILL_LIT/MID/FAR`, town windows draw to 660 units via `town_draw_z()` with skyline cards past
+  it, window shifts staged two rows a frame and only after a light frame, corner heights from
+  `hoof_slice_corner_ground`, hedgerow trees every fourth cell), `town_view.inc` (`town_row` walks a cursor
+  over the sorted items), `field3d/f3_town.inc` and `f3_field.c` (`hilly` means sloped; plateau runs;
+  `hedge_at` for hedge runs within one step), `town.inc` (the river row, `hoof_town_prepare`,
+  `hoof_town_corner_relief`), `game.c` (where each port builds a new landform).

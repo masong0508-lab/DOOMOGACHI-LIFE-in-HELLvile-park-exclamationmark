@@ -284,8 +284,40 @@ dips and banks of the town, so no two games share the same ground. The plan:
   in a clearing, open ground on the ridge. HUD: WOOD PATH. The walk test enters it from the
   fields and leaves into Ferry Lane.
 
-Not done in phase 3: the PS1 GTE field in per-district slots (it still draws the park and hands
-the town to the software field, which follows the hills); the river row.
+#### Phase 4 (December 22): speed, the river row
+
+- **The landform's shape once.** Where ground may rise and how far each corner is from held
+  ground do not depend on the seed: `hoof_town_prepare` builds them once at boot (GBA about
+  0.1 s). A seed costs only its noise, from lattice values cached per seed, the same heights and
+  hashes as before (GBA 29 ms in all, was about 0.2 s). The GBA builds a new landform in the
+  wait before each flip that has room, and a row a tick only after four seconds (the household
+  needs about six to leave the park); the Dreamcast and the PS2 build it at once on entering the
+  field, before any district; the PS1 eight rows a tick. The height hash is folded in row by row.
+- **GBA frames with the crowd on.** Hill faces by distance (sunlit slopes to 250 units, faces of
+  four cells by two past 400, none past 640, where the lawn's far haze stands for them); the
+  town windows draw land and things to 660 units, skyline cards beyond; window shifts are staged
+  two rows a frame, only after a frame under 29 ms of work unless the walker nears the full-fill
+  edge; window corner heights read the relief cache directly; kits and props are drawn from a
+  cursor over their sorted rows; town hedgerows keep a tree every fourth cell.
+- **The river row** (rows 36-53). The river runs the whole row. The River (0,2): the riverside
+  road from a gate in the Mere's south hedge, the WASH HOUSE and its river steps, the ferry
+  crossing (a jetty each bank). Mill Bridge (1,2): the plank bridge from a gate in Ferry Lane's
+  south hedge, the MILL and its race under the road. Far Bank (2,2): the BOAT SHED and the
+  disused landing's broken planks, a path from a gate in Survey Wood's south hedge, open ground
+  on the south bank where the landform rises. The bank path joins the three on the south side.
+  HUD: RIVERSIDE, RIVER STEPS, FERRY CROSSING, MILL BRIDGE, MILL RACE, OLD LANDING, BANK PATH.
+  The laundry slip stays at the Mere, where phase 2 put it. Reference hashes since the river
+  row: seed 1 af1b5f2c, c0ffee 0e8bd881, 12345678 8b21e39f, 565e0810 082078f7, 4b90d777
+  f5c1dc3e; the 400-seed rules hold (worst step 28, highest 92).
+- **field3d.** Level plateau cells on the hills join flat runs; hedge runs on the hills go on
+  within one four-unit step and stand on the lowest ground. The Dreamcast's Market Row on seed
+  565e0810 had overflowed its 5,200-triangle slot since the kit went to eighths (the host test
+  failed); now 5,022, and at most 4,992 over 200 seeds.
+- **Not done: the PS1 GTE field in district slots.** The opt-in `gte3d` build already ends
+  60,452 B below the stack top on c63f53a8, under the 65,520 B floor (`elf2exe` refuses it), and
+  its park world fills 14,651 of its 15,200 vertices. Slots for the town need about 100-250 KB
+  more, so the RAM has to be found first (for example dropping the software field's fallback
+  copy in that build). It still hands the town to the software field.
 
 ### 7.2 Livelier and less like a tile editor (owner, December 21)
 
