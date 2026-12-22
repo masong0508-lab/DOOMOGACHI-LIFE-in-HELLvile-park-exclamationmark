@@ -446,8 +446,21 @@ Test builds: `make -C saturn SAT_BOOT=COMBAT SAT_BOOT_ARG=3` starts the Vape Cel
 runner's `action_combat.txt` does), `SAT_FPS=1` shows the frames per second (counted against the VBLANKs) in the top
 left corner.
 
-Next items, in order: both CPUs on the 2D software drawing (`jo_core_split_rows()`: the title and menus are the slow
-part now), then the postfx tints on the 3D view's light palettes, then kept backdrops on a second VDP2 layer.
+2D drawing (2026-12-22): images are clipped once and copied row by row (scale 1 to 4, flip, silhouette and the drop
+shadow), text draws whole glyphs straight into the frame, and the outlined text draws each glyph's outline mask once
+instead of the string 9 times. `SAT_FPS=1` now also shows the milliseconds a frame spends in each kind of drawing
+(gm game, im images, rc rects, tx text, pr present, 3d, ow town). Yabause: the title menu went from 7.6 to 26 fps
+(images 57 to 14 ms, text 56 to 5 ms), the Vape Cellar from 16 to 22 fps.
+
+The town view (2026-12-22, same picture): the lit 16x16 ground tiles are kept between frames (64 of them, 17 KB in
+the low work RAM after the const data, section `.sat_lwbss`, zeroed by `regions.c`; the high work RAM had no room left
+for the stack) and copied a row at a time in words; `core/native/overworld.c` gained this as an option
+(`NAT_OW_TILE_CACHE`, off elsewhere) plus two changes that help every platform and draw the same pixels: 1:1 residents
+skip the 64-bit sampling, and the raised block fronts find their texture row once a row instead of once a pixel.
+Yabause: HaHaland's plaza went from 6.5 to 13.5 fps (ground 67 to 26 ms, residents 37 to 23 ms, blocks 53 to 14 ms).
+
+Next items, in order: the town on the VDP2 (S4: a scrolling tile layer for the ground, which is still the largest
+part), then both CPUs on what is left of the 2D drawing, then the postfx tints on the 3D view's light palettes, then kept backdrops on a second VDP2 layer.
 
 ---
 

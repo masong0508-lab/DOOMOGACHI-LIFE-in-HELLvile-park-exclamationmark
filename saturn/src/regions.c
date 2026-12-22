@@ -7,6 +7,7 @@
 
 extern char _sat_low_start[], _sat_low_end[], _sat_data_start[], _sat_data_end[];
 extern char _sat_snd_start[], _sat_snd_end[];
+extern char _sat_lwbss_start[], _sat_lwbss_end[];
 
 static uint32_t bounce[8192];               /* 32 KB */
 
@@ -41,6 +42,7 @@ int sat_regions_load(const char **why)
     if (!load("LOW.BIN", _sat_low_start, _sat_low_end, 0)) { *why = "Could not read LOW.BIN from the disc."; return 0; }
     if (!load("DATA.BIN", _sat_data_start, _sat_data_end, 0)) { *why = "Could not read DATA.BIN from the disc."; return 0; }
     if (!load("SND.BIN", _sat_snd_start, _sat_snd_end, 1)) { *why = "Could not read SND.BIN from the disc."; return 0; }
+    memset(_sat_lwbss_start, 0, (uint32_t)(_sat_lwbss_end - _sat_lwbss_start));   /* the low RAM's buffers */
     jo_cpu_cache_purge();                   /* code was written as data */
     return 1;
 }
