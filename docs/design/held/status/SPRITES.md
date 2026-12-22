@@ -198,5 +198,5 @@ targets, walker) is already a stable insertion sort.
   by pixel); the band was moved to the hidden side. PS1 (PCSX-Redux, crowd_guard): 29.75-30.0 fps in every
   window, worst gap 66.7 ms. Dreamcast (Flycast, ow-test with `DCRUN_NO_DROPS=1`): 0 dropped primitives
   or polygons in every run, no tick over 33.3 ms except fp_island's known loading tick (124 ms).
-* Memory: GBA EWRAM +24 B (.bss 262,760 -> 262,784: focus, overflow count, prompt and arrow state), ROM +296 B; PS1 +8 B (76,976 B below the stack top,
+* Memory: GBA EWRAM +24 B (.bss 262,760 -> 262,784: focus, overflow count, prompt and arrow state), ROM +464 B; PS1 +8 B (76,976 B below the stack top,
   plan gate 73,728); PS2/DC: none.
