@@ -198,6 +198,7 @@ TEST(ow_full_billboard_list_prioritizes_actors)
     const DoomoImage *img = sprite_image(SPR_PET, 0);
     int i;
     CHECK(img != NULL);
+    ow_bb_focus(0, 0);
     ow_bb_count = 0;
     for (i = 0; i < OW_BB_MAX; ++i)
         ow_add_billboard(i * OWQ, OWQ, 0, img, i == OW_BB_MAX - 1 ? BB_KEEP_VISIBLE : 0, 0);

@@ -152,11 +152,13 @@ static Firework fw[4];
 
 static uint32_t arrow_obj_key;     /* the goal arrow's pulse (draw_compass, clarity C7) */
 static uint8_t arrow_pulse;
+static uint8_t arrow_shown;        /* the goal arrow was drawn last frame (its on-screen test has hysteresis) */
 
 void owfx_init(void)
 {
     if (!fx_ready) { make_images(); fx_ready = 1; }
     arrow_obj_key = 0;                 /* the arrow pulses on every arrival, then on every new objective */
+    arrow_shown = 0;
     arrow_pulse = 0;
     memset(parts, 0, sizeof(parts));
     memset(fw, 0, sizeof(fw));
@@ -518,6 +520,14 @@ static void draw_clock(int style)
     if (use) plat_panel_end();
 }
 
+/* The prompt shows only once its text has stayed the same for OWFX_PROMPT_SETTLE overworld ticks
+ * (OWFX_PROMPT_SETTLE_MOVING while the player walks or runs): passing a sign or the edge of a
+ * resident's reach used to flash "A Read" for one or two frames (tools/flicker_suite.py found it on
+ * every port). Pressing A still acts at once. */
+#define OWFX_PROMPT_SETTLE 3
+#define OWFX_PROMPT_SETTLE_MOVING 8
+static uint32_t prompt_key, prompt_since;
+
 static void draw_prompt(int style)
 {
     char buf[48];
@@ -548,7 +558,13 @@ static void draw_prompt(int style)
     if (!what && ow.visit && !ow.banner_t)
         what = "START Menu  SEL+B City Map";
     else if (!what && ow.hint_t && !ow.banner_t) what = OW_CONTROLS_HINT;
-    if (!what || plat_draw_skipped()) return;
+    if (!what) { prompt_key = 0; return; }
+    {
+        uint32_t k = ui_key_str(1, what);
+        if (k != prompt_key) { prompt_key = k; prompt_since = ow.t; }
+        if (ow.t - prompt_since < (ow.moving ? OWFX_PROMPT_SETTLE_MOVING : OWFX_PROMPT_SETTLE)) return;
+    }
+    if (plat_draw_skipped()) return;
     w = ui_text_width(what) + 14;
     x = (sw - w) / 2;
     y = sh - 17 + ui_wave((int)doomo_frame_count(), 50, 1);
@@ -647,14 +663,14 @@ static void draw_compass(int band)
     int32_t wx, wy, dx, dy;
     int id;
     uint32_t t = doomo_frame_count(), ok;
-    if (ow.visit || story_talking()) return;
+    if (ow.visit || story_talking()) { arrow_shown = 0; return; }
     ok = ui_key_str(0, story_objective());
     if (ok != arrow_obj_key) { arrow_obj_key = ok; arrow_pulse = 60; }
     else if (arrow_pulse) arrow_pulse--;
     id = story_target(&map, &tx, &ty);
-    if (map < 0) return;
+    if (map < 0) { arrow_shown = 0; return; }
     if (map != ow.map && !(map == MAPID_HAHALAND && ow.map == MAPID_HAHALAND_INVADED) &&
-        !(map == MAPID_HAHALAND_INVADED && ow.map == MAPID_HAHALAND)) return;
+        !(map == MAPID_HAHALAND_INVADED && ow.map == MAPID_HAHALAND)) { arrow_shown = 0; return; }
     if (id >= 0) {
         int k = ownpc_find(id);
         if (k >= 0) { wx = ow_npcs[k].x; wy = ow_npcs[k].y; }
@@ -664,7 +680,13 @@ static void draw_compass(int band)
         wy = (int32_t)ty * OW_CELL + OW_CELL / 2;
     }
     owfx_world_to_screen(wx, wy, &sx, &sy);
-    if (sx > 12 && sx < sw - 12 && sy > 30 && sy < sh - 22) return;     /* on screen */
+    /* on screen: no arrow. A shown arrow stays until the goal is 10 px further in, so a goal at the
+     * edge of the picture (or a walk along it) cannot make the arrow blink on and off. */
+    {
+        int in = arrow_shown ? 22 : 12;
+        if (sx > in && sx < sw - in && sy > 30 + in - 12 && sy < sh - 22 - (in - 12)) { arrow_shown = 0; return; }
+    }
+    arrow_shown = 1;
     dx = sx - sw / 2;
     dy = sy - sh / 2;
     {
