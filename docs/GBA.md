@@ -1943,6 +1943,12 @@ second panel (small screen only, and only when the status chip fits inside the w
 HUD's (`PANEL_LIB_LIST`, `PANEL_LIB_PREVIEW` in `lib_int.h`). Work 30.4 to 27.7 ms; list move 28.1 to 30.0 fps
 (`expect-fps 29`); `test_panel.c` checks the list frame for frame against full drawing at 240x160 and 320x240.
 
+**December 22: the catch card's dim.** The fish catch card and the tackle box dimmed the whole screen and then
+covered most of it with their window. Once the window has popped in, `shade_around` (`fish_scene.c`) dims only the
+screen outside the window's rect plus its four r = 4 corner squares; the window's body covers the rest, so the
+picture is the same (checked frame by frame). Catch card 25.6 to 27.3 fps. Not done: the Fishdex (20 fps) draws
+18 animated fish by hand each frame (26 ms); only a cache of their frames would bring it to 30.
+
 ### Speed wave 3: S3-3, the creator (2026-11-13)
 
 The speed audit 3's S3-3 (the old G2-CR; docs/CREATOR.md "S3-3" has the table and the detail). On the GBA the creator

@@ -1,5 +1,7 @@
 # BOREagotchi roadmap (what's left)
 
+**December 22 — More speed: Hoof's PS1 3D field and GBA fishing.** The opt-in PS1 3D field's low camera rose from 19-21 to 22.5-25 fps: hiding what the turned camera cannot see now takes half the work, with the same picture. On the GBA the fish catch card rose from 25.6 to 27.3 fps (the dim behind it skips what the card covers), same pictures. Still under 30 on the GBA: the Fishdex (20; every fish is drawn by hand each frame), the memory game's late phase (21), the cook result card (25) and arena fights. The PS2 town misses about one refresh in four seconds in the emulator.
+
 **December 22 — GBA almanac list at 30 fps.** Moving through the Grand Library's almanac list rose from 28.1 to 30 fps, with the same pictures: the list rows and the name, job and chips under the portrait stay on screen until they change, instead of being drawn again every frame (the screen's work fell from 30.4 to 27.7 ms, so the portrait drawn after a move fits in its frame). Still under 30 on the GBA: arena fights.
 
 **December 22 — GBA credits parade at 30 fps.** The parade rose from 24.4 to 29.9 fps and the credits from 28.6 to 29.7, with the same pictures: body lookups no longer scan every memo slot, repeat lookups skip the look work while the town stands still, and the name ticker is kept between frames. Still under 30 on the GBA: the almanac list move (28) and arena fights.
