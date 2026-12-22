@@ -1,5 +1,7 @@
 # The finder (Dreamcast only; sequel/slice/field_toys.inc): the VMU's screen
 # leads to a buried keepsake south-east of home, the Jump Pack beats near it.
+# Played without --sync: Flycast draws the VMU over a frame the game renders,
+# and a held game renders none.
 wait 2
 expect-log Hoof: title load=0
 press A

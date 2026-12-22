@@ -184,7 +184,8 @@ GBA's (1-13; 14 and 15 are the GBA's house commands); 16 (`type`) and 17
   takes the symbols from `build/doomogachi.nm`.
 - `vmu-shot` reads Flycast's VMU overlay, which draws the LCD with the
   overlay's colours: a dark dot is black, a clear one white. Flycast names
-  them the other way round in its options.
+  them the other way round in its options. The overlay lands on the next frame
+  the game renders, so take it with `sync off`: a held game renders none.
 - Mouse buttons are held for one tick per `mouse` command.
 - The pinned Flycast core sometimes crashes while it unloads after a script
   has run (SIGILL from its DEBUGBREAK, exit status 132), seen with
