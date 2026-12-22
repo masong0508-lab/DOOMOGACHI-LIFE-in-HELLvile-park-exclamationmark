@@ -20,12 +20,21 @@ SAT_DEFS := -DDOOMO_PLATFORM_SATURN=1 -DDOOMO_PLATFORM_PS1=1
 CORE_CFLAGS := -m2 -std=c99 -Os -Wall -Wextra -ffunction-sections -fdata-sections -fno-builtin \
                -fno-strict-aliasing -isystem $(NEWLIB_INC) -I$(CORE_INC) $(SAT_DEFS)
 # S3b: the story text packs come from the disc (cd/TEXT.BIN, src/txtload.c), as on the PS1: not linked
-SAT_CORE_SRCS := $(filter-out $(DOOMO_CORE)/gen/text_%.c,$(CORE_SRCS))
+SAT_CORE_SRCS := $(filter-out $(DOOMO_CORE)/gen/text_%.c $(DOOMO_CORE)/gen/map_%.c,$(CORE_SRCS))
 CORE_OBJS := $(patsubst $(DOOMO_CORE)/%.c,$(BUILD)/core/%.o,$(SAT_CORE_SRCS))
+# S3b: the maps' cell grids LZ-packed, the PS1's way (ps1/tools/packmaps.py; src/packmaps.c decodes a map when it loads)
+MAP_SRCS := $(filter $(DOOMO_CORE)/gen/map_%.c,$(CORE_SRCS))
+PACKED_MAPS := $(patsubst $(DOOMO_CORE)/gen/%.c,$(BUILD)/core/packed/%.c,$(MAP_SRCS))
+CORE_OBJS += $(PACKED_MAPS:.c=.o)
 
 $(BUILD)/core/%.o: $(DOOMO_CORE)/%.c
 	@mkdir -p $(dir $@)
 	$(SH_CC) $(CORE_CFLAGS) -c $< -o $@
+
+$(PACKED_MAPS) &: $(MAP_SRCS) $(ROOT)/ps1/tools/packmaps.py $(ROOT)/ps1/tools/packart.py
+	python3 -I $(ROOT)/ps1/tools/packmaps.py $(BUILD)/core/packed $(MAP_SRCS)
+$(BUILD)/core/packed/%.o: $(BUILD)/core/packed/%.c
+	$(SH_CC) $(CORE_CFLAGS) -I$(DOOMO_CORE)/gen -c $< -o $@
 
 # ---- Jo Engine's settings (Compiler/COMMON/jo_engine_makefile reads them) ----
 JO_COMPILE_WITH_VIDEO_MODULE = 0
@@ -51,6 +60,8 @@ LDFILE ?= $(SAT)/saturn.ld
 export SAT_OBJCOPY := $(JO_ROOT)/Compiler/LINUX/bin/sh-elf-objcopy
 include $(COMPILER_DIR)/COMMON/jo_engine_makefile
 override CONV = $(SAT)/tools/objcopy_boot.sh
+# (the packed maps' rule above comes first in this file: Jo's "all" stays the default)
+.DEFAULT_GOAL := all
 
 # the two disc regions, before the disc image is made
 cd/LOW.BIN: game.elf
