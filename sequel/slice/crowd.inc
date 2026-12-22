@@ -17,10 +17,12 @@
 
 #if defined(DOOMO_PLATFORM_GBA)
 enum { CROWD_DRAW = 6, CROWD_SLOTS = 16, CROWD_PAINTS = 2, CROWD_FAR = 560 };
+#elif defined(DOOMO_PLATFORM_DC)
+enum { CROWD_DRAW = 8, CROWD_SLOTS = 28, CROWD_PAINTS = 2, CROWD_FAR = 760 };
 #elif defined(DOOMO_PLATFORM_PS1)
 enum { CROWD_DRAW = 8, CROWD_SLOTS = 28, CROWD_PAINTS = 2, CROWD_FAR = 620 };
 #else
-enum { CROWD_DRAW = HOOF_CROWD_MAX, CROWD_SLOTS = 40, CROWD_PAINTS = 2, CROWD_FAR = 760 };
+enum { CROWD_DRAW = HOOF_CROWD_MAX, CROWD_SLOTS = 40, CROWD_PAINTS = 2, CROWD_FAR = 860 };
 #endif
 typedef char crowd_cap_fits[(int)CROWD_DRAW <= (int)HOOF_CROWD_MAX ? 1 : -1];
 
@@ -289,6 +291,6 @@ static void crowd_prepare(int x, int y, int evening)
         if (!pose) pose = crowd_any_pose(id, evening);
         crowd_drawn[crowd_drawn_n++] = keep[k];      /* placed, even while its pose waits */
         if (!pose) continue;
-        hoof_crowd[hoof_crowd_count++] = (HoofCrowdFigure){w->x, w->y, pose, (uint8_t)flip, w->kid};
+        hoof_crowd[hoof_crowd_count++] = (HoofCrowdFigure){w->x, w->y, pose, (uint8_t)flip, w->kid, w->slot};
     }
 }

@@ -68,5 +68,6 @@ test-hoof-gs:
 		../sequel/slice/slice.c ../core/src/font.c ../core/src/game.c \
 		../core/src/portrait*.c ../core/src/catalog.c ../core/src/part_meta.c \
 		../core/gen/part_meta_data.c ../core/gen/parts_*.c ../core/src/resident.c ../core/src/look_pool.c ../core/src/options_store.c \
+		../core/src/roster.c ../core/gen/roster_data.c ../core/src/gene.c ../core/gen/gene_table.c \
 		../core/src/palette.c ../core/gen/art_data.c src/game2d.c -lm -o build/hoof/tests/gs_field
 	build/hoof/tests/gs_field build/hoof/tests/gs

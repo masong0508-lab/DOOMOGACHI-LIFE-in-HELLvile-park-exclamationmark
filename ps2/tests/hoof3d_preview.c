@@ -20,6 +20,7 @@
 #include "doomo/doomo.h"
 
 const DoomoImage *hoof_preview_pose(unsigned id, unsigned direction, unsigned stride);
+void hoof_preview_crowd(int x, int y, unsigned tick, int evening);
 
 void h3_upload(unsigned tbp, unsigned w, unsigned h, const uint32_t *rgba) { h3soft_upload(tbp, w, h, rgba); }
 
@@ -123,6 +124,9 @@ int main(int argc, char **argv)
          * and GS path, including the latter's dusk recolouring. */
         hoof_park_phase(stride);
         hoof_camera = (HoofCamera){0, v->yaw, v->tilt, v->zoom};
+        /* The town's residents at 11:00 (13:00 on the town views), none in the park games. */
+        if (!play) hoof_preview_crowd(v->x, v->y, v->x >= 1536 || v->y >= 1152 ? 9000u : 5400u, v->dusk);
+        else hoof_crowd_count = 0;
         for (int native = 0; native < 2; ++native) {
             h3_gs_ready = native;
             hoof_park_view(v->x, v->y, body, story, story ? HOOF_ROUTE_CHALK : 0,

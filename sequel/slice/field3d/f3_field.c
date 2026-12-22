@@ -1616,7 +1616,7 @@ static void bucket_state(int bucket)
     int mode = bucket / (F3T_COUNT + 1), tex = bucket % (F3T_COUNT + 1);
     static const uint8_t to_f3[M_MODES] = {F3M_OPAQUE, F3M_CUTOUT, F3M_DECAL, F3M_WATER, F3M_ADD};
     F3State st = {F3_TRIS, (uint8_t)tex, to_f3[mode], F3F_GOURAUD | F3F_FOG};
-    if (tex == F3T_RES0 || tex == F3T_RES1 || tex == F3T_SIGN) st.flags |= F3F_NEAREST;
+    if (tex == F3T_RES0 || tex == F3T_RES1 || tex == F3T_SIGN || tex == F3T_CROWD) st.flags |= F3F_NEAREST;
     if (tex == F3T_BLOB || tex == F3T_GLOW || tex >= F3T_SIGN) st.flags |= F3F_CLAMP;
     f3b_state(&st);
 }
@@ -2121,6 +2121,61 @@ static void targets(const ParkPlay *pl)
     }
 }
 
+/* The town's residents (town.h's crowd, filled by the game): each drawn
+ * walker keeps a cell of the atlas while it is drawn; a cell is redrawn
+ * and the atlas sent again only when a pose changes. */
+static uint32_t crowd_atlas[F3_CROWD_W * F3_CROWD_H];
+static uint32_t crowd_cell_uid[F3_CROWD_CELLS];
+static uint8_t crowd_cell_walker[F3_CROWD_CELLS], crowd_cell_frame[F3_CROWD_CELLS];
+static unsigned crowd_clock;
+static void crowd(void)
+{
+    int dirty = 0;
+    ++crowd_clock;
+    for (unsigned i = 0; i < hoof_crowd_count && i < HOOF_CROWD_MAX; ++i) {
+        const HoofCrowdFigure *f = &hoof_crowd[i];
+        const DoomoImage *img = f->pose;
+        if (!img || img->w != 16 || img->h != 24) continue;
+        float fx = f->x, fy = f->y;
+        if (depth_h(fx, fy) <= NEAR) continue;
+        int cell = -1;
+        for (int c = 0; c < F3_CROWD_CELLS; ++c)
+            if (crowd_cell_walker[c] == f->walker + 1) { cell = c; break; }
+        for (int c = 0; cell < 0 && c < F3_CROWD_CELLS; ++c)
+            if (!crowd_cell_walker[c]) cell = c;
+        if (cell < 0) continue;                      /* the atlas is full this frame */
+        crowd_cell_walker[cell] = (uint8_t)(f->walker + 1);
+        crowd_cell_frame[cell] = (uint8_t)crowd_clock;
+        int cx = (cell % F3_CROWD_COLS) * 16, cy = (cell / F3_CROWD_COLS) * 32;
+        if (crowd_cell_uid[cell] != img->uid) {
+            crowd_cell_uid[cell] = img->uid;
+            for (int y = 0; y < 32; ++y) for (int x = 0; x < 16; ++x) {
+                uint8_t e = y >= 8 ? img->pix[(y-8)*16 + x] : 0;
+                int c3[3];
+                uint32_t px = 0;
+                if (e) { f3_rgb(e, c3); px = (uint32_t)c3[0] | (uint32_t)c3[1] << 8 | (uint32_t)c3[2] << 16 | 0x80u << 24; }
+                crowd_atlas[(cy + y) * F3_CROWD_W + cx + x] = px;
+            }
+            dirty = 1;
+        }
+        float s = f->kid ? 0.8f : 1.0f, w = 20.1f * s, h = 40.3f * s;   /* 16x32 cell, art 16x24 at its foot */
+        float u0 = (float)cx / F3_CROWD_W, u1 = (float)(cx + 16) / F3_CROWD_W;
+        float v0 = (float)cy / F3_CROWD_H, v1 = (float)(cy + 32) / F3_CROWD_H;
+        if (f->flip) { float t = u0; u0 = u1; u1 = t; }
+        blob_shadow(fx + 2, fy - 1, 8 * s, 4 * s, 70);
+        float z = stand(fx, fy), ax = rx[0] * w / 2, ay = rx[1] * w / 2;
+        cur_tex = F3T_CROWD; cur_mode = M_CUTOUT;
+        WV p[4] = {{fx - ax, fy - ay, z, u0, v1, {{0}}}, {fx + ax, fy + ay, z, u1, v1, {{0}}},
+                   {fx + ax, fy + ay, z + h, u1, v0, {{0}}}, {fx - ax, fy - ay, z + h, u0, v0, {{0}}}};
+        for (int k = 0; k < 4; ++k) dyn_light(p[k].c, 128, 128, 128, 128);
+        emit_tri(&p[0], &p[1], &p[2]); emit_tri(&p[0], &p[2], &p[3]);
+    }
+    /* Cells of walkers no longer drawn are free again. */
+    for (int c = 0; c < F3_CROWD_CELLS; ++c)
+        if (crowd_cell_frame[c] != (uint8_t)crowd_clock) crowd_cell_walker[c] = 0;
+    if (dirty) f3b_upload(F3T_CROWD, F3_CROWD_W, F3_CROWD_H, crowd_atlas);
+}
+
 static void figures(const F3View *v)
 {
     float w = 20.1f, h = 30.2f;  /* 16x24 art at 1:1 at the arm's length */
@@ -2136,6 +2191,7 @@ static void figures(const F3View *v)
             billboard(F3T_RES1, hx, hy, stand(hx, hy), w, h, 0.75f, light, light, light, 128);
         }
     }
+    crowd();
     upload_resident(0, v->resident);
     float lift = (float)v->lift;
     blob_shadow(v->x + 2, v->y - 1, 9 - lift / 10, 5 - lift / 16, 90);

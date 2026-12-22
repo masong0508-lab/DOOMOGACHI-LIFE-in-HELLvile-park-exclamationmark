@@ -39,12 +39,23 @@
 #include "../park_play.h"
 
 enum { F3_W = 640, F3_H = 480, F3_VIEW_TOP = 46, F3_VIEW_BOTTOM = 392 };
+/* The crowd atlas: cells of 16x32 in rows of F3_CROWD_COLS. The Dreamcast
+ * (F3_LITE_VERTS) keeps a 64x64 atlas, 8 cells; the PS2 128x64, 16. */
+#ifndef F3_CROWD_CELLS
+#ifdef F3_LITE_VERTS
+#define F3_CROWD_CELLS 8
+#else
+#define F3_CROWD_CELLS 16
+#endif
+#endif
+enum { F3_CROWD_COLS = F3_CROWD_CELLS / 2, F3_CROWD_W = 16 * F3_CROWD_COLS, F3_CROWD_H = 64 };
 
 /* Textures. The backend learns their sizes from f3b_upload. */
 enum {
     F3T_GRASS, F3T_PAVE, F3T_GRAVEL, F3T_SOIL, F3T_SAND, F3T_WATER,
     F3T_PLASTER, F3T_WOOD, F3T_ROOF, F3T_STONE, F3T_LEAF, F3T_BARK,
     F3T_GLASS, F3T_BLOB, F3T_GLOW, F3T_CLOUD, F3T_SIGN, F3T_RES0, F3T_RES1, F3T_TUFT,
+    F3T_CROWD,      /* the town's residents: 16x32 cells (town.h's crowd) */
     F3T_COUNT, F3T_NONE = F3T_COUNT
 };
 

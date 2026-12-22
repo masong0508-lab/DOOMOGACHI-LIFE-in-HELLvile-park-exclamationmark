@@ -139,7 +139,7 @@ enum { HOOF_CROWD_MAX = 12 };
 typedef struct {
     int16_t x, y;
     const struct DoomoImage *pose;   /* a 16x24 chibi, the game's own art */
-    uint8_t flip, kid;
+    uint8_t flip, kid, walker;
 } HoofCrowdFigure;
 extern HoofCrowdFigure hoof_crowd[HOOF_CROWD_MAX];
 extern unsigned hoof_crowd_count;
