@@ -19,7 +19,9 @@ NEWLIB_INC := $(JO_ROOT)/Compiler/WINDOWS/sh-elf/include
 SAT_DEFS := -DDOOMO_PLATFORM_SATURN=1 -DDOOMO_PLATFORM_PS1=1
 CORE_CFLAGS := -m2 -std=c99 -Os -Wall -Wextra -ffunction-sections -fdata-sections -fno-builtin \
                -fno-strict-aliasing -isystem $(NEWLIB_INC) -I$(CORE_INC) $(SAT_DEFS)
-CORE_OBJS := $(patsubst $(DOOMO_CORE)/%.c,$(BUILD)/core/%.o,$(CORE_SRCS))
+# S3b: the story text packs come from the disc (cd/TEXT.BIN, src/txtload.c), as on the PS1: not linked
+SAT_CORE_SRCS := $(filter-out $(DOOMO_CORE)/gen/text_%.c,$(CORE_SRCS))
+CORE_OBJS := $(patsubst $(DOOMO_CORE)/%.c,$(BUILD)/core/%.o,$(SAT_CORE_SRCS))
 
 $(BUILD)/core/%.o: $(DOOMO_CORE)/%.c
 	@mkdir -p $(dir $@)
@@ -55,7 +57,11 @@ cd/LOW.BIN: game.elf
 	$(SAT_OBJCOPY) -O binary -j .sat_low game.elf $@
 cd/CART.BIN: game.elf
 	$(SAT_OBJCOPY) -O binary -j .sat_cart game.elf $@
-game.iso: cd/LOW.BIN cd/CART.BIN
+# the story text packs, big-endian (core/tools/textpack.py --bin-be; src/txtload.c reads them)
+cd/TEXT.BIN: $(wildcard $(ROOT)/core/data/story/*/*.dsc) $(wildcard $(ROOT)/core/lang/story/*.tsv) \
+             $(ROOT)/core/tools/textpack.py
+	python3 -I $(ROOT)/core/tools/textpack.py --out-root $(BUILD)/textpack --bin-be $@ >/dev/null
+game.iso: cd/LOW.BIN cd/CART.BIN cd/TEXT.BIN
 
 game.elf: $(CORE_OBJS)
 

@@ -301,10 +301,11 @@ or the cartridge port), zeroes the cartridge buffers, then purges the CPU cache:
 
 | Where | What | Size (2026-12-22) |
 |---|---|---|
-| high work RAM, boot image `cd/0.bin` | Jo Engine, `saturn/src`, the code of most scene families (studio, weld, concert, cook, exorcism, fish, dream, cutscene, levels, grumbleguts, family, arena, workshop) | 142 KB left before the stack |
+| high work RAM, boot image `cd/0.bin` | Jo Engine, `saturn/src` (with the story text windows, 22 KB), the code of most scene families (studio, weld, concert, cook, exorcism, fish, dream, cutscene, levels, grumbleguts, family, arena, workshop) | 118 KB left before the stack |
 | low work RAM, `cd/LOW.BIN` | the rest of the core's code | 959 KB of 1,024 |
 | cartridge `0x02400000`, zeroed at boot | the biggest zeroed buffers: raycaster clips, town, map, portrait pool, scene scratch, UI raster pool | 405 KB |
-| cartridge, `cd/CART.BIN` | all of the core's const data | 2.3 MB |
+| cartridge, `cd/CART.BIN` | the core's const data but the story text | 2.0 MB |
+| disc, `cd/TEXT.BIN` (S3b, first part) | the story text packs, read into three windows when the story needs one (`saturn/src/txtload.c`, the PS1's `ps1/src/txtload.c` with `jo_fs`; `core/tools/textpack.py --bin-be` writes every number big-endian) | 474 KB on the disc |
 
 **No code goes in the cartridge.** On a console the SH-2 can run code from the cartridge port, but Yabause 0.9.15
 only fetches instructions from the first megabyte of that port (`0x020xxxxx`; its `sh2int.c` fetch table), and the
@@ -871,7 +872,12 @@ SAT_KEYS="9:Return 12:z 15:z 18:z 21:z 24:z 27:z 30:z 33:z 36:z 39:z 42:z 45:z 4
 # HaHaland with the first goal ("Say hi to Mayor Giggs at the Fountain")
 ```
 
-**S3b** (next) takes the cartridge away. Files to create:
+**S3b** (next) takes the cartridge away. **First part done (2026-12-22): the story text** (`cd/TEXT.BIN`,
+`saturn/src/txtload.c`, `textpack.py --bin-be`; 359 KB out of the cartridge; same run in Yabause). What is left in
+`CART.BIN`, measured from `saturn/game.map` (KB): generated art 816, maps 362, part icons 328, roster 135, languages
+126, SFX 47, furniture 47, part scripts 22, music 17, then small tables. The PS1 already reads each of the big ones
+from its disc (`ps1/tools/packart.py`, `packmaps.py`, the icons' RLE, `sfxbin.py`): port them the way `txtload.c`
+was ported. Files to create:
 
 - `saturn/src/cdfile.c` (open, read at offset, read whole, on `jo_fs_*`)
 - `saturn/src/overlay.c` (from `ps1/src/overlay.c`: header, group table,

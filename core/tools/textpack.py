@@ -1850,6 +1850,7 @@ def main(argv):
     user_in = user_out = None
     user_id = 112
     bin_out = None
+    bin_be = False
     dump_es = None
     lint_es = False
     guard = {}
@@ -1870,6 +1871,10 @@ def main(argv):
             i += 2
         elif argv[i] == "--bin":
             bin_out = os.path.abspath(argv[i + 1])
+            i += 2
+        elif argv[i] == "--bin-be":               # the Saturn: TEXT.BIN with big-endian numbers (saturn/src/txtload.c)
+            bin_out = os.path.abspath(argv[i + 1])
+            bin_be = True
             i += 2
         # --- E0: a user pack (a content pack's scene scripts) ---
         elif argv[i] == "--user":
@@ -2187,7 +2192,11 @@ def main(argv):
         f.write("\n#endif\n")
     if bin_out:
         # TEXT.BIN: sector 0 = {u32 'TEXT', u32 n, n x {u32 sector, u32 bytes}}, then
-        # every pack at a sector boundary (ps1/src/txtload.c)
+        # every pack at a sector boundary (ps1/src/txtload.c). --bin-be (the Saturn): the same layout and sizes, every
+        # number big-endian, the packs' big-endian copies (saturn/src/txtload.c).
+        if bin_be:
+            blobs, es_blobs = be_blobs, es_be_blobs
+            BIG[0] = True
         dir_ = u32(0x54584554) + u32(len(packs))
         sec = 1
         body = b""
@@ -2220,6 +2229,7 @@ def main(argv):
         body += eb
         if len(dir_) > SECTOR:
             raise Fail("TEXT.BIN directory over one sector")
+        BIG[0] = False
         os.makedirs(os.path.dirname(bin_out), exist_ok=True)
         with open(bin_out, "wb") as f:
             f.write(dir_ + b"\0" * (SECTOR - len(dir_)) + body)
