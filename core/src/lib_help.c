@@ -212,6 +212,11 @@ static const char *buttons_extra(void)
     if (pad == PAD_DC)
         return "The Dreamcast pad has no SELECT: hold START and press Y instead. X and Y are extras: in the shooter "
                "X rolls and Y swaps weapons.";
+#if !defined(DOOMO_PLATFORM_GBA)
+    if (pad == PAD_SATURN)
+        return "On the Saturn C works as SELECT and Z as R2. X and Y are extras: in the shooter X rolls and Y swaps "
+               "weapons.";
+#endif
     if (pad == PAD_PS1)
         return "On the PlayStation A is Cross, B is Circle, X is Square, Y is Triangle, L and R are L1 and R1. In the "
                "shooter Square rolls and Triangle swaps weapons.";

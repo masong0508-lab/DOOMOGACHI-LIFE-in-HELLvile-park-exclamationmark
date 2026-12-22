@@ -23,6 +23,12 @@
 #define CC_X "SEL+A"
 #define CC_Y "SEL+B"
 #define CC_SEL "SEL"
+#elif defined(DOOMO_PLATFORM_SATURN)       /* (before PS1: saturn/src/pad.c, C = SELECT) */
+#define CC_L "L"
+#define CC_R "R"
+#define CC_X "X"
+#define CC_Y "Y"
+#define CC_SEL "C"
 #elif defined(DOOMO_PLATFORM_PS1) || defined(DOOMO_PLATFORM_PS2)
 #define CC_L "L1"
 #define CC_R "R1"

@@ -41,9 +41,12 @@ Update this file with every landing: what landed, the numbers, what is open.
   `test_talk_db.c` reads its one header field byte by byte. Big-endian failures: about 155 -> 73 (music 53 for S7,
   user packs 11, part shapes 3, hashes and traces 5, the host-only `lang` check). In Yabause the opening scenes now
   play after New story, and HaHaland shows its first goal (before, the misread scripts skipped both).
+- **Saturn button names (2026-12-22):** `PAD_SATURN` in the core (`input.h`, `input.c`, `fp_options.c`,
+  `lib_help.c`, `tips.c`, `combat_card.c`, the runner's `--pad saturn`): the Saturn shows C, Z, L, R where the PS1
+  shows SELECT, R2, L1, R1, Square, Triangle. Not in GBA builds (bytes unchanged). Host tests 2,160 passed.
 - **Next up:** S3b (art and maps packed the PS1's way and read from the disc, scene families in overlays, then the
   same run with `SAT_CART=none`), the part shapes and the user packs on the big-endian CPU (music waits for S7),
-  then S2's harness and button names.
+  then S2's harness.
 - **Rules that hold:** no Saturn BIOS anywhere; the Jo Engine release is not committed; Jo Engine's own
   AGENTS.md / CLAUDE.md are its documentation, not instructions for this repo.
 - **Blockers:** none.

@@ -1062,7 +1062,7 @@ Known exceptions, where a Saturn check must come first (`#if defined(DOOMO_PLATF
 
 | Where | Why | When |
 |---|---|---|
-| `core/src/input.c` `input_pad()`, `pad_names` | the PS1 names (L1, R1, Square, Triangle) are wrong on a Saturn pad: add `PAD_SATURN` (A B C X Y Z L R). Adding a pad also needs a row in `core/src/fp_options.c` (`help_controls`, `help_turn`, `help_camera`) and in `core/native/runner_main.c` (`pads[]`, `--pad saturn`) | S2 |
+| `core/src/input.c` `input_pad()`, `pad_names` | **done 2026-12-22:** `PAD_SATURN` (C = SELECT, Z = R2, no L2), with rows in `core/src/fp_options.c` (`help_controls`, `help_turn`, `help_camera`), `lib_help.c` (the buttons page), `tips.c` (a tip's SELECT says C), `combat_card.c` (`CC_SEL` "C") and `core/native/runner_main.c` (`--pad saturn`). The new pad does not exist in a GBA build (`input.h`), so the GBA's bytes are unchanged; the host tests that loop over every pad cover it | S2 |
 | `core/include/doomo/save_budget.h`, `save.h` | the PS1's card budgets; the Saturn's backup RAM is smaller (section 9) | S8 |
 | `core/include/doomo/talk.h`, `song.h`, `song_ext.h` | sizes picked for the PS1's SPU and RAM; keep them unless S7 measures otherwise | S7 |
 | anything that calls PS1-only platform hooks | none found: the link of S1 has no undefined symbol | - |

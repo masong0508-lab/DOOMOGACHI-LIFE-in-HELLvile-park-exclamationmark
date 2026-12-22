@@ -1330,9 +1330,9 @@ int main(int argc, char **argv)
         else if (strcmp(a, "--assert-no-stubs") == 0) assert_no_stubs = 1;
         else if (strcmp(a, "--check-prompts") == 0) check_prompts = 1;      /* C3 */
         else if (strcmp(a, "--pad") == 0 && val) {                          /* C3: whose button names */
-            static const char *const pads[PAD_COUNT] = { "host", "gba", "ps1", "dc" };
+            static const char *const pads[PAD_COUNT] = { "host", "gba", "ps1", "dc", "saturn" };
             for (pad = 0; pad < PAD_COUNT && strcmp(val, pads[pad]) != 0; pad++) {}
-            if (pad == PAD_COUNT) { fprintf(stderr, "runner: unknown pad %s (host, gba, ps1, dc)\n", val); return 1; }
+            if (pad == PAD_COUNT) { fprintf(stderr, "runner: unknown pad %s (host, gba, ps1, dc, saturn)\n", val); return 1; }
             i++;
         }
         else if (strcmp(a, "--quiet") == 0) o.quiet = 1;
