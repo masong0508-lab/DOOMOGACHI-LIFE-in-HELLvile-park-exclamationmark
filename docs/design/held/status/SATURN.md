@@ -48,7 +48,14 @@ Update this file with every landing: what landed, the numbers, what is open.
   `jo_fs`), `core/tools/textpack.py --bin-be` (TEXT.BIN with big-endian numbers; the PS1's TEXT.BIN is byte for byte
   the same as before), `saturn/Makefile` drops `core/gen/text_*.c`. CART.BIN 2.43 -> 2.07 MB; high work RAM 118 KB
   left. Same run in Yabause (title to HaHaland with its goal). Then the maps' cells LZ-packed the PS1's way
-  (`ps1/tools/packmaps.py`, `saturn/src/packmaps.c`): CART.BIN 1.73 MB; HaHaland draws the same.
+  (`ps1/tools/packmaps.py`, `saturn/src/packmaps.c`): CART.BIN 1.73 MB; HaHaland draws the same. Then the part icons RLE-packed (`DOOMO_ICONS_RLE`): 1.54 MB.
+- **Saturn-only screen effects (2026-12-22):** `saturn/src/postfx.c`: shakes and zoom-ins on NBG0's scroll and
+  zoom registers; flashes, fades and the palette looks (crayon, sepia, hellify, lilac) by rewriting colour RAM with
+  `camfx_pal_entry`, only on frames where the effect changes. The software path showed none of these. Yabause: the
+  crayon prologue shows, the town is untinted after it (docs/SATURN.md section 7a).
+- **Sound effects and language tables off the cartridge (2026-12-22):** `saturn/src/sfxdisc.c` reads `SFX.BIN`
+  (`DOOMO_SFX_ON_DISC`); `saturn/src/lang_sat.c` links the resident language tables, as the PS1. CART.BIN 1.37 MB.
+  `saturn/Makefile` now rebuilds the core when its flags change. Same Yabause run to HaHaland.
 - **Next up:** S3b (art and maps packed the PS1's way and read from the disc, scene families in overlays, then the
   same run with `SAT_CART=none`), the part shapes and the user packs on the big-endian CPU (music waits for S7),
   then S2's harness.

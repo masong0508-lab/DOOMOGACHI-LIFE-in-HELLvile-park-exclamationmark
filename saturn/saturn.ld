@@ -46,6 +46,7 @@ SECTIONS {
     {
         *(EXCLUDE_FILE(*/build/core/*) .rodata)
         *(EXCLUDE_FILE(*/build/core/*) .rodata.*)
+        __sat_hw_rodata_end = . ;
     }
     .tors ALIGN(0x10) :
     {

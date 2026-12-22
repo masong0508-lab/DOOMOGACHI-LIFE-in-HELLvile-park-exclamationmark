@@ -22,10 +22,11 @@ static uint32_t ticks;
 int plat_screen_w(void) { return SAT_W; }
 int plat_screen_h(void) { return SAT_H; }
 
-void plat_begin_frame(void) {}
+void plat_begin_frame(void) { sat_postfx_begin(); }
 void plat_end_frame(void)
 {
     sat_fb_present();
+    sat_postfx_apply();
     ticks++;
 }
 
