@@ -338,7 +338,21 @@ The Saturn also has memory the PS1 has no match for, which data (never code) can
 for S4/S5), VDP2 VRAM (512 KB, the frame and kept backdrops) and the sound RAM (512 KB: the sound effects and the
 part scripts, as the PS1 keeps them in SPU RAM).
 
-Order: overlays first (the biggest step, about 850 KB), then the groups' data, then S5's renderer. Each step keeps
+**Overlay plan, measured (2026-12-22, `make -C saturn ovl-report`).** `saturn/tools/ovl_plan_sh.py` runs the PS1's
+planner (`ps1/tools/ovl_plan.py`, unchanged) on the Saturn's own objects. The SH-2 has no separate relocation for a
+call, so the compiler's call graph (`-fdump-ipa-cgraph`, an analysis copy built with the game's flags) says which
+functions a file takes the address of; every other literal-pool address is a call. Result: **804 KB stays resident**
+(core code and const data, the packed art included), **1,225 KB goes to overlays** in 19 groups, and the biggest
+group sets a **141 KB slot** (studio; then the house 125 KB, story 104 KB, free play 102 KB, creator 101 KB). With
+the slot, the core needs about 945 KB instead of 2.4 MB. Add about 960 KB of zeroed buffers (or about 720 KB once
+S5's renderer replaces the 3D view's clip table) and Jo Engine, and the game fits the 2 MB of work RAM.
+
+Next steps for overlays, in order: (1) `--out-ld` / `--out-c` from the same tool into `saturn.ld` (one OVERLAY slot
+in the low work RAM) and a scene table; (2) `saturn/src/overlay.c` from `ps1/src/overlay.c` (load a group from
+`OVL.BIN` with `jo_fs`, then `jo_cpu_cache_purge()`; `plat_scene_code()` loads before a scene's entry points);
+(3) `OVL.BIN` from the ELF with `ps1/tools/ovl_pack.py`; (4) the Yabause run to HaHaland, then without the cartridge.
+
+Order: overlays first (the biggest step), then the groups' data, then S5's renderer. Each step keeps
 the Yabause run to HaHaland working with the cartridge; the run with `SAT_CART=none` is the last check.
 
 ---

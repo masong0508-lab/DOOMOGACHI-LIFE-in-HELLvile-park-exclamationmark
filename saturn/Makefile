@@ -92,6 +92,26 @@ game.iso: cd/LOW.BIN cd/CART.BIN cd/TEXT.BIN cd/SFX.BIN
 
 game.elf: $(CORE_OBJS)
 
+# The overlay report (docs/SATURN.md S3b): the PS1's planner on an analysis copy of the core, built with the same
+# flags plus -fdump-ipa-cgraph (saturn/tools/ovl_plan_sh.py: the call graph says which addresses are taken).
+RELAX := $(BUILD)/relax
+RELAX_OBJS := $(patsubst $(BUILD)/%,$(RELAX)/%,$(CORE_OBJS)) $(RELAX)/ovl_root.o
+$(RELAX)/core/%.o: $(DOOMO_CORE)/%.c $(CORE_FLAGS_STAMP)
+	@mkdir -p $(dir $@)
+	$(SH_CC) $(CORE_CFLAGS) -fdump-ipa-cgraph -c $< -o $@
+$(RELAX)/core/packed/%.o: $(BUILD)/core/packed/%.c $(CORE_FLAGS_STAMP)
+	@mkdir -p $(dir $@)
+	$(SH_CC) $(CORE_CFLAGS) -fdump-ipa-cgraph -I$(DOOMO_CORE)/gen -c $< -o $@
+$(RELAX)/core/packart/%.o: $(BUILD)/core/packart/%.c $(CORE_FLAGS_STAMP)
+	@mkdir -p $(dir $@)
+	$(SH_CC) $(CORE_CFLAGS) -fdump-ipa-cgraph -I$(DOOMO_CORE)/gen -c $< -o $@
+$(RELAX)/ovl_root.o: $(SAT)/tools/ovl_root.c
+	@mkdir -p $(dir $@)
+	$(SH_CC) $(CORE_CFLAGS) -fdump-ipa-cgraph -c $< -o $@
+.PHONY: ovl-report
+ovl-report: $(PACKED_MAPS) $(PACKED_ART) $(RELAX_OBJS)
+	python3 -I $(SAT)/tools/ovl_plan_sh.py --readelf readelf --report $(RELAX_OBJS)
+
 # The RAM ledger. saturn.ld stops a link that does not fit (its ASSERTs); `make measure` links with a copy of it
 # without those checks, only to read the map.
 .PHONY: sizes measure
