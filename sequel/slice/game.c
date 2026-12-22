@@ -2183,9 +2183,15 @@ static void new_terrain(void)
     uint32_t t = (uint32_t)hoof_platform_ticks() * 0x9E3779B1u ^ (uint32_t)stride * 0x85EBCA77u;
     t ^= t >> 16; t *= 0x7feb352du; t ^= t >> 15;
     game.terrain_seed = t ? t : 1u;
-    /* Built a few rows a tick (the walker starts in the park, which the
-     * landform never touches), so entering costs no frame. */
+    /* The walker starts in the park, which the landform never touches.
+     * The GBA (about 29 ms in all) and the PS1 build it over the first
+     * ticks, so it is done within a second; the Dreamcast and the PS2
+     * build it now, before the field builds any district. */
+#if defined(DOOMO_PLATFORM_GBA) || defined(HOOF_PS1_SOFT_FILL)
     hoof_town_begin_seed(game.terrain_seed);
+#else
+    hoof_town_set_seed(game.terrain_seed);
+#endif
 }
 
 static void load(void)
@@ -2212,6 +2218,9 @@ static void open_studio(void)
 
 void hoof_game_init(void)
 {
+    /* The seed-independent part of every landform, once (GBA about
+     * 0.1 s at boot); a seed then costs only its noise. */
+    hoof_town_prepare();
 #ifdef DOOMO_PLATFORM_GBA
     iwram_ovl_use(OVL_UI);
 #endif
@@ -2339,19 +2348,13 @@ void hoof_game_sample(uint32_t buttons)
 
 void hoof_game_tick(uint32_t buttons)
 {
-    /* A new landform is built a row at a time, then logged: on the GBA in
-     * the wait before each flip that has room (hoof_game_idle), with a row
-     * a tick only if it is still unfinished after ten seconds; elsewhere two
-     * rows a tick (about five seconds). The household starts in the park,
-     * which the landform never touches. */
+    /* A new landform is built a few rows a tick, then logged: on the GBA
+     * two rows a tick and more in the wait before each flip that has room
+     * (hoof_game_idle), elsewhere eight rows a tick. */
 #ifdef DOOMO_PLATFORM_GBA
-    static unsigned waiting;
-    int built = hoof_town_terrain_step(0);
-    if (built) waiting = 0;
-    else if (++waiting > 300u) built = hoof_town_terrain_step(1);
-    if (built) {
-#else
     if (hoof_town_terrain_step(2)) {
+#else
+    if (hoof_town_terrain_step(8)) {
 #endif
         static unsigned logged;
         if (logged != hoof_town_terrain_generation() && game.terrain_seed) {

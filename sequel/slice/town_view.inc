@@ -425,7 +425,15 @@ static void town_row(int row, int last, int west, int east)
 {
     deck_rails(row,west,east);
     town_life_row(row,west,east);
-    for (unsigned i = 0; i < town_count; ++i) {
+    /* The items are sorted by row and the rows come in order: a cursor
+     * skips the rows already drawn (kits past the last row draw on it). */
+    static unsigned cursor;
+    static int previous = 1 << 30;
+    if (row <= previous) cursor = 0;
+    previous = row;
+    while (cursor < town_count && town_rows[cursor] < row) ++cursor;
+    for (unsigned i = cursor; i < town_count; ++i) {
+        if (town_rows[i] > row && row != last) break;
         if (town_items[i] < 128) {
             if (min(town_rows[i],last) == row) kit_building(hoof_town_kit(town_items[i]));
         } else if (town_rows[i] == row) town_prop(hoof_town_prop(town_items[i]-128));

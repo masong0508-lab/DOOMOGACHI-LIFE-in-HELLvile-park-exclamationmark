@@ -82,6 +82,8 @@ void hoof_town_set_seed(uint32_t seed);
  * then the generation bumps). Returns 1 once the landform is ready. */
 void hoof_town_begin_seed(uint32_t seed);
 int hoof_town_terrain_step(int rows);
+/* The seed-independent part of every landform (once; at boot). */
+void hoof_town_prepare(void);
 uint32_t hoof_town_seed(void);
 unsigned hoof_town_terrain_generation(void);
 int hoof_town_relief(int x, int y);       /* units above the authored ground */
