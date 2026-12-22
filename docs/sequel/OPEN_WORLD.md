@@ -375,12 +375,12 @@ ranges and the districts they stream.
 
 | Port | Frame time | Memory |
 |---|---|---|
-| GBA (mGBA harness, ten town legs and ten Ferry Lane / East Fields legs) | 08:00 start: 29.1-30.1 drawn fps (before: 29.8-30.1); worst the lane from Market Row into Ferry Lane (29.1) and the gate approach (29.5). Pinned 13:00 (busiest) with rain: 29.1-30.1. Dusk, night, mist: 29.4-30.1. | EWRAM `.bss` +1.7 KB (pose cache, walkers' places and the shrink scratch live in the scene scratch); ROM 10.3 MB (+4.4 MB: the premade pose blob) of 32 MB |
-| PS1 (PCSX-Redux, default disc) | Town walks 30.00 on every leg; pinned 13:00: one leg 29.95; pinned rain: 30.00. `test_card.py` 38 boots, 30.00 on its five screens | 759 KB left below the stack top (roster and gene tables linked: +116 KB) |
-| PS2 GS (host GS previews) | all 42 views within 12,000 triangles (largest 9,061, in rain) | atlas 128x64 |
-| Dreamcast PVR (Flycast) | walk-speed gate: 0 ticks over 33.3 ms (worst 23.3 ms); town walks at 08:00, noon, dusk, night, rain and mist: 0 ticks over 33.3 ms (worst 33.28 ms, rain) | mesh BSS 3,658,546 of 3,670,016 B; largest district 4,938 triangles (cap 5,200); district kit built in six steps |
+| GBA (mGBA harness, ten town legs and ten Ferry Lane / East Fields legs, after the terrain merge) | 29.5-30.1 drawn fps on most legs; 28.4 on the Market Row leg where the household's first landform finishes building (the terrain stream's build alone: 29.5 there) and 28.9 on the lane into Ferry Lane (alone: 30.0). On the GBA the crowd updates at 15 Hz (drawn every frame) and the verges and the residents' shadows are left out. Flicker suite: avenue, high street and promenade standing 0 blinks, 0 toggles. | EWRAM `.bss` +1,672 B (the crowd's poses, places and shrink scratch use the core's scene scratch, 3.6 KB, while the field runs); ROM 10.3 MB (+4.4 MB: the premade pose blob) of 32 MB |
+| PS1 (PCSX-Redux, default disc) | Town walks 30.00 on every leg; pinned 13:00: one leg 29.95; pinned rain: 30.00 (before the terrain merge). `test_card.py` 38 boots | 752 KB left below the stack top (roster and gene tables linked) |
+| PS2 GS (host GS previews) | every view within 12,000 triangles (largest 10,033 on a hilly seed) | atlas 128x64 |
+| Dreamcast PVR (Flycast) | walk-speed gate passes; town walks at 08:00, noon, dusk, night, rain and mist held 0 ticks over 33.3 ms before the terrain merge; after it one tick over in each walk (34.5 ms at the first landform build; the terrain stream's build alone: 37.1 ms there) | mesh BSS 3,663,590 of 3,670,016 B; largest district 5,122 triangles on a hilly seed (cap 5,200); the kit builds in eight steps, props and woods on their own |
 
-Open: the GBA legs that dip under 30.0 (about one frame in 120 on the lane and at the gate);
+Open: the GBA legs under 30.0 (worst where the first landform finishes); the Dreamcast's tick at the first landform build;
 rounded corners and curved paths; skyline cards on the GPU fields; the PS1 GTE field (opt-in)
 has no crowd. Captures: `/tmp/claude-0/s/714817622532/scratchpad/lively/` (sheet-gba-before-after.png,
 sheet-dc-before-after.png, ps2/sheet-weather.png, ps1/sheet-t1.png).
