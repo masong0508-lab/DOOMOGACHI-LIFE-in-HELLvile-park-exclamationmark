@@ -2560,7 +2560,7 @@ static void town_life3d(const F3View *v)
         /* Puddles on the town's paving near the walker, then the rain. */
         int c0 = v->x / CELL - 6, r0 = v->y / CELL - 8;
         for (int r = r0; r < r0 + 12; ++r) for (int c = c0; c < c0 + 13; ++c) {
-            if ((unsigned)(c * 7 + r * 13) % 5u || hoof_town_district(c * CELL, r * CELL) <= HOOF_DISTRICT_PARK) continue;
+            if (((c * 3 + r * 5) & 7) || hoof_town_district(c * CELL, r * CELL) <= HOOF_DISTRICT_PARK) continue;
             char t = hoof_town_tile(c, r);
             if (t != '=' && t != 'r' && t != ':') continue;
             uint32_t h = hoof_town_hash(r, c);

@@ -343,17 +343,22 @@ static void life_puddles(int row, int west, int east)
 {
     WINDOW_ORIGIN;
     int wy = row*CELL, depth = camera_y-wy-CELL/2;
-    if (depth < NEAR_Z+20 || depth > 400 || row < wr || row >= wr+WIN_H) return;
+#ifdef DOOMO_PLATFORM_GBA
+    enum { PUDDLE_FAR = 320 };
+#else
+    enum { PUDDLE_FAR = 420 };
+#endif
+    if (depth < NEAR_Z+20 || depth > PUDDLE_FAR || row < wr || row >= wr+WIN_H) return;
     for (int col = max(west,wc); col <= east && col < wc+WIN_W; ++col) {
-        /* A cheap pick first (one cell in five), then the paving check. */
-        if ((unsigned)(col * 7 + row * 13) % 5u) continue;
+        /* A cheap pick first (one cell in eight, no division), then the paving check. */
+        if ((col * 3 + row * 5) & 7) continue;
         char t = TILE(row,col);
         if (t != '=' && t != 'r' && t != ':') continue;
         uint32_t h = hoof_town_hash(row, col);
         int px = col*CELL + 14 + (int)(h & 31u), py = wy + 18 + (int)((h >> 5) & 15u), w = 12 + (int)((h >> 9) & 7u);
         World pool[] = {{px-w,py,1},{px-w/2,py-5,1},{px+w/2,py-6,1},{px+w,py,1},{px+w/2,py+5,1},{px-w/2,py+4,1}};
         world_polygon(pool,6,park_glass_ink(COL(SKY,4)));
-        if (depth < 330 && ((hoof_life_tick >> 2) + (unsigned)col) & 1) horizontal(px-w/2,py-1,px,py+1,1,COL(SKY,6));
+        if (depth < 260 && ((hoof_life_tick >> 2) + (unsigned)col) & 1) horizontal(px-w/2,py-1,px,py+1,1,COL(SKY,6));
     }
 }
 

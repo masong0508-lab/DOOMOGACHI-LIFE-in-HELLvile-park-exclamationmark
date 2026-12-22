@@ -903,7 +903,12 @@ static void life_rain(void)
     if (hoof_life_weather() != HOOF_WEATHER_RAIN) return;
     int h = BOTTOM - TOP - sky_drop;
     uint8_t ink = park_is_evening() ? COL(VAPE,4) : COL(SKY,6);
-    for (int i = 0; i < 22; ++i) {
+#ifdef DOOMO_PLATFORM_GBA
+    enum { STREAKS = 14 };   /* the GBA's frame has the least room */
+#else
+    enum { STREAKS = 24 };
+#endif
+    for (int i = 0; i < STREAKS; ++i) {
         unsigned seed = (unsigned)i * 2654435761u;
         int x = (int)(((seed >> 8) + (unsigned)camera_x / 4u) & 255u);
         int y = (int)(((seed >> 16) + hoof_life_tick * 7u) & 127u);
