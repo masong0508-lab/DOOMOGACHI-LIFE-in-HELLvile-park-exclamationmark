@@ -200,3 +200,13 @@ targets, walker) is already a stable insertion sort.
   or polygons in every run, no tick over 33.3 ms except fp_island's known loading tick (124 ms).
 * Memory: GBA EWRAM +24 B (.bss 262,760 -> 262,784: focus, overflow count, prompt and arrow state), ROM +464 B; PS1 +8 B (76,976 B below the stack top,
   plan gate 73,728); PS2/DC: none.
+* 2026-12-22 (Claude, Hoof livelier town, docs/sequel/OPEN_WORLD.md section 8): shared files touched:
+  `sequel/slice/town.h` (life clock, weather, walkers, `hoof_crowd` list; `HOOF_CROWD_DRAWN`, not
+  crowd_pick.h's `HOOF_CROWD_MAX`), new `town_life.inc` (in slice.c) and `crowd.inc` (in game.c; uses
+  `crowd_pick.h`), `park_view.c` / `town_view.inc` (crowd figures, sky, weather, cards, verges, smoke, boats),
+  `field3d/f3_field.c` / `f3_town.inc` / `f3_tex.c` / `f3.h` (F3T_CROWD atlas, town life, kit in six build
+  steps), `dc/hoof/f3_pvr.c` (the atlas double-buffered), `gba/Makefile` (Hoof links `body_poses_blob`),
+  `sequel/ports/ps1/CMakeLists.txt` (roster and gene tables), `ps2/tests/hoof.mk` and the preview tools,
+  `tools/flicker_suite.py` (two Hoof crowd scenes), `ps2/src/town3d/t3_ps2.c` (a sequence-point fix). GBA:
+  the crowd claims the core's scene scratch (tag HCRW, 3.6 KB) while the field runs.
+
