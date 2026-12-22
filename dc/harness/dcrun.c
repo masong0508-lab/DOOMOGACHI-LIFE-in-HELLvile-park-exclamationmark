@@ -2090,6 +2090,12 @@ int main(int argc, char **argv)
                "TA bytes max %u, polygons left out %u\n",
                mb->g3d_n, mb->g3d_us_sum / mb->g3d_n, mb->g3d_us_max, mb->g3d_polys,
                mb->g3d_polys_max, mb->g3d_bytes_max, mb->g3d_dropped);
+    /* Overflow guard (status/SPRITES.md "Flicker and overflow guards"): a full 2D primitive list or
+     * 3D batch leaves things out of the picture. With DCRUN_NO_DROPS=1 in the environment any
+     * dropped primitive or polygon fails the run; without it the counts above only report. */
+    if (mb && mb_up && getenv("DCRUN_NO_DROPS") && (mb->gfx_dropped || mb->g3d_dropped))
+        fail("drawing lists overflowed: %u 2D primitives and %u 3D polygons dropped",
+             mb->gfx_dropped, mb->g3d_dropped);
     if (mb && mb_up && mb->g3d_n && mb->g3d_dist_min)   /* DC6B: the tick's budget */
         printf("dcrun: first-person views cut short by the tick's budget %u of %u, shortest ray distance %u cells\n",
                mb->g3d_cut, mb->g3d_n, mb->g3d_dist_min);
