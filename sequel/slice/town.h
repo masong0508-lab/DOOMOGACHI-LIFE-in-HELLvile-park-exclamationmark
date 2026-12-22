@@ -115,6 +115,15 @@ enum { HOOF_WEATHER_CLEAR, HOOF_WEATHER_RAIN, HOOF_WEATHER_FOG, HOOF_WEATHER_WIN
 int hoof_life_weather(void);
 /* Wind sway, -4..4 units, for a thing at (x, y) (stronger on wind days). */
 int hoof_life_sway(int x, int y);
+/* Rounded ground corners (docs/sequel/OPEN_WORLD.md 7.2): where a path of
+ * paving, gravel or soil turns or meets grass at a corner, the renderers
+ * draw a quarter-round fillet so materials do not meet in a right angle.
+ * For a town cell: the corners to round (bit 0 north-west, 1 north-east,
+ * 2 south-east, 3 south-west, 0 for none), each filled with *fill (grass
+ * '.' over a path's outer corner, or the path's tile into grass at an inner
+ * corner). Looks only: walking still goes by tiles. */
+enum { HOOF_CORNER_R = 24 };
+unsigned hoof_town_corners(int col, int row, char *fill);
 /* A stable hash of a position (variation in the kit and the trees). */
 uint32_t hoof_town_hash(int x, int y);
 

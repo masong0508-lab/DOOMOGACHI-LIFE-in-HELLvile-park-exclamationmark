@@ -2504,6 +2504,42 @@ static void town_far3d(void)
     }
 }
 
+/* Rounded corners (town.h's hoof_town_corners), live near the walker: a
+ * quarter-round fan of the neighbouring ground's own material and light
+ * just over the cell corner, so paths bend instead of turning on the cell
+ * grid. No static triangles (the Dreamcast's district caps are full). */
+static void town_corners3d(const F3View *v)
+{
+    int c0 = v->x / CELL - 8, r0 = v->y / CELL - 10;
+    float up[3] = {0, 0, 1};
+    for (int r = r0; r < r0 + 15; ++r) for (int c = c0; c < c0 + 17; ++c) {
+        char fill;
+        unsigned mask = hoof_town_corners(c, r, &fill);
+        if (!mask || depth_h(c * CELL + CELL / 2, r * CELL + CELL / 2) > 900) continue;
+        int tex = town_tex(fill);
+        material(tex, M_OPAQUE, tex == F3T_GRASS ? RAMP(BONE,7) : town_paint(fill), tex == F3T_GRASS ? 56 : 64);
+        for (int k = 0; k < 4; ++k) {
+            if (!(mask >> k & 1u)) continue;
+            float cx = c * CELL + (k == 1 || k == 2 ? CELL : 0), cy = r * CELL + (k >= 2 ? CELL : 0);
+            float sx = k == 1 || k == 2 ? -1 : 1, sy = k >= 2 ? -1 : 1, R = HOOF_CORNER_R;
+            if (depth_h(cx, cy) < NEAR) continue;
+            WV p[6];
+            float ox = cx + sx * R, oy = cy + sy * R;
+            for (int i = 0; i <= 4; ++i) {   /* the arc, quarter by quarter (i = 0: A, 4: B) */
+                float a = 1.5707963f * i / 4;
+                float x = ox - sx * R * sinf(a), y = oy - sy * R * cosf(a);
+                p[i + 1] = vert(x, y, ground(x, y) + 0.6f, x / uv_scale, y / uv_scale, up, ground_ao(x, y) * tint_noise(x, y));
+            }
+            p[0] = vert(cx, cy, ground(cx, cy) + 0.6f, cx / uv_scale, cy / uv_scale, up, ground_ao(cx, cy) * tint_noise(cx, cy));
+            for (int i = 1; i <= 4; ++i) {
+                /* Face up whichever way the corner winds. */
+                if (sx * sy > 0) emit_tri(&p[0], &p[i], &p[i + 1]);
+                else emit_tri(&p[0], &p[i + 1], &p[i]);
+            }
+        }
+    }
+}
+
 static void town_life3d(const F3View *v)
 {
     int weather = hoof_life_weather(), m = hoof_life_minute();
@@ -2782,6 +2818,7 @@ void f3_field_prepare(const F3View *v, F3Stats *st)
     grass_detail(v);
     town_life3d(v);
     town_far3d();
+    town_corners3d(v);
     if (v->dusk) dusk_bloom();
     else water_glints(v->clock);
     if (v->dusk) lamps_at_dusk();

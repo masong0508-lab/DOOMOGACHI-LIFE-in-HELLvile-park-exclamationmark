@@ -261,8 +261,8 @@ dips and banks of the town, so no two games share the same ground. The plan:
 - **Rules, checked over 400 seeds** (`test_slice`): park, story anchors, streets, paving, pads
   and water at authored height; worst step 28 units between neighbouring corners (about 24
   degrees); highest hill 92 (Survey Wood's open ridge); every seed hilly; the same seed always
-  gives the same hash. Reference hashes since Survey Wood: seed 1 635286e8, c0ffee 833e7ab5,
-  12345678 e478704f; seed 0 (flat) 5b410b87.
+  gives the same hash. Reference hashes since Survey Wood's bend (December 23): seed 1 e89ca25c, c0ffee ebf9d861,
+  12345678 663c4b47; seed 0 (flat) 5b410b87.
 - **Cross-port hash.** Each port logs `Hoof: terrain seed=... hash=...`. Host, GBA, PS1, PS2
   previews and the Dreamcast host test agree for every seed tried (d1308195, f6ed96f6, 565e0810,
   4cf932c6, 99b27a1e, 4b90d777, c0ffee, 64c4b906).

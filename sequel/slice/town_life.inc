@@ -136,7 +136,7 @@ static const LifeRoute life_routes[] = {
     {1, {{32,13}}},                                           /* 29 crossing to the lane */
     /* Survey Wood: the wood path, the way down from the fields, the hut. */
     {2, {{48,31}, {70,31}}},                                  /* 30 along the wood path */
-    {2, {{59,18}, {59,30}}},                                  /* 31 down from the East Fields gate */
+    {6, {{59,18}, {59,21}, {58,21}, {58,26}, {59,26}, {59,30}}},/* 31 down from the East Fields gate, round the bend */
     {3, {{65,30}, {65,31}, {55,31}}},                         /* 32 the survey hut to the path */
     {1, {{62,31}}},                                           /* 33 a word outside the hut */
 };
@@ -351,4 +351,32 @@ unsigned hoof_life_out_count(void)
     life_out_refresh();
     for (unsigned i = 0; i < HOOF_LIFE_WALKERS; ++i) n += (life_out_bits[i >> 5] >> (i & 31)) & 1u;
     return n;
+}
+
+/* ---- Rounded corners (town.h) ------------------------------------------ */
+static int corner_path(char t) { return t == '=' || t == ':' || t == ','; }
+unsigned hoof_town_corners(int col, int row, char *fill)
+{
+    if (hoof_town_district(col * HOOF_TOWN_CELL, row * HOOF_TOWN_CELL) <= HOOF_DISTRICT_PARK) return 0;
+    char t = hoof_town_tile(col, row);
+    static const int8_t dc[4] = {-1, 1, 1, -1}, dr[4] = {-1, -1, 1, 1};
+    unsigned mask = 0;
+    if (corner_path(t)) {
+        for (int k = 0; k < 4; ++k)
+            if (hoof_town_tile(col + dc[k], row) == '.' && hoof_town_tile(col, row + dr[k]) == '.' &&
+                hoof_town_tile(col + dc[k], row + dr[k]) == '.') mask |= 1u << k;
+        if (mask) *fill = '.';
+        return mask;
+    }
+    if (t != '.') return 0;
+    char p = 0;
+    for (int k = 0; k < 4; ++k) {
+        char a = hoof_town_tile(col + dc[k], row), b = hoof_town_tile(col, row + dr[k]);
+        if (corner_path(a) && a == b && hoof_town_tile(col + dc[k], row + dr[k]) == a && (!p || p == a)) {
+            p = a;
+            mask |= 1u << k;
+        }
+    }
+    if (mask) *fill = p;
+    return mask;
 }
