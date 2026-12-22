@@ -195,7 +195,7 @@ plat_end_frame();`. On the Saturn this loop is the `jo_core_run()` callback with
 | `plat_audio_caps` ... `plat_sample_ex` (259-269) | first the legacy bridge (weak defaults in `plat_weak_music.c` route music to 4 `plat_tone` voices); later a real tier | S7 |
 | `plat_irq_save` / `plat_irq_restore` (271-272) | weak defaults until the music runs from an interrupt | S7 |
 | `plat_save_write` / `read` / `erase` (283-285), `plat_save_scratch` (297), `plat_save_stream_*` (313-316) | backup RAM, section 9 | S8 |
-| `plat_post_offset`, `plat_post_scale`, `plat_post_blend`, `plat_post_iris` (339-342), `plat_pal_lerp` (345) | software as native first. Later: offset and scale as NBG0 scroll and zoom, blend and fades as VDP2 colour offset / colour calculation (free) | S2, S9 |
+| `plat_post_offset`, `plat_post_scale`, `plat_post_blend`, `plat_post_iris` (339-342), `plat_pal_lerp` (345) | **Done (`saturn/src/postfx.c`).** Offset and zoom-in: NBG0 scroll and zoom registers. Blend, fades and the four palette tints: colour RAM rewritten with `camfx_pal_entry` (256 writes, only when the effect changes). Iris: the core's software spans. See section 7a | S3 |
 | `plat_room`, `plat_room_ui_opaque` (406-408) | S6a: the core's reference room (`room_ref.c` path, as native). S6b: VDP1 quads like `ps1/src/room.c` | S6 |
 | `plat_entropy`, `plat_ticks`, `plat_log`, `plat_name` (412-416) | VBLANK count / FRT timer; `plat_log` to `jo_log()` and a RAM mailbox for the harness; `plat_name` returns `"Saturn"` | S1 |
 | `plat_features` (plat_ext.h 65) | `PLATF_CONFIG` (S8), `PLATF_TALK` (S3), `PLATF_MULTIPAD` later | S3 |
@@ -353,7 +353,7 @@ Hardware levers, in the order to try them:
 1. Both CPUs on the software rows (`jo_core_split_rows()`).
 2. Half-resolution 3D views zoomed 2x by NBG0 (first person, S5a).
 3. Fades, tints and screen shakes on the VDP2 (colour offset, scroll) instead
-   of touching pixels.
+   of touching pixels. **Done** (section 7a).
 4. Kept backdrops and panels on a second VDP2 layer, redrawn only when they
    change (the core's `plat_stage_*` and `plat_panel_*` hooks already say when).
 5. VDP1 for towns, walls, rooms and big sprites (S4b, S5b, S6b).
@@ -366,6 +366,25 @@ Emulator timings are not console timings. Jo Engine's docs say Mednafen is
 closest, but Mednafen needs a real BIOS, so CI cannot use it. CI numbers come
 from a BIOS-free emulator and are marked "emulator"; real numbers wait for
 the owner (section 16).
+
+
+### 7a. Saturn-only features and speed work, as built
+
+Each item says what the player sees, what it costs, and how it was checked.
+
+| Item | What the player sees | Cost | Checked |
+|---|---|---|---|
+| Hardware screen effects (`saturn/src/postfx.c`) | Screen shakes, camera zoom-ins, flashes, fades and the palette looks (crayon prologue, sepia photos, hellify, the lilac fountain frame) all show. The software path skipped shakes, zooms and tints, and faded with a checker | Free per pixel: two VDP2 register writes, and 256 colour RAM writes only on the frames an effect changes | Yabause: the crayon prologue (`docs/img/saturn/s3_crayon.png`), the town untinted after it |
+| Story, Talk and help text from the disc (`TEXT.BIN`) | Nothing changes on screen | 485 KB of work RAM saved | Yabause run to HaHaland |
+| Packed maps (`LZMC`) and RLE icons | Nothing changes on screen | About 1.5 MB less in `CART.BIN` | Yabause run to HaHaland |
+
+Rules kept: colour 0 is never rewritten (it is see-through and shows the back
+screen). Zoom-out is not set up, so `plat_post_scale` below 1.0 does nothing,
+as on the software path. The effects are latched while the frame is drawn and
+applied right after the frame copy, so they never tear.
+
+Next items, in order: the frame copy by DMA, then both CPUs on the software
+rows (`jo_core_split_rows()`), then kept backdrops on a second VDP2 layer.
 
 ---
 

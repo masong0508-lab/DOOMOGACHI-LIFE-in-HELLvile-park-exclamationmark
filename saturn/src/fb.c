@@ -34,3 +34,10 @@ void sat_fb_present(void)
             dst[x] = src[x];
     }
 }
+
+/* colour RAM entry i (0..255) of the frame's palette (postfx.c: the hardware palette effects) */
+void sat_fb_set_colour(int i, uint16_t bgr555)
+{
+    if (pal.data && i > 0 && i < 256)           /* entry 0 is see-through (the back screen): left alone */
+        pal.data[i - 1] = bgr555;
+}

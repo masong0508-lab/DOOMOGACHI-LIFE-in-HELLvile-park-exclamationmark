@@ -10,5 +10,8 @@ void     plat_init_hw(void);
 void     sat_fb_init(void);            /* palette to colour RAM, NBG0 8bpp frame buffer (fb.c) */
 void     sat_fb_present(void);         /* the frame in work RAM -> VDP2 VRAM */
 uint32_t sat_read_pad(void);           /* pad 1 -> BTN_* (pad.c) */
+void     sat_fb_set_colour(int i, uint16_t bgr555);   /* colour RAM entry i of the frame (fb.c) */
+void     sat_postfx_begin(void);       /* the frame's hardware effects: none yet (postfx.c) */
+void     sat_postfx_apply(void);       /* scroll, zoom and colour RAM for this frame (postfx.c) */
 int      sat_regions_load(const char **why);  /* LOW.BIN and CART.BIN from the disc (regions.c) */
 #endif
