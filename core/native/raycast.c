@@ -37,7 +37,11 @@
 /* (LV4) a level's view distance (DoomoView3D.view_dist, 8..48 cells): rays stop there and the light falls
  * off fast enough to reach the darkest step at it, so the cut is not a visible edge. 0 = the old values. */
 #define VIEW_MIN 8
+#ifdef NAT_CLIP_MAX           /* a platform short of RAM (the Saturn until its own renderer, S5) */
+#define CLIP_MAX NAT_CLIP_MAX
+#else
 #define CLIP_MAX MAX_STEPS  /* one boundary per DDA step, no lost late wall */
+#endif
 #define FADE_LAST 14
 #define FADE_DIV_MAX (MAX_DIST_UNITS / DOOMO_CELL_UNITS * 4)
 

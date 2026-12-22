@@ -4,7 +4,7 @@
 # OUTDIR/s00.png, s01.png ... (the last one is also OUTDIR/last.png).
 #
 #   SAT_KEYS="9:Return 12:z 15:Down"   press a key at those seconds (pad 1, the keyboard map below; xdotool)
-#   SAT_CART=none                      no 4 MB RAM cartridge (default: the cartridge, needed by the S3a layout)
+#   SAT_CART=dram                      with the 4 MB RAM cartridge (default: none; the game has not needed it since S3b)
 #
 # Needs: apt install yabause-qt xvfb x11-apps imagemagick xdotool (Ubuntu 24.04: yabause 0.9.15).
 # Emulator timing is not console timing: use this for pictures, not frame rates.
@@ -19,7 +19,7 @@ work=$(mktemp -d)
 trap 'kill $yp 2>/dev/null; kill $xp 2>/dev/null; rm -rf "$work"' EXIT
 disp=:$((70 + $$ % 20))
 mkdir -p "$work/.config/yabause/qt"
-cart=7; [ "${SAT_CART:-}" = none ] && cart=0
+cart=0; [ "${SAT_CART:-}" = dram ] && cart=7
 cat > "$work/.config/yabause/qt/yabause.ini" <<INI
 [0.9.11]
 Cartridge\\Type=$cart

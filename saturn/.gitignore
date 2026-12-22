@@ -10,7 +10,8 @@
 **/cd/0.bin
 build/
 cd/LOW.BIN
-cd/CART.BIN
+cd/DATA.BIN
+cd/SND.BIN
 cd/TEXT.BIN
 cd/SFX.BIN
 cd/OVL.BIN
