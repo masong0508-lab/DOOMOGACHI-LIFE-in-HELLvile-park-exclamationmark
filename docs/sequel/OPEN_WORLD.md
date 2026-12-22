@@ -254,10 +254,15 @@ dips and banks of the town, so no two games share the same ground. The plan:
   octaves of value noise on an 8- and 4-corner lattice, an amplitude blended between district
   centres (Market Row 32, Ferry Lane 56, the Mere 88, East Fields 120 units), eased in over six
   corners, whole steps of four units. `hoof_slice_ground` adds it, so walking, props and every
-  renderer follow the same hills. Setup: about 0.2 s once on the GBA (entering a new story).
+  renderer follow the same hills. A new landform is built a row at a time (free cells, distance
+  seeds, two chamfer passes, the noise; flat until done) while the household is still in the
+  park: on the GBA in the wait before each flip that has more than 48 scanlines spare, elsewhere
+  two rows a tick. Loading a save builds it at once (about 0.2 s on the GBA, in the load).
 - **Rules, checked over 400 seeds** (`test_slice`): park, story anchors, streets, paving, pads
-  and water at authored height; worst step 24 units between neighbouring corners (about 20
-  degrees); highest hill 72; every seed hilly; the same seed always gives the same hash.
+  and water at authored height; worst step 28 units between neighbouring corners (about 24
+  degrees); highest hill 92 (Survey Wood's open ridge); every seed hilly; the same seed always
+  gives the same hash. Reference hashes since Survey Wood: seed 1 635286e8, c0ffee 833e7ab5,
+  12345678 e478704f; seed 0 (flat) 5b410b87.
 - **Cross-port hash.** Each port logs `Hoof: terrain seed=... hash=...`. Host, GBA, PS1, PS2
   previews and the Dreamcast host test agree for every seed tried (d1308195, f6ed96f6, 565e0810,
   4cf932c6, 99b27a1e, 4b90d777, c0ffee, 64c4b906).
@@ -270,7 +275,17 @@ dips and banks of the town, so no two games share the same ground. The plan:
 - **Worst seed** (4b90d777, the hilliest of 2,000): GBA every walking leg 29.8-30.0 drawn fps
   except the east-gate approach at 28.9; PS1 30.00 on every leg; Dreamcast over 200 seeds the
   largest district is 5,040 triangles (cap 5,200) and 194 objects (cap 240); PS2 largest 7,501
-  (cap 10,000).
+  (cap 10,000). With Survey Wood on the worst seed: GBA East Fields approach 28.8, the walk
+  through the wood 28.1-30.0 (the first leg down from the gate 28.1), the hut and the street
+  into Ferry Lane 30.0; PS2 largest district 7,432; Dreamcast (200 seeds) largest 5,040
+  triangles and 193 objects.
+- **Survey Wood (2,1).** Woods south of East Fields (a gate in its south hedge) and east of
+  Ferry Lane (its street runs on through a gate): a gravel wood path from each, the SURVEY HUT
+  in a clearing, open ground on the ridge. HUD: WOOD PATH. The walk test enters it from the
+  fields and leaves into Ferry Lane.
+
+Not done in phase 3: the PS1 GTE field in per-district slots (it still draws the park and hands
+the town to the software field, which follows the hills); the river row.
 
 ### 7.2 Livelier and less like a tile editor (owner, December 21)
 
