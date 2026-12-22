@@ -1,0 +1,96 @@
+# crowd_guard.txt - the crowded towns standing still and walking (tools/flicker_suite.py scenes):
+# frame rate and gaps per window; run.py fails on a full display list ("gfx: display list full").
+seed 4242
+scene STORY 101
+wait 150
+fps plaza_day_idle
+wait 240
+fpsend plaza_day_idle
+shot plaza_day_idle
+fps plaza_day_walk
+hold DOWN 30
+hold LEFT 40
+hold UP 30
+hold RIGHT 60
+down B
+hold DOWN 20
+up B
+down B
+hold UP 20
+up B
+down B
+hold LEFT 20
+up B
+down B
+hold RIGHT 20
+up B
+fpsend plaza_day_walk
+shot plaza_day_walk
+seed 4242
+scene STORY 201
+wait 150
+fps plaza_night_idle
+wait 240
+fpsend plaza_night_idle
+shot plaza_night_idle
+fps plaza_night_walk
+hold DOWN 30
+hold LEFT 40
+hold UP 30
+hold RIGHT 60
+down B
+hold DOWN 20
+up B
+down B
+hold UP 20
+up B
+down B
+hold LEFT 20
+up B
+down B
+hold RIGHT 20
+up B
+fpsend plaza_night_walk
+shot plaza_night_walk
+seed 4242
+scene STORY 119
+wait 20
+hold DOWN 24
+wait 120
+fps invaded_day_idle
+wait 240
+fpsend invaded_day_idle
+shot invaded_day_idle
+fps invaded_day_walk
+hold DOWN 6
+hold UP 6
+hold LEFT 30
+hold RIGHT 30
+fpsend invaded_day_walk
+shot invaded_day_walk
+seed 4242
+scene STORY 155
+wait 150
+fps park_day_idle
+wait 240
+fpsend park_day_idle
+shot park_day_idle
+fps park_day_walk
+hold DOWN 30
+hold LEFT 40
+hold UP 30
+hold RIGHT 60
+down B
+hold DOWN 20
+up B
+down B
+hold UP 20
+up B
+down B
+hold LEFT 20
+up B
+down B
+hold RIGHT 20
+up B
+fpsend park_day_walk
+shot park_day_walk

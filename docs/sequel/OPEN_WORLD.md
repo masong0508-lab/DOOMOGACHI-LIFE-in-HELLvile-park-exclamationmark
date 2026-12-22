@@ -1,0 +1,314 @@
+# Hoof: the open town around United Park
+
+Owner's ask (December 20, 2026): "start expanding the town and world of the sequel to be more
+open worldly and expansive (with better geometry on everything and coherency)".
+
+Today the whole world is United Park: one 24x18-cell map (64 units a cell). This page is the
+plan for a connected town around it, and the record of what phase 1 built.
+
+## 1. The town plan
+
+United Park stays the home base. The town grows around it the way a real market town grows
+around its park: the high street runs on from the park avenue, the houses sit behind the
+shops, the water lies below the park, and the fields and woods open out toward the survey
+lands.
+
+The world is a grid of **chunks**. A chunk is the size of the park (24x18 cells, 1536x1152
+units). The park is chunk (0,0), so every park coordinate, anchor and save position stays
+exactly as it is. The full plan is a 3x3 grid (72x54 cells, 4608x3456 units). Positions stay
+16-bit.
+
+```
+ north: the Ridge (skyline only)
+ +----------------+----------------+----------------+
+ | (0,0)          | (1,0)          | (2,0)          |
+ | UNITED PARK    | MARKET ROW     | EAST FIELDS    |
+ | home, lab,     | high street,   | farm lanes,    |
+ | market, band-  | clock square,  | hedgerows, the |
+ | stand, basin   | town hall      | survey stakes  |
+ +-------gate-----+----------------+----------------+
+ | (0,1)          | (1,1)          | (2,1)          |
+ | THE MERE       | FERRY LANE     | SURVEY WOOD    |
+ | lake, foot-    | houses, St.    | forest toward  |
+ | bridge, boat-  | Cuddles chapel,| the long ridge |
+ | house, landing | allotments     | of the print   |
+ +----------------+----------------+----------------+
+ | (0,2)          | (1,2)          | (2,2)          |
+ | THE RIVER      | MILL BRIDGE    | FAR BANK       |
+ | laundry slip,  | the bridge,    | the disused    |
+ | ferry crossing | the mill race  | landing        |
+ +----------------+----------------+----------------+
+```
+
+How the districts connect:
+
+- **The avenue becomes the high street.** The park avenue (row 13) leaves by the east gate and
+  runs on as Market Row's road, with a pavement each side.
+- **A lane goes north from the high street** to Clock Square. The clock tower is the town's
+  landmark. It stands six storeys high, so it shows over the roofs from the street and the park.
+- **A path goes south from the park** through the south gate, crosses the Mere on a wooden
+  footbridge and reaches the lakeside promenade. From the promenade you look back across the
+  water at the boathouse and the park's trees.
+- Later phases open the promenade east into Ferry Lane, the high street east into the fields,
+  and the river crossings in the south row.
+
+### Each district has a job in play
+
+| District | Places | What you do there |
+|---|---|---|
+| United Park | home, Park Lab, market, bandstand, survey basin, ponds, mill | Everything the game has today: the household day, the survey, the three park games, the Night Call, the relief order |
+| Market Row | bakery, Two-Door Clinic, Parks Office, grocer, town hall, clock tower | Errands (bulk shop moves here in phase 2), the clinic for care days, the Parks Office for filing the Parks order |
+| The Mere | footbridge, boathouse, ferry landing, laundry slip, promenade | Walks and outings, the ferry crew, firefly nights by the water |
+| Ferry Lane | terraces, St. Cuddles chapel, allotments | Residents' homes, suppers at the chapel, Night Call escorts |
+| East Fields, Survey Wood | farm lanes, survey stakes, the ridge | Survey jobs beyond the basin; the long print's other toes |
+| The River row | laundry slip, mill bridge, far bank, disused landing | The ferry and the crossings the series cares about |
+
+### Story places stay where the story put them
+
+- The survey basin, the pegs, Park Lab, home and the bandstand do not move. Every quest keeps
+  its anchors and its bearings. Bearings now work from anywhere in the town, because positions
+  are town positions.
+- The Parks order is still filed at the lab in the game. The Parks Office on Market Row is
+  where the order is kept; phase 2 can move the filing beat there with the same save fields.
+- Nana's pie-sticker tin turns up at the bakery in the pilot. Market Row's bakery is that
+  bakery. "Number Nine" is the first game's quest; Hoof shows the bakery, not the quest.
+- The Two-Door Clinic, the ferry, the laundry slip and the disused landing come from the series
+  notes ([TV continuity](TV_CONTINUITY.md)). Here they are places, not events.
+
+## 2. Coherency rules for geometry
+
+- **Scale.** A cell is 64 units. A storey is 60 units. A door is 44 high and 28 wide. A window
+  is 26 wide and 22 high, its sill 23 above the floor. A resident stands about 40 high. Street
+  trees are 60 to 80 high. The park's home (two storeys of 66 under a 98 ridge) already fits.
+- **The building kit.** Every new building is a kit entry: a footprint in whole cells, inset 5
+  units from the cell edges, a storey count, a wall material, a roof and a door. Each renderer
+  draws the kit the same way: walls, a wall foot, windows on each storey, a door on the street
+  side, eaves 5 units past the walls and a sign over shops.
+- **Roofs** follow [the shared roof rule](../ROOFS.md): a gable on the longer side, a rise of
+  0.75 of the half span, at most 96 units, gable walls on the exposed ends. Towers get a pyramid
+  cap. No flat slabs stand in for roofs.
+- **Streets.** A road cell is the carriageway. A road always has a pavement or a gate beside it,
+  and a kerb (a low stone step) where the road meets anything else.
+- **Ground transitions.** Grass, pavement, cobbles, sand and water each have their own paint.
+  Sand lies between grass or pavement and water. Water sits below the ground with a bank.
+- **Nothing floats.** Lamps, benches, trees and buildings take their base height from the
+  ground under them. A footbridge sits on posts that reach into the water.
+- **Gates.** The park keeps its hedge. A gate is a gap in the hedge with a stone post each side.
+
+## 3. Technical plan
+
+### Shared data (`sequel/slice/town.h`, `town.inc`)
+
+- Each chunk is a constant 24x18 character map in ROM (432 bytes). A chunk not built yet reads
+  as void. `hoof_slice_tile` reads the town, so walking, bearings and saves use one map.
+- New tiles: `r` road, `B` kit building footprint, `w` boardwalk or footbridge deck, `T` a
+  street tree, and space for void. The park's tiles keep their meaning.
+- The kit is a constant table of buildings in town cells. Props (lamps, benches, gateposts) are
+  a second table. No allocations.
+- `hoof_town_place` names the district or kit place under a position, for the HUD.
+
+### Per port
+
+| Port | Renderer | How it streams | Budget |
+|---|---|---|---|
+| GBA | `park_view.c` | A sliding window of 24x18 cells over the town (the same arrays as today). Inside the park the window is the park, so park frames do not change. Outside, the window re-centres in steps of four cells. | No new EWRAM for the window; town data is ROM. 30 fps on walks. |
+| PS1 (default) and Dreamcast (default) | `park_view.c` | As GBA | As GBA |
+| PS2 (GS, default) | `field3d` | The park and its first ring are built once into the static pool. Kit buildings and flat town ground are lean (runs of flat cells share one quad). | 32,000 static triangles, 12,000 a view |
+| Dreamcast PVR (opt-in) | `field3d` | As PS2 | 24,000 static triangles |
+| PS1 GTE field (opt-in) | `p3_world.c` | Its tables hold the park only. Outside the park it draws the shared software field. Phase 2 rebuilds its tables per chunk. | 15,200 vertices, 1,300 objects |
+
+Later phases: field3d keeps one slot of static geometry per loaded chunk and rebuilds the slot
+that falls out of range (a chunk at a time, spread over frames); the PS1 GTE field does the
+same with its smaller tables; GBA keeps the window and adds far-chunk skyline cards.
+
+### Saves
+
+Positions are town positions in the existing x, y fields. Old saves are all in the park, so
+they load unchanged. The 512-byte record has no spare byte left in its extension. Discovered
+places are not saved in phase 1; phase 2 adds them with a new extension tag and keeps every
+older tag loading.
+
+## 4. Phase 1 (this session)
+
+Build: the shared town data and kit; gates in the park hedge; Market Row and the Mere; the GBA
+window; field3d town building; the PS1 GTE fallback; HUD place names; tests for walking
+between districts and for old saves. Verify on GBA (both views), PS2 host GS, Dreamcast
+Flycast and PCSX-Redux.
+
+Results are recorded in section 5.
+
+## 5. Phase 1 results (December 21, 2026)
+
+Built:
+
+- `sequel/slice/town.h`, `town.inc` (included by `slice.c`): the 3x3 chunk grid, Market Row
+  and the Mere as ROM maps, 13 kit buildings, 25 props, lake depth, place names. Gates in the
+  park hedge: east at the avenue (row 13), south at column 13 with a new path.
+- Software field (`park_view.c`, `town_view.inc`): a sliding 24x18 window (no new arrays; it
+  is the park while the park is in view, so park frames are unchanged), the kit, lamps,
+  benches, gateposts, deck rails, lake water, road kerbs and centre line, kit roof shadows.
+- 3D field (`field3d/f3_town.inc`): the town built once with the park on the PS2 and the
+  Dreamcast; the sign atlas gains the town's words; figures stand on decks.
+- PS1 GTE field (opt-in): outside the park it hands over to the software field.
+- The HUD names the place (HIGH STREET, CLOCK SQUARE, BAKERY, FOOTBRIDGE, PROMENADE...).
+  The map view shows the district you stand in.
+
+Budgets and measurements (emulators):
+
+| Port | Walk | Memory |
+|---|---|---|
+| GBA (mGBA harness) | Park legs 30.0 drawn fps, as before (avenue work 31.8 ms, 1.1 ms over the old build). High street, square and promenade 29.3-30.0. The gate approach (x 1344-1600, park and street both in view) draws 22.6 fps: the open item for phase 2. Window shifts cost up to about 20 ms once. | EWRAM `.bss` 212,996 B (+2.7 KB: 128 cast patches). IWRAM unchanged. |
+| PS1 soft (PCSX-Redux) | With the merged PS1 speed fix: park, gate, high street and the Mere walks 30.00 fps (back leg 29.96); `test_card.py` home, lower, overview, avenue and notebook 30.00. | 875 KB below the stack top. |
+| PS2 GS (host GS) | 35 previews, all within 12,000 triangles a view; town views 1,036-8,298. | 31,628 static triangles (cap 36,000), 272 KiB textures. |
+| Dreamcast PVR (Flycast) | Town walk: 301 ticks every 600 frames, worst work 29.8 ms, 0 ticks over 33.3 ms. | 24,730 static triangles (cap 24,880); mesh BSS under the 3.5 MiB gate. |
+
+Saves: positions are town positions; old saves load (GBA journey with old ROM flash, PS2 and
+host fixtures, `test_slice` town save round trip).
+
+## 6. Phase 2 results (December 21, 2026)
+
+Built:
+
+- **GBA east gate back to 30 fps.** A HUD cache (the field records its HUD with a hash; a page
+  that already shows it keeps its bands: about 3 ms a frame everywhere), the park's hedges
+  toward the town keep a tree every other cell (the high street and the Mere show through),
+  buildings wholly behind the walker are left out, and a window shift is staged three rows a
+  frame into a second copy (one 15 ms fill became about 2.5 ms on six frames).
+- **3D field slots.** The static pool holds the park and the ground round the town; each town
+  district is built into a slot of its own (pool, back-face planes, runs, object range) when it
+  is among the districts nearest the walker, two build steps a frame, the district underfoot at
+  once. Three slots on the Dreamcast (two shown, one building), four on the PS2. The Dreamcast
+  keeps byte normals for back faces (4 bytes, not 16, a triangle) and moves each plane with its
+  triangle in the in-place sort.
+- **Ferry Lane and East Fields** with the same kit and rules (gates with posts, kerbs, hedges
+  with gaps, signs). The promenade runs on into Ferry Lane; a lane drops from Market Row past
+  the allotments; St. Cuddles stands on its green; the high street leaves as the farm lane past
+  the farm, the barn, a pond and the survey line.
+- **Places seen** (districts walked into) saved under a new `HFXT` extension tag. Records with
+  no district seen keep their old tag byte for byte; older builds see an unknown tag and keep
+  the bank safe. The map view counts districts seen.
+- **Desks with jobs.** The Stores sell the market's provisions (basket and bulk shop), the
+  Two-Door Clinic hosts a personal care day, and the Parks Office takes the filed relief
+  receipt as Park Lab does. Each needs the relief order filed, as the market does.
+
+Not done in phase 2: the PS1 GTE field still draws the park only and hands the town to the
+software field (it is opt-in; its tables need the same slots).
+
+| Port | Phase 2 measurements |
+|---|---|
+| GBA | Phase 1 walk, ten legs: every leg 29.8-30.1 drawn fps (gate approach 22.6 -> 30.0; avenue work 31.8 -> 29.2 ms); worst frame 35.8 ms (was 53). Ferry Lane and East Fields legs 29.8-30.0. EWRAM `.bss` 219,732 B. |
+| PS2 GS | Park 20,422 triangles (cap 22,000); largest district 5,613 (slot cap 8,000), 140 objects (range 260); 42 previews within budget. |
+| Dreamcast PVR | Park 16,202 triangles (cap 16,400); largest district 4,678 (slot cap 5,200), 123 objects (range 180); mesh BSS 3,641,936 of 3,670,016 B. Flycast walks through all five districts: 301 ticks every 600 frames, no tick over 33.3 ms (worst 33.2 ms). |
+| PS1 soft | Ferry Lane and East Fields walk 30.00 fps on every leg; `test_card.py` 38 boots, 30.00 fps on its five screens. |
+
+## 7. Next phases
+
+- The PS1 GTE field in chunk slots (as field3d now does).
+- Survey Wood and the river row (the laundry slip, the mill bridge, the far bank and the
+  disused landing); residents walking the streets; far-chunk skyline cards on the GBA.
+- More desk jobs as the story grows (the chapel's suppers, the ferry crew).
+- The relief text still says "File receipt at Park Lab"; the Parks Office takes it too.
+
+### 7.1 Elevation that differs in every save (owner, December 21)
+
+Each new household gets its own landform. A seed made when the save is created shapes the hills,
+dips and banks of the town, so no two games share the same ground. The plan:
+
+- **One seed per save.** A 32-bit terrain seed is written once, at "New story", in the save's
+  extension block. Old saves get a fixed seed that reproduces today's flat-ish town exactly, so
+  nothing moves under an existing player.
+- **Height from the seed, never stored.** Each chunk's corner heights come from the seed and the
+  chunk's grid position (value noise with two or three octaves on the existing 64-unit cell grid,
+  fixed point). Any port can rebuild any chunk from the seed alone, so streaming stays cheap and
+  the save stays small.
+- **Rules that keep the town coherent.** The generator works around the plan, not over it:
+  - Story places keep their ground: the survey basin, the pegs, home, the lab, the bandstand and
+    each district's gate and street stay at authored heights.
+  - Streets and paths follow the land within a gentle slope. Where a slope is steeper, the
+    generator cuts steps or a ramp with kerbs.
+  - Buildings sit on level pads. A pad that meets a slope gets a plinth or a retaining wall, so
+    no building floats or sinks.
+  - Water lies flat. The Mere and the river keep their level; banks slope down to them.
+  - Hills rise most in the outer districts (East Fields, Survey Wood, the far bank) and least
+    in the town centre.
+- **What the player sees.** Raised lookouts over the Mere, a hill road out of East Fields, a
+  sunken lane, terraces of houses, and views from high ground across the town to the clock tower.
+- **Per port.** The heights already feed every renderer (`height[][]` in the software field,
+  field3d's terrain, the PS1 GTE field). The GBA and PS1 budgets must still hold 30 fps: steeper
+  land shows more ground rows, so measure the worst seed, not an average one.
+- **Tests.** The same seed always gives the same town on every port (hash the generated heights
+  on each). A sweep of seeds must pass the rules above: no step in a street beyond the slope limit,
+  every building pad level, every story place at its authored height, every district reachable.
+
+#### 7.1 built (December 21, phase 3)
+
+- **Seed.** `HoofSlice.terrain_seed`, drawn (from the frame count) when a household that has
+  never walked into the town enters the field, and kept in the save from its first walk into the
+  town, under a new `HFXU` tag (HFXT with the four IDs packed one byte each and the seed after
+  them). A park-only record keeps its older tag byte for byte, so older cartridges and every
+  park-only save test read it as before; the park itself never changes. Households that walked
+  the town before landforms existed (HFXT, phase 2) keep seed 0, the authored ground. The
+  late-game fixture re-encodes to its original bytes.
+- **Generator** (`town.inc`, integer only). A corner cache (4 KB) rebuilt from the seed: a
+  chamfer distance to held ground (streets, paving, pads, water, void, the whole park), two
+  octaves of value noise on an 8- and 4-corner lattice, an amplitude blended between district
+  centres (Market Row 32, Ferry Lane 56, the Mere 88, East Fields 120 units), eased in over six
+  corners, whole steps of four units. `hoof_slice_ground` adds it, so walking, props and every
+  renderer follow the same hills. A new landform is built a row at a time (free cells, distance
+  seeds, two chamfer passes, the noise; flat until done) while the household is still in the
+  park: on the GBA in the wait before each flip that has more than 48 scanlines spare, elsewhere
+  two rows a tick. Loading a save builds it at once (about 0.2 s on the GBA, in the load).
+- **Rules, checked over 400 seeds** (`test_slice`): park, story anchors, streets, paving, pads
+  and water at authored height; worst step 28 units between neighbouring corners (about 24
+  degrees); highest hill 92 (Survey Wood's open ridge); every seed hilly; the same seed always
+  gives the same hash. Reference hashes since Survey Wood: seed 1 635286e8, c0ffee 833e7ab5,
+  12345678 e478704f; seed 0 (flat) 5b410b87.
+- **Cross-port hash.** Each port logs `Hoof: terrain seed=... hash=...`. Host, GBA, PS1, PS2
+  previews and the Dreamcast host test agree for every seed tried (d1308195, f6ed96f6, 565e0810,
+  4cf932c6, 99b27a1e, 4b90d777, c0ffee, 64c4b906).
+- **Renderers.** Software field: hill grass as one face per two-by-two block (a cell at a time
+  where a block mixes ground), far off only the shaded slopes; hedges split where heights
+  change; town hedgerows keep a tree every other cell; props and street trees stand on the hill.
+  field3d: hill cells shaped (PS2 two by two a cell; Dreamcast blocks of two cells), props and
+  trees on the hill, districts rebuilt when the landform changes; previews and the Dreamcast
+  host test run two seeds and fail if a pool fills.
+- **Worst seed** (4b90d777, the hilliest of 2,000): GBA every walking leg 29.8-30.0 drawn fps
+  except the east-gate approach at 28.9; PS1 30.00 on every leg; Dreamcast over 200 seeds the
+  largest district is 5,040 triangles (cap 5,200) and 194 objects (cap 240); PS2 largest 7,501
+  (cap 10,000). With Survey Wood on the worst seed: GBA East Fields approach 28.8, the walk
+  through the wood 28.1-30.0 (the first leg down from the gate 28.1), the hut and the street
+  into Ferry Lane 30.0; PS2 largest district 7,432; Dreamcast (200 seeds) largest 5,040
+  triangles and 193 objects.
+- **Survey Wood (2,1).** Woods south of East Fields (a gate in its south hedge) and east of
+  Ferry Lane (its street runs on through a gate): a gravel wood path from each, the SURVEY HUT
+  in a clearing, open ground on the ridge. HUD: WOOD PATH. The walk test enters it from the
+  fields and leaves into Ferry Lane.
+
+Not done in phase 3: the PS1 GTE field in per-district slots (it still draws the park and hands
+the town to the software field, which follows the hills); the river row.
+
+### 7.2 Livelier and less like a tile editor (owner, December 21)
+
+The owner's note: the world should look less like a tile-based RPG Maker game. What gives that
+look away today, and what replaces it:
+
+- **The grid shows.** Ground materials change on cell edges in straight lines. Replace with
+  blended edges: worn grass at path sides, irregular verges, soil patches, puddles, curved paths
+  that follow the land, corners rounded where streets meet.
+- **Everything is repeated.** Same tree, same bench, same house. Use variation from the kit:
+  several tree shapes and sizes, seasonal and per-seed tint shifts, houses with different doors,
+  window boxes, chimneys, paint and roof colours, gardens and fences that differ per plot.
+- **Nothing moves.** Add ambient life (as the PS2 town did): residents walking errands on the
+  streets with their own routines, pets, birds, laundry and flags in the wind, chimney smoke,
+  rippling water, boats at the ferry, swaying crops, lit windows that switch on at dusk.
+- **Flat lighting.** Time of day should carry the scene: long shadows morning and evening, warm
+  dusk, night with lamp pools and lit interiors, weather (rain with puddles, fog by the Mere,
+  wind days).
+- **Hard world edges.** Distant layers instead of walls of trees: hills, the far bank, the town
+  skyline from far chunks (skyline cards on the GBA), so the world reads as larger than its map.
+- **Sound follows the place** (handled with the audio work): birds in the park, market bustle,
+  water at the Mere.
+
+Each item is measured like the field overhaul: before/after captures on every port, frame work
+on the GBA walking legs, and memory per port. The GPU fields (PS2, Dreamcast, PS1) take the
+richer versions; the GBA gets the cheapest form that still reads.

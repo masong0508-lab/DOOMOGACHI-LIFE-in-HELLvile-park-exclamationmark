@@ -9,6 +9,8 @@ int hoof_slice_ground(int x, int y)
     /* One sloping scene and one level scene. */
     return y < 400 ? (x + y) / 4 - 140 : 0;
 }
+/* No town lake in this model. */
+int hoof_town_lake_depth(int x, int y) { (void)x; (void)y; return 0; }
 
 static int all_corners(const Object *o)
 {

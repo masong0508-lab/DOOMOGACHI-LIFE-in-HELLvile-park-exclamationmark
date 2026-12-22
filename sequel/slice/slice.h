@@ -5,6 +5,7 @@
 #include "score.h"
 #include "profile.h"
 #include "relief.h"
+#include "town.h"
 
 #define HOOF_SLICE_PEOPLE 2u
 #define HOOF_SLICE_WIRE 512u
@@ -69,6 +70,12 @@ typedef struct {
     HoofPlates plates;
     HoofNightCall call;
     HoofQuiet quiet;
+    /* Town districts walked into (bit = district, town.h). The park's bit
+     * is implied. Saved under HFXT (slice.c). */
+    uint16_t seen;
+    /* The household's landform (town.h hoof_town_set_seed); 0 for every
+     * save made before it existed: the authored ground. Saved under HFXU. */
+    uint32_t terrain_seed;
     /* Per resident: hat in bits 0..1, dye in 2..3, style in 4..5. */
     uint8_t wardrobe[HOOF_SLICE_PEOPLE];
     HoofProfile profile[HOOF_SLICE_PEOPLE];

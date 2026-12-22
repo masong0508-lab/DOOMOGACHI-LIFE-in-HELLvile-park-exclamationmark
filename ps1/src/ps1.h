@@ -91,6 +91,8 @@ typedef struct GfxPerf {
     uint32_t frame_vblanks;       /* vblanks between presented frames     */
     uint32_t fps_x10;             /* presented frames per second x10      */
     uint32_t prim_bytes, prims;   /* display list size of the last frame  */
+    uint32_t prim_peak;           /* largest display list so far (bytes)  */
+    uint32_t prim_drops;          /* gfx_alloc calls refused (full), total */
 } GfxPerf;
 extern GfxPerf g_perf;
 
@@ -121,6 +123,11 @@ void  gfx_end(void);
 void *gfx_alloc(size_t bytes);    /* prim memory in the current buffer, or NULL */
 extern uint8_t *g_prim_ptr, *g_prim_end;
 size_t gfx_free_bytes(void);
+/* Display-list bytes that VRAM uploads leave for the frame's drawing: an upload (they share the
+ * display list) is put off to a later frame rather than eat the room the rest of the frame's
+ * primitives need. Without it a scene's first frame (sky, image cache and world textures all at
+ * once) filled the list and dropped primitives (status/SPRITES.md, "Flicker and overflow guards"). */
+#define GFX_DRAW_RESERVE (20 * 1024)
 /* Append a primitive (tag word with len set) to the painter's chain. */
 void  gfx_chain(void *prim);
 /* Begin/finish a 3D view: returns a cleared OT (index 0 = nearest), links

@@ -19,6 +19,7 @@
  * for the 30 Hz vsync slot, shows the finished frame and kicks off the new
  * list.
  */
+#include <stdio.h>
 #include <string.h>
 #include <psxgpu.h>
 #include <psxapi.h>
@@ -126,8 +127,14 @@ void *gfx_alloc(size_t bytes)
 {
     uint8_t *p;
     bytes = (bytes + 3) & ~(size_t)3;
-    if ((size_t)(s_end - s_ptr) < bytes)
+    if ((size_t)(s_end - s_ptr) < bytes) {
+        /* A full display list drops the primitive (the caller skips it). Never silent: count it and
+         * say so on the TTY at the 1st, 2nd, 4th, 8th ... drop (the harness logs fail on it). */
+        uint32_t d = ++g_perf.prim_drops;
+        if (!(d & (d - 1))) printf("gfx: display list full (%u bytes), %u primitive(s) dropped so far\n",
+                                   (unsigned)PRIM_BYTES, (unsigned)d);
         return NULL;
+    }
     p = s_ptr;
     s_ptr += bytes;
     return p;
@@ -703,6 +710,7 @@ void gfx_end(void)
         g_perf.sync_us = timer_us() - t1;
         g_perf.prim_bytes = (uint32_t)(s_ptr - f->prim);
         g_perf.prims = s_prims;
+        if (g_perf.prim_bytes > g_perf.prim_peak) g_perf.prim_peak = g_perf.prim_bytes;
     }
     /* 30 Hz: two vblanks per logic tick (PAL: 2,2,1 pattern = 30/s) */
 #ifdef DOOMO_PAL

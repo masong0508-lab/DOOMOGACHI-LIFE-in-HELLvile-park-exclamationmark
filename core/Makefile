@@ -77,7 +77,7 @@ PLAT_OBJS   := $(call obj,$(NATIVE_PLAT))
 MAIN_OBJ    := $(call obj,$(NATIVE_MAIN))
 TEST_OBJS   := $(call obj,$(TEST_SRCS))
 
-.PHONY: all lib runner test unit scripts journeys gen check-gen xcheck sizes clean story-check talk talk-check parts-check part-icons-sheet portrait-sheet levelcheck leveltext mapc-check
+.PHONY: test-be all lib runner test unit scripts journeys gen check-gen xcheck sizes clean story-check talk talk-check parts-check part-icons-sheet portrait-sheet levelcheck leveltext mapc-check
 .DEFAULT_GOAL := runner
 
 all: runner $(BUILD)/tests
@@ -143,7 +143,16 @@ $(BUILD)/tests: $(CORE_OBJS) $(PLAT_OBJS) $(TEST_OBJS) $(TESTMAP_OBJS)
 	$(CC) $(LDFLAGS_SAN) -o $@ $^
 
 # ---- tests ------------------------------------------------------------------
-test: story-check talk-check parts-check mapc-check levelcheck leveltext unit scripts journeys
+test: story-check talk-check parts-check mapc-check levelcheck leveltext unit scripts journeys flicker
+
+# --- flicker: tools/flicker_check.py's seeded cases, then the crowded towns replayed on the native
+# runner (standing in the crowd must show no sprite that vanishes for one or two frames; walking
+# reports). docs/design/held/status/SPRITES.md "Flicker and overflow guards". Needs numpy. ---
+flicker: $(BUILD)/runner talk
+	@if $(PYTHON) -c 'import numpy' 2>/dev/null; then \
+	    $(PYTHON) -I $(ROOT)/tools/tests/test_flicker_check.py | tail -n 1 && \
+	    $(PYTHON) -I $(ROOT)/tools/flicker_suite.py native --runner $(BUILD)/runner --out $(BUILD)/flicker; \
+	else echo "flicker: numpy missing, skipped"; fi
 
 # --- LV1: map format v2 tools (docs/LEVELS.md "Map format v2") ---
 # mapreach    the reachability search of core/tools/map_bfs.h (the code test_maps runs) as a tool
@@ -384,3 +393,12 @@ clean:
 	rm -rf $(BUILD)
 
 -include $(shell find $(BUILD)/obj -name '*.d' 2>/dev/null)
+
+# --- Saturn S1 (docs/SATURN.md section 11): the unit tests on a big-endian CPU (s390x under user-mode QEMU:
+# apt gcc-s390x-linux-gnu libc6-dev-s390x-cross qemu-user). Every console before the Saturn is little-endian;
+# this finds what reads bytes with a cast. TEST_BE_FILTER=name runs one test file or name. ---
+test-be:
+	$(MAKE) BUILD=$(BUILD)-be OPT="-O2 -Wno-error" CC="s390x-linux-gnu-gcc -static" $(BUILD)-be/tests \
+		$(BUILD)-be/talk/TALK_en.BIN $(BUILD)-be/talk/TALK_gentest.BIN
+	@mkdir -p $(BUILD)-be/testtmp
+	qemu-s390x $(BUILD)-be/tests --golden $(CORE)/tests/golden --tmp $(BUILD)-be/testtmp $(TEST_BE_FILTER)

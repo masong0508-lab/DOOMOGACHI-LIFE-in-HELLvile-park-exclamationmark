@@ -57,6 +57,7 @@
  *                       half-resolution 3D view: 0)
  *   expect-gap MS       (Refresh) fail when a presented frame of the last
  *                       "fps" window took over MS ms (--no-fps-gates: reports)
+ *   record off|on       pause / resume --record-rgb (tools/flicker_check.py)
  *   vhash [LABEL]       print the FNV-1a of the emulator's output frame
  *                       (240x160 as BGR555; display-mode independent).
  *                       The last frame presented, which depends on the
@@ -152,12 +153,13 @@ static int vhash_shots;
  * no game tick, frame skipping, or emulated timing is changed. */
 static FILE *record_rgb;
 static uint32_t record_frames;
+static int record_paused;            /* script "record off" / "record on" */
 static void record_frame(struct mAVStream *stream, const color_t *buffer, size_t stride)
 {
     uint8_t rgb[SCR_W * 3];
     int x, y;
     (void)stream;
-    if (!record_rgb || failed) return;
+    if (!record_rgb || record_paused || failed) return;
     for (y = 0; y < SCR_H; y++) {
         for (x = 0; x < SCR_W; x++) {
             uint32_t c = (uint32_t)buffer[y * stride + (size_t)x];
@@ -1308,6 +1310,9 @@ static int run_script(const char *path)
                 draw_all_hold = !strcmp(argv[1], "on");
                 core->busWrite32(core, MAILBOX_DRAW_ALL, (uint32_t)draw_all_hold);
             }
+        } else if (!strcmp(argv[0], "record") && argc >= 2) {
+            /* record off|on: pause or resume --record-rgb (leave out boot and loads) */
+            record_paused = strcmp(argv[1], "on") != 0;
         } else if (!strcmp(argv[0], "shot") && argc >= 2) {
             if (sync_mode) run_frame();     /* a whole frame, not one cut at the hold */
             shot(argv[1]);

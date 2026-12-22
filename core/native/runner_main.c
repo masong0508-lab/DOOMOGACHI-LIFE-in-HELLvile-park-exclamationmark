@@ -14,6 +14,7 @@
  * journey-end fails when a journey takes more presses or ticks than its row.
  * --wav FILE records the game's audio (22,050 Hz stereo, musrender: the
  * music SPEC's listening renders, core/native/plat_music_native.c).
+ * --record-rgb FILE writes every frame as raw RGB24 (nat_w x nat_h), for tools/flicker_check.py.
  * --frame-hash FILE (SP4) writes one line per frame, "FRAME FNV1A", the hash
  * of the whole framebuffer after the frame: two builds that must draw the
  * same pixels (a speed change) are compared frame by frame with cmp.
@@ -200,6 +201,8 @@ static int failures;
 static const char *script_name = "(no script)";
 static int line_no;
 static FILE *frame_hash;                  /* SP4: --frame-hash FILE */
+static FILE *record_rgb;                  /* --record-rgb FILE: every frame as RGB24 (tools/flicker_check.py) */
+static int record_paused;                 /* script "record off" / "record on" */
 static uint32_t frame_no;
 
 /* ui_raster.c (ui_internal.h): the UI shape cache's counters */
@@ -362,6 +365,15 @@ static void step(int n)
             int k, n = nat_w * nat_h;
             for (k = 0; k < n; k++) h = (h ^ nat_fb[k]) * 16777619u;
             fprintf(frame_hash, "%u %08x\n", (unsigned)frame_no, (unsigned)h);
+        }
+        if (record_rgb && !record_paused) {        /* one RGB24 picture per tick, nat_w x nat_h */
+            static uint8_t line[NAT_MAX_W * 3];
+            int x, y;
+            for (y = 0; y < nat_h; y++) {
+                for (x = 0; x < nat_w; x++)
+                    palette_rgb(nat_fb[y * nat_w + x], &line[x * 3], &line[x * 3 + 1], &line[x * 3 + 2]);
+                fwrite(line, 3, (size_t)nat_w, record_rgb);
+            }
         }
         frame_no++;
     }
@@ -816,6 +828,8 @@ static void run_line(char *line)
     }
     if (strcmp(cmd, "wait") == 0) {
         step(argc > 1 ? atoi(argv[1]) : 1);
+    } else if (strcmp(cmd, "record") == 0 && argc >= 2) {   /* record off|on: pause / resume --record-rgb */
+        record_paused = strcmp(argv[1], "on") != 0;
     } else if (strcmp(cmd, "press") == 0) {
         uint32_t b = 0;
         for (i = 1; i < argc; i++) {
@@ -1235,7 +1249,7 @@ static void usage(void)
             "              [--saves DIR] [--seed N] [--zoom N] [--gba-input] [--save-stream N]\n"
             "              [--assert-no-stubs] [--check-prompts] [--pad host|gba|ps1|dc] [--quiet]\n"
             "              [--verbose] [--wav FILE] [--budgets FILE] [--frame-hash FILE]\n"
-            "              [--bake-backdrops FILE] [--bake-poses FILE] [--bake-puffs FILE] [--bake-weapon-poses FILE]\n"
+            "              [--record-rgb FILE] [--bake-backdrops FILE] [--bake-poses FILE] [--bake-puffs FILE] [--bake-weapon-poses FILE]\n"
             "              [--bake-body-poses FILE]\n");
 }
 
@@ -1335,6 +1349,10 @@ int main(int argc, char **argv)
             i++;
         }
         /* --- end M0 --- */
+        else if (strcmp(a, "--record-rgb") == 0 && val) {
+            if (!(record_rgb = fopen(val, "wb"))) { fprintf(stderr, "runner: cannot write %s\n", val); return 1; }
+            i++;
+        }
         else if (strcmp(a, "--frame-hash") == 0 && val) {   /* SP4 */
             if (!(frame_hash = fopen(val, "w"))) { fprintf(stderr, "runner: cannot write %s\n", val); return 1; }
             i++;

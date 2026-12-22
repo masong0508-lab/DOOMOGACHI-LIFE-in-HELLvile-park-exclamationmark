@@ -456,7 +456,7 @@ static void boundaries(void)
     reject_action(&s, HOOF_ACT_KIT, UINT32_MAX);
     walk(&s,224,832);
     reject_move(&s,0,-1);
-    CHECK(hoof_slice_tile(UINT_MAX,3) == '#' && hoof_slice_tile(2,HOOF_SLICE_H) == '#');
+    CHECK(hoof_slice_tile(UINT_MAX,3) == '#' && hoof_slice_tile(2,HOOF_TOWN_H) == '#' && hoof_slice_tile(2,HOOF_SLICE_H-1) == '#');
     hoof_slice_new(&s);
     s.world.home.materials = 13;
     reject_action(&s, HOOF_ACT_KIT, 1);
@@ -835,10 +835,176 @@ static void creators(void)
     CHECK(!decoded.profile[1].name[0] && decoded.profile[1].best[2]==240);
 }
 
+/* The town around the park (town.h): the east gate leads onto Market Row,
+ * the south gate over the Mere's footbridge to the promenade. Town
+ * positions save in the old x, y fields. */
+static void town_walks(void)
+{
+    HoofSlice s, back;
+    uint8_t wire[HOOF_SLICE_WIRE];
+    hoof_slice_new(&s);
+    CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_PARK && !hoof_town_place(s.x, s.y));
+    CHECK(hoof_slice_tile(23, 12) == '#' && hoof_slice_tile(23, 13) == '=' && hoof_slice_tile(24, 13) == '=');
+    CHECK(hoof_slice_tile(13, 17) == '=' && hoof_slice_tile(12, 17) == '#');
+    CHECK(hoof_slice_tile(50, 0) == '#' && hoof_slice_tile(30, 40) == '#' && hoof_town_tile(30, 40) == ' ');
+    walk(&s, 1600, 864);
+    CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_MARKET_ROW);
+    CHECK(!strcmp(hoof_town_place(s.x, s.y), "HIGH STREET"));
+    CHECK(!strcmp(hoof_slice_bearing(&s, HOOF_ACT_KIT), "W"));
+    walk(&s, 2336, 864);
+    walk(&s, 2336, 480);
+    CHECK(!strcmp(hoof_town_place(s.x, s.y), "CLOCK SQUARE"));
+    CHECK(hoof_slice_encode(&s, 7, wire, sizeof wire) && hoof_slice_decode(&back, wire, sizeof wire));
+    CHECK(back.x == 2336 && back.y == 480 && hoof_slice_valid(&back));
+    {
+        /* A seed rides HFXU with the packed IDs. */
+        HoofSlice seeded = s, got;
+        uint8_t w2[HOOF_SLICE_WIRE];
+        seeded.terrain_seed = 0xC0FFEEu;
+        CHECK(hoof_slice_encode(&seeded, 8, w2, sizeof w2) && hoof_slice_decode(&got, w2, sizeof w2));
+        CHECK(got.terrain_seed == 0xC0FFEEu && got.site == seeded.site && got.collector == seeded.collector &&
+              got.custodian == seeded.custodian && got.analyst == seeded.analyst && got.seen == seeded.seen);
+        /* Before the first walk into the town the seed is not kept: the
+         * record keeps its older tag, which older cartridges read. */
+        HoofSlice park;
+        hoof_slice_new(&park);
+        park.terrain_seed = 0xC0FFEEu;
+        CHECK(hoof_slice_encode(&park, 2, w2, sizeof w2) && memcmp(w2 + 460, "HFXU", 4) &&
+              hoof_slice_decode(&got, w2, sizeof w2) && !got.terrain_seed);
+    }
+    /* Places seen ride the HFXU tag; a park-only record keeps its old tag. */
+    CHECK(s.seen == (1u << HOOF_DISTRICT_MARKET_ROW) && back.seen == s.seen && !memcmp(wire + 460, "HFXU", 4));
+    {
+        HoofSlice park, park_back;
+        uint8_t old[HOOF_SLICE_WIRE];
+        hoof_slice_new(&park);
+        CHECK(hoof_slice_encode(&park, 3, old, sizeof old) && memcmp(old + 460, "HFXU", 4));
+        CHECK(hoof_slice_decode(&park_back, old, sizeof old) && !park_back.seen);
+        CHECK(hoof_slice_read_record(&park_back, wire, sizeof wire) == HOOF_RECORD_VALID && park_back.seen == s.seen);
+    }
+    walk(&s, 2272, 480);
+    while (s.y > 448 && hoof_slice_move(&s, 0, -4)) {}
+    CHECK(s.y == 448);
+    CHECK(!hoof_slice_move(&s, 0, -4));          /* the clock tower */
+    walk(&s, 2272, 480);
+    walk(&s, 2336, 480);
+    walk(&s, 2336, 864);
+    CHECK(!strcmp(hoof_town_place(2336, 864), "HIGH STREET"));
+    CHECK(!strcmp(hoof_town_place(25*64+100, 12*64+20), "BAKERY"));
+    walk(&s, 864, 864);
+    walk(&s, 864, 1600);
+    CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_MERE);
+    CHECK(!strcmp(hoof_town_place(s.x, s.y), "FOOTBRIDGE"));
+    CHECK(hoof_town_lake_depth(s.x - 200, s.y) == HOOF_LAKE_BED && hoof_town_lake_depth(s.x, 19*64) == 0);
+    while (s.x > 832 && hoof_slice_move(&s, -4, 0)) {}
+    CHECK(s.x == 832);
+    CHECK(!hoof_slice_move(&s, -4, 0));          /* the water */
+    walk(&s, 864, 1600);
+    walk(&s, 864, 2016);
+    CHECK(!strcmp(hoof_town_place(s.x, s.y), "PROMENADE") && hoof_slice_valid(&s));
+    CHECK(!strcmp(hoof_town_place(4*64+32, 2016), "LAUNDRY"));
+    CHECK(!hoof_slice_move(&s, 0, 4) || s.y < 33*64);
+    /* Phase 2: the promenade runs on east into Ferry Lane; a lane climbs
+     * to Market Row; the high street leaves as the farm lane. */
+    walk(&s, 864, 2016);
+    walk(&s, 1600, 2016);
+    CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_FERRY_LANE);
+    walk(&s, 2080, 2016);
+    walk(&s, 2080, 864);
+    CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_MARKET_ROW);
+    walk(&s, 3200, 864);
+    CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_EAST_FIELDS && !strcmp(hoof_town_place(s.x, s.y), "FARM LANE"));
+    CHECK(s.seen == ((1u << HOOF_DISTRICT_MARKET_ROW) | (1u << HOOF_DISTRICT_MERE) |
+                     (1u << HOOF_DISTRICT_FERRY_LANE) | (1u << HOOF_DISTRICT_EAST_FIELDS)));
+    CHECK(hoof_slice_encode(&s, 9, wire, sizeof wire) && hoof_slice_decode(&back, wire, sizeof wire) && back.seen == s.seen);
+    /* Phase 3: Survey Wood, from the fields' south gate. */
+    walk(&s, 59*64+32, 864);
+    walk(&s, 59*64+32, 20*64+32);
+    CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_SURVEY_WOOD && !strcmp(hoof_town_place(s.x, s.y), "WOOD PATH"));
+    walk(&s, 59*64+32, 31*64+32);
+    walk(&s, 46*64+32, 31*64+32);
+    CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_FERRY_LANE);
+    CHECK(!strcmp(hoof_town_place(2080, 1300), "FERRY LANE") && !strcmp(hoof_town_place(4*64+1536+20, 18*64+4*64+20), "ALLOTMENTS"));
+    for (unsigned i = 0; i < hoof_town_kit_count(); ++i) {
+        const HoofKit *k = hoof_town_kit(i);
+        /* Every kit footprint is all 'B', its door opens onto walkable ground. */
+        for (int r = k->row; r < k->row + k->d; ++r)
+            for (int c = k->col; c < k->col + k->w; ++c) CHECK(hoof_town_tile(c, r) == 'B');
+        int dx = (k->col * 64 + k->door * 32) / 64, dy = k->north ? k->row - 1 : k->row + k->d;
+        char t = hoof_town_tile(dx, dy);
+        CHECK(t == '=' || t == ':' || t == '.' || t == ',');
+        CHECK(hoof_kit_rise(k) > 0 && hoof_kit_rise(k) <= HOOF_KIT_RISE_MAX);
+    }
+}
+
+/* Per-save terrain (OPEN_WORLD.md 7.1): seed 0 is the authored ground; a
+ * sweep of seeds keeps every rule: the park and every street, pad and
+ * water corner at authored height, gentle slopes, hills in range, the
+ * same heights for the same seed. Prints reference hashes for the ports. */
+static void terrain_sweep(void)
+{
+    hoof_town_set_seed(0);
+    uint32_t flat = hoof_town_height_hash();
+    for (int y = 0; y < HOOF_TOWN_H * 64; y += 37) for (int x = 0; x < HOOF_TOWN_W * 64; x += 41)
+        CHECK(hoof_town_relief(x, y) == 0);
+    int worst_slope = 0, hilly = 0, top = 0;
+    for (uint32_t seed = 1; seed <= 400; ++seed) {
+        uint32_t sd = seed * 2654435761u;
+        hoof_town_set_seed(sd);
+        uint32_t h = hoof_town_height_hash();
+        hoof_town_set_seed(0); hoof_town_set_seed(sd);
+        CHECK(h == hoof_town_height_hash() && h != flat);
+        int any = 0;
+        for (int r = 0; r <= HOOF_TOWN_H; ++r) for (int c = 0; c <= HOOF_TOWN_W; ++c) {
+            int v = hoof_town_relief(c * 64 < HOOF_TOWN_W * 64 ? c * 64 : c * 64 - 1, r * 64 < HOOF_TOWN_H * 64 ? r * 64 : r * 64 - 1);
+            if (c == HOOF_TOWN_W || r == HOOF_TOWN_H) continue;
+            CHECK(v >= 0 && v <= 124);
+            if (v > top) top = v;
+            if (v) any = 1;
+            if (c + 1 < HOOF_TOWN_W) { int d = hoof_town_relief((c + 1) * 64, r * 64) - v; if (d < 0) d = -d; if (d > worst_slope) worst_slope = d; }
+            if (r + 1 < HOOF_TOWN_H) { int d = hoof_town_relief(c * 64, (r + 1) * 64) - v; if (d < 0) d = -d; if (d > worst_slope) worst_slope = d; }
+        }
+        hilly += any;
+        /* Streets, paving, pads, water and the park hold their ground. */
+        for (int r = 0; r < HOOF_TOWN_H; ++r) for (int c = 0; c < HOOF_TOWN_W; ++c) {
+            char t = hoof_town_tile(c, r);
+            int park = c < (int)HOOF_SLICE_W && r < (int)HOOF_SLICE_H;
+            if (park || !(t == '.' || t == '#' || t == 'T' || t == ',')) {
+                CHECK(hoof_town_relief(c * 64, r * 64) == 0 && hoof_town_relief(c * 64 + 63, r * 64 + 63) == 0 &&
+                      hoof_town_relief(c * 64 + 32, r * 64 + 32) == 0);
+            }
+        }
+        for (int p = HOOF_PLACE_HOME; p < HOOF_PLACES; ++p) {
+            int x, y;
+            if (hoof_slice_anchor((HoofSlicePlace)p, &x, &y)) CHECK(hoof_town_relief(x, y) == 0);
+        }
+    }
+    printf("Hoof terrain: 400 seeds, worst corner step %d units, highest %d, %d hilly\n", worst_slope, top, hilly);
+    CHECK(worst_slope <= 32 && hilly == 400);
+    /* The staged build gives the same landform, flat until it is done. */
+    hoof_town_set_seed(0xC0FFEEu);
+    uint32_t whole = hoof_town_height_hash();
+    hoof_town_set_seed(0);
+    hoof_town_begin_seed(0xC0FFEEu);
+    unsigned gen = hoof_town_terrain_generation(), calls = 0;
+    while (!hoof_town_terrain_step(4)) {
+        ++calls;
+        CHECK(hoof_town_relief(40 * 64, 4 * 64) == 0 && hoof_town_terrain_generation() == gen);
+    }
+    CHECK(hoof_town_height_hash() == whole && hoof_town_terrain_generation() == gen + 1 && calls > 10);
+    static const uint32_t refs[] = {1u, 0xC0FFEEu, 0x12345678u};
+    for (unsigned i = 0; i < 3; ++i) {
+        hoof_town_set_seed(refs[i]);
+        printf("Hoof terrain: seed %08x hash %08x\n", (unsigned)refs[i], (unsigned)hoof_town_height_hash());
+    }
+    hoof_town_set_seed(0);
+    CHECK(hoof_town_height_hash() == flat);
+}
+
 int main(void)
 {
     creators();
-    opening(); journey(0); journey(1); boundaries(); terrain(); objective_bearings(); survey_approach(); second_collector(); evidence_credits(); wardrobe_records(); malformed();
+    opening(); journey(0); journey(1); boundaries(); terrain(); objective_bearings(); survey_approach(); second_collector(); evidence_credits(); wardrobe_records(); malformed(); town_walks(); terrain_sweep();
     printf("Hoof footprint journey: %u checks, %u failures\n", checks, failures);
     return failures != 0;
 }

@@ -18,20 +18,24 @@ static const char district[HOOF_SLICE_H][HOOF_SLICE_W + 1u] = {
     "#.....:..##.....=.=....#",
     "#.###.:...M.....=.=###.#",
     "#.###.:.........=.=###.#",
-    "#==H===============L===#",
-    "#......................#",
-    "#......~~~~............#",
-    "#......~~~~............#",
-    "########################"
+    "#==H===============L====",
+    "#............=.........#",
+    "#......~~~~..=.........#",
+    "#......~~~~..=.........#",
+    "#############=##########"
 };
 static const uint16_t places[HOOF_PLACES][2] = {
     {224, 864}, {1056, 352}, {1184, 352}, {1120, 416}, {1248, 864}, {0,0}, {640,736}
 };
 
+#include "town.inc"
+
+/* The town map: void (no chunk built) is a wall for walking. */
 char hoof_slice_tile(unsigned x, unsigned y)
 {
-    if (x >= HOOF_SLICE_W || y >= HOOF_SLICE_H) return '#';
-    return district[y][x];
+    if (x >= HOOF_TOWN_W || y >= HOOF_TOWN_H) return '#';
+    char t = hoof_town_tile((int)x, (int)y);
+    return t == ' ' ? '#' : t;
 }
 
 int hoof_slice_anchor(HoofSlicePlace place, int *x, int *y)
@@ -44,7 +48,13 @@ int hoof_slice_anchor(HoofSlicePlace place, int *x, int *y)
 
 /* The footprint lies 32 units below the road. A two-cell, one-in-four
  * grade joins the level observation floor to each of the four approaches. */
+static int authored_ground(int x, int y);
 int hoof_slice_ground(int x, int y)
+{
+    return authored_ground(x, y) + hoof_town_relief(x, y);
+}
+
+static int authored_ground(int x, int y)
 {
     const int west = 14 * HOOF_SLICE_CELL, east = 22 * HOOF_SLICE_CELL;
     const int north = 3 * HOOF_SLICE_CELL, south = 10 * HOOF_SLICE_CELL;
@@ -63,7 +73,7 @@ static int walkable(int x, int y)
     char t;
     if (x < 0 || y < 0) return 0;
     t = hoof_slice_tile((unsigned)x / HOOF_SLICE_CELL, (unsigned)y / HOOF_SLICE_CELL);
-    return t != '#' && t != '~';
+    return t != '#' && t != '~' && t != 'B' && t != 'T';
 }
 
 static int distance(int x, int y, HoofSlicePlace place)
@@ -163,6 +173,10 @@ static unsigned relief_station(const HoofSlice *s)
     HoofSlicePlace p = hoof_slice_near(s);
     if (p == HOOF_PLACE_HOME) return HOOF_RELIEF_HOME;
     if (p == HOOF_PLACE_LAB) return HOOF_RELIEF_LAB;
+    /* The Parks Office keeps the order: the delivery receipt may be filed
+     * there as well as at Park Lab. */
+    if (s->relief.stage == HOOF_RELIEF_DELIVERED && hoof_town_desk(s->x, s->y) == HOOF_DESK_PARKS)
+        return HOOF_RELIEF_LAB;
     /* Match the existing bandstand interaction rectangle. */
     int dx = (int)s->x - HOOF_BANDSTAND_X, dy = (int)s->y - HOOF_BANDSTAND_Y;
     if (dx >= -48 && dx <= 48 && dy >= -40 && dy <= 40) return HOOF_RELIEF_STAGE;
@@ -503,6 +517,8 @@ int hoof_slice_move(HoofSlice *s, int dx, int dy)
     }
     s->x = (uint16_t)x;
     s->y = (uint16_t)y;
+    int d = hoof_town_district(x, y);
+    if (d > HOOF_DISTRICT_PARK) s->seen |= (uint16_t)(1u << d);
     return 1;
 }
 
@@ -546,8 +562,13 @@ int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event)
         if (action != HOOF_ACT_REST && s->relief.stage != HOOF_RELIEF_FILED) return 0;
         int market = action>=HOOF_ACT_BULK_SHOP && action<=HOOF_ACT_STOCK;
         int lab = action==HOOF_ACT_SHIFT || action>=HOOF_ACT_CATALOG;
+        int desk = hoof_town_desk(s->x, s->y);
         int visiting = (p==HOOF_PLACE_MARKET && (market||action==HOOF_ACT_SHOP)) ||
-                       (p==HOOF_PLACE_LAB && (lab||action==HOOF_ACT_WORK_PRACTICE));
+                       (p==HOOF_PLACE_LAB && (lab||action==HOOF_ACT_WORK_PRACTICE)) ||
+                       /* The grocer: the market's provisions trips; the
+                        * clinic: a personal care day. */
+                       (desk==HOOF_DESK_GROCER && (action==HOOF_ACT_SHOP||action==HOOF_ACT_BULK_SHOP)) ||
+                       (desk==HOOF_DESK_CLINIC && action==HOOF_ACT_PERSONAL_CARE);
         if (!visiting && (p!=HOOF_PLACE_HOME || market || lab)) return 0;
         /* Offsite shopping/work is a real featured activity for the visitor.
          * Stage participation privately, then retain their actual location;
@@ -622,7 +643,15 @@ int hoof_slice_relief_act(HoofSlice *s, uint32_t event)
  * witness. HFX4 holds the complete score plus a corroboration byte.
  * It also protects appended lyric IDs from older readers. Older HFX1-3
  * records (including the first expanded-lyrics build) still decode.
- * HFX5 adds the relief stage, courier and filer after the confirmation byte. */
+ * HFX5 adds the relief stage, courier and filer after the confirmation byte.
+ * HFXT (the town, docs/sequel/OPEN_WORLD.md) writes every extension field
+ * (zero where unused), the plates' baseline day in two bytes and the town
+ * districts seen in the two after it. Older builds see an unknown tag and
+ * keep the record safe; records without a district seen keep their tag.
+ * HFXU (per-save terrain, OPEN_WORLD.md 7.1) is HFXT with the four IDs
+ * packed one byte each (0xFF none) and the terrain seed in the four bytes
+ * after them. Written once a district has been seen (the landform is
+ * fixed from the household's first walk into the town). */
 enum { WORLD_AT = 4, WORLD_SIZE = 432, X_AT = WORLD_AT + WORLD_SIZE,
        Y_AT = X_AT + 2, FLAGS_AT = Y_AT + 2, IDS_AT = FLAGS_AT + 4,
        EXT_AT = IDS_AT + 16, SIGNATURES_AT = EXT_AT + 4, SCORE_AT = EXT_AT + 8,
@@ -730,12 +759,96 @@ int hoof_slice_encode(const HoofSlice *s, uint32_t generation, uint8_t *out, siz
             out[CALL_AT] |= (uint8_t)(s->quiet.stage << 3 | s->quiet.proposer << 6);
         }
     }
+    uint16_t seen = (uint16_t)(s->seen & ~1u);
+    /* The landform is kept from the household's first walk into the town:
+     * a park-only record keeps its older tag (and older cartridges read it). */
+    if (seen && s->plates.baseline_day <= 0xFFFFu) {
+        tag = "HFXU";
+        const uint32_t ids[4] = {s->site, s->collector, s->custodian, s->analyst};
+        memset(out + IDS_AT, 0, 16);
+        for (unsigned i = 0; i < 4; ++i) out[IDS_AT + i] = ids[i] == HOOF_NONE ? 0xFFu : (uint8_t)ids[i];
+        write_le(out + IDS_AT + 4, s->terrain_seed, 4);
+        score_size = sizeof s->score;
+        out[CONFIRM_AT] = s->watch_confirmed;
+        out[RELIEF_AT] = s->relief.stage;
+        out[RELIEF_AT + 1] = s->relief.courier;
+        out[RELIEF_AT + 2] = s->relief.filer;
+        out[PLATES_AT] = s->plates.stage;
+        memcpy(out + PLATES_AT + 1, s->plates.photographer, 4);
+        out[PLATES_AT + 5] = s->plates.analyst;
+        out[PLATES_AT + 6] = s->plates.poster;
+        write_le(out + PLATES_AT + 7, s->plates.baseline_day, 2);
+        write_le(out + PLATES_AT + 9, seen, 2);
+        memcpy(out + CALL_AT, &s->call, sizeof s->call);
+        out[CALL_AT] = (uint8_t)(s->call.stage | s->quiet.stage << 3 | s->quiet.proposer << 6);
+    }
     memcpy(out + EXT_AT, tag, 4);
     out[SCORE_AT - 1] = s->watch_signature;
     memcpy(out + SIGNATURES_AT, s->field_signatures, sizeof s->field_signatures);
     memcpy(out + SCORE_AT, &s->score, score_size);
     write_le(out + CRC_AT, checksum(out, CRC_AT), 4);
     return 1;
+}
+
+/* HFXT: every extension field is present and may be zero. */
+static HoofRecordStatus read_town_record(HoofSlice *s, const uint8_t *in, unsigned tag, int packed)
+{
+    HoofSlice saved;
+    memset(&saved, 0, sizeof saved);
+    if (tag == 'P') {
+        memcpy(saved.wardrobe,in+FLAGS_AT+2,sizeof saved.wardrobe);
+        for (unsigned person=0;person<HOOF_SLICE_PEOPLE;++person) {
+            HoofRecordStatus status=profile_read(&saved.profile[person],in+PROFILE_AT+person*PROFILE_BYTES);
+            if (status!=HOOF_RECORD_VALID) return status;
+        }
+    } else if (tag == 'W' || tag == 'F') {
+        memcpy(saved.wardrobe,in+FLAGS_AT+2,sizeof saved.wardrobe);
+        unsigned combined = saved.wardrobe[0] | saved.wardrobe[1];
+        if (combined >= (tag == 'W' ? HOOF_WARDROBE_CLASSIC : HOOF_WARDROBE_COUNT)) return HOOF_RECORD_UNKNOWN;
+    } else {
+        for (size_t i = FLAGS_AT + 1; i < IDS_AT; ++i) if (in[i]) return HOOF_RECORD_UNKNOWN;
+    }
+    hoof_score_new(&saved.score);
+    memcpy(saved.field_signatures, in + SIGNATURES_AT, sizeof saved.field_signatures);
+    saved.watch_signature = in[SCORE_AT - 1];
+    memcpy(&saved.score, in + SCORE_AT, sizeof saved.score);
+    saved.watch_confirmed = in[CONFIRM_AT];
+    saved.relief.stage = in[RELIEF_AT];
+    saved.relief.courier = in[RELIEF_AT + 1];
+    saved.relief.filer = in[RELIEF_AT + 2];
+    saved.plates.stage = in[PLATES_AT];
+    memcpy(saved.plates.photographer, in + PLATES_AT + 1, 4);
+    saved.plates.analyst = in[PLATES_AT + 5];
+    saved.plates.poster = in[PLATES_AT + 6];
+    saved.plates.baseline_day = read_le(in + PLATES_AT + 7, 2);
+    saved.seen = (uint16_t)read_le(in + PLATES_AT + 9, 2);
+    memcpy(&saved.call, in + CALL_AT, sizeof saved.call);
+    saved.quiet.proposer = saved.call.stage >> 6;
+    saved.quiet.stage = (saved.call.stage >> 3) & 7u;
+    saved.call.stage &= 7u;
+    if (saved.quiet.stage > HOOF_QUIET_LISTEN || saved.call.stage > HOOF_BELL_CLEAR ||
+        (saved.seen & ~((1u << HOOF_DISTRICTS) - 2u))) return HOOF_RECORD_UNKNOWN;
+    if ((!packed && !saved.seen) || !hoof_score_valid(&saved.score,saved.watch_signature) ||
+        !(tag=='P' ? decode_profile_world(&saved,in) :
+          hoof_world_decode(&saved.world,saved.people,HOOF_SLICE_PEOPLE,in+WORLD_AT,WORLD_SIZE))) return HOOF_RECORD_DAMAGED;
+    saved.x = (uint16_t)read_le(in + X_AT, 2);
+    saved.y = (uint16_t)read_le(in + Y_AT, 2);
+    saved.flags = in[FLAGS_AT];
+    if (packed) {
+        uint32_t *ids[4] = {&saved.site, &saved.collector, &saved.custodian, &saved.analyst};
+        for (unsigned i = 0; i < 4; ++i) *ids[i] = in[IDS_AT + i] == 0xFFu ? HOOF_NONE : in[IDS_AT + i];
+        saved.terrain_seed = read_le(in + IDS_AT + 4, 4);
+        for (unsigned i = 8; i < 16; ++i) if (in[IDS_AT + i]) return HOOF_RECORD_UNKNOWN;
+        if (!saved.seen) return HOOF_RECORD_DAMAGED;
+    } else {
+        saved.site = read_le(in + IDS_AT, 4);
+        saved.collector = read_le(in + IDS_AT + 4, 4);
+        saved.custodian = read_le(in + IDS_AT + 8, 4);
+        saved.analyst = read_le(in + IDS_AT + 12, 4);
+    }
+    if (!slice_links(&saved)) return HOOF_RECORD_DAMAGED;
+    *s = saved;
+    return HOOF_RECORD_VALID;
 }
 
 HoofRecordStatus hoof_slice_read_record(HoofSlice *s, const uint8_t *in, size_t size)
@@ -762,6 +875,8 @@ HoofRecordStatus hoof_slice_read_record(HoofSlice *s, const uint8_t *in, size_t 
     } else {
         for (i = FLAGS_AT + 1; i < IDS_AT; ++i) if (in[i]) return HOOF_RECORD_UNKNOWN;
     }
+    if (!memcmp(in + EXT_AT, "HFXT", 4)) return read_town_record(s, in, tag, 0);
+    if (!memcmp(in + EXT_AT, "HFXU", 4)) return read_town_record(s, in, tag, 1);
     int watch_format = !memcmp(in + EXT_AT, "HFX2", 4);
     int drum_format = !memcmp(in + EXT_AT, "HFX3", 4);
     int quiet_format = !memcmp(in + EXT_AT, "HFXQ", 4);

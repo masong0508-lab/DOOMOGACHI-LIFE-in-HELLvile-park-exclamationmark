@@ -179,6 +179,8 @@ int  ow_scratch_claim(void);
 #define ow_bb doomo_frame_bb
 DOOMO_STATIC_ASSERT(OW_BB_MAX <= DOOMO_FRAME_BB_MAX, ow_billboards_fit_frame_bb);
 extern int ow_bb_count;
+extern uint16_t ow_bb_overflows;          /* scenery a full list turned away or evicted */
+void ow_bb_focus(int32_t x, int32_t y);  /* the camera (q4) a full list keeps nearest */
 
 /* ---- S1 M5: NPC / camera scripting, the spawner, the wrongness table ----
  * Called from story-group code (the VM's VM_EXT host, beat scripts), never

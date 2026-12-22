@@ -216,19 +216,43 @@ static void cloud(int w)
         buf[y*w+x] = pack(v, v, v + 6, a);
     }
 }
+/* The sign atlas (128x128): the park's four words in 2x text, one
+ * 16-texel row each (rows 0-63, as before), then the town's kit signs
+ * in 1x text, two 64-texel columns of 8-texel rows (rows 64-127). */
+static const char *const sign_words[F3_SIGN_WORDS] = {
+    "HOME", "LAB", "MARKET", "MUSIC",
+    "BAKERY", "CLINIC", "PARKS", "STORES", "TOWN HALL", "TEA ROOM", "BOATHOUSE", "LAUNDRY",
+    "CAFE", "FERRY", "ST CUDDLES", "FARM", "SURVEY HUT", "", "", ""
+};
+int f3_sign_word(const char *name)
+{
+    for (int k = 0; k < F3_SIGN_WORDS; ++k) if (name && *name && !strcmp(name, sign_words[k])) return k;
+    return -1;
+}
+/* Texel box of a word: x0, y0, x1, y1 (exclusive). */
+void f3_sign_box(int word, int box[4])
+{
+    int len = word >= 0 && word < F3_SIGN_WORDS ? (int)strlen(sign_words[word]) : 0;
+    if (word < 4) {
+        box[0] = (128 - len * 12) / 2; box[1] = word * 16; box[2] = 128 - box[0]; box[3] = box[1] + 16;
+    } else {
+        int i = word - 4, cx = (i & 1) * 64;
+        box[0] = cx + (64 - len * 6) / 2; box[1] = 64 + (i >> 1) * 8; box[2] = cx + 64 - (64 - len * 6) / 2; box[3] = box[1] + 8;
+    }
+}
 static void signs(int w, int h)
 {
-    static const char *const words[4] = {"HOME", "LAB", "MARKET", "MUSIC"};
     for (int i = 0; i < w*h; ++i) buf[i] = mix(R(MINT,1), R(MINT,1), 0, 128, 128);
-    for (int k = 0; k < 4; ++k) {
-        const char *s = words[k];
-        int len = (int)strlen(s), x0 = (w - len * 12) / 2, y0 = k * 16 + 0;
+    for (int k = 0; k < F3_SIGN_WORDS; ++k) {
+        const char *s = sign_words[k];
+        int box[4], scale = k < 4 ? 2 : 1;
+        f3_sign_box(k, box);
         for (int i = 0; s[i]; ++i) {
             const uint8_t *g = doomo_font[s[i] - FONT_FIRST];
             for (int col = 0; col < 5; ++col) for (int row = 0; row < 8; ++row)
                 if (g[col] & (1u << row))
-                    for (int a = 0; a < 4; ++a) {
-                        int px = x0 + i*12 + col*2 + (a & 1), py = y0 + row*2 + (a >> 1);
+                    for (int a = 0; a < scale * scale; ++a) {
+                        int px = box[0] + i*6*scale + col*scale + a % scale, py = box[1] + row*scale + a / scale;
                         if (px >= 0 && px < w && py < h) buf[py*w+px] = mix(R(BONE,7), R(BONE,7), 0, 128, 128);
                     }
         }
@@ -269,7 +293,7 @@ void f3_tex_init(void)
         [F3T_LEAF] = {64, 64, leaves}, [F3T_BARK] = {32, 32, bark},
         [F3T_GLASS] = {32, 32, glass}, [F3T_BLOB] = {32, 32, 0},
         [F3T_GLOW] = {32, 32, 0}, [F3T_CLOUD] = {64, 32, 0},
-        [F3T_SIGN] = {128, 64, 0}, [F3T_RES0] = {32, 64, 0}, [F3T_RES1] = {32, 64, 0}, [F3T_TUFT] = {32, 32, tuft},
+        [F3T_SIGN] = {128, 128, 0}, [F3T_RES0] = {32, 64, 0}, [F3T_RES1] = {32, 64, 0}, [F3T_TUFT] = {32, 32, tuft},
     };
     for (int i = 0; i < F3T_COUNT; ++i) {
         int w = spec[i].w, h = spec[i].h;

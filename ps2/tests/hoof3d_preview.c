@@ -12,6 +12,7 @@
 #include "h3_soft_gs.h"
 #include "../src/hoof3d/h3_hook.h"
 #include "../../sequel/slice/park_view.h"
+#include "../../sequel/slice/field3d/f3.h"
 #include "../../sequel/slice/slice.h"
 #include "../../sequel/slice/park_camera.h"
 #include "doomo/palette.h"
@@ -74,8 +75,32 @@ int main(int argc, char **argv)
         {"edge-east", 1480, 600, 0, FREE_WALK, 1024, -256, 0},
         {"edge-west", 60, 600, 0, FREE_WALK, 3072, -256, 0},
         {"edge-north", 700, 60, 0, FREE_WALK, 0, -256, 0},
+        /* The town around the park (docs/sequel/OPEN_WORLD.md). */
+        {"town-gate", 1440, 864, 0, FREE_WALK, 0, 0, 0},
+        {"high-street", 2336, 864, 0, FREE_WALK, 0, 0, 0},
+        {"high-street-east", 2000, 900, 0, FREE_WALK, 1024, -60, 0},
+        {"clock-square", 2336, 520, 0, FREE_WALK, 0, 0, 0},
+        {"footbridge", 864, 1600, 0, FREE_WALK, 0, 0, 0},
+        {"promenade", 864, 2016, 0, FREE_WALK, 0, 0, 0},
+        {"edge-mere-south", 1100, 2000, 0, FREE_WALK, 2048, -40, 0},
+        {"mere-dusk", 864, 1800, 1, FREE_WALK, 300, 60, 120},
+        /* Phase 2: Ferry Lane and East Fields. */
+        {"ferry-lane", 2400, 2016, 0, FREE_WALK, 0, 0, 0},
+        {"st-cuddles", 2592, 1720, 0, FREE_WALK, 0, 0, 0},
+        {"ferry-lane-east", 2100, 1980, 0, FREE_WALK, 1024, -60, 0},
+        {"farm-lane", 3400, 870, 0, FREE_WALK, 0, 0, 0},
+        {"survey-line", 4100, 1000, 0, FREE_WALK, 0, -80, 0},
+        /* Phase 3: Survey Wood. */
+        {"survey-wood", 59*64+32, 25*64, 0, FREE_WALK, 0, 0, 0},
+        {"survey-hut", 65*64, 31*64+32, 0, FREE_WALK, 0, 40, 0},
     };
     const char *out = argc > 1 ? argv[1] : ".";
+    /* HOOF_SEED (hex): preview a save's landform (OPEN_WORLD.md 7.1). */
+    const char *seed_text = getenv("HOOF_SEED");
+    if (seed_text) {
+        hoof_town_set_seed((uint32_t)strtoul(seed_text, NULL, 16));
+        printf("terrain seed=%08x hash=%08x\n", (unsigned)hoof_town_seed(), (unsigned)hoof_town_height_hash());
+    }
     int only = argc > 2 ? atoi(argv[2]) : (int)(sizeof views / sizeof views[0]);
     if (only < 1 || (size_t)only > sizeof views / sizeof views[0]) return 2;
     palette_init();
@@ -133,6 +158,7 @@ int main(int argc, char **argv)
         H3Packet p;
         h3_packet_reset(&p, packet, sizeof packet / sizeof packet[0]);
         H3Stats st;
+        f3_field_stream(v->x, v->y, -1);   /* the districts near this view, built now */
         h3_field_frame(&p, &hv, &st);
         h3_finish(&p);
         memset(h3soft_frame, 0, sizeof h3soft_frame);
@@ -175,6 +201,13 @@ int main(int argc, char **argv)
         fprintf(f, "P6\n%d %d\n255\n", 2*H3_W, H3_H);
         fwrite(sheet, 1, sizeof sheet, f);
         fclose(f);
+    }
+    printf("park %u triangles (cap %u), largest town district %u (slot cap %u)\n", f3_field_base_triangles(),
+           f3_field_base_cap(), f3_field_slot_peak(), f3_field_slot_cap());
+    printf("district objects: most %u of %u\n", f3_field_slot_peak_objects(), f3_field_slot_object_cap());
+    if (f3_field_base_triangles() >= f3_field_base_cap() || f3_field_slot_peak() >= f3_field_slot_cap() ||
+        f3_field_slot_peak_objects() >= f3_field_slot_object_cap()) {
+        fprintf(stderr, "a static pool is full\n"); bad = 1;
     }
     return bad;
 }

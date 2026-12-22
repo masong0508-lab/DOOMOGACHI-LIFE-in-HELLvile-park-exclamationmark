@@ -59,9 +59,17 @@ void ps2_h3_draw(GSGLOBAL *gs, int new_frame)
         h3_ad(&p, H3_ZBUF, (uint64_t)(gs->ZBuffer / 8192) | (uint64_t)gs->PSMZ << 24);
         h3_ad(&p, H3_CLAMP, 5);
         h3_finish(&p);
-        if (p.overflow) { printf("PS2 Hoof: field packet overflow\n"); return; }
-        last_used = p.used;
-        SyncDCache(packets[current], packets[current] + p.used);
+        if (p.overflow) {
+            /* Never chain a cut packet (no end of packet, a part of a frame): show the last whole
+             * frame again, count it and say so at the 1st, 2nd, 4th ... time. */
+            static unsigned overflows;
+            current ^= 1;
+            ++overflows;
+            if (!(overflows & (overflows - 1))) printf("PS2 Hoof: field packet overflow (%u)\n", overflows);
+        } else {
+            last_used = p.used;
+            SyncDCache(packets[current], packets[current] + p.used);
+        }
     }
     if (!last_used) return;
     /* One REF tag per 64K quadwords. */

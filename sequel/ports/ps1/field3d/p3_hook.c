@@ -19,8 +19,12 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int supplied, unsi
                     unsigned call_stage, int escorting, int facing, const DoomoImage *housemate,
                     const ParkPlay *play, int lift)
 {
-    hoof_camera_free = p3_ready;   /* the GTE field's camera orbits */
-    if (!p3_ready) {
+    /* The GTE world holds the park only (its tables are nearly full); the
+     * town around it (town.h) is drawn by the shared software field,
+     * which streams a window of the town. docs/sequel/OPEN_WORLD.md. */
+    int park = hoof_town_district(x, y) == HOOF_DISTRICT_PARK;
+    hoof_camera_free = p3_ready && park;   /* the GTE field's camera orbits */
+    if (!p3_ready || !park) {
         hoof_park_view_soft(x, y, resident, supplied, route_stage, call_stage, escorting, facing,
                             housemate, play, lift);
         p3_view_pending = 0;

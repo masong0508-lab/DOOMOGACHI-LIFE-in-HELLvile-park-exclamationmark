@@ -517,7 +517,7 @@ ow-test: $(CDI) $(BUILD)/doomogachi.nm
 	@$(MAKE) --no-print-directory -C $(HARNESS) all
 	@$(MAKE) --no-print-directory -C $(ROOT)/core runner
 	@$(MAKE) --no-print-directory -C $(DC)/tests/gfx2d $(HOSTRUN)
-	sh $(DC)/tests/overworld/run_flycast.sh $(FLYCAST) $(DCRUN) $(CDI) $(BUILD)/doomogachi.nm $(RUNNER) $(HOSTRUN) $(SHOTS)/ow
+	DCRUN_NO_DROPS=1 sh $(DC)/tests/overworld/run_flycast.sh $(FLYCAST) $(DCRUN) $(CDI) $(BUILD)/doomogachi.nm $(RUNNER) $(HOSTRUN) $(SHOTS)/ow
 
 # DC9A: the story, free-play and side-mission scripts on Flycast, each twice, identical
 family-test: $(CDI) $(BUILD)/doomogachi.nm

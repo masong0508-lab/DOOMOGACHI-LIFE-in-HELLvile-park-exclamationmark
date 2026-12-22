@@ -1,3 +1,4 @@
+#include <stdlib.h>
 /* Hoof's Dreamcast PVR field on the host: the shared field3d world with the
  * Dreamcast's build options, through a backend that records what
  * dc/hoof/f3_pvr.c would send. For the twelve views of the PS2 preview it
@@ -78,13 +79,25 @@ int main(void)
         {"home",224,905,0,FREE_WALK}, {"avenue",470,880,0,FREE_WALK}, {"bandstand",768,930,0,FREE_WALK},
         {"market",640,790,0,FREE_WALK}, {"lab",1240,905,0,FREE_WALK}, {"basin",1120,470,0,FREE_WALK},
         {"pond",168,404,0,FREE_WALK}, {"dusk",640,900,1,FREE_WALK}, {"slalom",1120,920,0,SLALOM},
-        {"fireflies",610,292,1,FIREFLIES}, {"starfall",1120,510,0,STARFALL}, {"southpond",520,930,0,FREE_WALK}
+        {"fireflies",610,292,1,FIREFLIES}, {"starfall",1120,510,0,STARFALL}, {"southpond",520,930,0,FREE_WALK},
+        /* The town around the park (docs/sequel/OPEN_WORLD.md). */
+        {"town-gate",1440,864,0,FREE_WALK}, {"high-street",2336,864,0,FREE_WALK},
+        {"clock-square",2336,520,0,FREE_WALK}, {"footbridge",864,1600,0,FREE_WALK}, {"promenade",864,2016,1,FREE_WALK},
+        {"ferry-lane",2400,2016,0,FREE_WALK}, {"st-cuddles",2592,1720,0,FREE_WALK}, {"farm-lane",3400,870,0,FREE_WALK}, {"survey-wood",59*64+32,25*64,0,FREE_WALK}
     };
+    /* HOOF_SEED (hex): a save's landform (OPEN_WORLD.md 7.1). */
+    if (getenv("HOOF_SEED")) {
+        hoof_town_set_seed((uint32_t)strtoul(getenv("HOOF_SEED"), NULL, 16));
+        printf("terrain seed=%08x hash=%08x\n", (unsigned)hoof_town_seed(), (unsigned)hoof_town_height_hash());
+    }
     hoof_park_prepare();
     f3_field_init();
     assert(uploads == F3T_COUNT);
-    printf("Hoof DC field host: %u static triangles in %u objects\n",
-           f3_field_static_triangles(), f3_field_objects());
+    printf("Hoof DC field host: %u static triangles (park %u, largest district %u) in %u objects\n",
+           f3_field_static_triangles(), f3_field_base_triangles(), f3_field_slot_peak(), f3_field_objects());
+    printf("district objects: most %u of %u\n", f3_field_slot_peak_objects(), f3_field_slot_object_cap());
+    /* Nothing truncated: the park and every district fit their pools. */
+    assert(f3_field_base_triangles() < f3_field_base_cap() && f3_field_slot_peak() < f3_field_slot_cap());
     f3_ready = 1;
     for (unsigned i = 0; i < sizeof scenes / sizeof *scenes; ++i) {
         const struct Scene *s = &scenes[i];
@@ -100,6 +113,7 @@ int main(void)
         memset(states, 0, sizeof states); memset(tris, 0, sizeof tris);
         sprites = verts = 0;
         F3Stats st;
+        f3_field_stream(s->x, s->y, -1);
         f3_field_prepare(&f3_last_view, &st);
         static const unsigned order[3] = {F3_PASS_OPAQUE, F3_PASS_CUTOUT, F3_PASS_BLEND};
         for (int k = 0; k < 3; ++k) { pass = order[k]; f3_field_emit(pass); }
@@ -112,9 +126,13 @@ int main(void)
         fflush(stdout);
         printf("%-10s opaque %5u cutout %4u blend %4u triangles, %2u sprites, %3u states, %6u TA bytes\n",
                s->name, op, pt, tr, sprites, headers, bytes);
-        assert(op > 1000 && pt > 4 && tr > 10 && sprites >= 2 && st.triangles == op + pt + tr);
+        /* Town streets may show no leaf cards: only the park needs them. */
+        int town = hoof_town_district(s->x, s->y) != HOOF_DISTRICT_PARK;
+        assert(op > (town ? 300u : 1000u) && (town || pt > 4) && tr > 10 && sprites >= 2 && st.triangles == op + pt + tr);
         /* The field's share of the TA vertex buffer (f3_pvr.h): about 1.4 MB. */
         assert(bytes < 1400u * 1024u && st.triangles < 9000);
+        /* No district merged objects (a full object range would). */
+        assert(f3_field_slot_peak_objects() < f3_field_slot_object_cap() && f3_field_slot_peak() < f3_field_slot_cap());
     }
     assert(!fallback);
     puts("Hoof DC field host: 12 views, every pass, finite vertices in the guard band, within the TA budget");

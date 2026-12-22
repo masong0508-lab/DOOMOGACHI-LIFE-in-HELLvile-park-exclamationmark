@@ -4,4 +4,8 @@
 #include "f3.h"
 /* Make every texture and hand it to f3b_upload. */
 void f3_tex_init(void);
+/* The sign atlas: one word a row. */
+enum { F3_SIGN_WORDS = 20 };
+int f3_sign_word(const char *name);   /* -1 if the atlas has no such word */
+void f3_sign_box(int word, int box[4]); /* texels x0, y0, x1, y1 */
 #endif

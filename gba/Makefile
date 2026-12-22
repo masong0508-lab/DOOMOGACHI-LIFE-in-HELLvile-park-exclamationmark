@@ -452,6 +452,25 @@ test:
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-3d
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-optvol
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-exorcism
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-flicker
+
+# The crowded towns replayed with every refresh recorded (--record-rgb): standing in the crowd
+# must show no sprite that vanishes for one or two frames and returns, and no part of the picture
+# that alternates every frame (tools/flicker_check.py); walking reports. Needs numpy.
+# docs/design/held/status/SPRITES.md "Flicker and overflow guards".
+test-flicker: harness
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0
+	@if $(PYTHON) -c 'import numpy' 2>/dev/null; then \
+	    $(PYTHON) -I $(ROOT)/tools/flicker_suite.py gba --harness $(HARNESS) --rom $(BUILD)/doomogachi.gba \
+	        --out $(BUILD)/flicker; \
+	else echo "test-flicker: numpy missing, skipped"; fi
+
+# The same check on Hoof's cartridge (the avenue; standing is gated, walking reports).
+test-flicker-hoof: hoof harness
+	@if $(PYTHON) -c 'import numpy' 2>/dev/null; then \
+	    $(PYTHON) -I $(ROOT)/tools/flicker_suite.py gba-hoof --harness $(HARNESS) \
+	        --hoof-rom $(GBA)/build/hoof.gba --out $(BUILD)/flicker-hoof; \
+	else echo "test-flicker-hoof: numpy missing, skipped"; fi
 
 test-et: harness
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile engine-test

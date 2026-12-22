@@ -3,6 +3,7 @@
 #include "game.h"
 #ifdef DOOMO_PLATFORM_GBA
 #include "iwram_ovl.h"
+#include "gba_plat.h"
 #endif
 #include "controls.h"
 #include "studio.h"
@@ -172,9 +173,13 @@ static int next_action(void)
     return a;
 }
 
-static void make_district(void)
+static int map_district = -1;
+/* The overview of one district (town.h): the park, or a town chunk. */
+static void make_district(int d)
 {
     unsigned x, y;
+    int ox = d % HOOF_TOWN_COLS * HOOF_CHUNK_W, oy = d / HOOF_TOWN_COLS * HOOF_CHUNK_H;
+    map_district = d;
     /* Assemble the overview in its existing engine cell buffer. */
     doomo_map.def = &district;
     doomo_map.w = district.w;
@@ -184,9 +189,17 @@ static void make_district(void)
     doomo_map.ambient = district.ambient;
     for (y = 0; y < district.h; ++y) {
         for (x = 0; x < district.w; ++x) {
-            char tile = hoof_slice_tile(x, y);
+            char tile = hoof_slice_tile(ox + x, oy + y);
             DoomoCell c = { .floor_tex = TEX_GRASS, .ceil_tex = DOOMO_TEX_SKY, .ceil_h = 8, .light = 15 };
-            if (tile == '#') {
+            if (d) {
+                if (tile == '#' || tile == 'T') { c.wall = TEX_HEDGE; c.floor_tex = TEX_HEDGE; }
+                else if (tile == 'B') { c.wall = TEX_SHOP_FRONT; c.floor_tex = TEX_ROOF_TILES; }
+                else if (tile == '~') { c.floor_tex = TEX_WATER; c.flags = CELL_WATER; }
+                else if (tile == 'w') c.floor_tex = TEX_WOOD_FLOOR;
+                else if (tile == ',') c.floor_tex = TEX_SAND;
+                else if (tile == ':' || tile == 'r') c.floor_tex = TEX_COBBLE;
+                else if (tile == '=') c.floor_tex = TEX_PATH;
+            } else if (tile == '#') {
                 if (y >= 11 && y <= 12 && x >= 2 && x <= 4) {
                     c.wall = TEX_APARTMENT_FRONT; c.floor_tex = TEX_ROOF_TILES;
                 } else if (y >= 11 && y <= 12 && x >= 19 && x <= 21) {
@@ -681,7 +694,7 @@ static void work_order(void)
 
 static const char *const relief_objectives[] = {
     "Accept relief order at lab", "Collect linens at home",
-    "Deliver to the bandstand", "File receipt at Park Lab"
+    "Deliver to the bandstand", "File receipt: Lab or Parks"
 };
 static const char *const relief_prompts[] = {
     HOOF_A_KEY " Read relief order", HOOF_A_KEY " Collect donated linens",
@@ -692,7 +705,7 @@ static void relief_order(void)
 {
     static const char *const tasks[] = {
         "Accept order at Park Lab", "Collect donated linens at home",
-        "Deliver to the bandstand", "File signed receipt at lab"
+        "Deliver to the bandstand", "File receipt: lab or Parks Office"
     };
     plat_text(8,29,"UNITED PARK / SHELTER SUPPLIES",TEAL);
     for (unsigned i=0;i<4;++i) {
@@ -894,14 +907,35 @@ static int field_verse_ready(void)
 
 static void field_map(const DoomoImage *body)
 {
-    int cx = DOOMO_CLAMP((int)game.x, 480, HOOF_SLICE_W * 64 - 480);
-    int cy = DOOMO_CLAMP((int)game.y, 224, HOOF_SLICE_H * 64 - 224);
+    int d = hoof_town_district(game.x, game.y);
+    if (d < 0) d = 0;
+    if (d != map_district) make_district(d);
+    int ox = d % HOOF_TOWN_COLS * HOOF_CHUNK_W * 64, oy = d / HOOF_TOWN_COLS * HOOF_CHUNK_H * 64;
+    int gx = (int)game.x - ox, gy = (int)game.y - oy;
+    int cx = DOOMO_CLAMP(gx, 480, (int)HOOF_SLICE_W * 64 - 480);
+    int cy = DOOMO_CLAMP(gy, 224, (int)HOOF_SLICE_H * 64 - 224);
     DoomoOverworldView view = {
         .map = &doomo_map, .cx = cx * FIX_ONE, .cy = cy * FIX_ONE, .daylight = 15,
         .time = (uint16_t)hoof_platform_ticks()
     };
     int scrollx = (cx / 4 - 120) & ~1, scrolly = cy / 4 - 80;
     hoof_ground_draw(&view);
+    if (d) {
+        /* A town district: its name, then the walker. */
+        plat_rect(4,18,72,9,TEAL);
+        plat_text(8,18,hoof_town_district_name(d),PAPER);
+        /* Districts walked so far (saved under HFXT). */
+        int seen = 0, built = 0;
+        for (int i = 1; i < HOOF_DISTRICTS; ++i) if (hoof_town_built(i)) { ++built; seen += (game.seen >> i) & 1; }
+        static char line[16] = "SEEN 0 OF 0";
+        line[5] = (char)('0' + seen); line[10] = (char)('0' + built);
+        plat_rect(4,28,72,9,INK);
+        plat_text(8,28,line,MINT);
+        int px = gx / 4 - scrollx, py = gy / 4 - scrolly;
+        plat_rect(px - 4, py - 1, 8, 2, PAL_RAMP(RAMP_GRASS, 1));
+        plat_image(px - BODYSPR_W / 2, py - BODYSPR_H, body, 1, 0, 0);
+        return;
+    }
     int mx,my;
     hoof_slice_anchor(HOOF_PLACE_MARKET,&mx,&my);
     mx=mx/4-scrollx; my=my/4-scrolly;
@@ -963,35 +997,49 @@ static const char *field_requirement(int action)
     return "Bring the south-peg specimen here.";
 }
 
-static void field(int x, int y, int lift)
+#ifdef DOOMO_PLATFORM_GBA
+/* A HUD cache for the field (GBA): the HUD bands cost about 4 ms a frame
+ * in text and fills. Ops are recorded with a hash of their content; a
+ * page that already shows the same hash keeps its bands. Any other screen
+ * forgets both pages (hud_forget). */
+typedef struct { int16_t x, y, w, h; const char *s; uint8_t c; } HudOp;
+enum { HUD_OPS = 32 };
+static HudOp hud_ops[HUD_OPS];
+static unsigned hud_n;
+static uint32_t hud_hash, hud_page_hash[2];
+static int hud_recording, hud_live;
+static void hud_forget(void) { hud_page_hash[0] = hud_page_hash[1] = 0; }
+static void hud_mix(uint32_t v) { hud_hash = (hud_hash ^ v) * 16777619u; }
+static void hud_rect(int x, int y, int w, int h, uint8_t c)
 {
-    int action = next_action();
-    HoofSlicePlace p = hoof_slice_near(&game);
-    int stage = at_bandstand(p);
-    HoofCaseStep step = hoof_case_step(&game);
-    int sing = game.watch_signature && field_verse_ready();
-    /* The pose faces the way the walker goes as the camera sees it. */
-    static const uint8_t world_dir[4] = {2, 3, 1, 0};   /* facing -> N E S W */
-    int shown = walk_facing[(world_dir[facing & 3] - hoof_camera_quarter(hoof_camera.yaw)) & 3];
-    const DoomoImage *body = &bodies[(actor() * 4 + shown) * 4 + (field_air ? 1 : (stride / 8) & 3)];
-    if (overview) field_map(body);
-    else {
-        static ParkPlay motion;
-        motion.mode=FREE_WALK;
-        motion.dash=field_dash;
-        motion.trail=hoof_trail(&game.profile[actor()]);
-        motion.ticks=stride;
-        motion.dx=step_x;
-        motion.dy=step_y;
-        hoof_park_phase((unsigned)stride);
-        hoof_park_view(x, y, body, game.relief.stage >= HOOF_RELIEF_DELIVERED,
-            game.plates.stage, game.call.stage,
-            game.call.stage == HOOF_CALL_EN_ROUTE && game.call.escort == actor()+1, facing,
-            game.world.home.members[1-actor()].flags & HOOF_HOME_PRESENT ? &bodies[(1-actor())*16] : NULL,
-            field_dash || (motion.trail && (step_x || step_y)) ? &motion : NULL,lift);
-    }
+    if (hud_n >= HUD_OPS) { hud_live = 1; return; }
+    hud_ops[hud_n++] = (HudOp){(int16_t)x, (int16_t)y, (int16_t)w, (int16_t)h, NULL, c};
+    hud_mix((uint32_t)x); hud_mix((uint32_t)y); hud_mix((uint32_t)w); hud_mix((uint32_t)h); hud_mix(c);
+}
+static void hud_text(int x, int y, const char *s, uint8_t c)
+{
+    if (hud_n >= HUD_OPS) { hud_live = 1; return; }
+    hud_ops[hud_n++] = (HudOp){(int16_t)x, (int16_t)y, 0, 0, s, c};
+    hud_mix((uint32_t)x); hud_mix((uint32_t)y); hud_mix(c);
+    for (const char *t = s; *t; ++t) hud_mix((uint8_t)*t);
+}
+static void hud_stone(void)
+{
+    hud_live = 1;   /* the aiming bar moves every frame */
+    if (hud_n < HUD_OPS) hud_ops[hud_n++] = (HudOp){0, 0, -1, 0, NULL, 0};
+}
+#define plat_rect hud_rect
+#define plat_text hud_text
+#define HUD_STONE_BAR() hud_stone()
+#else
+#define HUD_STONE_BAR() stone_bar()
+#endif
+/* The HUD bands: top line, objective, prompt and keys. */
+static void field_hud(HoofSlicePlace p, int stage, HoofCaseStep step, int sing, int action)
+{
     plat_rect(0, 0, 240, 15, INK);
-    plat_text(6, 4, stage ? "BANDSTAND" : places[p], MINT);
+    const char *where = hoof_town_place(game.x, game.y);
+    plat_text(6, 4, stage ? "BANDSTAND" : p != HOOF_PLACE_NONE || !where ? places[p] : where, MINT);
     plat_text(122, 4, resident(actor()), PAPER);
     plat_text(169, 4, HOOF_B_KEY " Notebook", PAPER);
     plat_rect(0, 124, 240, 36, INK);
@@ -1040,7 +1088,7 @@ static void field(int x, int y, int lift)
     }
     int context = contextual(p);
     if (stone.aim) {
-        stone_bar();
+        HUD_STONE_BAR();
     } else if (notice_ticks) {
         plat_text(5, 140, notice, MINT);
     } else if (quiet_here(p)) {
@@ -1078,6 +1126,13 @@ static void field(int x, int y, int lift)
         plat_text(5,140,HOOF_A_KEY " Home plans: meals, care, supplies",PAPER);
     } else if (p == HOOF_PLACE_LAB && game.relief.stage == HOOF_RELIEF_FILED) {
         plat_text(5,140,HOOF_A_KEY " Work desk: paid shift or practice",PAPER);
+    } else if (p == HOOF_PLACE_NONE && hoof_town_desk(game.x, game.y) != HOOF_DESK_NONE) {
+        int desk = hoof_town_desk(game.x, game.y);
+        plat_text(5,140,game.relief.stage!=HOOF_RELIEF_FILED ?
+            (desk==HOOF_DESK_PARKS ? "Parks Office: relief orders." : "Opens after the relief order.") :
+            desk==HOOF_DESK_GROCER ? HOOF_A_KEY " Stores: provisions" :
+            desk==HOOF_DESK_CLINIC ? HOOF_A_KEY " Clinic: personal care day" :
+            "Parks Office: order on file.",PAPER);
     } else if (p == HOOF_PLACE_MARKET) {
         plat_text(5,140,game.relief.stage==HOOF_RELIEF_FILED?
             HOOF_A_KEY " Market: choose a food basket":"Market opens after the relief order.",PAPER);
@@ -1096,6 +1151,63 @@ static void field(int x, int y, int lift)
     plat_text(5, 151, p == HOOF_PLACE_HOME ? HOOF_L_KEY " Switch  " HOOF_R_KEY " Day START Save" : "START Save", PAPER);
     plat_text(186, 151, overview ? HOOF_VIEW_KEY " 3D" :
               !hoof_camera.lower ? HOOF_VIEW_KEY " Low" : HOOF_VIEW_KEY " Map", MINT);
+}
+#ifdef DOOMO_PLATFORM_GBA
+#undef plat_rect
+#undef plat_text
+#endif
+
+static void field(int x, int y, int lift)
+{
+    int action = next_action();
+    HoofSlicePlace p = hoof_slice_near(&game);
+    int stage = at_bandstand(p);
+    HoofCaseStep step = hoof_case_step(&game);
+    int sing = game.watch_signature && field_verse_ready();
+    /* The pose faces the way the walker goes as the camera sees it. */
+    static const uint8_t world_dir[4] = {2, 3, 1, 0};   /* facing -> N E S W */
+    int shown = walk_facing[(world_dir[facing & 3] - hoof_camera_quarter(hoof_camera.yaw)) & 3];
+    const DoomoImage *body = &bodies[(actor() * 4 + shown) * 4 + (field_air ? 1 : (stride / 8) & 3)];
+#ifdef DOOMO_PLATFORM_GBA
+    /* Record the HUD first: when this page already shows the same HUD
+     * (two frames ago), the field and the HUD leave its bands alone. */
+    hud_n = 0; hud_hash = 2166136261u; hud_live = 0; hud_recording = 1;
+    field_hud(p, stage, step, sing, action);
+    hud_recording = 0;
+    int page_index = gba_back == (uint16_t *)VRAM_PAGE1;
+    int kept = !hud_live && !overview && hud_page_hash[page_index] == hud_hash;
+    hoof_park_hud_kept = kept;
+#endif
+    if (overview) field_map(body);
+    else {
+        static ParkPlay motion;
+        motion.mode=FREE_WALK;
+        motion.dash=field_dash;
+        motion.trail=hoof_trail(&game.profile[actor()]);
+        motion.ticks=stride;
+        motion.dx=step_x;
+        motion.dy=step_y;
+        hoof_park_phase((unsigned)stride);
+        hoof_park_view(x, y, body, game.relief.stage >= HOOF_RELIEF_DELIVERED,
+            game.plates.stage, game.call.stage,
+            game.call.stage == HOOF_CALL_EN_ROUTE && game.call.escort == actor()+1, facing,
+            game.world.home.members[1-actor()].flags & HOOF_HOME_PRESENT ? &bodies[(1-actor())*16] : NULL,
+            field_dash || (motion.trail && (step_x || step_y)) ? &motion : NULL,lift);
+    }
+#ifdef DOOMO_PLATFORM_GBA
+    hoof_park_hud_kept = 0;
+    if (!kept) {
+        for (unsigned i = 0; i < hud_n; ++i) {
+            const HudOp *o = &hud_ops[i];
+            if (o->s) plat_text(o->x, o->y, o->s, o->c);
+            else if (o->w < 0) stone_bar();
+            else plat_rect(o->x, o->y, o->w, o->h, o->c);
+        }
+        hud_page_hash[page_index] = hud_live || overview ? 0 : hud_hash;
+    }
+#else
+    field_hud(p, stage, step, sing, action);
+#endif
 }
 
 static const char *rejection(int a, HoofSlicePlace p)
@@ -2012,10 +2124,33 @@ static void save(void)
     hoof_platform_stack("save");
 }
 
+/* The household's landform (OPEN_WORLD.md 7.1): drawn when a household
+ * that has never walked into the town enters the field, and kept in the
+ * save from its first walk into the town. Households that walked the town
+ * before landforms existed keep seed 0, the authored ground. */
+static void apply_terrain(void)
+{
+    hoof_town_set_seed(game.terrain_seed);
+    hoof_platform_logf("Hoof: terrain seed=%08x hash=%08x", (unsigned)game.terrain_seed,
+                       (unsigned)hoof_town_height_hash());
+}
+
+static void new_terrain(void)
+{
+    if (game.terrain_seed || game.seen) return;
+    uint32_t t = (uint32_t)hoof_platform_ticks() * 0x9E3779B1u ^ (uint32_t)stride * 0x85EBCA77u;
+    t ^= t >> 16; t *= 0x7feb352du; t ^= t >> 15;
+    game.terrain_seed = t ? t : 1u;
+    /* Built a few rows a tick (the walker starts in the park, which the
+     * landform never touches), so entering costs no frame. */
+    hoof_town_begin_seed(game.terrain_seed);
+}
+
 static void load(void)
 {
     load_status = hoof_platform_load(&game);
     if (load_status == HOOF_SAVE_EMPTY) hoof_slice_new(&game);
+    apply_terrain();
     if (load_status >= 0) {
         for (unsigned i=0;i<HOOF_SLICE_PEOPLE;++i) prepare_resident(i,game.wardrobe[i]);
     }
@@ -2041,7 +2176,7 @@ void hoof_game_init(void)
     field_air=field_dash=field_cool=0;
     palette_init();
     textures_init();
-    make_district();
+    make_district(0);
     hoof_park_prepare();
     hoof_watch_prepare(&imprint);
     load();
@@ -2161,6 +2296,27 @@ void hoof_game_sample(uint32_t buttons)
 
 void hoof_game_tick(uint32_t buttons)
 {
+    /* A new landform is built a row at a time, then logged: on the GBA in
+     * the wait before each flip that has room (hoof_game_idle), with a row
+     * a tick only if it is still unfinished after ten seconds; elsewhere two
+     * rows a tick (about five seconds). The household starts in the park,
+     * which the landform never touches. */
+#ifdef DOOMO_PLATFORM_GBA
+    static unsigned waiting;
+    int built = hoof_town_terrain_step(0);
+    if (built) waiting = 0;
+    else if (++waiting > 300u) built = hoof_town_terrain_step(1);
+    if (built) {
+#else
+    if (hoof_town_terrain_step(2)) {
+#endif
+        static unsigned logged;
+        if (logged != hoof_town_terrain_generation() && game.terrain_seed) {
+            logged = hoof_town_terrain_generation();
+            hoof_platform_logf("Hoof: terrain seed=%08x hash=%08x", (unsigned)game.terrain_seed,
+                               (unsigned)hoof_town_height_hash());
+        }
+    }
 #if defined(DOOMO_PLATFORM_PS2) && defined(DOOMO_HOOF_SLICE)
     hoof_park_ps2_tick();
 #endif
@@ -2188,6 +2344,7 @@ void hoof_game_tick(uint32_t buttons)
             else if (load_status == HOOF_SAVE_IO && (pressed & BTN_B)) {
                 hoof_slice_new(&game);
                 for (unsigned i=0;i<HOOF_SLICE_PEOPLE;++i) prepare_resident(i,0);
+                new_terrain();
                 page = FIELD;
                 tell("Playing without saving.");
                 hoof_platform_log("Hoof: guest fieldwork");
@@ -2196,6 +2353,7 @@ void hoof_game_tick(uint32_t buttons)
         else if (pressed & BTN_L) play_open(TITLE);
         else if (pressed & (BTN_START | BTN_A)) {
             page = FIELD;
+            new_terrain();
             hoof_platform_logf("Hoof: enter %s", markers[hoof_slice_near(&game)]);
             log_state();
         }
@@ -2381,6 +2539,15 @@ void hoof_game_tick(uint32_t buttons)
             else hoof_platform_log("Hoof: peg watch opened");
         } else if (pressed & BTN_A) {
             if (at_bandstand(p)) open_studio();
+            else if(game.relief.stage==HOOF_RELIEF_FILED && p==HOOF_PLACE_NONE &&
+                    hoof_town_desk(game.x,game.y)==HOOF_DESK_GROCER)
+                open_home_day(HOOF_HOME_MARKET);
+            else if(game.relief.stage==HOOF_RELIEF_FILED && p==HOOF_PLACE_NONE &&
+                    hoof_town_desk(game.x,game.y)==HOOF_DESK_CLINIC)
+                open_home_day(HOOF_HOME_MORE);
+            else if(p==HOOF_PLACE_NONE && hoof_town_desk(game.x,game.y)!=HOOF_DESK_NONE &&
+                    game.relief.stage!=HOOF_RELIEF_FILED)
+                tell("Open after the relief order is filed.");
             else if(game.relief.stage==HOOF_RELIEF_FILED &&
                 (p==HOOF_PLACE_HOME||p==HOOF_PLACE_MARKET||p==HOOF_PLACE_LAB))
                 open_home_day(p==HOOF_PLACE_MARKET?HOOF_HOME_MARKET:
@@ -2431,6 +2598,9 @@ int hoof_game_needs_endpoint(void)
 void hoof_game_draw(int halfway)
 {
     if (plat_draw_skipped()) return;
+#ifdef DOOMO_PLATFORM_GBA
+    if (page != FIELD || overview) hud_forget();
+#endif
     if (page == FIELD) {
         int x = game.x, y = game.y;
         int lift=park_lift(field_air);
@@ -2469,6 +2639,13 @@ void hoof_game_draw(int halfway)
         hoof_studio_draw(&game, portraits, notice_ticks ? notice : NULL);
     }
     else cover();
+}
+
+/* Spare time before a flip: build a row of a new landform while at least
+ * lines_left scanlines (of 228 a vblank) remain. GBA only. */
+void hoof_game_idle(int (*lines_left)(void))
+{
+    while (lines_left() > 48 && !hoof_town_terrain_step(1)) { }
 }
 
 void hoof_game_frame(uint32_t buttons)

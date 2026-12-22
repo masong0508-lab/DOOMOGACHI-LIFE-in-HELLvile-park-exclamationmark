@@ -126,3 +126,89 @@ port's frame time, memory budget and pixel-parity tests, or says exactly which f
   the Dreamcast: about a fifth fewer triangles, under 100 pixels differ per view at silhouette ties), and
   `game_main.c` gives up the odd field when a tick's frame ran past it. On Play! the disc walk reaches
   x=380 (100%) and the full disc test passes on the GS disc; CI runs it on both discs. Emulator only.
+* 2026-12-21 (Claude, Hoof open town): shared renderer files touched: `sequel/slice/park_view.c` (a
+  sliding town window: TILE/HEIGHT/NEXT macros with a local origin, `follow_window`, `town_view.inc`),
+  `park_shadow.inc` (128 cast patches, town tiles), `field3d/f3_field.c` (town-size tile array, outer
+  ground and woodland around the town grid, `f3_town.inc`, `stand()` for decks, a camera-inside cull for
+  O_MARKET, STATIC_TRIS 36,000 PS2 / 24,880 DC, OBJECTS 2,400 / 1,680), `field3d/f3_tex.c` (sign atlas
+  128x128: park words keep their texels), `sequel/ports/ps1/field3d/p3_hook.c` (soft field outside the
+  park). See docs/sequel/OPEN_WORLD.md.
+
+## Flicker and overflow guards (2026-12-22, Claude)
+
+Owner: "no sprite flicker, lag or glitching can happen again", both games, every port.
+
+### Where flicker and drops can come from (inventory)
+
+| Source | Port | Before | Now |
+|---|---|---|---|
+| Overworld billboard list (`OW_BB_MAX` 120) full | all | a full list dropped scenery by arrival order: a resident crossing the far prefetch box could push out a prop next to the player | never fills in any replayed town (peak 46); if it does, the scenery farthest from the camera goes first, actors never; counted in `ow_bb_overflows` |
+| Depth sort ties | all | native, GBA, DC: stable sorts with submission order as the tie-break; PS1 ordering table: same-bucket order is submission order | unchanged (deterministic); guarded by the replay tests |
+| GBA OBJ budget (OAM, OBJ VRAM, per-line cycles) | GBA | a billboard without an OBJ is drawn into the canvas (no drop) | unchanged; the GBA flicker replay checks the picture |
+| UI prompt at the edge of reach | all | running past a sign flashed "A Read" for 1-2 frames | shows after 3 steady ticks (8 while moving) |
+| Goal arrow at the picture's edge | all | appeared for 1-2 frames when the goal touched the edge | a 10 px band (on the hidden side, so it is drawn no more often than before) and each state holds 8 ticks |
+| Region banner on a border | all | re-rose on every crossing (jumped down and back) | words change in place |
+| PS1 display list (`PRIM_BYTES` 53 KB, shared with VRAM uploads) | PS1 | **silently full on a town's first frame** (sky, image cache and textures uploaded at once): primitives dropped | uploads leave `GFX_DRAW_RESERVE` 20 KB for drawing; a full list prints `gfx: display list full` and `run.py` fails on it |
+| PS2 GS packets | PS2 | town: an overflow drew no town that frame (black); Hoof field: a cut packet could be chained | the last whole frame is shown again; counted and printed |
+| DC 2D primitives / 3D polygons | DC | counted in the mailbox, only printed | `DCRUN_NO_DROPS=1` fails the run (`make -C dc ow-test` sets it) |
+| Fixed tables already guarded by earlier work | PS1 3D object table, DC district objects, field3d `STATIC_TRIS`/`OBJECTS` | see notes above (2026-12-21) | unchanged |
+| Bob animations (`ui_wave`, floor rounding) | all | a marker with amplitude 6 touches its top for exactly one frame (`5 5 5 6 5 5 5`) | left as is (changing it moves every bob in every golden); the detector reports it as a "small jitter", not a blink |
+
+### Guards and where they run
+
+* `tools/flicker_check.py`: reads a frame sequence (raw RGB24 or a folder of PNG/PPM), drops repeated
+  refreshes, follows the camera's scroll, and reports a **blink** (a block steady for 4 frames, different for
+  1 or 2, then exactly the old picture again), a **toggle** (a block alternating every frame for 6 frames)
+  and a **small jitter** (the odd frame is the steady picture moved 1-2 px). Blinks and toggles fail.
+  `--dump DIR` writes before/during/after pictures. Seeded cases: `tools/tests/test_flicker_check.py`.
+* `tools/flicker_suite.py native|gba|gba-hoof`: replays plaza day and night, the invaded map, the chapter 4
+  park and the credits parade (Hoof: the avenue), once standing in the crowd (gated) and once walking and
+  running (reported: a screen-fixed panel sliding over a scrolling world can read as a blink).
+  `make -C core flicker` (part of `make -C core test`, CI core job) and `make -C gba test-flicker` (part of
+  `make -C gba test`, CI GBA job; the native runner and the GBA harness gained `--record-rgb` /
+  `record off|on`).
+* `core/tests/test_draw_guards.c`: the same towns replayed through `doomo_frame`; every drawn frame keeps
+  16 billboards free, no resident or prop well inside the picture leaves the list for 1-2 frames, a prop in
+  a still view is drawn on every frame; the full-list policy and the blink finder have their own cases.
+* PS1: `ps1/harness/scripts/crowd_guard.txt` (the same towns, fps and gap windows); `run.py` fails any run
+  whose TTY says `gfx: display list full`.
+* DC: `DCRUN_NO_DROPS=1` (ow-test). PS2: overflow messages on the console; host GS previews already fail on
+  a bad packet.
+
+### Hoof street crowd: caps to rely on
+
+`sequel/slice/crowd_pick.h` (header only, tested by `sequel/slice/test_crowd_pick.c` in `make test`): hand it
+the street residents near the camera each frame; it returns at most `HOOF_CROWD_CAP` (GBA 6, PS1 10, DC 16,
+PS2 and native 16) nearest first, keeps last frame's choice unless another is `HOOF_CROWD_STAY` (24) units
+nearer, breaks ties by id, and returns them back to front by y then id. Up to `HOOF_CROWD_MAX` (64)
+candidates a call; the rest and the ones left out count in `dropped`. The population can simulate more
+residents than the cap; only drawing is capped. The park view's own figure list (`park_view.c`, porch, cart,
+targets, walker) is already a stable insertion sort.
+
+### Measured (2026-12-22)
+
+* Flicker replays, standing: native 0 blinks / 0 toggles in all 5 scenes; GBA 0 / 0 in all 5 (before the
+  fixes: GBA credits 1, walking: plaza 10-31 blinks from the prompt, banner and arrow; now 0-3, all banner
+  slides). PS1 crowd_guard: before, 4 dropped primitives on the plaza's first frame; after, none.
+* Billboard list peak: plaza 38, invaded 46, park 35 of 120.
+* Frame rate, GBA (mGBA, `sprite_movement.txt`, 18 windows, the same ROM built before (71f6155b) and after):
+  idle windows equal (plaza 29.8/29.8, invaded 28.5/28.3, park 29.8/29.8); moving windows within +-0.4 fps
+  (plaza night running 27.8 -> 28.4, park night running 22.1 -> 21.8); average work the same to 0.2 ms. A
+  first version that kept the goal arrow up longer cost up to 2.7 fps while running (the arrow is drawn pixel
+  by pixel); the band was moved to the hidden side. PS1 (PCSX-Redux, crowd_guard): 29.75-30.0 fps in every
+  window, worst gap 66.7 ms. Dreamcast (Flycast, ow-test with `DCRUN_NO_DROPS=1`): 0 dropped primitives
+  or polygons in every run, no tick over 33.3 ms except fp_island's known loading tick (124 ms).
+* Memory: GBA EWRAM +24 B (.bss 262,760 -> 262,784: focus, overflow count, prompt and arrow state), ROM +464 B; PS1 +8 B (76,976 B below the stack top,
+  plan gate 73,728); PS2/DC: none.
+* 2026-12-21 (Claude, Hoof terrain 7.1): shared files touched: `sequel/slice/park_view.c` (a `hill[][]`
+  window table, `hill_blocks`/`hill_face` in the terrain pass, hedge runs split by height, town hedgerow
+  trees every other cell, the window refills on a terrain generation change), `town_view.inc` (props
+  lifted onto the ground by lowering `camera_z` around them), `field3d/f3_town.inc` (`hilly`, the
+  Dreamcast `town_block`, props/trees at `ground()`, hedges split, slots reset on a new landform, a debug
+  print under `F3_SLOT_DEBUG`), `field3d/f3_field.c` (PS2 slot caps 10,000 triangles / 320 objects;
+  Dreamcast 240 objects). The 7.2 stream may change looks freely; heights must stay `hoof_slice_ground`.
+* 2026-12-22 (Claude, Hoof terrain 7.1): `gba/src/main.c` `video_flip` calls `hoof_game_idle(lines_to_flip)`
+  in the Hoof build only (where the first game calls `gba_pslice_idle`): it builds a new landform's rows
+  while more than 48 scanlines remain before the flip. `park_view.c`: a new landform refills the window
+  in stages (none for the park window). Survey Wood (2,1) is built in `town.inc` (a gate in the East
+  Fields south hedge and at the east end of Ferry Lane's street; the SURVEY HUT kit).

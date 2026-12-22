@@ -294,6 +294,31 @@ static void station_boundaries(const HoofSlice *fixture)
     CHECK(!h->funds&&h->food==1&&h->members[0].energy==12&&h->members[1].action==HOOF_HOME_EAT);
 }
 
+/* Town desks (town.h): the grocer sells the market's provisions, the
+ * clinic hosts a personal care day; nothing else opens there. */
+static void town_desks(const HoofSlice *fixture)
+{
+    HoofSlice s=*fixture;
+    HoofHomeScene scene={0};
+    CHECK(s.relief.stage==HOOF_RELIEF_FILED);
+    walk(&s,s.x,864);
+    walk(&s,2816,864);
+    walk(&s,2816,800);
+    CHECK(hoof_town_desk(s.x,s.y)==HOOF_DESK_GROCER&&hoof_slice_near(&s)==HOOF_PLACE_NONE);
+    CHECK(hoof_home_scene_begin_at(&scene,&s,HOOF_HOME_MARKET));
+    CHECK(!hoof_home_scene_begin_at(&scene,&s,HOOF_HOME_DESK)&&!hoof_home_scene_begin_at(&scene,&s,HOOF_HOME_KITCHEN));
+    HoofSlice t=s;
+    CHECK(!hoof_slice_act(&t,HOOF_ACT_SOUP,t.world.campaign.serial+1u));
+    CHECK(!hoof_slice_act(&t,HOOF_ACT_PERSONAL_CARE,t.world.campaign.serial+1u));
+    CHECK(hoof_slice_act(&t,HOOF_ACT_SHOP,t.world.campaign.serial+1u)&&t.world.home.day==s.world.home.day+1u);
+    walk(&s,2000,800);
+    CHECK(hoof_town_desk(s.x,s.y)==HOOF_DESK_CLINIC);
+    CHECK(hoof_home_scene_begin_at(&scene,&s,HOOF_HOME_MORE)&&!hoof_home_scene_begin_at(&scene,&s,HOOF_HOME_MARKET));
+    t=s;
+    CHECK(!hoof_slice_act(&t,HOOF_ACT_SHOP,t.world.campaign.serial+1u));
+    CHECK(hoof_slice_act(&t,HOOF_ACT_PERSONAL_CARE,t.world.campaign.serial+1u)&&t.world.home.day==s.world.home.day+1u);
+}
+
 int main(int argc,char **argv)
 {
     FILE *input=argc==2?fopen(argv[1],"rb"):NULL;
@@ -302,6 +327,20 @@ int main(int argc,char **argv)
     CHECK(fread(wire,1,sizeof wire,input)==sizeof wire&&fgetc(input)==EOF);
     fclose(input);
     CHECK(hoof_slice_decode(&fixture,wire,sizeof wire));
+    {
+        /* The late-game fixture (an older tag) loads; with a district seen
+         * it saves as HFXU and every story field comes back unchanged. */
+        HoofSlice town=fixture,back;
+        uint8_t out[512],again[512];
+        CHECK(!fixture.seen && memcmp(wire+460,"HFXU",4));
+        town.seen=(uint16_t)(1u<<HOOF_DISTRICT_MARKET_ROW|1u<<HOOF_DISTRICT_MERE);
+        CHECK(hoof_slice_encode(&town,fixture.world.generation+1u,out,sizeof out)&&!memcmp(out+460,"HFXU",4));
+        CHECK(hoof_slice_decode(&back,out,sizeof out)&&back.seen==town.seen);
+        CHECK(hoof_slice_encode(&back,fixture.world.generation+1u,again,sizeof again)&&!memcmp(out,again,sizeof out));
+        back.seen=0;
+        CHECK(hoof_slice_encode(&back,fixture.world.generation,again,sizeof again)&&!memcmp(again,wire,sizeof again));
+    }
+    town_desks(&fixture);
     successful_days(&fixture);
     model_boundaries(&fixture);
     scene_and_location_guards(&fixture);

@@ -39,10 +39,20 @@ static inline HoofSlicePlace hoof_home_scene_place(unsigned section)
     return HOOF_PLACE_HOME;
 }
 
+/* Where a section's menu may open: its park station, or a town desk
+ * (the grocer's provisions, the clinic's care day). */
+static inline int hoof_home_scene_here(const HoofSlice *s,unsigned section)
+{
+    int desk=hoof_town_desk(s->x,s->y);
+    return hoof_slice_near(s)==hoof_home_scene_place(section)||
+           (section==HOOF_HOME_MARKET&&desk==HOOF_DESK_GROCER)||
+           (section==HOOF_HOME_MORE&&desk==HOOF_DESK_CLINIC);
+}
+
 static inline int hoof_home_scene_begin_at(HoofHomeScene *scene,const HoofSlice *s,unsigned section)
 {
     if(!scene||!s||!hoof_home_scene_choices(section)||s->relief.stage!=HOOF_RELIEF_FILED||
-       hoof_slice_near(s)!=hoof_home_scene_place(section)) return 0;
+       !hoof_home_scene_here(s,section)) return 0;
     scene->serial=s->world.campaign.serial;
     scene->open=1; scene->choice=0; scene->result=HOOF_HOME_SCENE_NONE; scene->section=(uint8_t)section;
     return 1;
@@ -115,7 +125,7 @@ static inline int hoof_home_scene_commit(HoofHomeScene *scene,HoofSlice *s)
     if(choices&&scene->choice==choices-1u) result=HOOF_HOME_SCENE_CANCEL;
     else if(!choices||scene->choice>=choices||scene->serial!=s->world.campaign.serial||
             s->relief.stage!=HOOF_RELIEF_FILED||
-            hoof_slice_near(s)!=hoof_home_scene_place(scene->section)) result=HOOF_HOME_SCENE_STALE;
+            !hoof_home_scene_here(s,scene->section)) result=HOOF_HOME_SCENE_STALE;
     else if(!hoof_slice_act(s,action,scene->serial+1u))
         result=HOOF_HOME_SCENE_NEEDS;
     else result=action==HOOF_ACT_SUPPER?HOOF_HOME_SCENE_SUPPER:

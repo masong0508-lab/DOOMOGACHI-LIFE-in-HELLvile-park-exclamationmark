@@ -10,10 +10,13 @@ CFLAGS := -std=c99 -O2 -Wall -Wextra -Werror -DDOOMO_HOOF_SLICE=1 $(F3_DC_FLAGS)
 SCENE := $(addprefix $(ROOT)/sequel/slice/field3d/,f3_field.c f3_tex.c f3_hook.c)
 CORE := $(addprefix $(ROOT)/core/,src/font.c src/game.c src/palette.c gen/art_data.c)
 PARK := $(ROOT)/sequel/slice/park_view.c
-HEADERS := $(wildcard $(ROOT)/sequel/slice/field3d/*.h $(ROOT)/sequel/slice/*.h)
+HEADERS := $(wildcard $(ROOT)/sequel/slice/field3d/*.h $(ROOT)/sequel/slice/field3d/*.inc $(ROOT)/sequel/slice/*.h $(ROOT)/sequel/slice/*.inc)
 .PHONY: test check-mesh-ram
 test: check-mesh-ram $(BUILD)/field
 	$(BUILD)/field
+	@# Two saves' landforms (docs/sequel/OPEN_WORLD.md 7.1): the same budgets on hills.
+	HOOF_SEED=00c0ffee $(BUILD)/field | grep -E "terrain|static|objects"
+	HOOF_SEED=565e0810 $(BUILD)/field | grep -E "terrain|static|objects"
 
 $(BUILD)/park.o: $(PARK) $(HEADERS) Makefile
 	@mkdir -p $(BUILD)
