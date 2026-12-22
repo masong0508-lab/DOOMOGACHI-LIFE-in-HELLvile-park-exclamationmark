@@ -1932,6 +1932,17 @@ HUD is not up). GBA, `speed2_story`: credits 28.6 -> **29.7**, parade 24.4 -> **
 floors `expect-fps 29` for both. The card title stays drawn every frame: as a panel its sparkles' phase changed the key
 too often and the capture cost more than it saved.
 
+**December 22: the almanac list at 30.** The almanac's list screen drew every row, the preview's name, job and
+chips, the windows and the moving backdrop on every frame (30.4 ms of 33.3), so the portrait job that runs a few
+ticks after a move went over its frame (3 slow frames, 28.1 fps). Two retained panels now hold what does not move:
+`lib_list` keeps the visible rows when the wing sets `lib_list_rowkey` (the almanac does: a row's key is its id,
+status, known flag, cast and district marks, sort and name), from just right of the cursor's bob to the window's
+inner rim; the selection bar is drawn whole before the panel and only its part inside the panel when the panel is
+drawn (`list_sel_cut`), so the panel holds exactly the bar's pixels. The preview's text under the portrait is the
+second panel (small screen only, and only when the status chip fits inside the window). The ids are the overworld
+HUD's (`PANEL_LIB_LIST`, `PANEL_LIB_PREVIEW` in `lib_int.h`). Work 30.4 to 27.7 ms; list move 28.1 to 30.0 fps
+(`expect-fps 29`); `test_panel.c` checks the list frame for frame against full drawing at 240x160 and 320x240.
+
 ### Speed wave 3: S3-3, the creator (2026-11-13)
 
 The speed audit 3's S3-3 (the old G2-CR; docs/CREATOR.md "S3-3" has the table and the detail). On the GBA the creator
