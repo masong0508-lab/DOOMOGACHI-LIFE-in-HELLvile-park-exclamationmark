@@ -16,24 +16,29 @@ include $(ROOT)/core/sources.mk
 
 SH_CC := $(JO_ROOT)/Compiler/LINUX/bin/sh-elf-gcc
 NEWLIB_INC := $(JO_ROOT)/Compiler/WINDOWS/sh-elf/include
-SAT_DEFS := -DDOOMO_PLATFORM_SATURN=1 -DDOOMO_PLATFORM_PS1=1 -DDOOMO_ICONS_RLE=1
+SAT_DEFS := -DDOOMO_PLATFORM_SATURN=1 -DDOOMO_PLATFORM_PS1=1 -DDOOMO_ICONS_RLE=1 -DDOOMO_SFX_ON_DISC=1
 CORE_CFLAGS := -m2 -std=c99 -Os -Wall -Wextra -ffunction-sections -fdata-sections -fno-builtin \
                -fno-strict-aliasing -isystem $(NEWLIB_INC) -I$(CORE_INC) $(SAT_DEFS)
 # S3b: the story text packs come from the disc (cd/TEXT.BIN, src/txtload.c), as on the PS1: not linked
-SAT_CORE_SRCS := $(filter-out $(DOOMO_CORE)/gen/text_%.c $(DOOMO_CORE)/gen/map_%.c,$(CORE_SRCS))
+# (and, as on the PS1, the full language tables: src/lang_sat.c links each language's resident table)
+SAT_CORE_SRCS := $(filter-out $(DOOMO_CORE)/gen/text_%.c $(DOOMO_CORE)/gen/map_%.c $(DOOMO_CORE)/gen/lang_tab_%.c,\
+                   $(CORE_SRCS))
 CORE_OBJS := $(patsubst $(DOOMO_CORE)/%.c,$(BUILD)/core/%.o,$(SAT_CORE_SRCS))
 # S3b: the maps' cell grids LZ-packed, the PS1's way (ps1/tools/packmaps.py; src/packmaps.c decodes a map when it loads)
 MAP_SRCS := $(filter $(DOOMO_CORE)/gen/map_%.c,$(CORE_SRCS))
 PACKED_MAPS := $(patsubst $(DOOMO_CORE)/gen/%.c,$(BUILD)/core/packed/%.c,$(MAP_SRCS))
 CORE_OBJS += $(PACKED_MAPS:.c=.o)
 
-$(BUILD)/core/%.o: $(DOOMO_CORE)/%.c
+# the core objects are rebuilt when the flags change (a switch such as DOOMO_SFX_ON_DISC changes what they hold)
+CORE_FLAGS_STAMP := $(BUILD)/core/flags.txt
+$(shell mkdir -p $(BUILD)/core; echo '$(CORE_CFLAGS)' | cmp -s - $(CORE_FLAGS_STAMP) || echo '$(CORE_CFLAGS)' > $(CORE_FLAGS_STAMP))
+$(BUILD)/core/%.o: $(DOOMO_CORE)/%.c $(CORE_FLAGS_STAMP)
 	@mkdir -p $(dir $@)
 	$(SH_CC) $(CORE_CFLAGS) -c $< -o $@
 
 $(PACKED_MAPS) &: $(MAP_SRCS) $(ROOT)/ps1/tools/packmaps.py $(ROOT)/ps1/tools/packart.py
 	python3 -I $(ROOT)/ps1/tools/packmaps.py $(BUILD)/core/packed $(MAP_SRCS)
-$(BUILD)/core/packed/%.o: $(BUILD)/core/packed/%.c
+$(BUILD)/core/packed/%.o: $(BUILD)/core/packed/%.c $(CORE_FLAGS_STAMP)
 	$(SH_CC) $(CORE_CFLAGS) -I$(DOOMO_CORE)/gen -c $< -o $@
 
 # ---- Jo Engine's settings (Compiler/COMMON/jo_engine_makefile reads them) ----
@@ -72,7 +77,10 @@ cd/CART.BIN: game.elf
 cd/TEXT.BIN: $(wildcard $(ROOT)/core/data/story/*/*.dsc) $(wildcard $(ROOT)/core/lang/story/*.tsv) \
              $(ROOT)/core/tools/textpack.py
 	python3 -I $(ROOT)/core/tools/textpack.py --out-root $(BUILD)/textpack --bin-be $@ >/dev/null
-game.iso: cd/LOW.BIN cd/CART.BIN cd/TEXT.BIN
+# the sound effect PCM (ps1/tools/sfxbin.py: signed bytes, no byte order; src/sfxdisc.c reads it)
+cd/SFX.BIN: $(ROOT)/core/gen/sfx_data.c $(ROOT)/ps1/tools/sfxbin.py
+	python3 -I $(ROOT)/ps1/tools/sfxbin.py $< $@ >/dev/null
+game.iso: cd/LOW.BIN cd/CART.BIN cd/TEXT.BIN cd/SFX.BIN
 
 game.elf: $(CORE_OBJS)
 

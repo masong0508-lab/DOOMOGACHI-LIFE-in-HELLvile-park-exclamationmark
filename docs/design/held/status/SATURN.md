@@ -53,6 +53,9 @@ Update this file with every landing: what landed, the numbers, what is open.
   zoom registers; flashes, fades and the palette looks (crayon, sepia, hellify, lilac) by rewriting colour RAM with
   `camfx_pal_entry`, only on frames where the effect changes. The software path showed none of these. Yabause: the
   crayon prologue shows, the town is untinted after it (docs/SATURN.md section 7a).
+- **Sound effects and language tables off the cartridge (2026-12-22):** `saturn/src/sfxdisc.c` reads `SFX.BIN`
+  (`DOOMO_SFX_ON_DISC`); `saturn/src/lang_sat.c` links the resident language tables, as the PS1. CART.BIN 1.37 MB.
+  `saturn/Makefile` now rebuilds the core when its flags change. Same Yabause run to HaHaland.
 - **Next up:** S3b (art and maps packed the PS1's way and read from the disc, scene families in overlays, then the
   same run with `SAT_CART=none`), the part shapes and the user packs on the big-endian CPU (music waits for S7),
   then S2's harness.

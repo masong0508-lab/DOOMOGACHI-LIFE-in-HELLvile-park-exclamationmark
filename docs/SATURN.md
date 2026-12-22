@@ -377,6 +377,7 @@ Each item says what the player sees, what it costs, and how it was checked.
 | Hardware screen effects (`saturn/src/postfx.c`) | Screen shakes, camera zoom-ins, flashes, fades and the palette looks (crayon prologue, sepia photos, hellify, the lilac fountain frame) all show. The software path skipped shakes, zooms and tints, and faded with a checker | Free per pixel: two VDP2 register writes, and 256 colour RAM writes only on the frames an effect changes | Yabause: the crayon prologue (`docs/img/saturn/s3_crayon.png`), the town untinted after it |
 | Story, Talk and help text from the disc (`TEXT.BIN`) | Nothing changes on screen | 485 KB of work RAM saved | Yabause run to HaHaland |
 | Packed maps (`LZMC`) and RLE icons | Nothing changes on screen | About 1.5 MB less in `CART.BIN` | Yabause run to HaHaland |
+| Sound effects from the disc (`SFX.BIN`, `saturn/src/sfxdisc.c`) and the resident language tables (`saturn/src/lang_sat.c`), both the PS1's way | Spanish shows the short UI strings the PS1 shows; the rest stays English until tables load per scene (as the PS1's L6) | 168 KB less in `CART.BIN` (1.37 MB now) | Yabause run to HaHaland; the jukebox's read of `SFX.BIN` is not yet seen in the emulator |
 
 Rules kept: colour 0 is never rewritten (it is see-through and shows the back
 screen). Zoom-out is not set up, so `plat_post_scale` below 1.0 does nothing,
