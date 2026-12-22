@@ -894,6 +894,17 @@ Read: `docs/PS1.md` sections on overlays and RAM (search "overlay", "OVL"),
 `ps1/src/overlay.c`, `ps1/tools/ovl_plan.py`, `ps1/tools/test_ovl_guard.py`;
 Jo `Documentation/memory.md` section 4, `streaming.md`, `jo/fs.h`.
 
+One SH-2 difference for `ovl_plan.py` (checked 2026-12-22 with the host's `readelf -r -W` on `saturn/build/core`
+objects, which reads SH relocations fine): on MIPS a call is `R_MIPS_26` and an address taken is `HI16/LO16/32`, so
+the plan tells them apart. On the SH-2 both are `R_SH_DIR32` in the literal pool of `.text` (`mov.l @(lit), rN; jsr
+@rN` for a call; the same literal when code stores a function's address). A first, safe rule for a Saturn
+`ovl_plan`: a `R_SH_DIR32` to a code section from a `.data` / `.rodata` section is an escape (resident, as on the
+PS1); from `.text` it is a call **unless** the same function also appears as a stored value (check the code that
+writes it: the callbacks the PS1 plan lists in `GUARDED` and `HOLD`). Gate it the PS1's way: a guard test that
+fails when an overlay function's address reaches resident data. Start with the groups saturn.ld already places in
+the high work RAM (studio, weld, concert, cook, exorcism, fish, dream, cutscene, levels, grumbleguts, family, arena,
+workshop): the slot can be in the high work RAM, where those families sit today.
+
 Commands: `make -C saturn -j4 disc`; `satrun` with
 `core/tests/scripts/story_newgame_hero.txt` to the first town; `make -C saturn sizes`.
 
