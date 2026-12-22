@@ -465,6 +465,13 @@ test-flicker: harness
 	        --out $(BUILD)/flicker; \
 	else echo "test-flicker: numpy missing, skipped"; fi
 
+# The same check on Hoof's cartridge (the avenue; standing is gated, walking reports).
+test-flicker-hoof: hoof harness
+	@if $(PYTHON) -c 'import numpy' 2>/dev/null; then \
+	    $(PYTHON) -I $(ROOT)/tools/flicker_suite.py gba-hoof --harness $(HARNESS) \
+	        --hoof-rom $(GBA)/build/hoof.gba --out $(BUILD)/flicker-hoof; \
+	else echo "test-flicker-hoof: numpy missing, skipped"; fi
+
 test-et: harness
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile engine-test
 	@mkdir -p $(SHOTS)/et

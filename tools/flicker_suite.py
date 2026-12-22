@@ -52,7 +52,8 @@ HOOF_BOOT = ['wait 3', 'wait 3', 'expect-log Hoof: title', 'press A', 'wait 2', 
 HOOF_SCENES = [
     dict(name='hoof_avenue', setup=HOOF_BOOT + ['hold RIGHT 112', 'wait 30'],
          idle=240, walk=['hold RIGHT 96', 'hold UP 128', 'hold LEFT 60', 'hold DOWN 60', 'wait 30'],
-         allow=['0,0,240,16', '0,144,240,16'], gate=(True, False)),
+         # the HUD bands; walking is a perspective view (no whole-picture scroll to follow): reported
+         allow=['0,0,240,16', '0,118,240,42'], gate=(True, False)),
 ]
 
 
