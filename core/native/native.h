@@ -15,6 +15,12 @@
 
 /* the 8bpp framebuffer (row-major, nat_w * nat_h) */
 extern uint8_t nat_fb[NAT_MAX_W * NAT_MAX_H];
+/* Pixels of an art image or texture before reading them. Identity here; a platform whose art pointers are virtual
+ * (the Saturn: packed art decoded on demand, saturn/src/artcache.c) defines it before including the renderers. The
+ * pointer it gives is read before the next NAT_PIX. */
+#ifndef NAT_PIX
+#define NAT_PIX(p) (p)
+#endif
 extern int nat_w, nat_h;
 extern int nat_band_off;                /* SP5: plat_hold_band says "cannot" (tests: the full redraw) */
 extern int nat_fast2d;                  /* S2-4d: plat_tile_rows / plat_hshapes draw (tests); 0: the core's rects */

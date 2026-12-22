@@ -39,7 +39,7 @@ static void tile_from_tex(int px, int py, int tex, int lvl, int lift_px, unsigne
     int y1 = DOOMO_MIN(TILE, oy + oh - (py - lift_px));
     int x0 = DOOMO_MAX(0, ox - px), x1 = DOOMO_MIN(TILE, ox + ow - px);
     if (x0 >= x1 || y0 >= y1) return;
-    const uint8_t *tp = (tex > 0 && tex < 255) ? texture_pixels(tex, OV->time) : NULL;
+    const uint8_t *tp = (tex > 0 && tex < 255) ? NAT_PIX(texture_pixels(tex, OV->time)) : NULL;
     const uint8_t *cm = doomo_colormap[DOOMO_CLAMP(lvl, 0, 15)];
     const uint8_t *shade = doomo_colormap[DOOMO_CLAMP(lvl - 4, 0, 15)];
     uint8_t avg = tp ? 0 : texture_avg(tex);
@@ -64,7 +64,7 @@ static void tile_from_tex(int px, int py, int tex, int lvl, int lift_px, unsigne
 
 static void block_front(int px, int py, int tex, int lvl, int h)
 {
-    const uint8_t *tp = (tex > 0 && tex < 255) ? texture_pixels(tex, OV->time) : NULL;
+    const uint8_t *tp = (tex > 0 && tex < 255) ? NAT_PIX(texture_pixels(tex, OV->time)) : NULL;
     const uint8_t *cm = doomo_colormap[DOOMO_CLAMP(lvl - 4, 1, 15)];
     uint8_t avg = tp ? 0 : texture_avg(tex);
     int x, y;
@@ -95,7 +95,7 @@ static void blit_sprite(const DoomoBillboard *b)
     const DoomoImage *img = b->img;
     int scale, w, h, x0, y0, x, y, lvl, sx0, sx1, sy0, sy1;
     uint64_t step_x;
-    const uint8_t *cm;
+    const uint8_t *cm, *pix;
     if (!img || !img->pix || !img->w || !img->h) return;
     /* Preserve fractional 8.8 billboard scales instead of truncating every
      * value below 2x to 1x. Round the destination extent, then sample by
@@ -132,9 +132,11 @@ static void blit_sprite(const DoomoBillboard *b)
      * sampling exact for uint16 images at 0.25x..4x scale, replacing a
      * costly 64-bit division per pixel with one division per sprite. */
     step_x = (((uint64_t)img->w << 40) + (uint64_t)w - 1) / (uint64_t)w;
+    pix = NAT_PIX(img->pix);
+    if (!pix) return;
     for (y = sy0; y < sy1; y++) {
         int sy = y0 + y;
-        const uint8_t *src = img->pix + ((uint64_t)y * img->h / (uint64_t)h) * img->w;
+        const uint8_t *src = pix + ((uint64_t)y * img->h / (uint64_t)h) * img->w;
         uint64_t u = (uint64_t)sx0 * step_x;
         for (x = sx0; x < sx1; x++, u += step_x) {
             int sx = x0 + x, tx = (int)(u >> 40);
