@@ -1,6 +1,8 @@
 # The pet's pocket nap (GBA only; gba/src/nap.c): the console really sleeps.
 # While it does no logic tick runs, so its waits are raw frames. test-nap
 # also checks that L alone did not wake it, from the order of the log.
+wait 40
+expect-log doomo: init
 scene PET
 wait 20
 press A

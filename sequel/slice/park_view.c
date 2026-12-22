@@ -282,7 +282,7 @@ static Point project(int x, int y, int z)
                    horizon + (((camera_z - z) * k) >> 12)};
 }
 
-#if defined(DOOMO_PLATFORM_GBA) || !(defined(PSN00BSDK) || defined(DOOMO_PLATFORM_PS1) || \
+#if defined(DOOMO_PLATFORM_GBA) || defined(HOOF_HOST_TESTS) || !(defined(PSN00BSDK) || defined(DOOMO_PLATFORM_PS1) || \
                                      defined(DOOMO_PLATFORM_PS2) || defined(DOOMO_PLATFORM_DC))
 /* Where a point on the ground is in the last picture (the GBA's loupe). */
 int hoof_park_point(int x, int y, int *sx, int *sy)

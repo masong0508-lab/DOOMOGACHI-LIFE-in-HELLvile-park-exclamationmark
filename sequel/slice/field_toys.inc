@@ -18,7 +18,11 @@
 #include "doomo/lcd48.h"
 #include "doomo/plat_ext.h"
 
-#if defined(DOOMO_PLATFORM_GBA)
+#if defined(HOOF_HOST_TESTS)            /* `make test`, with any console's button names */
+#define TOY_HOST 1
+int hoof_toy_kind;
+#define TOY_KIND hoof_toy_kind
+#elif defined(DOOMO_PLATFORM_GBA)
 #define TOY_KIND HOOF_TOY_LOUPE
 #elif defined(PSN00BSDK) || defined(DOOMO_PLATFORM_PS1)
 #define TOY_KIND HOOF_TOY_ECHO
