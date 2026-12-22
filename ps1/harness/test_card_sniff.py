@@ -79,13 +79,15 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     if any(out.iterdir()):
         p.error("--out must be empty")
-    (out / "pcsx.json").write_text("{}\n")
+    frames = out / "frames"             # run.py empties its output directory's old shots
+    frames.mkdir()
+    (frames / "pcsx.json").write_text("{}\n")
     script, card, before = out / "sniff.txt", out / "sniff.mcd", card_image()
     script.write_text(SCRIPT)
     card.write_bytes(before)
     subprocess.run([sys.executable, str(HERE / "run.py"), "--exe", str(build / "doomogachi.exe"),
                     "--cue", str(build / "doomogachi.cue"), "--map", str(build / "doomogachi.map"),
-                    "--script", str(script), "--out", str(out), "--card", str(card), "--keep-card",
+                    "--script", str(script), "--out", str(frames), "--card", str(card), "--keep-card",
                     "--emu", a.emu, "--bios", a.bios, "--timeout", "480",
                     "--expect", "memcard: sniffed 3 files"],
                    env=dict(os.environ, SDL_AUDIODRIVER="dummy", LIBGL_ALWAYS_SOFTWARE="1"), check=True)
@@ -93,7 +95,7 @@ def main():
     for i in range(16):
         if after[i * BLOCK:(i + 1) * BLOCK] != before[i * BLOCK:(i + 1) * BLOCK]:
             raise SystemExit(f"card block {i} changed")
-    shots = [out / f"sniff_{name}.png" for name in ("pet", "first", "second", "third", "favourite")]
+    shots = [frames / f"sniff_{name}.png" for name in ("pet", "first", "second", "third", "favourite")]
     if len({shot.read_bytes() for shot in shots}) != len(shots):
         raise SystemExit("two of the sniffing pictures are the same")
     print("PS1 card sniffing: three saves found, card unchanged")

@@ -114,6 +114,7 @@ dcrun vmupet vmupet.txt --fresh; r=$?
 python3 "$root/dc/harness/lcd_check.py" "$OUT/vmupet/shots" vmu_egg vmu_pet vmu_cup vmu_ask vmu_back >"$OUT/vmupet/lcd.txt" 2>&1; c=$?
 st="ok"; [ $r -eq 0 ] && [ $c -eq 0 ] || st="FAIL"
 res vmupet "$st" "(run $r, screen $c) $(tail -1 "$OUT/vmupet/lcd.txt")"
+[ "$st" = ok ] || { cat "$OUT/vmupet/lcd.txt"; grep -i "vmu\|scene:" "$OUT/vmupet/vmupet.txt.log" | head -40; }
 
 cat "$sum" >/dev/null
 [ $bad -eq 0 ]

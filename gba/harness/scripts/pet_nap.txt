@@ -38,7 +38,8 @@ fps start
 wait 90
 expect-fps 29 pet after a nap
 expect-logic 29 pet after a nap
-# and again, straight away
+# the egg hatches about now: past its scene, and a nap once more
+wait 130
 press L
 wait 6
 down A
