@@ -26,6 +26,13 @@
 #include "doomo/plat_ext.h"
 #include "doomo/options_store.h"
 
+/* the Saturn pad names its SELECT "C" (input.c), like the Dreamcast names its own; no PAD_SATURN on the GBA */
+#if defined(DOOMO_PLATFORM_GBA)
+#define TIP_PAD_SATURN 0
+#else
+#define TIP_PAD_SATURN (input_pad() == PAD_SATURN)
+#endif
+
 #define TIP_LOCK        14      /* presses ignored (still eaten) while it boings in      */
 #define TIP_SEEN_TICKS  60      /* on screen this long: seen even if its scene goes away */
 #define TIP_SETTLED     13      /* the pop-in is over: the card holds still (tip_steady, the panel)   */
@@ -128,7 +135,7 @@ static const char *tip_expand(const char *s, char *out, int n)
         if (s[0] == '%') {
             uint32_t b = s[1] == 'L' ? BTN_L : s[1] == 'R' ? BTN_R : s[1] == 'S' ? BTN_SELECT : 0;
             if (b) {
-                w = b == BTN_SELECT && input_pad() != PAD_DC ? "SELECT" : btn_name(b);
+                w = b == BTN_SELECT && input_pad() != PAD_DC && !TIP_PAD_SATURN ? "SELECT" : btn_name(b);
                 if (!w) w = "";
                 s++;
             }

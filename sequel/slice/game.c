@@ -695,7 +695,7 @@ static void work_order(void)
 
 static const char *const relief_objectives[] = {
     "Accept relief order at lab", "Collect linens at home",
-    "Deliver to the bandstand", "File receipt at Park Lab"
+    "Deliver to the bandstand", "File receipt: Lab or Parks"
 };
 static const char *const relief_prompts[] = {
     HOOF_A_KEY " Read relief order", HOOF_A_KEY " Collect donated linens",
@@ -706,7 +706,7 @@ static void relief_order(void)
 {
     static const char *const tasks[] = {
         "Accept order at Park Lab", "Collect donated linens at home",
-        "Deliver to the bandstand", "File signed receipt at lab"
+        "Deliver to the bandstand", "File receipt: lab or Parks Office"
     };
     plat_text(8,29,"UNITED PARK / SHELTER SUPPLIES",TEAL);
     for (unsigned i=0;i<4;++i) {
@@ -2133,10 +2133,33 @@ static void save(void)
     hoof_platform_stack("save");
 }
 
+/* The household's landform (OPEN_WORLD.md 7.1): drawn when a household
+ * that has never walked into the town enters the field, and kept in the
+ * save from its first walk into the town. Households that walked the town
+ * before landforms existed keep seed 0, the authored ground. */
+static void apply_terrain(void)
+{
+    hoof_town_set_seed(game.terrain_seed);
+    hoof_platform_logf("Hoof: terrain seed=%08x hash=%08x", (unsigned)game.terrain_seed,
+                       (unsigned)hoof_town_height_hash());
+}
+
+static void new_terrain(void)
+{
+    if (game.terrain_seed || game.seen) return;
+    uint32_t t = (uint32_t)hoof_platform_ticks() * 0x9E3779B1u ^ (uint32_t)stride * 0x85EBCA77u;
+    t ^= t >> 16; t *= 0x7feb352du; t ^= t >> 15;
+    game.terrain_seed = t ? t : 1u;
+    /* Built a few rows a tick (the walker starts in the park, which the
+     * landform never touches), so entering costs no frame. */
+    hoof_town_begin_seed(game.terrain_seed);
+}
+
 static void load(void)
 {
     load_status = hoof_platform_load(&game);
     if (load_status == HOOF_SAVE_EMPTY) hoof_slice_new(&game);
+    apply_terrain();
     if (load_status >= 0) {
         for (unsigned i=0;i<HOOF_SLICE_PEOPLE;++i) prepare_resident(i,game.wardrobe[i]);
     }
@@ -2283,6 +2306,27 @@ void hoof_game_sample(uint32_t buttons)
 
 void hoof_game_tick(uint32_t buttons)
 {
+    /* A new landform is built a row at a time, then logged: on the GBA in
+     * the wait before each flip that has room (hoof_game_idle), with a row
+     * a tick only if it is still unfinished after ten seconds; elsewhere two
+     * rows a tick (about five seconds). The household starts in the park,
+     * which the landform never touches. */
+#ifdef DOOMO_PLATFORM_GBA
+    static unsigned waiting;
+    int built = hoof_town_terrain_step(0);
+    if (built) waiting = 0;
+    else if (++waiting > 300u) built = hoof_town_terrain_step(1);
+    if (built) {
+#else
+    if (hoof_town_terrain_step(2)) {
+#endif
+        static unsigned logged;
+        if (logged != hoof_town_terrain_generation() && game.terrain_seed) {
+            logged = hoof_town_terrain_generation();
+            hoof_platform_logf("Hoof: terrain seed=%08x hash=%08x", (unsigned)game.terrain_seed,
+                               (unsigned)hoof_town_height_hash());
+        }
+    }
 #if defined(DOOMO_PLATFORM_PS2) && defined(DOOMO_HOOF_SLICE)
     hoof_park_ps2_tick();
 #endif
@@ -2312,6 +2356,7 @@ void hoof_game_tick(uint32_t buttons)
             else if (load_status == HOOF_SAVE_IO && (pressed & BTN_B)) {
                 hoof_slice_new(&game);
                 for (unsigned i=0;i<HOOF_SLICE_PEOPLE;++i) prepare_resident(i,0);
+                new_terrain();
                 page = FIELD;
                 tell("Playing without saving.");
                 hoof_platform_log("Hoof: guest fieldwork");
@@ -2320,6 +2365,7 @@ void hoof_game_tick(uint32_t buttons)
         else if (pressed & BTN_L) play_open(TITLE);
         else if (pressed & (BTN_START | BTN_A)) {
             page = FIELD;
+            new_terrain();
             hoof_platform_logf("Hoof: enter %s", markers[hoof_slice_near(&game)]);
             log_state();
         }
@@ -2605,6 +2651,13 @@ void hoof_game_draw(int halfway)
         hoof_studio_draw(&game, portraits, notice_ticks ? notice : NULL);
     }
     else cover();
+}
+
+/* Spare time before a flip: build a row of a new landform while at least
+ * lines_left scanlines (of 228 a vblank) remain. GBA only. */
+void hoof_game_idle(int (*lines_left)(void))
+{
+    while (lines_left() > 48 && !hoof_town_terrain_step(1)) { }
 }
 
 void hoof_game_frame(uint32_t buttons)

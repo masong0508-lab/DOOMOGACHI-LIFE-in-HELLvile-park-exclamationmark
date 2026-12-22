@@ -49,7 +49,13 @@ int hoof_slice_anchor(HoofSlicePlace place, int *x, int *y)
 
 /* The footprint lies 32 units below the road. A two-cell, one-in-four
  * grade joins the level observation floor to each of the four approaches. */
+static int authored_ground(int x, int y);
 int hoof_slice_ground(int x, int y)
+{
+    return authored_ground(x, y) + hoof_town_relief(x, y);
+}
+
+static int authored_ground(int x, int y)
 {
     const int west = 14 * HOOF_SLICE_CELL, east = 22 * HOOF_SLICE_CELL;
     const int north = 3 * HOOF_SLICE_CELL, south = 10 * HOOF_SLICE_CELL;
@@ -642,7 +648,11 @@ int hoof_slice_relief_act(HoofSlice *s, uint32_t event)
  * HFXT (the town, docs/sequel/OPEN_WORLD.md) writes every extension field
  * (zero where unused), the plates' baseline day in two bytes and the town
  * districts seen in the two after it. Older builds see an unknown tag and
- * keep the record safe; records without a district seen keep their tag. */
+ * keep the record safe; records without a district seen keep their tag.
+ * HFXU (per-save terrain, OPEN_WORLD.md 7.1) is HFXT with the four IDs
+ * packed one byte each (0xFF none) and the terrain seed in the four bytes
+ * after them. Written once a district has been seen (the landform is
+ * fixed from the household's first walk into the town). */
 enum { WORLD_AT = 4, WORLD_SIZE = 432, X_AT = WORLD_AT + WORLD_SIZE,
        Y_AT = X_AT + 2, FLAGS_AT = Y_AT + 2, IDS_AT = FLAGS_AT + 4,
        EXT_AT = IDS_AT + 16, SIGNATURES_AT = EXT_AT + 4, SCORE_AT = EXT_AT + 8,
@@ -751,8 +761,14 @@ int hoof_slice_encode(const HoofSlice *s, uint32_t generation, uint8_t *out, siz
         }
     }
     uint16_t seen = (uint16_t)(s->seen & ~1u);
+    /* The landform is kept from the household's first walk into the town:
+     * a park-only record keeps its older tag (and older cartridges read it). */
     if (seen && s->plates.baseline_day <= 0xFFFFu) {
-        tag = "HFXT";
+        tag = "HFXU";
+        const uint32_t ids[4] = {s->site, s->collector, s->custodian, s->analyst};
+        memset(out + IDS_AT, 0, 16);
+        for (unsigned i = 0; i < 4; ++i) out[IDS_AT + i] = ids[i] == HOOF_NONE ? 0xFFu : (uint8_t)ids[i];
+        write_le(out + IDS_AT + 4, s->terrain_seed, 4);
         score_size = sizeof s->score;
         out[CONFIRM_AT] = s->watch_confirmed;
         out[RELIEF_AT] = s->relief.stage;
@@ -776,7 +792,7 @@ int hoof_slice_encode(const HoofSlice *s, uint32_t generation, uint8_t *out, siz
 }
 
 /* HFXT: every extension field is present and may be zero. */
-static HoofRecordStatus read_town_record(HoofSlice *s, const uint8_t *in, unsigned tag)
+static HoofRecordStatus read_town_record(HoofSlice *s, const uint8_t *in, unsigned tag, int packed)
 {
     HoofSlice saved;
     memset(&saved, 0, sizeof saved);
@@ -813,16 +829,24 @@ static HoofRecordStatus read_town_record(HoofSlice *s, const uint8_t *in, unsign
     saved.call.stage &= 7u;
     if (saved.quiet.stage > HOOF_QUIET_LISTEN || saved.call.stage > HOOF_BELL_CLEAR ||
         (saved.seen & ~((1u << HOOF_DISTRICTS) - 2u))) return HOOF_RECORD_UNKNOWN;
-    if (!saved.seen || !hoof_score_valid(&saved.score,saved.watch_signature) ||
+    if ((!packed && !saved.seen) || !hoof_score_valid(&saved.score,saved.watch_signature) ||
         !(tag=='P' ? decode_profile_world(&saved,in) :
           hoof_world_decode(&saved.world,saved.people,HOOF_SLICE_PEOPLE,in+WORLD_AT,WORLD_SIZE))) return HOOF_RECORD_DAMAGED;
     saved.x = (uint16_t)read_le(in + X_AT, 2);
     saved.y = (uint16_t)read_le(in + Y_AT, 2);
     saved.flags = in[FLAGS_AT];
-    saved.site = read_le(in + IDS_AT, 4);
-    saved.collector = read_le(in + IDS_AT + 4, 4);
-    saved.custodian = read_le(in + IDS_AT + 8, 4);
-    saved.analyst = read_le(in + IDS_AT + 12, 4);
+    if (packed) {
+        uint32_t *ids[4] = {&saved.site, &saved.collector, &saved.custodian, &saved.analyst};
+        for (unsigned i = 0; i < 4; ++i) *ids[i] = in[IDS_AT + i] == 0xFFu ? HOOF_NONE : in[IDS_AT + i];
+        saved.terrain_seed = read_le(in + IDS_AT + 4, 4);
+        for (unsigned i = 8; i < 16; ++i) if (in[IDS_AT + i]) return HOOF_RECORD_UNKNOWN;
+        if (!saved.seen) return HOOF_RECORD_DAMAGED;
+    } else {
+        saved.site = read_le(in + IDS_AT, 4);
+        saved.collector = read_le(in + IDS_AT + 4, 4);
+        saved.custodian = read_le(in + IDS_AT + 8, 4);
+        saved.analyst = read_le(in + IDS_AT + 12, 4);
+    }
     if (!slice_links(&saved)) return HOOF_RECORD_DAMAGED;
     *s = saved;
     return HOOF_RECORD_VALID;
@@ -852,7 +876,8 @@ HoofRecordStatus hoof_slice_read_record(HoofSlice *s, const uint8_t *in, size_t 
     } else {
         for (i = FLAGS_AT + 1; i < IDS_AT; ++i) if (in[i]) return HOOF_RECORD_UNKNOWN;
     }
-    if (!memcmp(in + EXT_AT, "HFXT", 4)) return read_town_record(s, in, tag);
+    if (!memcmp(in + EXT_AT, "HFXT", 4)) return read_town_record(s, in, tag, 0);
+    if (!memcmp(in + EXT_AT, "HFXU", 4)) return read_town_record(s, in, tag, 1);
     int watch_format = !memcmp(in + EXT_AT, "HFX2", 4);
     int drum_format = !memcmp(in + EXT_AT, "HFX3", 4);
     int quiet_format = !memcmp(in + EXT_AT, "HFXQ", 4);

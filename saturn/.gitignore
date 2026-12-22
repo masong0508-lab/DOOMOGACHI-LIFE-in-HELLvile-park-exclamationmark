@@ -1,0 +1,17 @@
+# build outputs of Jo Engine's makefile (it writes next to the sources)
+*.o
+**/game.bin
+**/game.cue
+**/game.elf
+**/game.iso
+**/game.ip.bin
+**/game.map
+**/game.raw
+**/cd/0.bin
+build/
+cd/LOW.BIN
+cd/DATA.BIN
+cd/SND.BIN
+cd/TEXT.BIN
+cd/SFX.BIN
+cd/OVL.BIN

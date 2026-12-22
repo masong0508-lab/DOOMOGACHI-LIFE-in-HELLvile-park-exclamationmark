@@ -122,11 +122,16 @@ void input_reset(void);              /* forget all state (tests, boot)   */
  *   GBA:  X = "SEL+A", Y = "SEL+B", SELECT = "SEL"; no L2 / R2 (NULL)
  *   PS1:  L = "L1", R = "R1", X = "Square", Y = "Triangle", L2, R2
  *   DC:   L / R are the triggers, SELECT = "START+Y" (dc/src/main.c); no L2 / R2
+ *   Saturn: SELECT = "C", R2 = "Z" (saturn/src/pad.c); no L2
  *   host: A B X Y L R L2 R2 START SEL
  * A and B are drawn as button caps by the UI (STR_ICON_A / STR_ICON_B), the
  * D-pad as arrows; btn_name() still names them ("A", "Up"). NULL = this pad
  * has no such button: say nothing about it on screen. */
+#if defined(DOOMO_PLATFORM_GBA)
 enum { PAD_HOST, PAD_GBA, PAD_PS1, PAD_DC, PAD_COUNT };
+#else  /* the Saturn pad (A B C X Y Z L R START: saturn/src/pad.c; no byte on the GBA) */
+enum { PAD_HOST, PAD_GBA, PAD_PS1, PAD_DC, PAD_SATURN, PAD_COUNT };
+#endif
 int  input_pad(void);
 void input_set_pad(int pad);
 const char *btn_name(uint32_t b);

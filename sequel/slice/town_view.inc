@@ -264,6 +264,9 @@ static void town_prop(const HoofProp *p)
     if (depth < NEAR_Z || depth > 520 || x+20 < camera_x-depth || x-20 > camera_x+depth) return;
     int arm = camera_y-walker_y;
     if (depth < arm && x > walker_x-24 && x < walker_x+24) return;   /* keep the walker in sight */
+    /* Props on a hill: lift the whole prop by lowering the lens. */
+    int lift = hoof_slice_ground(x, y);
+    camera_z -= lift;
     switch (p->kind) {
     case HOOF_PROP_LAMP:
         if (park_is_evening()) counter_light_pool(x,y+10);
@@ -280,6 +283,7 @@ static void town_prop(const HoofProp *p)
         break;
     default: box(x-3,x+3,y-3,y+3,0,12,COL(WOOD,4),COL(WOOD,3),COL(WOOD,2)); break;
     }
+    camera_z += lift;
 }
 
 /* Footbridge and jetty rails where a deck meets open water. */
@@ -302,6 +306,10 @@ static void deck_rails(int row, int west, int east)
         }
     }
 }
+
+/* Stand a live thing on the ground under it (the terrain's hills): lift
+ * it by lowering the lens, as town_prop does. */
+#define ON_GROUND(x, y, draw) do { int lift_ = hoof_slice_ground((x), (y)); camera_z -= lift_; draw; camera_z += lift_; } while (0)
 
 /* Things that move in the wind and on the water, row by row. */
 static void life_boat(int x, int y, int depth)
@@ -357,7 +365,7 @@ static void life_puddles(int row, int west, int east)
         uint32_t h = hoof_town_hash(row, col);
         int px = col*CELL + 14 + (int)(h & 31u), py = wy + 18 + (int)((h >> 5) & 15u), w = 12 + (int)((h >> 9) & 7u);
         World pool[] = {{px-w,py,1},{px-w/2,py-5,1},{px+w/2,py-6,1},{px+w,py,1},{px+w/2,py+5,1},{px-w/2,py+4,1}};
-        world_polygon(pool,6,park_glass_ink(COL(SKY,4)));
+        ON_GROUND(px, py, world_polygon(pool,6,park_glass_ink(COL(SKY,4))));
         if (depth < 260 && ((hoof_life_tick >> 2) + (unsigned)col) & 1) horizontal(px-w/2,py-1,px,py+1,1,COL(SKY,6));
     }
 }
@@ -380,7 +388,7 @@ static void life_verges(int row, int west, int east)
         int x = col*CELL + 8 + (int)(h >> 3 & 15u), len = 22 + (int)(h >> 8 & 15u);
         int y = up ? wy : wy + CELL, bite = 4 + (int)(h >> 12 & 3u);
         World v[] = {{x,y-2,0},{x+len/3,y-bite,0},{x+len,y-3,0},{x+len+4,y+2,0},{x+len/2,y+bite+2,0},{x+2,y+3,0}};
-        world_polygon(v,6,(h >> 14 & 1u) ? COL(PEACH,4) : COL(GRASS,5));
+        ON_GROUND(x+len/2, y, world_polygon(v,6,(h >> 14 & 1u) ? COL(PEACH,4) : COL(GRASS,5)));
     }
 }
 
@@ -403,9 +411,9 @@ static void town_life_row(int row, int west, int east)
         life_boat(5*CELL+44, 28*CELL+20, camera_y-28*CELL-20);
     }
     if (row == 5 && wc <= 30 && wc + WIN_W > 30 && wr <= 5)        /* the town flag in Clock Square */
-        life_flag(30*CELL+20, 5*CELL+30, camera_y-5*CELL-30);
+        ON_GROUND(30*CELL+20, 5*CELL+30, life_flag(30*CELL+20, 5*CELL+30, camera_y-5*CELL-30));
     if (row == 30 && wc < 8 && wr <= 30 && wr + WIN_H > 30)        /* the laundry line by the slip */
-        life_laundry(1*CELL+40, 3*CELL+40, 30*CELL+40, camera_y-30*CELL-40);
+        ON_GROUND(2*CELL+40, 30*CELL+40, life_laundry(1*CELL+40, 3*CELL+40, 30*CELL+40, camera_y-30*CELL-40));
 }
 
 static void town_row(int row, int last, int west, int east)

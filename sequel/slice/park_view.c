@@ -106,6 +106,10 @@ typedef struct {
     int8_t mark_height;
 } Column;
 static Column next_column[WIN_H][WIN_W + 1];
+/* Grass on the save's hills (town.h terrain): drawn two cells by two
+ * (hill_blocks) rather than one face a cell. */
+static uint8_t hill[WIN_H][WIN_W];
+static int town_hills;   /* the save has a landform (seed != 0) */
 static int anchor[HOOF_PLACES][2];
 
 
@@ -151,7 +155,7 @@ static int shrub_tile(char t, int col, int row)
  * tiles, corner heights and the per-row links to the next column with
  * something to draw. */
 static void fill_window(char (*tl)[WIN_W], int8_t (*ht)[WIN_W + 1], Column (*nx)[WIN_W + 1],
-                        int c0, int r0, int y0, int y1)
+                        uint8_t (*hl)[WIN_W], int c0, int r0, int y0, int y1)
 {
     for (int y = y0; y <= y1; ++y) {
         for (int x = 0; x <= WIN_W; ++x)
@@ -170,7 +174,10 @@ static void fill_window(char (*tl)[WIN_W], int8_t (*ht)[WIN_W + 1], Column (*nx)
             char t = tl[y][x];
             int h = ht[y][x];
             int level = h == ht[y][x+1] && h == ht[y+1][x] && h == ht[y+1][x+1];
-            if ((t != '.' && t != '#' && t != 'T' && t != ' ' && t != 'B') || (t == '.' && !tuft) || !level)
+            hl[y][x] = (uint8_t)(!level && (t == '.' || t == '#' || t == 'T') &&
+                                 (c0 + x >= (int)HOOF_SLICE_W || r0 + y >= (int)HOOF_SLICE_H));
+            if ((t != '.' && t != '#' && t != 'T' && t != ' ' && t != 'B') || (t == '.' && !tuft && !hl[y][x]) ||
+                (!level && !hl[y][x]))
                 next.surface = x;
             if (shrub_tile(t, c0 + x, r0 + y)) next.shrub = x;
             /* Equal-height, equally painted tiles share the exact projected
@@ -194,7 +201,8 @@ static void fill_window(char (*tl)[WIN_W], int8_t (*ht)[WIN_W + 1], Column (*nx)
 static void load_window(int c0, int r0)
 {
     win_c = c0; win_r = r0; win_loaded = 1;
-    fill_window(tile, height, next_column, c0, r0, 0, WIN_H);
+    town_hills = hoof_town_seed() != 0;
+    fill_window(tile, height, next_column, hill, c0, r0, 0, WIN_H);
     town_window_items();
 }
 
@@ -205,32 +213,45 @@ enum { STAGE_ROWS = 3 };
 static char stage_tile[WIN_H][WIN_W];
 static int8_t stage_height[WIN_H + 1][WIN_W + 1];
 static Column stage_next[WIN_H][WIN_W + 1];
+static uint8_t stage_hill[WIN_H][WIN_W];
 static int stage_c, stage_r, stage_row = -1;
 
 /* The window for a walker: the park while it is in view, else centred
  * near the walker (the camera looks north, so mostly ahead). */
+static unsigned win_terrain;   /* the terrain generation the window holds */
 static void follow_window(int x, int y)
 {
     int pc = x / CELL, pr = y / CELL;
+    /* A new landform (a load, a new story): the window refills in stages
+     * like a shift (the old ground stays drawn meanwhile), so a landform
+     * that finishes while the household walks costs no frame. */
+    static int restage;
+    if (win_terrain != hoof_town_terrain_generation()) {
+        win_terrain = hoof_town_terrain_generation();
+        town_hills = hoof_town_seed() != 0;
+        /* The park window holds the park only, which no landform touches. */
+        if (!win_loaded || win_c || win_r) { restage = 1; stage_row = -1; }
+    }
     int c0 = pc <= 18 ? 0 : max(0, min((int)HOOF_TOWN_W - WIN_W, (pc - 10) / 4 * 4));
     int r0 = pr <= 15 ? 0 : max(0, min((int)HOOF_TOWN_H - WIN_H, (pr - 12) / 4 * 4));
-    if (win_loaded && c0 == win_c && r0 == win_r) { stage_row = -1; return; }
+    if (win_loaded && !restage && c0 == win_c && r0 == win_r) { stage_row = -1; return; }
     /* A jump (a new game, a load) or a walker near the old window's edge:
      * fill it now. */
     if (!win_loaded || pc < win_c + 3 || pc > win_c + WIN_W - 4 || pr < win_r + 8 || pr > win_r + WIN_H - 2) {
-        stage_row = -1;
+        stage_row = -1; restage = 0;
         load_window(c0, r0);
         return;
     }
     if (stage_row < 0 || stage_c != c0 || stage_r != r0) { stage_c = c0; stage_r = r0; stage_row = 0; }
     int end = min(WIN_H, stage_row + STAGE_ROWS);
-    fill_window(stage_tile, stage_height, stage_next, c0, r0, stage_row, end);
+    fill_window(stage_tile, stage_height, stage_next, stage_hill, c0, r0, stage_row, end);
     stage_row = end;
     if (stage_row < WIN_H) return;
     memcpy(tile, stage_tile, sizeof tile);
     memcpy(height, stage_height, sizeof height);
     memcpy(next_column, stage_next, sizeof next_column);
-    win_c = c0; win_r = r0; stage_row = -1;
+    memcpy(hill, stage_hill, sizeof hill);
+    win_c = c0; win_r = r0; stage_row = -1; restage = 0;
     town_window_items();
 }
 
@@ -2036,6 +2057,40 @@ static void broth_cart(int x, int y, int facing)
 
 #include "park_targets.inc"
 
+/* The save's hills on grass, two cells by two (rows row-1 and row, even
+ * columns): one face from the four outer corners, lit by its slope. A pair
+ * with a cell that is not hill grass falls back to a face a hill cell. */
+static void hill_face(int c0, int c1, int r0, int r1, int near_y)
+{
+    WINDOW_ORIGIN;
+    int wx0 = c0*CELL, wx1 = (c1+1)*CELL, wy0 = r0*CELL, wy1 = min((r1+1)*CELL, near_y);
+    if (wy1 <= wy0) return;
+    int a = HEIGHT(r0,c0), b = HEIGHT(r0,c1+1), c = HEIGHT(r1+1,c1+1), d = HEIGHT(r1+1,c0);
+    if (wy1 != (r1+1)*CELL) { c = hoof_slice_ground(wx1,wy1); d = hoof_slice_ground(wx0,wy1); }
+    int depth = camera_y-wy0;
+    /* Slopes facing the lens and the low western sun are lighter. */
+    uint8_t color = (b < a || d < a) ? COL(GRASS,3) : (c > a + 8 || depth > 470) ? COL(GRASS,4) : COL(GRASS,5);
+    /* Far off, sunlit slopes read as the lawn behind them: only the
+     * shaded sides are drawn. */
+    if (depth > 430 && color != COL(GRASS,3)) return;
+    face((World){wx0,wy0,a},(World){wx1,wy0,b},(World){wx1,wy1,c},(World){wx0,wy1,d},color);
+}
+static void hill_blocks(int row, int west, int east, int near_y)
+{
+    WINDOW_ORIGIN;
+    for (int col = west; col <= east; col += 2) {
+        if (col < wc || col + 1 >= wc + WIN_W) continue;
+        int lr0 = row - 1 - wr, lr1 = row - wr, lc0 = col - wc, lc1 = lc0 + 1;
+        int n = hill[lr0][lc0] + hill[lr0][lc1] + hill[lr1][lc0] + hill[lr1][lc1];
+        if (!n) continue;
+        if (n == 4) { hill_face(col, col+1, row-1, row, near_y); continue; }
+        for (int k = 0; k < 4; ++k) {
+            int rr = row - 1 + (k >> 1), cc = col + (k & 1);
+            if (hill[rr-wr][cc-wc]) hill_face(cc, cc, rr, rr, near_y);
+        }
+    }
+}
+
 void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_supplied, unsigned route_stage, unsigned call_stage, int escorting, int facing, const DoomoImage *housemate, const ParkPlay *play, int lift)
 {
 #ifdef DOOMO_PLATFORM_GBA
@@ -2116,6 +2171,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
             terrain(col, end, row, near_y);
             col = NEXT(row,end+1).surface+wc;
         }
+        if (town_hills && (row & 1) && row > wr) hill_blocks(row, west & ~1, east, near_y);
     }
 #ifdef HOOF_PS2_NATIVE
     ps2_hoof_terrain_seal();
@@ -2137,12 +2193,14 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
                 int wx = col*CELL+CELL/2;
                 if (camera_y-wy < 470) contact_shadow(wx+6,wy+4,20,9);
                 /* The town's street trees vary by place (the park keeps its pattern). */
-                tree(wx,wy,0,col < (int)HOOF_SLICE_W && row < (int)HOOF_SLICE_H ? (col+row*3)&3 : (int)(hoof_town_hash(col,row)&3u));
+                tree(wx,wy,hoof_slice_ground(wx,wy),col < (int)HOOF_SLICE_W && row < (int)HOOF_SLICE_H ? (col+row*3)&3 : (int)(hoof_town_hash(col,row)&3u));
                 ++col;
                 continue;
             }
             int end = col;
-            while (end < east && NEXT(row,end+1).shrub+wc == end+1 && TILE(row,end+1) != 'T') ++end;
+            /* A hedge run keeps one height: hills split it. */
+            while (end < east && NEXT(row,end+1).shrub+wc == end+1 && TILE(row,end+1) != 'T' &&
+                   HEIGHT(row,end+1) == HEIGHT(row,col) && HEIGHT(row+1,end+1) == HEIGHT(row+1,col)) ++end;
             hedge(col,end,row,y);
             for (int t = col; t <= end; ++t) {
                 int wx = t*CELL+CELL/2;
@@ -2150,6 +2208,8 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
                  * other cell, so the high street and the Mere show through. */
                 if (((t == (int)HOOF_SLICE_W-1 && row < (int)HOOF_SLICE_H) ||
                      (row == (int)HOOF_SLICE_H-1 && t < (int)HOOF_SLICE_W)) && ((t + row) & 1)) continue;
+                /* Town hedgerows: a tree every other cell. */
+                if ((t >= (int)HOOF_SLICE_W || row >= (int)HOOF_SLICE_H) && ((t + row) & 1)) continue;
                 tree(wx,wy,hoof_slice_ground(wx,wy),(t+row*3)&3);
             }
             col = end + 1;

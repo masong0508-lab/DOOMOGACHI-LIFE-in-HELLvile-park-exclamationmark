@@ -241,6 +241,8 @@ int input_pad(void)
     if (pad_forced >= 0) return pad_forced;
 #if defined(DOOMO_PLATFORM_GBA)
     return PAD_GBA;
+#elif defined(DOOMO_PLATFORM_SATURN)       /* (before PS1: the Saturn builds the core in its PS1 configuration) */
+    return PAD_SATURN;
 #elif defined(DOOMO_PLATFORM_PS1)
     return PAD_PS1;
 #elif defined(DOOMO_PLATFORM_DC)
@@ -261,6 +263,9 @@ static const char *const pad_names[PAD_COUNT][16] = {
     { "Up", "Down", "Left", "Right", "A", "B", "L", "R", "START", "SEL", "SEL+A", "SEL+B", 0, 0, 0, 0 },
     { "Up", "Down", "Left", "Right", "A", "B", "L1", "R1", "START", "SEL", "Square", "Triangle", "L2", "R2", "L3", "R3" },
     { "Up", "Down", "Left", "Right", "A", "B", "L", "R", "START", "START+Y", "X", "Y", 0, 0, 0, 0 },
+#if !defined(DOOMO_PLATFORM_GBA)
+    { "Up", "Down", "Left", "Right", "A", "B", "L", "R", "START", "C", "X", "Y", 0, "Z", 0, 0 },
+#endif
 };
 
 const char *btn_name(uint32_t b)

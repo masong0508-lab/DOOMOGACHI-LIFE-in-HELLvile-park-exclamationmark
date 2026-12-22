@@ -244,6 +244,20 @@ void plat_end_frame(void)
     }
 }
 
+#ifdef DOOMO_HOOF_SLICE
+/* Scanlines left before the flip vblank (0 once it has come). */
+static uint32_t flip_target;
+static int lines_to_flip(void)
+{
+    uint32_t v = REG_VCOUNT;
+    int32_t blanks = (int32_t)(flip_target - gba_vblanks);
+    if (blanks <= 0) return 0;
+    /* The next vblank starts at line 160. */
+    int lines = v < 160 ? (int)(160 - v) : (int)(228 - v + 160);
+    return lines + (blanks - 1) * 228;
+}
+#endif
+
 void video_flip(void)
 {
     int waited = 0, tiles, page = -1;
@@ -287,6 +301,9 @@ void video_flip(void)
         gba_view3d_frame = 0;
 #ifndef DOOMO_HOOF_SLICE
         gba_pslice_idle(last_flip_vbl + need);  /* SP2: portrait slices in the wait (pslice.c) */
+#else
+        flip_target = last_flip_vbl + need;
+        hoof_game_idle(lines_to_flip);          /* Hoof: a new landform's rows in the wait */
 #endif
         while (gba_vblanks - last_flip_vbl < need) {
             vblank_intr_wait();

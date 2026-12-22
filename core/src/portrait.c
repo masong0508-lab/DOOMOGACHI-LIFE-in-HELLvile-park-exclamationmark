@@ -2018,6 +2018,17 @@ typedef struct BodyLH {
     uint8_t  seen;                  /* S2-7: the low byte of the tick it was last used (in the struct's padding) */
 } BodyLH;
 static BodyLH blh[BLH_N];
+/* Dec 20: 256 hints, not 64: the parade's ~46 residents collided in 64 (ids up to 1000) and fell to the linear
+ * scan, 0.2 ms a frame on the GBA. Dec 22: each 256 ids also step the hint 64 entries on. With the bare low byte,
+ * an id and the one 256 apart shared a hint: a Hillvile citizen and the Hellvile citizen 500 higher (the credits
+ * parade's ranks twelve apart) took turns overwriting it, and each turn scanned all 48 slots. */
+static uint8_t blh_next, blh_hint[256];
+static inline int blh_hint_of(int id) { return (id + (id >> 8) * 64) & 255; }
+/* Dec 22 (portrait.h bodyspr_still): while the town stands still (the credits), a memo slot whose `ok` is 2 was
+ * matched by the full lookup to the cache entry it names, in this still spell. Looks, statuses and the deep runs
+ * cannot change until the spell ends, so an entry still in that place for the same resident and facing is the
+ * picture the full lookup would return: a repeat ask skips the look work. */
+static uint8_t body_still;
 
 void look_slider_range_changed(void)              /* CR-SLIDERX: the memoised hashes were of the old range's looks */
 {
@@ -2034,6 +2045,14 @@ void look_slider_range_changed(void)              /* CR-SLIDERX: the memoised ha
  * on all ports. Stand-ins prefer the requested direction.
  * Internal UI mode 4 remains patient and uses voluntary/idle slices. */
 static uint8_t body_lazy, body_priority;
+void bodyspr_still(int on)
+{
+    int i;
+    for (i = 0; i < BLH_N; i++)
+        if (blh[i].ok == 2) blh[i].ok = 1;        /* a new spell matches afresh */
+    body_still = (uint8_t)(on != 0);
+}
+
 void bodyspr_lazy(int on)                     /* 1: a citizen may be skipped, 2: never skip, 3: S2-7 */
 {
 #if !defined(DOOMO_PLATFORM_GBA)
@@ -2152,20 +2171,33 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
     DoomoLook L;
     BodyLH *m, spare;
     cache_init();
-    r = res_of(resident_id, &status);
     dir &= 3;
     frame &= 3;
+    if (body_still && !job.on && resident_id >= 0 && resident_id <= DOOMO_PLAYER_ID) {
+        /* the still town's repeat ask: the same side effects as the hit below (memo slot used this tick, the
+         * entry's stamp and tick, the cache memo, the batch pin) */
+        int bi = blh_hint[blh_hint_of(resident_id)];
+        if (bi < BLH_N && blh[bi].ok == 2 && blh[bi].id == resident_id && blh[bi].ei < PC_BLOCKS) {
+            e = &ent[blh[bi].ei];
+            if (e->kind == CK_BODY && !e->busy && e->rid == resident_id &&
+                (e->key & 0xFFFu) == ((uint32_t)dir | ((uint32_t)frame << 2))) {
+                blh[bi].seen = (uint8_t)now();
+                e->stamp = ++cache_stamp;
+                e->tick = now();
+                memo[memo_slot(CK_BODY, resident_id, e->look)] = blh[bi].ei;
+                return body_result(e);
+            }
+        }
+    }
+    r = res_of(resident_id, &status);
     /* MS-P4: fully associative (a 25-voice choir collided in the old 32 direct-mapped slots and redid the
      * look + hash for most singers every frame); a miss replaces slots round-robin, S2-7: skipping slots used this
      * tick. More bodies a tick than slots (the credits parade asks for ~46) made round-robin evict every slot just
      * before its next use, so every body missed; now the slots keep the first BLH_N of the tick and the rest go
      * through a spare record on the stack (unmemoised, as before). */
     {
-        /* Dec 20: 256 hints, not 64: the parade's ~46 residents collided in 64 (ids up to 1000) and fell to the
-         * linear scan, 0.2 ms a frame on the GBA */
-        static uint8_t blh_next, blh_hint[256];
         uint8_t tk = (uint8_t)now();
-        int bi, hi = resident_id & 255, k;
+        int bi, hi = blh_hint_of(resident_id), k;
         m = NULL;
         /* MS-P2: the slot this id used last is tried first (a choir asks for the same 25 every frame) */
         bi = blh_hint[hi];
@@ -2258,11 +2290,13 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
         e->stamp = ++cache_stamp;
         e->tick = now();
         memo[memo_slot(CK_BODY, resident_id, lh)] = m->ei;
+        if (body_still && m != &spare && resident_id <= DOOMO_PLAYER_ID) m->ok = 2;
         return body_result(e);
     }
     e = cache_find(CK_BODY, resident_id, key, lh, 0xFFFFFFFFu);
     if (e) {
         m->ei = (uint8_t)(e - ent);
+        if (body_still && m != &spare && resident_id <= DOOMO_PLAYER_ID) m->ok = 2;
         return body_result(e);
     }
     /* Exact visible hits can leave an idle job alone; a miss cannot
@@ -2527,6 +2561,8 @@ const DoomoImage *portrait_pool_big(uint32_t key, int w, int h, int *fresh)
 void portrait_invalidate(int resident_id)
 {
     int i;
+    for (i = 0; i < BLH_N; i++)                   /* (a still spell's match is of the old look) */
+        if (blh[i].ok == 2 && blh[i].id == resident_id) blh[i].ok = 1;
 #if defined(DOOMO_PLATFORM_GBA)
     if (scroll_req.on && scroll_req.rid == resident_id) scroll_req.on = 0;
 #endif

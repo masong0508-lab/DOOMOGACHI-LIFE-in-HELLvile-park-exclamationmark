@@ -4,6 +4,8 @@
  * park_view.c, clips them at the near plane and a guard band, and sends
  * the triangles to the backend (f3.h) bucket by bucket. */
 #include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "f3.h"
 #include "f3_tex.h"
@@ -52,10 +54,10 @@ typedef struct Runs { uint16_t *obj; uint32_t *end; unsigned cap, ok, first[BUCK
 /* The static pool holds the park (and the ground round the town); each
  * town district is built into a slot (f3_town.inc). */
 #ifdef F3_LOD
-enum { STATIC_TRIS = 16400, DYN_TRIS = 3000, SLOT_TRIS = 5200, SLOT_OBJS = 180,
+enum { STATIC_TRIS = 16400, DYN_TRIS = 3000, SLOT_TRIS = 5200, SLOT_OBJS = 240,
        OBJECTS = 1300 + 3 * SLOT_OBJS + 200 };
 #else
-enum { STATIC_TRIS = 22000, DYN_TRIS = 3000, SLOT_TRIS = 8000, SLOT_OBJS = 260,
+enum { STATIC_TRIS = 22000, DYN_TRIS = 3000, SLOT_TRIS = 10000, SLOT_OBJS = 320,
        OBJECTS = 1300 + 4 * SLOT_OBJS + 200 };
 #endif
 static WV sort_v[(STATIC_TRIS+DYN_TRIS)*3];
@@ -2502,9 +2504,10 @@ static void town_life3d(const F3View *v)
     {
         float x = 30*CELL+20, y = 5*CELL+30, sw = hoof_life_sway((int)x, (int)y);
         if (depth_h(x, y) > NEAR && depth_h(x, y) < 1000) {
-            life_box(x - 1, x + 1, y - 1, y + 1, 0, 96, 90, 96, 110);
+            float g = stand(x, y);   /* on the terrain's hills */
+            life_box(x - 1, x + 1, y - 1, y + 1, g, g + 96, 90, 96, 110);
             cur_tex = F3T_NONE; cur_mode = M_OPAQUE;
-            WV f[4] = {{x+1,y,94,0,0,{{0}}}, {x+24+sw,y,92+sw/2,0,0,{{0}}}, {x+24+sw,y,80+sw/2,0,0,{{0}}}, {x+1,y,80,0,0,{{0}}}};
+            WV f[4] = {{x+1,y,g+94,0,0,{{0}}}, {x+24+sw,y,g+92+sw/2,0,0,{{0}}}, {x+24+sw,y,g+80+sw/2,0,0,{{0}}}, {x+1,y,g+80,0,0,{{0}}}};
             for (int i = 0; i < 4; ++i) dyn_light(f[i].c, 230, 80, 90, 128);
             emit_tri(&f[0], &f[1], &f[2]); emit_tri(&f[0], &f[2], &f[3]);
             emit_tri(&f[0], &f[2], &f[1]); emit_tri(&f[0], &f[3], &f[2]);
@@ -2513,14 +2516,15 @@ static void town_life3d(const F3View *v)
     if (weather != HOOF_WEATHER_RAIN) {
         float y = 30*CELL+40, x0 = 1*CELL+40, x1 = 3*CELL+40;
         if (depth_h(x0, y) > NEAR && depth_h(x0, y) < 900) {
-            life_box(x0 - 1, x0 + 1, y - 1, y + 1, 0, 40, 120, 86, 60);
-            life_box(x1 - 1, x1 + 1, y - 1, y + 1, 0, 40, 120, 86, 60);
+            float g = stand((x0 + x1) / 2, y);
+            life_box(x0 - 1, x0 + 1, y - 1, y + 1, g, g + 40, 120, 86, 60);
+            life_box(x1 - 1, x1 + 1, y - 1, y + 1, g, g + 40, 120, 86, 60);
             static const uint8_t cloth[5][3] = {{240,236,226}, {150,196,236}, {240,170,190}, {150,220,190}, {240,130,150}};
             cur_tex = F3T_NONE; cur_mode = M_OPAQUE;
             for (int i = 0; i < 5; ++i) {
                 float cx = x0 + 10 + i * (x1 - x0 - 20) / 4, sw = hoof_life_sway((int)cx, (int)y + i * 16);
                 float low = 24 + (i & 1) * 4;
-                WV c[4] = {{cx-6,y,38,0,0,{{0}}}, {cx+6,y,38,0,0,{{0}}}, {cx+6+sw,y+1,low,0,0,{{0}}}, {cx-6+sw,y+1,low,0,0,{{0}}}};
+                WV c[4] = {{cx-6,y,g+38,0,0,{{0}}}, {cx+6,y,g+38,0,0,{{0}}}, {cx+6+sw,y+1,g+low,0,0,{{0}}}, {cx-6+sw,y+1,g+low,0,0,{{0}}}};
                 for (int j = 0; j < 4; ++j) dyn_light(c[j].c, cloth[i][0], cloth[i][1], cloth[i][2], 128);
                 emit_tri(&c[0], &c[1], &c[2]); emit_tri(&c[0], &c[2], &c[3]);
                 emit_tri(&c[0], &c[2], &c[1]); emit_tri(&c[0], &c[3], &c[2]);

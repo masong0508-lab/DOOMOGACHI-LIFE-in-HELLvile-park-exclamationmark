@@ -199,3 +199,84 @@ TEST(s27_pending_body_edits_match_the_uncached_painter)
     portrait_cache_reset();
     town_free(id);
 }
+
+/* Dec 22: bodyspr_still (the credits) gives the very answers of the full lookup, tick for tick: the same body or
+ * NULL, the same pixels, with sliced jobs (mode 3) and more bodies than the memo holds; a look edit with
+ * portrait_invalidate inside the spell is still seen. */
+#define N_STILL 56
+static uint32_t still_run(const int *ids, int n, int still, uint32_t *log, int cap)
+{
+    int t, i, k = 0;
+    uint32_t h = 2166136261u;
+    portrait_cache_reset();
+    bodyspr_still(still);
+    for (t = 0; t < 40; t++) {
+        portrait_cache_clock((uint32_t)(400 + t), 1);
+        bodyspr_batch_begin();
+        bodyspr_lazy(t < 20 ? 3 : 0);
+        for (i = 0; i < n; i++) {
+            int id = ids[(i + t / 4) % n];          /* the window slides, as ranks march on */
+            const DoomoImage *img = (i % 5 == 4 && t > 8) ? NULL : bodyspr_image(id, (i % 7) ? 2 : 0, 0);
+            uint32_t v = img ? fnv(img->pix, img->w * img->h) : 0;
+            if (k < cap) log[k++] = v;
+            h = h * 16777619u ^ v;
+        }
+        bodyspr_lazy(0);
+        bodyspr_batch_end();
+    }
+    bodyspr_still(0);
+    return h;
+}
+
+TEST(dec22_still_town_lookups_match_the_full_lookup)
+{
+    static uint32_t a[N_STILL * 40], b[N_STILL * 40];
+    int ids[N_STILL], i, n = 0;
+    for (i = 0; i < N_STILL; i++) {
+        ids[i] = new_resident(7000u + (uint32_t)i * 29u, i & 1);
+        if (ids[i] < 0) break;
+        n++;
+    }
+    CHECK(n >= 48);
+    CHECK(still_run(ids, n, 0, a, N_STILL * 40) == still_run(ids, n, 1, b, N_STILL * 40));
+    for (i = 0; i < n * 40; i++) CHECK_MSG(a[i] == b[i], "ask %d differs", i);
+    /* an edit inside the spell, as the game makes it (portrait_invalidate), shows */
+    {
+        DoomoResident *r = town_res(ids[0]);
+        const DoomoImage *img;
+        portrait_cache_reset();
+        bodyspr_still(1);
+        portrait_cache_clock(500, 0);
+        CHECK(bodyspr_image(ids[0], 2, 0) != NULL);
+        portrait_cache_clock(501, 0);
+        CHECK(bodyspr_image(ids[0], 2, 0) != NULL);
+        resident_generate(r, 4242u);
+        r->status = RES_ALIVE;
+        portrait_invalidate(ids[0]);
+        portrait_cache_clock(502, 0);
+        img = bodyspr_image(ids[0], 2, 0);
+        bodyspr_still(0);
+        CHECK(img != NULL);
+        if (img) CHECK(fnv(img->pix, img->w * img->h) == at_once(ids[0], 2, 0));
+    }
+    /* an edit made before the spell (no portrait_invalidate) is seen by the spell's first ask */
+    {
+        DoomoResident *r = town_res(ids[1]);
+        const DoomoImage *img;
+        portrait_cache_reset();
+        portrait_cache_clock(600, 0);
+        CHECK(bodyspr_image(ids[1], 2, 0) != NULL);
+        portrait_cache_clock(601, 0);
+        CHECK(bodyspr_image(ids[1], 2, 0) != NULL);
+        resident_generate(r, 5151u);
+        r->status = RES_ALIVE;
+        bodyspr_still(1);
+        portrait_cache_clock(602, 0);
+        img = bodyspr_image(ids[1], 2, 0);
+        bodyspr_still(0);
+        CHECK(img != NULL);
+        if (img) CHECK(fnv(img->pix, img->w * img->h) == at_once(ids[1], 2, 0));
+    }
+    portrait_cache_reset();
+    for (i = 0; i < n; i++) town_free(ids[i]);
+}

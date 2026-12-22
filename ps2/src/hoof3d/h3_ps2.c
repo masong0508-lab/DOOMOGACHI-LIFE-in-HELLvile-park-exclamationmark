@@ -64,7 +64,8 @@ void ps2_h3_draw(GSGLOBAL *gs, int new_frame)
              * frame again, count it and say so at the 1st, 2nd, 4th ... time. */
             static unsigned overflows;
             current ^= 1;
-            if (!(++overflows & (overflows - 1))) printf("PS2 Hoof: field packet overflow (%u)\n", overflows);
+            ++overflows;
+            if (!(overflows & (overflows - 1))) printf("PS2 Hoof: field packet overflow (%u)\n", overflows);
         } else {
             last_used = p.used;
             SyncDCache(packets[current], packets[current] + p.used);

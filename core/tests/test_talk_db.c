@@ -61,7 +61,10 @@ TEST(talk_db_fixture_opens_and_verifies)
     CHECK(talk_db_bank(TB_EDGES, NULL, NULL, NULL));
     CHECK(!talk_db_bank(TB_GRAMMAR, NULL, NULL, NULL) && !talk_db_bank(TB_PARSE, NULL, NULL, NULL));
     /* the fixture was built with this build's story codec (make gen keeps it so) */
-    CHECK_EQ_U(((const uint32_t *)fx())[2], txt_codec_hash());
+    {   /* (the bank is little endian on every CPU: read the field byte by byte) */
+        const uint8_t *h = fx() + 8;
+        CHECK_EQ_U((uint32_t)h[0] | (uint32_t)h[1] << 8 | (uint32_t)h[2] << 16 | (uint32_t)h[3] << 24, txt_codec_hash());
+    }
     talk_db_close();
     CHECK(!talk_db_is_open());
     CHECK_EQ(talk_db_nconcepts(), 0);

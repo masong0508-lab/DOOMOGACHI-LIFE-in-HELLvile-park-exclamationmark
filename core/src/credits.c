@@ -78,6 +78,12 @@ static void cr_enter(int arg)
     ticker_rank = ticker_text_rank = -1;
     map_load(MAPID_PARK_UNITED);
     audio_music(empty_parade ? SONG_SAD : SONG_CREDITS);
+    bodyspr_still(1);                         /* nobody's look changes while the parade runs */
+}
+
+static void cr_leave(void)
+{
+    bodyspr_still(0);
 }
 
 static void finish(void)
@@ -245,13 +251,45 @@ static void build(void)
     bodyspr_lazy(0);
 }
 
+static void ticker_body(int sw, int y);
+
 static void draw_ticker(int sw, int sh)
 {
-    int y = sh - 15, r, x;
+    int y = sh - 15, r;
     int32_t mid = camera_x();
     /* the rank closest to the middle of the screen */
     r = (int)(((int32_t)ct - (mid - START_X) / MARCH_SPEED) / RANK_TICKS) - 1;
     if (r >= 0 && r < RANKS) ticker_rank = (int16_t)r;
+    if (!empty_parade && ticker_rank >= 0 && ticker_text_rank != ticker_rank) {
+        const DoomoResident *a = town_res(CR_ID(0, ticker_rank)), *b = town_res(CR_ID(1, ticker_rank));
+        doomo_snprintf(ticker_names, sizeof(ticker_names), "%s " STR_ICON_HEART " %s",
+                       (a && a->status != RES_EMPTY) ? a->name : "...",
+                       (b && b->status != RES_EMPTY) ? b->name : "...");
+        doomo_snprintf(ticker_count, sizeof(ticker_count), "%d/%d", (ticker_rank + 1) * 2, RANKS * 2);
+        ticker_text_rank = ticker_rank;
+    }
+#if UI_PANELS
+    /* The bar is still between ranks while the parade marches under it: a
+     * retained panel (the overworld HUD's prompt id: that HUD is not up). */
+    {
+        uint32_t key = ui_key_int(ui_panel_key() ^ 0x5449434Bu, empty_parade ? 2 : ticker_rank < 0 ? 1 : 0);
+        if (!empty_parade && ticker_rank >= 0)
+            key = ui_key_str(ui_key_str(key, ticker_names), ticker_count);
+        if (!plat_panel_begin(PANEL_OW_PROMPT, 4, y - 2, sw - 8, 14, key)) {
+            plat_panel_end();
+            return;
+        }
+        ticker_body(sw, y);
+        plat_panel_end();
+    }
+#else
+    ticker_body(sw, y);
+#endif
+}
+
+static void ticker_body(int sw, int y)
+{
+    int x;
     ui_round_rect(4, y - 2, sw - 8, 14, 4, PAL_RAMP(RAMP_PASTEL_PINK, 1));
     ui_round_rect(5, y - 1, sw - 10, 12, 3, PAL_UI_CREAM);
     if (empty_parade) {
@@ -261,14 +299,6 @@ static void draw_ticker(int sw, int sh)
     if (ticker_rank < 0) {
         ui_text_center(sw / 2, y + 1, "Here comes the parade!", PAL_RAMP(RAMP_PASTEL_PINK, 1));
         return;
-    }
-    if (ticker_text_rank != ticker_rank) {
-        const DoomoResident *a = town_res(CR_ID(0, ticker_rank)), *b = town_res(CR_ID(1, ticker_rank));
-        doomo_snprintf(ticker_names, sizeof(ticker_names), "%s " STR_ICON_HEART " %s",
-                       (a && a->status != RES_EMPTY) ? a->name : "...",
-                       (b && b->status != RES_EMPTY) ? b->name : "...");
-        doomo_snprintf(ticker_count, sizeof(ticker_count), "%d/%d", (ticker_rank + 1) * 2, RANKS * 2);
-        ticker_text_rank = ticker_rank;
     }
     x = 10;
     plat_text(x, y + 1, STR_ICON_STAR, PAL_UI_GOLD);
@@ -436,5 +466,5 @@ static void cr_draw(void)
 }
 
 const DoomoScene SCENE_CREDITS = {
-    "CREDITS", cr_enter, NULL, cr_update, cr_draw, 0
+    "CREDITS", cr_enter, cr_leave, cr_update, cr_draw, 0
 };
