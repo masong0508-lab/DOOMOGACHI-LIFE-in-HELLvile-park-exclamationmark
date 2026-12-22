@@ -24,23 +24,49 @@ int plat_screen_w(void) { return SAT_W; }
 int plat_screen_h(void) { return SAT_H; }
 
 void plat_begin_frame(void) {
-    sat_fb_present_wait(); sat_postfx_begin(); }
+    sat_fb_present_wait();
+    SAT_PROF_END;                                   /* the present: from plat_end_frame to here */
+    sat_postfx_begin();
+}
 #ifdef SAT_SHOW_FPS
 /* a test build only (make SAT_FPS=1): the frames drawn per second (counted against the VBLANKs, so the emulator's own
- * speed does not count) in the top left corner, and the 3D view's polygons */
+ * speed does not count) in the top left corner, and under it the milliseconds a frame spent in each kind of drawing
+ * (the SH-2's free running timer, 32 clocks a tick; a stretch is charged to the innermost kind running) */
+static uint32_t pf_acc[PF_N], pf_ms10[PF_N];
+static uint8_t pf_stack[8], pf_sp;
+static unsigned pf_mark;
+
+static void pf_charge(void)
+{
+    unsigned t = (unsigned)jo_time_get_frc();
+    pf_acc[pf_stack[pf_sp]] += (uint16_t)(t - pf_mark);
+    pf_mark = t;
+}
+void sat_prof_push(int kind) { pf_charge(); if (pf_sp < 7) pf_stack[++pf_sp] = (uint8_t)kind; }
+void sat_prof_pop(void) { pf_charge(); if (pf_sp) pf_sp--; }
+
 static void fps_meter(void)
 {
     static unsigned last_vb, frames, shown;
+    static const char *const nm[PF_N] = { "gm", "im", "rc", "tx", "pr", "3d", "ow" };
     unsigned vb = jo_core_get_vblank_count();
-    char buf[24];
+    char buf[64];
+    int k, n;
     frames++;
     if (vb - last_vb >= 60) {
         shown = frames * 60u * 10u / (vb - last_vb);
+        for (k = 0; k < PF_N; k++) {               /* 1 tick = 32 / 26.85 MHz = 1.19 us */
+            pf_ms10[k] = pf_acc[k] * 119u / 10000u / frames;
+            pf_acc[k] = 0;
+        }
         frames = 0;
         last_vb = vb;
     }
     jo_sprintf(buf, "%u.%u fps", shown / 10u, shown % 10u);
     plat_text_outline(2, 26, buf, PAL_WHITE, PAL_BLACK);
+    for (n = 0, k = 0; k < PF_N; k++)
+        n += jo_sprintf(buf + n, "%s%u.%u ", nm[k], (unsigned)pf_ms10[k] / 10u, (unsigned)pf_ms10[k] % 10u);
+    plat_text_outline(2, 36, buf, PAL_WHITE, PAL_BLACK);
 }
 #else
 static void fps_meter(void) {}
@@ -49,6 +75,7 @@ static void fps_meter(void) {}
 void plat_end_frame(void)
 {
     fps_meter();
+    SAT_PROF(PF_PRES);
     sat_fb_present();
     sat_postfx_apply();
     ticks++;
@@ -61,9 +88,15 @@ void plat_clip(int x0, int y0, int x1, int y1)
 }
 void plat_clip_end(void) { nat_clip_on = 0; }
 
-void plat_clear(uint8_t color)
+static void plat_clear_body(uint8_t color)
 {
     memset(nat_fb, color, (size_t)(nat_w * nat_h));
+}
+void plat_clear(uint8_t color)
+{
+    SAT_PROF(PF_RECT);
+    plat_clear_body(color);
+    SAT_PROF_END;
 }
 
 static int clip(int *x, int *y, int *w, int *h)
@@ -86,14 +119,20 @@ static void cpx(int x, int y, uint8_t c)
     nat_px(x, y, c);
 }
 
-void plat_rect(int x, int y, int w, int h, uint8_t color)
+static void plat_rect_body(int x, int y, int w, int h, uint8_t color)
 {
     int j;
     if (clip(&x, &y, &w, &h))
         for (j = 0; j < h; j++) memset(&nat_fb[(y + j) * nat_w + x], color, (size_t)w);
 }
+void plat_rect(int x, int y, int w, int h, uint8_t color)
+{
+    SAT_PROF(PF_RECT);
+    plat_rect_body(x, y, w, h, color);
+    SAT_PROF_END;
+}
 
-void plat_shade_rect(int x, int y, int w, int h, int level)
+static void plat_shade_rect_body(int x, int y, int w, int h, int level)
 {
     int i, j;
     const uint8_t *map;
@@ -105,15 +144,31 @@ void plat_shade_rect(int x, int y, int w, int h, int level)
         for (i = 0; i < w; i++) p[i] = map[p[i]];
     }
 }
+void plat_shade_rect(int x, int y, int w, int h, int level)
+{
+    SAT_PROF(PF_RECT);
+    plat_shade_rect_body(x, y, w, h, level);
+    SAT_PROF_END;
+}
+
+static void plat_checker_body(int x, int y, int w, int h, uint8_t color)
+{
+    int i, j, x0 = x, y0 = y;
+    if (!clip(&x, &y, &w, &h)) return;
+    for (j = 0; j < h; j++) {
+        uint8_t *p = &nat_fb[(y + j) * nat_w];
+        for (i = x + (((x - x0) + (y + j - y0)) & 1); i < x + w; i += 2) p[i] = color;
+    }
+}
 
 void plat_checker(int x, int y, int w, int h, uint8_t color)
 {
-    int i, j;
-    for (j = 0; j < h; j++)
-        for (i = j & 1; i < w; i += 2) cpx(x + i, y + j, color);
+    SAT_PROF(PF_RECT);
+    plat_checker_body(x, y, w, h, color);
+    SAT_PROF_END;
 }
 
-void plat_line(int x0, int y0, int x1, int y1, uint8_t color)
+static void plat_line_body(int x0, int y0, int x1, int y1, uint8_t color)
 {
     int dx = x1 > x0 ? x1 - x0 : x0 - x1, sx = x0 < x1 ? 1 : -1;
     int dy = y1 > y0 ? y0 - y1 : y1 - y0, sy = y0 < y1 ? 1 : -1;
@@ -128,96 +183,188 @@ void plat_line(int x0, int y0, int x1, int y1, uint8_t color)
         }
     }
 }
-
-void plat_text(int x, int y, const char *s, uint8_t color)
+void plat_line(int x0, int y0, int x1, int y1, uint8_t color)
 {
-    int cx = x;
+    SAT_PROF(PF_RECT);
+    plat_line_body(x0, y0, x1, y1, color);
+    SAT_PROF_END;
+}
+
+/* the clip window as x0 <= x < x1, y0 <= y < y1 */
+static void clip_box(int *x0, int *y0, int *x1, int *y1)
+{
+    *x0 = 0; *y0 = 0; *x1 = nat_w; *y1 = nat_h;
+    if (nat_clip_on) {
+        *x0 = DOOMO_MAX(*x0, nat_clipbox[0]); *y0 = DOOMO_MAX(*y0, nat_clipbox[1]);
+        *x1 = DOOMO_MIN(*x1, nat_clipbox[2]); *y1 = DOOMO_MIN(*y1, nat_clipbox[3]);
+    }
+}
+
+/* one glyph mask: `cols` columns of up to 16 rows (bit r = row r), drawn at (x, y): straight into the frame when it
+ * is all inside the clip window (the usual case), else pixel by pixel */
+static void glyph(int x, int y, const uint16_t *bits, int cols, int rows, uint8_t color,
+                  int bx0, int by0, int bx1, int by1)
+{
+    int col, row;
+    if (x >= bx1 || y >= by1 || x + cols <= bx0 || y + rows <= by0) return;
+    if (x >= bx0 && y >= by0 && x + cols <= bx1 && y + rows <= by1) {
+        uint8_t *p = &nat_fb[y * nat_w + x];
+        for (col = 0; col < cols; col++, p++) {
+            unsigned b = bits[col];
+            uint8_t *q = p;
+            for (; b; b >>= 1, q += nat_w)
+                if (b & 1) *q = color;
+        }
+        return;
+    }
+    for (col = 0; col < cols; col++)
+        for (row = 0; row < rows; row++)
+            if ((bits[col] >> row) & 1) {
+                int px = x + col, py = y + row;
+                if (px >= bx0 && px < bx1 && py >= by0 && py < by1) nat_fb[py * nat_w + px] = color;
+            }
+}
+
+static void plat_text_body(int x, int y, const char *s, uint8_t color)
+{
+    int cx = x, bx0, by0, bx1, by1, col;
+    uint16_t bits[5];
     if (!s) return;                       /* bytes as given: the core translated them */
+    clip_box(&bx0, &by0, &bx1, &by1);
     for (; *s; s++) {
         unsigned ch = (unsigned char)*s;
-        int col, row;
         if (ch == '\n') { cx = x; y += FONT_LINE; continue; }
         if (ch < FONT_FIRST || ch > FONT_LAST) ch = '?';
-        if (cx > -FONT_ADVANCE && cx < nat_w && y > -8 && y < nat_h) {
-            for (col = 0; col < 5; col++) {
-                uint8_t bits = doomo_font[ch - FONT_FIRST][col];
-                for (row = 0; row < 8; row++)
-                    if (bits & (1 << row)) cpx(cx + col, y + row, color);
-            }
-        }
+        for (col = 0; col < 5; col++) bits[col] = doomo_font[ch - FONT_FIRST][col];
+        glyph(cx, y, bits, 5, 8, color, bx0, by0, bx1, by1);
         cx += FONT_ADVANCE;
     }
 }
 
-void plat_image(int x, int y, const DoomoImage *img, int scale, int flags, uint8_t color)
+/* The core's plat_text_outline (ui.c) draws the string 10 times: the 8 neighbours and (1, 2) in the outline colour,
+ * then the text. The Saturn draws the same pixels in 2 passes: each glyph's outline mask (the union of those 9
+ * offsets, made once per glyph) for the whole string, then the text. */
+static uint16_t outline_mask[FONT_LAST - FONT_FIRST + 1][7];
+static uint8_t outline_ready;
+
+void plat_text_outline(int x, int y, const char *s, uint8_t color, uint8_t outline)
 {
-    int ix, iy, w, h;
+    int cx = x, cy = y, bx0, by0, bx1, by1;
+    const char *t;
+    if (!s) return;
+    SAT_PROF(PF_TEXT);
+    if (!outline_ready) {
+        int g, col;
+        static const int8_t off[9][2] = { { -1, -1 }, { 0, -1 }, { 1, -1 }, { -1, 0 }, { 1, 0 },
+                                          { -1, 1 }, { 0, 1 }, { 1, 1 }, { 1, 2 } };
+        for (g = 0; g <= FONT_LAST - FONT_FIRST; g++)
+            for (col = 0; col < 5; col++) {
+                int k;
+                for (k = 0; k < 9; k++)       /* mask column 0 is the glyph's column -1, row 0 its row -1 */
+                    outline_mask[g][col + 1 + off[k][0]] |= (uint16_t)(doomo_font[g][col] << (1 + off[k][1]));
+            }
+        outline_ready = 1;
+    }
+    clip_box(&bx0, &by0, &bx1, &by1);
+    for (t = s; *t; t++) {
+        unsigned ch = (unsigned char)*t;
+        if (ch == '\n') { cx = x; cy += FONT_LINE; continue; }
+        if (ch < FONT_FIRST || ch > FONT_LAST) ch = '?';
+        glyph(cx - 1, cy - 1, outline_mask[ch - FONT_FIRST], 7, 11, outline, bx0, by0, bx1, by1);
+        cx += FONT_ADVANCE;
+    }
+    SAT_PROF_END;
+    plat_text(x, y, s, color);
+}
+
+void plat_text(int x, int y, const char *s, uint8_t color)
+{
+    SAT_PROF(PF_TEXT);
+    plat_text_body(x, y, s, color);
+    SAT_PROF_END;
+}
+
+/* An image drawn at (x, y), each texel a scale x scale block, clipped once: for each visible frame row its texel row,
+ * for each visible column its texel (counted, not divided). mode 0 = the texels, 1 = silhouette in `color`,
+ * 2 = the drop shadow (the frame pixel darkened through colormap level 5). */
+static void blit(int x, int y, int w, int h, const uint8_t *pix, int scale, int flip, int mode, uint8_t color)
+{
+    int bx0, by0, bx1, by1, xa, xb, ya, yb, py, ix0, sub0;
+    const uint8_t *shade = doomo_colormap[5];
+    clip_box(&bx0, &by0, &bx1, &by1);
+    xa = DOOMO_MAX(x, bx0); xb = DOOMO_MIN(x + w * scale, bx1);
+    ya = DOOMO_MAX(y, by0); yb = DOOMO_MIN(y + h * scale, by1);
+    if (xa >= xb || ya >= yb) return;
+    ix0 = (xa - x) / scale;
+    sub0 = (xa - x) - ix0 * scale;
+    for (py = ya; py < yb; py++) {
+        const uint8_t *row = pix + ((py - y) / scale) * w;
+        uint8_t *d = &nat_fb[py * nat_w + xa], *e = &nat_fb[py * nat_w + xb];
+        int ix = ix0, sub = sub0;
+        if (scale == 1 && !flip) {
+            const uint8_t *src = row + ix;
+            if (mode == 0)      { for (; d < e; d++, src++) if (*src) *d = *src; }
+            else if (mode == 1) { for (; d < e; d++, src++) if (*src) *d = color; }
+            else                { for (; d < e; d++, src++) if (*src) *d = shade[*d]; }
+            continue;
+        }
+        for (; d < e; d++) {
+            uint8_t c = row[flip ? w - 1 - ix : ix];
+            if (c) *d = mode == 0 ? c : mode == 1 ? color : shade[*d];
+            if (++sub == scale) { sub = 0; ix++; }
+        }
+    }
+}
+
+static void plat_image_body(int x, int y, const DoomoImage *img, int scale, int flags, uint8_t color)
+{
     const uint8_t *pix;
+    int flip;
     if (!img || !img->pix || !img->w || !img->h) return;
     if (!(pix = sat_art_pix(img->pix))) return;     /* packed art: decoded on demand (artcache.c) */
     scale = DOOMO_CLAMP(scale, 1, 4);
-    w = img->w; h = img->h;
-    if (flags & IMG_SHADOW) {
-        /* soft 1 px drop shadow down-right of every opaque pixel */
-        for (iy = 0; iy < h; iy++)
-            for (ix = 0; ix < w; ix++) {
-                int sx = (flags & IMG_FLIPX) ? w - 1 - ix : ix;
-                if (!pix[iy * w + sx]) continue;
-                {
-                    int px = x + ix * scale + scale, py = y + iy * scale + scale, a, b;
-                    for (b = 0; b < scale; b++)
-                        for (a = 0; a < scale; a++) {
-                            int qx = px + a, qy = py + b;
-                            if ((unsigned)qx < (unsigned)nat_w && (unsigned)qy < (unsigned)nat_h &&
-                                (!nat_clip_on || (qx >= nat_clipbox[0] && qx < nat_clipbox[2] &&
-                                                  qy >= nat_clipbox[1] && qy < nat_clipbox[3])))
-                                nat_fb[qy * nat_w + qx] = doomo_colormap[5][nat_fb[qy * nat_w + qx]];
-                        }
-                }
-            }
-    }
-    for (iy = 0; iy < h; iy++) {
-        for (ix = 0; ix < w; ix++) {
-            int sx = (flags & IMG_FLIPX) ? w - 1 - ix : ix;
-            uint8_t c = pix[iy * w + sx];
-            if (!c) continue;
-            if (flags & IMG_SILHOUETTE) c = color;
-            if (scale == 1) cpx(x + ix, y + iy, c);
-            else plat_rect(x + ix * scale, y + iy * scale, scale, scale, c);
-        }
-    }
+    flip = (flags & IMG_FLIPX) ? 1 : 0;
+    if (flags & IMG_SHADOW)                         /* soft drop shadow, a texel down-right of every opaque texel */
+        blit(x + scale, y + scale, img->w, img->h, pix, scale, flip, 2, 0);
+    blit(x, y, img->w, img->h, pix, scale, flip, (flags & IMG_SILHOUETTE) ? 1 : 0, color);
+}
+
+void plat_image(int x, int y, const DoomoImage *img, int scale, int flags, uint8_t color)
+{
+    SAT_PROF(PF_IMG);
+    plat_image_body(x, y, img, scale, flags, color);
+    SAT_PROF_END;
 }
 
 /* The core's weak plat_image_xform (core/src/plat_weak_fx.c) reads img->pix, which is virtual for packed art here, so
  * the Saturn has its own: the same nearest-neighbour runs, with the pixels resolved first (as the PS1 overrides it). */
 static void xform_runs(int x0, int y0, int dw, int dh, const DoomoImage *img, int flip, int sil, uint8_t color)
 {
-    int dy, dx, w = img->w, h = img->h;
-    int32_t stepx = ((int32_t)w << 16) / dw, stepy = ((int32_t)h << 16) / dh;
+    int dy, w = img->w, h = img->h, bx0, by0, bx1, by1, xa, xb;
+    int32_t stepx = ((int32_t)w << 16) / dw, stepy = ((int32_t)h << 16) / dh, fx0;
+    clip_box(&bx0, &by0, &bx1, &by1);
+    xa = DOOMO_MAX(x0, bx0);
+    xb = DOOMO_MIN(x0 + dw, bx1);
+    if (xa >= xb) return;
+    fx0 = (stepx >> 1) + (xa - x0) * stepx;
     for (dy = 0; dy < dh; dy++) {
-        int y = y0 + dy, run_x = 0, run_c = 0;
+        int y = y0 + dy;
         const uint8_t *row;
-        int32_t fx;
-        if (y < 0 || y >= nat_h) continue;
+        uint8_t *d, *e;
+        int32_t fx = fx0;
+        if (y < by0 || y >= by1) continue;
         row = img->pix + (size_t)((dy * stepy) >> 16) * w;
-        fx = stepx >> 1;
-        for (dx = 0; dx <= dw; dx++, fx += stepx) {
-            int c = 0;
-            if (dx < dw) {
-                int sx = (int)(fx >> 16);
-                c = row[flip ? w - 1 - sx : sx];
-                if (c && sil) c = color;
-            }
-            if (c != run_c) {
-                if (run_c && x0 + run_x < nat_w) plat_rect(x0 + run_x, y, dx - run_x, 1, (uint8_t)run_c);
-                run_c = c;
-                run_x = dx;
-            }
+        d = &nat_fb[y * nat_w + xa];
+        e = &nat_fb[y * nat_w + xb];
+        for (; d < e; d++, fx += stepx) {
+            int sx = (int)(fx >> 16);
+            uint8_t c = row[flip ? w - 1 - sx : sx];
+            if (c) *d = sil ? color : c;
         }
     }
 }
 
-void plat_image_xform(int ax, int ay, const DoomoImage *img, int sx_q8, int sy_q8, int flags, uint8_t color)
+static void plat_image_xform_body(int ax, int ay, const DoomoImage *img, int sx_q8, int sy_q8, int flags, uint8_t color)
 {
     int asx, asy, s, dw, dh, flip;
     DoomoImage r;
@@ -240,6 +387,13 @@ void plat_image_xform(int ax, int ay, const DoomoImage *img, int sx_q8, int sy_q
     if (dw <= 0 || dh <= 0) return;
     if (flags & IMG_SHADOW) xform_runs(ax - dw / 2 + 1, ay - dh + 1, dw, dh, &r, flip, 1, PAL_BLACK);
     xform_runs(ax - dw / 2, ay - dh, dw, dh, &r, flip, (flags & IMG_SILHOUETTE) ? 1 : 0, color);
+}
+
+void plat_image_xform(int ax, int ay, const DoomoImage *img, int sx_q8, int sy_q8, int flags, uint8_t color)
+{
+    SAT_PROF(PF_IMG);
+    plat_image_xform_body(ax, ay, img, sx_q8, sy_q8, flags, color);
+    SAT_PROF_END;
 }
 
 /* ---- sound: S7 (docs/SATURN.md section 8) ---------------------------------- */

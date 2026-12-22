@@ -4,4 +4,13 @@
  * buildings) comes in S4 (docs/SATURN.md section 5). */
 #include "sat.h"
 #define NAT_PIX(p) sat_art_pix(p)               /* packed art: decoded on demand (artcache.c) */
+#define plat_overworld nat_overworld
 #include "../../core/native/overworld.c"
+#undef plat_overworld
+
+void plat_overworld(const DoomoOverworldView *v)
+{
+    SAT_PROF(PF_OW);
+    nat_overworld(v);
+    SAT_PROF_END;
+}

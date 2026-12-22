@@ -225,7 +225,16 @@ static int roof_of3(const DoomoMap *M, int cx, int cy)
     return roof;
 }
 
+static void view3d(const DoomoView3D *v);
+
 void plat_view3d(const DoomoView3D *v)
+{
+    SAT_PROF(PF_3D);
+    view3d(v);
+    SAT_PROF_END;
+}
+
+static void view3d(const DoomoView3D *v)
 {
     const DoomoMap *M = v->map;
     int vx = v->vx, vy = v->vy, vw = v->vw, vh = v->vh, cx, cy, ccx, ccy, r, k;
