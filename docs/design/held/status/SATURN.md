@@ -65,7 +65,10 @@ Update this file with every landing: what landed, the numbers, what is open.
 - **Overlays in the build (2026-12-22):** `build/ovl_slot.ld` + `build/ovl_table.c` from the plan on every build,
   `cd/OVL.BIN` (`saturn/tools/ovl_pack_sat.py`), `saturn/src/overlay.c` loads a scene's group into the 140 KB slot.
   Yabause: title to the hero pick and HaHaland as before. High work RAM 493 KB free; CART.BIN 719 KB.
-- **Next up:** S3b (art and maps packed the PS1's way and read from the disc, scene families in overlays, then the
+- **No RAM cartridge (2026-12-22):** const data after the code in the low work RAM (`DATA.BIN`), the packed art and
+  part icons in the sound RAM (`SND.BIN`), every buffer in the high work RAM (56 KB left); the 3D view's clip table
+  halved until S5. Yabause with no cartridge: title to the hero pick and HaHaland with its goal.
+- **Next up (was):** S3b (art and maps packed the PS1's way and read from the disc, scene families in overlays, then the
   same run with `SAT_CART=none`), the part shapes and the user packs on the big-endian CPU (music waits for S7),
   then S2's harness.
 - **Rules that hold:** no Saturn BIOS anywhere; the Jo Engine release is not committed; Jo Engine's own

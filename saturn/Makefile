@@ -67,7 +67,7 @@ JO_ENGINE_SRC_DIR = $(JO_ROOT)/jo_engine
 COMPILER_DIR = $(JO_ROOT)/Compiler
 # Jo's makefile names its own file "makefile"; this one is "Makefile" (set before the include: rules read it there)
 override MAKEFILE = Makefile
-# S3a: our linker script (saturn.ld: high work RAM + LOW.BIN + CART.BIN, no code in the cartridge), and the boot image
+# our linker script (saturn.ld: high work RAM, the overlay slot + LOW.BIN + DATA.BIN, SND.BIN), and the boot image
 # without those regions
 LDFILE ?= $(SAT)/saturn.ld
 export SAT_OBJCOPY := $(JO_ROOT)/Compiler/LINUX/bin/sh-elf-objcopy
@@ -79,8 +79,10 @@ override CONV = $(SAT)/tools/objcopy_boot.sh
 # the two disc regions, before the disc image is made
 cd/LOW.BIN: game.elf
 	$(SAT_OBJCOPY) -O binary -j .sat_low game.elf $@
-cd/CART.BIN: game.elf
-	$(SAT_OBJCOPY) -O binary -j .sat_cart game.elf $@
+cd/DATA.BIN: game.elf
+	$(SAT_OBJCOPY) -O binary -j .sat_data game.elf $@
+cd/SND.BIN: game.elf
+	$(SAT_OBJCOPY) -O binary -j .sat_snd game.elf $@
 # the story text packs, big-endian (core/tools/textpack.py --bin-be; src/txtload.c reads them)
 cd/TEXT.BIN: $(wildcard $(ROOT)/core/data/story/*/*.dsc) $(wildcard $(ROOT)/core/lang/story/*.tsv) \
              $(ROOT)/core/tools/textpack.py
@@ -88,7 +90,7 @@ cd/TEXT.BIN: $(wildcard $(ROOT)/core/data/story/*/*.dsc) $(wildcard $(ROOT)/core
 # the sound effect PCM (ps1/tools/sfxbin.py: signed bytes, no byte order; src/sfxdisc.c reads it)
 cd/SFX.BIN: $(ROOT)/core/gen/sfx_data.c $(ROOT)/ps1/tools/sfxbin.py
 	python3 -I $(ROOT)/ps1/tools/sfxbin.py $< $@ >/dev/null
-game.iso: cd/LOW.BIN cd/CART.BIN cd/TEXT.BIN cd/SFX.BIN
+game.iso: cd/LOW.BIN cd/DATA.BIN cd/SND.BIN cd/TEXT.BIN cd/SFX.BIN
 
 game.elf: $(CORE_OBJS)
 

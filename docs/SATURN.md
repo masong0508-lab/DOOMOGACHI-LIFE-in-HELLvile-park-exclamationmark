@@ -354,8 +354,19 @@ S5's renderer replaces the 3D view's clip table) and Jo Engine, and the game fit
 the house group. Same Yabause run to HaHaland. Now: boot image 125 KB, high work RAM 493 KB free (was 107), `LOW.BIN`
 377 KB after the slot, `CART.BIN` 719 KB, the cartridge's zeroed buffers 589 KB.
 
-What is left for no cartridge: 719 KB of const data and 589 KB of zeroed buffers against about 1 MB free in the two
-work RAMs. The 3D view's clip table (240 KB) and a smaller art arena close most of the gap.
+**No cartridge (2026-12-22).** The layout now (`saturn.ld`):
+
+| Memory | What | Size |
+|---|---|---|
+| High work RAM (991 KB to the stack) | boot image (Jo Engine, `saturn/src`, the scene families' resident code), all zeroed buffers, Jo's work area | 935 KB, **56 KB left** |
+| Low work RAM (1 MB) | overlay slot 140 KB at 0x00200000, `LOW.BIN` (resident core code) 377 KB, `DATA.BIN` (const data) 422 KB | 939 KB |
+| Sound RAM (512 KB) | `SND.BIN` at 0x25A20000: the packed art (170 KB) and the part icons (119 KB), read only on a cache miss or in the creator | 290 KB of the upper 384 KB |
+
+Two trims made it fit: the 3D view's clip table is 48 entries a column instead of 96 (`NAT_CLIP_MAX` in
+`saturn/src/views.c`, 240 -> 120 KB; S5's renderer replaces it) and the art arena is 128 KB. Yabause with no
+cartridge: title, Story Mode, the opening scenes, the hero pick and HaHaland with its first goal
+(`docs/img/saturn/s3b_nocart_hero.png`, `s3b_nocart_town.png`). `run_yabause.sh` now runs with no cartridge unless
+`SAT_CART=dram`. S7 must keep the sound driver and the effects in the sound RAM's first 128 KB, or move `SND.BIN`.
 
 The steps were: (1) `--out-ld` / `--out-c` from the same tool into `saturn.ld` (one OVERLAY slot
 in the low work RAM) and a scene table; (2) `saturn/src/overlay.c` from `ps1/src/overlay.c` (load a group from
@@ -684,7 +695,7 @@ Each phase ends with something that runs and a check that proves it.
 | **S1** Core on the SH-2 | every core source compiles with `-m2 -Werror`; a stub Saturn platform links; sizes measured; big-endian core tests pass; PS1 conditionals listed | `make -C saturn` links; `make -C core test-be` passes; RAM ledger written; appendix A in this file |
 | **S2** First real picture | 2D software path, pad, 30 Hz loop: the title screen and Options on a real Saturn disc | `satrun` boots to the title; shots match the native runner within the gate; 0 late frames on the title |
 | **S3a** Development layout (done) | code in work RAM, const data and big buffers in the 4 MB RAM cartridge | the title, then New Game to the first town, in Yabause (done 2026-12-22) |
-| **S3b** Disc data and overlays | CD files, overlays (OVL.BIN), LWRAM data blob, pack and Talk banks, no cartridge | New Game to the first town in Yabause with `SAT_CART=none`; no `STUB:` lines (`--assert-no-stubs` equivalent) |
+| **S3b** Disc data and overlays (**no cartridge: done 2026-12-22**) | CD files, overlays (OVL.BIN), LWRAM data blob, pack and Talk banks, no cartridge | New Game to the first town in Yabause with `SAT_CART=none`; no `STUB:` lines (`--assert-no-stubs` equivalent) |
 | **S4** Towns | S4a software top-down town; S4b VDP2 floor + VDP1 buildings and residents | town walk scripts pass; S4b matches S4a within the gate and holds 30 fps in the emulator |
 | **S5** First person and combat | S5a half-res raycaster on both CPUs; S5b VDP1 walls | breach and combat scripts pass; frame times logged per level |
 | **S6** House, concert, studio, pet | S6a reference room; S6b VDP1 room | family and house scripts pass |

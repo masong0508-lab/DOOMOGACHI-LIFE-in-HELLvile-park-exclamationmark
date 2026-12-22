@@ -1,14 +1,14 @@
 /* saturn/src/artcache.c - the core's textures, skies and sprites kept LZ-packed, decoded on demand into a RAM cache
  * (docs/SATURN.md section 6, S3b; the build side is the PS1's ps1/tools/packart.py).
  *
- * 573 KB of 8bpp pixels pack to 170 KB. As on the PS1, the build compiles core/gen/art_data.c without the three pixel
+ * 573 KB of 8bpp pixels pack to 170 KB (kept in the sound RAM: saturn.ld .sat_snd). As on the PS1, the build compiles core/gen/art_data.c without the three pixel
  * arrays (packart.py's art_data_ps1.c) and saturn.ld turns their symbols into VIRTUAL addresses that are never read:
  * the core keeps computing frame pointers from them (textures.c, the sprite table), and the Saturn's drawing code
  * maps such a pointer back to (frame, offset) with sat_art_pix() before it reads pixels. The PS1 does this once per
  * VRAM cache miss; the Saturn still draws in software (S2), so it asks every time it draws an image, a floor tile
  * or a wall column, and this cache keeps the decoded frames:
  *
- *   arena  textures (4 KB) and sprite frames (up to 7.8 KB) decoded one after the other; when the next frame does
+ *   arena  128 KB: textures (4 KB) and sprite frames (up to 7.8 KB) decoded one after the other; when the next frame does
  *          not fit, the whole arena is dropped and filling starts again (a town frame uses far less than the arena)
  *   sky    the last sky frame (24 KB) on its own: the 3D view keeps its pointer for a whole frame
  *
@@ -24,13 +24,13 @@ extern const uint32_t ps1_pack_tex_ofs[], ps1_pack_sky_ofs[], ps1_pack_spr_start
 extern const uint8_t ps1_pack_tex[], ps1_pack_sky[], ps1_pack_spr[];
 extern const uint8_t doomo_art_spr_pix_v[];
 
-#define ARENA   (160u * 1024u)
+#define ARENA   (128u * 1024u)
 #define TEX_MAX 64
 #define SPR_MAX 224
 #define KEYS    (TEX_MAX + SPR_MAX)
 
-static uint8_t  arena[ARENA] __attribute__((aligned(4), section(".bss.artcache")));
-static uint8_t  sky[24576] __attribute__((aligned(4), section(".bss.artcache")));
+static uint8_t  arena[ARENA] __attribute__((aligned(4)));
+static uint8_t  sky[24576] __attribute__((aligned(4)));
 static uint32_t used;                    /* bytes of the arena in use                        */
 static uint32_t at[KEYS];                /* a key's offset in the arena + 1; 0 = not decoded  */
 static int      sky_frame = -1;

@@ -2,19 +2,19 @@
 ** saturn/saturn.ld - the Saturn port's linker script (docs/SATURN.md section 6).
 ** Derived from Jo Engine 2026.13's Compiler/COMMON/jo.linker (MIT licence, Copyright (c) 2012-2026 Johannes Fetz).
 **
-** The boot image (cd/0.bin, read by the BIOS to 0x06004000) holds Jo Engine, saturn/src and everything the core
-** needs in the fast high work RAM. Two more regions are not in the boot image: they are written to their own disc
-** files by saturn/Makefile (objcopy -j) and read by saturn/src/regions.c before doomo_init():
+** The boot image (cd/0.bin, read by the BIOS to 0x06004000) holds Jo Engine, saturn/src, the scene families' resident
+** code and all zeroed buffers in the high work RAM. The other regions are not in the boot image: they are written to
+** their own disc files by saturn/Makefile and read by saturn/src/regions.c (and overlay.c) before doomo_init():
 **
-**   .sat_low       0x00200000  low work RAM (1 MB): the rest of the core's code   -> cd/LOW.BIN
-**   .sat_cart_bss  0x02400000  4 MB RAM cartridge: the biggest zeroed buffers (zeroed by regions.c, not on the disc)
-**   .sat_cart      after it    4 MB RAM cartridge: the core's const data            -> cd/CART.BIN
+**   .ovl_NN    0x00200000  low work RAM: the scene overlay slot (build/ovl_slot.ld) -> cd/OVL.BIN, one group at a time
+**   .sat_low   after it    low work RAM: the core's resident code                  -> cd/LOW.BIN
+**   .sat_data  after it    low work RAM: the core's const data                     -> cd/DATA.BIN
+**   .sat_snd   0x25A20000  sound RAM: the packed art and the part icons            -> cd/SND.BIN
 **
-** No code goes in the cartridge: Yabause only fetches instructions from the first megabyte of the cartridge port, and
-** the RAM cartridge is at 0x02400000, so all code is in work RAM (the scene families in the high work RAM, the rest
-** in the low work RAM). The cartridge is the development layout of S3a: it lets the whole game run while S3b packs
-** the data the PS1's way and moves it to the disc, after which the cartridge is not needed (docs/SATURN.md
-** section 13). Code here only uses absolute calls and literal pools, so the regions may call each other freely.
+** (S3a used the 4 MB RAM cartridge for the const data and the biggest buffers; S3b's overlays and packed data made
+** it unneeded.)
+**
+** Code here only uses absolute calls and literal pools, so the regions may call each other freely.
 */
 /* packed art (saturn/src/artcache.c): the core's three pixel arrays are virtual addresses, never read (nothing is
 ** mapped there); the core only computes frame pointers from them. (sh-elf adds a '_' to C names.) */
@@ -80,20 +80,6 @@ SECTIONS {
     ___jo_low_work_ram_load = ALIGN(__edata, 4);
     ___jo_low_work_ram_start = ___jo_low_work_ram_load;
     ___jo_low_work_ram_end = ___jo_low_work_ram_load;
-    /* the biggest zeroed buffers (about 400 KB) in the cartridge, so the code fits in the high work RAM */
-    .sat_cart_bss 0x02400000 (NOLOAD) :
-    {
-        __sat_cart_bss_start = . ;
-        *(.bss.clips)
-        */build/core/src/town.o(.bss.doomo_town)
-        */build/core/src/map.o(.bss.doomo_map)
-        */build/core/src/portrait.o(.bss.pool)
-        */build/core/src/scene_scratch.o(.bss.block.0)
-        */build/core/src/ui_raster.o(.bss.si_pool)
-        *(.bss.artcache)
-        . = ALIGN(16);
-        __sat_cart_bss_end = . ;
-    }
     .bss ALIGN(__edata, 0x10) (NOLOAD) :
     {
         __bstart = . ;
@@ -121,12 +107,24 @@ SECTIONS {
         . = ALIGN(16);
         __sat_low_end = . ;
     }
-    .sat_cart ALIGN(__sat_cart_bss_end, 16) :
+    /* the two biggest tables that are read only now and then (a texture or sprite frame unpacked on a cache miss,
+    ** a part icon unpacked in the creator), in the sound RAM's upper 384 KB (S7 keeps the first 128 KB for the sound
+    ** driver and the effects) -> cd/SND.BIN */
+    .sat_snd 0x25A20000 :
     {
-        __sat_cart_start = . ;
+        __sat_snd_start = . ;
+        */build/core/packart/packed_art.o(.rodata .rodata.*)
+        */build/core/gen/part_icons_rle.o(.rodata .rodata.*)
+        . = ALIGN(16);
+        __sat_snd_end = . ;
+    }
+    /* the rest of the core's const data, after its code in the low work RAM -> cd/DATA.BIN */
+    .sat_data ALIGN(__sat_low_end, 16) :
+    {
+        __sat_data_start = . ;
         */build/core/*(.rodata .rodata.*)
         . = ALIGN(16);
-        __sat_cart_end = . ;
+        __sat_data_end = . ;
     }
     /DISCARD/ :
     {
@@ -136,5 +134,5 @@ SECTIONS {
     }
 }
 ASSERT(__jo_work_end <= 0x060FBC00, "Program too big: the program and the engine work area overlap the stack at 0x060FBC00")
-ASSERT(__sat_low_end <= 0x00300000, "saturn: the core code for the low work RAM is over 1 MB (move a scene family to .text)")
-ASSERT(__sat_cart_end <= 0x02800000, "saturn: the cartridge region is over 4 MB")
+ASSERT(__sat_data_end <= 0x00300000, "saturn: the overlay slot, core code and const data are over the low work RAM's 1 MB")
+ASSERT(__sat_snd_end <= 0x25A80000, "saturn: the tables in the sound RAM are over its last 384 KB")
