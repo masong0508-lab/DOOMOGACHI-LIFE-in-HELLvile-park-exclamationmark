@@ -165,17 +165,26 @@ static const char *const help_controls[PAD_COUNT] = {
     "Auto: two sticks when the pad has them. Classic: hold L to strafe/look. Modern: R / L turn.",
     "Classic: hold L to strafe and look. Modern: D-pad strafes, R / L turn.",
     "Auto: DualShock sticks, no ANALOG press. Classic: hold L1 to strafe/look. Modern: R1/R2 turn.",
-    "Auto: stick and triggers (see Stick). Classic: hold L to strafe/look. Modern: R / L turn."
+    "Auto: stick and triggers (see Stick). Classic: hold L to strafe/look. Modern: R / L turn.",
+#if !defined(DOOMO_PLATFORM_GBA)
+    "Classic: hold L to strafe and look. Modern: D-pad strafes, R / L turn."
+#endif
 };
 static const char *const help_turn[PAD_COUNT] = {
     "Modern controls: Normal = R turns right, R2 / L left. Swapped turns the other way.",
     "Modern controls: Normal = R turns right, L left. Swapped turns the other way.",
     "Modern controls: Normal = R1 turns right, R2 / L1 left. Swapped turns the other way.",
-    "Modern controls: Normal = R turns right, L left. Swapped turns the other way."
+    "Modern controls: Normal = R turns right, L left. Swapped turns the other way.",
+#if !defined(DOOMO_PLATFORM_GBA)
+    "Modern controls: Normal = R turns right, Z / L left. Swapped turns the other way."
+#endif
 };
 static const char *const help_camera[PAD_COUNT] = {
     "Default camera in the shooter (SEL toggles).", "Default camera in the shooter (SEL toggles).",
-    "Default camera in the shooter (SELECT toggles).", "Default camera in the shooter (START+Y toggles)."
+    "Default camera in the shooter (SELECT toggles).", "Default camera in the shooter (START+Y toggles).",
+#if !defined(DOOMO_PLATFORM_GBA)
+    "Default camera in the shooter (C toggles)."
+#endif
 };
 
 static const char *help_of(int opt)

@@ -19,11 +19,22 @@ NEWLIB_INC := $(JO_ROOT)/Compiler/WINDOWS/sh-elf/include
 SAT_DEFS := -DDOOMO_PLATFORM_SATURN=1 -DDOOMO_PLATFORM_PS1=1
 CORE_CFLAGS := -m2 -std=c99 -Os -Wall -Wextra -ffunction-sections -fdata-sections -fno-builtin \
                -fno-strict-aliasing -isystem $(NEWLIB_INC) -I$(CORE_INC) $(SAT_DEFS)
-CORE_OBJS := $(patsubst $(DOOMO_CORE)/%.c,$(BUILD)/core/%.o,$(CORE_SRCS))
+# S3b: the story text packs come from the disc (cd/TEXT.BIN, src/txtload.c), as on the PS1: not linked
+SAT_CORE_SRCS := $(filter-out $(DOOMO_CORE)/gen/text_%.c $(DOOMO_CORE)/gen/map_%.c,$(CORE_SRCS))
+CORE_OBJS := $(patsubst $(DOOMO_CORE)/%.c,$(BUILD)/core/%.o,$(SAT_CORE_SRCS))
+# S3b: the maps' cell grids LZ-packed, the PS1's way (ps1/tools/packmaps.py; src/packmaps.c decodes a map when it loads)
+MAP_SRCS := $(filter $(DOOMO_CORE)/gen/map_%.c,$(CORE_SRCS))
+PACKED_MAPS := $(patsubst $(DOOMO_CORE)/gen/%.c,$(BUILD)/core/packed/%.c,$(MAP_SRCS))
+CORE_OBJS += $(PACKED_MAPS:.c=.o)
 
 $(BUILD)/core/%.o: $(DOOMO_CORE)/%.c
 	@mkdir -p $(dir $@)
 	$(SH_CC) $(CORE_CFLAGS) -c $< -o $@
+
+$(PACKED_MAPS) &: $(MAP_SRCS) $(ROOT)/ps1/tools/packmaps.py $(ROOT)/ps1/tools/packart.py
+	python3 -I $(ROOT)/ps1/tools/packmaps.py $(BUILD)/core/packed $(MAP_SRCS)
+$(BUILD)/core/packed/%.o: $(BUILD)/core/packed/%.c
+	$(SH_CC) $(CORE_CFLAGS) -I$(DOOMO_CORE)/gen -c $< -o $@
 
 # ---- Jo Engine's settings (Compiler/COMMON/jo_engine_makefile reads them) ----
 JO_COMPILE_WITH_VIDEO_MODULE = 0
@@ -35,23 +46,43 @@ JO_GLOBAL_MEMORY_SIZE_FOR_MALLOC = 16384
 JO_GAME_TITLE = BOREAGOTCHI TIME
 JO_GAME_VERSION = V0.010
 SRCS = $(sort $(wildcard $(SAT)/src/*.c))
+# (debug builds: Jo's watchdog shows where the program waits when no frame ends for 10 s; src/main.c makes it visible)
+_CCFLAGS += -DJO_CORE_WATCHDOG -DJO_CORE_WATCHDOG_SECONDS=10
 _CCFLAGS += -I$(CORE_INC) -I$(ROOT)/core/native -DNAT_MAX_W=320 -DNAT_MAX_H=240 $(SAT_DEFS)
 LIBS += $(CORE_OBJS)
 JO_ENGINE_SRC_DIR = $(JO_ROOT)/jo_engine
 COMPILER_DIR = $(JO_ROOT)/Compiler
 # Jo's makefile names its own file "makefile"; this one is "Makefile" (set before the include: rules read it there)
 override MAKEFILE = Makefile
+# S3a: our linker script (saturn.ld: high work RAM + LOW.BIN + CART.BIN, no code in the cartridge), and the boot image
+# without those regions
+LDFILE ?= $(SAT)/saturn.ld
+export SAT_OBJCOPY := $(JO_ROOT)/Compiler/LINUX/bin/sh-elf-objcopy
 include $(COMPILER_DIR)/COMMON/jo_engine_makefile
+override CONV = $(SAT)/tools/objcopy_boot.sh
+# (the packed maps' rule above comes first in this file: Jo's "all" stays the default)
+.DEFAULT_GOAL := all
+
+# the two disc regions, before the disc image is made
+cd/LOW.BIN: game.elf
+	$(SAT_OBJCOPY) -O binary -j .sat_low game.elf $@
+cd/CART.BIN: game.elf
+	$(SAT_OBJCOPY) -O binary -j .sat_cart game.elf $@
+# the story text packs, big-endian (core/tools/textpack.py --bin-be; src/txtload.c reads them)
+cd/TEXT.BIN: $(wildcard $(ROOT)/core/data/story/*/*.dsc) $(wildcard $(ROOT)/core/lang/story/*.tsv) \
+             $(ROOT)/core/tools/textpack.py
+	python3 -I $(ROOT)/core/tools/textpack.py --out-root $(BUILD)/textpack --bin-be $@ >/dev/null
+game.iso: cd/LOW.BIN cd/CART.BIN cd/TEXT.BIN
 
 game.elf: $(CORE_OBJS)
 
-# The RAM ledger. Until the program fits (S3: data and scene code from the disc), Jo's linker script stops the link
-# with "Program too big"; `make measure` links with a copy of it without that check, only to read the map.
+# The RAM ledger. saturn.ld stops a link that does not fit (its ASSERTs); `make measure` links with a copy of it
+# without those checks, only to read the map.
 .PHONY: sizes measure
 sizes: game.elf
 	python3 -I $(SAT)/tools/ram_ledger.py game.map
 measure: $(CORE_OBJS)
 	@mkdir -p $(BUILD)
-	sed '/^ASSERT(__jo_work_end/d' $(JO_ROOT)/Compiler/COMMON/jo.linker > $(BUILD)/measure.linker
+	sed '/^ASSERT(/d' $(SAT)/saturn.ld > $(BUILD)/measure.linker
 	$(MAKE) game.elf LDFILE=$(BUILD)/measure.linker
 	-python3 -I $(SAT)/tools/ram_ledger.py game.map

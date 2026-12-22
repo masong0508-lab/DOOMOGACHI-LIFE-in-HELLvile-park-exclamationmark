@@ -3,8 +3,13 @@
 Status (2026-12-22): **S0 done**: Jo Engine builds here and its discs boot in a BIOS-free emulator; `saturn/hello`
 shows the game's palette and font ([picture](img/saturn/s0_hello.png)). **S1 done**: the whole game compiles and links
 for the Saturn (`make -C saturn measure`), and the sizes are measured: 4.5 MB against 991 KB of room for the boot
-image. The big-endian test found the little-endian data (section 11). **Next: S3's memory work, then S2's first
-picture** (the title screen cannot show before the program fits). The first game is
+image. The big-endian test found the little-endian data (section 11). **S3a done**: with the 4 MB RAM cartridge as a
+development layout (section 6, "S3a as built"), the real game runs in Yabause: boot logo, title screen
+([picture](img/saturn/s3_title.png)), Story Mode, New story, the opening scenes ([picture](img/saturn/s3_intro.png)), the chapter card, the bus intro, the
+hero pick ([picture](img/saturn/s3_who.png)) and the first town, HaHaland, with its first goal
+([picture](img/saturn/s3_town.png)), driven by pad presses. The story text and the Talk fixture now read right on the
+big-endian CPU (section 11). **Next: S3b** (art, maps and scene code from the disc, so no cartridge is needed) and the four remaining
+big-endian data kinds. The first game is
 *BOREagotchi TIME! in HELLVILE PARK...* (the code keeps the `doomo` names). The
 sequel (Hoof) is not part of this plan.
 
@@ -288,6 +293,30 @@ documents this pattern in `memory.md` section 4 ("At a fixed address"). With
 `-flto` the functions a group calls must stay global (`EXTERN()` in a linker
 script given first, `memory.md`).
 
+### S3a as built: the development layout (needs the 4 MB RAM cartridge)
+
+`saturn/saturn.ld` (derived from Jo's `jo.linker`) splits the program in four places; `saturn/src/regions.c` reads
+the two disc files before `doomo_init()` (through a 32 KB buffer in high work RAM, so no DMA touches the low work RAM
+or the cartridge port), zeroes the cartridge buffers, then purges the CPU cache:
+
+| Where | What | Size (2026-12-22) |
+|---|---|---|
+| high work RAM, boot image `cd/0.bin` | Jo Engine, `saturn/src` (with the story text windows, 22 KB), the code of most scene families (studio, weld, concert, cook, exorcism, fish, dream, cutscene, levels, grumbleguts, family, arena, workshop) | 118 KB left before the stack |
+| low work RAM, `cd/LOW.BIN` | the rest of the core's code | 959 KB of 1,024 |
+| cartridge `0x02400000`, zeroed at boot | the biggest zeroed buffers: raycaster clips, town, map, portrait pool, scene scratch, UI raster pool | 405 KB |
+| cartridge, `cd/CART.BIN` | the core's const data but the story text; the maps' cell grids LZ-packed (`ps1/tools/packmaps.py`, decoded by `saturn/src/packmaps.c` when a map loads) | 1.73 MB |
+| disc, `cd/TEXT.BIN` (S3b, first part) | the story text packs, read into three windows when the story needs one (`saturn/src/txtload.c`, the PS1's `ps1/src/txtload.c` with `jo_fs`; `core/tools/textpack.py --bin-be` writes every number big-endian) | 474 KB on the disc |
+
+**No code goes in the cartridge.** On a console the SH-2 can run code from the cartridge port, but Yabause 0.9.15
+only fetches instructions from the first megabyte of that port (`0x020xxxxx`; its `sh2int.c` fetch table), and the
+RAM cartridge starts at `0x02400000`: code there stops with "Illegal instruction". So all code is in work RAM. The
+two margins are small (65 KB in the low work RAM, 142 KB in the high work RAM): a core change that adds code may
+need one more family moved between `.text` and `.sat_low` in `saturn.ld`. The link stops with a clear message when
+a region is over (its `ASSERT` lines).
+
+The cartridge is not the plan (section 16 asks the owner): S3b packs the art and maps the PS1's way, reads them from
+the disc and puts the scene families in overlays, after which the same game must run without it.
+
 The RAM ledger: like `ps1/tools/ram_ledger.py`, a `saturn/tools/ram_ledger.py`
 reads `game.map` (or `jo_map_report.py`'s output) and fails CI when the image
 grows past its target or the headroom goes under 32 KB.
@@ -468,10 +497,17 @@ by file). Every failure family reads a generated or packed blob as little-endian
 |---|---|---|
 | music | `music_t4_the_bank_is_well_formed`, `music_contract_bank_header`, all `audio_*` song tests, `beat_script_timing`, `silence_budget` | `doomo_mus_bank` (`core/gen/mus_data.c`, written by `tools/mmlc.py`), read as `MusBank` / `MusDirEnt` / `MusCue` structs (`mus_data.h`) beside explicit `mus_rd16()` reads |
 | languages (**fixed**) | `lang_tables_valid`, `lang_spanish_*`, `creator_*searches*`; the `test_lang.c` hang | `core/gen/lang_tab_es.c`, `lang_res_es.c`: the strings are bytes packed into little-endian words. Fixed in `tools/langpack.py`: those words are written as `LS(0x...)`, which swaps them on a big-endian compiler and is nothing elsewhere (the GBA, PS1, PS2, Dreamcast and host bytes are identical). `test_lang.c` on s390x: 15 of 16 pass; the 16th, `lang_cache_matches_lookup`, checks a host-only detail of the native platform (which memory is read-only) that a static QEMU binary answers differently |
-| story scripts and text packs | `story_vm_*`, `textpack_*`, `story_ch12_*`, `story_ch34_*`, `side_a_*`, `side_b_*`, `story_full_playthrough_reaches_the_credits` | the story bytecode and text packs |
-| Talk | `talk_db_*`, `unknown_word_never_echoed_when_unsafe` | the Talk bank file (`TALK_en.BIN`, `core/tools/talkc.py`) |
-| content packs | `pack_opens_the_example_and_serves_it`, `e2_*`, `e9_*`, `mslot_*` | the E0 pack format (`pack.h`) |
-| pictures and runs that depend on the above | `portrait_classic_golden`, `part_scripts_pass_the_shape_gate`, `concert_stage_frames_match_the_golden`, `home_visit_determinism`, `sim_x4_*`, `ow_npc_update_exact_trace` | follow-on (they replay music or story data); re-check after the fixes |
+| story text packs (**fixed**) | `story_vm_*`, `textpack_*`, `story_ch12_*`, `story_ch34_*`, `side_a_*`, `side_b_*`, `story_full_playthrough_reaches_the_credits` | `core/gen/text_*.c` (`core/tools/textpack.py`), read by `core/src/txt.c` through `hdr16()`, `off32()` and the `StoryOp` / `BeatEv` structs. Fixed: each pack's C table holds a second copy with its 16- and 32-bit fields big-endian, chosen under `__BYTE_ORDER__`; the little-endian copy compiles to the same bytes as before (checked file by file for all 119 packs) |
+| Talk (**fixed**) | `talk_db_*` | the bank's reader (`core/src/talk_db.c`) already reads little-endian bytes on every CPU; only the tests' fixture (`core/gen/talk_fixture.c`, little-endian words) and one native read in `test_talk_db.c` were wrong. Fixed in `core/tools/talkc.py` (big-endian words that put the same bytes in memory) and the test. `TALK_en.BIN` on a disc needs nothing |
+| user content and story packs (E0, E2) | `pack_*`, `story_vm_e0_*`, `e2_*`, `e9_*`, `mslot_*` | files a player supplies, little-endian by their format (`pack.h`, `TXF_RAW` story packs). Not fixed yet: on the Saturn they need a byte-swapping step when they are loaded (into RAM, before `txt_user_set()` and `pack_open()`); only the optional mature-content feature uses them |
+| music | see above | not fixed yet: belongs with S7 (sound). The bank's records are built byte by byte in `tools/mmlc.py`, so the second copy needs a walker of the `mus_data.h` format. The Saturn plays no music before S7, and the game runs with the bank misread (seen in Yabause) |
+| part shapes (found 2026-12-22) | `part_scripts_pass_the_shape_gate` ("Candy Cane Tail vs Looped Tail differ by 5 chibi px"), `cr4_a5_shape_gate_for_the_gene_only_outfit_lists`, `portrait_classic_golden` | not found yet: a few character parts draw a few pixels differently on a big-endian CPU (`core/gen/parts_*.c`, `tools/parts_build.py`, `core/src/portrait_script.c`) |
+| hashes and traces | `home_visit_determinism`, `sim_x4_*`, `ow_npc_update_exact_trace`, `concert_stage_frames_match_the_golden` | to check: these compare hashes or byte traces recorded on a little-endian CPU (some may hash memory as bytes, which differs by design; the concert follows the music) |
+
+**After the story and Talk fixes (2026-12-22):** run file by file (`TEST_BE_FILTER=<file>`, 240 s each), 2,041 tests
+pass and 73 fail (from about 155): music 53 (with `story_ch12_songs_are_real`), user packs 11, part shapes 3, hashes and
+traces 5, `lang` 1 (the host-only check above). Four slow files (`test_levels.c`, `test_levels2.c`, `test_cook_kept.c`, `test_talk_safety.c`) take
+longer than 240 s under QEMU and were not judged.
 
 The fix belongs in S3, family by family. Two patterns, both leaving every little-endian port's bytes and code
 unchanged:
@@ -524,10 +560,19 @@ reads `JO_ROOT ?= /opt/joengine`.
 `.bin`.
 
 **Emulators (BIOS-free only).** Found in S0: **Ubuntu's `yabause-qt` (0.9.15) with `-nb` (its emulated BIOS)
-boots Jo Engine 2026.13 discs** headless under Xvfb. `saturn/tools/run_yabause.sh CUE OUT.png [SECONDS]` boots a disc
-and saves the 320x240 display (shown 640x403 by Yabause: 2x wide, 1.68x high). S0 checked all 255 palette swatches of
-`saturn/hello` in that picture: every one matches the core's palette exactly. Yabause 0.9.15 has no script input or
-RAM mailbox, so S2 still needs the libretro harness below for scripted runs.
+boots Jo Engine 2026.13 discs** headless under Xvfb. `saturn/tools/run_yabause.sh CUE OUTDIR [SECONDS]` boots a disc
+and saves one picture of the 320x240 display per second (Yabause shows it 640x363 at (0,53) in its window: 2x wide,
+about 1.5x high). It also sets up, in Yabause's own settings file (group `[0.9.11]` of
+`~/.config/yabause/qt/yabause.ini`, in a temporary home): the 4 MB RAM cartridge (`Cartridge\Type=7`;
+`SAT_CART=none` for none) and pad 1 on the keyboard (arrows, Return = START, z/x/c = A/B/C, a/s/d = X/Y/Z, q/e = L/R).
+`SAT_KEYS="9:Return 12:z"` presses keys at those seconds (xdotool, XTEST). S0 checked all 255 palette swatches of
+`saturn/hello` in that picture: every one matches the core's palette exactly. Emulator timing is not console timing,
+so key times need slack (the same script reaches a screen a few seconds earlier or later from run to run).
+
+Debug builds turn on Jo Engine's watchdog (`-DJO_CORE_WATCHDOG`, 10 s): when no frame ends, it shows the last PC and
+PR of each CPU (look them up in `saturn/game.map`). Its screen is text, which the frame buffer hides, so
+`saturn/src/main.c` stops the frame buffer half a second before it fires. Jo's exception screen ("Illegal
+instruction", the registers) shows the same way.
 
 The Jo Engine release bundles Windows builds
 (SSF, Nova, Kronos, YabaSanshiro, Yabause) and install notes for Mednafen and
@@ -573,7 +618,8 @@ Each phase ends with something that runs and a check that proves it.
 | **S0** Toolchain spike | Jo Engine builds a sample here; it boots in a BIOS-free emulator; `saturn/hello` shows the game's palette and font | a PNG of the Jo sample and of `saturn/hello` from the emulator, or a written reason why no BIOS-free emulator boots it |
 | **S1** Core on the SH-2 | every core source compiles with `-m2 -Werror`; a stub Saturn platform links; sizes measured; big-endian core tests pass; PS1 conditionals listed | `make -C saturn` links; `make -C core test-be` passes; RAM ledger written; appendix A in this file |
 | **S2** First real picture | 2D software path, pad, 30 Hz loop: the title screen and Options on a real Saturn disc | `satrun` boots to the title; shots match the native runner within the gate; 0 late frames on the title |
-| **S3** Disc data and overlays | CD files, overlays (OVL.BIN), LWRAM data blob, pack and Talk banks: New Game reaches Story | `satrun` plays `new_game` to the first town; no `STUB:` lines (`--assert-no-stubs` equivalent) |
+| **S3a** Development layout (done) | code in work RAM, const data and big buffers in the 4 MB RAM cartridge | the title, then New Game to the first town, in Yabause (done 2026-12-22) |
+| **S3b** Disc data and overlays | CD files, overlays (OVL.BIN), LWRAM data blob, pack and Talk banks, no cartridge | New Game to the first town in Yabause with `SAT_CART=none`; no `STUB:` lines (`--assert-no-stubs` equivalent) |
 | **S4** Towns | S4a software top-down town; S4b VDP2 floor + VDP1 buildings and residents | town walk scripts pass; S4b matches S4a within the gate and holds 30 fps in the emulator |
 | **S5** First person and combat | S5a half-res raycaster on both CPUs; S5b VDP1 walls | breach and combat scripts pass; frame times logged per level |
 | **S6** House, concert, studio, pet | S6a reference room; S6b VDP1 room | family and house scripts pass |
@@ -815,6 +861,34 @@ button names say A/B/C/X/Y/Z.
 
 ### S3: disc data and overlays
 
+**S3a is done** (2026-12-22): `saturn/saturn.ld`, `saturn/src/regions.c`, `saturn/tools/objcopy_boot.sh`, the
+cartridge and keyboard set-up in `saturn/tools/run_yabause.sh` (section 6, "S3a as built"; section 12). Check it:
+
+```sh
+make -C saturn -j4
+SAT_KEYS="9:Return 12:z 15:z 18:z 21:z 24:z 27:z 30:z 33:z 36:z 39:z 42:z 45:z 48:z 51:z" \
+    sh saturn/tools/run_yabause.sh saturn/game.cue /tmp/sat 60
+# /tmp/sat/s00.png .. last.png: loading, title, menu, New story, the opening scenes, chapter card, bus, hero pick,
+# HaHaland with the first goal ("Say hi to Mayor Giggs at the Fountain")
+```
+
+**S3b** (next) takes the cartridge away. **First part done (2026-12-22): the story text** (`cd/TEXT.BIN`,
+`saturn/src/txtload.c`, `textpack.py --bin-be`; 359 KB out of the cartridge; same run in Yabause). What is left in
+`CART.BIN`, measured from `saturn/game.map` (KB): generated art 816, maps 362, part icons 328, roster 135, languages
+126, SFX 47, furniture 47, part scripts 22, music 17, then small tables. The PS1 already reads each of the big ones
+from its disc (`ps1/tools/packart.py`, `packmaps.py`, the icons' RLE, `sfxbin.py`). Order for the Saturn:
+
+1. **Maps** (362 KB): **done 2026-12-22** the PS1's way: `ps1/tools/packmaps.py` LZ-packs each map's cells (single
+   bytes, the same on every CPU), `saturn/src/packmaps.c` decodes them into the live map when it loads. CART.BIN
+   2.07 -> 1.73 MB. (The PS1 keeps them packed in RAM, not on the disc; the Saturn can do the same once the cartridge
+   goes.)
+2. **Part icons, SFX, roster, languages**: the same pattern, each with its PS1 tool.
+3. **Art** (816 KB) last, and not the PS1's way alone: `packart.py` works because the PS1 never reads texture pixels
+   on the CPU (its GPU caches decode a frame on a miss), while the Saturn's picture is still the native software
+   renderer, which reads every texel from `doomo_art_*`. So the art leaves the cartridge together with S4 / S5's VDP1
+   texture caches (decode a frame into VDP1 VRAM on a miss, like the PS1's `vram.c`), or with a CPU-side frame cache
+   that the native renderer asks for each frame it draws.
+
 Files to create:
 
 - `saturn/src/cdfile.c` (open, read at offset, read whole, on `jo_fs_*`)
@@ -838,12 +912,23 @@ Read: `docs/PS1.md` sections on overlays and RAM (search "overlay", "OVL"),
 `ps1/src/overlay.c`, `ps1/tools/ovl_plan.py`, `ps1/tools/test_ovl_guard.py`;
 Jo `Documentation/memory.md` section 4, `streaming.md`, `jo/fs.h`.
 
+One SH-2 difference for `ovl_plan.py` (checked 2026-12-22 with the host's `readelf -r -W` on `saturn/build/core`
+objects, which reads SH relocations fine): on MIPS a call is `R_MIPS_26` and an address taken is `HI16/LO16/32`, so
+the plan tells them apart. On the SH-2 both are `R_SH_DIR32` in the literal pool of `.text` (`mov.l @(lit), rN; jsr
+@rN` for a call; the same literal when code stores a function's address). A first, safe rule for a Saturn
+`ovl_plan`: a `R_SH_DIR32` to a code section from a `.data` / `.rodata` section is an escape (resident, as on the
+PS1); from `.text` it is a call **unless** the same function also appears as a stored value (check the code that
+writes it: the callbacks the PS1 plan lists in `GUARDED` and `HOLD`). Gate it the PS1's way: a guard test that
+fails when an overlay function's address reaches resident data. Start with the groups saturn.ld already places in
+the high work RAM (studio, weld, concert, cook, exorcism, fish, dream, cutscene, levels, grumbleguts, family, arena,
+workshop): the slot can be in the high work RAM, where those families sit today.
+
 Commands: `make -C saturn -j4 disc`; `satrun` with
 `core/tests/scripts/story_newgame_hero.txt` to the first town; `make -C saturn sizes`.
 
-Checks: New Game reaches Story with no `STUB:` lines and no overlay errors;
+Checks: New Game reaches Story with no `STUB:` lines and no overlay errors, with `SAT_CART=none`;
 the ledger stays inside section 6; an overlay guard test like
-`ps1/tools/test_ovl_guard.py` passes.
+`ps1/tools/test_ovl_guard.py` passes. Overlay slots must be in work RAM (Yabause runs no code from the cartridge).
 
 ### S4: towns
 
@@ -995,7 +1080,7 @@ Known exceptions, where a Saturn check must come first (`#if defined(DOOMO_PLATF
 
 | Where | Why | When |
 |---|---|---|
-| `core/src/input.c` `input_pad()`, `pad_names` | the PS1 names (L1, R1, Square, Triangle) are wrong on a Saturn pad: add `PAD_SATURN` (A B C X Y Z L R). Adding a pad also needs a row in `core/src/fp_options.c` (`help_controls`, `help_turn`, `help_camera`) and in `core/native/runner_main.c` (`pads[]`, `--pad saturn`) | S2 |
+| `core/src/input.c` `input_pad()`, `pad_names` | **done 2026-12-22:** `PAD_SATURN` (C = SELECT, Z = R2, no L2), with rows in `core/src/fp_options.c` (`help_controls`, `help_turn`, `help_camera`), `lib_help.c` (the buttons page), `tips.c` (a tip's SELECT says C), `combat_card.c` (`CC_SEL` "C") and `core/native/runner_main.c` (`--pad saturn`). The new pad does not exist in a GBA build (`input.h`), so the GBA's bytes are unchanged; the host tests that loop over every pad cover it | S2 |
 | `core/include/doomo/save_budget.h`, `save.h` | the PS1's card budgets; the Saturn's backup RAM is smaller (section 9) | S8 |
 | `core/include/doomo/talk.h`, `song.h`, `song_ext.h` | sizes picked for the PS1's SPU and RAM; keep them unless S7 measures otherwise | S7 |
 | anything that calls PS1-only platform hooks | none found: the link of S1 has no undefined symbol | - |

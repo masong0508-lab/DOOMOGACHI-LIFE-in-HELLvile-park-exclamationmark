@@ -4,7 +4,7 @@ Kept by whoever works on the Sega Saturn port of the first game (rules: ../PARAL
 The plan, the phases and the handoff for each phase: [docs/SATURN.md](../../../SATURN.md).
 Update this file with every landing: what landed, the numbers, what is open.
 
-- **Last update:** 2026-12-22 (S1 done).
+- **Last update:** 2026-12-22 (S3a done: the game runs in Yabause, title to the first town).
 - **Landed:** the plan (`docs/SATURN.md`). No Saturn code yet. No core, GBA, PS1, PS2 or Dreamcast file changed.
 - **Pins:** Jo Engine 2026.13, `https://github.com/johannes-fetz/joengine` commit
   `09fc86a382ba10268eedb190863df598b72c1ad2` (2026-12-21). Compiler in that tree: `Compiler/LINUX/bin/sh-elf-gcc`
@@ -27,8 +27,31 @@ Update this file with every landing: what landed, the numbers, what is open.
   (`DOOMO_ICONS_RLE` and the others that need no platform code) save about 230 KB; the rest of the 3.3 MB needs the
   PS1's build-side packing (`ps1/tools/packart.py`, `packmaps.py`, `ovl_plan.py`, `ovl_pack.py`) ported to the
   Saturn build.
-- **Next up:** S3's memory work (packed art, maps, icons, SFX; overlays; LWRAM), and the big-endian fixes, family
-  by family; then S2 (the title screen).
+- **S3a landed (the development layout):** `saturn/saturn.ld` (code in the high and low work RAM, const data and the
+  biggest zeroed buffers in the 4 MB RAM cartridge), `saturn/src/regions.c` (reads `LOW.BIN` and `CART.BIN` before
+  `doomo_init()`), `saturn/tools/objcopy_boot.sh`, and `run_yabause.sh` now sets up the cartridge and pad 1 on the
+  keyboard and saves one picture per second. In Yabause: boot logo, title, Story Mode, New story, chapter card, bus
+  intro, hero pick, the first town (HaHaland). Pictures: docs/img/saturn/s3_title.png, s3_who.png, s3_town.png.
+  Sizes: high work RAM 142 KB left, low work RAM 959 of 1,024 KB, cartridge 405 KB buffers + 2.3 MB const data.
+  Found: Yabause 0.9.15 runs no code from the RAM cartridge (it fetches instructions only from the first MB of the
+  cartridge port), so no code goes there. Debug builds turn on Jo's watchdog. No core file changed.
+- **Story text and Talk on the big-endian CPU (2026-12-22):** `core/tools/textpack.py` writes each story pack's C
+  table twice (the little-endian copy compiles to the same bytes as before, checked for all 119 packs; the big-endian
+  copy is chosen under `__BYTE_ORDER__`), `core/tools/talkc.py` does the same for the tests' Talk fixture, and
+  `test_talk_db.c` reads its one header field byte by byte. Big-endian failures: about 155 -> 73 (music 53 for S7,
+  user packs 11, part shapes 3, hashes and traces 5, the host-only `lang` check). In Yabause the opening scenes now
+  play after New story, and HaHaland shows its first goal (before, the misread scripts skipped both).
+- **Saturn button names (2026-12-22):** `PAD_SATURN` in the core (`input.h`, `input.c`, `fp_options.c`,
+  `lib_help.c`, `tips.c`, `combat_card.c`, the runner's `--pad saturn`): the Saturn shows C, Z, L, R where the PS1
+  shows SELECT, R2, L1, R1, Square, Triangle. Not in GBA builds (bytes unchanged). Host tests 2,160 passed.
+- **S3b started (2026-12-22): story text from the disc.** `saturn/src/txtload.c` (the PS1's text windows on
+  `jo_fs`), `core/tools/textpack.py --bin-be` (TEXT.BIN with big-endian numbers; the PS1's TEXT.BIN is byte for byte
+  the same as before), `saturn/Makefile` drops `core/gen/text_*.c`. CART.BIN 2.43 -> 2.07 MB; high work RAM 118 KB
+  left. Same run in Yabause (title to HaHaland with its goal). Then the maps' cells LZ-packed the PS1's way
+  (`ps1/tools/packmaps.py`, `saturn/src/packmaps.c`): CART.BIN 1.73 MB; HaHaland draws the same.
+- **Next up:** S3b (art and maps packed the PS1's way and read from the disc, scene families in overlays, then the
+  same run with `SAT_CART=none`), the part shapes and the user packs on the big-endian CPU (music waits for S7),
+  then S2's harness.
 - **Rules that hold:** no Saturn BIOS anywhere; the Jo Engine release is not committed; Jo Engine's own
   AGENTS.md / CLAUDE.md are its documentation, not instructions for this repo.
 - **Blockers:** none.
