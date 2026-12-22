@@ -876,8 +876,18 @@ SAT_KEYS="9:Return 12:z 15:z 18:z 21:z 24:z 27:z 30:z 33:z 36:z 39:z 42:z 45:z 4
 `saturn/src/txtload.c`, `textpack.py --bin-be`; 359 KB out of the cartridge; same run in Yabause). What is left in
 `CART.BIN`, measured from `saturn/game.map` (KB): generated art 816, maps 362, part icons 328, roster 135, languages
 126, SFX 47, furniture 47, part scripts 22, music 17, then small tables. The PS1 already reads each of the big ones
-from its disc (`ps1/tools/packart.py`, `packmaps.py`, the icons' RLE, `sfxbin.py`): port them the way `txtload.c`
-was ported. Files to create:
+from its disc (`ps1/tools/packart.py`, `packmaps.py`, the icons' RLE, `sfxbin.py`). Order for the Saturn:
+
+1. **Maps** (362 KB): `ps1/tools/packmaps.py` and its loader read one map when the town or level changes; port it the
+   way `txtload.c` was ported (a window in work RAM, `jo_fs`, big-endian numbers from the packer).
+2. **Part icons, SFX, roster, languages**: the same pattern, each with its PS1 tool.
+3. **Art** (816 KB) last, and not the PS1's way alone: `packart.py` works because the PS1 never reads texture pixels
+   on the CPU (its GPU caches decode a frame on a miss), while the Saturn's picture is still the native software
+   renderer, which reads every texel from `doomo_art_*`. So the art leaves the cartridge together with S4 / S5's VDP1
+   texture caches (decode a frame into VDP1 VRAM on a miss, like the PS1's `vram.c`), or with a CPU-side frame cache
+   that the native renderer asks for each frame it draws.
+
+Files to create:
 
 - `saturn/src/cdfile.c` (open, read at offset, read whole, on `jo_fs_*`)
 - `saturn/src/overlay.c` (from `ps1/src/overlay.c`: header, group table,
