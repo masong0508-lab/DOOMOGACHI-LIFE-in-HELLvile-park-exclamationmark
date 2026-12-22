@@ -5,9 +5,10 @@ shows the game's palette and font ([picture](img/saturn/s0_hello.png)). **S1 don
 for the Saturn (`make -C saturn measure`), and the sizes are measured: 4.5 MB against 991 KB of room for the boot
 image. The big-endian test found the little-endian data (section 11). **S3a done**: with the 4 MB RAM cartridge as a
 development layout (section 6, "S3a as built"), the real game runs in Yabause: boot logo, title screen
-([picture](img/saturn/s3_title.png)), Story Mode, New story, the chapter card, the bus intro, the hero pick
-([picture](img/saturn/s3_who.png)) and the first town, HaHaland ([picture](img/saturn/s3_town.png)), driven by pad
-presses. **Next: S3b** (art, maps and scene code from the disc, so no cartridge is needed) and the four remaining
+([picture](img/saturn/s3_title.png)), Story Mode, New story, the opening scenes ([picture](img/saturn/s3_intro.png)), the chapter card, the bus intro, the
+hero pick ([picture](img/saturn/s3_who.png)) and the first town, HaHaland, with its first goal
+([picture](img/saturn/s3_town.png)), driven by pad presses. The story text and the Talk fixture now read right on the
+big-endian CPU (section 11). **Next: S3b** (art, maps and scene code from the disc, so no cartridge is needed) and the four remaining
 big-endian data kinds. The first game is
 *BOREagotchi TIME! in HELLVILE PARK...* (the code keeps the `doomo` names). The
 sequel (Hoof) is not part of this plan.
@@ -495,10 +496,17 @@ by file). Every failure family reads a generated or packed blob as little-endian
 |---|---|---|
 | music | `music_t4_the_bank_is_well_formed`, `music_contract_bank_header`, all `audio_*` song tests, `beat_script_timing`, `silence_budget` | `doomo_mus_bank` (`core/gen/mus_data.c`, written by `tools/mmlc.py`), read as `MusBank` / `MusDirEnt` / `MusCue` structs (`mus_data.h`) beside explicit `mus_rd16()` reads |
 | languages (**fixed**) | `lang_tables_valid`, `lang_spanish_*`, `creator_*searches*`; the `test_lang.c` hang | `core/gen/lang_tab_es.c`, `lang_res_es.c`: the strings are bytes packed into little-endian words. Fixed in `tools/langpack.py`: those words are written as `LS(0x...)`, which swaps them on a big-endian compiler and is nothing elsewhere (the GBA, PS1, PS2, Dreamcast and host bytes are identical). `test_lang.c` on s390x: 15 of 16 pass; the 16th, `lang_cache_matches_lookup`, checks a host-only detail of the native platform (which memory is read-only) that a static QEMU binary answers differently |
-| story scripts and text packs | `story_vm_*`, `textpack_*`, `story_ch12_*`, `story_ch34_*`, `side_a_*`, `side_b_*`, `story_full_playthrough_reaches_the_credits` | the story bytecode and text packs |
-| Talk | `talk_db_*`, `unknown_word_never_echoed_when_unsafe` | the Talk bank file (`TALK_en.BIN`, `core/tools/talkc.py`) |
-| content packs | `pack_opens_the_example_and_serves_it`, `e2_*`, `e9_*`, `mslot_*` | the E0 pack format (`pack.h`) |
-| pictures and runs that depend on the above | `portrait_classic_golden`, `part_scripts_pass_the_shape_gate`, `concert_stage_frames_match_the_golden`, `home_visit_determinism`, `sim_x4_*`, `ow_npc_update_exact_trace` | follow-on (they replay music or story data); re-check after the fixes |
+| story text packs (**fixed**) | `story_vm_*`, `textpack_*`, `story_ch12_*`, `story_ch34_*`, `side_a_*`, `side_b_*`, `story_full_playthrough_reaches_the_credits` | `core/gen/text_*.c` (`core/tools/textpack.py`), read by `core/src/txt.c` through `hdr16()`, `off32()` and the `StoryOp` / `BeatEv` structs. Fixed: each pack's C table holds a second copy with its 16- and 32-bit fields big-endian, chosen under `__BYTE_ORDER__`; the little-endian copy compiles to the same bytes as before (checked file by file for all 119 packs) |
+| Talk (**fixed**) | `talk_db_*` | the bank's reader (`core/src/talk_db.c`) already reads little-endian bytes on every CPU; only the tests' fixture (`core/gen/talk_fixture.c`, little-endian words) and one native read in `test_talk_db.c` were wrong. Fixed in `core/tools/talkc.py` (big-endian words that put the same bytes in memory) and the test. `TALK_en.BIN` on a disc needs nothing |
+| user content and story packs (E0, E2) | `pack_*`, `story_vm_e0_*`, `e2_*`, `e9_*`, `mslot_*` | files a player supplies, little-endian by their format (`pack.h`, `TXF_RAW` story packs). Not fixed yet: on the Saturn they need a byte-swapping step when they are loaded (into RAM, before `txt_user_set()` and `pack_open()`); only the optional mature-content feature uses them |
+| music | see above | not fixed yet: belongs with S7 (sound). The bank's records are built byte by byte in `tools/mmlc.py`, so the second copy needs a walker of the `mus_data.h` format. The Saturn plays no music before S7, and the game runs with the bank misread (seen in Yabause) |
+| part shapes (found 2026-12-22) | `part_scripts_pass_the_shape_gate` ("Candy Cane Tail vs Looped Tail differ by 5 chibi px"), `cr4_a5_shape_gate_for_the_gene_only_outfit_lists`, `portrait_classic_golden` | not found yet: a few character parts draw a few pixels differently on a big-endian CPU (`core/gen/parts_*.c`, `tools/parts_build.py`, `core/src/portrait_script.c`) |
+| hashes and traces | `home_visit_determinism`, `sim_x4_*`, `ow_npc_update_exact_trace`, `concert_stage_frames_match_the_golden` | to check: these compare hashes or byte traces recorded on a little-endian CPU (some may hash memory as bytes, which differs by design; the concert follows the music) |
+
+**After the story and Talk fixes (2026-12-22):** run file by file (`TEST_BE_FILTER=<file>`, 240 s each), 2,041 tests
+pass and 73 fail (from about 155): music 53 (with `story_ch12_songs_are_real`), user packs 11, part shapes 3, hashes and
+traces 5, `lang` 1 (the host-only check above). Four slow files (`test_levels.c`, `test_levels2.c`, `test_cook_kept.c`, `test_talk_safety.c`) take
+longer than 240 s under QEMU and were not judged.
 
 The fix belongs in S3, family by family. Two patterns, both leaving every little-endian port's bytes and code
 unchanged:
@@ -857,8 +865,10 @@ cartridge and keyboard set-up in `saturn/tools/run_yabause.sh` (section 6, "S3a 
 
 ```sh
 make -C saturn -j4
-SAT_KEYS="9:Return 12:z 15:z 18:z 21:z 24:z 27:z 30:z 33:z" sh saturn/tools/run_yabause.sh saturn/game.cue /tmp/sat 40
-# /tmp/sat/s00.png .. last.png: loading, title, menu, New story, chapter card, bus, hero pick, HaHaland
+SAT_KEYS="9:Return 12:z 15:z 18:z 21:z 24:z 27:z 30:z 33:z 36:z 39:z 42:z 45:z 48:z 51:z" \
+    sh saturn/tools/run_yabause.sh saturn/game.cue /tmp/sat 60
+# /tmp/sat/s00.png .. last.png: loading, title, menu, New story, the opening scenes, chapter card, bus, hero pick,
+# HaHaland with the first goal ("Say hi to Mayor Giggs at the Fountain")
 ```
 
 **S3b** (next) takes the cartridge away. Files to create:

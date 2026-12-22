@@ -35,9 +35,15 @@ Update this file with every landing: what landed, the numbers, what is open.
   Sizes: high work RAM 142 KB left, low work RAM 959 of 1,024 KB, cartridge 405 KB buffers + 2.3 MB const data.
   Found: Yabause 0.9.15 runs no code from the RAM cartridge (it fetches instructions only from the first MB of the
   cartridge port), so no code goes there. Debug builds turn on Jo's watchdog. No core file changed.
+- **Story text and Talk on the big-endian CPU (2026-12-22):** `core/tools/textpack.py` writes each story pack's C
+  table twice (the little-endian copy compiles to the same bytes as before, checked for all 119 packs; the big-endian
+  copy is chosen under `__BYTE_ORDER__`), `core/tools/talkc.py` does the same for the tests' Talk fixture, and
+  `test_talk_db.c` reads its one header field byte by byte. Big-endian failures: about 155 -> 73 (music 53 for S7,
+  user packs 11, part shapes 3, hashes and traces 5, the host-only `lang` check). In Yabause the opening scenes now
+  play after New story, and HaHaland shows its first goal (before, the misread scripts skipped both).
 - **Next up:** S3b (art and maps packed the PS1's way and read from the disc, scene families in overlays, then the
-  same run with `SAT_CART=none`), the four remaining big-endian data kinds (on screen the first chapter's text and the
-  town read right so far; the host big-endian tests still fail for them), then S2's harness and button names.
+  same run with `SAT_CART=none`), the part shapes and the user packs on the big-endian CPU (music waits for S7),
+  then S2's harness and button names.
 - **Rules that hold:** no Saturn BIOS anywhere; the Jo Engine release is not committed; Jo Engine's own
   AGENTS.md / CLAUDE.md are its documentation, not instructions for this repo.
 - **Blockers:** none.
