@@ -175,6 +175,12 @@ void lib_hint(const char *s, int style);
  * the cursor and the scroll bar; row() draws one entry's contents. */
 typedef void (*LibRowFn)(int index, int x, int y, int w, int selected);
 void lib_list(int x, int y, int w, int h, int row_h, int style, LibRowFn row);
+/* Dec 22: a wing may set lib_list_rowkey before lib_list() to a function that hashes everything one row's
+ * pixels depend on (name, status, icons; the key already holds the rect, style, top, selection and count).
+ * The visible rows then stay on screen as a retained panel while nothing in them changes (the cursor that
+ * bobs left of them is drawn every frame). NULL (the default): drawn every frame. Reset after each call. */
+typedef uint32_t (*LibRowKeyFn)(uint32_t h, int index);
+extern LibRowKeyFn lib_list_rowkey;
 /* Completion badge "73%" with a mini bar (gold star at 100). */
 void lib_badge(int x, int y, int pct, int style);
 /* A rubber stamp ("SLAIN", "LOCKED"...) tilted by one pixel per 8 px. */
@@ -205,6 +211,18 @@ void lib_detail_full(void);
 #if UI_PANELS
 #define PANEL_LIB_TEXT PANEL_OW_OBJECTIVE
 static inline int lib_keep_ok(void) { return lib_b.detail ? lib_b.flip ? lib_b.dt >= 8 : lib_b.dt >= 12 : 1; }
+/* Dec 22: two more panels for a wing's list rows and its preview text (the overworld HUD's other ids:
+ * never up in the library either) */
+#define PANEL_LIB_LIST    PANEL_OW_CLOCK
+#define PANEL_LIB_PREVIEW PANEL_OW_PROMPT
+static inline int lib_keep_begin_id(int id, int x, int y, int w, int h, uint32_t key,
+                                    int wx, int wy, int ww, int wh, int style)
+{
+    if (!plat_panel_begin(id, x, y, w, h, key)) return 0;
+    plat_panel_solid();
+    ui_window_rows(wx, wy, ww, wh, style, x, x + w, y, y + h);
+    return 1;
+}
 static inline int lib_keep_begin(int x, int y, int w, int h, uint32_t key, int wx, int wy, int ww, int wh, int style)
 {
     if (!plat_panel_begin(PANEL_LIB_TEXT, x, y, w, h, key)) return 0;

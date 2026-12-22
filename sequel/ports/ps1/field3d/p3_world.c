@@ -1572,6 +1572,7 @@ static void woodland(void)
 static void waterwheel_models(void);
 static void dusk_lights(void);
 static void post_models(void);
+static void groups_build(void);
 void p3_world_build(void)
 {
     for (int y = 0; y < MH; ++y) for (int x = 0; x < MW; ++x) tile[y][x] = hoof_slice_tile((unsigned)x, (unsigned)y);
@@ -1627,6 +1628,7 @@ void p3_world_build(void)
     avenue_fixtures();
     pegs();
     static_vtx_n = p3_vtx_n; static_poly_n = p3_poly_n; p3_static_obj_n = p3_obj_n;
+    groups_build();
     p3_world_full = p3_vtx_n >= VMAX - 600 || p3_poly_n >= PMAX - 400 || p3_obj_n >= OMAX - 60;
 }
 
@@ -1868,21 +1870,39 @@ static void post_models(void)
 }
 
 /* The orbiting lens (p3_cam): the least value of a row (4096 = 1) times
- * the offset from the lens over an object's box; the park dips to -40. */
-static int box_min(const P3Object *o, const int a[3])
+ * the offset from the lens over a box; the park dips to -40. */
+static inline int box_min_xy(int x0, int y0, int x1, int y1, int z1, const int a[3])
 {
     const P3Cam *c = &p3_cam;
-    return (a[0] * ((a[0] > 0 ? o->x0 : o->x1) - c->x) + a[1] * ((a[1] > 0 ? o->y0 : o->y1) - c->y) +
-            a[2] * ((a[2] > 0 ? -40 : o->z1) - c->z)) >> 12;
+    return (a[0] * ((a[0] > 0 ? x0 : x1) - c->x) + a[1] * ((a[1] > 0 ? y0 : y1) - c->y) +
+            a[2] * ((a[2] > 0 ? -40 : z1) - c->z)) >> 12;
+}
+static inline int box_min(const P3Object *o, const int a[3])
+{
+    return box_min_xy(o->x0, o->y0, o->x1, o->y1, o->z1, a);
+}
+/* The same for a row with no z part (a[2] == 0): one product fewer. */
+static inline int box_min2(const P3Object *o, const int a[3])
+{
+    const P3Cam *c = &p3_cam;
+    return (a[0] * ((a[0] > 0 ? o->x0 : o->x1) - c->x) + a[1] * ((a[1] > 0 ? o->y0 : o->y1) - c->y)) >> 12;
 }
 /* Whether the lens-to-walker segment crosses the footprint (padded),
- * as a fraction of the segment in 1/4096. */
+ * as a fraction of the segment in 1/4096. (Dec 22) A segment whose own
+ * bounding box misses the padded footprint returns 0 before any division:
+ * for such an axis both crossings lie past an end of the segment (the
+ * lens is never 4096 units from the walker), so the slab test below
+ * would return 0 too. */
 static int segment_hits(const P3Object *o, int wx, int wy, int pad)
 {
     const P3Cam *c = &p3_cam;
     int a[2] = {c->x, c->y}, d[2] = {wx - c->x, wy - c->y};
     int lo[2] = {o->x0 - pad, o->y0 - pad}, hi[2] = {o->x1 + pad, o->y1 + pad};
     int t0 = 0, t1 = 4096;
+    for (int k = 0; k < 2; ++k) {
+        int e = a[k] + d[k];
+        if ((a[k] < lo[k] && e < lo[k]) || (a[k] > hi[k] && e > hi[k])) return 0;
+    }
     for (int k = 0; k < 2; ++k) {
         if (!d[k]) { if (a[k] < lo[k] || a[k] > hi[k]) return 0; continue; }
         int ta = (lo[k] - a[k]) * 4096 / d[k], tb = (hi[k] - a[k]) * 4096 / d[k];
@@ -1893,6 +1913,41 @@ static int segment_hits(const P3Object *o, int wx, int wy, int pad)
     }
     return 1;
 }
+
+/* (Dec 22) The static world in groups by place (GCELL squares by an
+ * object's centre), each with the box round its members, built once.
+ * A turned lens tests a group's box first: the four view tests below
+ * only ever hide more of a smaller box (the least value over a box is
+ * no more than over a box inside it), so a group off the view hides
+ * every member exactly as its own tests would, for 4 products instead
+ * of up to 20 per member. Objects with no box (models) stay loose. */
+enum { GCELL = 128, GW = (MW * CELL + GCELL - 1) / GCELL, GH = (MH * CELL + GCELL - 1) / GCELL, G_LOOSE = 255 };
+typedef struct { int16_t x0, y0, x1, y1, z1; uint8_t hide, used; } Group;
+static Group group[GW * GH];
+static uint8_t obj_group[OMAX];
+static void groups_build(void)
+{
+    memset(group, 0, sizeof group);
+    for (unsigned i = 0; i < p3_static_obj_n; ++i) {
+        const P3Object *o = &p3_obj[i];
+        obj_group[i] = G_LOOSE;
+        if (o->kind == O_MODEL || o->x0 > o->x1 || o->y0 > o->y1) continue;
+        int gx = ((o->x0 + o->x1) / 2) / GCELL, gy = ((o->y0 + o->y1) / 2) / GCELL;
+        if (gx < 0 || gy < 0 || gx >= GW || gy >= GH) continue;
+        Group *g = &group[gy * GW + gx];
+        if (!g->used) { g->used = 1; g->x0 = o->x0; g->y0 = o->y0; g->x1 = o->x1; g->y1 = o->y1; g->z1 = o->z1; }
+        else {
+            if (o->x0 < g->x0) g->x0 = o->x0;
+            if (o->y0 < g->y0) g->y0 = o->y0;
+            if (o->x1 > g->x1) g->x1 = o->x1;
+            if (o->y1 > g->y1) g->y1 = o->y1;
+            if (o->z1 > g->z1) g->z1 = o->z1;
+        }
+        obj_group[i] = (uint8_t)(gy * GW + gx);
+    }
+}
+DOOMO_STATIC_ASSERT(GW * GH < G_LOOSE, groups_fit_a_byte);
+
 /* The same rules for a turned lens: off-view boxes drop, levels of detail
  * swap by the horizontal distance ahead, and no solid may stand between
  * the lens (below its top) and the walker, nor round the lens. */
@@ -1906,23 +1961,34 @@ static void cull_orbit(int walker_x, int walker_y, int dusk)
         right[i] = (c->rx[i] * P3_FOCAL - c->rd[i] * (P3_W - P3_CX + 40)) >> 4;
         left[i] = (-c->rx[i] * P3_FOCAL - c->rd[i] * (P3_CX + 40)) >> 4;
     }
+    for (unsigned g = 0; g < GW * GH; ++g) {
+        Group *G = &group[g];
+        if (!G->used) continue;
+        G->hide = -box_min_xy(G->x0, G->y0, G->x1, G->y1, G->z1, back) < P3_NEAR ||
+                  box_min_xy(G->x0, G->y0, G->x1, G->y1, G->z1, c->rd) > P3_FAR ||
+                  box_min_xy(G->x0, G->y0, G->x1, G->y1, G->z1, right) > 0 ||
+                  box_min_xy(G->x0, G->y0, G->x1, G->y1, G->z1, left) > 0;
+    }
     for (unsigned i = 0; i < p3_obj_n; ++i) {
         P3Object *o = &p3_obj[i];
-        int hide = o->kind == O_MODEL || (o->dusk_only && !dusk);
-        if (!hide) hide = -box_min(o, back) < P3_NEAR || box_min(o, c->rd) > P3_FAR;
-        if (!hide) hide = box_min(o, right) > 0 || box_min(o, left) > 0;
-        int near_d = box_min(o, fwd);
-        int k = o->kind;
+        /* Every rule only hides, so they are tried cheapest first (the
+         * outcome is the same in any order): the flags, the object's group,
+         * its level of detail (one 2D product pair), then its own box. */
+        if (o->kind == O_MODEL || (o->dusk_only && !dusk) ||
+            (i < p3_static_obj_n && obj_group[i] != G_LOOSE && group[obj_group[i]].hide)) { o->hidden = 1; continue; }
+        int near_d = box_min2(o, fwd);
+        if ((o->near_max8 && near_d > o->near_max8 * 8) || (o->far_min8 && near_d <= o->far_min8 * 8) ||
+            -box_min(o, back) < P3_NEAR || box_min(o, c->rd) > P3_FAR ||
+            box_min(o, right) > 0 || box_min(o, left) > 0) { o->hidden = 1; continue; }
+        int k = o->kind, hide = 0;
         int solid = (k >= O_BUILDING && k <= O_MARKET) ||
                     ((k == O_TREE || k == O_TREE_FAR || k == O_LAMP || k == O_BENCH) && o->z1 > 20);
-        if (!hide && solid && c->z < o->z1 + 10) {
+        if (solid && c->z < o->z1 + 10) {
             if (c->x > o->x0 - 10 && c->x < o->x1 + 10 && c->y > o->y0 - 10 && c->y < o->y1 + 10) hide = 1;
             else if (segment_hits(o, walker_x, walker_y, k >= O_BUILDING ? 4 : 8)) hide = 1;
         }
-        if (!hide && o->near_max8 && near_d > o->near_max8 * 8) hide = 1;
-        if (!hide && o->far_min8 && near_d <= o->far_min8 * 8) hide = 1;
         if (!hide && (k == O_TREE || k == O_TREE_FAR || k == O_MIRROR) && near_d < c->arm - 20 &&
-            box_min(o, side) < 60 && -box_min(o, nside) > -P3_SHOULDER - 90 && o->z1 > 12) hide = 1;
+            box_min2(o, side) < 60 && -box_min2(o, nside) > -P3_SHOULDER - 90 && o->z1 > 12) hide = 1;
         o->hidden = (uint8_t)hide;
     }
 }

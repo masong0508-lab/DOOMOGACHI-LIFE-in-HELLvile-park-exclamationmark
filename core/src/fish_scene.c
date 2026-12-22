@@ -563,6 +563,22 @@ static void tension_meter(void)
     }
 }
 
+/* (Dec 22) plat_shade_rect(0, 0, V.w, V.h, level) for a window at (x, y, w, h) that is drawn fully popped right
+ * after it: the window's body covers all of its rect but its r = 4 corners, so the dim of those pixels is never
+ * seen. The same picture, three quarters of the catch card's dim left out. */
+static void shade_around(int x, int y, int w, int h, int level)
+{
+    static const int r = 4;
+    plat_shade_rect(0, 0, V.w, y, level);
+    plat_shade_rect(0, y + h, V.w, V.h - y - h, level);
+    plat_shade_rect(0, y, x, h, level);
+    plat_shade_rect(x + w, y, V.w - x - w, h, level);
+    plat_shade_rect(x, y, r, r, level);
+    plat_shade_rect(x + w - r, y, r, r, level);
+    plat_shade_rect(x, y + h - r, r, r, level);
+    plat_shade_rect(x + w - r, y + h - r, r, r, level);
+}
+
 static void draw_card(void)
 {
     const FishInfo *f = &fish_info[F.sp];
@@ -572,7 +588,8 @@ static void draw_card(void)
     int rx = px + pw + 8, ry = py, r, k;
     char buf[40];
     static const char *const opts[3] = { "Keep", "Sell", "Release" };
-    plat_shade_rect(0, 0, V.w, V.h, 9);
+    if (ui_pop_scale(t) == 256 && t >= 0 && w >= 24 && h >= 20) shade_around(x, y, w, h, 9);
+    else plat_shade_rect(0, 0, V.w, V.h, 9);
     if (!ui_window_pop(x, y, w, h, f->hell ? WIN_DARK : WIN_CREAM, t)) return;
     ui_title(x + w / 2, y - 4, f->name, f->hell ? WIN_HELL : WIN_CUTE);
     /* the photo: lake gradient, the fish wiggling, sparkles */
@@ -626,7 +643,8 @@ static void draw_menu(void)
     static const char *const items[4] = { "Fishdex", "Cooler", "Rod", "Leave the lake" };
     int w = fc_big() ? 200 : 168, h = 4 * 16 + 30, x = (V.w - w) / 2, y = (V.h - h) / 2, i;
     char buf[40];
-    plat_shade_rect(0, 0, V.w, V.h, 10);
+    if (ui_pop_scale(F.t) == 256 && F.t >= 0 && w >= 24 && h >= 20) shade_around(x, y, w, h, 10);
+    else plat_shade_rect(0, 0, V.w, V.h, 10);
     if (!ui_window_pop(x, y, w, h, WIN_MINT, F.t)) return;
     ui_title(x + w / 2, y - 5, "Tackle Box", WIN_MINT);
     for (i = 0; i < 4; i++) {

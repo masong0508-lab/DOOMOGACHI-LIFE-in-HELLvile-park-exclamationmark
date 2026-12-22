@@ -11,7 +11,10 @@
 #define nat_h PS2_GAME_H
 #define NAT_MAX_W PS2_GAME_W
 #define NAT_MAX_H PS2_GAME_H
-#define NAT_PIX(p) (p)                  /* as core/native/native.h: art is read in place */
+/* core/native/native.h's art-pixel hook: art pointers are plain memory here */
+#ifndef NAT_PIX
+#define NAT_PIX(p) (p)
+#endif
 static inline int nat_bayer(int x, int y)
 {
     static const uint8_t b[4][4]={{0,8,2,10},{12,4,14,6},

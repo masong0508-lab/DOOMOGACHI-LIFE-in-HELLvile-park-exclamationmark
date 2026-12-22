@@ -443,10 +443,58 @@ void lib_hint(const char *s, int style)
     ui_hint(s, style);
 }
 
+LibRowKeyFn lib_list_rowkey;
+
+/* lib_list's selection bar on row ry and its scroll bar */
+static void list_sel(int x, int ry, int w, int row_h, int bar, const UiStyle *st)
+{
+    int rw = w - 12 - (bar ? 6 : 0);
+    ui_round_rect(x + 9, ry, rw, row_h - 1, 3, ui_darker(st->accent_d));
+    ui_round_rect(x + 10, ry + 1, rw - 2, row_h - 3, 2, st->accent_d);
+    plat_rect(x + 12, ry + 1, rw - 6, 1, ui_lighter(st->accent_d));
+}
+
+#if UI_PANELS
+/* ui_round_rect's pixels at columns >= cx and rows >= cy only (the same row spans, cut) */
+static void rrect_cut(int x, int y, int w, int h, int r, uint8_t c, int cx, int cy)
+{
+    int i;
+    for (i = DOOMO_MAX(0, cy - y); i < h; i++) {
+        int in = ui_round_rect_inset(w, h, r, i), x0, x1;
+        if (in < 0) continue;
+        x0 = DOOMO_MAX(x + in, cx);
+        x1 = x + w - in;
+        if (x1 > x0) plat_rect(x0, y + i, x1 - x0, 1, c);
+    }
+}
+
+/* list_sel()'s pixels inside the list panel (from column cx, row cy) */
+static void list_sel_cut(int x, int ry, int w, int row_h, int bar, const UiStyle *st, int cx, int cy)
+{
+    int rw = w - 12 - (bar ? 6 : 0);
+    rrect_cut(x + 9, ry, rw, row_h - 1, 3, ui_darker(st->accent_d), cx, cy);
+    rrect_cut(x + 10, ry + 1, rw - 2, row_h - 3, 2, st->accent_d, cx, cy);
+    if (ry + 1 >= cy) plat_rect(DOOMO_MAX(x + 12, cx), ry + 1, x + 12 + rw - 6 - DOOMO_MAX(x + 12, cx), 1,
+                                ui_lighter(st->accent_d));
+}
+#endif
+
+static void list_bar(int x, int y, int w, int rows, int row_h, int vis, const UiStyle *st)
+{
+    int bx = x + w - 7, th = rows * row_h - 2;
+    int thumb = DOOMO_MAX(4, th * vis / lib_b.count);
+    int ty = y + 5 + (th - thumb) * lib_b.top / DOOMO_MAX(1, lib_b.count - vis);
+    ui_round_rect(bx, y + 5, 3, th, 1, st->fill_lo);
+    ui_round_rect(bx, ty, 3, thumb, 1, st->accent);
+}
+
 void lib_list(int x, int y, int w, int h, int row_h, int style, LibRowFn row)
 {
     const UiStyle *st = ui_style(style);
     int vis = (h - 8) / row_h, i, rows, bar;
+    LibRowKeyFn keyfn = lib_list_rowkey;
+    lib_list_rowkey = NULL;
+    (void)keyfn;
     if (vis < 1) vis = 1;
     lib_b.vis = (int16_t)vis;
     lib_clamp();
@@ -459,25 +507,46 @@ void lib_list(int x, int y, int w, int h, int row_h, int style, LibRowFn row)
     }
     rows = DOOMO_MIN(vis, lib_b.count - lib_b.top);
     bar = lib_b.count > vis;
+#if UI_PANELS
+    if (keyfn && rows > 0 && lib_keep_ok()) {
+        /* Dec 22: the rows as a retained panel, from just right of the cursor's bob to the window's inner
+         * rim, starting a row below the glossy band's glint. The selection bar's left end and its top row
+         * (when the first row is selected) lie outside it: list_sel() draws the whole bar before the panel on
+         * every frame, and list_sel_cut() its part inside the panel when the panel is drawn. */
+        int px = x + 11, py = y + 5, pw = w - 13, ph = rows * row_h;
+        uint32_t k = ui_key_int(ui_panel_key(), x | y << 9 | w << 18);
+        k = ui_key_int(k, h | row_h << 9 | rows << 15 | bar << 22 | style << 23);
+        k = ui_key_int(k, lib_b.top | lib_b.sel << 16);
+        k = ui_key_int(k, lib_b.count);
+        for (i = 0; i < rows; i++) k = keyfn(k, lib_b.top + i);
+        if (lib_b.sel >= lib_b.top && lib_b.sel < lib_b.top + rows)
+            list_sel(x, y + 4 + (lib_b.sel - lib_b.top) * row_h, w, row_h, bar, st);
+        if (!lib_keep_begin_id(PANEL_LIB_LIST, px, py, pw, ph, k, x, y, w, h, style)) {
+            lib_keep_end();
+        } else {
+            for (i = 0; i < rows; i++) {
+                int idx = lib_b.top + i, ry = y + 4 + i * row_h;
+                if (idx == lib_b.sel) list_sel_cut(x, ry, w, row_h, bar, st, px, py);
+                row(idx, x + 12, ry, w - 16 - (bar ? 6 : 0), idx == lib_b.sel);
+            }
+            if (bar) list_bar(x, y, w, rows, row_h, vis, st);
+            lib_keep_end();
+        }
+        if (lib_b.sel >= lib_b.top && lib_b.sel < lib_b.top + rows)
+            ui_cursor(x + 2, y + 4 + (lib_b.sel - lib_b.top) * row_h + (row_h - 7) / 2);
+        return;
+    }
+#endif
     for (i = 0; i < rows; i++) {
         int idx = lib_b.top + i, ry = y + 4 + i * row_h;
         int sel = idx == lib_b.sel;
         if (sel) {
-            int rw = w - 12 - (bar ? 6 : 0);
-            ui_round_rect(x + 9, ry, rw, row_h - 1, 3, ui_darker(st->accent_d));
-            ui_round_rect(x + 10, ry + 1, rw - 2, row_h - 3, 2, st->accent_d);
-            plat_rect(x + 12, ry + 1, rw - 6, 1, ui_lighter(st->accent_d));
+            list_sel(x, ry, w, row_h, bar, st);
             ui_cursor(x + 2, ry + (row_h - 7) / 2);
         }
         row(idx, x + 12, ry, w - 16 - (bar ? 6 : 0), sel);
     }
-    if (bar) {
-        int bx = x + w - 7, th = rows * row_h - 2;
-        int thumb = DOOMO_MAX(4, th * vis / lib_b.count);
-        int ty = y + 5 + (th - thumb) * lib_b.top / DOOMO_MAX(1, lib_b.count - vis);
-        ui_round_rect(bx, y + 5, 3, th, 1, st->fill_lo);
-        ui_round_rect(bx, ty, 3, thumb, 1, st->accent);
-    }
+    if (bar) list_bar(x, y, w, rows, row_h, vis, st);
 }
 
 void lib_stamp(int cx, int cy, const char *s, uint8_t c)

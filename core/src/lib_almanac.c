@@ -348,6 +348,19 @@ static void row(int i, int x, int y, int w, int sel)
     }
 }
 
+#if UI_PANELS
+/* (Dec 22) what row() draws for index i: lib_list keeps the rows while every one's key holds */
+static uint32_t row_key(uint32_t k, int i)
+{
+    int id = A.idx[i];
+    const DoomoResident *r = res(id);
+    if (!r) return ui_key_int(k, -1);
+    k = ui_key_int(k, id | r->status << 12 | shown_known(id) << 20 | (cast_of(id) >= 0) << 21 |
+                      lib_big() << 22 | (lib_b.sort % SO_COUNT) << 23);
+    return ui_key_str(k, r->name);
+}
+#endif
+
 static int portrait_ready(void) { return lib_b.rest >= 4; }
 
 static void chip(int x, int y, const char *s, uint8_t c)
@@ -363,6 +376,7 @@ static void preview(int x, int y, int w, int h)
     const UiStyle *st = ui_style(WIN_MINT);
     int id, big = lib_big(), px, py, tx, ty, tw;
     const DoomoResident *r;
+    const char *job;
     char buf[48];
     uint8_t sc = 0;
     ui_window(x, y, w, h, WIN_MINT);
@@ -388,8 +402,11 @@ static void preview(int x, int y, int w, int h)
     if (RES_DISTRICT(id)) plat_text(px + 3, py + 3, STR_ICON_FIRE, PAL_PAINT(PAINT_BLOOD, 1));
     if (big) { tx = px + 60; ty = y + 6; tw = x + w - tx - 6; }
     else { tx = x + 6; ty = py + 66; tw = w - 12; }
-    ui_text_shadow(tx, ty, r->name, st->accent, st->fill_lo);
-    ui_text(tx, ty + 10, lib_fit(job_of(id), tw, buf, sizeof(buf)), st->text);
+    job = lib_fit(job_of(id), tw, buf, sizeof(buf));
+    if (big || !UI_PANELS) {
+        ui_text_shadow(tx, ty, r->name, st->accent, st->fill_lo);
+        ui_text(tx, ty + 10, job, st->text);
+    }
     if (big) {
         ui_text(tx, ty + 20, lib_fit(doomo_species_names[RES_SPECIES(r) % SPECIES_COUNT], tw, buf, sizeof(buf)),
                 st->text_dim);
@@ -411,9 +428,31 @@ static void preview(int x, int y, int w, int h)
         }
     } else {
         const char *sn = status_name(r, &sc);
+#if UI_PANELS
+        /* (Dec 22) the name, job and two chips under the portrait as a retained panel, when they fit
+         * inside the window (a long status chip can reach past its edge: drawn every frame then) */
+        int kx = x + 3, ky = ty, kw = w - 6, kh = 32;
+        int fit = tx + 58 + ui_text_width(sn) + 8 <= kx + kw && ky + kh <= y + h - 3;
+        if (fit) {
+            uint32_t k = ui_key_int(ui_panel_key(), x | y << 9 | w << 18);
+            k = ui_key_int(k, h | sc << 9 | r->status << 17 | RES_DISTRICT(id) << 25);
+            k = ui_key_str(k, r->name);
+            k = ui_key_str(k, job);
+            k = ui_key_str(k, sn);
+            if (!lib_keep_begin_id(PANEL_LIB_PREVIEW, kx, ky, kw, kh, k, x, y, w, h, WIN_MINT)) {
+                lib_keep_end();
+                return;
+            }
+        }
+        ui_text_shadow(tx, ty, r->name, st->accent, st->fill_lo);
+        ui_text(tx, ty + 10, job, st->text);
+#endif
         chip(tx, ty + 21, RES_DISTRICT(id) ? "Hellvile" : "Hillvile",
              RES_DISTRICT(id) ? PAL_PAINT(PAINT_BLOOD, 1) : PAL_PAINT(PAINT_SKY, 1));
         chip(tx + 58, ty + 21, sn, sc);
+#if UI_PANELS
+        if (fit) lib_keep_end();
+#endif
     }
 }
 
@@ -697,6 +736,9 @@ static void alm_draw(void)
         doomo_snprintf(tabn, sizeof(tabn), "%s", shelf_names[lib_b.tab]);
     y += lib_tab_pill(sw / 2, y, tabn, lib_b.count, lib_b.tab, SH_COUNT, WIN_MINT);
     lw = lib_big() ? 140 : 104;
+#if UI_PANELS
+    lib_list_rowkey = row_key;
+#endif
     lib_list(4, y + 1, lw, sh - y - 16, 12, WIN_MINT, row);
     preview(lw + 8, y + 1, sw - lw - 12, sh - y - 16);
     {

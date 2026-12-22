@@ -48,6 +48,19 @@ polygon counts.
   card beyond 620, and pond reflections. Buildings have far models from 330.
   Lamps have a far model from 300, and kerbs stop at 360.
 
+## Hiding objects on a turned lens (Dec 22)
+
+The orbit lens tests each object's box against four view rows (behind,
+beyond the fog, right, left), then its level of detail and what stands
+between the lens and the walker. `p3_world.c` groups the static world in
+128-unit squares with a box round each group; a group off the view hides
+all its members without their own tests (a smaller box can only be
+hidden more, so the result is the same). Each object then runs the rules
+cheapest first and stops at the first that hides, and the lens-to-walker
+check skips its divisions when the segment's own box misses. On a host
+bench over 5,040 views the hidden flags are identical; products fell 53%.
+The opt-in disc's low view went from 19-21 to 22.5-25 fps in PCSX-Redux.
+
 ## VRAM
 
 | Area | Use |

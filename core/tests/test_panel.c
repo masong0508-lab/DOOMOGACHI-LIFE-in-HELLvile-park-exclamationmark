@@ -237,6 +237,21 @@ static uint32_t p_almanac(int f)
     return 0;
 }
 
+/* (Dec 22) the Almanac's list (lib_list's rows panel) and the preview's text panel under the portrait: still
+ * frames, single steps, a run down past the visible rows (the list scrolls), back to the top (the selection bar's
+ * top row outside the panel), a shelf change, a sort change, the letter search over it and closed again */
+static uint32_t p_almanac_list(int f)
+{
+    if (f == 30 || f == 50 || f == 52) return BTN_DOWN;
+    if (f >= 90 && f < 150 && f % 4 == 0) return BTN_DOWN;
+    if (f >= 170 && f < 240 && f % 3 == 0) return BTN_UP;
+    if (f == 270) return BTN_R;
+    if (f == 300) return BTN_SELECT;
+    if (f == 330) return BTN_START;
+    if (f == 360) return BTN_B;
+    return 0;
+}
+
 /* (S2-8) the Field Guide (lib_help.c): the contents' preview text and the open page's text as a panel. Down the
  * contents, open a page, scroll it down and up, turn pages, close it */
 static void s_help(void)
@@ -499,6 +514,11 @@ TEST(panel_unlocks_grid_is_pixel_identical)
 TEST(panel_almanac_page_is_pixel_identical)
 {
     CHECK(both("almanac", s_almanac, p_almanac, 420, 150));
+}
+
+TEST(panel_almanac_list_and_preview_are_pixel_identical)
+{
+    CHECK(both("almanac list", s_almanac, p_almanac_list, 420, 300));
 }
 
 TEST(panel_field_guide_text_is_pixel_identical)
