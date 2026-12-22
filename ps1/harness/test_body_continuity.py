@@ -30,7 +30,7 @@ DIRECTIONS = (("RIGHT", 2), ("LEFT", 1), ("UP", 3), ("DOWN", 0))
 REQUIRED = {"ow": None, "ow_bb_count": 4, "ow_npc_count": 4,
             "ow_scr": 4, "doomo_frame_bb": 4, "ent": CACHE_SIZE * CACHE_COUNT,
             "pool": BODY_BYTES * CACHE_COUNT, "s_images": 512 * 16,
-            "s_page": 6 * 180, "g_perf": 24, "g_r3stats": 32,
+            "s_page": 6 * 180, "g_perf": 32, "g_r3stats": 32,
             "g_cam": None, "g_cur": 4, "s_prim": 2 * (53 * 1024 - 256),
             "g_prim_ptr": 4, "g_loop_frames": 4}
 

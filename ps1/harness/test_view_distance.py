@@ -16,7 +16,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 REQUIRED = {"g_loop_frames": 4, "s_view_dist": 4, "g_cam": None,
-            "doomo_player": 48, "g_r3stats": 32, "g_perf": 24}
+            "doomo_player": 48, "g_r3stats": 32, "g_perf": 32}
 FIELDS = ("frame", "distance", "far_z", "angle", "camera", "hp", "cells",
           "faces", "polys", "sprites", "cpu_us", "view_cpu_us", "prim_bytes", "prims")
 MODES = (("normal", 1, 18), ("near", 0, 12))
