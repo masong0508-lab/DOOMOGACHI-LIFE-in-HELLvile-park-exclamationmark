@@ -242,10 +242,13 @@ dips and banks of the town, so no two games share the same ground. The plan:
 
 #### 7.1 built (December 21, phase 3)
 
-- **Seed.** `HoofSlice.terrain_seed`, given when a story that was never saved first enters the
-  field (from the frame count at that moment). Saves keep it under a new `HFXU` tag (HFXT with
-  the four IDs packed one byte each and the seed after them). Saves made before keep seed 0 and
-  their ground exactly; the late-game fixture re-encodes to its original bytes.
+- **Seed.** `HoofSlice.terrain_seed`, drawn (from the frame count) when a household that has
+  never walked into the town enters the field, and kept in the save from its first walk into the
+  town, under a new `HFXU` tag (HFXT with the four IDs packed one byte each and the seed after
+  them). A park-only record keeps its older tag byte for byte, so older cartridges and every
+  park-only save test read it as before; the park itself never changes. Households that walked
+  the town before landforms existed (HFXT, phase 2) keep seed 0, the authored ground. The
+  late-game fixture re-encodes to its original bytes.
 - **Generator** (`town.inc`, integer only). A corner cache (4 KB) rebuilt from the seed: a
   chamfer distance to held ground (streets, paving, pads, water, void, the whole park), two
   octaves of value noise on an 8- and 4-corner lattice, an amplitude blended between district
