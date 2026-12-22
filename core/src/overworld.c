@@ -473,7 +473,13 @@ static void on_new_cell(int cx, int cy)
     const DoomoCell *c = map_cell_safe(&doomo_map, cx, cy);
     const char *rg = story_region_name(ow.map, cx, cy);
     if (rg && rg[0] && rg != ow.region) {
-        if (ow.region) ow_banner(rg);
+        /* Crossing a region border back and forth used to restart the banner's rise on every cell,
+         * so it jumped down and back each time (tools/flicker_suite.py). A banner that is already up
+         * changes its words in place and stays up; only a gone or sinking one rises again. */
+        if (ow.region && ow.banner_t >= 10) {
+            ow.banner = rg;
+            if (ow.banner_t < 60) ow.banner_t = 60;
+        } else if (ow.region) ow_banner(rg);
         ow.region = rg;
     }
     if (ow.visit) return;
@@ -1084,21 +1090,51 @@ static int32_t view_shake(int k)
     return (int32_t)(((ow.t * (k ? 7 : 13)) % 7) - 3) * OWQ * 2;
 }
 
+/* The list's focus (the camera, q4) for a full list; ow_bb_focus(). */
+static int32_t bb_focus_x, bb_focus_y;
+uint16_t ow_bb_overflows;                /* scenery entries a full list turned away (tests, harnesses) */
+
+void ow_bb_focus(int32_t x, int32_t y)
+{
+    bb_focus_x = x;
+    bb_focus_y = y;
+}
+
+/* How far a billboard (fix16 world units) is from the focus, in whole world units (Chebyshev). */
+static int32_t bb_far(fix16 bx, fix16 by)
+{
+    int32_t dx = (bx >> 16) - bb_focus_x / OWQ, dy = (by >> 16) - bb_focus_y / OWQ;
+    if (dx < 0) dx = -dx;
+    if (dy < 0) dy = -dy;
+    return dx > dy ? dx : dy;
+}
+
 static void add_bb(int32_t x, int32_t y, int z, const DoomoImage *img, int flags, int light)
 {
     DoomoBillboard *b;
     if (!img) return;
     if (ow_bb_count >= OW_BB_MAX) {
-        int i;
-        if (!(flags & BB_KEEP_VISIBLE)) return;
-        /* Actors and story indicators cannot disappear behind a full list
-         * of scenery. Retain the original submission order for all other
-         * sprites; the platform still performs its ordinary depth sort. */
-        for (i = OW_BB_MAX - 1; i >= 0; --i)
-            if (!(ow_bb[i].flags & BB_KEEP_VISIBLE)) break;
-        if (i < 0) return;
-        memmove(&ow_bb[i], &ow_bb[i + 1],
-                (size_t)(OW_BB_MAX - 1 - i) * sizeof(ow_bb[0]));
+        /* A full list (it never fills in the replayed towns: core/tests/test_draw_guards.c keeps
+         * OW_BB_HEADROOM free). Actors and story indicators (BB_KEEP_VISIBLE) cannot disappear
+         * behind scenery: they, or scenery nearer the camera than the farthest scenery entry, take
+         * the place of the scenery entry farthest from the camera (the first one on a tie). The
+         * choice depends only on positions, never on which entries arrived first, so a resident
+         * walking in or out of the prefetch box far away cannot make a prop near the player blink.
+         * The other entries keep their submission order (the platforms' depth sorts break ties by
+         * it). Every refused or evicted entry counts in ow_bb_overflows. */
+        int i, far_i = -1;
+        int32_t far_d = -1, d = bb_far((fix16)(x * (FIX_ONE / OWQ)), (fix16)(y * (FIX_ONE / OWQ)));
+        for (i = 0; i < OW_BB_MAX; ++i) {
+            int32_t e;
+            if (ow_bb[i].flags & BB_KEEP_VISIBLE) continue;
+            e = bb_far(ow_bb[i].x, ow_bb[i].y);
+            if (e > far_d) { far_d = e; far_i = i; }
+        }
+        if (ow_bb_overflows < 0xFFFF) ow_bb_overflows++;
+        if (far_i < 0) return;
+        if (!(flags & BB_KEEP_VISIBLE) && d >= far_d) return;
+        memmove(&ow_bb[far_i], &ow_bb[far_i + 1],
+                (size_t)(OW_BB_MAX - 1 - far_i) * sizeof(ow_bb[0]));
         --ow_bb_count;
     }
     b = &ow_bb[ow_bb_count++];
@@ -1174,6 +1210,7 @@ static void build_billboards(void)
     ow_cam_offset(&draw_x, &draw_y);
     draw_x += ow.camx + view_shake(0);
     draw_y += ow.camy + view_shake(1);
+    ow_bb_focus(draw_x, draw_y);
     vx0 = draw_x - 640 * OWQ; vx1 = draw_x + 640 * OWQ;
     vy0 = draw_y - 700 * OWQ; vy1 = draw_y + 520 * OWQ;
 #if !defined(DOOMO_PLATFORM_GBA) && !defined(DOOMO_PLATFORM_PS1) && !defined(DOOMO_PLATFORM_DC)

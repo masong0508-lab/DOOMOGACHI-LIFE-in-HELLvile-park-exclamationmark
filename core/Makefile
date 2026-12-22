@@ -143,7 +143,16 @@ $(BUILD)/tests: $(CORE_OBJS) $(PLAT_OBJS) $(TEST_OBJS) $(TESTMAP_OBJS)
 	$(CC) $(LDFLAGS_SAN) -o $@ $^
 
 # ---- tests ------------------------------------------------------------------
-test: story-check talk-check parts-check mapc-check levelcheck leveltext unit scripts journeys
+test: story-check talk-check parts-check mapc-check levelcheck leveltext unit scripts journeys flicker
+
+# --- flicker: tools/flicker_check.py's seeded cases, then the crowded towns replayed on the native
+# runner (standing in the crowd must show no sprite that vanishes for one or two frames; walking
+# reports). docs/design/held/status/SPRITES.md "Flicker and overflow guards". Needs numpy. ---
+flicker: $(BUILD)/runner talk
+	@if $(PYTHON) -c 'import numpy' 2>/dev/null; then \
+	    $(PYTHON) -I $(ROOT)/tools/tests/test_flicker_check.py | tail -n 1 && \
+	    $(PYTHON) -I $(ROOT)/tools/flicker_suite.py native --runner $(BUILD)/runner --out $(BUILD)/flicker; \
+	else echo "flicker: numpy missing, skipped"; fi
 
 # --- LV1: map format v2 tools (docs/LEVELS.md "Map format v2") ---
 # mapreach    the reachability search of core/tools/map_bfs.h (the code test_maps runs) as a tool

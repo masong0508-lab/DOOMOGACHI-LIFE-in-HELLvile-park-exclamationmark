@@ -88,7 +88,7 @@ const TexRef *vram_wtex(int tex_id, uint16_t time)
         }
         if (best < 0)
             return NULL;            /* 80 different textures in one frame */
-        if (gfx_free_bytes() < 6000)
+        if (gfx_free_bytes() < 6000 + GFX_DRAW_RESERVE)
             return NULL;
         s = best;
         if (!wslot_upload(s, pix)) {
@@ -294,7 +294,7 @@ probe:
         h = (h + 1) & HASH_MASK;
     }
     /* miss: allocate and upload */
-    if (gfx_free_bytes() < (size_t)(tw + 2) * (th + 1) + 2048)
+    if (gfx_free_bytes() < (size_t)(tw + 2) * (th + 1) + 2048 + GFX_DRAW_RESERVE)
         return 0;
     if (!free_e && s_hash_used >= HASH_FULL) {
         /* room first, then probe again: once, as the table is now below
@@ -386,13 +386,13 @@ int vram_sky(int sky_id, uint16_t time, TexRef *left, TexRef *right)
             /* packed: decode into the frame's display list memory first
              * (the upload packets then copy it, so it needs twice the room) */
             uint8_t *tmp;
-            if (gfx_free_bytes() < 2 * SKY_W * SKY_H + 4096)
+            if (gfx_free_bytes() < 2 * SKY_W * SKY_H + 4096 + GFX_DRAW_RESERVE)
                 return 0;
             tmp = (uint8_t *)gfx_alloc(SKY_W * SKY_H);
             if (!tmp || !packart_sky_decode(p, tmp))
                 return 0;
             src = tmp;
-        } else if (gfx_free_bytes() < SKY_W * SKY_H + 4096) {
+        } else if (gfx_free_bytes() < SKY_W * SKY_H + 4096 + GFX_DRAW_RESERVE) {
             return 0;
         }
         if (!gfx_upload_strided(VR_SKY_X, VR_SKY_Y, 64, SKY_H, src, SKY_W) ||
