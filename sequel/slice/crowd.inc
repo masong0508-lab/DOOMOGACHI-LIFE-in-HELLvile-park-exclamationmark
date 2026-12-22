@@ -285,13 +285,14 @@ static void crowd_prepare(int x, int y, int evening)
     /* Keep last frame's walkers that are still in view (hysteresis). */
     uint8_t keep[CROWD_DRAW], taken[HOOF_LIFE_WALKERS] = {0};
     unsigned kept = 0;
-    for (unsigned d = 0; d < crowd_drawn_n; ++d)
+    for (unsigned d = 0; d < crowd_drawn_n && kept < CROWD_DRAW; ++d)
         if (range_of[crowd_drawn[d]] >= 0) { keep[kept++] = crowd_drawn[d]; taken[crowd_drawn[d]] = 1; }
     /* A lowered cap lets the farthest go first. */
     while (kept > crowd_cap) {
         unsigned far = 0;
         for (unsigned k = 1; k < kept; ++k) if (range_of[keep[k]] > range_of[keep[far]]) far = k;
-        keep[far] = keep[--kept];
+        --kept;
+        if (far < kept && kept < CROWD_DRAW) keep[far] = keep[kept];
     }
     /* Newcomers nearest first; a full list swaps its farthest walker only
      * for one at least 160 units nearer. */
