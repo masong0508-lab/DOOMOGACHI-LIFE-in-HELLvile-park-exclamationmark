@@ -200,3 +200,15 @@ targets, walker) is already a stable insertion sort.
   or polygons in every run, no tick over 33.3 ms except fp_island's known loading tick (124 ms).
 * Memory: GBA EWRAM +24 B (.bss 262,760 -> 262,784: focus, overflow count, prompt and arrow state), ROM +464 B; PS1 +8 B (76,976 B below the stack top,
   plan gate 73,728); PS2/DC: none.
+* 2026-12-21 (Claude, Hoof terrain 7.1): shared files touched: `sequel/slice/park_view.c` (a `hill[][]`
+  window table, `hill_blocks`/`hill_face` in the terrain pass, hedge runs split by height, town hedgerow
+  trees every other cell, the window refills on a terrain generation change), `town_view.inc` (props
+  lifted onto the ground by lowering `camera_z` around them), `field3d/f3_town.inc` (`hilly`, the
+  Dreamcast `town_block`, props/trees at `ground()`, hedges split, slots reset on a new landform, a debug
+  print under `F3_SLOT_DEBUG`), `field3d/f3_field.c` (PS2 slot caps 10,000 triangles / 320 objects;
+  Dreamcast 240 objects). The 7.2 stream may change looks freely; heights must stay `hoof_slice_ground`.
+* 2026-12-22 (Claude, Hoof terrain 7.1): `gba/src/main.c` `video_flip` calls `hoof_game_idle(lines_to_flip)`
+  in the Hoof build only (where the first game calls `gba_pslice_idle`): it builds a new landform's rows
+  while more than 48 scanlines remain before the flip. `park_view.c`: a new landform refills the window
+  in stages (none for the park window). Survey Wood (2,1) is built in `town.inc` (a gate in the East
+  Fields south hedge and at the east end of Ferry Lane's street; the SURVEY HUT kit).

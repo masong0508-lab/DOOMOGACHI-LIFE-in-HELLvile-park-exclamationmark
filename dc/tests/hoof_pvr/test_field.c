@@ -1,3 +1,4 @@
+#include <stdlib.h>
 /* Hoof's Dreamcast PVR field on the host: the shared field3d world with the
  * Dreamcast's build options, through a backend that records what
  * dc/hoof/f3_pvr.c would send. For the twelve views of the PS2 preview it
@@ -82,8 +83,13 @@ int main(void)
         /* The town around the park (docs/sequel/OPEN_WORLD.md). */
         {"town-gate",1440,864,0,FREE_WALK}, {"high-street",2336,864,0,FREE_WALK},
         {"clock-square",2336,520,0,FREE_WALK}, {"footbridge",864,1600,0,FREE_WALK}, {"promenade",864,2016,1,FREE_WALK},
-        {"ferry-lane",2400,2016,0,FREE_WALK}, {"st-cuddles",2592,1720,0,FREE_WALK}, {"farm-lane",3400,870,0,FREE_WALK}
+        {"ferry-lane",2400,2016,0,FREE_WALK}, {"st-cuddles",2592,1720,0,FREE_WALK}, {"farm-lane",3400,870,0,FREE_WALK}, {"survey-wood",59*64+32,25*64,0,FREE_WALK}
     };
+    /* HOOF_SEED (hex): a save's landform (OPEN_WORLD.md 7.1). */
+    if (getenv("HOOF_SEED")) {
+        hoof_town_set_seed((uint32_t)strtoul(getenv("HOOF_SEED"), NULL, 16));
+        printf("terrain seed=%08x hash=%08x\n", (unsigned)hoof_town_seed(), (unsigned)hoof_town_height_hash());
+    }
     hoof_park_prepare();
     f3_field_init();
     assert(uploads == F3T_COUNT);

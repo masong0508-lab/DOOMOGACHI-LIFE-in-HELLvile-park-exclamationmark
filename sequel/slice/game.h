@@ -17,5 +17,6 @@ void hoof_game_tick(uint32_t buttons);
 int hoof_game_needs_endpoint(void);
 void hoof_game_draw(int halfway);
 void hoof_game_frame(uint32_t buttons);
+void hoof_game_idle(int (*lines_left)(void));
 
 #endif

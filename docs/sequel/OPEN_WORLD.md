@@ -240,6 +240,53 @@ dips and banks of the town, so no two games share the same ground. The plan:
   on each). A sweep of seeds must pass the rules above: no step in a street beyond the slope limit,
   every building pad level, every story place at its authored height, every district reachable.
 
+#### 7.1 built (December 21, phase 3)
+
+- **Seed.** `HoofSlice.terrain_seed`, drawn (from the frame count) when a household that has
+  never walked into the town enters the field, and kept in the save from its first walk into the
+  town, under a new `HFXU` tag (HFXT with the four IDs packed one byte each and the seed after
+  them). A park-only record keeps its older tag byte for byte, so older cartridges and every
+  park-only save test read it as before; the park itself never changes. Households that walked
+  the town before landforms existed (HFXT, phase 2) keep seed 0, the authored ground. The
+  late-game fixture re-encodes to its original bytes.
+- **Generator** (`town.inc`, integer only). A corner cache (4 KB) rebuilt from the seed: a
+  chamfer distance to held ground (streets, paving, pads, water, void, the whole park), two
+  octaves of value noise on an 8- and 4-corner lattice, an amplitude blended between district
+  centres (Market Row 32, Ferry Lane 56, the Mere 88, East Fields 120 units), eased in over six
+  corners, whole steps of four units. `hoof_slice_ground` adds it, so walking, props and every
+  renderer follow the same hills. A new landform is built a row at a time (free cells, distance
+  seeds, two chamfer passes, the noise; flat until done) while the household is still in the
+  park: on the GBA in the wait before each flip that has more than 48 scanlines spare, elsewhere
+  two rows a tick. Loading a save builds it at once (about 0.2 s on the GBA, in the load).
+- **Rules, checked over 400 seeds** (`test_slice`): park, story anchors, streets, paving, pads
+  and water at authored height; worst step 28 units between neighbouring corners (about 24
+  degrees); highest hill 92 (Survey Wood's open ridge); every seed hilly; the same seed always
+  gives the same hash. Reference hashes since Survey Wood: seed 1 635286e8, c0ffee 833e7ab5,
+  12345678 e478704f; seed 0 (flat) 5b410b87.
+- **Cross-port hash.** Each port logs `Hoof: terrain seed=... hash=...`. Host, GBA, PS1, PS2
+  previews and the Dreamcast host test agree for every seed tried (d1308195, f6ed96f6, 565e0810,
+  4cf932c6, 99b27a1e, 4b90d777, c0ffee, 64c4b906).
+- **Renderers.** Software field: hill grass as one face per two-by-two block (a cell at a time
+  where a block mixes ground), far off only the shaded slopes; hedges split where heights
+  change; town hedgerows keep a tree every other cell; props and street trees stand on the hill.
+  field3d: hill cells shaped (PS2 two by two a cell; Dreamcast blocks of two cells), props and
+  trees on the hill, districts rebuilt when the landform changes; previews and the Dreamcast
+  host test run two seeds and fail if a pool fills.
+- **Worst seed** (4b90d777, the hilliest of 2,000): GBA every walking leg 29.8-30.0 drawn fps
+  except the east-gate approach at 28.9; PS1 30.00 on every leg; Dreamcast over 200 seeds the
+  largest district is 5,040 triangles (cap 5,200) and 194 objects (cap 240); PS2 largest 7,501
+  (cap 10,000). With Survey Wood on the worst seed: GBA East Fields approach 28.8, the walk
+  through the wood 28.1-30.0 (the first leg down from the gate 28.1), the hut and the street
+  into Ferry Lane 30.0; PS2 largest district 7,432; Dreamcast (200 seeds) largest 5,040
+  triangles and 193 objects.
+- **Survey Wood (2,1).** Woods south of East Fields (a gate in its south hedge) and east of
+  Ferry Lane (its street runs on through a gate): a gravel wood path from each, the SURVEY HUT
+  in a clearing, open ground on the ridge. HUD: WOOD PATH. The walk test enters it from the
+  fields and leaves into Ferry Lane.
+
+Not done in phase 3: the PS1 GTE field in per-district slots (it still draws the park and hands
+the town to the software field, which follows the hills); the river row.
+
 ### 7.2 Livelier and less like a tile editor (owner, December 21)
 
 The owner's note: the world should look less like a tile-based RPG Maker game. What gives that
