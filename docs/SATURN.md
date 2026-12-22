@@ -429,7 +429,7 @@ Each item says what the player sees, what it costs, and how it was checked.
 
 | Item | What the player sees | Cost | Checked |
 |---|---|---|---|
-| **First-person view on Jo Engine's 3D (`saturn/src/view3d_jo.c`)** | The game's 3D scenes (Hell Breaches, combat) drawn by the polygon chip through Jo Engine 2026.13's 3D pipeline: textured walls, floors, ceilings, a sky cylinder and sprites, in the game's own palette; the 2D HUD stays in front (NBG0 at priority 6 over the sprites at 5, its index 0 see-through) | The CPU lists up to 640 quads a frame; the software raycaster and its 120 KB clip table are gone. Measured in Yabause (emulator, not console): 15 to 17 fps walking the Vape Cellar, the same as the 2D-only title (10 fps), so the 2D software drawing is what limits speed now | Yabause: the Vape Cellar with the HUD, walking, shooting and taking hits (`docs/img/saturn/s5_jo3d_cellar.png`); not yet: light by area and distance, translucent sprites |
+| **First-person view on Jo Engine's 3D (`saturn/src/view3d_jo.c`)** | The game's 3D scenes (Hell Breaches, combat) drawn by the polygon chip through Jo Engine 2026.13's 3D pipeline: textured walls, floors, ceilings, a sky cylinder and sprites, in the game's own palette; the 2D HUD stays in front (NBG0 at priority 6 over the sprites at 5, its index 0 see-through) | The CPU lists up to 640 quads a frame; the software raycaster and its 120 KB clip table are gone. Measured in Yabause (emulator, not console): 15 to 17 fps walking the Vape Cellar, the same as the 2D-only title (10 fps), so the 2D software drawing is what limits speed now | Yabause: the Vape Cellar with the HUD, walking, shooting and taking hits (`docs/img/saturn/s5_jo3d_cellar.png`). Light as the raycaster: each quad takes its cell's light with the northwest key, a step per `view_dist*4` units darker (raycast.c `fade()`), through 4 dimmed copies of the palette (colormap levels 12, 9, 6, 3) in spare colour RAM. Doorways as the raycaster: lintels in the lower ceiling's texture, roofs seen from under the sky, and faces seen from behind left out (the VDP1 draws both sides, so a descending stair showed its risers from behind). Not yet: translucent sprites; the postfx palette tints reach only the frame's own palette, not the 4 light copies |
 | Frame copy by DMA (`saturn/src/fb.c`) | Nothing changes on screen | The CPU's DMA controller copies the rows to the VDP2; in the emulator about +0.5 fps | Yabause runs above |
 | Hardware screen effects (`saturn/src/postfx.c`) | Screen shakes, camera zoom-ins, flashes, fades and the palette looks (crayon prologue, sepia photos, hellify, the lilac fountain frame) all show. The software path skipped shakes, zooms and tints, and faded with a checker | Free per pixel: two VDP2 register writes, and 256 colour RAM writes only on the frames an effect changes | Yabause: the crayon prologue (`docs/img/saturn/s3_crayon.png`), the town untinted after it |
 | Story, Talk and help text from the disc (`TEXT.BIN`) | Nothing changes on screen | 485 KB of work RAM saved | Yabause run to HaHaland |
@@ -447,8 +447,7 @@ runner's `action_combat.txt` does), `SAT_FPS=1` shows the frames per second (cou
 left corner.
 
 Next items, in order: both CPUs on the 2D software drawing (`jo_core_split_rows()`: the title and menus are the slow
-part now), then light by area and distance in the 3D view (copies of the palette dimmed by the colormaps in spare
-colour RAM banks), then kept backdrops on a second VDP2 layer.
+part now), then the postfx tints on the 3D view's light palettes, then kept backdrops on a second VDP2 layer.
 
 ---
 

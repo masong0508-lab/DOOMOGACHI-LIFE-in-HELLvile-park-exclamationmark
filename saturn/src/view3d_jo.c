@@ -9,13 +9,16 @@
  *   sky      a cylinder of 8 quads far around the camera, each a 32-texel strip of the 256 x 96 sky (360 degrees)
  *   sprites  quads that face the camera, the image's own size and scale, feet on the ground
  *   colours  8-bit textures in the frame's own palette (VDP2 colour RAM), so a texel is the same colour as in 2D
+ *   light    as the raycaster: a quad's level is its cell's light less one step per `div` units of distance
+ *            (raycast.c fade()); the VDP1 can't shade a palette texel, so 4 more palettes in spare colour RAM hold the
+ *            game's palette through the colormaps of levels 12, 9, 6 and 3, and a quad takes the nearest
  *   HUD      the 2D frame (NBG0) stays in front: the view's rectangle is left transparent (index 0) in it, the 3D shows
  *            through, and what the core draws over the view afterwards (weapon, messages) covers the 3D
  *
  * Textures go to the VDP1 VRAM as Jo sprites the first time they are seen (64 x 64 = 4 KB each); sprite images too,
  * up to a limit after which they are all dropped and uploaded again as needed. World (x, y, z up) maps to Jo's axes
- * (X right, Y down, Z ahead, left handed) as (x, -z, -y). Not yet: light by sector and distance (palette banks),
- * translucent sprites, the third-person camera's own rules. */
+ * (X right, Y down, Z ahead, left handed) as (x, -z, -y). Not yet: translucent sprites, the palette tints of
+ * postfx.c on the light palettes, the third-person camera's own rules. */
 #include <jo/jo.h>
 #include "sat.h"
 #include "native.h"
@@ -23,6 +26,8 @@
 #include "doomo/textures.h"
 #include "doomo/fixmath.h"
 #include "doomo/doomo.h"
+#include "doomo/palette.h"
+#include "doomo/surface_light.h"
 
 #define MAXQ      640                     /* quads a frame (VDP1 commands: Jo's table holds more)           */
 #define VIEW_R    10                      /* cells around the camera                                         */
@@ -43,7 +48,46 @@ static int      ntex;
 static Tex      img[IMG_MAX];
 static int      nimg, img_first_id = -1;
 static uint8_t  strip[32 * SKY_H];        /* one sky strip while it is uploaded */
+static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
 static jo_camera cam;
+static const uint8_t bank_level[5] = { 15, 12, 9, 6, 3 };
+static int      bank_id[5];               /* jo palette ids: the frame's own, then the dimmed copies */
+static int      light_div, cur_light;
+static int      camx_, camy_;
+
+static void make_banks(void)
+{
+    int b, k;
+    bank_id[0] = sat_fb_palette_id();
+    for (b = 1; b < 5; b++) {
+        jo_palette p;
+        jo_create_palette(&p);
+        bank_id[b] = p.id;
+        for (k = 1; k < 256; k++) p.data[k - 1] = doomo_palette[doomo_colormap[bank_level[b]][k]];
+    }
+}
+
+/* the palette of light level l (0..15): the nearest of the 5 */
+static int bank_of(int l)
+{
+    int b, best = 0, bd = 99;
+    for (b = 0; b < 5; b++) {
+        int d = l - bank_level[b];
+        if (d < 0) d = -d;
+        if (d < bd) { bd = d; best = b; }
+    }
+    return bank_id[best];
+}
+
+/* the light of a quad centred at (x, y): its cell's light less a step per light_div units (raycast.c fade()) */
+static int light_at_dist(int light, int x, int y)
+{
+    int dx = x - camx_, dy = y - camy_, d;
+    if (dx < 0) dx = -dx;
+    if (dy < 0) dy = -dy;
+    d = dx > dy ? dx + dy / 2 : dy + dx / 2;
+    return clampi(light - d / light_div, 1, 15);
+}
 static int      ready;
 static uint32_t n_upload;
 
@@ -145,6 +189,7 @@ static void quad(const Tex *t, int x0, int y0, int z0, int x1, int y1, int z1, i
     polys[nq].vertices[3] = (unsigned short)(nq * 4 + 3);
     polys[nq].normal.x = polys[nq].normal.y = polys[nq].normal.z = 0;
     attrs[nq] = t->attr;
+    attrs[nq].color = (unsigned short)JO_MULT_BY_256(bank_of(light_at_dist(cur_light, (x0 + x2) / 2, (y0 + y2) / 2)));
     nq++;
 }
 
@@ -159,13 +204,32 @@ static void wall(const Tex *t, int ax, int ay, int bx, int by, int lo, int hi)
     }
 }
 
-static int clampi(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
+
+/* raycast.c's light_at() and roof_of() */
+static int light_at3(const DoomoMap *M, const DoomoCell *c)
+{
+    return clampi(c->light ? c->light : M->ambient ? M->ambient : 12, 0, 15);
+}
+
+static int roof_of3(const DoomoMap *M, int cx, int cy)
+{
+    static const int8_t nb[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+    int k, roof = 127;
+    for (k = 0; k < 4; k++) {
+        int nx = cx + nb[k][0], ny = cy + nb[k][1];
+        const DoomoCell *o;
+        if (nx < 0 || ny < 0 || nx >= M->w || ny >= M->h) continue;
+        o = &M->cells[ny * M->w + nx];
+        if (o->wall && o->ceil_h > o->floor_h && (roof == 127 || o->ceil_h > roof)) roof = o->ceil_h;
+    }
+    return roof;
+}
 
 void plat_view3d(const DoomoView3D *v)
 {
     const DoomoMap *M = v->map;
     int vx = v->vx, vy = v->vy, vw = v->vw, vh = v->vh, cx, cy, ccx, ccy, r, k;
-    int camx, camy, eye, plane, fov, deg;
+    int camx, camy, eye, plane, fov, deg, key = world_key_strength(M->ambient);
     fix16 dirx, diry;
     if (vx < 0) { vw += vx; vx = 0; }
     if (vy < 0) { vh += vy; vy = 0; }
@@ -176,7 +240,12 @@ void plat_view3d(const DoomoView3D *v)
     if (!M) return;
     if (!ready) {
         jo_3d_camera_init(&cam);
+        make_banks();
         ready = 1;
+    }
+    {
+        int vd = v->view_dist;
+        light_div = vd >= 4 && vd <= 32 ? vd * 4 : 128;
     }
     /* the window, its centre and the field of view of the raycaster (OPT_FOV: tan of half the angle) */
     fov = opt_get(OPT_FOV);
@@ -190,6 +259,8 @@ void plat_view3d(const DoomoView3D *v)
     diry = fx_sin(v->angle);
     camx = v->x >> 16;
     camy = v->y >> 16;
+    camx_ = camx;
+    camy_ = camy;
     eye = (v->z >> 16) + v->bob;
     cam.viewpoint[0] = v->x;
     cam.viewpoint[1] = -((jo_fixed)eye << 16);
@@ -200,7 +271,9 @@ void plat_view3d(const DoomoView3D *v)
     cam.z_angle = 0;
     jo_3d_camera_look_at(&cam);
 
-    /* the sky: 8 strips on a cylinder (360 degrees = 256 texels) */
+    /* the sky: 8 strips on a cylinder (360 degrees = 256 texels), never dimmed */
+    cur_light = 15;
+    light_div = 0x7fffffff;
     {
         const uint8_t *sky = sky_pixels(M->sky, v->time);
         for (k = 0; k < SKY_SEGS; k++) {
@@ -211,6 +284,10 @@ void plat_view3d(const DoomoView3D *v)
         }
     }
 
+    {
+        int vd = v->view_dist;
+        light_div = vd >= 4 && vd <= 32 ? vd * 4 : 128;
+    }
     /* the map: open cells within VIEW_R, in front of the camera */
     ccx = camx / DOOMO_CELL_UNITS;
     ccy = camy / DOOMO_CELL_UNITS;
@@ -219,7 +296,7 @@ void plat_view3d(const DoomoView3D *v)
         for (cx = ccx - r; cx <= ccx + r; cx++) {
             const DoomoCell *c;
             int x0 = cx * DOOMO_CELL_UNITS, y0 = cy * DOOMO_CELL_UNITS, x1 = x0 + DOOMO_CELL_UNITS, y1 = y0 + DOOMO_CELL_UNITS;
-            int fz, czv, sky, s;
+            int fz, czv, sky, s, base;
             int64_t ahead;
             if (cx < 0 || cy < 0 || cx >= M->w || cy >= M->h) continue;
             c = map_cell(M, cx, cy);
@@ -227,20 +304,27 @@ void plat_view3d(const DoomoView3D *v)
             /* behind the camera (with a cell of slack for the corners) */
             ahead = (int64_t)(x0 + 32 - camx) * dirx + (int64_t)(y0 + 32 - camy) * diry;
             if (ahead < -(int64_t)DOOMO_CELL_UNITS * 65536) continue;
+            cur_light = light_at3(M, c);
             fz = map_floor_z(M, cx, cy);
             czv = map_ceil_z(M, cx, cy);
             sky = c->ceil_tex == DOOMO_TEX_SKY;
-            if (c->floor_tex)
+            if (c->floor_tex && eye > fz)               /* faces seen from behind are left out (the VDP1 draws both sides) */
                 quad(texture((texture_pixels(c->floor_tex, v->time)), -1), x0, y0, fz, x1, y0, fz, x1, y1, fz,
                      x0, y1, fz);
-            if (!sky && c->ceil_tex)
+            if (!sky && c->ceil_tex && eye < czv)
                 quad(texture((texture_pixels(c->ceil_tex, v->time)), -1), x0, y0, czv, x1, y0, czv, x1, y1, czv,
                      x0, y1, czv);
-            /* the four sides: east, south, west, north (left and right as seen from inside this cell) */
+            /* the four sides: east, south, west, north (left and right as seen from inside this cell), as
+             * raycast.c draws a boundary met from this cell: the light is this cell's with the northwest key
+             * (east and south faces lighter, west and north darker), risers and lintels a step darker */
+            base = light_at3(M, c);
             for (s = 0; s < 4; s++) {
                 static const int8_t dx[4] = { 1, 0, -1, 0 }, dy[4] = { 0, 1, 0, -1 };
-                int nx = cx + dx[s], ny = cy + dy[s], ax, ay, bx, by, top = sky ? fz + 128 : czv;
+                int nx = cx + dx[s], ny = cy + dy[s], ax, ay, bx, by;
                 const DoomoCell *n = map_cell_safe(M, nx, ny);
+                int lit = base + (s == 0 ? key : s == 1 ? key - 1 : s == 2 ? -key : -key - 1);
+                if (s == 0 ? camx >= x1 : s == 1 ? camy >= y1 : s == 2 ? camx <= x0 : camy <= y0)
+                    continue;                                  /* the camera is behind this side */
                 switch (s) {
                 case 0:  ax = x1; ay = y0; bx = x1; by = y1; break;
                 case 1:  ax = x1; ay = y1; bx = x0; by = y1; break;
@@ -248,17 +332,31 @@ void plat_view3d(const DoomoView3D *v)
                 default: ax = x0; ay = y0; bx = x1; by = y0; break;
                 }
                 if (n->wall) {
-                    if (top < fz + 128 && sky) top = fz + 128;
+                    int top = czv;
+                    if (sky)                                   /* under the sky: the wall's own top, or 256 up */
+                        top = nx >= 0 && ny >= 0 && nx < M->w && ny < M->h && n->ceil_h > n->floor_h
+                                  ? map_ceil_z(M, nx, ny) : fz + 256;
+                    cur_light = lit;
                     wall(texture((texture_pixels(n->wall, v->time)), -1), ax, ay, bx, by, fz, top);
                 } else {
                     int nfz = map_floor_z(M, nx, ny), ncz = map_ceil_z(M, nx, ny);
-                    if (nfz > fz)                              /* a step up: its riser */
+                    int nsky = n->ceil_tex == DOOMO_TEX_SKY;
+                    cur_light = lit - 1;
+                    if (nfz > fz)                              /* a step up: its riser, in the next floor */
                         wall(texture((texture_pixels(n->floor_tex ? n->floor_tex : 1, v->time)), -1),
                              ax, ay, bx, by, fz, nfz);
-                    if (!sky && n->ceil_tex != DOOMO_TEX_SKY && ncz < czv && c->ceil_tex)   /* a lower ceiling */
-                        wall(texture((texture_pixels(c->ceil_tex, v->time)), -1), ax, ay, bx, by, ncz, czv);
+                    if (!nsky && n->ceil_tex && (sky || ncz < czv)) {   /* a lower ceiling: its lintel, in its ceiling */
+                        int ltop = czv;
+                        if (sky) {                             /* a roofed cell seen from under the sky */
+                            int roof = roof_of3(M, nx, ny);
+                            ltop = roof != 127 ? roof * DOOMO_HEIGHT_STEP : fz + 256;
+                            if (ltop < ncz) ltop = ncz;
+                        }
+                        wall(texture((texture_pixels(n->ceil_tex, v->time)), -1), ax, ay, bx, by, ncz, ltop);
+                    }
                 }
             }
+            cur_light = base;
         }
     }
 
@@ -277,6 +375,13 @@ void plat_view3d(const DoomoView3D *v)
         rx = (int)(((int64_t)-diry * w / 2) >> 16);      /* the camera's right, half the width */
         ry = (int)(((int64_t)dirx * w / 2) >> 16);
         if (b->flags & BB_FLIPX) { rx = -rx; ry = -ry; }
+        if (b->flags & BB_FULLBRIGHT) {
+            cur_light = 15;
+        } else {
+            int scx = bx / DOOMO_CELL_UNITS, scy = by / DOOMO_CELL_UNITS;
+            const DoomoCell *sc = map_cell_safe(M, scx, scy);
+            cur_light = clampi((sc->light ? sc->light : (M->ambient ? M->ambient : 12)) + b->light, 0, 15);
+        }
         quad(image(im), bx - rx, by - ry, bz + h, bx + rx, by + ry, bz + h, bx + rx, by + ry, bz, bx - rx, by - ry, bz);
     }
 
