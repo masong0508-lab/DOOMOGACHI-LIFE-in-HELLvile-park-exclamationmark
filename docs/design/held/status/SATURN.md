@@ -21,6 +21,12 @@ Update this file with every landing: what landed, the numbers, what is open.
   bank, Spanish table, story scripts and text packs, Talk bank, content packs), `test_lang.c` hangs. Host core tests
   2,156 passed, 0 failed. No GBA, PS1, PS2 or Dreamcast byte changed (only `native.h` and `xcheck.sh`, `core/Makefile`
   in the core tree).
+- **S3 started:** the language tables read right on a big-endian CPU (`tools/langpack.py` `LS()` words; main
+  70dbb88; little-endian bytes identical). Remaining big-endian families: story text packs, music bank, Talk bank,
+  content packs (docs/SATURN.md section 11 says how). Measured: the core's own PS1 switches alone
+  (`DOOMO_ICONS_RLE` and the others that need no platform code) save about 230 KB; the rest of the 3.3 MB needs the
+  PS1's build-side packing (`ps1/tools/packart.py`, `packmaps.py`, `ovl_plan.py`, `ovl_pack.py`) ported to the
+  Saturn build.
 - **Next up:** S3's memory work (packed art, maps, icons, SFX; overlays; LWRAM), and the big-endian fixes, family
   by family; then S2 (the title screen).
 - **Rules that hold:** no Saturn BIOS anywhere; the Jo Engine release is not committed; Jo Engine's own
