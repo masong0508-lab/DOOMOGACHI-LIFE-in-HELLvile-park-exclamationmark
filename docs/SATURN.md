@@ -467,7 +467,7 @@ by file). Every failure family reads a generated or packed blob as little-endian
 | Family | Failing tests (examples) | Blob |
 |---|---|---|
 | music | `music_t4_the_bank_is_well_formed`, `music_contract_bank_header`, all `audio_*` song tests, `beat_script_timing`, `silence_budget` | `doomo_mus_bank` (`core/gen/mus_data.c`, written by `tools/mmlc.py`), read as `MusBank` / `MusDirEnt` / `MusCue` structs (`mus_data.h`) beside explicit `mus_rd16()` reads |
-| languages | `lang_tables_valid`, `lang_spanish_*`, `creator_*searches*` | `core/gen/lang_tab_es.c` |
+| languages (**fixed**) | `lang_tables_valid`, `lang_spanish_*`, `creator_*searches*`; the `test_lang.c` hang | `core/gen/lang_tab_es.c`, `lang_res_es.c`: the strings are bytes packed into little-endian words. Fixed in `tools/langpack.py`: those words are written as `LS(0x...)`, which swaps them on a big-endian compiler and is nothing elsewhere (the GBA, PS1, PS2, Dreamcast and host bytes are identical). `test_lang.c` on s390x: 15 of 16 pass; the 16th, `lang_cache_matches_lookup`, checks a host-only detail of the native platform (which memory is read-only) that a static QEMU binary answers differently |
 | story scripts and text packs | `story_vm_*`, `textpack_*`, `story_ch12_*`, `story_ch34_*`, `side_a_*`, `side_b_*`, `story_full_playthrough_reaches_the_credits` | the story bytecode and text packs |
 | Talk | `talk_db_*`, `unknown_word_never_echoed_when_unsafe` | the Talk bank file (`TALK_en.BIN`, `core/tools/talkc.py`) |
 | content packs | `pack_opens_the_example_and_serves_it`, `e2_*`, `e9_*`, `mslot_*` | the E0 pack format (`pack.h`) |
