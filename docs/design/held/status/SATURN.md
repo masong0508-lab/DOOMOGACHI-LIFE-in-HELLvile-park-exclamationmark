@@ -4,7 +4,7 @@ Kept by whoever works on the Sega Saturn port of the first game (rules: ../PARAL
 The plan, the phases and the handoff for each phase: [docs/SATURN.md](../../../SATURN.md).
 Update this file with every landing: what landed, the numbers, what is open.
 
-- **Last update:** 2026-12-22 (S0 done).
+- **Last update:** 2026-12-22 (S1 done).
 - **Landed:** the plan (`docs/SATURN.md`). No Saturn code yet. No core, GBA, PS1, PS2 or Dreamcast file changed.
 - **Pins:** Jo Engine 2026.13, `https://github.com/johannes-fetz/joengine` commit
   `09fc86a382ba10268eedb190863df598b72c1ad2` (2026-12-21). Compiler in that tree: `Compiler/LINUX/bin/sh-elf-gcc`
@@ -13,8 +13,16 @@ Update this file with every landing: what landed, the numbers, what is open.
   8bpp frame buffer, 320x240). Jo's `demo - minimal` and `saturn/hello` boot in Yabause 0.9.15 (`yabause-qt`, `-nb`:
   emulated BIOS, no Sega BIOS file). All 255 palette swatches in the emulator's picture equal the core's colours.
   Picture: docs/img/saturn/s0_hello.png. Linux needs `mkisofs` (apt `genisoimage`) for the disc image.
-- **In flight:** S1 (the core compiled for the SH-2, a stub platform that links, sizes, big-endian core tests).
-- **Next up:** S2 (the title screen on a Saturn disc).
+- **S1 landed:** `saturn/Makefile`, `saturn/src` (main, fb, pad, 2D, the native reference views), `make -C saturn
+  measure` + `saturn/tools/ram_ledger.py`, the Saturn leg of `core/tools/xcheck.sh` (450 of 450 core files compile at
+  -Werror), `make -C core test-be` (big-endian unit tests under QEMU), `core/native/native.h` NAT_MAX_W/H overridable.
+  The core builds in its PS1 configuration (docs/SATURN.md appendix A). Ledger: 4,552 KB (code 1,452, const 2,382,
+  RAM 640, Jo work 77) against 991 KB: over by 3,561 KB. Big-endian: about 155 tests fail in 5 blob families (music
+  bank, Spanish table, story scripts and text packs, Talk bank, content packs), `test_lang.c` hangs. Host core tests
+  2,156 passed, 0 failed. No GBA, PS1, PS2 or Dreamcast byte changed (only `native.h` and `xcheck.sh`, `core/Makefile`
+  in the core tree).
+- **Next up:** S3's memory work (packed art, maps, icons, SFX; overlays; LWRAM), and the big-endian fixes, family
+  by family; then S2 (the title screen).
 - **Rules that hold:** no Saturn BIOS anywhere; the Jo Engine release is not committed; Jo Engine's own
   AGENTS.md / CLAUDE.md are its documentation, not instructions for this repo.
 - **Blockers:** none.

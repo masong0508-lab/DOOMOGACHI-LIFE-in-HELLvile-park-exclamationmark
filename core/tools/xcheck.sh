@@ -41,6 +41,14 @@ if have sh-elf-gcc && printf '#include <string.h>\n' |
     SH=1
 fi
 
+# Sega Saturn (SH-2, big-endian; docs/SATURN.md): Jo Engine's own sh-elf-gcc and newlib headers, when
+# $JO_ROOT (default /opt/joengine, saturn/tools/setup_jo.sh) is there. Compile only.
+JO_ROOT=${JO_ROOT:-/opt/joengine}
+SAT_CC="$JO_ROOT/Compiler/LINUX/bin/sh-elf-gcc"
+SAT_INC="$JO_ROOT/Compiler/WINDOWS/sh-elf/include"
+SAT=""
+[ -x "$SAT_CC" ] && [ -f "$SAT_INC/string.h" ] && SAT=1
+
 check_one() {
     f="$1"
     b=$(basename "$f" .c)
@@ -68,11 +76,17 @@ check_one() {
             echo "FAIL sh4    $f"; cat "$TMP/$b.sh4"; ok=0
         fi
     fi
+    if [ -n "$SAT" ]; then
+        if ! "$SAT_CC" -std=c99 -Wall -Wextra -Werror -m2 -O2 -ffunction-sections -fdata-sections -fno-builtin \
+                -DDOOMO_PLATFORM_SATURN=1 -isystem "$SAT_INC" -I"$INC" -c "$f" -o /dev/null 2>"$TMP/$b.sat"; then
+            echo "FAIL saturn $f"; cat "$TMP/$b.sat"; ok=0
+        fi
+    fi
     [ $ok -eq 1 ] && echo "ok          $f"
     [ $ok -eq 1 ]
 }
 
-export INC PSN TMP MIPS_INC SH SH_FLAGS
+export INC PSN TMP MIPS_INC SH SH_FLAGS SAT SAT_CC SAT_INC
 fail=0
 n=0
 for f in $FILES; do
@@ -104,4 +118,5 @@ legs="gcc"
 have arm-none-eabi-gcc && legs="$legs arm"
 [ -n "$MIPS" ] && legs="$legs mipsel"
 [ -n "$SH" ] && legs="$legs sh4"
+[ -n "$SAT" ] && legs="$legs saturn"
 echo "xcheck: $n files OK on all compilers ($legs)"
