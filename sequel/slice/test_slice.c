@@ -981,6 +981,17 @@ static void terrain_sweep(void)
     }
     printf("Hoof terrain: 400 seeds, worst corner step %d units, highest %d, %d hilly\n", worst_slope, top, hilly);
     CHECK(worst_slope <= 32 && hilly == 400);
+    /* The staged build gives the same landform, flat until it is done. */
+    hoof_town_set_seed(0xC0FFEEu);
+    uint32_t whole = hoof_town_height_hash();
+    hoof_town_set_seed(0);
+    hoof_town_begin_seed(0xC0FFEEu);
+    unsigned gen = hoof_town_terrain_generation(), calls = 0;
+    while (!hoof_town_terrain_step(4)) {
+        ++calls;
+        CHECK(hoof_town_relief(40 * 64, 4 * 64) == 0 && hoof_town_terrain_generation() == gen);
+    }
+    CHECK(hoof_town_height_hash() == whole && hoof_town_terrain_generation() == gen + 1 && calls > 10);
     static const uint32_t refs[] = {1u, 0xC0FFEEu, 0x12345678u};
     for (unsigned i = 0; i < 3; ++i) {
         hoof_town_set_seed(refs[i]);

@@ -347,18 +347,6 @@ static int terrain_noise(uint32_t seed, int cx, int cy, int shift)
 /* Grass, hedges, street trees and sand may rise, outside the park
  * (filled once a seed, row by row). */
 static uint8_t terrain_free[HOOF_TOWN_H][HOOF_TOWN_W];
-static void terrain_free_fill(void)
-{
-    char line[HOOF_TOWN_W];
-    for (int r = 0; r < HOOF_TOWN_H; ++r) {
-        hoof_town_row(0, r, HOOF_TOWN_W, line);
-        for (int c = 0; c < HOOF_TOWN_W; ++c) {
-            char t = line[c];
-            terrain_free[r][c] = (uint8_t)(!(c < HOOF_CHUNK_W && r < HOOF_CHUNK_H) &&
-                                           (t == '.' || t == '#' || t == 'T' || t == ','));
-        }
-    }
-}
 static int terrain_free_cell(int c, int r)
 {
     return c >= 0 && r >= 0 && c < HOOF_TOWN_W && r < HOOF_TOWN_H && terrain_free[r][c];
@@ -383,52 +371,103 @@ static int corner_amplitude(int cx, int cy)
     return (top * (256 - fy) + bottom * fy) >> 16;
 }
 
+/* The build runs in stages of a few rows (hoof_town_terrain_step), so a
+ * new story's landform costs no frame; until it is done the relief reads
+ * as flat. Stages: free cells, distance seeds, the two chamfer passes,
+ * the noise. */
+enum { BUILD_FREE, BUILD_SEEDS, BUILD_FORWARD, BUILD_BACKWARD, BUILD_HILLS, BUILD_DONE };
+static int build_stage = BUILD_DONE, build_row;
+static int terrain_ready = 1;
+
+static void build_rows(int stage, int from, int to)
+{
+    uint32_t seed = terrain_seed;
+    for (int i = from; i < to; ++i) {
+        if (stage == BUILD_FREE) {
+            if (i >= HOOF_TOWN_H) break;
+            char line[HOOF_TOWN_W];
+            hoof_town_row(0, i, HOOF_TOWN_W, line);
+            for (int c = 0; c < HOOF_TOWN_W; ++c) {
+                char t = line[c];
+                terrain_free[i][c] = (uint8_t)(!(c < HOOF_CHUNK_W && i < HOOF_CHUNK_H) &&
+                                               (t == '.' || t == '#' || t == 'T' || t == ','));
+            }
+        } else if (stage == BUILD_SEEDS) {
+            int cy = i;
+            for (int cx = 0; cx < RELIEF_W; ++cx)
+                relief[cy][cx] = (int8_t)(seed && terrain_free_cell(cx - 1, cy - 1) && terrain_free_cell(cx, cy - 1) &&
+                                          terrain_free_cell(cx - 1, cy) && terrain_free_cell(cx, cy) ? RELIEF_EASE : 0);
+        } else if (stage == BUILD_FORWARD) {
+            int cy = i;
+            for (int cx = 0; cx < RELIEF_W; ++cx) {
+                int d = relief[cy][cx];
+                if (cx && relief[cy][cx - 1] + 1 < d) d = relief[cy][cx - 1] + 1;
+                if (cy) for (int k = -1; k <= 1; ++k)
+                    if (cx + k >= 0 && cx + k < RELIEF_W && relief[cy - 1][cx + k] + 1 < d) d = relief[cy - 1][cx + k] + 1;
+                relief[cy][cx] = (int8_t)d;
+            }
+        } else if (stage == BUILD_BACKWARD) {
+            int cy = RELIEF_H - 1 - i;
+            for (int cx = RELIEF_W - 1; cx >= 0; --cx) {
+                int d = relief[cy][cx];
+                if (cx + 1 < RELIEF_W && relief[cy][cx + 1] + 1 < d) d = relief[cy][cx + 1] + 1;
+                if (cy + 1 < RELIEF_H) for (int k = -1; k <= 1; ++k)
+                    if (cx + k >= 0 && cx + k < RELIEF_W && relief[cy + 1][cx + k] + 1 < d) d = relief[cy + 1][cx + k] + 1;
+                relief[cy][cx] = (int8_t)d;
+            }
+        } else if (stage == BUILD_HILLS) {
+            /* Two octaves of noise, scaled by the district blend, eased in
+             * linearly from held ground; whole steps of four units. */
+            int cy = i;
+            for (int cx = 0; cx < RELIEF_W; ++cx) {
+                int d = relief[cy][cx];
+                if (!d) continue;
+                int n = (terrain_noise(seed, cx, cy, RELIEF_LATTICE_SHIFT) * 3 +
+                         terrain_noise(seed ^ 0x5bd1e995u, cx, cy, RELIEF_LATTICE_SHIFT - 1)) / 4;
+                int h = corner_amplitude(cx, cy) * n / 255 * d / RELIEF_EASE;
+                relief[cy][cx] = (int8_t)(h & ~3);
+            }
+        }
+    }
+}
+
+int hoof_town_terrain_step(int rows)
+{
+    while (build_stage != BUILD_DONE && rows > 0) {
+        int count = build_stage == BUILD_FREE ? HOOF_TOWN_H : RELIEF_H;
+        int n = count - build_row < rows ? count - build_row : rows;
+        build_rows(build_stage, build_row, build_row + n);
+        build_row += n; rows -= n;
+        if (build_row >= count) { ++build_stage; build_row = 0; }
+        if (build_stage == BUILD_DONE) { terrain_ready = 1; ++terrain_generation; }
+    }
+    return build_stage == BUILD_DONE;
+}
+
+void hoof_town_begin_seed(uint32_t seed)
+{
+    if (seed == terrain_seed && terrain_generation > 1 && build_stage == BUILD_DONE) return;
+    terrain_seed = seed;
+    if (!seed) {
+        memset(relief, 0, sizeof relief);
+        build_stage = BUILD_DONE; terrain_ready = 1; ++terrain_generation;
+        return;
+    }
+    terrain_ready = 0;
+    build_stage = BUILD_FREE; build_row = 0;
+}
+
 void hoof_town_set_seed(uint32_t seed)
 {
-    if (seed == terrain_seed && terrain_generation > 1) return;
-    terrain_seed = seed;
-    if (seed) terrain_free_fill();
-    /* Distance (in corners, up to RELIEF_EASE) from each corner to ground
-     * that holds its height: a two-pass chamfer over the corner grid. */
-    for (int cy = 0; cy < RELIEF_H; ++cy)
-        for (int cx = 0; cx < RELIEF_W; ++cx)
-            relief[cy][cx] = (int8_t)(seed && terrain_free_cell(cx - 1, cy - 1) && terrain_free_cell(cx, cy - 1) &&
-                                      terrain_free_cell(cx - 1, cy) && terrain_free_cell(cx, cy) ? RELIEF_EASE : 0);
-    for (int cy = 0; cy < RELIEF_H; ++cy)
-        for (int cx = 0; cx < RELIEF_W; ++cx) {
-            int d = relief[cy][cx];
-            if (cx && relief[cy][cx - 1] + 1 < d) d = relief[cy][cx - 1] + 1;
-            if (cy) for (int k = -1; k <= 1; ++k)
-                if (cx + k >= 0 && cx + k < RELIEF_W && relief[cy - 1][cx + k] + 1 < d) d = relief[cy - 1][cx + k] + 1;
-            relief[cy][cx] = (int8_t)d;
-        }
-    for (int cy = RELIEF_H - 1; cy >= 0; --cy)
-        for (int cx = RELIEF_W - 1; cx >= 0; --cx) {
-            int d = relief[cy][cx];
-            if (cx + 1 < RELIEF_W && relief[cy][cx + 1] + 1 < d) d = relief[cy][cx + 1] + 1;
-            if (cy + 1 < RELIEF_H) for (int k = -1; k <= 1; ++k)
-                if (cx + k >= 0 && cx + k < RELIEF_W && relief[cy + 1][cx + k] + 1 < d) d = relief[cy + 1][cx + k] + 1;
-            relief[cy][cx] = (int8_t)d;
-        }
-    /* Hills: two octaves of noise, scaled by the district blend, eased in
-     * linearly from held ground; whole steps of four units. */
-    for (int cy = 0; cy < RELIEF_H; ++cy)
-        for (int cx = 0; cx < RELIEF_W; ++cx) {
-            int d = relief[cy][cx];
-            if (!d) continue;
-            int n = (terrain_noise(seed, cx, cy, RELIEF_LATTICE_SHIFT) * 3 +
-                     terrain_noise(seed ^ 0x5bd1e995u, cx, cy, RELIEF_LATTICE_SHIFT - 1)) / 4;
-            int h = corner_amplitude(cx, cy) * n / 255 * d / RELIEF_EASE;
-            relief[cy][cx] = (int8_t)(h & ~3);
-        }
-    ++terrain_generation;
+    hoof_town_begin_seed(seed);
+    hoof_town_terrain_step(1 << 20);
 }
 uint32_t hoof_town_seed(void) { return terrain_seed; }
 unsigned hoof_town_terrain_generation(void) { return terrain_generation; }
 
 int hoof_town_relief(int x, int y)
 {
-    if (!terrain_seed || x < 0 || y < 0 || x >= HOOF_TOWN_W * HOOF_TOWN_CELL || y >= HOOF_TOWN_H * HOOF_TOWN_CELL)
+    if (!terrain_seed || !terrain_ready || x < 0 || y < 0 || x >= HOOF_TOWN_W * HOOF_TOWN_CELL || y >= HOOF_TOWN_H * HOOF_TOWN_CELL)
         return 0;
     int cx = x >> 6, cy = y >> 6, fx = x & 63, fy = y & 63;
     int a = relief[cy][cx], b = relief[cy][cx + 1], c = relief[cy + 1][cx], d = relief[cy + 1][cx + 1];

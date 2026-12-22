@@ -2141,7 +2141,9 @@ static void new_terrain(void)
     uint32_t t = (uint32_t)hoof_platform_ticks() * 0x9E3779B1u ^ (uint32_t)stride * 0x85EBCA77u;
     t ^= t >> 16; t *= 0x7feb352du; t ^= t >> 15;
     game.terrain_seed = t ? t : 1u;
-    apply_terrain();
+    /* Built a few rows a tick (the walker starts in the park, which the
+     * landform never touches), so entering costs no frame. */
+    hoof_town_begin_seed(game.terrain_seed);
 }
 
 static void load(void)
@@ -2294,6 +2296,15 @@ void hoof_game_sample(uint32_t buttons)
 
 void hoof_game_tick(uint32_t buttons)
 {
+    /* A new landform finishes two rows a tick (about five seconds), then is logged. */
+    if (hoof_town_terrain_step(2)) {
+        static unsigned logged;
+        if (logged != hoof_town_terrain_generation() && game.terrain_seed) {
+            logged = hoof_town_terrain_generation();
+            hoof_platform_logf("Hoof: terrain seed=%08x hash=%08x", (unsigned)game.terrain_seed,
+                               (unsigned)hoof_town_height_hash());
+        }
+    }
 #if defined(DOOMO_PLATFORM_PS2) && defined(DOOMO_HOOF_SLICE)
     hoof_park_ps2_tick();
 #endif

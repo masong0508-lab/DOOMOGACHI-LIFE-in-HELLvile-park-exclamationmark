@@ -78,6 +78,10 @@ enum { HOOF_LAKE_SURFACE = -6, HOOF_LAKE_BED = -18 };
  * bumps the generation, so renderers know to rebuild their ground.
  * hoof_slice_ground includes the relief. */
 void hoof_town_set_seed(uint32_t seed);
+/* The same, built a few rows a call (the relief reads flat until done,
+ * then the generation bumps). Returns 1 once the landform is ready. */
+void hoof_town_begin_seed(uint32_t seed);
+int hoof_town_terrain_step(int rows);
 uint32_t hoof_town_seed(void);
 unsigned hoof_town_terrain_generation(void);
 int hoof_town_relief(int x, int y);       /* units above the authored ground */
