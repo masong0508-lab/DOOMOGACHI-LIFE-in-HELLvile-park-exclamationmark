@@ -259,11 +259,21 @@ def build(strings):
 
 def c_table(sym, data, what):
     words = [int.from_bytes(data[i:i + 4], "little") for i in range(0, len(data), 4)]
+    strings_word = words[3] // 4          # [3]: the byte offset of the first string (lang.h)
+    # The header, buckets, keys and offsets are numbers: right in either byte order. The strings are bytes packed
+    # into words in little-endian order, so a big-endian CPU (the Saturn, docs/SATURN.md section 11) needs those
+    # words swapped: LS() does it at compile time and is nothing on the little-endian ports.
     out = ["/* %s - do not edit. */\n" % GEN_NOTE,
            "/* %s: %d strings, %d bytes (format LNG2: doomo/lang.h) */\n" % (what, words[1], len(data)),
-           '#include "doomo/types.h"\n\nconst uint32_t %s[%d] = {\n' % (sym, len(words))]
+           '#include "doomo/types.h"\n\n',
+           "#ifndef LS\n"
+           "#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__\n"
+           "#define LS(w) ((((w) >> 24) & 0xFFu) | (((w) >> 8) & 0xFF00u) | (((w) & 0xFF00u) << 8) | ((w) << 24))\n"
+           "#else\n#define LS(w) (w)\n#endif\n#endif\n\n",
+           "const uint32_t %s[%d] = {\n" % (sym, len(words))]
+    fmt = lambda i: ("LS(0x%08Xu)" if i >= strings_word else "0x%08Xu") % words[i]
     for i in range(0, len(words), 6):
-        out.append("    " + ", ".join("0x%08Xu" % w for w in words[i:i + 6]) + ",\n")
+        out.append("    " + ", ".join(fmt(j) for j in range(i, min(i + 6, len(words)))) + ",\n")
     out.append("};\n")
     return "".join(out)
 
