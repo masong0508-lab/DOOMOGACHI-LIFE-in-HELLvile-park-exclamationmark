@@ -5,8 +5,13 @@
 
 #include "doomo/doomo.h"
 
+/* (Saturn) a console build of these renderers may set a smaller maximum before including this file */
+#ifndef NAT_MAX_W
 #define NAT_MAX_W 640
+#endif
+#ifndef NAT_MAX_H
 #define NAT_MAX_H 480
+#endif
 
 /* the 8bpp framebuffer (row-major, nat_w * nat_h) */
 extern uint8_t nat_fb[NAT_MAX_W * NAT_MAX_H];

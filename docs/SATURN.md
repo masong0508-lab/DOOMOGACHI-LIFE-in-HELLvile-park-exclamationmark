@@ -1,7 +1,10 @@
 # Sega Saturn port of the first game (plan)
 
-Status: **S0 done** (2026-12-22): Jo Engine builds here and its discs boot in a BIOS-free emulator; `saturn/hello`
-shows the game's palette and font ([picture](img/saturn/s0_hello.png)). Next: S1. The first game is
+Status (2026-12-22): **S0 done**: Jo Engine builds here and its discs boot in a BIOS-free emulator; `saturn/hello`
+shows the game's palette and font ([picture](img/saturn/s0_hello.png)). **S1 done**: the whole game compiles and links
+for the Saturn (`make -C saturn measure`), and the sizes are measured: 4.5 MB against 991 KB of room for the boot
+image. The big-endian test found the little-endian data (section 11). **Next: S3's memory work, then S2's first
+picture** (the title screen cannot show before the program fits). The first game is
 *BOREagotchi TIME! in HELLVILE PARK...* (the code keeps the `doomo` names). The
 sequel (Hoof) is not part of this plan.
 
@@ -456,6 +459,25 @@ Checklist for S1:
 7. The two caches: data the master writes and the slave reads must be read
    through the cache-through address or purged (`JO_SHARED()`,
    `jo_cpu_cache_purge()`; `jo_core_split_rows()` handles its own data).
+**S1 result of check 1 (2026-12-22):** `make -C core test-be` builds the unit tests for s390x (a big-endian 64-bit
+CPU; 32-bit MIPS cannot build the host-only `furngen` test, which uses `__int128`) and runs them under QEMU. About
+1,950 tests pass and about 155 fail, and `test_lang.c` hangs after `lang_tables_valid` (so the run was finished file
+by file). Every failure family reads a generated or packed blob as little-endian structs or words:
+
+| Family | Failing tests (examples) | Blob |
+|---|---|---|
+| music | `music_t4_the_bank_is_well_formed`, `music_contract_bank_header`, all `audio_*` song tests, `beat_script_timing`, `silence_budget` | `doomo_mus_bank` (`core/gen/mus_data.c`, written by `tools/mmlc.py`), read as `MusBank` / `MusDirEnt` / `MusCue` structs (`mus_data.h`) beside explicit `mus_rd16()` reads |
+| languages | `lang_tables_valid`, `lang_spanish_*`, `creator_*searches*` | `core/gen/lang_tab_es.c` |
+| story scripts and text packs | `story_vm_*`, `textpack_*`, `story_ch12_*`, `story_ch34_*`, `side_a_*`, `side_b_*`, `story_full_playthrough_reaches_the_credits` | the story bytecode and text packs |
+| Talk | `talk_db_*`, `unknown_word_never_echoed_when_unsafe` | the Talk bank file (`TALK_en.BIN`, `core/tools/talkc.py`) |
+| content packs | `pack_opens_the_example_and_serves_it`, `e2_*`, `e9_*`, `mslot_*` | the E0 pack format (`pack.h`) |
+| pictures and runs that depend on the above | `portrait_classic_golden`, `part_scripts_pass_the_shape_gate`, `concert_stage_frames_match_the_golden`, `home_visit_determinism`, `sim_x4_*`, `ow_npc_update_exact_trace` | follow-on (they replay music or story data); re-check after the fixes |
+
+The fix belongs in S3, family by family: either the readers use explicit byte reads (as `mus_rd16()` already does),
+or the generator writes the target's byte order and the C file picks it with `__BYTE_ORDER__` (no byte changes on
+the little-endian ports). Each family is done when its tests pass in `make -C core test-be TEST_BE_FILTER=...` and
+`make -C core test` stays green.
+
 8. PS1-only choices in the core: there are about 173 `DOOMO_PLATFORM_PS1`
    conditionals in 81 files (`grep -rn 'DOOMO_PLATFORM_PS1\b' core`). Most are
    about the 320x240 screen or the 2 MB RAM, and the Saturn wants the same
@@ -546,9 +568,9 @@ Each phase ends with something that runs and a check that proves it.
 | **S8** Saves | backup RAM saves, config record, cartridge if present | save, power off, load: same world (fingerprint); full-memory message works |
 | **S9** Speed and release | draw list on both CPUs, VDP2 layers for kept backdrops, speed tour at 30 | speed tour table in this file; CI builds the disc; README and ROADMAP updated |
 
-Order: S0 to S3 in order. After S3, S4 to S8 can run side by side on
-different machines (they touch different `saturn/src` files; see the file
-owners in section 15).
+Order: S0, S1, then **S3's memory work before S2's picture** (S1 measured why: the program is 4.5 MB and the boot
+image has 991 KB). After S3, S4 to S8 can run side by side on different machines (they touch different `saturn/src`
+files; see the file owners in section 15).
 
 ---
 
@@ -694,6 +716,42 @@ Checks: the link succeeds (or the size report says exactly what is over);
 `test-be` ends "N passed, 0 failed"; `resident_fingerprint` equal on both
 byte orders; the ledger table is in `status/SATURN.md`; GBA sizes and core
 tests unchanged.
+
+**S1 result (2026-12-22, done).** What was built, and what it found:
+
+- `saturn/Makefile`: Jo Engine's makefile does the link and the disc; the core is compiled into `saturn/build/core`
+  (-Os, like the PS1) and linked as objects. `saturn/src`: `main.c` (boot, the 30 Hz loop), `fb.c` (palette to colour
+  RAM, the 320x240 8bpp frame copied to the VDP2 NBG0 bitmap), `pad.c` (section 10's mapping), `plat_saturn.c` (the
+  2D calls as the native platform draws them, saves and sound as clean placeholders), `views.c` (the native
+  reference `plat_overworld` and `plat_view3d`, unchanged). The core's weak defaults cover every other `plat_*`: the
+  link reports no undefined symbol.
+- **The core builds in its PS1 configuration** (`-DDOOMO_PLATFORM_PS1=1 -DDOOMO_PLATFORM_SATURN=1`). Appendix A.
+- `core/native/native.h`: `NAT_MAX_W` / `NAT_MAX_H` can be set smaller by a console build (the host is unchanged).
+- `core/tools/xcheck.sh` has a Saturn leg (Jo's sh-elf-gcc, `-m2`, `-Werror`): **all 450 core files compile**.
+- `make -C saturn measure` links with Jo's linker script minus its size check and prints the RAM ledger
+  (`saturn/tools/ram_ledger.py`). `make -C saturn` (the disc) stops with Jo's "Program too big" until S3.
+- `make -C core test-be`: the unit tests on a big-endian CPU (s390x under QEMU). Results in section 11.
+
+The RAM ledger on main at S1 (everything resident, nothing packed yet):
+
+| Section | Size |
+|---|---|
+| `.text` (code) | 1,452 KB |
+| `.rodata` (const data) | 2,382 KB |
+| `.data` | 1 KB |
+| `.bss` | 640 KB |
+| Jo Engine work area | 77 KB |
+| **total** | **4,552 KB, over the 991 KB of high work RAM by 3,561 KB** |
+
+Biggest const data: `art_data` 817 KB, `part_icons_data` 303 KB, `roster_data` 135 KB, `lang_tab_es` 126 KB, the
+town and level maps about 30 KB each (about 300 KB), `sfx_data` 47 KB, `furn_data` 47 KB. Biggest RAM: the engine and
+the Saturn layer about 376 KB together (link-time-optimised, so not split by file in the map; the 75 KB frame and the
+raycaster's tables are in it), `town` 88 KB, `ui_raster` 35 KB, `map` 32 KB.
+
+What S3 must do with these numbers (the PS1 does the same, see `docs/PS1.md`): the art, maps, part icons and SFX as
+packed disc data (`DOOMO_PACKED_ART`, `DOOMO_PACKED_MAPS`, `DOOMO_ICONS_RLE`, `DOOMO_PARTS_VM`, `DOOMO_SFX_ON_DISC`;
+the Saturn's sound RAM can hold what the PS1 keeps in SPU RAM), the scene code in overlay groups
+(`DOOMO_OVERLAYS`), the Spanish table on the disc, and the low work RAM for the packed data and the cold code.
 
 ### S2: first real picture
 
@@ -913,5 +971,21 @@ frame); CI `saturn.yml` builds the disc and runs the boot and family tests;
 
 ## Appendix A: PS1 conditionals and the Saturn
 
-Filled in S1. One row per `DOOMO_PLATFORM_PS1` conditional in `core/`: file,
-line, what it chooses, the Saturn decision, why.
+**Decision (S1):** the Saturn compiles the core with `DOOMO_PLATFORM_PS1` defined as well as
+`DOOMO_PLATFORM_SATURN`. The core has 173 PS1 conditionals in 81 files. Nearly all of them trim content or tables to fit
+the PS1's 2 MB, or pick the 320x240 layouts, and the Saturn has the same 2 MB and the same screen. Taking the PS1's side
+of every one keeps the Saturn's content equal to the PS1's, and needs no edit in 81 files that other streams own.
+
+Measured effect: with the PS1 configuration the link is 4,552 KB; without it, 5,627 KB.
+
+Known exceptions, where a Saturn check must come first (`#if defined(DOOMO_PLATFORM_SATURN)` before the PS1 one):
+
+| Where | Why | When |
+|---|---|---|
+| `core/src/input.c` `input_pad()`, `pad_names` | the PS1 names (L1, R1, Square, Triangle) are wrong on a Saturn pad: add `PAD_SATURN` (A B C X Y Z L R). Adding a pad also needs a row in `core/src/fp_options.c` (`help_controls`, `help_turn`, `help_camera`) and in `core/native/runner_main.c` (`pads[]`, `--pad saturn`) | S2 |
+| `core/include/doomo/save_budget.h`, `save.h` | the PS1's card budgets; the Saturn's backup RAM is smaller (section 9) | S8 |
+| `core/include/doomo/talk.h`, `song.h`, `song_ext.h` | sizes picked for the PS1's SPU and RAM; keep them unless S7 measures otherwise | S7 |
+| anything that calls PS1-only platform hooks | none found: the link of S1 has no undefined symbol | - |
+
+The core's own PS1 build compiles the core without `-Werror` (the PS1 configuration has unused-variable warnings),
+so `saturn/Makefile` does too; `xcheck.sh`'s Saturn leg keeps `-Werror` on the plain Saturn configuration.

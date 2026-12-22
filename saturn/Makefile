@@ -1,0 +1,57 @@
+# saturn/Makefile - the Sega Saturn build of the first game (docs/SATURN.md). Owner: saturn.
+#
+#   make -C saturn -j4          game.elf + game.map, the disc (game.cue + game.bin) and cd/0.bin
+#   make -C saturn sizes        the RAM ledger (tools/ram_ledger.py on game.map)
+#   make -C saturn clean
+#
+# Jo Engine 2026.13 must be in $(JO_ROOT) (sh tools/setup_jo.sh). The core is compiled here into build/core
+# (plain C99, -Os, like the PS1's core) and linked as objects (never an archive: the core's weak placeholders
+# must be overridden). saturn/src is compiled by Jo Engine's makefile, which knows its defines.
+JO_ROOT ?= /opt/joengine
+ROOT := $(abspath ..)
+SAT := $(abspath .)
+BUILD := $(SAT)/build
+
+include $(ROOT)/core/sources.mk
+
+SH_CC := $(JO_ROOT)/Compiler/LINUX/bin/sh-elf-gcc
+NEWLIB_INC := $(JO_ROOT)/Compiler/WINDOWS/sh-elf/include
+SAT_DEFS := -DDOOMO_PLATFORM_SATURN=1 -DDOOMO_PLATFORM_PS1=1
+CORE_CFLAGS := -m2 -std=c99 -Os -Wall -Wextra -ffunction-sections -fdata-sections -fno-builtin \
+               -fno-strict-aliasing -isystem $(NEWLIB_INC) -I$(CORE_INC) $(SAT_DEFS)
+CORE_OBJS := $(patsubst $(DOOMO_CORE)/%.c,$(BUILD)/core/%.o,$(CORE_SRCS))
+
+$(BUILD)/core/%.o: $(DOOMO_CORE)/%.c
+	@mkdir -p $(dir $@)
+	$(SH_CC) $(CORE_CFLAGS) -c $< -o $@
+
+# ---- Jo Engine's settings (Compiler/COMMON/jo_engine_makefile reads them) ----
+JO_COMPILE_WITH_VIDEO_MODULE = 0
+JO_COMPILE_WITH_3D_MODULE = 0
+JO_COMPILE_USING_SGL = 0
+JO_FRAMERATE = 2
+JO_DEBUG = 1
+JO_GLOBAL_MEMORY_SIZE_FOR_MALLOC = 16384
+JO_GAME_TITLE = BOREAGOTCHI TIME
+JO_GAME_VERSION = V0.010
+SRCS = $(sort $(wildcard $(SAT)/src/*.c))
+_CCFLAGS += -I$(CORE_INC) -I$(ROOT)/core/native -DNAT_MAX_W=320 -DNAT_MAX_H=240 $(SAT_DEFS)
+LIBS += $(CORE_OBJS)
+JO_ENGINE_SRC_DIR = $(JO_ROOT)/jo_engine
+COMPILER_DIR = $(JO_ROOT)/Compiler
+# Jo's makefile names its own file "makefile"; this one is "Makefile" (set before the include: rules read it there)
+override MAKEFILE = Makefile
+include $(COMPILER_DIR)/COMMON/jo_engine_makefile
+
+game.elf: $(CORE_OBJS)
+
+# The RAM ledger. Until the program fits (S3: data and scene code from the disc), Jo's linker script stops the link
+# with "Program too big"; `make measure` links with a copy of it without that check, only to read the map.
+.PHONY: sizes measure
+sizes: game.elf
+	python3 -I $(SAT)/tools/ram_ledger.py game.map
+measure: $(CORE_OBJS)
+	@mkdir -p $(BUILD)
+	sed '/^ASSERT(__jo_work_end/d' $(JO_ROOT)/Compiler/COMMON/jo.linker > $(BUILD)/measure.linker
+	$(MAKE) game.elf LDFILE=$(BUILD)/measure.linker
+	-python3 -I $(SAT)/tools/ram_ledger.py game.map

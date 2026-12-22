@@ -77,7 +77,7 @@ PLAT_OBJS   := $(call obj,$(NATIVE_PLAT))
 MAIN_OBJ    := $(call obj,$(NATIVE_MAIN))
 TEST_OBJS   := $(call obj,$(TEST_SRCS))
 
-.PHONY: all lib runner test unit scripts journeys gen check-gen xcheck sizes clean story-check talk talk-check parts-check part-icons-sheet portrait-sheet levelcheck leveltext mapc-check
+.PHONY: test-be all lib runner test unit scripts journeys gen check-gen xcheck sizes clean story-check talk talk-check parts-check part-icons-sheet portrait-sheet levelcheck leveltext mapc-check
 .DEFAULT_GOAL := runner
 
 all: runner $(BUILD)/tests
@@ -384,3 +384,12 @@ clean:
 	rm -rf $(BUILD)
 
 -include $(shell find $(BUILD)/obj -name '*.d' 2>/dev/null)
+
+# --- Saturn S1 (docs/SATURN.md section 11): the unit tests on a big-endian CPU (s390x under user-mode QEMU:
+# apt gcc-s390x-linux-gnu libc6-dev-s390x-cross qemu-user). Every console before the Saturn is little-endian;
+# this finds what reads bytes with a cast. TEST_BE_FILTER=name runs one test file or name. ---
+test-be:
+	$(MAKE) BUILD=$(BUILD)-be OPT="-O2 -Wno-error" CC="s390x-linux-gnu-gcc -static" $(BUILD)-be/tests \
+		$(BUILD)-be/talk/TALK_en.BIN $(BUILD)-be/talk/TALK_gentest.BIN
+	@mkdir -p $(BUILD)-be/testtmp
+	qemu-s390x $(BUILD)-be/tests --golden $(CORE)/tests/golden --tmp $(BUILD)-be/testtmp $(TEST_BE_FILTER)
