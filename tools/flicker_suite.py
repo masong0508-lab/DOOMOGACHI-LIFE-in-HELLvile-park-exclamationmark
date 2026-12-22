@@ -54,6 +54,14 @@ HOOF_SCENES = [
          idle=240, walk=['hold RIGHT 96', 'hold UP 128', 'hold LEFT 60', 'hold DOWN 60', 'wait 30'],
          # the HUD bands; walking is a perspective view (no whole-picture scroll to follow): reported
          allow=['0,0,240,16', '0,118,240,42'], gate=(True, False)),
+    # The town's street crowd (docs/sequel/OPEN_WORLD.md 7.2): Market Row's high street at its
+    # busiest, and the Mere promenade with the ferry crew; residents walk while the player stands.
+    dict(name='hoof_high_street', setup=HOOF_BOOT + ['hold RIGHT 528', 'wait 30'],
+         idle=240, walk=['hold LEFT 96', 'hold RIGHT 96', 'hold UP 64', 'hold DOWN 64', 'wait 30'],
+         allow=['0,0,240,16', '0,118,240,42'], gate=(True, False)),
+    dict(name='hoof_promenade', setup=HOOF_BOOT + ['hold RIGHT 160', 'hold DOWN 288', 'wait 30'],
+         idle=240, walk=['hold RIGHT 96', 'hold LEFT 96', 'wait 30'],
+         allow=['0,0,240,16', '0,118,240,42'], gate=(True, False)),
 ]
 
 

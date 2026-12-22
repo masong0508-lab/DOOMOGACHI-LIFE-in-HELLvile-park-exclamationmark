@@ -856,21 +856,15 @@ static void skyline_cards(int dusk)
 {
     if (hoof_life_weather() == HOOF_WEATHER_FOG) return;   /* lost in the mist */
     int base = TOP + sky_drop + SKY_ROWS - 1, roof_top = TOP + sky_drop + 1;
-    enum { KITS = 32 };
-    static struct { int16_t x0, x1, y1; } card[KITS];
-    static unsigned cards;
-    if (!cards) for (unsigned i = 0; i < hoof_town_kit_count() && i < KITS; ++i) {
-        int x0, x1, y0, y1;
-        hoof_kit_box(hoof_town_kit(i), &x0, &x1, &y0, &y1);
-        card[i].x0 = (int16_t)x0; card[i].x1 = (int16_t)x1; card[i].y1 = (int16_t)y1;
-        cards = i + 1;
-    }
-    for (unsigned i = 0; i < cards; ++i) {
-        int depth = camera_y - card[i].y1;
-        if (depth <= FAR_Z + 40 || depth > 2800) continue;
+    /* Kit boxes straight from the ROM table (town.h's insets; no copy in RAM). */
+    for (unsigned i = 0; i < hoof_town_kit_count(); ++i) {
         const HoofKit *k = hoof_town_kit(i);
+        int y1 = (k->row + k->d) * CELL - HOOF_KIT_INSET;
+        int depth = camera_y - y1;
+        if (depth <= FAR_Z + 40 || depth > 2800) continue;
+        int x0 = k->col * CELL + HOOF_KIT_INSET, x1 = (k->col + k->w) * CELL - HOOF_KIT_INSET;
         int k12 = FOCAL * 4096 / depth;
-        int sx0 = LENS_X + (((card[i].x0 - camera_x) * k12) >> 12), sx1 = LENS_X + (((card[i].x1 - camera_x) * k12) >> 12);
+        int sx0 = LENS_X + (((x0 - camera_x) * k12) >> 12), sx1 = LENS_X + (((x1 - camera_x) * k12) >> 12);
         if (sx1 < 0 || sx0 >= WIDTH || sx1 <= sx0) continue;
         int eave = (hoof_kit_eave(k) * k12) >> 12, rise = (hoof_kit_rise(k) * k12) >> 12;
         if (eave < 1) eave = 1;
@@ -1976,18 +1970,27 @@ static const DoomoImage *walker_pose(const DoomoImage *src)
  * size hold, so ports that cache images by uid do not re-upload). Never
  * nearer the lens than the walker, so it never grows past its art. */
 #ifdef DOOMO_PLATFORM_GBA
-enum { CROWD_BUFFERS = 6 };   /* the GBA's draw cap: a rescale only when a pose or size changes */
+enum { CROWD_BUFFERS = 1 };   /* EWRAM is full: one scratch, rescaled each draw (the GBA draws at once) */
 #else
-enum { CROWD_BUFFERS = HOOF_CROWD_MAX };
+enum { CROWD_BUFFERS = HOOF_CROWD_DRAWN };
 #endif
 static void crowd_figure(unsigned figure)
 {
+#ifdef DOOMO_PLATFORM_GBA
+    /* The GBA shrinks into the crowd's scene scratch (town.h): no EWRAM of its own. */
+    static struct { uint32_t source; DoomoImage image; } fit[CROWD_BUFFERS];
+    uint8_t *pixels = hoof_crowd_fit;
+    if (!pixels) return;
+#define FIT_PIXELS(k) pixels
+#else
     static struct { uint32_t source; DoomoImage image; uint8_t pixels[16*24]; } fit[CROWD_BUFFERS];
+#define FIT_PIXELS(k) fit[k].pixels
+#endif
     const HoofCrowdFigure *c = &hoof_crowd[figure];
     unsigned k = c->walker % CROWD_BUFFERS;   /* a walker keeps its buffer from frame to frame */
     const DoomoImage *src = c->pose;
     int depth = camera_y-c->y;
-    if (figure >= HOOF_CROWD_MAX || !src || src->w != 16 || src->h != 24 || depth < ARM || depth > FAR_Z) return;
+    if (figure >= HOOF_CROWD_DRAWN || !src || src->w != 16 || src->h != 24 || depth < ARM || depth > FAR_Z) return;
     int w = (16*ARM+depth/2)/depth, h = (24*ARM+depth/2)/depth;
     if (c->kid) { w = w*4/5; h = h*4/5; }
     if (w < 2 || h < 3) return;
@@ -1995,18 +1998,19 @@ static void crowd_figure(unsigned figure)
     if (feet.x+w/2 < 0 || feet.x-w/2 >= WIDTH || feet.y <= TOP || feet.y-h >= BOTTOM) return;
     if (depth < 330) contact_shadow(c->x,c->y,7,3);
     if (w == 16 && h == 24) { plat_image(feet.x-8,feet.y-24,src,1,c->flip ? IMG_FLIPX : 0,0); return; }
-    if (fit[k].image.w != w || fit[k].image.h != h || fit[k].source != src->uid) {
+    if (CROWD_BUFFERS == 1 || fit[k].image.w != w || fit[k].image.h != h || fit[k].source != src->uid) {
         uint8_t column[16];
         for (int i = 0; i < w; ++i) column[i] = (uint8_t)(((2*i+1)*16)/(2*w));
         for (int j = 0; j < h; ++j) {
             const uint8_t *row = src->pix + ((2*j+1)*24/(2*h))*16;
-            for (int i = 0; i < w; ++i) fit[k].pixels[j*w+i] = row[column[i]];
+            for (int i = 0; i < w; ++i) FIT_PIXELS(k)[j*w+i] = row[column[i]];
         }
-        fit[k].image = (DoomoImage){w,h,fit[k].pixels,doomo_image_new_uid()};
+        fit[k].image = (DoomoImage){w,h,FIT_PIXELS(k),doomo_image_new_uid()};
         fit[k].source = src->uid;
     }
     plat_image(feet.x-w/2,feet.y-h,&fit[k].image,1,c->flip ? IMG_FLIPX : 0,0);
 }
+#undef FIT_PIXELS
 
 /* Put the axles, pot, lid and handle in world space. Long axis follows
  * travel; the cart and its escort can pass in front of each other. */
@@ -2083,7 +2087,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
     int first = max(wr,(camera_y-FAR_Z)/CELL);
     int last = min(wr+WIN_H-1,(near_y-1)/CELL);
     enum { PORCH, CART, WALKER, TARGET, CROWD = TARGET+PLAY_TARGETS };
-    struct Figure { int x, y, kind; } figures[3+PLAY_TARGETS+HOOF_CROWD_MAX];
+    struct Figure { int x, y, kind; } figures[3+PLAY_TARGETS+HOOF_CROWD_DRAWN];
     int count=0;
     if (housemate) figures[count++] = (struct Figure){anchor[HOOF_PLACE_HOME][0]+37,
                                                        anchor[HOOF_PLACE_HOME][1]-22,PORCH};
@@ -2093,7 +2097,7 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
         const ParkTarget *t=&play->targets[i];
         if (t->live) figures[count++]=(struct Figure){t->x,t->y,TARGET+i};
     }
-    for (unsigned i=0;i<hoof_crowd_count && i<HOOF_CROWD_MAX;++i)
+    for (unsigned i=0;i<hoof_crowd_count && i<HOOF_CROWD_DRAWN;++i)
         figures[count++] = (struct Figure){hoof_crowd[i].x,hoof_crowd[i].y,CROWD+(int)i};
     figures[count++] = (struct Figure){x,y,WALKER};
     for (int i=1;i<count;++i) {

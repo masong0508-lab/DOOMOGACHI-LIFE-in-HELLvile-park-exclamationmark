@@ -2171,7 +2171,7 @@ static void crowd(void)
 {
     int dirty = 0;
     ++crowd_clock;
-    for (unsigned i = 0; i < hoof_crowd_count && i < HOOF_CROWD_MAX; ++i) {
+    for (unsigned i = 0; i < hoof_crowd_count && i < HOOF_CROWD_DRAWN; ++i) {
         const HoofCrowdFigure *f = &hoof_crowd[i];
         const DoomoImage *img = f->pose;
         if (!img || img->w != 16 || img->h != 24) continue;

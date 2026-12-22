@@ -1,30 +1,34 @@
 /* The residents on the town's streets (town.h, town_life.inc): who they
  * are, which of them are drawn, and their poses. Included by game.c.
  *
- * Anti-flicker rules (docs/sequel/OPEN_WORLD.md 7.2):
- *  - a fixed draw cap per port; the farthest walkers drop first;
- *  - hysteresis: a drawn walker keeps its place while it stays in range,
- *    and a newcomer only displaces one that is clearly farther;
- *  - a walker is drawn only once a pose of its own is ready (never a
- *    blank or another resident's), so nobody blinks in and out;
- *  - at most CROWD_PAINTS poses are painted a frame, nearest first;
- *  - the draw order is the world's (row order, then walker index).
- * Poses are the original game's chibi bodies (bodyspr_render) painted
- * from the citizens' own roster looks, in a small fixed cache. */
+ * Anti-flicker rules (docs/sequel/OPEN_WORLD.md 7.2, crowd_pick.h):
+ *  - the draw cap is crowd_pick.h's per port (GBA 6, PS1 10, Dreamcast 16
+ *    but 8 atlas cells, PS2 16); the farthest drop first;
+ *  - hysteresis and id tie-breaks (hoof_crowd_pick): two walkers at nearly
+ *    the same distance never swap in and out on alternate frames;
+ *  - a walker is drawn only once a pose of its own is ready (never a blank
+ *    or another resident's), so nobody blinks in and out;
+ *  - at most CROWD_PAINTS poses are painted (decoded on the GBA) a frame,
+ *    nearest first;
+ *  - the draw order is back to front by y, ties by id, every frame.
+ * Poses are the original game's chibi bodies painted from the citizens'
+ * own roster looks (the GBA decodes the cartridge's premade poses), in a
+ * small fixed cache. */
 #include "doomo/roster.h"
 #include "doomo/resident_acc.h"
 #include "park_light.h"
+#include "crowd_pick.h"
 
 #if defined(DOOMO_PLATFORM_GBA)
-enum { CROWD_DRAW = 6, CROWD_SLOTS = 16, CROWD_PAINTS = 2, CROWD_FAR = 470 };
+enum { CROWD_DRAW = 6, CROWD_SLOTS = 8, CROWD_PAINTS = 2, CROWD_FAR = 470 };
 #elif defined(DOOMO_PLATFORM_DC)
-enum { CROWD_DRAW = 8, CROWD_SLOTS = 28, CROWD_PAINTS = 1, CROWD_FAR = 760 };
+enum { CROWD_DRAW = 8, CROWD_SLOTS = 28, CROWD_PAINTS = 1, CROWD_FAR = 760 };   /* field3d's 8 atlas cells */
 #elif defined(DOOMO_PLATFORM_PS1)
-enum { CROWD_DRAW = 8, CROWD_SLOTS = 28, CROWD_PAINTS = 1, CROWD_FAR = 620 };
+enum { CROWD_DRAW = 10, CROWD_SLOTS = 32, CROWD_PAINTS = 1, CROWD_FAR = 620 };
 #else
-enum { CROWD_DRAW = HOOF_CROWD_MAX, CROWD_SLOTS = 40, CROWD_PAINTS = 2, CROWD_FAR = 860 };
+enum { CROWD_DRAW = 16, CROWD_SLOTS = 48, CROWD_PAINTS = 2, CROWD_FAR = 860 };
 #endif
-typedef char crowd_cap_fits[(int)CROWD_DRAW <= (int)HOOF_CROWD_MAX ? 1 : -1];
+typedef char crowd_cap_fits[(int)CROWD_DRAW <= (int)HOOF_CROWD_DRAWN && CROWD_DRAW <= HOOF_CROWD_CAP ? 1 : -1];
 
 static struct {
     uint16_t id;          /* roster id + 1, 0 empty */
@@ -32,8 +36,38 @@ static struct {
     uint32_t used;        /* the frame it was last asked for */
     DoomoImage image;
 } crowd_slot[CROWD_SLOTS];
-static uint8_t crowd_pixels[CROWD_SLOTS][BODYSPR_W * BODYSPR_H];
-static uint8_t crowd_drawn[CROWD_DRAW], crowd_drawn_n;
+/* The pose pixels and the walkers' last places: on the GBA (EWRAM is
+ * full) they live in the core's shared scene scratch (scene.h), claimed by
+ * the field and rebuilt (cheaply: the poses decode from ROM) whenever
+ * another scene took it; elsewhere a static block. */
+typedef struct {
+    uint8_t pixels[CROWD_SLOTS][BODYSPR_W * BODYSPR_H];
+    HoofWalker seen[HOOF_LIFE_WALKERS];
+    int16_t last_range[HOOF_LIFE_WALKERS];
+    uint8_t walker_route[HOOF_LIFE_WALKERS];
+    uint8_t fit[BODYSPR_W * BODYSPR_H];          /* park_view.c's shrink scratch (hoof_crowd_fit) */
+} CrowdMem;
+static CrowdMem *crowd_mem;
+#define crowd_pixels (crowd_mem->pixels)
+static void crowd_lost(void);
+#if defined(DOOMO_PLATFORM_GBA)
+#include "doomo/scene.h"
+typedef char crowd_mem_fits[sizeof(CrowdMem) <= DOOMO_SCENE_SCRATCH / 2 ? 1 : -1];
+enum { CROWD_TAG = ('H' << 24) | ('C' << 16) | ('R' << 8) | 'W' };
+static void crowd_memory(void)
+{
+    if (crowd_mem && scene_scratch_mine(CROWD_TAG)) return;
+    crowd_mem = (CrowdMem *)scene_scratch(CROWD_TAG, sizeof(CrowdMem));
+    crowd_lost();
+}
+#else
+static void crowd_memory(void)
+{
+    static CrowdMem mem;
+    if (!crowd_mem) { crowd_mem = &mem; crowd_lost(); }
+}
+#endif
+static HoofCrowdPick crowd_keep;
 /* The GBA's cap follows the frame time: a field frame whose work passed
  * 29.5 ms lowers it by one (the farthest walker goes), and a second of
  * frames under 25 ms raises it again; never more than one change in
@@ -231,20 +265,30 @@ static int crowd_range(const HoofWalker *w, int x, int y)
 }
 
 /* Fill hoof_crowd for this frame's view from the walker at (x, y). */
+static uint32_t crowd_last_seen[2];
+/* The scratch was taken (or is new): no pose and no last place is kept. */
+static void crowd_lost(void)
+{
+    for (int s = 0; s < CROWD_SLOTS; ++s) crowd_slot[s].id = 0;
+    for (unsigned i = 0; i < HOOF_LIFE_WALKERS; ++i) crowd_mem->walker_route[i] = (uint8_t)hoof_life_walker_route(i);
+#ifdef DOOMO_PLATFORM_GBA
+    hoof_crowd_fit = crowd_mem->fit;
+#endif
+    crowd_job = -1;
+    crowd_last_seen[0] = crowd_last_seen[1] = 0;
+}
+
 static void crowd_prepare(int x, int y, int evening)
 {
+    crowd_memory();
     crowd_cast();
     ++crowd_frame;
     hoof_crowd_count = 0;
     /* The routes that meet the view's box (again only when the walker
      * crosses into another cell), then the walkers out on them. */
-    static uint8_t walker_route[HOOF_LIFE_WALKERS];
-    static int routes_ready, box_c = -1, box_r = -1, box_free = -1;
+    const uint8_t *walker_route = crowd_mem->walker_route;
+    static int box_c = -1, box_r = -1, box_free = -1;
     static uint32_t near;
-    if (!routes_ready) {
-        routes_ready = 1;
-        for (unsigned i = 0; i < HOOF_LIFE_WALKERS; ++i) walker_route[i] = (uint8_t)hoof_life_walker_route(i);
-    }
     int all_round = hoof_camera_free;
     if (x / 64 != box_c || y / 64 != box_r || all_round != box_free) {
         box_c = x / 64; box_r = y / 64; box_free = all_round;
@@ -255,76 +299,50 @@ static void crowd_prepare(int x, int y, int evening)
     }
     uint32_t out[2];
     hoof_life_out_mask(out);
-    static int16_t range_of[HOOF_LIFE_WALKERS];
-    static HoofWalker seen[HOOF_LIFE_WALKERS];
-    uint8_t cand[HOOF_LIFE_WALKERS];
-    unsigned n = 0;
     /* The GBA moves walkers beyond 300 units every other frame (half a
      * pixel a tick there); the near ones every frame. */
-    static int16_t last_range[HOOF_LIFE_WALKERS];
-    static uint32_t last_seen[2];
+    HoofWalker *seen = crowd_mem->seen;
+    int16_t *last_range = crowd_mem->last_range;
 #ifdef DOOMO_PLATFORM_GBA
     int stagger = crowd_frame & 1u;
 #else
     int stagger = 0;
 #endif
-    uint32_t was[2] = {last_seen[0], last_seen[1]};
-    last_seen[0] = last_seen[1] = 0;
+    uint32_t was[2] = {crowd_last_seen[0], crowd_last_seen[1]};
+    crowd_last_seen[0] = crowd_last_seen[1] = 0;
+    HoofCrowdCand cand[HOOF_LIFE_WALKERS];
+    int n = 0;
     for (unsigned i = 0; i < HOOF_LIFE_WALKERS; ++i) {
         int had = (was[i >> 5] >> (i & 31)) & 1u;
-        range_of[i] = -1;
         if (!(out[i >> 5] >> (i & 31) & 1u) || !(near >> walker_route[i] & 1u)) continue;
         if (!(stagger && had && last_range[i] > 300) && !hoof_life_walker_out(i, &seen[i])) continue;
-        last_seen[i >> 5] |= 1u << (i & 31);
+        crowd_last_seen[i >> 5] |= 1u << (i & 31);
         int range = crowd_range(&seen[i], x, y);
         last_range[i] = (int16_t)(range < 0 ? 9999 : range);
         if (range < 0) continue;
-        range_of[i] = (int16_t)range;
-        cand[n++] = (uint8_t)i;
+        cand[n++] = (HoofCrowdCand){(int16_t)i, seen[i].x, seen[i].y};
     }
-    /* Keep last frame's walkers that are still in view (hysteresis). */
-    uint8_t keep[CROWD_DRAW], taken[HOOF_LIFE_WALKERS] = {0};
-    unsigned kept = 0;
-    for (unsigned d = 0; d < crowd_drawn_n && kept < CROWD_DRAW; ++d)
-        if (range_of[crowd_drawn[d]] >= 0) { keep[kept++] = crowd_drawn[d]; taken[crowd_drawn[d]] = 1; }
-    /* A lowered cap lets the farthest go first. */
-    while (kept > crowd_cap) {
-        unsigned far = 0;
-        for (unsigned k = 1; k < kept; ++k) if (range_of[keep[k]] > range_of[keep[far]]) far = k;
-        --kept;
-        if (far < kept && kept < CROWD_DRAW) keep[far] = keep[kept];
-    }
-    /* Newcomers nearest first; a full list swaps its farthest walker only
-     * for one at least 160 units nearer. */
-    for (;;) {
-        int best = -1;
-        for (unsigned c = 0; c < n; ++c)
-            if (!taken[cand[c]] && (best < 0 || range_of[cand[c]] < range_of[best])) best = cand[c];
-        if (best < 0) break;
-        taken[best] = 1;
-        if (kept < crowd_cap) { keep[kept++] = (uint8_t)best; continue; }
-        unsigned far = 0;
-        for (unsigned k = 1; k < kept; ++k) if (range_of[keep[k]] > range_of[keep[far]]) far = k;
-        if (range_of[best] + 160 > range_of[keep[far]]) break;
-        keep[far] = (uint8_t)best;
-    }
-    /* Poses: the nearest get the paint budget first. */
-    for (unsigned a = 1; a < kept; ++a)
-        for (unsigned b = a; b > 0 && range_of[keep[b-1]] > range_of[keep[b]]; --b) {
-            uint8_t t = keep[b]; keep[b] = keep[b-1]; keep[b-1] = t;
-        }
+    /* crowd_pick.h: nearest the lens first, with hysteresis, back to front. */
+    uint8_t order[HOOF_CROWD_CAP];
+    int lens_y = all_round ? y : y + 176;
+    int m = hoof_crowd_pick(&crowd_keep, cand, n, x, lens_y, (int)crowd_cap, HOOF_CROWD_STAY, order);
+    /* Poses: the nearest (the end of the list) get the paint budget first. */
+    const DoomoImage *pose[HOOF_CROWD_CAP];
+    uint8_t flip[HOOF_CROWD_CAP];
+    if (m > HOOF_CROWD_DRAWN) m = HOOF_CROWD_DRAWN;
     int paints = CROWD_PAINTS, quarter = hoof_camera_quarter(hoof_camera.yaw);
     static const uint8_t heading[4] = {2, 3, 1, 0};  /* pose dir 0 S, 1 W, 2 E, 3 N -> N E S W */
-    crowd_drawn_n = 0;
-    for (unsigned k = 0; k < kept; ++k) {
-        const HoofWalker *w = &seen[keep[k]];
+    for (int k = m - 1; k >= 0; --k) {
+        const HoofWalker *w = &seen[cand[order[k]].id];
         int id = hoof_life_cast[w->slot];
         int shown = walk_facing[(heading[w->dir] - quarter) & 3];
-        int flip = shown == 2, dir = flip ? 1 : shown;
-        const DoomoImage *pose = crowd_pose(id, dir, w->phase, evening, &paints);
-        if (!pose) pose = crowd_any_pose(id, evening);
-        crowd_drawn[crowd_drawn_n++] = keep[k];      /* placed, even while its pose waits */
-        if (!pose) continue;
-        hoof_crowd[hoof_crowd_count++] = (HoofCrowdFigure){w->x, w->y, pose, (uint8_t)flip, w->kid, w->slot};
+        flip[k] = (uint8_t)(shown == 2);
+        pose[k] = crowd_pose(id, flip[k] ? 1 : shown, w->phase, evening, &paints);
+        if (!pose[k]) pose[k] = crowd_any_pose(id, evening);
+    }
+    for (int k = 0; k < m && hoof_crowd_count < HOOF_CROWD_DRAWN; ++k) {
+        const HoofWalker *w = &seen[cand[order[k]].id];
+        if (!pose[k]) continue;
+        hoof_crowd[hoof_crowd_count++] = (HoofCrowdFigure){w->x, w->y, pose[k], flip[k], w->kid, w->slot};
     }
 }

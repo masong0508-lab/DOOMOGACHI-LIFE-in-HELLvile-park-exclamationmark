@@ -5,8 +5,9 @@
 uint32_t hoof_life_tick, hoof_life_day;
 uint8_t hoof_life_awake;
 uint16_t hoof_life_cast[HOOF_LIFE_WALKERS];
-HoofCrowdFigure hoof_crowd[HOOF_CROWD_MAX];
+HoofCrowdFigure hoof_crowd[HOOF_CROWD_DRAWN];
 unsigned hoof_crowd_count;
+uint8_t *hoof_crowd_fit;
 
 /* Capture builds can pin the hour and the weather (a header found on the
  * include path; never in the repository). */
@@ -189,7 +190,7 @@ int hoof_life_route_point(unsigned r, unsigned k, int *col, int *row)
 int hoof_life_walker_is_kid(unsigned i) { return i < HOOF_LIFE_WALKERS && life_walkers[i].kid; }
 
 /* Per route: its length and bounds in units, worked out once. */
-static struct { uint16_t len, x0, y0, x1, y1; } life_route_box[LIFE_ROUTES];
+static struct { uint16_t len; uint8_t c0, r0, c1, r1; } life_route_box[LIFE_ROUTES];   /* cells */
 static void life_route_boxes(void)
 {
     if (life_route_box[0].len) return;
@@ -208,8 +209,8 @@ static void life_route_boxes(void)
             }
         }
         life_route_box[r].len = (uint16_t)len;
-        life_route_box[r].x0 = (uint16_t)x0; life_route_box[r].y0 = (uint16_t)y0;
-        life_route_box[r].x1 = (uint16_t)x1; life_route_box[r].y1 = (uint16_t)y1;
+        life_route_box[r].c0 = (uint8_t)(x0 / HOOF_TOWN_CELL); life_route_box[r].r0 = (uint8_t)(y0 / HOOF_TOWN_CELL);
+        life_route_box[r].c1 = (uint8_t)(x1 / HOOF_TOWN_CELL); life_route_box[r].r1 = (uint8_t)(y1 / HOOF_TOWN_CELL);
     }
 }
 
@@ -222,8 +223,8 @@ int hoof_life_route_meets(unsigned r, int x0, int y0, int x1, int y1)
 {
     if (r >= LIFE_ROUTES) return 0;
     life_route_boxes();
-    return x1 > life_route_box[r].x0 && x0 < life_route_box[r].x1 &&
-           y1 > life_route_box[r].y0 && y0 < life_route_box[r].y1;
+    return x1 > life_route_box[r].c0 * HOOF_TOWN_CELL && x0 < life_route_box[r].c1 * HOOF_TOWN_CELL &&
+           y1 > life_route_box[r].r0 * HOOF_TOWN_CELL && y0 < life_route_box[r].r1 * HOOF_TOWN_CELL;
 }
 
 /* Out now? Hours, the weather (rain and mist keep a third of them in),
@@ -284,16 +285,17 @@ static int life_walker_at(unsigned i, HoofWalker *out)
     unsigned travelled = hoof_life_tick * g->pace / 2u + (unsigned)g->start * (unsigned)cycle / 256u;
     /* travelled % cycle, remembered per walker: the next tick's answer is a
      * step on from the last (no division a frame on the GBA). */
-    static uint32_t memo_t[HOOF_LIFE_WALKERS];
-    static uint16_t memo_s[HOOF_LIFE_WALKERS];
-    uint32_t step = travelled - memo_t[i];
+    static uint16_t memo_t[HOOF_LIFE_WALKERS], memo_s[HOOF_LIFE_WALKERS];   /* low 16 bits are enough */
+    static uint8_t memo_ok[(HOOF_LIFE_WALKERS + 7) / 8];
+    uint32_t step = (uint16_t)(travelled - memo_t[i]);
     unsigned phase;
-    if (memo_t[i] && travelled >= memo_t[i] && step < (unsigned)cycle) {
+    if ((memo_ok[i >> 3] >> (i & 7) & 1u) && step < (unsigned)cycle && step < 4096u) {
         phase = memo_s[i] + step;
         if (phase >= (unsigned)cycle) phase -= (unsigned)cycle;
     } else phase = travelled % (unsigned)cycle;
-    memo_t[i] = travelled;
+    memo_t[i] = (uint16_t)travelled;
     memo_s[i] = (uint16_t)phase;
+    memo_ok[i >> 3] |= (uint8_t)(1u << (i & 7));
     int s = (int)phase, back = 0, moving = 1;
     if (s < DWELL) { s = 0; moving = 0; }
     else if (s < DWELL + len) s -= DWELL;

@@ -139,12 +139,19 @@ int hoof_life_route_point(unsigned r, unsigned k, int *col, int *row);
 /* The walkers a renderer draws this frame (the game fills it before each
  * field view: capped per port, nearest kept, in walker order). */
 struct DoomoImage;
-enum { HOOF_CROWD_MAX = 12 };
+#if defined(DOOMO_PLATFORM_GBA)
+enum { HOOF_CROWD_DRAWN = 6 };    /* crowd_pick.h's HOOF_CROWD_CAP on the GBA */
+#else
+enum { HOOF_CROWD_DRAWN = 16 };   /* at most crowd_pick.h's HOOF_CROWD_CAP on any port */
+#endif
 typedef struct {
     int16_t x, y;
     const struct DoomoImage *pose;   /* a 16x24 chibi, the game's own art */
     uint8_t flip, kid, walker;
 } HoofCrowdFigure;
-extern HoofCrowdFigure hoof_crowd[HOOF_CROWD_MAX];
+extern HoofCrowdFigure hoof_crowd[HOOF_CROWD_DRAWN];
 extern unsigned hoof_crowd_count;
+/* GBA: a 16x24 scratch the field may shrink a figure into (in the scene
+ * scratch with the crowd's poses; NULL when the field has its own). */
+extern uint8_t *hoof_crowd_fit;
 #endif
