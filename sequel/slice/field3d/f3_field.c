@@ -2535,6 +2535,27 @@ static void town_life3d(const F3View *v)
             light_pool(p->x, p->y + 6, 44, 80);
             billboard(F3T_GLOW, p->x, p->y + 1, 36, 20, 20, 1, 255, 190, 110, 80);
         }
+    /* Worn verges where the town's grass meets paving (the software
+     * field's cells and shapes): soft earth decals across the cell edge. */
+    {
+        int c0 = v->x / CELL - 7, r0 = v->y / CELL - 9;
+        for (int r = r0; r < r0 + 14; ++r) for (int c = c0; c < c0 + 15; ++c) {
+            if (hoof_town_district(c * CELL, r * CELL) <= HOOF_DISTRICT_PARK || hoof_town_tile(c, r) != '.') continue;
+            char n = hoof_town_tile(c, r - 1), so = hoof_town_tile(c, r + 1);
+            int up = n == '=' || n == ':', down = so == '=' || so == ':';
+            uint32_t h = hoof_town_hash(c * 5 + 1, r);
+            if ((!up && !down) || (h & 1u)) continue;
+            float len = 22 + (float)(h >> 8 & 15u), x = c * CELL + 8 + (float)(h >> 3 & 15u) + len / 2;
+            float y = up ? r * CELL : (r + 1) * CELL;
+            if (depth_h(x, y) < NEAR + 10 || depth_h(x, y) > 700) continue;
+            cur_tex = F3T_BLOB; cur_mode = M_DECAL;
+            WV q[4];
+            decal_corners(q, x, y, len * 0.6f, 7, 0.9f);
+            int earth = (h >> 14) & 1u;
+            for (int i = 0; i < 4; ++i) dyn_light(q[i].c, earth ? 150 : 96, earth ? 118 : 140, earth ? 84 : 70, 90);
+            emit_tri(&q[0], &q[1], &q[2]); emit_tri(&q[0], &q[2], &q[3]);
+        }
+    }
     if (weather == HOOF_WEATHER_RAIN) {
         /* Puddles on the town's paving near the walker, then the rain. */
         int c0 = v->x / CELL - 6, r0 = v->y / CELL - 8;
