@@ -20,7 +20,11 @@
 enum { CELL = HOOF_SLICE_CELL, MW = HOOF_SLICE_W, MH = HOOF_SLICE_H, TW = HOOF_TOWN_W, TH = HOOF_TOWN_H,
        ARM = 196, CAM_H = 102, SHOULDER = 64 };
 static const float FOCAL = 312.0f, CX = 392.0f, HY = 134.0f, NEAR = 18.0f;
-static const float FOG_START = 330.0f, FOG_END = 1400.0f, FAR = 1500.0f;
+static const float FAR = 1500.0f;
+/* Fog by the day's weather (town.h): clear 330..1400, rain 220..1150,
+ * mist 90..620 (the PS2; the Dreamcast's fog table keeps its distances
+ * and takes the colour). */
+static float FOG_START = 330.0f, FOG_END = 1400.0f;
 #define RAMP(r,s) PAL_RAMP(RAMP_##r, s)
 
 /* ---- Pools ------------------------------------------------------------ */
@@ -1442,8 +1446,22 @@ static inline float depth_h(float x, float y)
     return cam_axis ? cam_y - y : (x - cam_x) * fwd_x + (y - cam_y) * fwd_y;
 }
 static F3Stats *stats;
-static const uint8_t fog_rgb[2][3] = {{196, 214, 230}, {150, 112, 160}};
-const uint8_t *f3_fog_rgb(int dusk) { return fog_rgb[dusk ? 1 : 0]; }
+static const uint8_t fog_clear[2][3] = {{196, 214, 230}, {150, 112, 160}};
+static const uint8_t fog_weather[3][2][3] = {
+    {{168, 178, 192}, {104, 96, 124}},     /* rain: grey */
+    {{214, 218, 222}, {132, 124, 146}},    /* mist: pale */
+    {{200, 216, 228}, {150, 112, 160}},    /* wind: clear and bright */
+};
+static uint8_t fog_rgb[2][3];
+static void fog_for_weather(void)
+{
+    int w = hoof_life_weather();
+    const uint8_t (*c)[3] = w == HOOF_WEATHER_CLEAR ? fog_clear : fog_weather[w - 1];
+    memcpy(fog_rgb, c, sizeof fog_rgb);
+    FOG_START = w == HOOF_WEATHER_FOG ? 90.0f : w == HOOF_WEATHER_RAIN ? 220.0f : 330.0f;
+    FOG_END = w == HOOF_WEATHER_FOG ? 620.0f : w == HOOF_WEATHER_RAIN ? 1150.0f : 1400.0f;
+}
+const uint8_t *f3_fog_rgb(int dusk) { fog_for_weather(); return fog_rgb[dusk ? 1 : 0]; }
 
 typedef struct { float vx, vy, d, u, v; uint8_t c[4]; } CV;
 
@@ -1878,7 +1896,18 @@ static void sky(const F3View *v, unsigned passes)
         h1 = h1 < F3_VIEW_TOP ? F3_VIEW_TOP : h1 > F3_VIEW_BOTTOM ? F3_VIEW_BOTTOM : h1;
         h2 = h2 < h1 ? h1 : h2 > F3_VIEW_BOTTOM ? F3_VIEW_BOTTOM : h2;
         float ys[4] = {F3_VIEW_TOP, h1, h2, F3_VIEW_BOTTOM};
-        const uint8_t *cols[4] = {top[dusk], mid[dusk], fog, fog};
+        /* Wet and misty days: an overcast sky in the fog's grey. */
+        int overcast = hoof_life_weather() == HOOF_WEATHER_RAIN || hoof_life_weather() == HOOF_WEATHER_FOG;
+        uint8_t grey_top[3], grey_mid[3];
+        for (int k = 0; k < 3; ++k) {
+            grey_top[k] = (uint8_t)((top[dusk][k] + 3 * fog[k]) / 4 - 18);
+            grey_mid[k] = (uint8_t)((mid[dusk][k] + 3 * fog[k]) / 4);
+        }
+        /* Night (town.h's clock) deepens the evening sky to navy. */
+        static const uint8_t night_top[3] = {22, 26, 66}, night_mid[3] = {74, 60, 112};
+        int night = dusk && hoof_life_light() == HOOF_LIGHT_NIGHT;
+        const uint8_t *cols[4] = {overcast ? grey_top : night ? night_top : top[dusk],
+                                  overcast ? grey_mid : night ? night_mid : mid[dusk], fog, fog};
         for (int band = 0; band < 3; ++band) {
             if (ys[band + 1] <= ys[band]) continue;
             F3Vert a = {0, ys[band], 0, 0, 1, 0, cols[band][0], cols[band][1], cols[band][2], 128, 255, 0, 0};
@@ -1893,10 +1922,20 @@ static void sky(const F3View *v, unsigned passes)
         /* Sun glow and drifting clouds, both scrolling with the camera. */
         sky_state(F3_SPRITES, F3T_GLOW, F3M_SKY_ADD, F3F_CLAMP);
         /* view_turn: the yaw in screen pixels at the horizon (FOCAL a radian). */
-        float sx = 470 - cam_x / 28.0f - view_turn, sy = dusk ? horizon_y - 24 : horizon_y - 62, r = dusk ? 44 : 27;
-        F3Vert s0 = {sx - r, sy - r, 0, 0, 1, 1, dusk ? 255 : 200, dusk ? 150 : 190, dusk ? 90 : 150, 128, 255, 0, 0};
-        F3Vert s1 = s0; s1.x = sx + r; s1.y = sy + r; s1.s = 1; s1.t = 1;
-        sky_vert(&s0); sky_vert(&s1);
+        /* The sun follows the town clock (town.h) east to west, low at
+         * morning and evening; at night a small pale moon; none overcast. */
+        int m = hoof_life_minute(), light = hoof_life_light(), weather = hoof_life_weather();
+        if (weather != HOOF_WEATHER_RAIN && weather != HOOF_WEATHER_FOG) {
+            int night = light == HOOF_LIGHT_NIGHT;
+            float t = m < 360 ? 0 : m > 1200 ? 840 : (float)(m - 360);
+            float sx = (night ? 240 + (m % 720) * 0.3f : 600 - t * 0.62f) - cam_x / 28.0f - view_turn;
+            float lift = 1.0f - (t - 420) * (t - 420) / (420.0f * 420.0f);
+            float sy = night ? horizon_y - 80 : dusk ? horizon_y - 24 : horizon_y - 20 - 50 * lift, r = night ? 14 : dusk ? 44 : 27;
+            int cr = night ? 170 : dusk ? 255 : 200, cg = night ? 180 : dusk ? 150 : 190, cb = night ? 220 : dusk ? 90 : 150;
+            F3Vert s0 = {sx - r, sy - r, 0, 0, 1, 1, (uint8_t)cr, (uint8_t)cg, (uint8_t)cb, 128, 255, 0, 0};
+            F3Vert s1 = s0; s1.x = sx + r; s1.y = sy + r; s1.s = 1; s1.t = 1;
+            sky_vert(&s0); sky_vert(&s1);
+        }
         sky_state(F3_SPRITES, F3T_CLOUD, F3M_SKY_BLEND, F3F_CLAMP);
         for (int i = 0; i < 7; ++i) {
             float w = f3_cloud_width((unsigned)i), h = w * 0.36f;
@@ -2396,6 +2435,138 @@ static void grass_detail(const F3View *v)
     }
 }
 
+/* ---- Town life (town.h): live each frame -------------------------------- */
+/* A soft puff (smoke, a cloud of breath) facing the lens. */
+static void puff(float x, float y, float z, float r, int grey, int a)
+{
+    cur_tex = F3T_CLOUD; cur_mode = M_DECAL;
+    float ax = rx[0] * r, ay = rx[1] * r;
+    WV p[4] = {{x - ax, y - ay, z - r * 0.4f, 0, 1, {{0}}}, {x + ax, y + ay, z - r * 0.4f, 1, 1, {{0}}},
+               {x + ax, y + ay, z + r * 0.4f, 1, 0, {{0}}}, {x - ax, y - ay, z + r * 0.4f, 0, 0, {{0}}}};
+    for (int i = 0; i < 4; ++i) dyn_light(p[i].c, grey, grey, grey + 6, a);
+    emit_tri(&p[0], &p[1], &p[2]); emit_tri(&p[0], &p[2], &p[3]);
+}
+
+static void life_box(float x0, float x1, float y0, float y1, float z0, float z1, int r, int g, int b)
+{
+    /* A small lit box (boats, posts): the top and the four sides. */
+    cur_tex = F3T_NONE; cur_mode = M_OPAQUE;
+    const float shade[5] = {1.0f, 0.82f, 0.7f, 0.9f, 0.6f};
+    P3 c[8] = {{x0,y0,z0},{x1,y0,z0},{x1,y1,z0},{x0,y1,z0},{x0,y0,z1},{x1,y0,z1},{x1,y1,z1},{x0,y1,z1}};
+    static const uint8_t f[5][4] = {{4,5,6,7},{3,2,6,7},{0,1,5,4},{1,2,6,5},{0,3,7,4}};
+    for (int k = 0; k < 5; ++k) {
+        WV p[4];
+        for (int j = 0; j < 4; ++j) {
+            const P3 *q = &c[f[k][j]];
+            p[j] = (WV){q->x, q->y, q->z, 0, 0, {{0}}};
+            dyn_light(p[j].c, (int)(r * shade[k]), (int)(g * shade[k]), (int)(b * shade[k]), 128);
+        }
+        emit_tri(&p[0], &p[1], &p[2]); emit_tri(&p[0], &p[2], &p[3]);
+    }
+}
+
+static void town_life3d(const F3View *v)
+{
+    int weather = hoof_life_weather(), m = hoof_life_minute();
+    unsigned tick = hoof_life_tick;
+    /* Chimney smoke from the houses (as the software field picks). */
+    for (unsigned i = 0; i < hoof_town_kit_count(); ++i) {
+        const HoofKit *k = hoof_town_kit(i);
+        if (k->style != HOOF_KIT_HOUSE && k->style != HOOF_KIT_TERRACE) continue;
+        int x0, x1, y0, y1;
+        hoof_kit_box(k, &x0, &x1, &y0, &y1);
+        uint32_t h = hoof_town_hash(k->col, k->row);
+        int cool = m < 10 * 60 || m >= 17 * 60;
+        if (!((cool || (h & 6u) == 0) && (h & 8u))) continue;
+        float span = (float)(x1 - x0), cx = (h & 1) ? x0 + span / 5 : x1 - span / 5, cy = (y0 + y1) / 2.0f;
+        if (k->style == HOOF_KIT_TERRACE) cx = (k->col + 1) * CELL;
+        float top = hoof_kit_eave(k) + hoof_kit_rise(k) + 14;
+        if (depth_h(cx, cy) < NEAR + 20 || depth_h(cx, cy) > 900) continue;
+        float wind = weather == HOOF_WEATHER_WIND ? 1.4f : 0.45f;
+        for (int p = 0; p < 4; ++p) {
+            unsigned t = (tick + h % 64u + (unsigned)p * 18u) % 72u;
+            float rise = t * 0.8f, r = 5 + t * 0.22f;
+            puff(cx + rise * wind + hoof_life_sway((int)cx + p, (int)cy), cy, top + rise, r,
+                 v->dusk ? 120 : 220 - (int)t, 100 - (int)t);
+        }
+    }
+    /* Boats moored at the ferry landing and the slip, bobbing. */
+    static const float boats[3][2] = {{17*CELL+16, 28*CELL+30}, {19*CELL+48, 27*CELL+40}, {5*CELL+44, 28*CELL+20}};
+    for (int b = 0; b < 3; ++b) {
+        float x = boats[b][0], y = boats[b][1], z = HOOF_LAKE_SURFACE + hoof_life_sway((int)x, (int)y) * 0.5f;
+        if (depth_h(x, y) < NEAR + 10 || depth_h(x, y) > 900) continue;
+        life_box(x - 22, x + 22, y - 9, y + 9, z - 2, z + 6, 150, 104, 70);
+        life_box(x - 4, x + 4, y - 7, y + 7, z + 6, z + 8, 200, 190, 170);
+    }
+    /* The flag in Clock Square and the washing by the slip, in the wind. */
+    {
+        float x = 30*CELL+20, y = 5*CELL+30, sw = hoof_life_sway((int)x, (int)y);
+        if (depth_h(x, y) > NEAR && depth_h(x, y) < 1000) {
+            life_box(x - 1, x + 1, y - 1, y + 1, 0, 96, 90, 96, 110);
+            cur_tex = F3T_NONE; cur_mode = M_OPAQUE;
+            WV f[4] = {{x+1,y,94,0,0,{{0}}}, {x+24+sw,y,92+sw/2,0,0,{{0}}}, {x+24+sw,y,80+sw/2,0,0,{{0}}}, {x+1,y,80,0,0,{{0}}}};
+            for (int i = 0; i < 4; ++i) dyn_light(f[i].c, 230, 80, 90, 128);
+            emit_tri(&f[0], &f[1], &f[2]); emit_tri(&f[0], &f[2], &f[3]);
+            emit_tri(&f[0], &f[2], &f[1]); emit_tri(&f[0], &f[3], &f[2]);
+        }
+    }
+    if (weather != HOOF_WEATHER_RAIN) {
+        float y = 30*CELL+40, x0 = 1*CELL+40, x1 = 3*CELL+40;
+        if (depth_h(x0, y) > NEAR && depth_h(x0, y) < 900) {
+            life_box(x0 - 1, x0 + 1, y - 1, y + 1, 0, 40, 120, 86, 60);
+            life_box(x1 - 1, x1 + 1, y - 1, y + 1, 0, 40, 120, 86, 60);
+            static const uint8_t cloth[5][3] = {{240,236,226}, {150,196,236}, {240,170,190}, {150,220,190}, {240,130,150}};
+            cur_tex = F3T_NONE; cur_mode = M_OPAQUE;
+            for (int i = 0; i < 5; ++i) {
+                float cx = x0 + 10 + i * (x1 - x0 - 20) / 4, sw = hoof_life_sway((int)cx, (int)y + i * 16);
+                float low = 24 + (i & 1) * 4;
+                WV c[4] = {{cx-6,y,38,0,0,{{0}}}, {cx+6,y,38,0,0,{{0}}}, {cx+6+sw,y+1,low,0,0,{{0}}}, {cx-6+sw,y+1,low,0,0,{{0}}}};
+                for (int j = 0; j < 4; ++j) dyn_light(c[j].c, cloth[i][0], cloth[i][1], cloth[i][2], 128);
+                emit_tri(&c[0], &c[1], &c[2]); emit_tri(&c[0], &c[2], &c[3]);
+                emit_tri(&c[0], &c[2], &c[1]); emit_tri(&c[0], &c[3], &c[2]);
+            }
+        }
+    }
+    /* The town's lamps light pools at dusk and at night. */
+    if (v->dusk)
+        for (unsigned i = 0; i < hoof_town_prop_count(); ++i) {
+            const HoofProp *p = hoof_town_prop(i);
+            if (p->kind != HOOF_PROP_LAMP || depth_h(p->x, p->y) < NEAR || depth_h(p->x, p->y) > 900) continue;
+            light_pool(p->x, p->y + 6, 44, 80);
+            billboard(F3T_GLOW, p->x, p->y + 1, 36, 20, 20, 1, 255, 190, 110, 80);
+        }
+    if (weather == HOOF_WEATHER_RAIN) {
+        /* Puddles on the town's paving near the walker, then the rain. */
+        int c0 = v->x / CELL - 6, r0 = v->y / CELL - 8;
+        for (int r = r0; r < r0 + 12; ++r) for (int c = c0; c < c0 + 13; ++c) {
+            if ((unsigned)(c * 7 + r * 13) % 5u || hoof_town_district(c * CELL, r * CELL) <= HOOF_DISTRICT_PARK) continue;
+            char t = hoof_town_tile(c, r);
+            if (t != '=' && t != 'r' && t != ':') continue;
+            uint32_t h = hoof_town_hash(r, c);
+            float px = c * CELL + 14 + (float)(h & 31u), py = r * CELL + 18 + (float)((h >> 5) & 15u), w = 12 + (float)((h >> 9) & 7u);
+            if (depth_h(px, py) < NEAR) continue;
+            cur_tex = F3T_BLOB; cur_mode = M_WATER;
+            WV q[4];
+            decal_corners(q, px, py, w, w * 0.45f, 1.2f);
+            for (int i = 0; i < 4; ++i) dyn_light(q[i].c, 120, 150, 200, 110);
+            emit_tri(&q[0], &q[1], &q[2]); emit_tri(&q[0], &q[2], &q[3]);
+        }
+        cur_tex = F3T_NONE; cur_mode = M_DECAL;
+        for (int i = 0; i < 70; ++i) {
+            uint32_t h = (uint32_t)i * 2654435761u;
+            float ox = (float)((int)(h >> 8 & 511u) - 256), oy = (float)((int)(h >> 17 & 511u) - 384);
+            float x = v->x + ox, y = v->y + oy;
+            float z = 180.0f - (float)((tick * 9u + (h >> 4)) % 180u);
+            if (depth_h(x, y) < NEAR + 10) continue;
+            float ax = rx[0] * 0.8f, ay = rx[1] * 0.8f;
+            WV p[4] = {{x - ax, y - ay, z, 0, 0, {{0}}}, {x + ax, y + ay, z, 0, 0, {{0}}},
+                       {x + ax + 2, y + ay, z + 22, 0, 0, {{0}}}, {x - ax + 2, y - ay, z + 22, 0, 0, {{0}}}};
+            for (int k = 0; k < 4; ++k) dyn_light(p[k].c, 200, 214, 240, k < 2 ? 70 : 10);
+            emit_tri(&p[0], &p[1], &p[2]); emit_tri(&p[0], &p[2], &p[3]);
+        }
+    }
+}
+
 /* Moving glints on the pond surfaces in daylight. */
 static void water_glints(unsigned clock)
 {
@@ -2530,6 +2701,7 @@ void f3_field_prepare(const F3View *v, F3Stats *st)
     memset(stats, 0, sizeof *stats);
     frame_view = v;
     dusk_now = v->dusk ? 1 : 0;
+    fog_for_weather();
     f3_field_stream(v->x, v->y, F3_STREAM_STEPS);
     camera(v);
     cull(v->x, v->y);
@@ -2546,6 +2718,7 @@ void f3_field_prepare(const F3View *v, F3Stats *st)
     pennant(v->clock);
     stage_props(v);
     grass_detail(v);
+    town_life3d(v);
     if (v->dusk) dusk_bloom();
     else water_glints(v->clock);
     if (v->dusk) lamps_at_dusk();

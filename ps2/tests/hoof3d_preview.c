@@ -134,11 +134,14 @@ int main(int argc, char **argv)
             if (h3_view_pending != native) return 1;
         }
         H3View hv = h3_last_view;
-        if (!hv.resident || !hv.resident->uid || hv.dusk != v->dusk ||
+        /* Evening comes from the view or from the town's clock (town.h). */
+        int dusk = v->dusk || (!play && hoof_life_light() >= HOOF_LIGHT_DUSK);
+        if (!hv.resident || !hv.resident->uid || hv.dusk != dusk ||
             hv.resident->w != BODYSPR_W || hv.resident->h != BODYSPR_H ||
-            hv.resident != (v->dusk ? hoof_park_evening_pose(body) : body) || hv.housemate != mate ||
+            hv.resident != (dusk ? hoof_park_evening_pose(body) : body) ||
+            hv.housemate != (dusk && mate ? hoof_park_evening_pose(mate) : mate) ||
             (mate && !memcmp(body->pix, mate->pix, BODYSPR_W * BODYSPR_H)) ||
-            (v->dusk && !memcmp(body->pix, hv.resident->pix, BODYSPR_W * BODYSPR_H))) {
+            (dusk && !memcmp(body->pix, hv.resident->pix, BODYSPR_W * BODYSPR_H))) {
             fprintf(stderr, "%s: wrong field pose\n", v->name);
             return 1;
         }

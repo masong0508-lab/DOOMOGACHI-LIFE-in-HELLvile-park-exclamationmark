@@ -334,6 +334,16 @@ static void kit3d(const HoofKit *k)
         gable_x(x0, x1, y0, y1, eave, top, e);
         material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 32);
         box(x0 - e - 2, x1 + e + 2, ym - 2, ym + 2, top - 1, top + 3);
+        if (k->style == HOOF_KIT_HOUSE) {
+            /* A house's chimney on the ridge, at the end its plot picks
+             * (the software field's; the smoke is drawn live). */
+            uint32_t h = hoof_town_hash(k->col, k->row);
+            float span = x1 - x0, cx = (h & 1) ? x0 + span / 5 : x1 - span / 5;
+            material(F3T_STONE, M_OPAQUE, RAMP(FLESH,3), 20);
+            box(cx - 6, cx + 6, ym - 6, ym + 6, top - 14, top + 12);
+            material(F3T_STONE, M_OPAQUE, RAMP(STONE,6), 20);
+            box(cx - 8, cx + 8, ym - 8, ym + 8, top + 10, top + 14);
+        }
         if (k->style == HOOF_KIT_TERRACE || k->style == HOOF_KIT_HALL)
             for (int c = k->col + 1; c < k->col + k->w; c += 2) {
                 material(F3T_STONE, M_OPAQUE, RAMP(FLESH,3), 20);
@@ -362,8 +372,19 @@ static void kit3d(const HoofKit *k)
                 if (i) d = ix0 + ix1 - d;
                 if (fabsf(d - cx) < 40) by_door = 1;
             }
-            if (!(s == 0 && (shop || by_door)))
+            if (!(s == 0 && (shop || by_door))) {
                 kit_pane(cx - 11, cx + 11, street, z + 23, z + 45, dir, trim);
+                /* Window boxes under some homes' ground-floor windows. */
+                if (s == 0 && k->style != HOOF_KIT_SHOP && (hoof_town_hash(c, k->row) & 3u) != 0) {
+                    uint32_t h = hoof_town_hash(c * 3, k->row + 7);
+                    static const uint8_t bloom[4] = {RAMP(CANDY,3), RAMP(MINT,3), RAMP(SKY,3), RAMP(PASTEL_PINK,3)};
+                    float b0 = dir > 0 ? street : street - 6, b1 = dir > 0 ? street + 6 : street;
+                    material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,3), 20);
+                    box(cx - 13, cx + 13, b0, b1, z + 16, z + 22);
+                    material(F3T_LEAF, M_OPAQUE, bloom[(h >> 3) & 3u], 20);   /* the flowers, one bed */
+                    box(cx - 11, cx + 11, b0 + 1, b1 - 1, z + 22, z + 27);
+                }
+            }
             if (!(s == 0 && by_door && 0)) kit_pane(cx - 11, cx + 11, back, z + 23, z + 45, -dir, trim);
         }
         if (k->d >= 2) for (int r = k->row; r < k->row + k->d; ++r) {
@@ -396,7 +417,11 @@ static void kit3d(const HoofKit *k)
         float fy0 = dir > 0 ? street - 1 : street - 2, fy1 = dir > 0 ? street + 2 : street + 1;
         material(F3T_WOOD, M_OPAQUE, trim, 24);
         box(d - 17, d + 17, fy0, fy1, 8, HOOF_KIT_DOOR_H + 4);
-        material(F3T_WOOD, M_OPAQUE, shop ? RAMP(MINT,3) : RAMP(WOOD,2), 24);
+        /* Each plot paints its own front door (as the software field). */
+        static const uint8_t door_paint[8] = {
+            RAMP(WOOD,2), RAMP(CANDY,3), RAMP(MINT,3), RAMP(SKY,3), RAMP(PASTEL_PINK,3), RAMP(STEEL,2), RAMP(GRASS,3), RAMP(WOOD,4)
+        };
+        material(F3T_WOOD, M_OPAQUE, shop ? RAMP(MINT,3) : door_paint[hoof_town_hash((int)d >> 5, (int)street >> 5) & 7u], 24);
         box(d - 14, d + 14, fy0 + dir * 0.5f, fy1 + dir * 0.5f, 8, HOOF_KIT_DOOR_H);
         kit_pane(d - 8, d + 8, street + dir * 0.5f, 26, 38, dir, trim);
         material(F3T_STONE, M_OPAQUE, RAMP(STONE,6), 24);
