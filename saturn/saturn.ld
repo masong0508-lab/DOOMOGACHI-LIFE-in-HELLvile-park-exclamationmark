@@ -16,7 +16,16 @@
 ** the data the PS1's way and moves it to the disc, after which the cartridge is not needed (docs/SATURN.md
 ** section 13). Code here only uses absolute calls and literal pools, so the regions may call each other freely.
 */
+/* packed art (saturn/src/artcache.c): the core's three pixel arrays are virtual addresses, never read (nothing is
+** mapped there); the core only computes frame pointers from them. (sh-elf adds a '_' to C names.) */
+_doomo_art_tex_pix = 0x0C000000;
+_doomo_art_sky_pix = 0x0C800000;
+_doomo_art_spr_pix_v = 0x0D000000;
+
 SECTIONS {
+    /* S3b: the scene overlay slot at the start of the low work RAM (generated: saturn/tools/ovl_plan_sh.py). First,
+    ** so its input sections are matched before the patterns below. */
+    INCLUDE build/ovl_slot.ld
     JO_START 0x06004000 : {
         ___Start = .;
         KEEP(*(JO_START))
@@ -81,6 +90,7 @@ SECTIONS {
         */build/core/src/portrait.o(.bss.pool)
         */build/core/src/scene_scratch.o(.bss.block.0)
         */build/core/src/ui_raster.o(.bss.si_pool)
+        *(.bss.artcache)
         . = ALIGN(16);
         __sat_cart_bss_end = . ;
     }
@@ -104,7 +114,7 @@ SECTIONS {
     }
 
     /* ---- regions read from the disc at boot (saturn/src/regions.c) ---- */
-    .sat_low 0x00200000 :
+    .sat_low ALIGN(__ovl_slot_end, 16) :
     {
         __sat_low_start = . ;
         */build/core/*(.text .text.*)

@@ -80,6 +80,14 @@ TEST(pet_extra_nap_sleeps_and_dreams)
         idle(220);                                      /* back on the main screen by itself */
         press(BTN_L); idle(2); press(BTN_B); idle(2);
         CHECK_EQ(naps, 1);
+        nap_works = 0;                                  /* a busy tick: it asks again, then gives up */
+        press(BTN_L); idle(2); press(BTN_A); idle(50);
+        CHECK(naps > 2);
+        nap_works = 1; idle(2); nap_works = 0;
+        CHECK(naps > 3); idle(210);
+        press(BTN_L); idle(2); press(BTN_A); idle(100);
+        naps = 0; idle(40);
+        CHECK_EQ(naps, 0);
         CHECK_EQ(doomo_town.pet.form, before.form);
         press(BTN_B); idle(2);
         CHECK(scene_top() != &SCENE_PET);

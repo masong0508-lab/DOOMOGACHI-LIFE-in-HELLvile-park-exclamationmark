@@ -321,6 +321,50 @@ The RAM ledger: like `ps1/tools/ram_ledger.py`, a `saturn/tools/ram_ledger.py`
 reads `game.map` (or `jo_map_report.py`'s output) and fails CI when the image
 grows past its target or the headroom goes under 32 KB.
 
+
+### The road to no cartridge (measured 2026-12-22, `make -C saturn sizes` and `game.map`)
+
+The console has 2 MB of work RAM (1 MB high, 1 MB low). Today the game asks for about 3.4 MB:
+
+| Part | Size now | Where now | Plan without the cartridge |
+|---|---|---|---|
+| Code: Jo Engine, `saturn/src` and the scene families | 504 KB | high work RAM | scene families go to overlays (next) |
+| Code: the rest of the core | 982 KB | low work RAM (`LOW.BIN`) | the PS1's overlay groups: resident code stays, each scene group loads into one slot from `OVL.BIN` (the PS1's `OVL.BIN` is 778 KB) |
+| Const data (`CART.BIN`) | 960 KB | cartridge | art is packed already (170 KB); roster 135 KB, part icons 123 KB and part metadata 23 KB join their groups as on the PS1 (creator, freeplay) |
+| Zeroed buffers in the cartridge | 589 KB | cartridge | the 3D view's clip table (240 KB, `core/native/raycast.c`) goes with S5's Saturn renderer; the art cache (184 KB) shrinks once S4/S5 keep textures in VDP1 VRAM; the town (87 KB) and map (32 KB) stay |
+| High work RAM buffers and Jo's work area | 373 KB | high work RAM | stays |
+
+The Saturn also has memory the PS1 has no match for, which data (never code) can use: VDP1 VRAM (512 KB, textures
+for S4/S5), VDP2 VRAM (512 KB, the frame and kept backdrops) and the sound RAM (512 KB: the sound effects and the
+part scripts, as the PS1 keeps them in SPU RAM).
+
+**Overlay plan, measured (2026-12-22, `make -C saturn ovl-report`).** `saturn/tools/ovl_plan_sh.py` runs the PS1's
+planner (`ps1/tools/ovl_plan.py`, unchanged) on the Saturn's own objects. The SH-2 has no separate relocation for a
+call, so the compiler's call graph (`-fdump-ipa-cgraph`, an analysis copy built with the game's flags) says which
+functions a file takes the address of; every other literal-pool address is a call. Result: **804 KB stays resident**
+(core code and const data, the packed art included), **1,225 KB goes to overlays** in 19 groups, and the biggest
+group sets a **141 KB slot** (studio; then the house 125 KB, story 104 KB, free play 102 KB, creator 101 KB). With
+the slot, the core needs about 945 KB instead of 2.4 MB. Add about 960 KB of zeroed buffers (or about 720 KB once
+S5's renderer replaces the 3D view's clip table) and Jo Engine, and the game fits the 2 MB of work RAM.
+
+**Overlays done (2026-12-22).** `saturn/Makefile` plans them on every build (`build/ovl_slot.ld`, INCLUDEd first by
+`saturn.ld`; `build/ovl_table.c`, the scene table), `saturn/tools/ovl_pack_sat.py` writes `cd/OVL.BIN` (19 groups,
+1.24 MB, raw sectors, a big-endian header), and `saturn/src/overlay.c` reads a scene's group into the 140 KB slot at
+0x00200000 before its entry points run (`plat_scene_code`), then purges the CPU cache. The house's parts are inside
+the house group. Same Yabause run to HaHaland. Now: boot image 125 KB, high work RAM 493 KB free (was 107), `LOW.BIN`
+377 KB after the slot, `CART.BIN` 719 KB, the cartridge's zeroed buffers 589 KB.
+
+What is left for no cartridge: 719 KB of const data and 589 KB of zeroed buffers against about 1 MB free in the two
+work RAMs. The 3D view's clip table (240 KB) and a smaller art arena close most of the gap.
+
+The steps were: (1) `--out-ld` / `--out-c` from the same tool into `saturn.ld` (one OVERLAY slot
+in the low work RAM) and a scene table; (2) `saturn/src/overlay.c` from `ps1/src/overlay.c` (load a group from
+`OVL.BIN` with `jo_fs`, then `jo_cpu_cache_purge()`; `plat_scene_code()` loads before a scene's entry points);
+(3) `OVL.BIN` from the ELF with `ps1/tools/ovl_pack.py`; (4) the Yabause run to HaHaland, then without the cartridge.
+
+Order: overlays first (the biggest step), then the groups' data, then S5's renderer. Each step keeps
+the Yabause run to HaHaland working with the cartridge; the run with `SAT_CART=none` is the last check.
+
 ---
 
 ## 7. Speed plan (30 fps)
@@ -377,6 +421,7 @@ Each item says what the player sees, what it costs, and how it was checked.
 | Hardware screen effects (`saturn/src/postfx.c`) | Screen shakes, camera zoom-ins, flashes, fades and the palette looks (crayon prologue, sepia photos, hellify, the lilac fountain frame) all show. The software path skipped shakes, zooms and tints, and faded with a checker | Free per pixel: two VDP2 register writes, and 256 colour RAM writes only on the frames an effect changes | Yabause: the crayon prologue (`docs/img/saturn/s3_crayon.png`), the town untinted after it |
 | Story, Talk and help text from the disc (`TEXT.BIN`) | Nothing changes on screen | 485 KB of work RAM saved | Yabause run to HaHaland |
 | Packed maps (`LZMC`) and RLE icons | Nothing changes on screen | About 1.5 MB less in `CART.BIN` | Yabause run to HaHaland |
+| Packed art with a decode cache (`saturn/src/artcache.c`, the PS1's `packart.py`) | Nothing changes on screen (the town matched pixel for pixel) | Textures, skies and sprites: 573 KB -> 170 KB packed. A 160 KB arena keeps decoded frames (dropped and refilled when full) and a 24 KB sky buffer. `CART.BIN` 1.37 MB -> 960 KB | Yabause run to HaHaland; the first-person view (S5) is not reached yet |
 | Sound effects from the disc (`SFX.BIN`, `saturn/src/sfxdisc.c`) and the resident language tables (`saturn/src/lang_sat.c`), both the PS1's way | Spanish shows the short UI strings the PS1 shows; the rest stays English until tables load per scene (as the PS1's L6) | 168 KB less in `CART.BIN` (1.37 MB now) | Yabause run to HaHaland; the jukebox's read of `SFX.BIN` is not yet seen in the emulator |
 
 Rules kept: colour 0 is never rewritten (it is see-through and shows the back
@@ -905,7 +950,7 @@ from its disc (`ps1/tools/packart.py`, `packmaps.py`, the icons' RLE, `sfxbin.py
 2. **Part icons, SFX, roster, languages**: the same pattern, each with its PS1 tool. Part icons **done 2026-12-22**:
    `DOOMO_ICONS_RLE=1` in `SAT_DEFS` (a core switch the PS1 uses; `test_part_icons.c` checks the packed icons unpack to
    the raw ones, also on the big-endian test CPU): CART.BIN 1.73 -> 1.54 MB.
-3. **Art** (816 KB) last, and not the PS1's way alone: `packart.py` works because the PS1 never reads texture pixels
+3. **Art** (816 KB): **done 2026-12-22** with a CPU-side cache (`saturn/src/artcache.c`): packed by the PS1's `packart.py`, the three pixel arrays at virtual addresses (`saturn.ld`), and every software reader asks `sat_art_pix()` / `NAT_PIX()` (`core/native/native.h`, identity on other builds) for the decoded frame. Before that, the plan was: `packart.py` works because the PS1 never reads texture pixels
    on the CPU (its GPU caches decode a frame on a miss), while the Saturn's picture is still the native software
    renderer, which reads every texel from `doomo_art_*`. So the art leaves the cartridge together with S4 / S5's VDP1
    texture caches (decode a frame into VDP1 VRAM on a miss, like the PS1's `vram.c`), or with a CPU-side frame cache

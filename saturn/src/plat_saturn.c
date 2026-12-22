@@ -128,7 +128,9 @@ void plat_text(int x, int y, const char *s, uint8_t color)
 void plat_image(int x, int y, const DoomoImage *img, int scale, int flags, uint8_t color)
 {
     int ix, iy, w, h;
+    const uint8_t *pix;
     if (!img || !img->pix || !img->w || !img->h) return;
+    if (!(pix = sat_art_pix(img->pix))) return;     /* packed art: decoded on demand (artcache.c) */
     scale = DOOMO_CLAMP(scale, 1, 4);
     w = img->w; h = img->h;
     if (flags & IMG_SHADOW) {
@@ -136,7 +138,7 @@ void plat_image(int x, int y, const DoomoImage *img, int scale, int flags, uint8
         for (iy = 0; iy < h; iy++)
             for (ix = 0; ix < w; ix++) {
                 int sx = (flags & IMG_FLIPX) ? w - 1 - ix : ix;
-                if (!img->pix[iy * w + sx]) continue;
+                if (!pix[iy * w + sx]) continue;
                 {
                     int px = x + ix * scale + scale, py = y + iy * scale + scale, a, b;
                     for (b = 0; b < scale; b++)
@@ -153,13 +155,67 @@ void plat_image(int x, int y, const DoomoImage *img, int scale, int flags, uint8
     for (iy = 0; iy < h; iy++) {
         for (ix = 0; ix < w; ix++) {
             int sx = (flags & IMG_FLIPX) ? w - 1 - ix : ix;
-            uint8_t c = img->pix[iy * w + sx];
+            uint8_t c = pix[iy * w + sx];
             if (!c) continue;
             if (flags & IMG_SILHOUETTE) c = color;
             if (scale == 1) cpx(x + ix, y + iy, c);
             else plat_rect(x + ix * scale, y + iy * scale, scale, scale, c);
         }
     }
+}
+
+/* The core's weak plat_image_xform (core/src/plat_weak_fx.c) reads img->pix, which is virtual for packed art here, so
+ * the Saturn has its own: the same nearest-neighbour runs, with the pixels resolved first (as the PS1 overrides it). */
+static void xform_runs(int x0, int y0, int dw, int dh, const DoomoImage *img, int flip, int sil, uint8_t color)
+{
+    int dy, dx, w = img->w, h = img->h;
+    int32_t stepx = ((int32_t)w << 16) / dw, stepy = ((int32_t)h << 16) / dh;
+    for (dy = 0; dy < dh; dy++) {
+        int y = y0 + dy, run_x = 0, run_c = 0;
+        const uint8_t *row;
+        int32_t fx;
+        if (y < 0 || y >= nat_h) continue;
+        row = img->pix + (size_t)((dy * stepy) >> 16) * w;
+        fx = stepx >> 1;
+        for (dx = 0; dx <= dw; dx++, fx += stepx) {
+            int c = 0;
+            if (dx < dw) {
+                int sx = (int)(fx >> 16);
+                c = row[flip ? w - 1 - sx : sx];
+                if (c && sil) c = color;
+            }
+            if (c != run_c) {
+                if (run_c && x0 + run_x < nat_w) plat_rect(x0 + run_x, y, dx - run_x, 1, (uint8_t)run_c);
+                run_c = c;
+                run_x = dx;
+            }
+        }
+    }
+}
+
+void plat_image_xform(int ax, int ay, const DoomoImage *img, int sx_q8, int sy_q8, int flags, uint8_t color)
+{
+    int asx, asy, s, dw, dh, flip;
+    DoomoImage r;
+    if (!img || !img->pix || !img->w || !img->h || sx_q8 == 0 || sy_q8 <= 0) return;
+    if (plat_draw_skipped()) return;
+    r = *img;
+    if (!(r.pix = sat_art_pix(img->pix))) return;
+    flip = (flags & IMG_FLIPX) ? 1 : 0;
+    if (sx_q8 < 0) flip ^= 1;
+    asx = sx_q8 < 0 ? -sx_q8 : sx_q8;
+    asy = sy_q8;
+    s = (asx + asy + 256) / 512;
+    if (s >= 1 && s <= 4 && asx == s * 256 && asy == s * 256) {
+        plat_image(ax - (int)r.w * s / 2, ay - (int)r.h * s, &r, s, (flags & ~IMG_FLIPX) | (flip ? IMG_FLIPX : 0),
+                   color);
+        return;
+    }
+    dw = ((int)r.w * asx + 128) >> 8;
+    dh = ((int)r.h * asy + 128) >> 8;
+    if (dw <= 0 || dh <= 0) return;
+    if (flags & IMG_SHADOW) xform_runs(ax - dw / 2 + 1, ay - dh + 1, dw, dh, &r, flip, 1, PAL_BLACK);
+    xform_runs(ax - dw / 2, ay - dh, dw, dh, &r, flip, (flags & IMG_SILHOUETTE) ? 1 : 0, color);
 }
 
 /* ---- sound: S7 (docs/SATURN.md section 8) ---------------------------------- */

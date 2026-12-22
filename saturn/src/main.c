@@ -43,7 +43,7 @@ void plat_init_hw(void)
     SAT_ALIVE();
     jo_core_add_vblank_callback(sat_watch);
 #endif
-    if (!sat_regions_load(&why)) {
+    if (!sat_regions_load(&why) || !sat_overlay_init(&why)) {
         jo_printf(2, 2, "BOREagotchi TIME! (Saturn)");
         jo_printf(2, 4, "%s", why);
         for (;;) jo_core_run_frame();

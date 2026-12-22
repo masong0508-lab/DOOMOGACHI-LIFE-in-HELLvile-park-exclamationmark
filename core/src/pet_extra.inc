@@ -141,9 +141,12 @@ static void nap_update(void)
         else if (btn_pressed(BTN_A)) { press_fx(1); px_step(NAP_DOZE); }
     } else if (X.step == NAP_DOZE) {
         if (X.t < 45) return;
+        if (!plat_pocket_nap()) {                       /* a skipped tick: again on the next */
+            if (X.t > 75) set_mode(M_MAIN);
+            return;
+        }
         X.page = (uint8_t)(doomo_hash32(plat_ticks() + X.n * 977u) % DREAMS);
         X.n++;
-        if (!plat_pocket_nap()) { set_mode(M_MAIN); return; }
         px_step(NAP_DREAM);
         audio_sfx(SFX_HAPPY);
     } else if (X.t > 200 || (X.t > 20 && btn_pressed(BTN_A | BTN_B))) set_mode(M_MAIN);

@@ -34,7 +34,7 @@ int plat_pocket_nap(void)
 {
     uint16_t psg[SOUND_N], dispcnt, ie;
     int i;
-    if (gba_nodraw) return 0;                   /* a catch-up tick: not now */
+    if (gba_nodraw == 1) return 0;              /* a catch-up tick: the pet asks again */
     gba_log("GBA: pocket nap");
     REG_IME = 0;
     dispcnt = REG_DISPCNT;

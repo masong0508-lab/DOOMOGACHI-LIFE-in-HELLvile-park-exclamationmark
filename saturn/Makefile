@@ -21,7 +21,9 @@ CORE_CFLAGS := -m2 -std=c99 -Os -Wall -Wextra -ffunction-sections -fdata-section
                -fno-strict-aliasing -isystem $(NEWLIB_INC) -I$(CORE_INC) $(SAT_DEFS)
 # S3b: the story text packs come from the disc (cd/TEXT.BIN, src/txtload.c), as on the PS1: not linked
 # (and, as on the PS1, the full language tables: src/lang_sat.c links each language's resident table)
-SAT_CORE_SRCS := $(filter-out $(DOOMO_CORE)/gen/text_%.c $(DOOMO_CORE)/gen/map_%.c $(DOOMO_CORE)/gen/lang_tab_%.c,\
+# (and the art: textures, skies and sprites LZ-packed by the PS1's tools/packart.py; src/artcache.c decodes them)
+SAT_CORE_SRCS := $(filter-out $(DOOMO_CORE)/gen/text_%.c $(DOOMO_CORE)/gen/map_%.c $(DOOMO_CORE)/gen/lang_tab_%.c \
+                   $(DOOMO_CORE)/gen/art_data.c,\
                    $(CORE_SRCS))
 CORE_OBJS := $(patsubst $(DOOMO_CORE)/%.c,$(BUILD)/core/%.o,$(SAT_CORE_SRCS))
 # S3b: the maps' cell grids LZ-packed, the PS1's way (ps1/tools/packmaps.py; src/packmaps.c decodes a map when it loads)
@@ -38,6 +40,12 @@ $(BUILD)/core/%.o: $(DOOMO_CORE)/%.c $(CORE_FLAGS_STAMP)
 
 $(PACKED_MAPS) &: $(MAP_SRCS) $(ROOT)/ps1/tools/packmaps.py $(ROOT)/ps1/tools/packart.py
 	python3 -I $(ROOT)/ps1/tools/packmaps.py $(BUILD)/core/packed $(MAP_SRCS)
+PACKED_ART := $(BUILD)/core/packart/art_data_ps1.c $(BUILD)/core/packart/packed_art.c
+CORE_OBJS += $(PACKED_ART:.c=.o)
+$(PACKED_ART) &: $(DOOMO_CORE)/gen/art_data.c $(ROOT)/ps1/tools/packart.py
+	python3 -I $(ROOT)/ps1/tools/packart.py $< $(BUILD)/core/packart >/dev/null
+$(BUILD)/core/packart/%.o: $(BUILD)/core/packart/%.c $(CORE_FLAGS_STAMP)
+	$(SH_CC) $(CORE_CFLAGS) -I$(DOOMO_CORE)/gen -c $< -o $@
 $(BUILD)/core/packed/%.o: $(BUILD)/core/packed/%.c $(CORE_FLAGS_STAMP)
 	$(SH_CC) $(CORE_CFLAGS) -I$(DOOMO_CORE)/gen -c $< -o $@
 
@@ -83,6 +91,44 @@ cd/SFX.BIN: $(ROOT)/core/gen/sfx_data.c $(ROOT)/ps1/tools/sfxbin.py
 game.iso: cd/LOW.BIN cd/CART.BIN cd/TEXT.BIN cd/SFX.BIN
 
 game.elf: $(CORE_OBJS)
+
+# The overlay report (docs/SATURN.md S3b): the PS1's planner on an analysis copy of the core, built with the same
+# flags plus -fdump-ipa-cgraph (saturn/tools/ovl_plan_sh.py: the call graph says which addresses are taken).
+RELAX := $(BUILD)/relax
+# (saturn/src too, compiled without -flto: what the platform calls in the core stays resident)
+RELAX_OBJS := $(patsubst $(BUILD)/%,$(RELAX)/%,$(CORE_OBJS)) $(RELAX)/ovl_root.o \
+              $(patsubst $(SAT)/src/%.c,$(RELAX)/plat/%.o,$(sort $(wildcard $(SAT)/src/*.c)))
+$(RELAX)/plat/%.o: $(SAT)/src/%.c
+	@mkdir -p $(dir $@)
+	$(CC) $< $(filter-out -flto,$(DFLAGS) $(CCFLAGS) $(_CCFLAGS)) -O2 -ffunction-sections -fdata-sections \
+	    -fdump-ipa-cgraph -o $@
+$(RELAX)/core/%.o: $(DOOMO_CORE)/%.c $(CORE_FLAGS_STAMP)
+	@mkdir -p $(dir $@)
+	$(SH_CC) $(CORE_CFLAGS) -fdump-ipa-cgraph -c $< -o $@
+$(RELAX)/core/packed/%.o: $(BUILD)/core/packed/%.c $(CORE_FLAGS_STAMP)
+	@mkdir -p $(dir $@)
+	$(SH_CC) $(CORE_CFLAGS) -fdump-ipa-cgraph -I$(DOOMO_CORE)/gen -c $< -o $@
+$(RELAX)/core/packart/%.o: $(BUILD)/core/packart/%.c $(CORE_FLAGS_STAMP)
+	@mkdir -p $(dir $@)
+	$(SH_CC) $(CORE_CFLAGS) -fdump-ipa-cgraph -I$(DOOMO_CORE)/gen -c $< -o $@
+$(RELAX)/ovl_root.o: $(SAT)/tools/ovl_root.c
+	@mkdir -p $(dir $@)
+	$(SH_CC) $(CORE_CFLAGS) -fdump-ipa-cgraph -c $< -o $@
+.PHONY: ovl-report
+ovl-report: $(PACKED_MAPS) $(PACKED_ART) $(RELAX_OBJS)
+	python3 -I $(SAT)/tools/ovl_plan_sh.py --readelf readelf --report $(RELAX_OBJS)
+# the plan itself: saturn.ld INCLUDEs build/ovl_slot.ld, overlay.c reads build/ovl_table.c's scene table
+$(BUILD)/ovl_slot.ld $(BUILD)/ovl_table.c &: $(PACKED_MAPS) $(PACKED_ART) $(RELAX_OBJS) $(SAT)/tools/ovl_plan_sh.py \
+                                            $(ROOT)/ps1/tools/ovl_plan.py
+	python3 -I $(SAT)/tools/ovl_plan_sh.py --readelf readelf --sat-ld $(BUILD)/ovl_slot.ld \
+	    --out-c $(BUILD)/ovl_table.c $(RELAX_OBJS) > $(BUILD)/ovl_plan.log
+$(BUILD)/ovl_table.o: $(BUILD)/ovl_table.c
+	$(SH_CC) $(CORE_CFLAGS) -c $< -o $@
+game.elf: $(BUILD)/ovl_slot.ld $(BUILD)/ovl_table.o
+LIBS += $(BUILD)/ovl_table.o
+cd/OVL.BIN: game.elf $(SAT)/tools/ovl_pack_sat.py
+	python3 -I $(SAT)/tools/ovl_pack_sat.py $(SAT_OBJCOPY) game.elf $@
+game.iso: cd/OVL.BIN
 
 # The RAM ledger. saturn.ld stops a link that does not fit (its ASSERTs); `make measure` links with a copy of it
 # without those checks, only to read the map.

@@ -102,7 +102,7 @@ static int proj_y(int64_t z, int64_t d)
 static const uint8_t *tex_of(int tex)
 {
     if (tex <= 0 || tex >= 255) return NULL;
-    return texture_pixels(tex, V->time);
+    return NAT_PIX(texture_pixels(tex, V->time));
 }
 
 /* Vertical face between two projected rows (the bottom is exclusive). */
@@ -381,6 +381,7 @@ static void draw_sprite(int idx, int64_t depth, int64_t dirx, int64_t diry)
 {
     const DoomoBillboard *b = &V->sprites[idx];
     const DoomoImage *img = b->img;
+    const uint8_t *pix;
     int64_t rx, ry, lat, wwu, hwu;
     uint32_t row_offsets[NAT_MAX_H];
     const uint8_t *cm;
@@ -450,6 +451,8 @@ static void draw_sprite(int idx, int64_t depth, int64_t dirx, int64_t diry)
     axis = doomo_sprite_axis_init((uint32_t)(first_row - sy0), img->h, (uint32_t)sh);
     for (y = first_row; y < last_row; y++)
         row_offsets[y] = doomo_sprite_axis_next(&axis) * img->w;
+    pix = NAT_PIX(img->pix);
+    if (!pix) return;
     cm = doomo_colormap[lvl];
     first_col = DOOMO_MAX(0, sx0);
     last_col = DOOMO_MIN(vw0, sx0 + sw);
@@ -460,7 +463,7 @@ static void draw_sprite(int idx, int64_t depth, int64_t dirx, int64_t diry)
         tx = (int)doomo_sprite_axis_next(&axis);
         if (b->flags & BB_FLIPX) tx = img->w - 1 - tx;
         for (y = DOOMO_MAX(first_row, top); y < last_row && y <= bot; y++) {
-            uint8_t c = img->pix[row_offsets[y] + tx];
+            uint8_t c = pix[row_offsets[y] + tx];
             if (!c) continue;
             if (translucent && ((sx + y) & 1)) continue;
             nat_fb[y * nat_w + vx0 + sx] = cm[c];
@@ -508,7 +511,7 @@ void plat_view3d(const DoomoView3D *v)
     camy = v->y;
     eye = (int64_t)v->z + ((int64_t)v->bob * 65536);
 
-    sky = sky_pixels(M->sky, V->time);
+    sky = NAT_PIX(sky_pixels(M->sky, V->time));
     {
         int span = DOOMO_MAX(1, vh0 * 3 / 4);
         for (i = vy0; i < vy0 + vh0; i++) {
