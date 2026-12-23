@@ -329,6 +329,8 @@ static void deck_rails(int row, int west, int east)
 
 #ifdef DOOMO_PLATFORM_GBA
 enum { LIFE_CORNER_FAR = 0 };   /* off: even cached, at 300 units most town legs lost 0.5-2 fps (measured) */
+#elif defined(DOOMO_PLATFORM_PS1) || defined(HOOF_PS1_SOFT_FILL)   /* the Hoof PS1 disc defines only the latter */
+enum { LIFE_CORNER_FAR = 380 };   /* the PS1's frame: near corners only */
 #else
 enum { LIFE_CORNER_FAR = 520 };
 #endif

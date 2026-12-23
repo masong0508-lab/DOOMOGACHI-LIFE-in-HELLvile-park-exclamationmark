@@ -23,7 +23,7 @@
 enum { CROWD_DRAW = 6, CROWD_SLOTS = 8, CROWD_PAINTS = 2, CROWD_FAR = 470 };
 #elif defined(DOOMO_PLATFORM_DC)
 enum { CROWD_DRAW = 8, CROWD_SLOTS = 28, CROWD_PAINTS = 1, CROWD_FAR = 760 };   /* field3d's 8 atlas cells */
-#elif defined(DOOMO_PLATFORM_PS1)
+#elif defined(DOOMO_PLATFORM_PS1) || defined(HOOF_PS1_SOFT_FILL)   /* the Hoof PS1 disc defines only the latter */
 enum { CROWD_DRAW = 10, CROWD_SLOTS = 32, CROWD_PAINTS = 1, CROWD_FAR = 620 };
 #else
 enum { CROWD_DRAW = 16, CROWD_SLOTS = 48, CROWD_PAINTS = 2, CROWD_FAR = 860 };
