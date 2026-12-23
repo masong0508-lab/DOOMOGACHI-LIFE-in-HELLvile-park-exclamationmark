@@ -296,14 +296,14 @@ static void crowd_prepare(int x, int y, int evening)
      * crosses into another cell), then the walkers out on them. */
     const uint8_t *walker_route = crowd_mem->walker_route;
     static int box_c = -1, box_r = -1, box_free = -1;
-    static uint64_t near;
+    static uint32_t near[2];   /* routes in view, as bits (two words: no 64-bit shifts on the GBA) */
     int all_round = hoof_camera_free;
     if (x / 64 != box_c || y / 64 != box_r || all_round != box_free) {
         box_c = x / 64; box_r = y / 64; box_free = all_round;
-        near = 0;
+        near[0] = near[1] = 0;
         for (unsigned r = 0; r < hoof_life_route_count() && r < 64; ++r)
             if (hoof_life_route_meets(r, x - CROWD_FAR - 128, y - CROWD_FAR - 96,
-                                      x + CROWD_FAR + 128, all_round ? y + CROWD_FAR + 96 : y + 96)) near |= (uint64_t)1 << r;
+                                      x + CROWD_FAR + 128, all_round ? y + CROWD_FAR + 96 : y + 96)) near[r >> 5] |= 1u << (r & 31);
     }
     uint32_t out[HOOF_LIFE_MASK_WORDS];
     hoof_life_out_mask(out);
@@ -323,7 +323,7 @@ static void crowd_prepare(int x, int y, int evening)
     int n = 0;
     for (unsigned i = 0; i < HOOF_LIFE_WALKERS; ++i) {
         int had = (was[i >> 5] >> (i & 31)) & 1u;
-        if (!(out[i >> 5] >> (i & 31) & 1u) || !(near >> walker_route[i] & 1u)) continue;
+        if (!(out[i >> 5] >> (i & 31) & 1u) || !(near[walker_route[i] >> 5] >> (walker_route[i] & 31) & 1u)) continue;
         if (!(stagger && had && last_range[i] > 300) && !hoof_life_walker_out(i, &seen[i])) continue;
         crowd_last_seen[i >> 5] |= 1u << (i & 31);
         int range = crowd_range(&seen[i], x, y);
