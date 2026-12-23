@@ -845,6 +845,16 @@ static inline __attribute__((always_inline)) void contour_px(int i, int x, int y
 }
 
 
+/* (S1, the Saturn) the id canvas's bytes as a little-endian word: pixel
+ * i + b is byte b, (w >> b * 8) & 0xFF, on a big-endian CPU too (there it
+ * was the high byte first, so the outline and the contours were marked on
+ * the wrong pixels) */
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+#define PC_LE32(v) ((uint32_t)__builtin_bswap32((uint32_t)(v)))
+#else
+#define PC_LE32(v) (v)
+#endif
+
 /* Mark the pixel that may need work at every id change, a word (4
  * pixels) at a time: the empty side of an empty/solid edge (outline) or
  * the older (lower id) side of a solid/solid edge (inner contour).
@@ -857,10 +867,10 @@ P_FAST static void scan_transitions(void)
     for (y = 0; y < h; y++) {
         const uint32_t *row = iw + y * wq;
         for (k = 0; k < wq; k++) {
-            uint32_t a = row[k];
-            uint32_t nxt = k + 1 < wq ? row[k + 1] : a >> 24;
+            uint32_t a = PC_LE32(row[k]);
+            uint32_t nxt = k + 1 < wq ? PC_LE32(row[k + 1]) : a >> 24;
             uint32_t hd = a ^ ((a >> 8) | (nxt << 24));
-            uint32_t vd = y + 1 < h ? a ^ row[k + wq] : 0;
+            uint32_t vd = y + 1 < h ? a ^ PC_LE32(row[k + wq]) : 0;
             if (hd | vd) {
                 int b, i = y * w + k * 4;
                 for (b = 0; b < 4; b++) {
@@ -871,7 +881,7 @@ P_FAST static void scan_transitions(void)
                         mk[j >> 3] |= (uint8_t)(1u << (j & 7));
                     }
                     if ((vd >> (b * 8)) & 0xFF) {
-                        q = (int)((row[k + wq] >> (b * 8)) & 0xFF);
+                        q = (int)((PC_LE32(row[k + wq]) >> (b * 8)) & 0xFF);
                         j = (p == 0 || (q != 0 && p < q)) ? i + b : i + b + w;
                         mk[j >> 3] |= (uint8_t)(1u << (j & 7));
                     }

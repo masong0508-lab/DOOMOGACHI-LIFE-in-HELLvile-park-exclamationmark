@@ -226,7 +226,7 @@ int mus_gen_variant(uint32_t seed, int node, int pass, int n)
 const MusTrans *mus_trans_find(int from, int to)
 {
     const MusTrans *t = (const MusTrans *)(const void *)mus_bank_misc(MUS_MISC_TRANS), *best = NULL;
-    int i, n = t ? mus_bank()->n_trans : 0, bs = -1;
+    int i, n = t ? MUS_LE16(mus_bank()->n_trans) : 0, bs = -1;
     for (i = 0; i < n; i++) {
         int s;
         if ((t[i].from != from && t[i].from != MUS_ANY) || (t[i].to != to && t[i].to != MUS_ANY)) continue;

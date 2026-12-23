@@ -436,9 +436,9 @@ TEST(music_t18e_prototype_passes_every_gate)
 TEST(music_t3_every_adaptive_cue_passes)
 {
     const MusBank *bank = mus_bank();
-    const MusDirEnt *dir = (const MusDirEnt *)(const void *)(doomo_mus_bank + bank->dir_off);
+    const MusDirEnt *dir = (const MusDirEnt *)(const void *)(doomo_mus_bank + MUS_LE32(bank->dir_off));
     int i, gated = 0, classic = 0;
-    for (i = 0; i < bank->n_cues; i++) {
+    for (i = 0; i < MUS_LE16(bank->n_cues); i++) {
         MusCueView cv;
         EngStream s;
         RepRun r;

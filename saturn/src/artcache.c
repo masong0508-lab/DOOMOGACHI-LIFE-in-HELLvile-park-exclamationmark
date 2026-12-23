@@ -30,7 +30,7 @@ extern const uint8_t doomo_art_spr_pix_v[];
 #define KEYS    (TEX_MAX + SPR_MAX)
 
 static uint8_t  arena[ARENA] __attribute__((aligned(4)));
-static uint8_t  sky[24576] __attribute__((aligned(4)));
+static uint8_t  sky[24576] __attribute__((aligned(4), section(".sat_lwbss.sky")));   /* low work RAM */
 static uint32_t used;                    /* bytes of the arena in use                        */
 static uint32_t at[KEYS];                /* a key's offset in the arena + 1; 0 = not decoded  */
 static int      sky_frame = -1;
@@ -59,11 +59,11 @@ static void unlz(const uint8_t *src, uint8_t *dst, uint32_t n)
     }
 }
 
-static const uint8_t *frame(unsigned key, const uint8_t *lz, uint32_t n)
+static const uint8_t *frame(unsigned key, const uint8_t *lz, uint32_t n, int decode)
 {
     uint32_t start;
     if (at[key]) return arena + at[key] - 1;
-    if (n > ARENA) return NULL;
+    if (!decode || n > ARENA) return NULL;
     if (used + n > ARENA) {              /* drop the arena: callers hold no pointer across calls */
         memset(at, 0, sizeof at);
         used = 0;
@@ -77,7 +77,7 @@ static const uint8_t *frame(unsigned key, const uint8_t *lz, uint32_t n)
     return arena + start;
 }
 
-const uint8_t *sat_art_pix(const uint8_t *p)
+static const uint8_t *art_pix(const uint8_t *p, int decode)
 {
     uintptr_t d;
     const uint8_t *f;
@@ -85,7 +85,7 @@ const uint8_t *sat_art_pix(const uint8_t *p)
     if (d < (uintptr_t)ps1_pack_tex_size * ps1_pack_tex_frames) {
         unsigned k = (unsigned)(d / ps1_pack_tex_size);
         if (k >= TEX_MAX) return NULL;
-        f = frame(k, ps1_pack_tex + ps1_pack_tex_ofs[k], ps1_pack_tex_size);
+        f = frame(k, ps1_pack_tex + ps1_pack_tex_ofs[k], ps1_pack_tex_size, decode);
         return f ? f + d % ps1_pack_tex_size : NULL;
     }
     d = (uintptr_t)p - (uintptr_t)doomo_art_spr_pix_v;
@@ -98,13 +98,14 @@ const uint8_t *sat_art_pix(const uint8_t *p)
         }
         if (lo >= SPR_MAX) return NULL;
         f = frame(TEX_MAX + (unsigned)lo, ps1_pack_spr + ps1_pack_spr_ofs[lo],
-                  ps1_pack_spr_start[lo + 1] - ps1_pack_spr_start[lo]);
+                  ps1_pack_spr_start[lo + 1] - ps1_pack_spr_start[lo], decode);
         return f ? f + (d - ps1_pack_spr_start[lo]) : NULL;
     }
     d = (uintptr_t)p - (uintptr_t)&doomo_art_sky_pix[0][0];
     if (d < (uintptr_t)ps1_pack_sky_size * ps1_pack_sky_frames && ps1_pack_sky_size <= sizeof sky) {
         int k = (int)(d / ps1_pack_sky_size);
         if (k != sky_frame) {
+            if (!decode) return NULL;
             unlz(ps1_pack_sky + ps1_pack_sky_ofs[k], sky, ps1_pack_sky_size);
             sky_frame = k;
             n_decode++;
@@ -119,3 +120,10 @@ void sat_art_stats(uint32_t *decodes, uint32_t *drops)
     if (decodes) *decodes = n_decode;
     if (drops) *drops = n_drop;
 }
+
+const uint8_t *sat_art_pix(const uint8_t *p) { return art_pix(p, 1); }
+
+/* the same, decoding nothing (NULL for a frame not in the cache): safe on both CPUs at once, the cache read only. The
+ * town's two bands (views.c) read their art so, after the master CPU has decoded it all (sat_art_pix()) */
+const uint8_t *sat_art_peek(const uint8_t *p) { return art_pix(p, 0); }
+

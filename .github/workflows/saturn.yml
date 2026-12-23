@@ -1,0 +1,79 @@
+# Sega Saturn: the first game's disc built with the pinned Jo Engine (docs/SATURN.md sections 12 and S9).
+# A build check only: no Saturn BIOS is used, and no emulator runs here (the picture and speed checks run in Yabause
+# by hand, docs/SATURN.md section 7a).
+name: Saturn CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "saturn/**"
+      - "core/**"
+      - "ps1/tools/**"
+      - ".github/workflows/saturn.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "saturn/**"
+      - "core/**"
+      - "ps1/tools/**"
+      - ".github/workflows/saturn.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: saturn-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  saturn:
+    name: Saturn disc (Jo Engine, no cartridge)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Host tools (mkisofs for the disc, readelf for the overlay plan)
+        run: |
+          set -euo pipefail
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends genisoimage binutils make git python3
+
+      - name: Jo Engine pin
+        id: jo
+        run: echo "commit=$(sed -n 's/^JO_COMMIT=//p' saturn/tools/jo_pins.env)" >> "$GITHUB_OUTPUT"
+
+      - name: Jo Engine (cached by its pinned commit)
+        uses: actions/cache@v4
+        with:
+          path: ~/joengine
+          key: joengine-${{ steps.jo.outputs.commit }}
+
+      - name: Fetch Jo Engine at the pin
+        run: JO_ROOT="$HOME/joengine" sh saturn/tools/setup_jo.sh
+
+      - name: Build the disc
+        run: |
+          set -euo pipefail
+          make -C saturn -j"$(nproc)" JO_ROOT="$HOME/joengine"
+          test -s saturn/game.cue
+          test -s saturn/game.bin
+          make -C saturn sizes JO_ROOT="$HOME/joengine"
+          mkdir -p dist && cp saturn/game.cue saturn/game.bin dist/
+
+      - name: Build a script test disc (chapter 1, the frame line on)
+        run: |
+          set -euo pipefail
+          make -C saturn -j"$(nproc)" JO_ROOT="$HOME/joengine" SAT_FPS=1 SAT_SCRIPT=../core/tests/scripts/story_ch1.txt
+          test -s saturn/game.bin
+
+      - name: Keep the disc
+        uses: actions/upload-artifact@v4
+        with:
+          name: saturn-disc
+          path: dist/
+          retention-days: 14

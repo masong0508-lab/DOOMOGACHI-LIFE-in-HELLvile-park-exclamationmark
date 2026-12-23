@@ -73,6 +73,28 @@ Update this file with every landing: what landed, the numbers, what is open.
   hits) at 15-17 fps (emulator), the 2D title at 10 fps; the frame copy uses DMA. Test switches `SAT_BOOT`, `SAT_FPS`.
   Light by area and distance (4 dimmed palette copies, raycast.c's fade and northwest key) and doorways as the
   raycaster (lintels in the lower ceiling's texture, back faces left out) match the native reference.
+- **Speed (2026-12-22):** 2D drawing rewritten (title 7.6 to 26 fps), town ground tiles cached, then moved to a
+  VDP2 layer (NBG1, `ground.c`): HaHaland 6.5 to 17 fps in Yabause. `SAT_FPS=1` shows ms per kind of drawing.
+- **2026-12-23:** script test builds (`SAT_SCRIPT`): chapters 1 to 4 and the festival play in Yabause. The music
+  bank reads right on the big-endian CPU (`MUS_LE16/32`; test-be music 73/73, audio 17/17). **S8 saves done**
+  (`save.c`, backup RAM): save, restart, Continue works in Yabause. **S7a sound done** (`audio_sat.c`): music and effects on the SCSP, checked
+  by recording Yabause's output. Town speed: block faces cached, the tile cache's hashing fixed (HaHaland 17 to
+  20.6 fps), then **both CPUs draw the town** (`jo_core_split_rows()`, the same pixels: 0 differences in 5,740 checked
+  frames): HaHaland 27.5 fps, the night festival 8.4 to 20.3 fps. **S7b:** the music runs on the VBLANK interrupt
+  (240 ticks a second at any frame rate; it used to slow with the frame rate), and the studio's reverb is on the SCSP's
+  DSP (built; Yabause 0.9.15 does not play the DSP, so not heard yet). 16 more scripts run in Yabause; the Plushie
+  Factory's 3D stopped on Jo Engine's vertex limit and now plays (meshes of 128 quads). **S5 check:** all seven
+  breaches and the combat scripts play (13 to 26 fps). The 3D view's transform is
+  shared with the slave CPU (Factory 11-14 to 13-21 fps). Faster rects (rooms about 9-10 fps, concert results 8).
+  Rooms keep their walls and floor on the second VDP2 bitmap, drawn again only when they change: 27 to 30
+  fps (6.5 to 7.5 before), checked pixel for pixel.
+  The 2D calls go through a draw list that both CPUs draw, each in its own rows: concert 13.5 to 19.5 fps,
+  cooking 23 to 24-30, checked against one CPU (0 mismatches in 4,959 flushes).
+  The music engine plays its own voices on SCSP channels of their own (the native tier, as on the
+  Dreamcast): exact pitch and the instruments' timbres; the babble no longer cuts the music.
+  Picture checks against the PC (S2): 57 of 69 script shots pixel for pixel the same; they found and fixed
+  two Saturn bugs (figures without their outline; trees cut at the screen's bottom).
+  Open: S4b VDP1 residents, the last S2 differences (story pause hint), S9's CI and speed tour.
 - **Next up (was):** S3b (art and maps packed the PS1's way and read from the disc, scene families in overlays, then the
   same run with `SAT_CART=none`), the part shapes and the user packs on the big-endian CPU (music waits for S7),
   then S2's harness.

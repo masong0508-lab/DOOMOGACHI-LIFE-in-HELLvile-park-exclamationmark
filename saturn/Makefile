@@ -52,7 +52,19 @@ $(BUILD)/core/packed/%.o: $(BUILD)/core/packed/%.c $(CORE_FLAGS_STAMP)
 # ---- Jo Engine's settings (Compiler/COMMON/jo_engine_makefile reads them) ----
 JO_COMPILE_WITH_VIDEO_MODULE = 0
 JO_COMPILE_WITH_3D_MODULE = 1
+# S7a: the SCSP through Jo Engine (src/audio_sat.c): sounds only, no 68000 driver
+JO_COMPILE_WITH_AUDIO_MODULE = 1
+# S7b: the SCSP's DSP reverb (src/audio_sat.c plat_reverb(): the studio's room); its ring is the sound RAM's last 16 KB
+JO_COMPILE_WITH_AUDIO_DSP_MODULE = 1
 JO_COMPILE_USING_SGL = 0
+# the slave CPU (src/views.c: the town's bottom rows, jo_core_split_rows())
+JO_COMPILE_WITH_DUAL_CPU_MODULE = 1
+# Jo Engine's 3D tables (high work RAM): src/view3d_jo.c draws its quads in meshes of 128 (512 points), half of them
+# on the slave CPU; the slave's commands are its share of the view's (about 640 quads, more where they are cut near the
+# camera)
+JO_3D_MAX_VERTICES = 512
+JO_3D_SLAVE_MAX_VERTICES = 512
+JO_3D_SLAVE_MAX_COMMANDS = 480
 JO_FRAMERATE = 2
 JO_DEBUG = 1
 JO_GLOBAL_MEMORY_SIZE_FOR_MALLOC = 16384
@@ -65,6 +77,38 @@ _CCFLAGS += -I$(CORE_INC) -I$(ROOT)/core/native -DNAT_MAX_W=320 -DNAT_MAX_H=240 
 # a test build that pushes one scene after the title (src/main.c boot_scene): make SAT_BOOT=COMBAT SAT_BOOT_ARG=3
 ifneq ($(SAT_FPS),)
 _CCFLAGS += -DSAT_SHOW_FPS
+ifeq ($(SAT_FPS),2)
+# the frame rate alone: the timers of the profile cost about 100 cycles a call, which a screen of small calls feels
+_CCFLAGS += -DSAT_NO_PROF
+endif
+ifeq ($(SAT_SPLIT_CHECK),1)
+# (with SAT_FPS) the town's two-CPU rows checked against the master's alone, 48 rows a frame (src/views.c)
+_CCFLAGS += -DSAT_SPLIT_CHECK
+endif
+endif
+# the music on the core's legacy bridge (the four tone channels, plat_tone) instead of the native tier (src/audio_sat.c)
+ifeq ($(SAT_MUSIC_BRIDGE),1)
+_CCFLAGS += -DSAT_MUSIC_BRIDGE
+endif
+# a test build that tries the backup RAM step by step on the text screen before the game (src/save.c)
+ifneq ($(SAT_BKTEST),)
+_CCFLAGS += -DSAT_BKTEST
+endif
+# a test build that plays a runner script's buttons and scene commands (tools/script2c.py, src/main.c play_script):
+#   make SAT_SCRIPT=../core/tests/scripts/story_ch1.txt SAT_FPS=1   (the script's line shows by the frame rate)
+ifneq ($(SAT_SCRIPT),)
+SAT_SCRIPT_H := $(BUILD)/sat_script.h
+# SAT_PIC=1 (S2): the native runner (core/build/runner, make -C core) plays the same script at 320x240 first, and each
+# shot's frame hash becomes a picture check on the Saturn (the script then starts at the first frame, as the runner's)
+ifeq ($(SAT_PIC),1)
+SAT_PIC_HASH := $(BUILD)/sat_pic_hashes.txt
+$(shell mkdir -p $(BUILD)/pc_shots; $(ROOT)/core/build/runner --script $(abspath $(SAT_SCRIPT)) --w 320 --h 240 \
+    --shots $(BUILD)/pc_shots --frame-hash $(SAT_PIC_HASH) > $(BUILD)/pc_run.log 2>&1)
+_CCFLAGS += -DSAT_PIC
+endif
+$(shell mkdir -p $(BUILD); python3 -I $(SAT)/tools/script2c.py $(abspath $(SAT_SCRIPT)) $(SAT_SCRIPT_H).new $(SAT_PIC_HASH) && \
+    (cmp -s $(SAT_SCRIPT_H).new $(SAT_SCRIPT_H) || (mv $(SAT_SCRIPT_H).new $(SAT_SCRIPT_H) && touch $(SAT)/src/main.c)))
+_CCFLAGS += -DSAT_SCRIPT_FILE=\"$(SAT_SCRIPT_H)\"
 endif
 ifneq ($(SAT_BOOT),)
 _CCFLAGS += -DSAT_BOOT_SCENE=\"$(SAT_BOOT)\" -DSAT_BOOT_ARG=$(or $(SAT_BOOT_ARG),0)

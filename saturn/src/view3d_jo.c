@@ -30,6 +30,7 @@
 #include "doomo/surface_light.h"
 
 #define MAXQ      640                     /* quads a frame (VDP1 commands: Jo's table holds more)           */
+#define BATCHQ    128                     /* quads a mesh draw: its points (4 each) under the slave CPU's 1024    */
 #define VIEW_R    10                      /* cells around the camera                                         */
 #define SKY_R     2400                    /* units: the sky cylinder's radius                               */
 #define SKY_SEGS  8
@@ -55,8 +56,10 @@ static int      bank_id[5];               /* jo palette ids: the frame's own, th
 static int      light_div, cur_light;
 static int      camx_, camy_;
 
+static int bank_tab_ok;
 static void make_banks(void)
 {
+    bank_tab_ok = 0;
     int b, k;
     bank_id[0] = sat_fb_palette_id();
     for (b = 1; b < 5; b++) {
@@ -68,7 +71,7 @@ static void make_banks(void)
 }
 
 /* the palette of light level l (0..15): the nearest of the 5 */
-static int bank_of(int l)
+static int bank_of_slow(int l)
 {
     int b, best = 0, bd = 99;
     for (b = 0; b < 5; b++) {
@@ -77,6 +80,16 @@ static int bank_of(int l)
         if (d < bd) { bd = d; best = b; }
     }
     return bank_id[best];
+}
+static int bank_tab[16];                           /* bank_of_slow() of each light, once the banks exist */
+static int bank_of(int l)
+{
+    if (!bank_tab_ok) {
+        int k;
+        for (k = 0; k < 16; k++) bank_tab[k] = bank_of_slow(k);
+        bank_tab_ok = 1;
+    }
+    return bank_tab[l & 15];
 }
 
 /* the light of a quad centred at (x, y): its cell's light less a step per light_div units (raycast.c fade()) */
@@ -148,6 +161,20 @@ static const Tex *texture(const uint8_t *frame, int sub)
     return &tex[ntex++];
 }
 
+/* texture(texture_pixels(id, time), -1) for a texture id, worked out once a frame (a view lists about 600 quads from a
+ * few textures; texture() searches its cache one by one) */
+static const Tex *memo_t[256];
+static uint16_t memo_at[256], memo_now;
+static const Tex *tex_id(int id, uint16_t time)
+{
+    id &= 255;
+    if (memo_at[id] != memo_now) {
+        memo_t[id] = texture(texture_pixels(id, time), -1);
+        memo_at[id] = memo_now;
+    }
+    return memo_t[id];
+}
+
 /* a sprite image (by its pixels' address); the images are uploaded after the textures and dropped together */
 static const Tex *image(const DoomoImage *im)
 {
@@ -183,10 +210,10 @@ static void quad(const Tex *t, int x0, int y0, int z0, int x1, int y1, int z1, i
     p[1].x = jo_int2fixed(x1); p[1].y = jo_int2fixed(-z1); p[1].z = jo_int2fixed(-y1);
     p[2].x = jo_int2fixed(x2); p[2].y = jo_int2fixed(-z2); p[2].z = jo_int2fixed(-y2);
     p[3].x = jo_int2fixed(x3); p[3].y = jo_int2fixed(-z3); p[3].z = jo_int2fixed(-y3);
-    polys[nq].vertices[0] = (unsigned short)(nq * 4);
-    polys[nq].vertices[1] = (unsigned short)(nq * 4 + 1);
-    polys[nq].vertices[2] = (unsigned short)(nq * 4 + 2);
-    polys[nq].vertices[3] = (unsigned short)(nq * 4 + 3);
+    polys[nq].vertices[0] = (unsigned short)(nq % BATCHQ * 4);       /* (in its batch's points) */
+    polys[nq].vertices[1] = (unsigned short)(nq % BATCHQ * 4 + 1);
+    polys[nq].vertices[2] = (unsigned short)(nq % BATCHQ * 4 + 2);
+    polys[nq].vertices[3] = (unsigned short)(nq % BATCHQ * 4 + 3);
     polys[nq].normal.x = polys[nq].normal.y = polys[nq].normal.z = 0;
     attrs[nq] = t->attr;
     attrs[nq].color = (unsigned short)JO_MULT_BY_256(bank_of(light_at_dist(cur_light, (x0 + x2) / 2, (y0 + y2) / 2)));
@@ -227,11 +254,54 @@ static int roof_of3(const DoomoMap *M, int cx, int cy)
 
 static void view3d(const DoomoView3D *v);
 
+/* quads q0 .. q1-1 (whole batches) through jo_3d_mesh_draw() (slave 0) or jo_3d_slave_mesh_draw() (slave 1) */
+static void draw_batches(jo_3d_mesh *m, int q0, int q1, int slave)
+{
+    int k;
+    for (k = q0; k < q1; k += BATCHQ) {
+        int n = q1 - k < BATCHQ ? q1 - k : BATCHQ;
+        m->data.points = &pts[k * 4];
+        m->data.point_count = (unsigned int)n * 4;
+        m->data.polygons = &polys[k];
+        m->data.polygon_count = (unsigned int)n;
+        m->data.attributes = &attrs[k];
+        if (slave) jo_3d_slave_mesh_draw(m);
+        else jo_3d_mesh_draw(m);
+    }
+}
+
+/* the slave CPU's half (jo_core_exec_on_slave(); its cache is purged first: it reads the quads the master listed) */
+static jo_3d_mesh slave_mesh;
+static int slave_q0, slave_q1;
+static void slave_draw(void) { draw_batches(&slave_mesh, slave_q0, slave_q1, 1); }
+
+static unsigned scratch_epoch;
+
+/* pts[] is filled again at each frame of the 3D view: between them, the town's second CPU keeps its tiles there
+ * (views.c), dropped when the epoch moves */
+void *sat_view3d_scratch(unsigned *bytes, unsigned *epoch)
+{
+    *bytes = sizeof pts;
+    *epoch = scratch_epoch;
+    return pts;
+}
+
+/* (a test build's checks borrow the buffer's start: the town's slave tiles start again) */
+void sat_view3d_scratch_spoil(void) { scratch_epoch++; }
+
+static int drawn;                                  /* the view drew in this frame (S2's picture checks skip it) */
+int sat_view3d_drawn(void) { return drawn; }
+void sat_view3d_new_frame(void) { drawn = 0; }
+
 void plat_view3d(const DoomoView3D *v)
 {
+    sat_dl_hold(1);                                 /* (the draw list lives in pts[]: the view's own 2D calls go straight in) */
+    drawn = 1;
+    scratch_epoch++;
     SAT_PROF(PF_3D);
     view3d(v);
     SAT_PROF_END;
+    sat_dl_hold(0);
 }
 
 static void view3d(const DoomoView3D *v)
@@ -279,6 +349,7 @@ static void view3d(const DoomoView3D *v)
     cam.target[2] = -v->y - diry * 256;
     cam.z_angle = 0;
     jo_3d_camera_look_at(&cam);
+    if (++memo_now == 0) { memset(memo_at, 0, sizeof memo_at); memo_now = 1; }
 
     /* the sky: 8 strips on a cylinder (360 degrees = 256 texels), never dimmed */
     cur_light = 15;
@@ -318,10 +389,10 @@ static void view3d(const DoomoView3D *v)
             czv = map_ceil_z(M, cx, cy);
             sky = c->ceil_tex == DOOMO_TEX_SKY;
             if (c->floor_tex && eye > fz)               /* faces seen from behind are left out (the VDP1 draws both sides) */
-                quad(texture((texture_pixels(c->floor_tex, v->time)), -1), x0, y0, fz, x1, y0, fz, x1, y1, fz,
+                quad(tex_id(c->floor_tex, v->time), x0, y0, fz, x1, y0, fz, x1, y1, fz,
                      x0, y1, fz);
             if (!sky && c->ceil_tex && eye < czv)
-                quad(texture((texture_pixels(c->ceil_tex, v->time)), -1), x0, y0, czv, x1, y0, czv, x1, y1, czv,
+                quad(tex_id(c->ceil_tex, v->time), x0, y0, czv, x1, y0, czv, x1, y1, czv,
                      x0, y1, czv);
             /* the four sides: east, south, west, north (left and right as seen from inside this cell), as
              * raycast.c draws a boundary met from this cell: the light is this cell's with the northwest key
@@ -346,13 +417,13 @@ static void view3d(const DoomoView3D *v)
                         top = nx >= 0 && ny >= 0 && nx < M->w && ny < M->h && n->ceil_h > n->floor_h
                                   ? map_ceil_z(M, nx, ny) : fz + 256;
                     cur_light = lit;
-                    wall(texture((texture_pixels(n->wall, v->time)), -1), ax, ay, bx, by, fz, top);
+                    wall(tex_id(n->wall, v->time), ax, ay, bx, by, fz, top);
                 } else {
                     int nfz = map_floor_z(M, nx, ny), ncz = map_ceil_z(M, nx, ny);
                     int nsky = n->ceil_tex == DOOMO_TEX_SKY;
                     cur_light = lit - 1;
                     if (nfz > fz)                              /* a step up: its riser, in the next floor */
-                        wall(texture((texture_pixels(n->floor_tex ? n->floor_tex : 1, v->time)), -1),
+                        wall(tex_id(n->floor_tex ? n->floor_tex : 1, v->time),
                              ax, ay, bx, by, fz, nfz);
                     if (!nsky && n->ceil_tex && (sky || ncz < czv)) {   /* a lower ceiling: its lintel, in its ceiling */
                         int ltop = czv;
@@ -361,7 +432,7 @@ static void view3d(const DoomoView3D *v)
                             ltop = roof != 127 ? roof * DOOMO_HEIGHT_STEP : fz + 256;
                             if (ltop < ncz) ltop = ncz;
                         }
-                        wall(texture((texture_pixels(n->ceil_tex, v->time)), -1), ax, ay, bx, by, ncz, ltop);
+                        wall(tex_id(n->ceil_tex, v->time), ax, ay, bx, by, ncz, ltop);
                     }
                 }
             }
@@ -394,9 +465,26 @@ static void view3d(const DoomoView3D *v)
         quad(image(im), bx - rx, by - ry, bz + h, bx + rx, by + ry, bz + h, bx + rx, by + ry, bz, bx - rx, by - ry, bz);
     }
 
-    mesh.data.point_count = (unsigned int)nq * 4;
-    mesh.data.polygon_count = (unsigned int)nq;
-    if (nq) jo_3d_mesh_draw(&mesh);
+    /* In batches: Jo Engine transforms at most 2040 points a mesh on the master CPU and 1024 on the slave (the Plushie
+     * Factory's view had 525 quads, 2100 points, and stopped on Jo Engine's error screen). It sorts the polygons of the
+     * whole frame together, so the batches draw in the same order as one mesh, and the slave CPU transforms the last
+     * half of them while the master transforms the first half (the textures are all in the VDP1's VRAM by now). */
+    SAT_PROF(PF_JO3D);
+    {
+        int nb = (nq + BATCHQ - 1) / BATCHQ, mb = nb > 1 ? (nb + 1) / 2 : nb;
+        slave_q0 = mb * BATCHQ < nq ? mb * BATCHQ : nq;
+        slave_q1 = nq;
+        if (slave_q0 < slave_q1) {
+            jo_3d_slave_begin();
+            jo_core_exec_on_slave(slave_draw);
+        }
+        draw_batches(&mesh, 0, slave_q0, 0);
+        if (slave_q0 < slave_q1) {
+            jo_core_wait_for_slave();
+            jo_3d_slave_end();
+        }
+    }
+    SAT_PROF_END;
     nq = 0;
 }
 

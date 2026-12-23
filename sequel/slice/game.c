@@ -2337,6 +2337,23 @@ void hoof_game_sample(uint32_t buttons)
     previous = buttons;
 }
 
+#ifdef DOOMO_PLATFORM_GBA
+/* The logged hash of the landform built (generation gen), row by row. */
+static struct { unsigned gen, logged, wait; int row; uint32_t hash; } terrain_log;
+static int terrain_log_due(void)
+{
+    return game.terrain_seed && terrain_log.logged != hoof_town_terrain_generation() &&
+           hoof_town_terrain_step(0);
+}
+static int terrain_hash_rows(int rows)
+{
+    unsigned gen = hoof_town_terrain_generation();
+    if (terrain_log.gen != gen) { terrain_log.gen = gen; terrain_log.row = 0; }
+    if (rows == 0 && terrain_log.row == 0) return 0;
+    return hoof_town_height_hash_step(&terrain_log.hash, &terrain_log.row, rows);
+}
+#endif
+
 void hoof_game_tick(uint32_t buttons)
 {
     /* A new landform is built a row at a time, then logged: on the GBA in
@@ -2349,10 +2366,20 @@ void hoof_game_tick(uint32_t buttons)
     int built = hoof_town_terrain_step(0);
     if (built) waiting = 0;
     else if (++waiting > 300u) built = hoof_town_terrain_step(1);
-    if (built) {
+    /* Its hash for the log is folded in the same waits (hoof_game_idle):
+     * the whole 4,000-cell loop in one tick cost a frame about 8 ms. */
+    if (built && terrain_log_due()) {
+        int done = terrain_hash_rows(0);
+        if (!done && ++terrain_log.wait > 300u) done = terrain_hash_rows(3);
+        if (done) {
+            terrain_log.logged = hoof_town_terrain_generation();
+            terrain_log.wait = 0;
+            hoof_platform_logf("Hoof: terrain seed=%08x hash=%08x", (unsigned)game.terrain_seed,
+                               (unsigned)terrain_log.hash);
+        }
+    }
 #else
     if (hoof_town_terrain_step(2)) {
-#endif
         static unsigned logged;
         if (logged != hoof_town_terrain_generation() && game.terrain_seed) {
             logged = hoof_town_terrain_generation();
@@ -2360,6 +2387,7 @@ void hoof_game_tick(uint32_t buttons)
                                (unsigned)hoof_town_height_hash());
         }
     }
+#endif
 #if defined(DOOMO_PLATFORM_PS2) && defined(DOOMO_HOOF_SLICE)
     hoof_park_ps2_tick();
 #endif
@@ -2699,6 +2727,9 @@ void hoof_game_draw(int halfway)
 void hoof_game_idle(int (*lines_left)(void))
 {
     while (lines_left() > 48 && !hoof_town_terrain_step(1)) { }
+#ifdef DOOMO_PLATFORM_GBA
+    while (lines_left() > 48 && terrain_log_due() && !terrain_hash_rows(2)) { }
+#endif
 }
 
 void hoof_game_frame(uint32_t buttons)
