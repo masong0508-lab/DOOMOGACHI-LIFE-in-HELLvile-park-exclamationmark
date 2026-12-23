@@ -525,8 +525,20 @@ about five screens of rects a frame (1,150 rects) and the house's rooms draw abo
 pixel or a 2-pixel column (`core/src/room_ref.c`, the reference room drawer). Rect rows are now filled in place (words
 between the ends; small rects go straight in) and shades map four pixels a word away from the town: the concert's
 results 7.5 to 8.1 fps, the rooms about 8 to 9-10 fps. The rest of the rooms' time is the drawer itself (core code
-in the scene overlay, compiled for size; at `-O2` its overlay group no longer fits the low work RAM): S6b's VDP1
-room is the way past it.
+in the scene overlay, compiled for size; at `-O2` its overlay group no longer fits the low work RAM).
+
+Rooms on NBG1 (S6b, first step, 2026-12-23): most of a room's rects are its shell (the background, the roof, the
+walls, the floor and the lip), which reads no clock. `room_ref.c` now hashes everything the shell reads (the view's
+place, size, turn and paints, the light's lamps, the backdrop and the roof) and asks `plat_room_shell_begin` whether
+the platform already shows it; the weak default answers no, so every other platform draws as before (the PC's frame
+hashes of `home_rooms`, `home_editor`, `home_haunt` and `home_flats` are unchanged). The Saturn (`ground.c`) copies the
+shell from the frame to the top left of the town's second VDP2 bitmap the frame it is drawn, then keeps the viewport
+see-through (index 0) while the hash and the viewport stay the same; shades over it read the bitmap, as over the
+town's ground. The bitmap is copied only while NBG1 is not on screen, and the town forgets its slots when the room
+took the bitmap. `make SAT_FPS=1 SAT_SPLIT_CHECK=1` draws a kept shell again and compares it with the bitmap: 0
+differing pixels in 1,623 views (`home_visit`, `home_editor`, `home_rooms`: roofs, turns, the editor, Towers 7B, the
+open park plot). Yabause: Nana Puddin's room 6.5 to 30 fps, the editor's park plot 7.5 to 30, Towers 7B 27. A room
+still draws its shell in the frame on the frames it changes (a lamp, a paint, a turn, a pan, the hour's light).
 
 Next items, in order: both CPUs on what is left of the 2D drawing (a draw list split into bands, as the town is), the
 residents as VDP1 sprites where nothing covers them, then the postfx tints on the 3D view's light palettes, then kept
