@@ -37,6 +37,7 @@ static unsigned pf_out_vb, pf_end_vb;              /* VBLANKs from plat_end_fram
 
 void plat_begin_frame(void) {
     sat_fb_present_wait();
+    sat_view3d_new_frame();
     sat_ground_begin_frame();
     SAT_PROF_END;                                   /* the present: from plat_end_frame to here */
 #ifdef SAT_SHOW_FPS
@@ -118,6 +119,15 @@ static void fps_meter(void)
             }
 #endif
             plat_text_outline(2, 56, buf, PAL_WHITE, PAL_BLACK);
+#ifdef SAT_PIC
+            {   /* (S2) the shots' picture checks so far: the same as the runner's, different, drawn by the hardware */
+                extern unsigned sat_pic_ok, sat_pic_bad, sat_pic_hw;
+                extern int sat_pic_first_bad;
+                extern char sat_pic_marks[];
+                jo_sprintf(buf, "pic %u/%u/%u %s", sat_pic_ok, sat_pic_bad, sat_pic_hw, sat_pic_marks);
+                plat_text_outline(2, 76, buf, PAL_WHITE, PAL_BLACK);
+            }
+#endif
             {
                 static unsigned n[4], px[4];
                 int q;
@@ -143,6 +153,13 @@ static void fps_meter(void) {}
 
 void plat_end_frame(void)
 {
+#ifdef SAT_SCRIPT_FILE
+    {
+        extern void sat_script_frame_done(void);
+        sat_dl_flush();
+        sat_script_frame_done();                    /* (S2) a shot's picture check, before the frame line is drawn */
+    }
+#endif
     fps_meter();
     sat_dl_flush();
     sat_dl_frame_end();
@@ -770,9 +787,17 @@ void plat_image_xform(int ax, int ay, const DoomoImage *img, int sx_q8, int sy_q
 /* ---- saves: save.c (S8) ---- */
 
 /* ---- misc ------------------------------------------------------------------ */
+#ifdef SAT_SCRIPT_FILE
+uint32_t plat_entropy(void) { extern uint32_t sat_script_entropy; return sat_script_entropy; }   /* as the runner */
+#else
 uint32_t plat_entropy(void) { return 0x5A7u ^ (ticks * 2654435761u); }
+#endif
 uint32_t plat_ticks(void) { return ticks; }
+#ifdef SAT_PIC
+const char *plat_name(void) { return "NATIVE"; }     /* (S2's picture checks: the title's corner reads the runner's name) */
+#else
 const char *plat_name(void) { return "SATURN"; }
+#endif
 
 /* the last log lines, for the harness's mailbox (S2) and a debugger */
 #define LOG_LINES 16

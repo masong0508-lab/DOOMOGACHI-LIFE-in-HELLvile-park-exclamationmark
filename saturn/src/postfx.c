@@ -25,6 +25,7 @@ static struct {
 enum { PF_OFFSET = 1, PF_SCALE = 2, PF_BLEND = 4, PF_PAL = 8 };
 
 void sat_postfx_begin(void) { pf.set = 0; }
+int sat_postfx_busy(void) { return pf.set != 0; }
 
 void plat_post_offset(int dx, int dy)
 {
