@@ -19,6 +19,7 @@ typedef struct {
     uint16_t sub;               /* progress inside a step */
 } TownSlot;
 static TownSlot town_slot[P3_TOWN_SLOTS];
+static unsigned town_block_obj0[HOOF_DISTRICTS], town_block_obj1[HOOF_DISTRICTS];   /* the distant town's blocks */
 static unsigned town_far_obj0, town_far_v0;   /* the far ground: 36 objects a district (park skipped) */
 static unsigned town_gen;                    /* the landform the town was built for */
 int p3_town_full;
@@ -166,6 +167,39 @@ static void town_block_ground(int bx, int by)
         p3_obj[cur_obj].coarse = 1;
     }
     end_object();
+    /* Rounded corners (town.h's hoof_town_corners): a quarter-round of
+     * the neighbouring ground over each turning cell corner, two
+     * triangles to a corner, shown nearer than 400 units. */
+    {
+        int made = 0, up[3] = {0, 0, 4096};
+        for (int j = 0; j < TB_H; ++j) for (int i = 0; i < TB_W; ++i) {
+            char fill;
+            int c = c0 + i, r = r0 + j;
+            unsigned mask = hoof_town_corners(c, r, &fill);
+            if (!mask) continue;
+            if (!made) {
+                begin_object(O_GROUND, L_FLAT);
+                p3_obj[cur_obj].near_max8 = 400 / 8;
+                made = 1;
+            }
+            material(town_tile_tex(fill), town_tile_paint(fill), 64);
+            for (int k = 0; k < 4; ++k) {
+                if (!(mask >> k & 1u)) continue;
+                int cx = c * CELL + (k == 1 || k == 2 ? CELL : 0), cy = r * CELL + (k >= 2 ? CELL : 0);
+                int sx = k == 1 || k == 2 ? -1 : 1, sy = k >= 2 ? -1 : 1, R = HOOF_CORNER_R;
+                int ax = cx + sx * R, by = cy + sy * R, mx = cx + sx * 7, my = cy + sy * 7;
+                P3 corner = {cx, cy, town_ground(cx, cy) + 1}, a = {ax, cy, town_ground(ax, cy) + 1};
+                P3 m = {mx, my, town_ground(mx, my) + 1}, b = {cx, by, town_ground(cx, by) + 1};
+                int idx[4] = {vtx(corner.x, corner.y, corner.z, up, 236), vtx(a.x, a.y, a.z, up, 236),
+                              vtx(m.x, m.y, m.z, up, 236), vtx(b.x, b.y, b.z, up, 236)};
+                int t1[3] = {idx[0], idx[1], idx[2]}, t2[3] = {idx[0], idx[2], idx[3]};
+                int uv[3][2] = {{0, 0}, {24, 0}, {7, 7}}, uv2[3][2] = {{0, 0}, {7, 7}, {0, 24}};
+                emit(t1, 3, uv, P3F_TWO);
+                emit(t2, 3, uv2, P3F_TWO);
+            }
+        }
+        if (made) end_object();
+    }
     /* Water over the block's lake cells: one quad per run in a row. */
     int any = 0;
     for (int j = 0; j < TB_H && !any; ++j) for (int i = 0; i < TB_W; ++i) if (is_town_lake(ttile(c0 + i, r0 + j))) any = 1;
@@ -533,6 +567,8 @@ static void slot_show(int s, int on)
     if (d <= HOOF_DISTRICT_PARK) return;
     unsigned first = town_far_obj0 + (unsigned)(d - 1) * (TBX * TBY);
     for (unsigned i = first; i < first + TBX * TBY; ++i) p3_obj[i].far_min8 = on ? TOWN_LOD / 8 : 0;
+    for (unsigned i = town_block_obj0[d]; i < town_block_obj1[d]; ++i)
+        if (on) p3_obj[i].dusk_only |= 2; else p3_obj[i].dusk_only &= 1;
 }
 
 /* The districts that should be in slots: the nearest built ones within
@@ -601,6 +637,59 @@ static __attribute__((noinline)) void town_frame(int wx, int wy)
     town_stream(wx, wy);
 }
 
+/* The distant town (as the other 3D fields): each kit building of a
+ * district no live slot holds stands as a plain block with its walls'
+ * and roof's paint, ten shared vertices and eight polygons. */
+static void town_kit_block(const HoofKit *k)
+{
+    int x0, x1, y0, y1;
+    hoof_kit_box(k, &x0, &x1, &y0, &y1);
+    int eave = hoof_kit_eave(k), top = eave + hoof_kit_rise(k), wall = k->wall < 5 ? k->wall : 0;
+    int ridge_x = k->style != HOOF_KIT_TOWER && hoof_kit_ridge_x(k), tower = k->style == HOOF_KIT_TOWER;
+    begin_object(O_BUILDING, L_OBJ);
+    int nw[3] = {0, 2896, 2896}, v[10];
+    material(P3T_SOLID, town_walls[wall].front, 64);
+    int xs[4] = {x0, x1, x1, x0}, ys[4] = {y1, y1, y0, y0};
+    for (int i = 0; i < 4; ++i) { v[i] = vtx(xs[i], ys[i], 0, nw, 230); v[4 + i] = vtx(xs[i], ys[i], eave, nw, 256); }
+    int xm = (x0 + x1) / 2, ym = (y0 + y1) / 2;
+    if (tower) { v[8] = vtx(xm, ym, top, nw, 256); v[9] = v[8]; }
+    else if (ridge_x) { v[8] = vtx(x0, ym, top, nw, 256); v[9] = vtx(x1, ym, top, nw, 256); }
+    else { v[8] = vtx(xm, y1, top, nw, 256); v[9] = vtx(xm, y0, top, nw, 256); }
+    int uv[4][2] = {{0, 63}, {63, 63}, {63, 0}, {0, 0}};
+    for (int f = 0; f < 4; ++f) {   /* the four walls (an orbiting lens sees any) */
+        int a = f, b = (f + 1) & 3, q[4] = {v[a], v[b], v[4 + b], v[4 + a]};
+        emit(q, 4, uv, P3F_TWO);
+    }
+    cur_skin = skin_for(P3T_SOLID, town_roofs[k->roof % 3]);
+    if (tower) {
+        for (int f = 0; f < 4; ++f) { int t[3] = {v[4 + f], v[4 + ((f + 1) & 3)], v[8]}; emit(t, 3, uv, P3F_TWO); }
+    } else if (ridge_x) {
+        int s1[4] = {v[4], v[5], v[9], v[8]}, s2[4] = {v[7], v[6], v[9], v[8]};
+        int e1[3] = {v[4], v[7], v[8]}, e2[3] = {v[5], v[6], v[9]};
+        emit(s1, 4, uv, P3F_TWO); emit(s2, 4, uv, P3F_TWO);
+        cur_skin = skin_for(P3T_SOLID, town_walls[wall].front);
+        emit(e1, 3, uv, P3F_TWO); emit(e2, 3, uv, P3F_TWO);
+    } else {
+        int s1[4] = {v[5], v[6], v[9], v[8]}, s2[4] = {v[4], v[7], v[9], v[8]};
+        int e1[3] = {v[4], v[5], v[8]}, e2[3] = {v[7], v[6], v[9]};
+        emit(s1, 4, uv, P3F_TWO); emit(s2, 4, uv, P3F_TWO);
+        cur_skin = skin_for(P3T_SOLID, town_walls[wall].front);
+        emit(e1, 3, uv, P3F_TWO); emit(e2, 3, uv, P3F_TWO);
+    }
+    end_object();
+}
+static void town_build_blocks(void)
+{
+    for (int d = 1; d < HOOF_DISTRICTS; ++d) {
+        town_block_obj0[d] = p3_obj_n;
+        for (unsigned i = 0; i < hoof_town_kit_count(); ++i) {
+            const HoofKit *k = hoof_town_kit(i);
+            if (hoof_town_district(k->col * CELL, k->row * CELL) == d) town_kit_block(k);
+        }
+        town_block_obj1[d] = p3_obj_n;
+    }
+}
+
 /* At boot: the far ground (static), empty slots. */
 static void town_build_far(void)
 {
@@ -612,6 +701,7 @@ static void town_build_far(void)
         for (int by = dr * TBY; by < dr * TBY + TBY; ++by)
             for (int bx = dc * TBX; bx < dc * TBX + TBX; ++bx) town_far_block(bx, by, 1);
     }
+    town_build_blocks();
     town_gen = hoof_town_terrain_generation();
 }
 static void town_reset_slots(void)

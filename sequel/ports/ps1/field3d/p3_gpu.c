@@ -82,9 +82,10 @@ static const uint8_t layer_shift[L_LAYERS] = {0, 4, 4, 3, 4, 4, 4, 2, 4};
 enum { FRONT = 8, OT_LEN = FRONT + 1 + 8+48+16+192+64+64+16+384+48 + L_LAYERS };
 static uint16_t layer_base[L_LAYERS];
 static uint32_t ot[2][OT_LEN];
-/* A frame's primitives: the busiest park view measured 49 KB (PCSX-Redux,
- * Dec 23) and the town's views draw fewer polygons. */
-enum { PRIM_BYTES = 64 * 1024 };
+/* A frame's primitives: the busiest park view measured 49,064 B and the
+ * town's views at most 46,200 (PCSX-Redux, Dec 23); a full buffer drops
+ * the rest of the frame, so keep a seventh spare. */
+enum { PRIM_BYTES = 56 * 1024 };
 static uint8_t prims[2][PRIM_BYTES] __attribute__((aligned(4)));
 static uint8_t *next, *limit;
 static uint32_t *cur_ot;
@@ -148,7 +149,7 @@ void p3_init(void)
 /* ---- Transform and emit ----------------------------------------------------- */
 /* An object's vertices go to the scratchpad when they fit, else to RAM:
  * screen xy, screen z and the fogged vertex colour. */
-enum { PAD_VERTS = 80, RAM_VERTS = 1400 };
+enum { PAD_VERTS = 80, RAM_VERTS = P3_RAM_VERTS };
 static uint32_t ram_xy[RAM_VERTS], ram_z[RAM_VERTS], ram_c[RAM_VERTS];
 #define PAD ((uint32_t *)0x1f800000)
 static uint32_t *vxy, *vz, *vc;

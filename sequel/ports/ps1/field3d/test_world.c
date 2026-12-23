@@ -88,6 +88,12 @@ int main(void)
             if (verts > 6000 || polys > 2600) { printf("FAIL: %s over the per-frame budget\n", town[n].name); bad = 1; }
         }
     }
+    {
+        unsigned big = 0;
+        for (unsigned i = 0; i < p3_obj_n; ++i) if (p3_obj[i].pn && p3_obj[i].vn > big) big = p3_obj[i].vn;
+        printf("largest object: %u vertices (the GPU side's RAM_VERTS must hold it)\n", big);
+        if (big > P3_RAM_VERTS) { printf("FAIL: an object over RAM_VERTS\n"); bad = 1; }
+    }
     printf("town slots: at most %u of %u vertices, %u of %u polygons, %u of %u objects; %u colour pairs\n",
            p3_town_peak(0), (unsigned)P3_SLOT_V, p3_town_peak(1), (unsigned)P3_SLOT_P, p3_town_peak(2), (unsigned)P3_SLOT_O, p3_col_n);
     if (p3_town_full) { printf("FAIL: a town slot filled\n"); bad = 1; }

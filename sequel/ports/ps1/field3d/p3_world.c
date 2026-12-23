@@ -18,7 +18,7 @@ enum { CELL = HOOF_SLICE_CELL, MW = HOOF_SLICE_W, MH = HOOF_SLICE_H };
 /* The tables: the park and the town's far ground (built at boot), then
  * P3_TOWN_SLOTS district slots, then a frame's moving pieces. */
 #include "../../../slice/town.h"
-enum { PARK_V = 16200, PARK_P = 6500, PARK_O = 1640, DYN_V = 800, DYN_P = 450, DYN_O = 80 };
+enum { PARK_V = 16500, PARK_P = 6750, PARK_O = 1680, DYN_V = 800, DYN_P = 450, DYN_O = 80 };
 enum { VMAX = PARK_V + P3_TOWN_SLOTS * P3_SLOT_V + DYN_V, PMAX = PARK_P + P3_TOWN_SLOTS * P3_SLOT_P + DYN_P,
        OMAX = PARK_O + P3_TOWN_SLOTS * P3_SLOT_O + DYN_O };
 DOOMO_STATIC_ASSERT(VMAX < 65536 && PMAX < 65536, table_indices_fit);

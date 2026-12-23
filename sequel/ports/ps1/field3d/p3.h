@@ -96,6 +96,9 @@ unsigned p3_town_peak(int k);
 unsigned p3_park_used(int k);    /* the park and far ground's vertices, polygons, objects */   /* the most vertices (0), polygons (1), objects (2) a slot held */
 /* Host test: build district d into slot 0 now (all its steps). */
 void p3_town_build_now(int d);
+/* The most vertices one object may have (p3_gpu.c transforms an object's
+ * vertices into a buffer this size). */
+enum { P3_RAM_VERTS = 512 };
 extern P3Vtx p3_vtx[];
 extern P3Poly p3_poly[];
 extern P3Object p3_obj[];
