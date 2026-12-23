@@ -550,6 +550,19 @@ SDL_DISKAUDIOFILE=out.raw sh tools/run_yabause.sh ...`: 44.1 kHz, 16-bit stereo)
 music and effects. `SAT_FPS=1` shows which of the 10 channels play. Not yet: S7b (the music engine's own voices,
 `plat_voice`), reverb.
 
+**S7b started (2026-12-23).** The music's clock: the core ran the music driver once per drawn frame (`doomo_frame()`
+calls `audio_tick()`), so the music slowed with the frame rate (90 % at 27 fps, a quarter at the old 8 fps night
+festival). As the GBA does, `plat_audio_caps()` now reports `CAP_DRV_IRQ` on the bridge tier and Jo Engine's VBLANK
+interrupt runs 240 driver ticks a second (4 a field at 60 Hz, 24 every 5 fields at 50 Hz, from VDP2 TVSTAT), sending
+the tones every 8th tick (`audio_seq_irq_flush()`). `plat_irq_save()`/`plat_irq_restore()` mask the CPU's
+interrupts, and `plat_tone()`/`plat_sample()` run one at a time with the interrupt. The test build's frame line shows
+the ticks a second (`mt`): 240 to 248 while the chapters tour draws at 19 to 21 fps. The reverb: `plat_reverb()`
+sets Jo Engine's DSP room (`JO_COMPILE_WITH_AUDIO_DSP_MODULE`; the studio asks for the room) and sends the four tone
+channels to it at -12 dB (the PS1's SPU reverb is about -15 dB for the room); the waves and effects now end before the
+DSP's ring, the sound RAM's last 16 KB. Not heard yet: Yabause 0.9.15 does not play the SCSP's DSP (Jo Engine's own
+`demo - audio reverb` is dry there too), so it waits for another BIOS-free emulator or a console. Still to come in
+S7b: more music voices than the bridge's four (the engine's deck voices on SCSP slots).
+
 ---
 
 ## 9. Saves
