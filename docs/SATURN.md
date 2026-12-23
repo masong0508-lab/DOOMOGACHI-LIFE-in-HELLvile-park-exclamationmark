@@ -478,8 +478,31 @@ Hellvile and the festival at night, all with no cartridge. The high work RAM's f
 disc loader twice (at about 28 KB); the art cache's sky buffer moved to `.sat_lwbss` and the loader's buffer is now
 16 KB, and `saturn.ld` keeps 47 KB free.
 
-Next items, in order: the residents and objects in the town as VDP1 sprites (now the largest part, about 26 ms),
-then both CPUs on what is left of the 2D drawing, then the postfx tints on the 3D view's light palettes, then kept backdrops on a second VDP2 layer.
+The town's raised blocks (2026-12-23, same picture): the block fronts and the unshadowed tops come from the same lit
+tile cache as the ground (a miss reads the texture then), the contact line is kept with the front, and each texture's
+frame is looked up once a frame. The cache's slot was the texture's address modulo the slot count, and the frames are
+4 KB apart, so most of them fell in three slots and were rebuilt every frame: a multiply now mixes the address and a
+key has two slots (the older one is refilled). Rows at frame offsets 1 to 3 are copied as shifted words, not bytes.
+Yabause: HaHaland 17 to 20.6 fps.
+
+Both CPUs on the town (2026-12-23, same picture): `core/native/overworld.c` keeps a drawing's state in a `NatOw` and
+draws in bands of rows (`nat_ow_band()`: the ground when it is in the frame, the raised blocks, the residents and the
+night or tint colours), so two drawings can run at once; the PC draws one band, and its frames hash the same as before
+(`story_ch1.txt`, `story_chapters.txt`). `saturn/src/views.c` turns on Jo Engine's slave CPU
+(`JO_COMPILE_WITH_DUAL_CPU_MODULE`) and gives it the view's bottom rows with `jo_core_split_rows()`. Before the split
+the master decodes every texture and resident frame of the view, and both bands then only read the art cache
+(`sat_art_peek()`). The slave's state and its own 48 tiles live in the 3D view's quad buffer (filled again at each 3D
+frame, so they are cleared when the 3D view has drawn), and the disc loader's 16 KB buffer moved there too (the slave
+module took 8 KB of the high work RAM). Jo Engine's split times each band with the 16-bit free running timer, which
+wraps at 78 ms: the first night frame (empty caches) wrapped, read as fast, and the slave kept 9 rows in 10; the bands
+are now timed past the wrap (the VBLANK count gives the wraps) and the split is set from those times. The night colours
+are one table, four pixels a word. `make SAT_FPS=1 SAT_SPLIT_CHECK=1` redraws 48 rows a frame on the master alone and
+compares: 0 differences in 5,740 frames of the two story scripts. Yabause: HaHaland 20.6 to 27.5 fps; the festival at
+night 8.4 to 20.3 fps; the Vape Cellar's 3D view as before (21 to 22 fps).
+
+Next items, in order: both CPUs on what is left of the 2D drawing (text and panels), the residents as VDP1 sprites
+where nothing covers them, then the postfx tints on the 3D view's light palettes, then kept backdrops on a second VDP2
+layer.
 
 ---
 
