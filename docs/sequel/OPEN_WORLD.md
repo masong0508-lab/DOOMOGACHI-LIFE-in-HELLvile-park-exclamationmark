@@ -459,11 +459,16 @@ sheet-dc-before-after.png, ps2/sheet-weather.png, ps1/sheet-t1.png).
   change (`f3_fog_range`), so mist draws the fog in to 90-620 units there as on the PS2.
 - The PS1 GTE field still has no district slots (the other stream's), so no crowd there.
 
-| Port | Before this phase (640d4184) | After |
+After merging the river row and the other stream's GBA and terrain speed work (9dc47af8 is
+"before"): the corners, verges and distant blocks cover the river row too (7, 4 and 1 corner
+cells in The River, Mill Bridge and Far Bank). Survey Wood's bend changes the seed hashes the
+ports print (4b90d777: 86e167c2).
+
+| Port | Before (9dc47af8) | After |
 |---|---|---|
-| GBA, ten town legs | 27.0-30.1 drawn fps (Market Row 28.4, lane 29.9, down1 29.5) | 27.0-30.1 (Market Row 28.4, high street 29.8, lane 29.8, down1 29.4); EWRAM `.bss` +88 B |
-| GBA, ten Ferry Lane / East Fields legs, five Survey Wood legs | Survey Wood: 28.5 down from the gate, 30.0 elsewhere | 28.4 down from the gate, 30.0 elsewhere |
-| GBA, 20 park legs | min 29.8, mean work 27.21 ms | min 30.0, mean work 27.30 ms |
-| PS1 town walks | 30.00 every leg; wood path down 29.36 | 30.00 every leg; wood path down 29.36; 735 KB below the stack top |
-| PS2 GS previews | | largest view 10,033 triangles (12,000) |
-| Dreamcast (Flycast) town walks | one tick over 33.3 ms (34.2 ms, the first landform build) | the same tick (34.2 ms); every other window within 0.3 ms of before; mesh BSS 3,667,482 of 3,670,016 B |
+| GBA, seeds 565e0810 and 4b90d777 (crowd on): ten legs through the town, ten through the river row, five down the lane, the 19 town-route legs and five Survey Wood legs | every leg 29.8-30.1 (Mere gate 29.9, far bank 29.8 on 565e0810) | the same on every leg; the Mere bridge reads 29.9 (one video frame more in its window; work 16.5 ms either way) |
+| GBA, 20 park legs | min 29.9 (riley home to stage) | min 29.8 (jules return to stage; work 30.3 ms as before) |
+| GBA memory | | EWRAM `.bss` +88 B; corners stay off on the GBA |
+| PS1 | | town walks 30.00 on every leg, the wood path down 29.81; 731 KB below the stack top |
+| PS2 GS previews | | largest view 9,072 triangles (12,000) |
+| Dreamcast (Flycast) | town walks, Survey Wood and the river row: 0 ticks over 33.3 ms | the same, worst 31.8 ms; walk-speed gate passes; largest district 4,836 triangles (5,200); mesh BSS 3,667,482 of 3,670,016 B |
