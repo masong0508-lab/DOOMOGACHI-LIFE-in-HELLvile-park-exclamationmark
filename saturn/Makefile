@@ -59,6 +59,12 @@ JO_COMPILE_WITH_AUDIO_DSP_MODULE = 1
 JO_COMPILE_USING_SGL = 0
 # the slave CPU (src/views.c: the town's bottom rows, jo_core_split_rows())
 JO_COMPILE_WITH_DUAL_CPU_MODULE = 1
+# Jo Engine's 3D tables (high work RAM): src/view3d_jo.c draws its quads in meshes of 128 (512 points), half of them
+# on the slave CPU; the slave's commands are its share of the view's (about 640 quads, more where they are cut near the
+# camera)
+JO_3D_MAX_VERTICES = 512
+JO_3D_SLAVE_MAX_VERTICES = 512
+JO_3D_SLAVE_MAX_COMMANDS = 480
 JO_FRAMERATE = 2
 JO_DEBUG = 1
 JO_GLOBAL_MEMORY_SIZE_FOR_MALLOC = 16384
@@ -71,6 +77,10 @@ _CCFLAGS += -I$(CORE_INC) -I$(ROOT)/core/native -DNAT_MAX_W=320 -DNAT_MAX_H=240 
 # a test build that pushes one scene after the title (src/main.c boot_scene): make SAT_BOOT=COMBAT SAT_BOOT_ARG=3
 ifneq ($(SAT_FPS),)
 _CCFLAGS += -DSAT_SHOW_FPS
+ifeq ($(SAT_FPS),2)
+# the frame rate alone: the timers of the profile cost about 100 cycles a call, which a screen of small calls feels
+_CCFLAGS += -DSAT_NO_PROF
+endif
 ifeq ($(SAT_SPLIT_CHECK),1)
 # (with SAT_FPS) the town's two-CPU rows checked against the master's alone, 48 rows a frame (src/views.c)
 _CCFLAGS += -DSAT_SPLIT_CHECK

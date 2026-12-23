@@ -30,8 +30,8 @@ uint32_t sat_view3d_uploads(void);    /* textures sent to the VDP1 VRAM (view3d_
 
 
 /* SAT_FPS=1 test builds: time spent per kind of drawing a frame (plat_saturn.c); nothing in a normal build */
-enum { PF_GAME, PF_IMG, PF_RECT, PF_TEXT, PF_PRES, PF_3D, PF_OW, PF_OWG, PF_OWS, PF_OWB, PF_OWT, PF_N };
-#ifdef SAT_SHOW_FPS
+enum { PF_GAME, PF_IMG, PF_RECT, PF_TEXT, PF_PRES, PF_3D, PF_OW, PF_OWG, PF_OWS, PF_OWB, PF_OWT, PF_JO3D, PF_N };
+#if defined(SAT_SHOW_FPS) && !defined(SAT_NO_PROF)   /* (SAT_FPS=2: the frame rate alone, the true speed) */
 void sat_prof_push(int kind);
 void sat_prof_pop(void);
 #define SAT_PROF(k)  sat_prof_push(k)
@@ -50,7 +50,8 @@ void     sat_ground_view(int ox, int oy, int ow, int oh, int scrollx, int scroll
 uint8_t *sat_ground_slot(int tx, int ty, uint32_t ka, uint32_t kb);
 void     sat_ground_put(int tx, int ty);
 uint8_t  sat_ground_under(const uint8_t *p);
-uint8_t  sat_ground_under_xy(int sx, int sy);   /* the same for frame pixel (sx, sy) that is 0 */
+uint8_t  sat_ground_under_xy(int sx, int sy);
+int      sat_ground_used(void);            /* the town's ground is on NBG1 this frame (its frame pixels 0 show it) */   /* the same for frame pixel (sx, sy) that is 0 */
 /* postfx.c: NBG0's shake and zoom as the VDP2 shows them now (the ground layer follows them) */
 void     sat_postfx_view(int32_t *x0, int32_t *y0, int32_t *incx, int32_t *incy);
 
