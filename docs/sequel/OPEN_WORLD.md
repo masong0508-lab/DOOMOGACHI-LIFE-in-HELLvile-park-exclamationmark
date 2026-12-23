@@ -306,16 +306,27 @@ dips and banks of the town, so no two games share the same ground. The plan:
   disused landing's broken planks, a path from a gate in Survey Wood's south hedge, open ground
   on the south bank where the landform rises. The bank path joins the three on the south side.
   HUD: RIVERSIDE, RIVER STEPS, FERRY CROSSING, MILL BRIDGE, MILL RACE, OLD LANDING, BANK PATH.
-  The laundry slip stays at the Mere, where phase 2 put it. Reference hashes since the river
-  row: seed 1 af1b5f2c, c0ffee 0e8bd881, 12345678 8b21e39f, 565e0810 082078f7, 4b90d777
-  f5c1dc3e; the 400-seed rules hold (worst step 28, highest 92).
+  The laundry slip stays at the Mere, where phase 2 put it. The mill bridge is two cells wide.
+  Reference hashes since the river row: seed 1 0ddec9cc, c0ffee 179d3849, 12345678 568548a3,
+  565e0810 a1d4cf93, 4b90d777 1d216e2a; the 400-seed rules hold (worst step 28, highest 92).
 - **field3d.** Level plateau cells on the hills join flat runs; hedge runs on the hills go on
   within one four-unit step and stand on the lowest ground. The Dreamcast's Market Row on seed
   565e0810 had overflowed its 5,200-triangle slot since the kit went to eighths (the host test
-  failed); now 5,022, and at most 4,992 over 200 seeds.
+  failed). With the wall-side boxes of the other stream (ef1f54b0) the largest district is
+  4,836 triangles over 200 seeds plus 565e0810, 4b90d777 and 64c4b906.
+- **Measured after merging the other stream's GBA speed work (d75e3d6f, 5781866a)**, crowd
+  on, mGBA harness, drawn fps per walking leg, seed 565e0810 / the hilliest 4b90d777: Market
+  Row 30.0 / 29.9, high street, farm lane, fields, wood approach, wood path, wood street, Ferry
+  Lane, the Mere, the Mere bridge 30.0 / 30.0; park to the south gate 30.0, footbridge 30.0,
+  Mere gate 29.9 / 29.9, riverside 30.0, riverside east, mill road, mill bridge, bank path, south
+  bank 30.0, far bank 29.8 / 30.0; lane to Ferry Lane 30.0. PS1 software field (seed 99b27a1e):
+  30.00 on every river-row leg but the Mere gate (29.72) and the riverside road below it
+  (28.08), where the Mere's three south houses fill the near view.
 - **Not done: the PS1 GTE field in district slots.** The opt-in `gte3d` build already ends
-  60,452 B below the stack top on c63f53a8, under the 65,520 B floor (`elf2exe` refuses it), and
-  its park world fills 14,651 of its 15,200 vertices. Slots for the town need about 100-250 KB
+  60,452 B below the stack top on c63f53a8 and 55,432 B after this phase's merge, under the
+  65,520 B floor (`elf2exe` refuses it), and its park world fills 14,651 of its 15,200 vertices
+  (its largest RAM users: `p3_vtx` 182 KB, `p3_poly` 168 KB, the GPU `prims` 156 KB, the soft
+  field's `frame` 77 KB). Slots for the town need about 100-250 KB
   more, so the RAM has to be found first (for example dropping the software field's fallback
   copy in that build). It still hands the town to the software field.
 
