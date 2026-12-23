@@ -43,10 +43,10 @@ static const char mere[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
     "#,,,w~~~~~~~~w~~~~w~,,,#",
     "#,,,=,,,,,,,,=,,,,=,,,,#",
     "#=======================",
-    "#.BBBBB..BBB..T..BBBB..#",
-    "#.BBBBB..BBB.....BBBB..#",
-    "#.BBBBB.....T..........#",
-    "########################"
+    "#.BBBBB..BBB.=T..BBBB..#",
+    "#.BBBBB..BBB.=...BBBB..#",
+    "#.BBBBB.....T=.........#",
+    "#############=##########"
 };
 
 /* (1,1) Ferry Lane and (2,0) East Fields (phase 2): the promenade runs on
@@ -69,9 +69,9 @@ static const char ferry_lane[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
     ".======================#",
     "=rrrrrrrrrrrrrrrrrrrrrr=",
     ".======================#",
-    "..BBB..BBB...BBB..BBB..#",
-    "..BBB..BBB.T.BBB..BBB..#",
-    "########################"
+    "..BBB..BBB..=BBB..BBB..#",
+    "..BBB..BBB.T=BBB..BBB..#",
+    "############=###########"
 };
 static const char east_fields[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
     "########################",
@@ -112,14 +112,82 @@ static const char survey_wood[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
     "....T......:...BBBB...T#",
     "...........:...====....#",
     "=::::::::::::::::::::::#",
-    ".....T........T......T.#",
-    "..T.........T....T.....#",
-    "........T...........T..#",
-    "########################"
+    ".....T.....:..T......T.#",
+    "..T........:T....T.....#",
+    "........T..:........T..#",
+    "###########:############"
 };
 
+/* (0,2) The River (phase 4): the riverside road from a gate in the Mere's
+ * south hedge, the wash house and its river steps, the ferry crossing (a
+ * jetty each bank), the south bank path. The river runs the whole row. */
+static const char river_row[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
+    "#############=##########",
+    "#..BBBBB.....=......T..#",
+    "#..BBBBB.....=..T......#",
+    "#..====......=.........#",
+    "#=======================",
+    "#,,,==,,,,,,,,,,,,,,,,,,",
+    "#,,,==,,,,,,,,,,,w,,,,,,",
+    "~~~~ww~~~~~~~~~~~w~~~~~~",
+    "~~~~ww~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~~~~~~~~",
+    "~~~~~~~~~~~~~~~~~w~~~~~~",
+    "#,,,,,,,,,,,,,,,,w,,,,,,",
+    "#,,,,,,,,,,,,,,,,:,,,,,,",
+    "#................:......",
+    "#..T....::::::::::::::::",
+    "#.....T.......T......T.#",
+    "#..T.......T.......T...#",
+    "########################"
+};
+/* (1,2) Mill Bridge: the plank bridge (two cells wide) over the river from a gate in Ferry
+ * Lane's south hedge, the mill and its race under the road. */
+static const char mill_bridge[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
+    "############=###########",
+    "............=.BBBBB.~~.#",
+    "..T.........=.BBBBB.~~.#",
+    "............=.BBBBB.~~.#",
+    "====================ww==",
+    ",,,,,,,,,,,ww,,,,,,,~~,,",
+    ",,,,,,,,,,,ww,,,,,,,~~,,",
+    "~~~~~~~~~~~ww~~~~~~~~~~~",
+    "~~~~~~~~~~~ww~~~~~~~~~~~",
+    "~~~~~~~~~~~ww~~~~~~~~~~~",
+    "~~~~~~~~~~~ww~~~~~~~~~~~",
+    ",,,,,,,,,,,ww,,,,,,,,,,,",
+    ",,,,,,,,,,,::,,,,,,,,,,,",
+    "...........::...........",
+    "::::::::::::::::::::::::",
+    "..T......T.......T....T.",
+    ".....T.......T......T...",
+    "########################"
+};
+/* (2,2) Far Bank: the road ends at the town's east hedge; the boat shed and
+ * the disused landing (broken planks); a path from Survey Wood's south
+ * gate; open ground on the south bank, where the landform rises. */
+static const char far_bank[HOOF_CHUNK_H][HOOF_CHUNK_W + 1] = {
+    "###########:############",
+    "...........:...........#",
+    "..T........:.....T.....#",
+    "...........:...........#",
+    "=======================#",
+    ",,,,,,,,,,,,,,,,,BBBB,,#",
+    ",,,,,,,,,,,,,,,,,BBBB,,#",
+    "~~~~~~~~~~~~~ww~~~~~~~~#",
+    "~~~~~~~~~~~~~w~w~~~~~~~#",
+    "~~~~~~~~~~~~~~~~~~~~~~~#",
+    "~~~~~~~~~~~~~~~~~~~~~~~#",
+    ",,,,,,,,,,,,,,,,,,,,,,,#",
+    ",,,,,,,,,,,,,,,,,,,,,,,#",
+    ".....................T.#",
+    "::::::::::::.....T.....#",
+    "...T.......T........T..#",
+    "......T........T.......#",
+    "########################"
+};
 static const char (*const chunks[HOOF_DISTRICTS])[HOOF_CHUNK_W + 1] = {
-    district, market_row, east_fields, mere, ferry_lane, survey_wood, NULL, NULL, NULL
+    district, market_row, east_fields, mere, ferry_lane, survey_wood, river_row, mill_bridge, far_bank
 };
 static const char *const district_names[HOOF_DISTRICTS] = {
     "UNITED PARK", "MARKET ROW", "EAST FIELDS", "THE MERE", "FERRY LANE",
@@ -156,6 +224,10 @@ static const HoofKit kit[] = {
     {58,  8, 5, 4, 1, HOOF_WALL_TIMBER,  HOOF_ROOF_GREEN, HOOF_KIT_HOUSE,   0,  5, 1, NULL},
     /* Survey Wood: the survey hut in its clearing. */
     {63, 28, 4, 2, 1, HOOF_WALL_TIMBER,  HOOF_ROOF_GREEN, HOOF_KIT_HOUSE,   0,  4, 1, "SURVEY HUT"},
+    /* The river row: the wash house, the mill, the boat shed. */
+    { 3, 37, 5, 2, 1, HOOF_WALL_PLASTER, HOOF_ROOF_TILE,  HOOF_KIT_HOUSE,   0,  4, 1, "WASH HOUSE"},
+    {38, 37, 5, 3, 2, HOOF_WALL_STONE,   HOOF_ROOF_SLATE, HOOF_KIT_HALL,    0,  4, 1, "MILL"},
+    {65, 41, 4, 2, 1, HOOF_WALL_TIMBER,  HOOF_ROOF_GREEN, HOOF_KIT_HOUSE,   1,  4, 1, "BOAT SHED"},
 };
 
 #define P(x, y, k, f) {(uint16_t)(x), (uint16_t)(y), (uint8_t)(k), (uint8_t)(f)}
@@ -190,6 +262,10 @@ static const HoofProp props[] = {
     /* Phase 3 gates: East Fields south, Ferry Lane east, into Survey Wood. */
     P(59*64-4, 17*64+32, HOOF_PROP_GATEPOST, 0), P(60*64+4, 17*64+32, HOOF_PROP_GATEPOST, 0),
     P(47*64+32, 31*64-4, HOOF_PROP_GATEPOST, 0), P(47*64+32, 32*64+4, HOOF_PROP_GATEPOST, 0),
+    /* Phase 4 gates into the river row: from the Mere, Ferry Lane and Survey Wood. */
+    P(13*64-4, 35*64+32, HOOF_PROP_GATEPOST, 0), P(14*64+4, 35*64+32, HOOF_PROP_GATEPOST, 0),
+    P(36*64-4, 35*64+32, HOOF_PROP_GATEPOST, 0), P(37*64+4, 35*64+32, HOOF_PROP_GATEPOST, 0),
+    P(59*64-4, 35*64+32, HOOF_PROP_GATEPOST, 0), P(60*64+4, 35*64+32, HOOF_PROP_GATEPOST, 0),
 };
 #undef P
 
@@ -317,6 +393,11 @@ static const char *town_place_at(int x, int y)
     if (d == HOOF_DISTRICT_FERRY_LANE && t == ',') return "ALLOTMENTS";
     if (d == HOOF_DISTRICT_EAST_FIELDS && t == ':') return "FARM LANE";
     if (d == HOOF_DISTRICT_SURVEY_WOOD && t == ':') return "WOOD PATH";
+    if (d >= HOOF_DISTRICT_RIVER && t == '=' && y / HOOF_TOWN_CELL == 40) return "RIVERSIDE";
+    if (d == HOOF_DISTRICT_RIVER && t == 'w') return x / HOOF_TOWN_CELL < 10 ? "RIVER STEPS" : "FERRY CROSSING";
+    if (d == HOOF_DISTRICT_MILL_BRIDGE && t == 'w') return x / HOOF_TOWN_CELL >= 44 ? "MILL RACE" : "MILL BRIDGE";
+    if (d == HOOF_DISTRICT_FAR_BANK && t == 'w') return "OLD LANDING";
+    if (d >= HOOF_DISTRICT_RIVER && t == ':' && y / HOOF_TOWN_CELL == 50) return "BANK PATH";
     if (d == HOOF_DISTRICT_EAST_FIELDS && y / HOOF_TOWN_CELL == 15 && x / HOOF_TOWN_CELL >= 61) return "SURVEY LINE";
     return district_names[d];
 }
@@ -342,136 +423,165 @@ static uint32_t terrain_hash(uint32_t seed, int ix, int iy)
     return h;
 }
 
-/* Value noise in [0, 255] at a corner, on a lattice of `step` corners,
- * smoothstep between lattice points. Integer only (same on every port). */
-static int terrain_noise(uint32_t seed, int cx, int cy, int shift)
-{
-    int step = 1 << shift;
-    int ix = cx >> shift, iy = cy >> shift, fx = (cx & (step - 1)) << (8 - shift), fy = (cy & (step - 1)) << (8 - shift);
-    fx = fx * fx * (768 - 2 * fx) / 65536; fy = fy * fy * (768 - 2 * fy) / 65536;
-    int a = (int)(terrain_hash(seed, ix, iy) >> 24), b = (int)(terrain_hash(seed, ix + 1, iy) >> 24);
-    int c = (int)(terrain_hash(seed, ix, iy + 1) >> 24), d = (int)(terrain_hash(seed, ix + 1, iy + 1) >> 24);
-    int top = a * (256 - fx) + b * fx, bottom = c * (256 - fx) + d * fx;
-    return (top * (256 - fy) + bottom * fy) >> 16;
-}
-
-/* Grass, hedges, street trees and sand may rise, outside the park
- * (filled once a seed, row by row). */
-static uint8_t terrain_free[HOOF_TOWN_H][HOOF_TOWN_W];
-static int terrain_free_cell(int c, int r)
-{
-    return c >= 0 && r >= 0 && c < HOOF_TOWN_W && r < HOOF_TOWN_H && terrain_free[r][c];
-}
-
 /* The hills a district allows (units), the centre least, the fields most;
  * blended between district centres so no seam steps. */
 static const uint8_t terrain_amplitude[HOOF_TOWN_ROWS][HOOF_TOWN_COLS] = {
     {0, 32, 120}, {88, 56, 110}, {96, 96, 110}
 };
-static int corner_amplitude(int cx, int cy)
+static int smooth_step(int f) { return f * f * (768 - 2 * f) / 65536; }
+
+/* Per column and per row: lattice cells and smoothstep weights for both
+ * octaves, and the district-blend cell and weight (filled by prepare). */
+typedef struct { uint8_t i1, f1, i2, f2, ia, fa; } TerrainAxis;
+static TerrainAxis axis_x[RELIEF_W], axis_y[RELIEF_H];
+
+static void fill_axis(TerrainAxis *t, int n, int half, int span)
 {
-    int gx = (cx - HOOF_CHUNK_W / 2) * 256 / HOOF_CHUNK_W, gy = (cy - HOOF_CHUNK_H / 2) * 256 / HOOF_CHUNK_H;
-    if (gx < 0) gx = 0;
-    if (gy < 0) gy = 0;
-    if (gx > 512) gx = 512;
-    if (gy > 512) gy = 512;
-    int ix = gx >> 8, iy = gy >> 8, fx = gx & 255, fy = gy & 255;
-    int ix1 = ix < 2 ? ix + 1 : 2, iy1 = iy < 2 ? iy + 1 : 2;
-    int top = terrain_amplitude[iy][ix] * (256 - fx) + terrain_amplitude[iy][ix1] * fx;
-    int bottom = terrain_amplitude[iy1][ix] * (256 - fx) + terrain_amplitude[iy1][ix1] * fx;
-    return (top * (256 - fy) + bottom * fy) >> 16;
+    for (int c = 0; c < n; ++c) {
+        int s1 = RELIEF_LATTICE_SHIFT, s2 = RELIEF_LATTICE_SHIFT - 1;
+        t[c].i1 = (uint8_t)(c >> s1);
+        t[c].f1 = (uint8_t)smooth_step((c & ((1 << s1) - 1)) << (8 - s1));
+        t[c].i2 = (uint8_t)(c >> s2);
+        t[c].f2 = (uint8_t)smooth_step((c & ((1 << s2) - 1)) << (8 - s2));
+        int g = (c - half) * 256 / span;
+        if (g < 0) g = 0;
+        if (g > 512) g = 512;
+        t[c].ia = (uint8_t)(g >> 8);
+        t[c].fa = (uint8_t)(g & 255);
+    }
 }
 
-/* The build runs in stages of a few rows (hoof_town_terrain_step), so a
- * new story's landform costs no frame; until it is done the relief reads
- * as flat. Stages: free cells, distance seeds, the two chamfer passes,
- * the noise. */
-enum { BUILD_FREE, BUILD_SEEDS, BUILD_FORWARD, BUILD_BACKWARD, BUILD_HILLS, BUILD_DONE };
-static int build_stage = BUILD_DONE, build_row;
+/* The landform's shape does not depend on the seed: the distance (in
+ * corners, up to RELIEF_EASE) from each corner to ground that holds its
+ * height, by a two-pass chamfer. It is built once (hoof_town_prepare, at
+ * boot), so a seed costs only its noise. Ground that may rise: grass,
+ * hedges, street trees and sand outside the park. */
+static uint8_t terrain_shape[RELIEF_H][RELIEF_W];
+static int shape_ready;
+
+static int free_tile(char t) { return t == '.' || t == '#' || t == 'T' || t == ','; }
+
+void hoof_town_prepare(void)
+{
+    if (shape_ready) return;
+    static char above[HOOF_TOWN_W], below[HOOF_TOWN_W];
+    for (int cy = 0; cy < RELIEF_H; ++cy) {
+        if (cy) memcpy(above, below, sizeof above); else memset(above, ' ', sizeof above);
+        hoof_town_row(0, cy, HOOF_TOWN_W, below);
+        for (int c = 0; c < HOOF_TOWN_W && cy < HOOF_CHUNK_H; ++c)
+            if (c < HOOF_CHUNK_W) below[c] = ' ';
+        for (int cx = 0; cx < RELIEF_W; ++cx) {
+            int ok = cx > 0 && cx < HOOF_TOWN_W && cy > 0;
+            if (ok) ok = free_tile(above[cx - 1]) && free_tile(above[cx]) && free_tile(below[cx - 1]) && free_tile(below[cx]);
+            terrain_shape[cy][cx] = (uint8_t)(ok ? RELIEF_EASE : 0);
+        }
+    }
+    for (int cy = 0; cy < RELIEF_H; ++cy)
+        for (int cx = 0; cx < RELIEF_W; ++cx) {
+            int d = terrain_shape[cy][cx];
+            if (cx && terrain_shape[cy][cx - 1] + 1 < d) d = terrain_shape[cy][cx - 1] + 1;
+            if (cy) for (int k = -1; k <= 1; ++k)
+                if (cx + k >= 0 && cx + k < RELIEF_W && terrain_shape[cy - 1][cx + k] + 1 < d) d = terrain_shape[cy - 1][cx + k] + 1;
+            terrain_shape[cy][cx] = (uint8_t)d;
+        }
+    for (int cy = RELIEF_H - 1; cy >= 0; --cy)
+        for (int cx = RELIEF_W - 1; cx >= 0; --cx) {
+            int d = terrain_shape[cy][cx];
+            if (cx + 1 < RELIEF_W && terrain_shape[cy][cx + 1] + 1 < d) d = terrain_shape[cy][cx + 1] + 1;
+            if (cy + 1 < RELIEF_H) for (int k = -1; k <= 1; ++k)
+                if (cx + k >= 0 && cx + k < RELIEF_W && terrain_shape[cy + 1][cx + k] + 1 < d) d = terrain_shape[cy + 1][cx + k] + 1;
+            terrain_shape[cy][cx] = (uint8_t)d;
+        }
+    fill_axis(axis_x, RELIEF_W, HOOF_CHUNK_W / 2, HOOF_CHUNK_W);
+    fill_axis(axis_y, RELIEF_H, HOOF_CHUNK_H / 2, HOOF_CHUNK_H);
+    shape_ready = 1;
+}
+
+/* A seed's lattice values (the hash's top byte), cached per seed: an
+ * 8-corner lattice and a 4-corner one. */
+enum { LAT1_W = (RELIEF_W >> RELIEF_LATTICE_SHIFT) + 2, LAT1_H = (RELIEF_H >> RELIEF_LATTICE_SHIFT) + 2,
+       LAT2_W = (RELIEF_W >> (RELIEF_LATTICE_SHIFT - 1)) + 2, LAT2_H = (RELIEF_H >> (RELIEF_LATTICE_SHIFT - 1)) + 2 };
+static uint8_t lattice1[LAT1_H][LAT1_W], lattice2[LAT2_H][LAT2_W];
+
+/* The build runs a few rows a call (hoof_town_terrain_step); until it is
+ * done the relief reads as flat. */
+static int build_row = RELIEF_H;
+static uint32_t built_hash;   /* hoof_town_height_hash, folded in row by row */
 static int terrain_ready = 1;
 
-static void build_rows(int stage, int from, int to)
+static void build_rows(int from, int to)
 {
-    uint32_t seed = terrain_seed;
-    for (int i = from; i < to; ++i) {
-        if (stage == BUILD_FREE) {
-            if (i >= HOOF_TOWN_H) break;
-            char line[HOOF_TOWN_W];
-            hoof_town_row(0, i, HOOF_TOWN_W, line);
-            for (int c = 0; c < HOOF_TOWN_W; ++c) {
-                char t = line[c];
-                terrain_free[i][c] = (uint8_t)(!(c < HOOF_CHUNK_W && i < HOOF_CHUNK_H) &&
-                                               (t == '.' || t == '#' || t == 'T' || t == ','));
-            }
-        } else if (stage == BUILD_SEEDS) {
-            int cy = i;
-            for (int cx = 0; cx < RELIEF_W; ++cx)
-                relief[cy][cx] = (int8_t)(seed && terrain_free_cell(cx - 1, cy - 1) && terrain_free_cell(cx, cy - 1) &&
-                                          terrain_free_cell(cx - 1, cy) && terrain_free_cell(cx, cy) ? RELIEF_EASE : 0);
-        } else if (stage == BUILD_FORWARD) {
-            int cy = i;
-            for (int cx = 0; cx < RELIEF_W; ++cx) {
-                int d = relief[cy][cx];
-                if (cx && relief[cy][cx - 1] + 1 < d) d = relief[cy][cx - 1] + 1;
-                if (cy) for (int k = -1; k <= 1; ++k)
-                    if (cx + k >= 0 && cx + k < RELIEF_W && relief[cy - 1][cx + k] + 1 < d) d = relief[cy - 1][cx + k] + 1;
-                relief[cy][cx] = (int8_t)d;
-            }
-        } else if (stage == BUILD_BACKWARD) {
-            int cy = RELIEF_H - 1 - i;
-            for (int cx = RELIEF_W - 1; cx >= 0; --cx) {
-                int d = relief[cy][cx];
-                if (cx + 1 < RELIEF_W && relief[cy][cx + 1] + 1 < d) d = relief[cy][cx + 1] + 1;
-                if (cy + 1 < RELIEF_H) for (int k = -1; k <= 1; ++k)
-                    if (cx + k >= 0 && cx + k < RELIEF_W && relief[cy + 1][cx + k] + 1 < d) d = relief[cy + 1][cx + k] + 1;
-                relief[cy][cx] = (int8_t)d;
-            }
-        } else if (stage == BUILD_HILLS) {
-            /* Two octaves of noise, scaled by the district blend, eased in
-             * linearly from held ground; whole steps of four units. */
-            int cy = i;
-            for (int cx = 0; cx < RELIEF_W; ++cx) {
-                int d = relief[cy][cx];
-                if (!d) continue;
-                int n = (terrain_noise(seed, cx, cy, RELIEF_LATTICE_SHIFT) * 3 +
-                         terrain_noise(seed ^ 0x5bd1e995u, cx, cy, RELIEF_LATTICE_SHIFT - 1)) / 4;
-                int h = corner_amplitude(cx, cy) * n / 255 * d / RELIEF_EASE;
-                relief[cy][cx] = (int8_t)(h & ~3);
-            }
+    /* Two octaves of noise, scaled by the district blend, eased in
+     * linearly from held ground; whole steps of four units. The same
+     * value noise (smoothstep between lattice points) and blend as
+     * before, with x / 255 and x / 6 by multiplication (exact over these
+     * ranges). */
+    for (int cy = from; cy < to; ++cy) {
+        const TerrainAxis *ay = &axis_y[cy];
+        const uint8_t *l1 = lattice1[ay->i1], *l2 = lattice2[ay->i2];
+        int fy1 = ay->f1, fy2 = ay->f2, fya = ay->fa;
+        int iya = ay->ia, iya1 = iya < 2 ? iya + 1 : 2;
+        const uint8_t *at = terrain_amplitude[iya], *ab = terrain_amplitude[iya1];
+        const uint8_t *shape = terrain_shape[cy];
+        int8_t *out = relief[cy];
+        for (int cx = 0; cx < RELIEF_W; ++cx) {
+            int d = shape[cx];
+            if (!d) { out[cx] = 0; continue; }
+            const TerrainAxis *ax = &axis_x[cx];
+            const uint8_t *p = l1 + ax->i1;
+            int fx = ax->f1;
+            int top = p[0] * (256 - fx) + p[1] * fx, bottom = p[LAT1_W] * (256 - fx) + p[LAT1_W + 1] * fx;
+            int n1 = (top * (256 - fy1) + bottom * fy1) >> 16;
+            p = l2 + ax->i2; fx = ax->f2;
+            top = p[0] * (256 - fx) + p[1] * fx; bottom = p[LAT2_W] * (256 - fx) + p[LAT2_W + 1] * fx;
+            int n2 = (top * (256 - fy2) + bottom * fy2) >> 16;
+            int n = (n1 * 3 + n2) >> 2;
+            int ix = ax->ia, ix1 = ix < 2 ? ix + 1 : 2, fa = ax->fa;
+            top = at[ix] * (256 - fa) + at[ix1] * fa; bottom = ab[ix] * (256 - fa) + ab[ix1] * fa;
+            int amp = (top * (256 - fya) + bottom * fya) >> 16;
+            int q = (int)(((uint32_t)amp * (uint32_t)n * 32897u) >> 23);
+            int h = (int)(((uint32_t)(q * d) * 43691u) >> 18);
+            out[cx] = (int8_t)(h & ~3);
         }
+        uint32_t hash = built_hash;
+        for (int cx = 0; cx < RELIEF_W; ++cx) hash = (hash ^ (uint8_t)out[cx]) * 16777619u;
+        built_hash = hash;
     }
 }
 
 int hoof_town_terrain_step(int rows)
 {
-    while (build_stage != BUILD_DONE && rows > 0) {
-        int count = build_stage == BUILD_FREE ? HOOF_TOWN_H : RELIEF_H;
-        int n = count - build_row < rows ? count - build_row : rows;
-        build_rows(build_stage, build_row, build_row + n);
-        build_row += n; rows -= n;
-        if (build_row >= count) { ++build_stage; build_row = 0; }
-        if (build_stage == BUILD_DONE) { terrain_ready = 1; ++terrain_generation; }
-    }
-    return build_stage == BUILD_DONE;
+    if (build_row >= RELIEF_H) return 1;
+    int end = build_row + rows < RELIEF_H ? build_row + rows : RELIEF_H;
+    build_rows(build_row, end);
+    build_row = end;
+    if (build_row >= RELIEF_H) { terrain_ready = 1; ++terrain_generation; }
+    return build_row >= RELIEF_H;
 }
 
 void hoof_town_begin_seed(uint32_t seed)
 {
-    if (seed == terrain_seed && terrain_generation > 1 && build_stage == BUILD_DONE) return;
+    if (seed == terrain_seed && terrain_generation > 1 && build_row >= RELIEF_H) return;
     terrain_seed = seed;
     if (!seed) {
         memset(relief, 0, sizeof relief);
-        build_stage = BUILD_DONE; terrain_ready = 1; ++terrain_generation;
+        build_row = RELIEF_H; terrain_ready = 1; ++terrain_generation;
         return;
     }
+    hoof_town_prepare();
+    for (int y = 0; y < LAT1_H; ++y)
+        for (int x = 0; x < LAT1_W; ++x) lattice1[y][x] = (uint8_t)(terrain_hash(seed, x, y) >> 24);
+    for (int y = 0; y < LAT2_H; ++y)
+        for (int x = 0; x < LAT2_W; ++x) lattice2[y][x] = (uint8_t)(terrain_hash(seed ^ 0x5bd1e995u, x, y) >> 24);
     terrain_ready = 0;
-    build_stage = BUILD_FREE; build_row = 0;
+    build_row = 0;
+    built_hash = 2166136261u ^ seed;
 }
 
 void hoof_town_set_seed(uint32_t seed)
 {
     hoof_town_begin_seed(seed);
-    hoof_town_terrain_step(1 << 20);
+    hoof_town_terrain_step(RELIEF_H);
 }
 uint32_t hoof_town_seed(void) { return terrain_seed; }
 unsigned hoof_town_terrain_generation(void) { return terrain_generation; }
@@ -484,7 +594,14 @@ int hoof_town_relief(int x, int y)
     if (!(fx | fy)) return relief[cy][cx];   /* a cell corner (the window's heights): exact */
     int a = relief[cy][cx], b = relief[cy][cx + 1], c = relief[cy + 1][cx], d = relief[cy + 1][cx + 1];
     if (!(a | b | c | d)) return 0;
-    return ((a * (64 - fx) + b * fx) * (64 - fy) + (c * (64 - fx) + d * fx) * fy) / 4096;
+    return ((a * (64 - fx) + b * fx) * (64 - fy) + (c * (64 - fx) + d * fx) * fy) >> 12;   /* all >= 0 */
+}
+
+/* hoof_town_relief at a cell corner (the same value, without the blend). */
+int hoof_town_corner_relief(int c, int r)
+{
+    if (!terrain_seed || !terrain_ready || c < 0 || r < 0 || c >= HOOF_TOWN_W || r >= HOOF_TOWN_H) return 0;
+    return relief[r][c];
 }
 
 int hoof_town_height_hash_step(uint32_t *hash, int *row, int rows)
@@ -500,6 +617,7 @@ int hoof_town_height_hash_step(uint32_t *hash, int *row, int rows)
 
 uint32_t hoof_town_height_hash(void)
 {
+    if (terrain_seed && build_row >= RELIEF_H) return built_hash;   /* folded in as it was built */
     uint32_t h;
     int row = 0;
     hoof_town_height_hash_step(&h, &row, RELIEF_H);

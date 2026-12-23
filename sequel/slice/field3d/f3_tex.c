@@ -222,7 +222,7 @@ static void cloud(int w)
 static const char *const sign_words[F3_SIGN_WORDS] = {
     "HOME", "LAB", "MARKET", "MUSIC",
     "BAKERY", "CLINIC", "PARKS", "STORES", "TOWN HALL", "TEA ROOM", "BOATHOUSE", "LAUNDRY",
-    "CAFE", "FERRY", "ST CUDDLES", "FARM", "SURVEY HUT", "", "", ""
+    "CAFE", "FERRY", "ST CUDDLES", "FARM", "SURVEY HUT", "WASH HOUSE", "MILL", "BOAT SHED"
 };
 int f3_sign_word(const char *name)
 {

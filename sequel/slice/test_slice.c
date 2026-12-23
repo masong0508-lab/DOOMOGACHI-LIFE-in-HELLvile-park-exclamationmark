@@ -847,7 +847,7 @@ static void town_walks(void)
     CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_PARK && !hoof_town_place(s.x, s.y));
     CHECK(hoof_slice_tile(23, 12) == '#' && hoof_slice_tile(23, 13) == '=' && hoof_slice_tile(24, 13) == '=');
     CHECK(hoof_slice_tile(13, 17) == '=' && hoof_slice_tile(12, 17) == '#');
-    CHECK(hoof_slice_tile(50, 0) == '#' && hoof_slice_tile(30, 40) == '#' && hoof_town_tile(30, 40) == ' ');
+    CHECK(hoof_slice_tile(50, 0) == '#' && hoof_slice_tile(80, 40) == '#' && hoof_town_tile(80, 40) == ' ');
     walk(&s, 1600, 864);
     CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_MARKET_ROW);
     CHECK(!strcmp(hoof_town_place(s.x, s.y), "HIGH STREET"));
@@ -925,6 +925,27 @@ static void town_walks(void)
     walk(&s, 59*64+32, 31*64+32);
     walk(&s, 46*64+32, 31*64+32);
     CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_FERRY_LANE);
+    /* Phase 4: the river row, through Ferry Lane's south gate. */
+    walk(&s, 36*64+32, 31*64+32);
+    walk(&s, 36*64+32, 40*64+32);
+    CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_MILL_BRIDGE && !strcmp(hoof_town_place(s.x, s.y), "RIVERSIDE"));
+    walk(&s, 13*64+32, 40*64+32);
+    CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_RIVER);
+    walk(&s, 13*64+32, 31*64+32);
+    CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_MERE && !strcmp(hoof_town_place(s.x, s.y), "PROMENADE"));
+    walk(&s, 13*64+32, 40*64+32);
+    walk(&s, 36*64+32, 40*64+32);
+    walk(&s, 36*64+32, 44*64+32);
+    CHECK(!strcmp(hoof_town_place(s.x, s.y), "MILL BRIDGE"));
+    walk(&s, 36*64+32, 50*64+32);
+    walk(&s, 59*64+32, 50*64+32);
+    CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_FAR_BANK && !strcmp(hoof_town_place(s.x, s.y), "BANK PATH"));
+    walk(&s, 36*64+32, 50*64+32);
+    walk(&s, 36*64+32, 40*64+32);
+    walk(&s, 59*64+32, 40*64+32);
+    walk(&s, 59*64+32, 31*64+32);
+    CHECK(hoof_town_district(s.x, s.y) == HOOF_DISTRICT_SURVEY_WOOD);
+    walk(&s, 46*64+32, 31*64+32);
     CHECK(!strcmp(hoof_town_place(2080, 1300), "FERRY LANE") && !strcmp(hoof_town_place(4*64+1536+20, 18*64+4*64+20), "ALLOTMENTS"));
     for (unsigned i = 0; i < hoof_town_kit_count(); ++i) {
         const HoofKit *k = hoof_town_kit(i);
@@ -1034,6 +1055,11 @@ static void terrain_sweep(void)
     }
     printf("Hoof terrain: 400 seeds, worst corner step %d units, highest %d, %d hilly\n", worst_slope, top, hilly);
     CHECK(worst_slope <= 32 && hilly == 400);
+    /* Corner heights for the views equal the ground at the corner. */
+    hoof_town_set_seed(0x4B90D777u);
+    for (int r = -1; r <= HOOF_TOWN_H + 1; ++r)
+        for (int c = -1; c <= HOOF_TOWN_W + 1; ++c)
+            if (hoof_slice_corner_ground(c, r) != hoof_slice_ground(c * 64, r * 64)) { CHECK(0); r = 1 << 20; break; }
     /* The staged build gives the same landform, flat until it is done. */
     hoof_town_set_seed(0xC0FFEEu);
     uint32_t whole = hoof_town_height_hash();

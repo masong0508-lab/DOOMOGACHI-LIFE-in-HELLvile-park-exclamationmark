@@ -55,6 +55,13 @@ int hoof_slice_ground(int x, int y)
     return authored_ground(x, y) + hoof_town_relief(x, y);
 }
 
+/* hoof_slice_ground at the corner of cell (c, r), for views that fill a
+ * window of corners. */
+int hoof_slice_corner_ground(int c, int r)
+{
+    return authored_ground(c * HOOF_SLICE_CELL, r * HOOF_SLICE_CELL) + hoof_town_corner_relief(c, r);
+}
+
 static int authored_ground(int x, int y)
 {
     const int west = 14 * HOOF_SLICE_CELL, east = 22 * HOOF_SLICE_CELL;

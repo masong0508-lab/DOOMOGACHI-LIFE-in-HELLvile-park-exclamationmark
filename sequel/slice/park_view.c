@@ -166,7 +166,7 @@ static void fill_window(char (*tl)[WIN_W], int8_t (*ht)[WIN_W + 1], Column (*nx)
 {
     for (int y = y0; y <= y1; ++y) {
         for (int x = 0; x <= WIN_W; ++x)
-            ht[y][x] = hoof_slice_ground((c0 + x) * CELL, (r0 + y) * CELL);
+            ht[y][x] = (int8_t)hoof_slice_corner_ground(c0 + x, r0 + y);
         if (y < y1) hoof_town_row(c0, r0 + y, WIN_W, tl[y]);
     }
     /* Flat, unmarked grass already has the background color. Index painted
@@ -216,7 +216,11 @@ static void load_window(int c0, int r0)
 /* A window shift is staged: a few rows a frame into a second copy, then
  * one copy into place (a whole fill costs the GBA about 15 ms). The old
  * window still covers the walker meanwhile. */
+#ifdef DOOMO_PLATFORM_GBA
+enum { STAGE_ROWS = 2 };   /* two rows a frame (about 2 ms with the hills): the town frames are full */
+#else
 enum { STAGE_ROWS = 3 };
+#endif
 static char stage_tile[WIN_H][WIN_W];
 static int8_t stage_height[WIN_H + 1][WIN_W + 1];
 static Column stage_next[WIN_H][WIN_W + 1];
@@ -249,6 +253,13 @@ static void follow_window(int x, int y)
         load_window(c0, r0);
         return;
     }
+#ifdef DOOMO_PLATFORM_GBA
+    /* The GBA stages a shift in frames with room (the last one under
+     * 29 ms of work); a walker within two cells of the full-fill edge
+     * stages it anyway. */
+    if (!restage && gba_work_last > 29u * 16780u &&
+        pc >= win_c + 5 && pc <= win_c + WIN_W - 6 && pr >= win_r + 10 && pr <= win_r + WIN_H - 4) return;
+#endif
     if (stage_row < 0 || stage_c != c0 || stage_r != r0) { stage_c = c0; stage_r = r0; stage_row = 0; }
     int rows = STAGE_ROWS;
 #ifdef DOOMO_PLATFORM_GBA
@@ -907,6 +918,13 @@ static void life_sky(int dusk)
     }
 }
 
+/* How far the field draws land and things. The GBA's town windows stop
+ * at 660 units, the PS1's software field at 730 (their town frames are
+ * full; the skyline cards stand in beyond); the park and the 3D fields
+ * draw to FAR_Z. */
+static int town_drawn_far = FAR_Z;
+static int town_draw_z(void) { return town_drawn_far; }
+
 /* The town beyond the drawn land (FAR_Z): each kit building farther off
  * stands on the horizon as a flat card in the far colours, so the clock
  * tower and the roofs of the next district show over the trees. */
@@ -919,7 +937,7 @@ static void skyline_cards(int dusk)
         const HoofKit *k = hoof_town_kit(i);
         int y1 = (k->row + k->d) * CELL - HOOF_KIT_INSET;
         int depth = camera_y - y1;
-        if (depth <= FAR_Z + 40 || depth > 2800) continue;
+        if (depth <= town_draw_z() + 40 || depth > 2800) continue;
         int x0 = k->col * CELL + HOOF_KIT_INSET, x1 = (k->col + k->w) * CELL - HOOF_KIT_INSET;
         int k12 = FOCAL * 4096 / depth;
         int sx0 = LENS_X + (((x0 - camera_x) * k12) >> 12), sx1 = LENS_X + (((x1 - camera_x) * k12) >> 12);
@@ -2099,6 +2117,13 @@ static void broth_cart(int x, int y, int facing)
 /* The save's hills on grass, two cells by two (rows row-1 and row, even
  * columns): one face from the four outer corners, lit by its slope. A pair
  * with a cell that is not hill grass falls back to a face a hill cell. */
+#ifdef DOOMO_PLATFORM_GBA
+/* The GBA's town frames are full: sunlit slopes past 250, faces of four
+ * cells by two past 400, none past 640 (the lawn's far haze). */
+enum { HILL_LIT = 250, HILL_MID = 400, HILL_FAR = 640, HEDGEROW_GAP = 3 };
+#else
+enum { HILL_LIT = 430, HILL_MID = 1 << 20, HILL_FAR = 1 << 20, HEDGEROW_GAP = 1 };
+#endif
 static void hill_face(int c0, int c1, int r0, int r1, int near_y)
 {
     WINDOW_ORIGIN;
@@ -2111,13 +2136,36 @@ static void hill_face(int c0, int c1, int r0, int r1, int near_y)
     uint8_t color = (b < a || d < a) ? COL(GRASS,3) : (c > a + 8 || depth > 470) ? COL(GRASS,4) : COL(GRASS,5);
     /* Far off, sunlit slopes read as the lawn behind them: only the
      * shaded sides are drawn. */
-    if (depth > 430 && color != COL(GRASS,3)) return;
+    if (depth > HILL_LIT && color != COL(GRASS,3)) return;
     face((World){wx0,wy0,a},(World){wx1,wy0,b},(World){wx1,wy1,c},(World){wx0,wy1,d},color);
 }
 static void hill_blocks(int row, int west, int east, int near_y)
 {
     WINDOW_ORIGIN;
     if (!hill_row[row - 1 - wr] && !hill_row[row - wr]) return;
+    /* Far off the lawn's haze stands for the hills; in the middle distance
+     * a face covers four cells by two where all eight rise. */
+    int depth = camera_y - (row - 1) * CELL;
+    if (depth > HILL_FAR) return;
+    if (depth > HILL_MID) {
+        for (int col = west & ~3; col <= east; col += 4) {
+            if (col < wc || col + 3 >= wc + WIN_W) continue;
+            int lr0 = row - 1 - wr, lr1 = row - wr, lc = col - wc, n = 0;
+            for (int k = 0; k < 4; ++k) n += hill[lr0][lc + k] + hill[lr1][lc + k];
+            if (n == 8) hill_face(col, col + 3, row - 1, row, near_y);
+            else if (n) {
+                for (int h = 0; h < 4; h += 2) {
+                    int m = hill[lr0][lc+h] + hill[lr0][lc+h+1] + hill[lr1][lc+h] + hill[lr1][lc+h+1];
+                    if (m == 4) hill_face(col + h, col + h + 1, row - 1, row, near_y);
+                    else if (m) for (int k = 0; k < 4; ++k) {
+                        int rr = row - 1 + (k >> 1), cc = col + h + (k & 1);
+                        if (hill[rr-wr][cc-wc]) hill_face(cc, cc, rr, rr, near_y);
+                    }
+                }
+            }
+        }
+        return;
+    }
     for (int col = west; col <= east; col += 2) {
         if (col < wc || col + 1 >= wc + WIN_W) continue;
         int lr0 = row - 1 - wr, lr1 = row - wr, lc0 = col - wc, lc1 = lc0 + 1;
@@ -2179,7 +2227,12 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
     town_life_frame();
     follow_window(x,y);
     WINDOW_ORIGIN;
-    int first = max(wr,(camera_y-FAR_Z)/CELL);
+#if defined(DOOMO_PLATFORM_GBA)
+    town_drawn_far = (wc || wr) ? 660 : FAR_Z;
+#elif defined(HOOF_PS1_SOFT_FILL)
+    town_drawn_far = (wc || wr) ? 730 : FAR_Z;   /* the PS1's software field, by the Mere */
+#endif
+    int first = max(wr,(camera_y-town_draw_z())/CELL);
     int last = min(wr+WIN_H-1,(near_y-1)/CELL);
     enum { PORCH, CART, WALKER, TARGET, CROWD = TARGET+PLAY_TARGETS };
     struct Figure { int x, y, kind; } figures[3+PLAY_TARGETS+HOOF_CROWD_DRAWN];
@@ -2248,8 +2301,9 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
                  * other cell, so the high street and the Mere show through. */
                 if (((t == (int)HOOF_SLICE_W-1 && row < (int)HOOF_SLICE_H) ||
                      (row == (int)HOOF_SLICE_H-1 && t < (int)HOOF_SLICE_W)) && ((t + row) & 1)) continue;
-                /* Town hedgerows: a tree every other cell. */
-                if ((t >= (int)HOOF_SLICE_W || row >= (int)HOOF_SLICE_H) && ((t + row) & 1)) continue;
+                /* Town hedgerows: a tree every other cell (the GBA every
+                 * fourth: its town frames are full). */
+                if ((t >= (int)HOOF_SLICE_W || row >= (int)HOOF_SLICE_H) && ((t + row) & HEDGEROW_GAP)) continue;
                 tree(wx,wy,hoof_slice_ground(wx,wy),(t+row*3)&3);
             }
             col = end + 1;
