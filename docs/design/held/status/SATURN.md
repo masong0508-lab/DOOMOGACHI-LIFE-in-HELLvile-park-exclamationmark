@@ -90,7 +90,9 @@ Update this file with every landing: what landed, the numbers, what is open.
   fps (6.5 to 7.5 before), checked pixel for pixel.
   The 2D calls go through a draw list that both CPUs draw, each in its own rows: concert 13.5 to 19.5 fps,
   cooking 23 to 24-30, checked against one CPU (0 mismatches in 4,959 flushes).
-  Open: S7b more music voices, S4b VDP1 residents, S2 harness, S9's CI and speed tour.
+  The music engine plays its own voices on SCSP channels of their own (the native tier, as on the
+  Dreamcast): exact pitch and the instruments' timbres; the babble no longer cuts the music.
+  Open: S4b VDP1 residents, S2 harness, S9's CI and speed tour.
 - **Next up (was):** S3b (art and maps packed the PS1's way and read from the disc, scene families in overlays, then the
   same run with `SAT_CART=none`), the part shapes and the user packs on the big-endian CPU (music waits for S7),
   then S2's harness.
