@@ -289,9 +289,14 @@ void *sat_view3d_scratch(unsigned *bytes, unsigned *epoch)
 /* (a test build's checks borrow the buffer's start: the town's slave tiles start again) */
 void sat_view3d_scratch_spoil(void) { scratch_epoch++; }
 
+static int drawn;                                  /* the view drew in this frame (S2's picture checks skip it) */
+int sat_view3d_drawn(void) { return drawn; }
+void sat_view3d_new_frame(void) { drawn = 0; }
+
 void plat_view3d(const DoomoView3D *v)
 {
     sat_dl_hold(1);                                 /* (the draw list lives in pts[]: the view's own 2D calls go straight in) */
+    drawn = 1;
     scratch_epoch++;
     SAT_PROF(PF_3D);
     view3d(v);

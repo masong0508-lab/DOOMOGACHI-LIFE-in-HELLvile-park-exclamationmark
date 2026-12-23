@@ -98,7 +98,15 @@ endif
 #   make SAT_SCRIPT=../core/tests/scripts/story_ch1.txt SAT_FPS=1   (the script's line shows by the frame rate)
 ifneq ($(SAT_SCRIPT),)
 SAT_SCRIPT_H := $(BUILD)/sat_script.h
-$(shell mkdir -p $(BUILD); python3 -I $(SAT)/tools/script2c.py $(abspath $(SAT_SCRIPT)) $(SAT_SCRIPT_H).new && \
+# SAT_PIC=1 (S2): the native runner (core/build/runner, make -C core) plays the same script at 320x240 first, and each
+# shot's frame hash becomes a picture check on the Saturn (the script then starts at the first frame, as the runner's)
+ifeq ($(SAT_PIC),1)
+SAT_PIC_HASH := $(BUILD)/sat_pic_hashes.txt
+$(shell mkdir -p $(BUILD)/pc_shots; $(ROOT)/core/build/runner --script $(abspath $(SAT_SCRIPT)) --w 320 --h 240 \
+    --shots $(BUILD)/pc_shots --frame-hash $(SAT_PIC_HASH) > $(BUILD)/pc_run.log 2>&1)
+_CCFLAGS += -DSAT_PIC
+endif
+$(shell mkdir -p $(BUILD); python3 -I $(SAT)/tools/script2c.py $(abspath $(SAT_SCRIPT)) $(SAT_SCRIPT_H).new $(SAT_PIC_HASH) && \
     (cmp -s $(SAT_SCRIPT_H).new $(SAT_SCRIPT_H) || (mv $(SAT_SCRIPT_H).new $(SAT_SCRIPT_H) && touch $(SAT)/src/main.c)))
 _CCFLAGS += -DSAT_SCRIPT_FILE=\"$(SAT_SCRIPT_H)\"
 endif

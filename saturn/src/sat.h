@@ -52,6 +52,9 @@ void     sat_ground_put(int tx, int ty);
 uint8_t  sat_ground_under(const uint8_t *p);
 uint8_t  sat_ground_under_xy(int sx, int sy);
 void     sat_dl_flush(void);
+int      sat_view3d_drawn(void);            /* view3d_jo.c: the 3D view drew this frame */
+void     sat_view3d_new_frame(void);
+int      sat_postfx_busy(void);             /* postfx.c: a full-screen effect is set this frame */
 void     sat_dl_hold(int on);               /* plat_saturn.c: 1 = flush and draw straight (the 3D view, the town), 0 = record again */                /* plat_saturn.c: draw the recorded 2D calls now (both CPUs, S9) */
 void     sat_view3d_scratch_spoil(void);    /* view3d_jo.c: the buffer's start was borrowed (test builds) */
 int      sat_ground_used(void);            /* the town's ground is on NBG1 this frame (its frame pixels 0 show it) */   /* the same for frame pixel (sx, sy) that is 0 */
