@@ -468,7 +468,7 @@ ports print (4b90d777: 86e167c2).
 |---|---|---|
 | GBA, seeds 565e0810 and 4b90d777 (crowd on): ten legs through the town, ten through the river row, five down the lane, the 19 town-route legs and five Survey Wood legs | every leg 29.8-30.1 (Mere gate 29.9, far bank 29.8 on 565e0810) | the same on every leg; the Mere bridge reads 29.9 (one video frame more in its window; work 16.5 ms either way) |
 | GBA, 20 park legs | min 29.9 (riley home to stage) | min 29.8 (jules return to stage; work 30.3 ms as before) |
-| GBA memory | | EWRAM `.bss` +88 B; corners stay off on the GBA |
+| GBA memory | | EWRAM `.bss` +80 B (231,876 B), ROM +116 B; corners stay off on the GBA |
 | PS1 | | town walks 30.00 on every leg, the wood path down 29.81; 731 KB below the stack top |
 | PS2 GS previews | | largest view 9,072 triangles (12,000) |
 | Dreamcast (Flycast) | town walks, Survey Wood and the river row: 0 ticks over 33.3 ms | the same, worst 31.8 ms; walk-speed gate passes; largest district 4,836 triangles (5,200); mesh BSS 3,667,482 of 3,670,016 B |
