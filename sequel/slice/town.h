@@ -86,6 +86,9 @@ uint32_t hoof_town_seed(void);
 unsigned hoof_town_terrain_generation(void);
 int hoof_town_relief(int x, int y);       /* units above the authored ground */
 uint32_t hoof_town_height_hash(void);     /* the same on every port for a seed */
+/* The same hash a few rows at a time: start with *row = 0; returns 1 once
+ * *hash is the whole hash (rows = 0 only asks). */
+int hoof_town_height_hash_step(uint32_t *hash, int *row, int rows);
 int hoof_town_lake_depth(int x, int y);
 
 /* ---- Town life (docs/sequel/OPEN_WORLD.md 7.2; town_life.inc) ----------

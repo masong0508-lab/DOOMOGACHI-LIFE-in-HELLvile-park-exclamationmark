@@ -250,7 +250,15 @@ static void follow_window(int x, int y)
         return;
     }
     if (stage_row < 0 || stage_c != c0 || stage_r != r0) { stage_c = c0; stage_r = r0; stage_row = 0; }
-    int end = min(WIN_H, stage_row + STAGE_ROWS);
+    int rows = STAGE_ROWS;
+#ifdef DOOMO_PLATFORM_GBA
+    /* With the hills each row costs more on the GBA: two a frame (a shift
+     * takes nine frames; the walker would need six cells to reach the old
+     * window's edge). A new landform under a window that stays put: the old
+     * ground covers the walker as long as it takes, so one a frame. */
+    rows = restage && c0 == win_c && r0 == win_r ? 1 : 2;
+#endif
+    int end = min(WIN_H, stage_row + rows);
     fill_window(stage_tile, stage_height, stage_next, stage_hill, c0, r0, stage_row, end);
     stage_row = end;
     if (stage_row < WIN_H) return;
@@ -2109,6 +2117,7 @@ static void hill_face(int c0, int c1, int r0, int r1, int near_y)
 static void hill_blocks(int row, int west, int east, int near_y)
 {
     WINDOW_ORIGIN;
+    if (!hill_row[row - 1 - wr] && !hill_row[row - wr]) return;
     for (int col = west; col <= east; col += 2) {
         if (col < wc || col + 1 >= wc + WIN_W) continue;
         int lr0 = row - 1 - wr, lr1 = row - wr, lc0 = col - wc, lc1 = lc0 + 1;

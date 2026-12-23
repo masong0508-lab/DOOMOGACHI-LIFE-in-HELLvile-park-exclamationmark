@@ -20,6 +20,9 @@ static uint8_t town_items[TOWN_ITEMS], town_rows[TOWN_ITEMS], town_count, town_d
 /* town_first[r]: the first sorted item on window row r or below, so a row
  * visits only its own items; deck_row[r]: the row has deck cells. */
 static uint8_t town_first[WIN_H + 1], deck_row[WIN_H];
+/* hill_row[r]: window row r has a hill cell (hill_blocks skips row pairs
+ * with none). */
+static uint8_t hill_row[WIN_H];
 
 static int kit_last_row(const HoofKit *k) { return k->row + k->d - 1; }
 
@@ -29,8 +32,11 @@ static void town_window_items(void)
     town_count = 0;
     town_decks = 0;
     for (int r = 0; r < WIN_H; ++r) {
-        deck_row[r] = 0;
-        for (int c = 0; c < WIN_W; ++c) if (tile[r][c] == 'w') deck_row[r] = town_decks = 1;
+        deck_row[r] = hill_row[r] = 0;
+        for (int c = 0; c < WIN_W; ++c) {
+            if (tile[r][c] == 'w') deck_row[r] = town_decks = 1;
+            if (hill[r][c]) hill_row[r] = 1;
+        }
     }
     for (unsigned i = 0; i < hoof_town_kit_count(); ++i) {
         const HoofKit *k = hoof_town_kit(i);

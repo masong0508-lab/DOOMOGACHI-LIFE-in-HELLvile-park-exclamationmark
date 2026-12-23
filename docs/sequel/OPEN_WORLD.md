@@ -384,8 +384,11 @@ together, the GBA pocket-loupe spot (the walk east of the avenue) drew 26.7 fps,
 GBA speed-ups came with the merge, each drawing the same picture: the lawn's rows are filled by
 four-word store-multiples from fast memory (not one DMA a row), grass tufts are picked without a
 library division a cell, and each town row visits only its own buildings and props (and only
-scans for deck rails on rows with a deck). The spot now draws 29.5 fps (main alone: 29.0); all
-100 GBA Hoof journeys pass.
+scans for deck rails and hill blocks on rows that have them). The landform's hash for the log
+is folded a few rows at a time in the wait before a flip (it was one 8 ms frame when the hills
+finished building mid-walk), and on the GBA a window shift stages two rows a frame (one when
+only the landform changed). The spot now draws 29.7 fps (main alone: 29.0), Riley's lab path
+30.0; all 100 GBA Hoof journeys pass.
 | Dreamcast PVR (Flycast) | walk-speed gate passes; town walks at 08:00, noon, dusk, night, rain and mist held 0 ticks over 33.3 ms before the terrain merge; after it one tick over in each walk (34.5 ms at the first landform build; the terrain stream's build alone: 37.1 ms there) | mesh BSS 3,663,590 of 3,670,016 B; largest district 5,122 triangles on a hilly seed (cap 5,200); the kit builds in eight steps, props and woods on their own |
 
 Open: the GBA legs under 30.0 (worst where the first landform finishes); the Dreamcast's tick at the first landform build;
