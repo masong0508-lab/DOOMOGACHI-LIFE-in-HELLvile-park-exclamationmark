@@ -88,7 +88,9 @@ Update this file with every landing: what landed, the numbers, what is open.
   shared with the slave CPU (Factory 11-14 to 13-21 fps). Faster rects (rooms about 9-10 fps, concert results 8).
   Rooms keep their walls and floor on the second VDP2 bitmap, drawn again only when they change: 27 to 30
   fps (6.5 to 7.5 before), checked pixel for pixel.
-  Open: S7b more music voices, S4b VDP1 residents, S2 harness, S9 (2D draw list on both CPUs).
+  The 2D calls go through a draw list that both CPUs draw, each in its own rows: concert 13.5 to 19.5 fps,
+  cooking 23 to 24-30, checked against one CPU (0 mismatches in 4,959 flushes).
+  Open: S7b more music voices, S4b VDP1 residents, S2 harness, S9's CI and speed tour.
 - **Next up (was):** S3b (art and maps packed the PS1's way and read from the disc, scene families in overlays, then the
   same run with `SAT_CART=none`), the part shapes and the user packs on the big-endian CPU (music waits for S7),
   then S2's harness.

@@ -540,9 +540,23 @@ differing pixels in 1,623 views (`home_visit`, `home_editor`, `home_rooms`: roof
 open park plot). Yabause: Nana Puddin's room 6.5 to 30 fps, the editor's park plot 7.5 to 30, Towers 7B 27. A room
 still draws its shell in the frame on the frames it changes (a lamp, a paint, a turn, a pan, the hour's light).
 
-Next items, in order: both CPUs on what is left of the 2D drawing (a draw list split into bands, as the town is), the
-residents as VDP1 sprites where nothing covers them, then the postfx tints on the 3D view's light palettes, then kept
-backdrops on a second VDP2 layer.
+The 2D draw list on both CPUs (S9, 2026-12-23, `saturn/src/plat_saturn.c`): every 2D call (rect, shade, checker,
+line, text, its outline pass, image, scaled image) now draws inside an explicit clip window, so the same call can be
+drawn again inside a band of rows. The calls of a frame are recorded, 32 bytes each, with their clip window, a text's
+string copied and an image's pixels resolved through the art cache by the master as it records, in the 3D view's quad
+buffer after the town's slave tiles (`sat_ow_slave_bytes`, about 17 KB: some 500 calls, with a flush when it fills).
+At a flush both CPUs draw the whole list, each in its own rows (`jo_core_split_rows`, one split per flush of the frame,
+balanced as Jo Engine does): every call only touches pixels inside its band, so the frame is the one a single CPU
+draws in order. A flush comes before the town and the 3D view (both hold the list off while they draw: they draw
+straight into the frame, and the 3D view fills the quad buffer), a room's kept shell, a scene's code being loaded and
+the end of the frame; `plat_clear` drops what is listed. If the art cache dropped a listed frame (more art than the
+arena holds), the master draws that list alone and resolves every image again. `make SAT_FPS=1 SAT_SPLIT_CHECK=1`
+draws 32 rows of each flush again on the master alone: 0 mismatches in 4,959 flushes (concert, cooking, the house
+visit). Yabause: the concert's show 13.5 to 19.5 fps, its results 8 to 10-13, cooking 23 to 24-30, the title 27;
+the 3D Breaches the same as before (their HUD over the 3D view checked by eye).
+
+Next items, in order: the residents as VDP1 sprites where nothing covers them, then the postfx tints on the 3D view's
+light palettes, then kept backdrops on a second VDP2 layer.
 
 ---
 
