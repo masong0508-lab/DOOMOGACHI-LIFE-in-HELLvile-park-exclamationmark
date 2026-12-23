@@ -1304,6 +1304,28 @@ Checks: the speed tour table in this file (windows at 30 / under 30, worst
 frame); CI `saturn.yml` builds the disc and runs the boot and family tests;
 `README.md` names the Saturn port; `ROADMAP.md` entry.
 
+**Where S9 stands (2026-12-23).** The draw list is in `saturn/src/plat_saturn.c` (section 7a), not a file of its
+own. The speed tour so far, measured in Yabause 0.9.15 with `make SAT_FPS=1 SAT_SCRIPT=...` (frames a second the
+frame line shows over a second; an emulator, so a console may differ either way):
+
+| Stretch | Script | fps | What limits it |
+|---|---|---|---|
+| Title | `fp_title` | 27 to 30 | the parade's figures |
+| HaHaland, bus stop | `home_visit`, `story_ch1` | 25 to 30 | the town's raised blocks and residents (both CPUs) |
+| HaHaland, plaza | `story_ch1` | 19 to 25 | the same, more blocks in view |
+| Night festival | `story_chapters` | 20 | the night tint over the town (both CPUs) |
+| House rooms | `home_visit`, `home_rooms` | 27 to 30 | the pieces (the shell is kept on NBG1) |
+| Steamy's red room | `home_visit` | 13 | waiting on the frame's copy (`out` 38 ms): not yet looked at |
+| Concert show | `concert_band` | 19.5 | the game's own work (`gm` 15 to 30 ms) and the stage |
+| Concert results | `concert_band` | 10 to 13 | five screens of rects a frame |
+| Cooking | `cooking` | 24 to 30 | the striped kitchen's rects |
+| Vape Cellar (3D) | `levels2_vape_cellar` | 16 to 20 | the 3D view's quads (both CPUs) |
+| Plushie Factory (3D) | `levels2_factory` | 14 to 19 | the same, more quads |
+
+Not done yet: CI (`saturn.yml`: it needs the Jo Engine release and its compiler in the runner, about 300 MB a run),
+kept backdrops on a VDP2 layer (`plat_stage_*`, `plat_panel_*`), the residents as VDP1 sprites (S4b: the town's
+sprites cost 1 to 3 ms of a 35 ms frame, so it waits behind the rest).
+
 ### File owners inside `saturn/` (for parallel work after S3)
 
 | Phase | Owns |
