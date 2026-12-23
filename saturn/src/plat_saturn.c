@@ -81,6 +81,10 @@ static void fps_meter(void)
 #else
     jo_sprintf(buf, "%u.%u fps  out %u.%u", shown / 10u, shown % 10u, (unsigned)pf_out10 / 10u, (unsigned)pf_out10 % 10u);
 #endif
+    {
+        extern unsigned sat_audio_channels_on(void);
+        jo_sprintf(buf + strlen(buf), "  snd %x", sat_audio_channels_on());
+    }
     plat_text_outline(2, 26, buf, PAL_WHITE, PAL_BLACK);
     for (n = 0, k = 0; k < PF_N; k++) {
         n += jo_sprintf(buf + n, "%s%u.%u ", nm[k], (unsigned)pf_ms10[k] / 10u, (unsigned)pf_ms10[k] % 10u);
@@ -427,11 +431,7 @@ void plat_image_xform(int ax, int ay, const DoomoImage *img, int sx_q8, int sy_q
 }
 
 /* ---- sound: S7 (docs/SATURN.md section 8) ---------------------------------- */
-void plat_tone(int channel, uint16_t freq_hz, uint8_t vol, uint8_t wave)
-{
-    (void)channel; (void)freq_hz; (void)vol; (void)wave;
-}
-void plat_sample(int sfx_id, uint8_t vol) { (void)sfx_id; (void)vol; }
+/* plat_tone, plat_sample: audio_sat.c (S7a) */
 
 /* ---- saves: save.c (S8) ---- */
 
