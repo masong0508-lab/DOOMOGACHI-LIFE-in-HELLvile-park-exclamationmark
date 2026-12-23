@@ -303,6 +303,13 @@ static DoomoLook resident_look(int id, unsigned outfit)
     return look;
 }
 
+/* Capture builds can pin the landform's seed (a header found on the
+ * include path; never in the repository), as town_life.inc pins the hour. */
+#if defined(__has_include)
+#if __has_include("hoof_life_capture.h")
+#include "hoof_life_capture.h"
+#endif
+#endif
 #include "character.inc"
 #include "crowd.inc"
 static unsigned fitting_revision;
@@ -2183,6 +2190,9 @@ static void new_terrain(void)
     uint32_t t = (uint32_t)hoof_platform_ticks() * 0x9E3779B1u ^ (uint32_t)stride * 0x85EBCA77u;
     t ^= t >> 16; t *= 0x7feb352du; t ^= t >> 15;
     game.terrain_seed = t ? t : 1u;
+#ifdef HOOF_LIFE_CAPTURE_SEED
+    game.terrain_seed = HOOF_LIFE_CAPTURE_SEED;   /* capture builds only (town_life.inc) */
+#endif
     /* The walker starts in the park, which the landform never touches.
      * The GBA (about 29 ms in all) and the PS1 build it over the first
      * ticks, so it is done within a second; the Dreamcast and the PS2
