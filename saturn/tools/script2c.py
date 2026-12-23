@@ -44,8 +44,7 @@ def main():
             ops.append(("SO_WAIT", n(0, 1), "0", "0", line_no))
             frames += n(0, 1)
         elif cmd == "press":
-            ops.append(("SO_PRESS", 1, btns(args), "0", line_no))
-            ops.append(("SO_WAIT", 1, "0", "0", line_no))
+            ops.append(("SO_PRESS", 2, btns(args), "0", line_no))   # a frame down, a frame up
             frames += 2
         elif cmd == "hold":
             ops.append(("SO_HOLD", n(1, 1), btns(args[:1]), "0", line_no))

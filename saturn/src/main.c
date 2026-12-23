@@ -133,7 +133,7 @@ static uint32_t play_script(uint32_t pad)
             if (left <= 0) { pc++; left = -1; continue; }
         }
         sat_script_line = o->line;
-        b = held | ((o->op == SO_PRESS || o->op == SO_HOLD) ? o->btn : 0u);
+        b = held | ((o->op == SO_HOLD || (o->op == SO_PRESS && left == o->n)) ? o->btn : 0u);   /* (a press: its first frame) */
         if (--left == 0) { pc++; left = -1; }
         return pad | b;
     }

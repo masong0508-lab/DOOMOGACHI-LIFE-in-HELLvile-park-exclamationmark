@@ -22,6 +22,10 @@
 #include "doomo/audio.h"
 #include <string.h>
 
+#if defined(SAT_PIC) && !defined(SAT_MUSIC_BRIDGE)
+#define SAT_MUSIC_BRIDGE                       /* (S2's picture checks: the runner's music, plat_audio_caps) */
+#endif
+
 void sat_music_clock_start(void);
 
 #define SRAM        0x25A00000u
@@ -163,8 +167,13 @@ void plat_audio_caps(DoomoAudioCaps *out)
     out->tier = AT_NATIVE;                     /* plat_voice() below (S7b) */
     out->soft_voices = 4;
 #endif
+#ifdef SAT_PIC
+    out->flags = 0;                            /* (S2's picture checks: the music driver in the frame, as the runner
+                                                  runs it, so what follows the music's clock lands on the same frames) */
+#else
     out->flags = CAP_DRV_IRQ;
     music_ready = 1;
+#endif
 }
 
 #ifndef SAT_MUSIC_BRIDGE
