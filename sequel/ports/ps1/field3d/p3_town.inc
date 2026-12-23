@@ -285,7 +285,7 @@ static void town_window(int x0, int x1, int y, int z0, int z1, int dir, uint8_t 
     cur_emit = 256;
     near_bias = P3F_NEAR;
     P3 g[4] = {{x0,y+2*dir,z0}, {x1,y+2*dir,z0}, {x1,y+2*dir,z1}, {x0,y+2*dir,z1}};
-    poly(g, 4, n, 256, P3F_TWO);
+    poly(g, 4, n, 256, 0);
     cur_emit = 0;
     near_bias = 0;
 }
@@ -365,7 +365,7 @@ static void town_kit(const HoofKit *k)
         cur_emit = 160;
         near_bias = P3F_NEAR;
         P3 g[4] = {{x0+10,street+dir,12}, {x1-10,street+dir,12}, {x1-10,street+dir,40}, {x0+10,street+dir,40}};
-        poly(g, 4, nf, 256, P3F_TWO);
+        poly(g, 4, nf, 256, 0);
         cur_emit = 0;
         material(P3T_SOLID, RAMP(CANDY,5), 32);
         P3 a[4] = {{x0+6,street,58}, {x1-6,street,58}, {x1-6,street+dir*16,46}, {x0+6,street+dir*16,46}};
@@ -381,10 +381,10 @@ static void town_kit(const HoofKit *k)
         near_bias = P3F_NEAR;
         material(P3T_WOOD, trim, 24);
         P3 f[4] = {{d-17,street+dir,8}, {d+17,street+dir,8}, {d+17,street+dir,HOOF_KIT_DOOR_H+4}, {d-17,street+dir,HOOF_KIT_DOOR_H+4}};
-        poly(f, 4, nf, 256, P3F_TWO);
+        poly(f, 4, nf, 256, 0);
         material(P3T_WOOD, shop ? RAMP(MINT,3) : door_paint[hoof_town_hash(d >> 5, street >> 5) & 7u], 24);
         P3 g[4] = {{d-14,street+2*dir,8}, {d+14,street+2*dir,8}, {d+14,street+2*dir,HOOF_KIT_DOOR_H}, {d-14,street+2*dir,HOOF_KIT_DOOR_H}};
-        poly(g, 4, nf, 256, P3F_TWO);
+        poly(g, 4, nf, 256, 0);
         near_bias = 0;
     }
     MAXE = 96;

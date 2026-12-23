@@ -61,11 +61,16 @@ static void upload_texture(int tex, const P3Texture *t)
     LoadImage(&r, (const uint32_t *)t->pix);
     DrawSync(0);
 }
-static uint8_t res_pix[2][32*48] __attribute__((aligned(4)));
+static uint8_t res_pix[2 + P3_CROWD][32*48] __attribute__((aligned(4)));
 void p3_upload_resident(int slot, const uint8_t *pix)
 {
     memcpy(res_pix[slot], pix, sizeof res_pix[slot]);
     RECT r = {(int16_t)slot_x(P3T_RES0 + slot), (int16_t)slot_y(P3T_RES0 + slot), 16, 48};
+    if (slot >= 2) {   /* a crowd pose: two to a slot, 16 VRAM columns (32 texels) apart */
+        int k = slot - 2;
+        r.x = (int16_t)(slot_x(P3T_CROWD0 + k / 2) + (k % 2) * 16);
+        r.y = (int16_t)slot_y(P3T_CROWD0 + k / 2);
+    }
     LoadImage(&r, (const uint32_t *)res_pix[slot]);
 }
 

@@ -1700,7 +1700,9 @@ void p3_world_build(void)
 }
 
 /* ---- Per frame ----------------------------------------------------------- */
-static void billboard(int tex, int x, int y, int z, int w, int h)
+static void billboard_u(int tex, int u0, int flip, int x, int y, int z, int w, int h);
+static void billboard(int tex, int x, int y, int z, int w, int h) { billboard_u(tex, 0, 0, x, y, z, w, h); }
+static void billboard_u(int tex, int u0, int flip, int x, int y, int z, int w, int h)
 {
     material(tex, 0, 64);
     raw_mode = 1;
@@ -1710,7 +1712,8 @@ static void billboard(int tex, int x, int y, int z, int w, int h)
     int ax = p3_cam.rx[0] * (w/2) >> 12, ay = p3_cam.rx[1] * (w/2) >> 12;
     int idx[4] = {vtx(x - ax, y - ay, z, n, 256), vtx(x + ax, y + ay, z, n, 256),
                   vtx(x + ax, y + ay, z + h, n, 256), vtx(x - ax, y - ay, z + h, n, 256)};
-    int uv[4][2] = {{0, 48}, {32, 48}, {32, 0}, {0, 0}};
+    int ua = flip ? u0 + 31 : u0, ub = flip ? u0 : u0 + 32;
+    int uv[4][2] = {{ua, 48}, {ub, 48}, {ub, 0}, {ua, 0}};
     emit(idx, 4, uv, P3F_TWO);
     raw_mode = 0;
 }
@@ -1829,8 +1832,8 @@ static int dyn_cam_y;
 P3Cam p3_cam = {0, 0, 0, 1, P3_ARM, P3_HY, 0, {4096, 0, 0}, {0, 0, -4096}, {0, -4096, 0}, 0, -4096};
 static void resident_texture(int slot, const DoomoImage *img)
 {
-    static const DoomoImage *last[2];
-    static uint32_t uid[2];
+    static const DoomoImage *last[2 + P3_CROWD];
+    static uint32_t uid[2 + P3_CROWD];
     if (img == last[slot] && img->uid == uid[slot]) return;
     last[slot] = img; uid[slot] = img->uid;
     p3_upload_resident(slot, p3_resident_pixels(img));
@@ -1883,6 +1886,20 @@ static void figures(const P3View *v)
         end_object();
     }
     if (pl && pl->mode != FREE_WALK) targets(pl);
+    /* The town's residents nearby (game.c's crowd pick, nearest first). */
+    for (unsigned i = 0, k = 0; i < hoof_crowd_count && k < P3_CROWD; ++i) {
+        const HoofCrowdFigure *f = &hoof_crowd[i];
+        if (!f->pose) continue;
+        int depth = p3_cam.axis ? dyn_cam_y - f->y : ((f->x - p3_cam.x) * p3_cam.fx + (f->y - p3_cam.y) * p3_cam.fy) >> 12;
+        if (depth < P3_NEAR + 20 || depth > 700) continue;
+        resident_texture(2 + (int)k, f->pose);
+        int fz = ground(f->x, f->y), fw = f->kid ? 15 : 20, fh = f->kid ? 22 : 30;
+        begin_object(O_DYN, L_SHADOW); shadow_fan(f->x + 2, f->y - 1, f->kid ? 7 : 9, 4, 80, 8); end_object();
+        begin_object(O_DYN, L_OBJ);
+        billboard_u(P3T_CROWD0 + (int)k / 2, (int)(k % 2) * 32, f->flip, f->x, f->y, fz, fw, fh);
+        end_object();
+        ++k;
+    }
 }
 
 /* Dusk light, built once: a warm pool under each lamp and door, and a

@@ -73,7 +73,12 @@ extern int p3_wheel_angle;     /* 4096 = one turn */
  * (water, shadows, glows) whose vertex colours are final. */
 enum { P3T_GRASS, P3T_PAVE, P3T_GRAVEL, P3T_SOIL, P3T_SAND, P3T_PLASTER, P3T_WOOD,
        P3T_ROOF, P3T_STONE, P3T_LEAF, P3T_BARK, P3T_GLASS, P3T_SIGN, P3T_SOLID, P3T_RES0, P3T_RES1,
-       P3T_COUNT, P3T_NONE = 255 };
+       P3T_COUNT, P3T_CROWD0 = P3T_COUNT, P3T_NONE = 255 };
+/* Town residents in the crowd (town.h's hoof_crowd), drawn as billboards
+ * beside the household's two: two 32x48 poses to a texture slot (the
+ * 64x64 texture window), eight in all from P3T_CROWD0 (ten residents with
+ * the household, the PS1's cap). */
+enum { P3_CROWD = 8 };
 typedef struct {
     uint8_t tex, paint;
     uint16_t tpage, clut;
@@ -135,6 +140,7 @@ void p3_init(void);
 uint16_t p3_tex_tpage(int tex);
 /* Upload a skin's 32 fogged CLUTs from its 16 colours (0 = clear). */
 uint16_t p3_make_cluts(const uint8_t rgb[16][3]);
+/* Slots 0, 1: the household; 2..2+P3_CROWD-1: the crowd. */
 void p3_upload_resident(int slot, const uint8_t *pix32x48);
 /* Build the frame's ordering table for draw buffer `page`; the HUD bars of
  * `hud` (the 240x160 RGB555 frame) are copied to VRAM and drawn on top.
