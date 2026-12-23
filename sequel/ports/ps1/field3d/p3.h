@@ -31,8 +31,16 @@ typedef struct {
 } P3Stats;
 
 /* ---- World data (p3_world.c) ------------------------------------------ */
-/* 12 bytes, word aligned: the GTE loads x,y and z as two words. */
-typedef struct { int16_t x, y, z; uint8_t c[2][3]; } __attribute__((aligned(4))) P3Vtx;
+/* 8 bytes, word aligned: the GTE loads x,y and z as two words; col picks
+ * the baked day and dusk colours from p3_col (Dec 23: the park's 14,651
+ * vertices share 676 colour pairs, so the table saves a third of the
+ * vertex RAM). */
+typedef struct { int16_t x, y, z; uint16_t col; } __attribute__((aligned(4))) P3Vtx;
+/* Colour pairs, 0x00bbggrr: [0] day, [1] dusk. The static world's pairs
+ * come first (deduplicated), then each frame's moving pieces. */
+enum { P3_COLS = 2816 };
+extern uint32_t p3_col[2][P3_COLS];
+extern unsigned p3_col_n;
 /* Poly flags: a quad (else a triangle), two-sided, and drawn just in front
  * of its neighbours (a decal painted on a face: glass, signs). */
 enum { P3F_QUAD = 1, P3F_TWO = 2, P3F_NEAR = 4 };

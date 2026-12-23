@@ -179,8 +179,7 @@ static __attribute__((noinline)) void transform(const P3Vtx *v, unsigned n, int 
     else if (layer == L_SHADOW || layer == L_POOL || layer == L_GLOW) gte_SetFarColor(0, 0, 0);
     else return;
     for (i = 0; i < n; ++i) {
-        const uint32_t *w = (const uint32_t *)&v[i];
-        uint32_t c = dusk ? w[2] >> 8 : (w[1] >> 16) | (w[2] & 0xffu) << 16;
+        uint32_t c = p3_col[dusk][v[i].col];
         unsigned z = vz[i] >> 3;
         int f = fog_of[z > 255 ? 255 : z];
         vc[i] = f ? gte_fade(c, f << 4) : c;
@@ -222,13 +221,8 @@ static __attribute__((noinline)) void draw_object(const P3Object *o, unsigned v0
         uint32_t *slot = lot + (k < 0 ? 0 : k >= depth ? depth - 1 : k);
         uint32_t ca, cb, cc, cd;
         if (!raw) {
-            const uint32_t *ta = (const uint32_t *)&p3_vtx[a], *tb = (const uint32_t *)&p3_vtx[b];
-            const uint32_t *tc = (const uint32_t *)&p3_vtx[c], *td = (const uint32_t *)&p3_vtx[d];
-            if (dusk) { ca = ta[2] >> 8; cb = tb[2] >> 8; cc = tc[2] >> 8; cd = td[2] >> 8; }
-            else {
-                ca = (ta[1] >> 16) | (ta[2] & 0xffu) << 16; cb = (tb[1] >> 16) | (tb[2] & 0xffu) << 16;
-                cc = (tc[1] >> 16) | (tc[2] & 0xffu) << 16; cd = (td[1] >> 16) | (td[2] & 0xffu) << 16;
-            }
+            const uint32_t *col = p3_col[dusk];
+            ca = col[p3_vtx[a].col]; cb = col[p3_vtx[b].col]; cc = col[p3_vtx[c].col]; cd = col[p3_vtx[d].col];
             const P3Skin *s = &p3_skin[sf & 255u];
             unsigned fz = (unsigned)otz >> 3;
             unsigned clut = s->clut;

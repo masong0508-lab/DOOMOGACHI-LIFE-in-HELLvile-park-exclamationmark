@@ -25,6 +25,38 @@ P3Vtx p3_vtx[VMAX];
 P3Poly p3_poly[PMAX];
 P3Object p3_obj[OMAX];
 P3Skin p3_skin[P3_SKINS];
+uint32_t p3_col[2][P3_COLS];
+unsigned p3_col_n;
+static unsigned static_col_n;
+/* The static world's colour pairs are deduplicated through this hash
+ * (index + 1, open addressing); a frame's moving pieces append theirs. */
+enum { COL_HASH = 4096, COL_STATIC = 2048 };
+static uint16_t col_hash[COL_HASH];
+static int col_dynamic;
+int p3_col_full;   /* a colour pair found no room (the host test fails) */
+static unsigned colour_pair(const uint8_t c[2][3])
+{
+    uint32_t day = c[0][0] | (uint32_t)c[0][1] << 8 | (uint32_t)c[0][2] << 16;
+    uint32_t dusk = c[1][0] | (uint32_t)c[1][1] << 8 | (uint32_t)c[1][2] << 16;
+    if (col_dynamic) {
+        if (p3_col_n >= P3_COLS) { p3_col_full = 1; return P3_COLS - 1; }
+        p3_col[0][p3_col_n] = day; p3_col[1][p3_col_n] = dusk;
+        return p3_col_n++;
+    }
+    uint32_t h = (day * 2654435761u ^ dusk * 2246822519u) >> 20;
+    for (unsigned probe = 0; probe < COL_HASH; ++probe, h = (h + 1) & (COL_HASH - 1)) {
+        unsigned e = col_hash[h];
+        if (!e) {
+            if (p3_col_n >= COL_STATIC) { p3_col_full = 1; return 0; }
+            p3_col[0][p3_col_n] = day; p3_col[1][p3_col_n] = dusk;
+            col_hash[h] = (uint16_t)(p3_col_n + 1);
+            return p3_col_n++;
+        }
+        if (p3_col[0][e - 1] == day && p3_col[1][e - 1] == dusk) return e - 1;
+    }
+    p3_col_full = 1;
+    return 0;
+}
 unsigned p3_vtx_n, p3_poly_n, p3_obj_n, p3_skin_n, p3_static_obj_n;
 int p3_world_full;   /* the static world left too little room for a frame */
 static unsigned static_vtx_n, static_poly_n;
@@ -201,9 +233,11 @@ static int vtx(int x, int y, int z, const int n[3], int ao)
     if (base_z > -999 && z - base_z < 30) ao = ao * (154 + 102 * clamp(z - base_z, 0, 30) / 30) >> 8;
     if (mirror) { z = -8 - z; nn[2] = -nn[2]; ao = ao * 205 >> 8; }
     v->x = (int16_t)x; v->y = (int16_t)y; v->z = (int16_t)z;
+    uint8_t c[2][3];
     /* raw_mode 2: a shadow, half as strong in the dim dusk light. */
-    if (raw_mode) for (int d = 0; d < 2; ++d) for (int k = 0; k < 3; ++k) v->c[d][k] = (uint8_t)(d && raw_mode == 2 ? raw_c[k] / 2 : raw_c[k]);
-    else light(nn, ao, v->c);
+    if (raw_mode) for (int d = 0; d < 2; ++d) for (int k = 0; k < 3; ++k) c[d][k] = (uint8_t)(d && raw_mode == 2 ? raw_c[k] / 2 : raw_c[k]);
+    else light(nn, ao, c);
+    v->col = (uint16_t)colour_pair(c);
     grow(x, y, z);
     return (int)p3_vtx_n++;
 }
@@ -1584,6 +1618,7 @@ void p3_world_build(void)
             hoof_park_pond_section(p, s, &pond_sec[p][s].y, &pond_sec[p][s].l, &pond_sec[p][s].r);
     }
     p3_vtx_n = p3_poly_n = p3_obj_n = 0;
+    p3_col_n = 0; col_dynamic = 0; memset(col_hash, 0, sizeof col_hash);
     outer_ground();
     band_near = GROUND_LOD / 8;
     for (int r = 0; r < MH; ++r) for (int c = 0; c < MW; ++c) terrain_cell(c, r);
@@ -1628,6 +1663,7 @@ void p3_world_build(void)
     avenue_fixtures();
     pegs();
     static_vtx_n = p3_vtx_n; static_poly_n = p3_poly_n; p3_static_obj_n = p3_obj_n;
+    static_col_n = p3_col_n; col_dynamic = 1;
     groups_build();
     p3_world_full = p3_vtx_n >= VMAX - 600 || p3_poly_n >= PMAX - 400 || p3_obj_n >= OMAX - 60;
 }
@@ -2022,6 +2058,7 @@ void p3_world_frame(const P3View *v, int cam_x, int cam_y, int cam_z)
 {
     (void)cam_z;
     p3_vtx_n = static_vtx_n; p3_poly_n = static_poly_n; p3_obj_n = p3_static_obj_n;
+    p3_col_n = static_col_n;
     dyn_cam_y = cam_y;
     figures(v);
     p3_wheel_angle = (int)((v->clock >> 1) & 63u) * 64;
