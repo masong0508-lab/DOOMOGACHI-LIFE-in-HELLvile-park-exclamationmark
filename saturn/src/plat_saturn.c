@@ -109,6 +109,12 @@ static void fps_meter(void)
             plat_text_outline(2, 26, buf, PAL_WHITE, PAL_BLACK);
             jo_sprintf(buf, "slave %u.%u  master %u.%u (%u%%)  check %u/%u", sl / 10u, sl % 10u, (ck >> 16) / 10u,
                        (ck >> 16) % 10u, pc, bad, ck & 0xFFFFu);
+#ifdef SAT_SPLIT_CHECK
+            {
+                extern unsigned sat_room_checks, sat_room_bad;
+                jo_sprintf(buf + strlen(buf), "  room %u/%u", sat_room_bad, sat_room_checks);
+            }
+#endif
             plat_text_outline(2, 56, buf, PAL_WHITE, PAL_BLACK);
             {
                 static unsigned n[4], px[4];
