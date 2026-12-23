@@ -51,4 +51,7 @@ uint8_t  sat_ground_under(const uint8_t *p);
 /* postfx.c: NBG0's shake and zoom as the VDP2 shows them now (the ground layer follows them) */
 void     sat_postfx_view(int32_t *x0, int32_t *y0, int32_t *incx, int32_t *incy);
 
+/* audio_sat.c: the waves, the noise and the effects into the sound RAM (after regions.c) */
+void sat_audio_init(void);
+
 #endif

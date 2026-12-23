@@ -515,6 +515,18 @@ Saturn plan:
   SH-2 into a Jo Engine stream (`jo_audio_stream_open()`,
   `jo_audio_stream_write()`). Choose by measuring CPU cost in S7.
 
+**S7a done (2026-12-23, `saturn/src/audio_sat.c`, Jo Engine's audio module, no 68000 driver, no DSP):** the four
+tone channels are Jo Engine channels 0 to 3, each a looped single-cycle wave (pulse 12.5/25/50 %, triangle, saw: 256,
+128, 64, 32 or 16 samples, the longest whose rate stays under 88,200 Hz) or an 8,192-sample noise, in the sound RAM
+after `SND.BIN`; the pitch is the channel's sample rate. The effects (`SFX.BIN`) are copied there at boot and play on
+channels 4 to 9. They are Jo Engine sounds marked resident at their offset, so nothing is copied when they play. The
+core's volume (0 to 15, linear) maps to the SCSP's total level in dB. The music plays through the core's legacy bridge
+(`plat_weak_music.c`) on the tones. Checked in Yabause with SDL's disk audio driver (`SDL_AUDIODRIVER=disk
+SDL_DISKAUDIOFILE=out.raw sh tools/run_yabause.sh ...`: 44.1 kHz, 16-bit stereo): the title music peaks at about
+-4 dB with no clipping, its strongest frequencies sit on notes (131, 220, 659, 988 Hz), and the Vape Cellar has its
+music and effects. `SAT_FPS=1` shows which of the 10 channels play. Not yet: S7b (the music engine's own voices,
+`plat_voice`), reverb.
+
 ---
 
 ## 9. Saves
