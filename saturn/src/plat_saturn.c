@@ -17,6 +17,13 @@ int nat_w = SAT_W, nat_h = SAT_H;
 uint32_t nat_calls[NC_N];
 int nat_clip_on, nat_clipbox[4], nat_clip_viol;
 
+#ifdef SAT_SHOW_FPS
+unsigned sat_rc_n[5], sat_rc_px[5];           /* (test build) calls and pixels a second: rect, shade, checker, line, clear */
+#define RC_COUNT(k, px) (sat_rc_n[k]++, sat_rc_px[k] += (unsigned)(px))
+#else
+#define RC_COUNT(k, px) ((void)0)
+#endif
+
 static uint32_t ticks;
 
 /* ---- display ------------------------------------------------------------ */
@@ -100,6 +107,14 @@ static void fps_meter(void)
             jo_sprintf(buf, "slave %u.%u  master %u.%u (%u%%)  check %u/%u", sl / 10u, sl % 10u, (ck >> 16) / 10u,
                        (ck >> 16) % 10u, pc, bad, ck & 0xFFFFu);
             plat_text_outline(2, 56, buf, PAL_WHITE, PAL_BLACK);
+            {
+                static unsigned n[4], px[4];
+                int q;
+                if (frames == 0) for (q = 0; q < 4; q++) { n[q] = sat_rc_n[q]; px[q] = sat_rc_px[q]; sat_rc_n[q] = sat_rc_px[q] = 0; }
+                jo_sprintf(buf, "rect %u/%uk shade %u/%uk chk %u/%uk line %u/%u (a s)", n[0], px[0] / 1000u, n[1],
+                           px[1] / 1000u, n[2], px[2] / 1000u, n[3], px[3]);
+                plat_text_outline(2, 66, buf, PAL_WHITE, PAL_BLACK);
+            }
             buf[0] = 0;
         }
     }
@@ -166,11 +181,36 @@ static void cpx(int x, int y, uint8_t c)
     nat_px(x, y, c);
 }
 
+/* Rows filled in place: the screens draw many narrow rects (a concert's curtain: about 1,150 a frame), where a memset
+ * call a row cost more than its pixels. Words between the row's ends. */
+typedef uint32_t __attribute__((may_alias)) rect_u32;
 static void plat_rect_body(int x, int y, int w, int h, uint8_t color)
 {
     int j;
-    if (clip(&x, &y, &w, &h))
-        for (j = 0; j < h; j++) memset(&nat_fb[(y + j) * nat_w + x], color, (size_t)w);
+    uint8_t *row;
+    RC_COUNT(0, w > 0 && h > 0 ? w * h : 0);
+    if (!clip(&x, &y, &w, &h)) return;
+    row = &nat_fb[y * nat_w + x];
+    if (w <= 8) {                                    /* narrow: plain stores */
+        for (j = 0; j < h; j++, row += nat_w) {
+            int i;
+            for (i = 0; i < w; i++) row[i] = color;
+        }
+        return;
+    }
+    {
+        uint32_t c4 = color * 0x01010101u;
+        for (j = 0; j < h; j++, row += nat_w) {
+            uint8_t *p = row, *e = row + w;
+            while ((uintptr_t)p & 3) *p++ = color;
+            for (; p + 16 <= e; p += 16) {
+                rect_u32 *q = (rect_u32 *)(void *)p;
+                q[0] = c4; q[1] = c4; q[2] = c4; q[3] = c4;
+            }
+            for (; p + 4 <= e; p += 4) *(rect_u32 *)(void *)p = c4;
+            while (p < e) *p++ = color;
+        }
+    }
 }
 void plat_rect(int x, int y, int w, int h, uint8_t color)
 {
@@ -179,13 +219,32 @@ void plat_rect(int x, int y, int w, int h, uint8_t color)
     SAT_PROF_END;
 }
 
+/* p[0..n-1] = map[p[...]], four pixels a word where the row allows (the byte order does not matter) */
+typedef uint32_t __attribute__((may_alias)) sat_u32;
+static void map_row(uint8_t *p, int n, const uint8_t *map)
+{
+    uint8_t *e = p + n;
+    while (p < e && ((uintptr_t)p & 3)) { *p = map[*p]; p++; }
+    for (; p + 4 <= e; p += 4) {
+        uint32_t w = *(sat_u32 *)(void *)p;
+        *(sat_u32 *)(void *)p = (uint32_t)map[w & 255] | (uint32_t)map[(w >> 8) & 255] << 8 |
+                                (uint32_t)map[(w >> 16) & 255] << 16 | (uint32_t)map[w >> 24] << 24;
+    }
+    while (p < e) { *p = map[*p]; p++; }
+}
+
 static void plat_shade_rect_body(int x, int y, int w, int h, int level)
 {
     int i, j;
     const uint8_t *map;
     level = DOOMO_CLAMP(level, 0, DOOMO_LIGHT_LEVELS - 1);
     map = doomo_colormap[level];
+    RC_COUNT(1, w > 0 && h > 0 ? w * h : 0);
     if (!clip(&x, &y, &w, &h)) return;
+    if (!sat_ground_used()) {                       /* (no ground under the frame: a 0 stays map[0], as below) */
+        for (j = 0; j < h; j++) map_row(&nat_fb[(y + j) * nat_w + x], w, map);
+        return;
+    }
     for (j = 0; j < h; j++) {
         uint8_t *p = &nat_fb[(y + j) * nat_w + x];
         for (i = 0; i < w; i++) {
@@ -205,6 +264,7 @@ void plat_shade_rect(int x, int y, int w, int h, int level)
 static void plat_checker_body(int x, int y, int w, int h, uint8_t color)
 {
     int i, j, x0 = x, y0 = y;
+    RC_COUNT(2, w > 0 && h > 0 ? w * h : 0);
     if (!clip(&x, &y, &w, &h)) return;
     for (j = 0; j < h; j++) {
         uint8_t *p = &nat_fb[(y + j) * nat_w];
@@ -224,6 +284,7 @@ static void plat_line_body(int x0, int y0, int x1, int y1, uint8_t color)
     int dx = x1 > x0 ? x1 - x0 : x0 - x1, sx = x0 < x1 ? 1 : -1;
     int dy = y1 > y0 ? y0 - y1 : y1 - y0, sy = y0 < y1 ? 1 : -1;
     int err = dx + dy, n = 0;
+    RC_COUNT(3, dx - dy);
     for (;;) {
         cpx(x0, y0, color);
         if ((x0 == x1 && y0 == y1) || ++n > 4096) break;
