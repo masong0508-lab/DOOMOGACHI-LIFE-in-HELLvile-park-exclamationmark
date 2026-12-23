@@ -56,7 +56,7 @@ void sat_prof_pop(void) { pf_charge(); if (pf_sp) pf_sp--; }
 static void fps_meter(void)
 {
     static unsigned last_vb, frames, shown;
-    static const char *const nm[PF_N] = { "gm", "im", "rc", "tx", "pr", "3d", "ow", "og", "os", "ob" };
+    static const char *const nm[PF_N] = { "gm", "im", "rc", "tx", "pr", "3d", "ow", "og", "os", "ob", "ot" };
     unsigned vb = jo_core_get_vblank_count();
     char buf[96];
     int k, n;
@@ -87,9 +87,22 @@ static void fps_meter(void)
         uint32_t d, dr;
         sat_art_stats(&d, &dr);
         if (frames == 0) { dps = d - d0; drps = dr - dr0; d0 = d; dr0 = dr; }   /* (a second's art decodes, drops) */
-        jo_sprintf(buf + strlen(buf), "  snd %x  art %u/%u", sat_audio_channels_on(), (unsigned)dps, (unsigned)drps);
+        {
+            extern void sat_ow_split_stats(unsigned *, unsigned *, unsigned *, unsigned *);
+            unsigned sl, pc, ck, bad;
+            sat_ow_split_stats(&sl, &pc, &ck, &bad);
+            extern unsigned sat_music_mt(void);
+            static unsigned mt0, mtps;
+            if (frames == 0) { mtps = sat_music_mt() - mt0; mt0 = sat_music_mt(); }
+            jo_sprintf(buf + strlen(buf), "  snd %x  art %u/%u  mt %u", sat_audio_channels_on(), (unsigned)dps,
+                       (unsigned)drps, mtps);
+            plat_text_outline(2, 26, buf, PAL_WHITE, PAL_BLACK);
+            jo_sprintf(buf, "slave %u.%u  master %u.%u (%u%%)  check %u/%u", sl / 10u, sl % 10u, (ck >> 16) / 10u,
+                       (ck >> 16) % 10u, pc, bad, ck & 0xFFFFu);
+            plat_text_outline(2, 56, buf, PAL_WHITE, PAL_BLACK);
+            buf[0] = 0;
+        }
     }
-    plat_text_outline(2, 26, buf, PAL_WHITE, PAL_BLACK);
     for (n = 0, k = 0; k < PF_N; k++) {
         n += jo_sprintf(buf + n, "%s%u.%u ", nm[k], (unsigned)pf_ms10[k] / 10u, (unsigned)pf_ms10[k] % 10u);
         if (k == 5 || k == PF_N - 1) {

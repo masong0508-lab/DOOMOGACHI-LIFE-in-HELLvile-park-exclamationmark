@@ -78,7 +78,12 @@ Update this file with every landing: what landed, the numbers, what is open.
 - **2026-12-23:** script test builds (`SAT_SCRIPT`): chapters 1 to 4 and the festival play in Yabause. The music
   bank reads right on the big-endian CPU (`MUS_LE16/32`; test-be music 73/73, audio 17/17). **S8 saves done**
   (`save.c`, backup RAM): save, restart, Continue works in Yabause. **S7a sound done** (`audio_sat.c`): music and effects on the SCSP, checked
-  by recording Yabause's output. Open: S7b music voices, S4b VDP1 residents, S2 harness, S9.
+  by recording Yabause's output. Town speed: block faces cached, the tile cache's hashing fixed (HaHaland 17 to
+  20.6 fps), then **both CPUs draw the town** (`jo_core_split_rows()`, the same pixels: 0 differences in 5,740 checked
+  frames): HaHaland 27.5 fps, the night festival 8.4 to 20.3 fps. **S7b:** the music runs on the VBLANK interrupt
+  (240 ticks a second at any frame rate; it used to slow with the frame rate), and the studio's reverb is on the SCSP's
+  DSP (built; Yabause 0.9.15 does not play the DSP, so not heard yet). Open: S7b more music voices, S4b VDP1
+  residents, S2 harness, S9.
 - **Next up (was):** S3b (art and maps packed the PS1's way and read from the disc, scene families in overlays, then the
   same run with `SAT_CART=none`), the part shapes and the user packs on the big-endian CPU (music waits for S7),
   then S2's harness.

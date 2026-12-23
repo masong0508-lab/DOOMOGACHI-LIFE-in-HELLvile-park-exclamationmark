@@ -19,6 +19,8 @@ int      sat_regions_load(const char **why);  /* LOW.BIN and CART.BIN from the d
  * come back unchanged. Valid until the next call. */
 const uint8_t *sat_art_pix(const uint8_t *p);
 void sat_art_stats(uint32_t *decodes, uint32_t *drops);
+const uint8_t *sat_art_peek(const uint8_t *p);  /* sat_art_pix() decoding nothing: NULL when not in the cache */
+void    *sat_view3d_scratch(unsigned *bytes, unsigned *epoch);   /* the 3D view's quad buffer, free between its frames */
 
 int      sat_overlay_init(const char **why);   /* OVL.BIN's header: the scene overlay groups (overlay.c) */
 uint32_t sat_overlay_loads(void);
@@ -28,7 +30,7 @@ uint32_t sat_view3d_uploads(void);    /* textures sent to the VDP1 VRAM (view3d_
 
 
 /* SAT_FPS=1 test builds: time spent per kind of drawing a frame (plat_saturn.c); nothing in a normal build */
-enum { PF_GAME, PF_IMG, PF_RECT, PF_TEXT, PF_PRES, PF_3D, PF_OW, PF_OWG, PF_OWS, PF_OWB, PF_N };
+enum { PF_GAME, PF_IMG, PF_RECT, PF_TEXT, PF_PRES, PF_3D, PF_OW, PF_OWG, PF_OWS, PF_OWB, PF_OWT, PF_N };
 #ifdef SAT_SHOW_FPS
 void sat_prof_push(int kind);
 void sat_prof_pop(void);

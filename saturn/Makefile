@@ -52,10 +52,13 @@ $(BUILD)/core/packed/%.o: $(BUILD)/core/packed/%.c $(CORE_FLAGS_STAMP)
 # ---- Jo Engine's settings (Compiler/COMMON/jo_engine_makefile reads them) ----
 JO_COMPILE_WITH_VIDEO_MODULE = 0
 JO_COMPILE_WITH_3D_MODULE = 1
-# S7a: the SCSP through Jo Engine (src/audio_sat.c): sounds only, no 68000 driver, no DSP (its ring would take the
-# sound RAM's end, where the waves and effects are)
+# S7a: the SCSP through Jo Engine (src/audio_sat.c): sounds only, no 68000 driver
 JO_COMPILE_WITH_AUDIO_MODULE = 1
+# S7b: the SCSP's DSP reverb (src/audio_sat.c plat_reverb(): the studio's room); its ring is the sound RAM's last 16 KB
+JO_COMPILE_WITH_AUDIO_DSP_MODULE = 1
 JO_COMPILE_USING_SGL = 0
+# the slave CPU (src/views.c: the town's bottom rows, jo_core_split_rows())
+JO_COMPILE_WITH_DUAL_CPU_MODULE = 1
 JO_FRAMERATE = 2
 JO_DEBUG = 1
 JO_GLOBAL_MEMORY_SIZE_FOR_MALLOC = 16384
@@ -68,6 +71,10 @@ _CCFLAGS += -I$(CORE_INC) -I$(ROOT)/core/native -DNAT_MAX_W=320 -DNAT_MAX_H=240 
 # a test build that pushes one scene after the title (src/main.c boot_scene): make SAT_BOOT=COMBAT SAT_BOOT_ARG=3
 ifneq ($(SAT_FPS),)
 _CCFLAGS += -DSAT_SHOW_FPS
+ifeq ($(SAT_SPLIT_CHECK),1)
+# (with SAT_FPS) the town's two-CPU rows checked against the master's alone, 48 rows a frame (src/views.c)
+_CCFLAGS += -DSAT_SPLIT_CHECK
+endif
 endif
 # a test build that tries the backup RAM step by step on the text screen before the game (src/save.c)
 ifneq ($(SAT_BKTEST),)

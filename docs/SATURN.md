@@ -478,8 +478,31 @@ Hellvile and the festival at night, all with no cartridge. The high work RAM's f
 disc loader twice (at about 28 KB); the art cache's sky buffer moved to `.sat_lwbss` and the loader's buffer is now
 16 KB, and `saturn.ld` keeps 47 KB free.
 
-Next items, in order: the residents and objects in the town as VDP1 sprites (now the largest part, about 26 ms),
-then both CPUs on what is left of the 2D drawing, then the postfx tints on the 3D view's light palettes, then kept backdrops on a second VDP2 layer.
+The town's raised blocks (2026-12-23, same picture): the block fronts and the unshadowed tops come from the same lit
+tile cache as the ground (a miss reads the texture then), the contact line is kept with the front, and each texture's
+frame is looked up once a frame. The cache's slot was the texture's address modulo the slot count, and the frames are
+4 KB apart, so most of them fell in three slots and were rebuilt every frame: a multiply now mixes the address and a
+key has two slots (the older one is refilled). Rows at frame offsets 1 to 3 are copied as shifted words, not bytes.
+Yabause: HaHaland 17 to 20.6 fps.
+
+Both CPUs on the town (2026-12-23, same picture): `core/native/overworld.c` keeps a drawing's state in a `NatOw` and
+draws in bands of rows (`nat_ow_band()`: the ground when it is in the frame, the raised blocks, the residents and the
+night or tint colours), so two drawings can run at once; the PC draws one band, and its frames hash the same as before
+(`story_ch1.txt`, `story_chapters.txt`). `saturn/src/views.c` turns on Jo Engine's slave CPU
+(`JO_COMPILE_WITH_DUAL_CPU_MODULE`) and gives it the view's bottom rows with `jo_core_split_rows()`. Before the split
+the master decodes every texture and resident frame of the view, and both bands then only read the art cache
+(`sat_art_peek()`). The slave's state and its own 48 tiles live in the 3D view's quad buffer (filled again at each 3D
+frame, so they are cleared when the 3D view has drawn), and the disc loader's 16 KB buffer moved there too (the slave
+module took 8 KB of the high work RAM). Jo Engine's split times each band with the 16-bit free running timer, which
+wraps at 78 ms: the first night frame (empty caches) wrapped, read as fast, and the slave kept 9 rows in 10; the bands
+are now timed past the wrap (the VBLANK count gives the wraps) and the split is set from those times. The night colours
+are one table, four pixels a word. `make SAT_FPS=1 SAT_SPLIT_CHECK=1` redraws 48 rows a frame on the master alone and
+compares: 0 differences in 5,740 frames of the two story scripts. Yabause: HaHaland 20.6 to 27.5 fps; the festival at
+night 8.4 to 20.3 fps; the Vape Cellar's 3D view as before (21 to 22 fps).
+
+Next items, in order: both CPUs on what is left of the 2D drawing (text and panels), the residents as VDP1 sprites
+where nothing covers them, then the postfx tints on the 3D view's light palettes, then kept backdrops on a second VDP2
+layer.
 
 ---
 
@@ -526,6 +549,19 @@ SDL_DISKAUDIOFILE=out.raw sh tools/run_yabause.sh ...`: 44.1 kHz, 16-bit stereo)
 -4 dB with no clipping, its strongest frequencies sit on notes (131, 220, 659, 988 Hz), and the Vape Cellar has its
 music and effects. `SAT_FPS=1` shows which of the 10 channels play. Not yet: S7b (the music engine's own voices,
 `plat_voice`), reverb.
+
+**S7b started (2026-12-23).** The music's clock: the core ran the music driver once per drawn frame (`doomo_frame()`
+calls `audio_tick()`), so the music slowed with the frame rate (90 % at 27 fps, a quarter at the old 8 fps night
+festival). As the GBA does, `plat_audio_caps()` now reports `CAP_DRV_IRQ` on the bridge tier and Jo Engine's VBLANK
+interrupt runs 240 driver ticks a second (4 a field at 60 Hz, 24 every 5 fields at 50 Hz, from VDP2 TVSTAT), sending
+the tones every 8th tick (`audio_seq_irq_flush()`). `plat_irq_save()`/`plat_irq_restore()` mask the CPU's
+interrupts, and `plat_tone()`/`plat_sample()` run one at a time with the interrupt. The test build's frame line shows
+the ticks a second (`mt`): 240 to 248 while the chapters tour draws at 19 to 21 fps. The reverb: `plat_reverb()`
+sets Jo Engine's DSP room (`JO_COMPILE_WITH_AUDIO_DSP_MODULE`; the studio asks for the room) and sends the four tone
+channels to it at -12 dB (the PS1's SPU reverb is about -15 dB for the room); the waves and effects now end before the
+DSP's ring, the sound RAM's last 16 KB. Not heard yet: Yabause 0.9.15 does not play the SCSP's DSP (Jo Engine's own
+`demo - audio reverb` is dry there too), so it waits for another BIOS-free emulator or a console. Still to come in
+S7b: more music voices than the bridge's four (the engine's deck voices on SCSP slots).
 
 ---
 

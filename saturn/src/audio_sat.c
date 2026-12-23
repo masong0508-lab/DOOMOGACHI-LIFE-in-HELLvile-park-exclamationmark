@@ -9,15 +9,23 @@
  *
  * The sound RAM: Jo Engine's own area at its start (the 68000's idle loop and the sounds it copies when they play,
  * which this game never asks for), then SND.BIN (the packed art, regions.c) from 128 KB, then the waves and the
- * effects here, before the end (0x80000). They are Jo Engine sounds marked resident at their offset (jo_sound
- * .resident = offset + 1), so nothing is copied when they play. The sound RAM takes 16-bit writes. */
+ * effects here, before the DSP's reverb ring (Jo Engine's last 16 KB, from 0x7C000). They are Jo Engine sounds marked
+ * resident at their offset (jo_sound .resident = offset + 1), so nothing is copied when they play. The sound RAM takes
+ * 16-bit writes.
+ *
+ * S7b: the music driver runs on the VBLANK interrupt (the music clock below), and plat_reverb() puts the four tone
+ * channels through the SCSP's DSP reverb (Jo Engine's audio DSP module), as the PS1 puts its tone voices through the
+ * SPU's. */
 #include <jo/jo.h>
 #include "sat.h"
 #include "doomo/doomo.h"
 #include "doomo/audio.h"
+#include <string.h>
+
+void sat_music_clock_start(void);
 
 #define SRAM        0x25A00000u
-#define SRAM_END    0x80000u
+#define SRAM_END    0x7C000u                  /* (the DSP's reverb ring after it: 16 KB) */
 #define N_LEN       5
 #define NOISE_LEN   8192u
 #define TONE_CH     4
@@ -31,6 +39,7 @@ static const uint16_t lens[N_LEN] = { 256, 128, 64, 32, 16 };
 static jo_sound wave[WAVE_COUNT][N_LEN];      /* WAVE_NOISE uses [WAVE_NOISE][0] */
 static jo_sound sfx[SFX_COUNT];
 static struct { uint8_t on, wave, len, vol; uint16_t freq; } ch[TONE_CH];
+static unsigned char tone_send;               /* the tones' send to the reverb (0: none; plat_reverb())  */
 static int ready, next_sfx;
 
 /* n signed 8-bit samples at sound RAM offset off (even), by 16-bit writes (first sample in the high byte) */
@@ -109,6 +118,7 @@ void sat_audio_init(void)
         }
     }
     ready = 1;
+    sat_music_clock_start();
 }
 
 /* the core's volume 0..15 is linear in amplitude; Jo Engine's 0..127 is the SCSP's total level, 0.75 dB a step
@@ -119,7 +129,68 @@ static unsigned vol127(uint8_t v)
     return tab[v > 15 ? 15 : v];
 }
 
+/* ---- the music clock ---------------------------------------------------------------------------------------------
+ * As the GBA (gba/src/audio.c): the core's music driver runs on an interrupt, not in the frame loop, so a slow frame
+ * (a town at 20 fps) neither stalls the notes nor rushes them when the game catches up. Jo Engine's VBLANK interrupt
+ * runs 240 mt a second (4 a field at 60 Hz; 24 every 5 fields at 50 Hz), and every 8th mt (a 30 Hz control frame) the
+ * tones go out at once (audio_seq_irq_flush()). The core sees CAP_DRV_IRQ on the legacy bridge tier (mus_core.c:
+ * drv_irq): the same music, a steady clock. Jo Engine's VBLANK handler keeps the CPU's divider for the code it
+ * interrupted. */
+static void tone_body(int channel, uint16_t freq_hz, uint8_t vol, uint8_t wave_id);
+static volatile uint8_t music_ready;
+static unsigned music_acc, music_n, music_fields = 60;
+static volatile unsigned music_mt;              /* driver ticks so far (the test build's frame line) */
+
+static inline uint32_t sh2_sr(void) { uint32_t sr; __asm__ volatile ("stc sr, %0" : "=r"(sr)); return sr; }
+static inline void sh2_set_sr(uint32_t sr) { __asm__ volatile ("ldc %0, sr" : : "r"(sr) : "memory"); }
+
+uint32_t plat_irq_save(void)
+{
+    uint32_t sr = sh2_sr();
+    sh2_set_sr(sr | 0xF0u);                    /* all interrupts masked (the music runs in the VBLANK interrupt) */
+    return sr;
+}
+
+void plat_irq_restore(uint32_t saved) { sh2_set_sr((sh2_sr() & ~0xF0u) | (saved & 0xF0u)); }
+
+void plat_audio_caps(DoomoAudioCaps *out)
+{
+    if (!out) return;
+    memset(out, 0, sizeof(*out));
+    out->tier = AT_BRIDGE;
+    out->flags = CAP_DRV_IRQ;
+    music_ready = 1;
+}
+
+static void music_vblank(void)
+{
+    if (!music_ready) return;
+    music_acc += 240u;
+    while (music_acc >= music_fields) {
+        music_acc -= music_fields;
+        mus_drv_tick();
+        music_mt++;
+        if (mus_drv_take_frame() || ++music_n >= 8) {
+            music_n = 0;
+            audio_seq_irq_flush();
+        }
+    }
+}
+
+void sat_music_clock_start(void)
+{
+    music_fields = (*(volatile uint16_t *)0x25F80004 & 1u) ? 50u : 60u;   /* VDP2 TVSTAT: PAL */
+    jo_core_add_vblank_callback(music_vblank);
+}
+
 void plat_tone(int channel, uint16_t freq_hz, uint8_t vol, uint8_t wave_id)
+{
+    uint32_t sv = plat_irq_save();             /* (also called by the music interrupt: one at a time) */
+    tone_body(channel, freq_hz, vol, wave_id);
+    plat_irq_restore(sv);
+}
+
+static void tone_body(int channel, uint16_t freq_hz, uint8_t vol, uint8_t wave_id)
 {
     uint32_t rate;
     int l = 0, w = wave_id < WAVE_COUNT ? wave_id : WAVE_PULSE50;
@@ -142,6 +213,7 @@ void plat_tone(int channel, uint16_t freq_hz, uint8_t vol, uint8_t wave_id)
         if (ch[channel].on) jo_audio_stop_channel((unsigned char)channel);
         s->sample_rate = rate;
         s->volume = (unsigned char)vol127(vol);
+        s->reverb = tone_send;
         jo_audio_play_sound_loop_on_channel(s, (unsigned char)channel);
         ch[channel].on = 1;
         ch[channel].wave = (uint8_t)w;
@@ -161,10 +233,37 @@ void plat_sample(int sfx_id, uint8_t vol)
     s = &sfx[sfx_id];
     if (!s->resident) return;
     s->volume = (unsigned char)vol127(vol);
-    jo_audio_play_sound_on_next_channel(s, SFX_FIRST, SFX_COUNT_CH, &next_sfx);
+    {
+        uint32_t sv = plat_irq_save();         /* (not between the music interrupt's register writes) */
+        jo_audio_play_sound_on_next_channel(s, SFX_FIRST, SFX_COUNT_CH, &next_sfx);
+        plat_irq_restore(sv);
+    }
+}
+
+/* The reverb (PLAT_REVERB_ROOM / HALL, the studio asks for the room): the DSP's room and the tones' send, -12 dB (6
+ * dB steps; the PS1's SPU reverb sits at -15 dB for the room, -11 dB for the hall). The effects stay dry. */
+void plat_reverb(int mode)
+{
+    int c;
+    uint32_t sv;
+    if (!ready) return;
+    sv = plat_irq_save();
+    if (mode == PLAT_REVERB_ROOM || mode == PLAT_REVERB_HALL) {
+        jo_audio_set_reverb(&jo_audio_reverb_presets[mode == PLAT_REVERB_HALL ? JO_AUDIO_REVERB_HALL
+                                                                             : JO_AUDIO_REVERB_ROOM]);
+        tone_send = 5;
+    } else {
+        jo_audio_set_reverb(JO_NULL);
+        tone_send = 0;
+    }
+    for (c = 0; c < TONE_CH; c++)
+        if (ch[c].on) jo_audio_set_channel_reverb((unsigned char)c, tone_send);
+    plat_irq_restore(sv);
 }
 
 #ifdef SAT_SHOW_FPS
+unsigned sat_music_mt(void) { return music_mt; }
+
 /* the test build's frame line: which of the 10 channels play */
 unsigned sat_audio_channels_on(void)
 {
