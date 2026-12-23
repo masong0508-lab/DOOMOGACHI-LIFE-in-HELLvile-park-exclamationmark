@@ -59,6 +59,12 @@ JO_COMPILE_WITH_AUDIO_DSP_MODULE = 1
 JO_COMPILE_USING_SGL = 0
 # the slave CPU (src/views.c: the town's bottom rows, jo_core_split_rows())
 JO_COMPILE_WITH_DUAL_CPU_MODULE = 1
+# Jo Engine's 3D tables (high work RAM): src/view3d_jo.c draws its quads in meshes of 128 (512 points), half of them
+# on the slave CPU; the slave's commands are its share of the view's (about 640 quads, more where they are cut near the
+# camera)
+JO_3D_MAX_VERTICES = 512
+JO_3D_SLAVE_MAX_VERTICES = 512
+JO_3D_SLAVE_MAX_COMMANDS = 480
 JO_FRAMERATE = 2
 JO_DEBUG = 1
 JO_GLOBAL_MEMORY_SIZE_FOR_MALLOC = 16384

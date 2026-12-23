@@ -63,7 +63,7 @@ void sat_prof_pop(void) { pf_charge(); if (pf_sp) pf_sp--; }
 static void fps_meter(void)
 {
     static unsigned last_vb, frames, shown;
-    static const char *const nm[PF_N] = { "gm", "im", "rc", "tx", "pr", "3d", "ow", "og", "os", "ob", "ot" };
+    static const char *const nm[PF_N] = { "gm", "im", "rc", "tx", "pr", "3d", "ow", "og", "os", "ob", "ot", "jo" };
     unsigned vb = jo_core_get_vblank_count();
     char buf[96];
     int k, n;
