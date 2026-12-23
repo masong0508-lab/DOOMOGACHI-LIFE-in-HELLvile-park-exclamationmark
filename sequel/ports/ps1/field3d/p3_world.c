@@ -28,16 +28,6 @@ static int town_quantise;              /* a slot's light: colour pairs to a 1/64
 static unsigned town_cursor[P3_TOWN_SLOTS][3], town_peak[3];
 unsigned p3_town_peak(int k) { return town_peak[k]; }
 static unsigned park_used[3];
-/* The park's own objects (after the outer lawn, before the town's far
- * ground): all hidden at once when the lens is farther than P3_FAR from
- * the park (the whole town is drawn now). */
-static unsigned park_obj0, park_obj1;
-static int park_out_of_view(void)
-{
-    const P3Cam *c = &p3_cam;
-    enum { M = P3_FAR + 200 };
-    return c->x < -M || c->y < -M - 400 || c->x > MW * CELL + M || c->y > MH * CELL + M + 400;
-}
 unsigned p3_park_used(int k) { return park_used[k]; }
 P3Vtx p3_vtx[VMAX];
 P3Poly p3_poly[PMAX];
@@ -1652,7 +1642,6 @@ void p3_world_build(void)
     p3_vtx_n = p3_poly_n = p3_obj_n = 0;
     p3_col_n = 0; col_dynamic = 0; memset(col_hash, 0, sizeof col_hash);
     outer_ground();
-    park_obj0 = p3_obj_n;
     band_near = GROUND_LOD / 8;
     for (int r = 0; r < MH; ++r) for (int c = 0; c < MW; ++c) terrain_cell(c, r);
     band_near = 0;
@@ -1696,7 +1685,6 @@ void p3_world_build(void)
     avenue_fixtures();
     pegs();
     park_col_n = p3_col_n;
-    park_obj1 = p3_obj_n;
     town_build_far();
     p3_world_full = p3_vtx_n > PARK_V || p3_poly_n > PARK_P || p3_obj_n > PARK_O;
     park_used[0] = p3_vtx_n; park_used[1] = p3_poly_n; park_used[2] = p3_obj_n;
@@ -2024,6 +2012,8 @@ enum { GCELL = 256, GW = (HOOF_TOWN_W * CELL + GCELL - 1) / GCELL, GH = (HOOF_TO
 typedef struct { int16_t x0, y0, x1, y1, z1; uint8_t hide, used; } Group;
 static Group group[GW * GH];
 static uint8_t obj_group[OMAX];
+static uint16_t grp_first[GW * GH + 1], grp_idx[PARK_O], loose_idx[PARK_O];
+static unsigned loose_n;
 static void groups_build(void)
 {
     memset(group, 0, sizeof group);
@@ -2044,8 +2034,35 @@ static void groups_build(void)
         }
         obj_group[i] = (uint8_t)(gy * GW + gx);
     }
+    /* Members by group, and the loose ones, among the park and far
+     * ground (models never draw), so a hidden group is skipped whole. */
+    unsigned n = 0;
+    for (unsigned g = 0; g < GW * GH; ++g) {
+        grp_first[g] = (uint16_t)n;
+        for (unsigned i = 0; i < park_used[2]; ++i) if (obj_group[i] == g) grp_idx[n++] = (uint16_t)i;
+    }
+    grp_first[GW * GH] = (uint16_t)n;
+    loose_n = 0;
+    for (unsigned i = 0; i < park_used[2]; ++i)
+        if (obj_group[i] == G_LOOSE && p3_obj[i].kind != O_MODEL && p3_obj[i].pn) loose_idx[loose_n++] = (uint16_t)i;
 }
 DOOMO_STATIC_ASSERT(GW * GH < G_LOOSE, groups_fit_a_byte);
+
+/* This frame's candidates: the members of groups in view, the loose
+ * static objects, the slots' filled entries and the frame's pieces. */
+uint16_t p3_vis[OMAX];
+unsigned p3_vis_n;
+static void candidates(void)
+{
+    unsigned n = 0;
+    for (unsigned g = 0; g < GW * GH; ++g)
+        if (group[g].used && !group[g].hide)
+            for (unsigned k = grp_first[g]; k < grp_first[g + 1]; ++k) p3_vis[n++] = grp_idx[k];
+    for (unsigned k = 0; k < loose_n; ++k) p3_vis[n++] = loose_idx[k];
+    for (unsigned i = PARK_O; i < p3_static_obj_n; ++i) if (p3_obj[i].pn) p3_vis[n++] = (uint16_t)i;
+    for (unsigned i = p3_static_obj_n; i < p3_obj_n; ++i) p3_vis[n++] = (uint16_t)i;
+    p3_vis_n = n;
+}
 
 /* The same rules for a turned lens: off-view boxes drop, levels of detail
  * swap by the horizontal distance ahead, and no solid may stand between
@@ -2068,20 +2085,15 @@ static void cull_orbit(int walker_x, int walker_y, int dusk)
                   box_min_xy(G->x0, G->y0, G->x1, G->y1, G->z1, right) > 0 ||
                   box_min_xy(G->x0, G->y0, G->x1, G->y1, G->z1, left) > 0;
     }
-    int park_off = park_out_of_view();
-    for (unsigned i = 0; i < p3_obj_n; ++i) {
+    candidates();
+    unsigned w = 0;
+    for (unsigned q = 0; q < p3_vis_n; ++q) {
+        unsigned i = p3_vis[q];
         P3Object *o = &p3_obj[i];
-        if (park_off && i == park_obj0) {
-            for (; i < park_obj1; ++i) p3_obj[i].hidden = 1;
-            --i;
-            continue;
-        }
-        if (!o->pn) { o->hidden = 1; continue; }   /* an empty entry of a slot */
         /* Every rule only hides, so they are tried cheapest first (the
          * outcome is the same in any order): the flags, the object's group,
          * its level of detail (one 2D product pair), then its own box. */
-        if (o->kind == O_MODEL || (o->dusk_only & 2) || ((o->dusk_only & 1) && !dusk) ||
-            (i < p3_static_obj_n && obj_group[i] != G_LOOSE && group[obj_group[i]].hide)) { o->hidden = 1; continue; }
+        if (o->kind == O_MODEL || (o->dusk_only & 2) || ((o->dusk_only & 1) && !dusk)) { o->hidden = 1; continue; }
         int near_d = box_min2(o, fwd);
         if ((o->near_max8 && near_d > o->near_max8 * 8) || (o->far_min8 && near_d <= o->far_min8 * 8) ||
             -box_min(o, back) < P3_NEAR || box_min(o, c->rd) > P3_FAR ||
@@ -2096,7 +2108,9 @@ static void cull_orbit(int walker_x, int walker_y, int dusk)
         if (!hide && (k == O_TREE || k == O_TREE_FAR || k == O_MIRROR) && near_d < c->arm - 20 &&
             box_min2(o, side) < 60 && -box_min2(o, nside) > -P3_SHOULDER - 90 && o->z1 > 12) hide = 1;
         o->hidden = (uint8_t)hide;
+        if (!hide) p3_vis[w++] = (uint16_t)i;
     }
+    p3_vis_n = w;
 }
 
 /* Objects outside the view or between the lens and the walker are hidden
@@ -2104,7 +2118,6 @@ static void cull_orbit(int walker_x, int walker_y, int dusk)
 static __attribute__((noinline)) void cull(int walker_x, int walker_y, int cam_x, int cam_y, int dusk)
 {
     if (!p3_cam.axis) { cull_orbit(walker_x, walker_y, dusk); return; }
-    int park_off = park_out_of_view();
     /* A group off the view hides its members (the same rules on a box
      * round them only ever hide more). */
     for (unsigned g = 0; g < GW * GH; ++g) {
@@ -2114,15 +2127,11 @@ static __attribute__((noinline)) void cull(int walker_x, int walker_y, int cam_x
         G->hide = fd < P3_NEAR || nd > P3_FAR || (G->x0 - cam_x) * P3_FOCAL > fd * (P3_W - P3_CX + 40) ||
                   (cam_x - G->x1) * P3_FOCAL > fd * (P3_CX + 40);
     }
-    for (unsigned i = 0; i < p3_obj_n; ++i) {
+    candidates();
+    unsigned w = 0;
+    for (unsigned q = 0; q < p3_vis_n; ++q) {
+        unsigned i = p3_vis[q];
         P3Object *o = &p3_obj[i];
-        if (i < p3_static_obj_n && obj_group[i] != G_LOOSE && group[obj_group[i]].hide) { o->hidden = 1; continue; }
-        if (park_off && i == park_obj0) {
-            for (; i < park_obj1; ++i) p3_obj[i].hidden = 1;
-            --i;
-            continue;
-        }
-        if (!o->pn) { o->hidden = 1; continue; }   /* an empty entry of a slot */
         int near_d = cam_y - o->y1, far_d = cam_y - o->y0;
         int hide = far_d < P3_NEAR || near_d > P3_FAR;
         /* Outside the frustum's sides at the object's far edge (no division). */
@@ -2138,7 +2147,9 @@ static __attribute__((noinline)) void cull(int walker_x, int walker_y, int cam_x
             o->x0 < cam_x + 60 && o->x1 > cam_x - P3_SHOULDER - 90 && o->z1 > 12) hide = 1;
         if (o->kind == O_MODEL || (o->dusk_only & 2) || ((o->dusk_only & 1) && !dusk)) hide = 1;
         o->hidden = (uint8_t)hide;
+        if (!hide) p3_vis[w++] = (uint16_t)i;
     }
+    p3_vis_n = w;
 }
 
 void p3_world_frame(const P3View *v, int cam_x, int cam_y, int cam_z)

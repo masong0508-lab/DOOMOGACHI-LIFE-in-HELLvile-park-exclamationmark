@@ -48,9 +48,8 @@ int main(void)
         int cy = v.y + P3_ARM;
         p3_world_frame(&v, v.x + P3_SHOULDER, cy, hoof_slice_ground(v.x, v.y) + P3_CAM_H);
         unsigned verts = 0, polys = 0, objects = 0;
-        for (unsigned i = 0; i < p3_obj_n; ++i) {
-            const P3Object *o = &p3_obj[i];
-            if (o->hidden) continue;
+        for (unsigned q = 0; q < p3_vis_n; ++q) {
+            const P3Object *o = &p3_obj[p3_vis[q]];
             int lod = o->coarse && cy - o->y1 > 300;
             verts += lod ? 4u : o->coarse ? o->vn - 4u : o->vn;
             polys += lod ? 1u : o->coarse ? o->pn - 1u : o->pn;
@@ -76,9 +75,9 @@ int main(void)
             for (int f = 0; f < 120; ++f)
                 p3_world_frame(&v, v.x + P3_SHOULDER, cy, hoof_slice_ground(v.x, v.y) + P3_CAM_H);
             unsigned verts = 0, polys = 0, objects = 0;
-            for (unsigned i = 0; i < p3_obj_n; ++i) {
-                const P3Object *o = &p3_obj[i];
-                if (o->hidden || !o->pn) continue;
+            for (unsigned q = 0; q < p3_vis_n; ++q) {
+                const P3Object *o = &p3_obj[p3_vis[q]];
+                if (!o->pn) continue;
                 int lod = o->coarse && cy - o->y1 > 300;
                 verts += lod ? 4u : o->coarse ? o->vn - 4u : o->vn;
                 polys += lod ? 1u : o->coarse ? o->pn - 1u : o->pn;

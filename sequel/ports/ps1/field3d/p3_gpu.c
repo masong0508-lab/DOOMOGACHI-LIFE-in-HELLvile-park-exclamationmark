@@ -475,9 +475,9 @@ uint32_t *p3_build(int page, const uint16_t *hud, P3Stats *stats)
     layer_blend(L_UNDER, 0);
     layer_blend(L_GROUND, 0);
     unsigned verts = 0;
-    for (unsigned i = 0; i < p3_obj_n; ++i) {
-        const P3Object *o = &p3_obj[i];
-        if (o->hidden || !o->pn) continue;
+    for (unsigned q = 0; q < p3_vis_n; ++q) {
+        const P3Object *o = &p3_obj[p3_vis[q]];
+        if (!o->pn) continue;
         int lod = o->coarse && (cam->axis ? cam_y - o->y1 :
             ((cam->fx > 0 ? o->x0 : o->x1) - cam_x) * cam->fx + ((cam->fy > 0 ? o->y0 : o->y1) - cam_y) * cam->fy >> 12) > 300;
         unsigned v0 = lod ? o->v0 + o->vn - 4u : o->v0, vn = lod ? 4u : o->coarse ? o->vn - 4u : o->vn;

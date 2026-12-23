@@ -119,6 +119,9 @@ typedef struct {
 extern P3Cam p3_cam;
 
 void p3_world_build(void);
+/* The objects to draw this frame (p3_world_frame's cull). */
+extern uint16_t p3_vis[];
+extern unsigned p3_vis_n;
 /* Rebuild the per-frame objects after the static ones and mark hidden
  * objects for this view. */
 void p3_world_frame(const P3View *v, int cam_x, int cam_y, int cam_z);
