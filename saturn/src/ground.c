@@ -96,9 +96,104 @@ void sat_ground_view(int ox, int oy, int ow, int oh, int scrollx, int scrolly)
     used = 1;
 }
 
+/* (S6b) The house's room shares NBG1 with the town: room_ref.c's shell (the background, the roof, the walls, the floor
+ * and the lip, which read no clock) is copied from the frame to the bitmap's top left corner the frame it is drawn, and
+ * while its hash and viewport stay the same the frame keeps the viewport see-through and NBG1 shows it. The town's
+ * slots are forgotten when the room takes the bitmap and the room's copy when the town does. */
+static int room_on;                                   /* the bitmap holds the room's shell (not town slots) */
+static uint32_t room_h0, room_h1;                    /* what the bitmap holds */
+static int room_x, room_y, room_w, room_h;
+static uint32_t pend_h0, pend_h1;                    /* the shell being drawn in the frame now */
+static int pend_x, pend_y, pend_w, pend_h, room_pend;
+
+static int room_clip(int *x, int *y, int *w, int *h)
+{
+    int x0 = 0, y0 = 0, x1 = nat_w, y1 = nat_h;
+    if (nat_clip_on) {
+        if (nat_clipbox[0] > x0) x0 = nat_clipbox[0];
+        if (nat_clipbox[1] > y0) y0 = nat_clipbox[1];
+        if (nat_clipbox[2] < x1) x1 = nat_clipbox[2];
+        if (nat_clipbox[3] < y1) y1 = nat_clipbox[3];
+    }
+    if (*x < x0) { *w -= x0 - *x; *x = x0; }
+    if (*y < y0) { *h -= y0 - *y; *y = y0; }
+    if (*x + *w > x1) *w = x1 - *x;
+    if (*y + *h > y1) *h = y1 - *y;
+    return *w > 0 && *h > 0;
+}
+
+#ifdef SAT_SPLIT_CHECK
+/* a test build (make SAT_FPS=1 SAT_SPLIT_CHECK=1): a kept shell is drawn again in the frame and compared with the
+ * bitmap's copy, pixel by pixel; the fps meter shows the views checked and the pixels that differed */
+static int room_check;
+unsigned sat_room_checks, sat_room_bad;
+#endif
+
+int plat_room_shell_begin(uint32_t h0, uint32_t h1, int x, int y, int w, int h)
+{
+    int j;
+    room_pend = 0;
+    if (!room_clip(&x, &y, &w, &h)) return 0;
+    if (!ready) sat_ground_init();
+    if (room_on == 2 && h0 == room_h0 && h1 == room_h1 && x == room_x && y == room_y && w == room_w && h == room_h) {
+#ifdef SAT_SPLIT_CHECK
+        room_check = 1;
+        return 0;
+#endif
+        for (j = y; j < y + h; j++) memset(&nat_fb[j * nat_w + x], 0, (size_t)w);
+        gx = (-x) & (GW - 1);
+        gy = (-y) & (GH - 1);
+        used = 1;
+        return 1;
+    }
+    pend_h0 = h0; pend_h1 = h1;
+    pend_x = x; pend_y = y; pend_w = w; pend_h = h;
+    room_pend = 1;
+    return 0;
+}
+
+void plat_room_shell_end(void)
+{
+    int j, i;
+#ifdef SAT_SPLIT_CHECK
+    if (room_check) {
+        room_check = 0;
+        sat_room_checks++;
+        for (j = 0; j < room_h; j++)
+            for (i = 0; i < room_w; i++)
+                if (nat_fb[(room_y + j) * nat_w + room_x + i] != VRAM_B[j * GW + i]) sat_room_bad++;
+        return;
+    }
+#endif
+    if (!room_pend) return;
+    room_pend = 0;
+    if (show) {                                       /* NBG1 is on screen now: copy the next time, not under it */
+        room_on = room_on ? 1 : 0;                    /* (1: the room's, but none that matches) */
+        return;
+    }
+    room_h0 = pend_h0; room_h1 = pend_h1;
+    room_x = pend_x; room_y = pend_y; room_w = pend_w; room_h = pend_h;
+    for (j = 0; j < room_h; j++) {
+        const uint8_t *s = &nat_fb[(room_y + j) * nat_w + room_x];
+        volatile uint8_t *d = VRAM_B + j * GW;
+        if (!(((uintptr_t)s) & 3)) {
+            for (i = 0; i + 4 <= room_w; i += 4)
+                *(volatile uint32_t *)(void *)(d + i) = *(const uint32_t *)(const void *)(s + i);
+        } else {
+            i = 0;
+        }
+        for (; i < room_w; i++) d[i] = s[i];
+    }
+    room_on = 2;
+}
+
 uint8_t *sat_ground_slot(int tx, int ty, uint32_t ka, uint32_t kb)
 {
     int sx = tx & (SLOTS_X - 1), sy = ty & (SLOTS_Y - 1);
+    if (room_on) {                                    /* the room's shell had the bitmap: every slot is stale */
+        memset(key_b, 0xFF, sizeof(key_b));
+        room_on = 0;
+    }
     if (key_a[sy][sx] == ka && key_b[sy][sx] == kb) return NULL;
     key_a[sy][sx] = ka;
     key_b[sy][sx] = kb;

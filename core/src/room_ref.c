@@ -48,6 +48,7 @@
  *    light (a switched-off lamp's go dark), the lava crack's cracks glow,
  *    window panes and the roof's glass show the sky by daylight.
  */
+#include <stddef.h>
 #include "home_int.h"
 
 typedef struct RR {
@@ -815,12 +816,11 @@ int room_roof_row(const RoomRoof *f, int y, int x0, int x1, uint8_t *out)
     return n + room_roof_feature_row(f, y, x0, x1, out);
 }
 
-static void draw_roof(const RR *r)
+static void draw_roof(const RoomRoof *fp)
 {
-    RoomRoof f;
+    RoomRoof f = *fp;
     uint8_t row[512];
     int y, y0, y1, x0, x1;
-    if (!room_roof_setup(&f, r->v, r->k, r->W, r->D, r->ox, r->oy, r->wall_h, r->level, r->tint)) return;
     room_roof_rows(&f, &y0, &y1);
     room_roof_cols(&f, &x0, &x1);
     if (x0 < 0) x0 = 0;
@@ -1153,6 +1153,31 @@ static void rr_origin(RR *r, const DoomoRoomView *v, int tall)
     else r->oy = v->vy + vh - (r->W + r->D) * 8 - 4 + v->pan_y;
 }
 
+/* (S6b) The shell is everything drawn before the pieces: the background, the roof, the walls, the floor and the lip. It
+ * reads no clock, only the view, so a platform with a layer of its own for it (the Saturn's second VDP2 bitmap) keeps
+ * it there and the CPU draws it again only when it changes. plat_room_shell_begin gets a hash (two 32-bit words) of all
+ * the shell depends on and the viewport it covers; it returns 1 when the platform already shows that shell (room_ref
+ * then leaves it out) and 0 when room_ref should draw it, after which it calls plat_room_shell_end. The weak defaults
+ * keep everything as it was. */
+__attribute__((weak)) int plat_room_shell_begin(uint32_t h0, uint32_t h1, int x, int y, int w, int h)
+{
+    (void)h0; (void)h1; (void)x; (void)y; (void)w; (void)h;
+    return 0;
+}
+__attribute__((weak)) void plat_room_shell_end(void) {}
+
+static void shell_hash(uint32_t *h0, uint32_t *h1, const void *p, size_t n)
+{
+    const uint8_t *b = (const uint8_t *)p;
+    uint32_t a = *h0, c = *h1;
+    while (n--) {
+        a = (a ^ *b) * 16777619u;
+        c = ((c << 5) | (c >> 27)) ^ (uint32_t)(*b++ * 2654435761u);
+    }
+    *h0 = a;
+    *h1 = c;
+}
+
 void room_ref_draw(const DoomoRoomView *v)
 {
     RR r;
@@ -1162,7 +1187,11 @@ void room_ref_draw(const DoomoRoomView *v)
     int n = 0, nf = 0, i, j, total, vw, vh;
     RoomBackdrop bd;
     RoomLight L;
+    RoomRoof rf;
+    int has_roof = 0, shell_kept;
     if (!v || plat_draw_skipped()) return;
+    memset(&bd, 0, sizeof(bd));
+    memset(&rf, 0, sizeof(rf));
     r.v = v;
     r.L = &L;
     rr_origin(&r, v, 1);                  /* k, W, D and wall_h; ox / oy below */
@@ -1173,7 +1202,27 @@ void room_ref_draw(const DoomoRoomView *v)
     room_backdrop_setup(&bd, v, r.k, r.W, r.D, r.wall_h, r.level, r.tint);
     room_light_setup(&L, v, r.k, r.W, r.D, r.level);
     rr_origin(&r, v, v->room_kind == ROOMK_WALLS || bd.style);
-    if (v->room_kind == ROOMK_WALLS) {
+    if (v->room_kind == ROOMK_WALLS && v->roof)
+        has_roof = room_roof_setup(&rf, v, r.k, r.W, r.D, r.ox, r.oy, r.wall_h, r.level, r.tint);
+    {
+        uint32_t h0 = 2166136261u, h1 = 0x9E3779B9u;
+        int16_t k16[12];
+        uint8_t k8[8];
+        k16[0] = (int16_t)r.ox; k16[1] = (int16_t)r.oy; k16[2] = (int16_t)r.W; k16[3] = (int16_t)r.D;
+        k16[4] = (int16_t)r.k; k16[5] = (int16_t)r.wall_h; k16[6] = (int16_t)r.level; k16[7] = (int16_t)r.tint;
+        k16[8] = (int16_t)v->vx; k16[9] = (int16_t)v->vy; k16[10] = (int16_t)vw; k16[11] = (int16_t)vh;
+        k8[0] = v->room_kind; k8[1] = (uint8_t)has_roof; k8[2] = (uint8_t)(v->daylight > 15 ? 15 : v->daylight);
+        k8[3] = v->wallpaper; k8[4] = v->floor; k8[5] = v->wall_paint; k8[6] = v->floor_paint; k8[7] = v->ceiling;
+        shell_hash(&h0, &h1, k16, sizeof(k16));
+        shell_hash(&h0, &h1, k8, sizeof(k8));
+        shell_hash(&h0, &h1, &bd, sizeof(bd));
+        shell_hash(&h0, &h1, &L, offsetof(RoomLight, wall));       /* the tables follow from these and W, D */
+        if (has_roof) shell_hash(&h0, &h1, &rf, sizeof(rf));
+        shell_kept = plat_room_shell_begin(h0, h1, v->vx, v->vy, vw, vh);
+    }
+    if (shell_kept) {
+        /* the platform shows this shell already */
+    } else if (v->room_kind == ROOMK_WALLS) {
         plat_rect(v->vx, v->vy, vw, vh, r.tint ? lit(&r, PAL_RAMP(RAMP_VAPE, 1)) : PAL_RAMP(RAMP_VAPE, 1));
     } else {
         /* the open kinds' sky: noon, a peach dusk, a navy night */
@@ -1188,8 +1237,11 @@ void room_ref_draw(const DoomoRoomView *v)
             }
         }
     }
-    if (v->room_kind == ROOMK_WALLS && v->roof) draw_roof(&r);
-    draw_room_shell(&r, &bd);
+    if (!shell_kept) {
+        if (has_roof) draw_roof(&rf);
+        draw_room_shell(&r, &bd);
+        plat_room_shell_end();
+    }
     /* the rubber band of a multi-select (room-space bits y * w + x) */
     for (j = 0; j < v->d; j++)
         for (i = 0; i < v->w; i++) {
