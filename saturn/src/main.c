@@ -8,6 +8,7 @@
 #include "sat.h"
 #include "doomo/scene.h"
 #include "doomo/game.h"
+#include "doomo/input.h"
 
 #if defined(JO_DEBUG) && defined(JO_CORE_WATCHDOG)
 /* With Jo Engine's watchdog (-DJO_CORE_WATCHDOG, JO_CORE_WATCHDOG_SECONDS = 10 in the Makefile): its screen is text,
@@ -42,11 +43,50 @@ static void boot_scene(void)
 static void boot_scene(void) {}
 #endif
 
+#ifdef SAT_SCRIPT_FILE
+/* a test build only (make SAT_SCRIPT=...): a runner script's buttons and scene commands, frame by frame as
+ * core/build/runner plays them (tools/script2c.py), from 1 s after the start; the pad adds to them, and works alone
+ * after the script's end */
+typedef struct { uint8_t op; int16_t n; uint32_t btn; const char *name; int16_t line; } SatScriptOp;
+enum { SO_END, SO_WAIT, SO_PRESS, SO_HOLD, SO_DOWN, SO_UP, SO_SCENE, SO_PUSH };
+#include SAT_SCRIPT_FILE
+int sat_script_line;
+static uint32_t play_script(uint32_t pad)
+{
+    static int pc, left = -1, frames;
+    static uint32_t held;
+    if (++frames < 60) return pad;
+    for (;;) {
+        const SatScriptOp *o = &sat_script[pc];
+        uint32_t b;
+        if (o->op == SO_END) { sat_script_line = -1; return pad | held; }
+        if (left < 0) {
+            if (o->op == SO_DOWN) { held |= o->btn; pc++; continue; }
+            if (o->op == SO_UP) { held &= ~o->btn; pc++; continue; }
+            if (o->op == SO_SCENE || o->op == SO_PUSH) {
+                const DoomoScene *s = scene_by_name(o->name);
+                if (s) { if (o->op == SO_SCENE) scene_set(s, o->n); else scene_push(s, o->n); }
+                pc++;
+                continue;
+            }
+            left = o->n;
+            if (left <= 0) { pc++; left = -1; continue; }
+        }
+        sat_script_line = o->line;
+        b = held | ((o->op == SO_PRESS || o->op == SO_HOLD) ? o->btn : 0u);
+        if (--left == 0) { pc++; left = -1; }
+        return pad | b;
+    }
+}
+#else
+static uint32_t play_script(uint32_t pad) { return pad; }
+#endif
+
 static void frame(void)
 {
     SAT_ALIVE();
     boot_scene();
-    uint32_t buttons = sat_read_pad();
+    uint32_t buttons = play_script(sat_read_pad());
     plat_begin_frame();
     doomo_frame(buttons);
     plat_end_frame();

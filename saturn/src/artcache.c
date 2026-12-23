@@ -30,7 +30,7 @@ extern const uint8_t doomo_art_spr_pix_v[];
 #define KEYS    (TEX_MAX + SPR_MAX)
 
 static uint8_t  arena[ARENA] __attribute__((aligned(4)));
-static uint8_t  sky[24576] __attribute__((aligned(4)));
+static uint8_t  sky[24576] __attribute__((aligned(4), section(".sat_lwbss.sky")));   /* low work RAM */
 static uint32_t used;                    /* bytes of the arena in use                        */
 static uint32_t at[KEYS];                /* a key's offset in the arena + 1; 0 = not decoded  */
 static int      sky_frame = -1;
