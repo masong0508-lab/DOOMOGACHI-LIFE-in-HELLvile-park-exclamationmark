@@ -91,7 +91,11 @@ static void fps_meter(void)
             extern void sat_ow_split_stats(unsigned *, unsigned *, unsigned *, unsigned *);
             unsigned sl, pc, ck, bad;
             sat_ow_split_stats(&sl, &pc, &ck, &bad);
-            jo_sprintf(buf + strlen(buf), "  snd %x  art %u/%u", sat_audio_channels_on(), (unsigned)dps, (unsigned)drps);
+            extern unsigned sat_music_mt(void);
+            static unsigned mt0, mtps;
+            if (frames == 0) { mtps = sat_music_mt() - mt0; mt0 = sat_music_mt(); }
+            jo_sprintf(buf + strlen(buf), "  snd %x  art %u/%u  mt %u", sat_audio_channels_on(), (unsigned)dps,
+                       (unsigned)drps, mtps);
             plat_text_outline(2, 26, buf, PAL_WHITE, PAL_BLACK);
             jo_sprintf(buf, "slave %u.%u  master %u.%u (%u%%)  check %u/%u", sl / 10u, sl % 10u, (ck >> 16) / 10u,
                        (ck >> 16) % 10u, pc, bad, ck & 0xFFFFu);
