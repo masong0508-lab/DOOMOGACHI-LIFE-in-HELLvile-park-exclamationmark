@@ -47,6 +47,8 @@ static unsigned ow_slave_ms10, ow_checks, ow_mismatch, ow_wait_ms10;
 /* The slave's NatOw and its TC_N tiles, in the 3D view's quad buffer (filled again at each 3D frame, unused between):
  * cleared when the 3D view has drawn since (its epoch moved) */
 typedef struct { NatOw o; NatOwTile t[TC_N]; } SlaveOw;
+unsigned sat_ow_slave_bytes(void) { return (unsigned)((sizeof(SlaveOw) + 15u) & ~15u); }   /* (the draw list: after it) */
+
 static NatOw *slave_ow(void)
 {
     static unsigned seen_epoch = ~0u;
@@ -208,7 +210,9 @@ void sat_ow_split_stats(unsigned *slave_ms10, unsigned *master_pct, unsigned *ch
 
 void plat_overworld(const DoomoOverworldView *v)
 {
+    sat_dl_hold(1);                                 /* (the town draws straight into the frame) */
     SAT_PROF(PF_OW);
     nat_overworld(v);
     SAT_PROF_END;
+    sat_dl_hold(0);
 }

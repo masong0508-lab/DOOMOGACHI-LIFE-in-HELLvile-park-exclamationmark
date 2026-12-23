@@ -89,6 +89,7 @@ void sat_ground_present(void)
 void sat_ground_view(int ox, int oy, int ow, int oh, int scrollx, int scrolly)
 {
     int y;
+    sat_dl_flush();
     if (!ready) sat_ground_init();
     for (y = oy; y < oy + oh; y++) memset(&nat_fb[y * nat_w + ox], 0, (size_t)ow);
     gx = (scrollx - ox) & (GW - 1);
@@ -132,6 +133,7 @@ unsigned sat_room_checks, sat_room_bad;
 int plat_room_shell_begin(uint32_t h0, uint32_t h1, int x, int y, int w, int h)
 {
     int j;
+    sat_dl_flush();                                   /* (the shell's pixels are read or cleared straight) */
     room_pend = 0;
     if (!room_clip(&x, &y, &w, &h)) return 0;
     if (!ready) sat_ground_init();
@@ -155,6 +157,7 @@ int plat_room_shell_begin(uint32_t h0, uint32_t h1, int x, int y, int w, int h)
 void plat_room_shell_end(void)
 {
     int j, i;
+    sat_dl_flush();
 #ifdef SAT_SPLIT_CHECK
     if (room_check) {
         room_check = 0;
