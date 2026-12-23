@@ -1,0 +1,618 @@
+/* The town around the park (docs/sequel/OPEN_WORLD.md): included by
+ * p3_world.c after its helpers.
+ *
+ * Far ground: every town district as 4x3-cell blocks, one quad each,
+ * built with the park (static) and moved onto a new landform in place.
+ * Near ground, water, decks, hedges, trees, the kit and the props live in
+ * district slots: P3_TOWN_SLOTS regions after the park's tables, each
+ * rebuilt for the district it holds a step a frame. A slot that is still
+ * building is hidden; its district shows the far ground. A full slot sets
+ * p3_town_full (the host test fails on it) and keeps what fitted. */
+
+enum { TB_W = 4, TB_H = 3, TBX = HOOF_CHUNK_W / TB_W, TBY = HOOF_CHUNK_H / TB_H,
+       TOWN_LOD = 480, TOWN_NEAR = 1100 };
+DOOMO_STATIC_ASSERT(HOOF_CHUNK_W % TB_W == 0 && HOOF_CHUNK_H % TB_H == 0, town_blocks_tile_a_district);
+
+typedef struct {
+    int8_t district;            /* -1: empty */
+    uint8_t live, step;         /* live: built and shown; step: the next build step */
+    uint16_t sub;               /* progress inside a step */
+} TownSlot;
+static TownSlot town_slot[P3_TOWN_SLOTS];
+static unsigned town_far_obj0, town_far_v0;   /* the far ground: 36 objects a district (park skipped) */
+static unsigned town_gen;                    /* the landform the town was built for */
+int p3_town_full;
+
+static char ttile(int c, int r) { return hoof_town_tile(c, r); }
+/* Far blocks are built district by district (park skipped), rows then columns. */
+static int town_far_index(int bx, int by)
+{
+    int dc = bx / TBX, dr = by / TBY, d = dr * HOOF_TOWN_COLS + dc;
+    return (d - 1) * TBX * TBY + (by - dr * TBY) * TBX + (bx - dc * TBX);
+}
+static int town_ground(int x, int y) { return hoof_slice_ground(x, y) + hoof_town_lake_depth(x, y); }
+static int is_town_lake(char t) { return t == '~'; }
+
+static uint8_t town_tile_paint(char t)
+{
+    switch (t) {
+    case 'r': return RAMP(STONE,3);
+    case '=': case 'B': return RAMP(PEACH,6);
+    case ':': return RAMP(STONE,5);
+    case ',': case '~': return RAMP(PEACH,5);
+    case 'w': return RAMP(WOOD,5);
+    case '#': return RAMP(GRASS,4);
+    default: return RAMP(BONE,7);
+    }
+}
+static int town_tile_tex(char t)
+{
+    switch (t) {
+    case 'r': return P3T_GRAVEL;
+    case '=': case 'B': return P3T_PAVE;
+    case ':': return P3T_GRAVEL;
+    case ',': case '~': return P3T_SAND;
+    case 'w': return P3T_WOOD;
+    default: return P3T_GRASS;
+    }
+}
+
+/* The ground's normal on the town's slopes, quantised (with the colour
+ * pairs, town_quantise) so a landform adds few pairs. */
+static void town_normal(int x, int y, int n[3])
+{
+    n[0] = (town_ground(x - 8, y) - town_ground(x + 8, y)) * 256;
+    n[1] = -(town_ground(x, y - 8) - town_ground(x, y + 8)) * 256;
+    n[2] = 16 * 256;
+    normalize(n);
+    for (int k = 0; k < 3; ++k) n[k] = (n[k] + 32) & ~63;
+}
+
+/* ---- Far ground ------------------------------------------------------------ */
+static void town_far_block(int bx, int by, int build)
+{
+    int x0 = bx * TB_W * CELL, y0 = by * TB_H * CELL, x1 = x0 + TB_W * CELL, y1 = y0 + TB_H * CELL;
+    int c0 = bx * TB_W, r0 = by * TB_H;
+    /* The block's main paint: its most common tile. */
+    int count[8] = {0};
+    static const char kinds[8] = {'.', '=', ':', ',', '~', 'r', 'w', '#'};
+    for (int r = r0; r < r0 + TB_H; ++r) for (int c = c0; c < c0 + TB_W; ++c) {
+        char t = ttile(c, r);
+        if (t == 'T') t = '.';
+        if (t == 'B') t = '=';
+        for (int k = 0; k < 8; ++k) if (kinds[k] == t) { ++count[k]; break; }
+    }
+    int best = 0;
+    for (int k = 1; k < 8; ++k) if (count[k] > count[best]) best = k;
+    char t = kinds[best];
+    int z[4], xs[4] = {x0, x1, x1, x0}, ys[4] = {y0, y0, y1, y1};
+    for (int k = 0; k < 4; ++k) z[k] = t == '~' ? HOOF_LAKE_SURFACE : town_ground(xs[k], ys[k]);
+    int up[3] = {0, 0, 4096};
+    town_quantise = 1;
+    if (build) {
+        begin_object(O_CELL, L_GROUND);
+        material(town_tile_tex(t), t == '~' ? RAMP(SKY,4) : town_tile_paint(t), 64);
+        int idx[4];
+        for (int k = 0; k < 4; ++k) {
+            int n[3];
+            town_normal(xs[k], ys[k], n);
+            idx[k] = vtx(xs[k], ys[k], z[k], t == '~' ? up : n, 230);
+        }
+        int uv[4][2] = {{0, 0}, {255, 0}, {255, 191}, {0, 191}};
+        emit(idx, 4, uv, P3F_TWO);
+        end_object();
+    } else {
+        /* A new landform: the same vertices move and relight (the box too). */
+        unsigned i = town_far_obj0 + (unsigned)(town_far_index(bx, by));
+        P3Object *o = &p3_obj[i];
+        material(town_tile_tex(t), t == '~' ? RAMP(SKY,4) : town_tile_paint(t), 64);
+        o->z1 = -32768;
+        for (int k = 0; k < 4; ++k) {
+            P3Vtx *v = &p3_vtx[o->v0 + k];
+            int n[3];
+            uint8_t c[2][3];
+            town_normal(xs[k], ys[k], n);
+            light(t == '~' ? up : n, 230, c);
+            v->z = (int16_t)z[k];
+            v->col = (uint16_t)colour_pair(c);
+            if (v->z > o->z1) o->z1 = v->z;
+        }
+    }
+    town_quantise = 0;
+}
+
+/* ---- Slots ----------------------------------------------------------------- */
+static unsigned slot_v0(int s) { return town_park_v + (unsigned)s * P3_SLOT_V; }
+static unsigned slot_p0(int s) { return town_park_p + (unsigned)s * P3_SLOT_P; }
+static unsigned slot_o0(int s) { return town_park_o + (unsigned)s * P3_SLOT_O; }
+
+static void town_block_ground(int bx, int by)
+{
+    int c0 = bx * TB_W, r0 = by * TB_H;
+    begin_object(O_CELL, L_GROUND);
+    p3_obj[cur_obj].near_max8 = TOWN_LOD / 8;
+    material(P3T_GRASS, RAMP(BONE,7), 64);
+    int grid[TB_H + 1][TB_W + 1];
+    for (int j = 0; j <= TB_H; ++j) for (int i = 0; i <= TB_W; ++i) {
+        int x = (c0 + i) * CELL, y = (r0 + j) * CELL, n[3];
+        town_normal(x, y, n);
+        grid[j][i] = vtx(x, y, town_ground(x, y), n, 236);
+    }
+    for (int j = 0; j < TB_H; ++j) for (int i = 0; i < TB_W; ++i) {
+        char t = ttile(c0 + i, r0 + j);
+        if (t == 'w' || t == ' ') continue;   /* decks are drawn on their posts */
+        cur_skin = skin_for(town_tile_tex(t), town_tile_paint(t));
+        int idx[4] = {grid[j][i], grid[j][i+1], grid[j+1][i+1], grid[j+1][i]};
+        int u0 = (i * 64) & 255, v0 = (j * 64) & 255;
+        int uv[4][2] = {{0, 0}, {64, 0}, {64, 64}, {0, 64}};
+        (void)u0; (void)v0;
+        emit(idx, 4, uv, 0);
+    }
+    end_object();
+    /* Water over the block's lake cells: one quad per run in a row. */
+    int any = 0;
+    for (int j = 0; j < TB_H && !any; ++j) for (int i = 0; i < TB_W; ++i) if (is_town_lake(ttile(c0 + i, r0 + j))) any = 1;
+    if (!any) return;
+    begin_object(O_GROUND, L_WATER);
+    p3_obj[cur_obj].near_max8 = TOWN_LOD / 8;
+    material(P3T_NONE, RAMP(SKY,4), 48);
+    raw_mode = 1;
+    raw_c[0] = 34; raw_c[1] = 86; raw_c[2] = 128;
+    int up[3] = {0, 0, 4096};
+    for (int j = 0; j < TB_H; ++j) for (int i = 0; i < TB_W;) {
+        if (!is_town_lake(ttile(c0 + i, r0 + j)) && ttile(c0 + i, r0 + j) != 'w') { ++i; continue; }
+        int e = i;
+        while (e + 1 < TB_W && (is_town_lake(ttile(c0 + e + 1, r0 + j)) || ttile(c0 + e + 1, r0 + j) == 'w')) ++e;
+        int x0 = (c0 + i) * CELL, x1 = (c0 + e + 1) * CELL, y0 = (r0 + j) * CELL, y1 = y0 + CELL;
+        int idx[4] = {vtx(x0, y0, HOOF_LAKE_SURFACE + 2, up, 256), vtx(x1, y0, HOOF_LAKE_SURFACE + 2, up, 256),
+                      vtx(x1, y1, HOOF_LAKE_SURFACE + 2, up, 256), vtx(x0, y1, HOOF_LAKE_SURFACE + 2, up, 256)};
+        int uv[4][2] = {{0}};
+        emit(idx, 4, uv, P3F_TWO);
+        i = e + 1;
+    }
+    raw_mode = 0;
+    end_object();
+}
+
+/* Decks: planks a little above the water, rails on open sides. */
+static void town_decks(int c0, int r0, int c1, int r1)
+{
+    for (int r = r0; r < r1; ++r) for (int c = c0; c < c1;) {
+        if (ttile(c, r) != 'w') { ++c; continue; }
+        int e = c;
+        while (e + 1 < c1 && ttile(e + 1, r) == 'w') ++e;
+        int x0 = c * CELL, x1 = (e + 1) * CELL, y0 = r * CELL, y1 = y0 + CELL;
+        begin_object(O_GROUND, L_FLAT);
+        material(P3T_WOOD, RAMP(WOOD,5), 32);
+        int up[3] = {0, 0, 4096};
+        P3 p[4] = {{x0, y0, 2}, {x1, y0, 2}, {x1, y1, 2}, {x0, y1, 2}};
+        poly(p, 4, up, 256, P3F_TWO);
+        material(P3T_WOOD, RAMP(WOOD,3), 24);
+        if (is_town_lake(ttile(c - 1, r))) box(x0, x0 + 3, y0, y1, 2, 14);
+        if (is_town_lake(ttile(e + 1, r))) box(x1 - 3, x1, y0, y1, 2, 14);
+        end_object();
+        c = e + 1;
+    }
+}
+
+/* Hedges round the districts (runs within one four-unit step of ground,
+ * standing on the lowest), a tree every fourth cell; tree cells. */
+static void town_hedge(int west, int east, int row, int z)
+{
+    int l = west*CELL + 2, r = (east+1)*CELL - 2, back = row*CELL + 3, front = back + CELL - 6;
+    begin_object(O_TREE, L_OBJ);
+    MAXE = 150;
+    material(P3T_LEAF, RAMP(GRASS,3), 32);
+    base_z = z;
+    quad_n((P3){l,front-3,z}, (P3){r,front-3,z}, (P3){r,front-3,z+9}, (P3){l,front-3,z+9}, 0, 1, 0);
+    quad_n((P3){l,back+3,z}, (P3){l,front-3,z}, (P3){l,front-3,z+9}, (P3){l,back+3,z+9}, -1, 0, 0);
+    quad_n((P3){r,back+3,z}, (P3){r,front-3,z}, (P3){r,front-3,z+9}, (P3){r,back+3,z+9}, 1, 0, 0);
+    base_z = -1000;
+    material(P3T_LEAF, RAMP(GRASS,4), 32);
+    quad_n((P3){l,front-3,z+9}, (P3){r,front-3,z+9}, (P3){r,front-9,z+15}, (P3){l,front-9,z+15}, 0, 2896, 2896);
+    quad_n((P3){l,back+9,z+15}, (P3){r,back+9,z+15}, (P3){r,front-9,z+15}, (P3){l,front-9,z+15}, 0, 0, 1);
+    MAXE = 96;
+    end_object();
+}
+static void town_greenery(int c0, int r0, int c1, int r1)
+{
+    for (int r = r0; r < r1; ++r) for (int c = c0; c < c1;) {
+        char t = ttile(c, r);
+        if (t == 'T') {
+            int x = c*CELL + CELL/2, y = r*CELL + CELL/2;
+            tree(x, y, town_ground(x, y), (c + r*3) & 3);
+            ++c;
+            continue;
+        }
+        if (t != '#') { ++c; continue; }
+        int e = c, lo = hoof_slice_ground(c*CELL, r*CELL), hi = lo;
+        int g = hoof_slice_ground((c+1)*CELL - 1, (r+1)*CELL - 1);
+        if (g < lo) lo = g;
+        if (g > hi) hi = g;
+        while (e + 1 < c1 && ttile(e + 1, r) == '#') {
+            int g0 = hoof_slice_ground((e+1)*CELL, r*CELL), g1 = hoof_slice_ground((e+2)*CELL - 1, (r+1)*CELL - 1);
+            int nlo = lo < g0 ? lo : g0, nhi = hi > g0 ? hi : g0;
+            if (g1 < nlo) nlo = g1;
+            if (g1 > nhi) nhi = g1;
+            if (nhi - nlo > 4) break;
+            lo = nlo; hi = nhi; ++e;
+        }
+        town_hedge(c, e, r, lo);
+        for (int k = c; k <= e; ++k)
+            if ((k + r) % 4 == 0) {
+                int x = k*CELL + CELL/2, y = r*CELL + CELL/2;
+                instance(tree_farm[(k + r*3) & 3], x, y, hoof_slice_ground(x, y), O_TREE_FAR, L_OBJ);
+            }
+        c = e + 1;
+    }
+}
+
+/* ---- The building kit (town.h, docs/ROOFS.md) -------------------------------- */
+static const struct { int tex; uint8_t front, trim; } town_walls[5] = {
+    {P3T_PLASTER, RAMP(BONE,6),  RAMP(WOOD,3)},
+    {P3T_STONE,   RAMP(FLESH,4), RAMP(BONE,7)},
+    {P3T_STONE,   RAMP(STONE,5), RAMP(BONE,6)},
+    {P3T_WOOD,    RAMP(WOOD,5),  RAMP(BONE,7)},
+    {P3T_PLASTER, RAMP(MINT,6),  RAMP(BONE,7)},
+};
+static const uint8_t town_roofs[3] = {RAMP(PASTEL_PINK,3), RAMP(STEEL,3), RAMP(MINT,2)};
+
+/* A ridge running north-south: slopes east and west, gables north and south. */
+static void gable_y(int x0, int x1, int y0, int y1, int eave, int ridge, int over)
+{
+    int xm = (x0 + x1) / 2, rise = ridge - eave, run = (x1 - x0) / 2 + over;
+    int k = isqrt(rise*rise + run*run);
+    int ze = eave - rise * over * 2 / (x1 - x0);
+    quad_n((P3){xm,y0-over,ridge}, (P3){xm,y1+over,ridge}, (P3){x1+over,y1+over,ze}, (P3){x1+over,y0-over,ze},
+           rise * 4096 / k, 0, run * 4096 / k);
+    quad_n((P3){xm,y0-over,ridge}, (P3){xm,y1+over,ridge}, (P3){x0-over,y1+over,ze}, (P3){x0-over,y0-over,ze},
+           -rise * 4096 / k, 0, run * 4096 / k);
+}
+static void gable_ends_y(int x0, int x1, int y0, int y1, int eave, int ridge)
+{
+    int xm = (x0 + x1) / 2;
+    int s[3] = {0, 4096, 0}, nn[3] = {0, -4096, 0};
+    P3 a[3] = {{x0,y1,eave}, {x1,y1,eave}, {xm,y1,ridge}}, b[3] = {{x0,y0,eave}, {x1,y0,eave}, {xm,y0,ridge}};
+    poly(a, 3, s, 256, 0); poly(b, 3, nn, 256, 0);
+}
+/* A window on a face of normal (0, dir, 0): a pane in its frame's paint
+ * round lit glass, one quad (the slots' budget). */
+static void town_window(int x0, int x1, int y, int z0, int z1, int dir, uint8_t trim)
+{
+    (void)trim;
+    int n[3] = {0, dir * 4096, 0};
+    material(P3T_GLASS, RAMP(BONE,7), 32);
+    cur_emit = 256;
+    near_bias = P3F_NEAR;
+    P3 g[4] = {{x0,y+2*dir,z0}, {x1,y+2*dir,z0}, {x1,y+2*dir,z1}, {x0,y+2*dir,z1}};
+    poly(g, 4, n, 256, P3F_TWO);
+    cur_emit = 0;
+    near_bias = 0;
+}
+static void town_kit(const HoofKit *k)
+{
+    int x0, x1, y0, y1;
+    hoof_kit_box(k, &x0, &x1, &y0, &y1);
+    int eave = hoof_kit_eave(k), rise = hoof_kit_rise(k), top = eave + rise, e = HOOF_KIT_EAVE;
+    int dir = k->north ? -1 : 1, street = k->north ? y0 : y1;
+    int tower = k->style == HOOF_KIT_TOWER, wall = k->wall < 5 ? k->wall : 0;
+    if (ttile(k->col - 1, k->row + k->d - 1) == 'B') x0 -= HOOF_KIT_INSET;
+    if (ttile(k->col + k->w, k->row + k->d - 1) == 'B') x1 += HOOF_KIT_INSET;
+    begin_object(O_MARKET, L_OBJ);   /* hidden between the lens and the walker, like the park's */
+    MAXE = 192;
+    material(P3T_STONE, RAMP(STONE,4), 64);
+    box(x0 - 2, x1 + 2, y0 - 2, y1 + 2, 0, 8);
+    material(town_walls[wall].tex, town_walls[wall].front, 64);
+    base_z = 0;
+    box(x0, x1, y0, y1, 8, eave);
+    if (k->north) quad_n((P3){x0,y0,8}, (P3){x1,y0,8}, (P3){x1,y0,eave}, (P3){x0,y0,eave}, 0, -1, 0);
+    base_z = -1000;
+    material(P3T_WOOD, town_walls[wall].trim, 64);
+    box(x0 - 1, x1 + 1, y0 - 1, y1 + 1, eave - 5, eave);
+    int xm = (x0 + x1) / 2, ym = (y0 + y1) / 2;
+    if (tower) {
+        material(P3T_ROOF, town_roofs[k->roof % 3], 64);
+        P3 apex = {xm, ym, top};
+        tri_auto((P3){x0-e,y1+e,eave}, apex, (P3){x1+e,y1+e,eave}, 1, 0);
+        tri_auto((P3){x1+e,y1+e,eave}, apex, (P3){x1+e,y0-e,eave}, 1, 0);
+        tri_auto((P3){x1+e,y0-e,eave}, apex, (P3){x0-e,y0-e,eave}, 1, 0);
+        tri_auto((P3){x0-e,y0-e,eave}, apex, (P3){x0-e,y1+e,eave}, 1, 0);
+        /* The clock on the street face. */
+        material(P3T_SOLID, RAMP(BONE,7), 24);
+        int cz = (k->storeys - 1) * HOOF_KIT_STOREY + 30;
+        flat_quad(xm - 14, xm + 14, y1 + 1, cz - 14, cz + 14);
+    } else {
+        material(town_walls[wall].tex, town_walls[wall].front, 64);
+        material(P3T_ROOF, town_roofs[k->roof % 3], 64);
+        if (hoof_kit_ridge_x(k)) {
+            material(town_walls[wall].tex, town_walls[wall].front, 64);
+            gable_ends_x(x0, x1, y0, y1, eave, top);
+            material(P3T_ROOF, town_roofs[k->roof % 3], 64);
+            gable_x(x0, x1, y0, y1, eave, top, e);
+        } else {
+            material(town_walls[wall].tex, town_walls[wall].front, 64);
+            gable_ends_y(x0, x1, y0, y1, eave, top);
+            material(P3T_ROOF, town_roofs[k->roof % 3], 64);
+            gable_y(x0, x1, y0, y1, eave, top, e);
+        }
+        if (k->style == HOOF_KIT_HOUSE && hoof_kit_ridge_x(k)) {
+            uint32_t h = hoof_town_hash(k->col, k->row);
+            int span = x1 - x0, cx = (h & 1) ? x0 + span / 5 : x1 - span / 5;
+            material(P3T_STONE, RAMP(FLESH,3), 20);
+            box(cx - 6, cx + 6, ym - 6, ym + 6, top - 14, top + 12);
+        }
+    }
+    /* Windows on the street face, a storey at a time; the door(s) and,
+     * for a shop, a glazed front on the ground floor. */
+    uint8_t trim = town_walls[wall].trim;
+    int shop = k->style == HOOF_KIT_SHOP;
+    for (int s = 0; s < k->storeys; ++s) {
+        int z = s * HOOF_KIT_STOREY;
+        if (tower) { if (s && s < k->storeys - 1) town_window(xm - 10, xm + 10, street, z + 18, z + 42, dir, trim); continue; }
+        for (int c = k->col; c < k->col + k->w; ++c) {
+            int cx = c*CELL + CELL/2, by_door = 0;
+            for (int i = 0; i < k->doors; ++i) {
+                int d = k->col*CELL + k->door*CELL/2;
+                if (i) d = x0 + x1 - d;
+                if (iabs(d - cx) < 40) by_door = 1;
+            }
+            if (!(s == 0 && (shop || by_door))) town_window(cx - 11, cx + 11, street, z + 23, z + 45, dir, trim);
+        }
+    }
+    int nf[3] = {0, dir * 4096, 0};
+    if (shop) {
+        material(P3T_GLASS, RAMP(BONE,7), 32);
+        cur_emit = 160;
+        near_bias = P3F_NEAR;
+        P3 g[4] = {{x0+10,street+dir,12}, {x1-10,street+dir,12}, {x1-10,street+dir,40}, {x0+10,street+dir,40}};
+        poly(g, 4, nf, 256, P3F_TWO);
+        cur_emit = 0;
+        material(P3T_SOLID, RAMP(CANDY,5), 32);
+        P3 a[4] = {{x0+6,street,58}, {x1-6,street,58}, {x1-6,street+dir*16,46}, {x0+6,street+dir*16,46}};
+        quad_auto(a[0], a[1], a[2], a[3], P3F_TWO);
+        near_bias = 0;
+    }
+    for (int i = 0; i < k->doors; ++i) {
+        int d = k->col*CELL + k->door*CELL/2;
+        if (i) d = x0 + x1 - d;
+        static const uint8_t door_paint[8] = {
+            RAMP(WOOD,2), RAMP(CANDY,3), RAMP(MINT,3), RAMP(SKY,3), RAMP(PASTEL_PINK,3), RAMP(STEEL,2), RAMP(GRASS,3), RAMP(WOOD,4)
+        };
+        near_bias = P3F_NEAR;
+        material(P3T_WOOD, trim, 24);
+        P3 f[4] = {{d-17,street+dir,8}, {d+17,street+dir,8}, {d+17,street+dir,HOOF_KIT_DOOR_H+4}, {d-17,street+dir,HOOF_KIT_DOOR_H+4}};
+        poly(f, 4, nf, 256, P3F_TWO);
+        material(P3T_WOOD, shop ? RAMP(MINT,3) : door_paint[hoof_town_hash(d >> 5, street >> 5) & 7u], 24);
+        P3 g[4] = {{d-14,street+2*dir,8}, {d+14,street+2*dir,8}, {d+14,street+2*dir,HOOF_KIT_DOOR_H}, {d-14,street+2*dir,HOOF_KIT_DOOR_H}};
+        poly(g, 4, nf, 256, P3F_TWO);
+        near_bias = 0;
+    }
+    MAXE = 96;
+    end_object();
+}
+
+static void town_props(int d)
+{
+    for (unsigned i = 0; i < hoof_town_prop_count(); ++i) {
+        const HoofProp *p = hoof_town_prop(i);
+        if (hoof_town_district(p->x, p->y) != d) continue;
+        int x = p->x, y = p->y, z = town_ground(x, y);
+        switch (p->kind) {
+        case HOOF_PROP_LAMP:
+            begin_object(O_LAMP, L_OBJ);
+            lantern(x, y, z);
+            end_object();
+            break;
+        case HOOF_PROP_BENCH:
+            begin_object(O_BENCH, L_OBJ);
+            material(P3T_WOOD, RAMP(WOOD,5), 24);
+            box(x - 21, x + 21, y - 6, y + 5, z + 9, z + 12);
+            box(x - 20, x + 20, y - 7, y - 4, z + 12, z + 21);
+            material(P3T_STONE, RAMP(MINT,1), 16);
+            box(x - 16, x - 12, y - 5, y + 4, z, z + 9);
+            box(x + 12, x + 16, y - 5, y + 4, z, z + 9);
+            end_object();
+            break;
+        case HOOF_PROP_GATEPOST:
+            begin_object(O_LAMP, L_OBJ);
+            material(P3T_STONE, RAMP(STONE,5), 24);
+            box(x - 7, x + 7, y - 7, y + 7, z, z + 36);
+            material(P3T_STONE, RAMP(BONE,7), 24);
+            box(x - 9, x + 9, y - 9, y + 9, z + 36, z + 41);
+            end_object();
+            break;
+        default:
+            begin_object(O_GROUND, L_OBJ);
+            material(P3T_WOOD, RAMP(WOOD,3), 24);
+            cylinder(x, y, z, z + 12, 56, 48, 4, 1);
+            end_object();
+            break;
+        }
+    }
+}
+
+/* ---- Building a slot -------------------------------------------------------- */
+/* Steps: the ground a block row at a time (TBY), decks and greenery a
+ * third of the district each, the kit two buildings a step, the props. */
+enum { STEP_GROUND = 0, STEP_GREEN = TBY, STEP_KIT = STEP_GREEN + 3, KIT_PER_STEP = 2 };
+
+static void slot_begin(int s)
+{
+    lim_v = slot_v0(s) + P3_SLOT_V; lim_p = slot_p0(s) + P3_SLOT_P; lim_o = slot_o0(s) + P3_SLOT_O;
+    town_quantise = 1;
+}
+static void slot_end(void)
+{
+    lim_v = lim_p = lim_o = 0;
+    town_quantise = 0;
+}
+static unsigned park_col_n;
+
+/* One step of slot s's build; returns 1 once the slot is complete. */
+static int slot_step(int s)
+{
+    TownSlot *t = &town_slot[s];
+    int d = t->district, dc = d % HOOF_TOWN_COLS, dr = d / HOOF_TOWN_COLS;
+    int c0 = dc * HOOF_CHUNK_W, r0 = dr * HOOF_CHUNK_H;
+    unsigned save_v = p3_vtx_n, save_p = p3_poly_n, save_o = p3_obj_n;
+    if (t->step == 0 && t->sub == 0) {
+        /* Start: empty the slot's objects (hidden until it is live). */
+        for (unsigned i = slot_o0(s); i < slot_o0(s) + P3_SLOT_O; ++i) {
+            memset(&p3_obj[i], 0, sizeof p3_obj[i]);
+            p3_obj[i].kind = O_MODEL;
+        }
+        town_cursor[s][0] = slot_v0(s); town_cursor[s][1] = slot_p0(s); town_cursor[s][2] = slot_o0(s);
+    }
+    p3_vtx_n = town_cursor[s][0]; p3_poly_n = town_cursor[s][1]; p3_obj_n = town_cursor[s][2];
+    col_dynamic = 0;
+    slot_begin(s);
+    int done = 0;
+    if (t->step < STEP_GREEN) {
+        int by = dr * TBY + t->step;
+        for (int bx = dc * TBX; bx < dc * TBX + TBX; ++bx) town_block_ground(bx, by);
+        ++t->step;
+    } else if (t->step < STEP_KIT) {
+        int part = t->step - STEP_GREEN, ra = r0 + part * HOOF_CHUNK_H / 3, rb = r0 + (part + 1) * HOOF_CHUNK_H / 3;
+        town_decks(c0, ra, c0 + HOOF_CHUNK_W, rb);
+        town_greenery(c0, ra, c0 + HOOF_CHUNK_W, rb);
+        ++t->step;
+    } else {
+        unsigned n = 0, i = t->sub;
+        for (; i < hoof_town_kit_count() && n < KIT_PER_STEP; ++i) {
+            const HoofKit *k = hoof_town_kit(i);
+            if (hoof_town_district(k->col * CELL, k->row * CELL) != d) continue;
+            town_kit(k);
+            ++n;
+        }
+        t->sub = (uint16_t)i;
+        if (i >= hoof_town_kit_count()) { town_props(d); done = 1; }
+    }
+    slot_end();
+    col_dynamic = 1;
+    static_col_n = p3_col_n;
+    town_cursor[s][0] = p3_vtx_n; town_cursor[s][1] = p3_poly_n; town_cursor[s][2] = p3_obj_n;
+    if (p3_vtx_n >= slot_v0(s) + P3_SLOT_V || p3_poly_n >= slot_p0(s) + P3_SLOT_P ||
+        p3_obj_n >= slot_o0(s) + P3_SLOT_O) p3_town_full = 1;
+    unsigned objs = p3_obj_n - slot_o0(s);
+    if (objs > town_peak[2]) town_peak[2] = objs;
+    if (p3_vtx_n - slot_v0(s) > town_peak[0]) town_peak[0] = p3_vtx_n - slot_v0(s);
+    if (p3_poly_n - slot_p0(s) > town_peak[1]) town_peak[1] = p3_poly_n - slot_p0(s);
+    for (unsigned i = slot_o0(s); i < p3_obj_n; ++i) p3_obj[i].dusk_only |= 2;   /* hidden while building */
+    p3_vtx_n = save_v; p3_poly_n = save_p; p3_obj_n = save_o;
+    return done;
+}
+
+static void slot_show(int s, int on)
+{
+    for (unsigned i = slot_o0(s); i < slot_o0(s) + P3_SLOT_O; ++i)
+        if (on) p3_obj[i].dusk_only &= 1; else p3_obj[i].dusk_only |= 2;
+    town_slot[s].live = (uint8_t)on;
+    /* The far ground of a live district gives way to its near blocks. */
+    int d = town_slot[s].district;
+    if (d <= HOOF_DISTRICT_PARK) return;
+    unsigned first = town_far_obj0 + (unsigned)(d - 1) * (TBX * TBY);
+    for (unsigned i = first; i < first + TBX * TBY; ++i) p3_obj[i].far_min8 = on ? TOWN_LOD / 8 : 0;
+}
+
+/* The districts that should be in slots: the nearest built ones within
+ * TOWN_NEAR of the walker (the park is static). */
+static void town_stream(int wx, int wy)
+{
+    int want[P3_TOWN_SLOTS], nwant = 0, dist[P3_TOWN_SLOTS];
+    for (int d = 1; d < HOOF_DISTRICTS; ++d) {
+        if (!hoof_town_built(d)) continue;
+        int x0 = (d % HOOF_TOWN_COLS) * HOOF_CHUNK_W * CELL, y0 = (d / HOOF_TOWN_COLS) * HOOF_CHUNK_H * CELL;
+        int dx = wx < x0 ? x0 - wx : wx > x0 + HOOF_CHUNK_W * CELL ? wx - x0 - HOOF_CHUNK_W * CELL : 0;
+        int dy = wy < y0 ? y0 - wy : wy > y0 + HOOF_CHUNK_H * CELL ? wy - y0 - HOOF_CHUNK_H * CELL : 0;
+        int dd = dx > dy ? dx : dy;
+        if (dd > TOWN_NEAR) continue;
+        int at = nwant;
+        while (at > 0 && dist[at - 1] > dd) --at;
+        if (at >= P3_TOWN_SLOTS) continue;
+        for (int k = (nwant < P3_TOWN_SLOTS ? nwant : P3_TOWN_SLOTS - 1); k > at; --k) { want[k] = want[k - 1]; dist[k] = dist[k - 1]; }
+        want[at] = d; dist[at] = dd;
+        if (nwant < P3_TOWN_SLOTS) ++nwant;
+    }
+    /* A slot still building goes on; else the nearest wanted district
+     * missing from the slots takes a slot nobody wants. */
+    for (int s = 0; s < P3_TOWN_SLOTS; ++s)
+        if (town_slot[s].district >= 0 && !town_slot[s].live) {
+            if (slot_step(s)) slot_show(s, 1);
+            return;
+        }
+    for (int k = 0; k < nwant; ++k) {
+        int have = 0;
+        for (int s = 0; s < P3_TOWN_SLOTS; ++s) if (town_slot[s].district == want[k]) have = 1;
+        if (have) continue;
+        int pick = -1;
+        for (int s = 0; s < P3_TOWN_SLOTS && pick < 0; ++s) if (town_slot[s].district < 0) pick = s;
+        for (int s = 0; s < P3_TOWN_SLOTS && pick < 0; ++s) {
+            int wanted = 0;
+            for (int j = 0; j < nwant; ++j) if (want[j] == town_slot[s].district) wanted = 1;
+            if (!wanted) pick = s;
+        }
+        if (pick < 0) return;
+        slot_show(pick, 0);
+        town_slot[pick] = (TownSlot){(int8_t)want[k], 0, 0, 0};
+        if (slot_step(pick)) slot_show(pick, 1);
+        return;
+    }
+}
+
+/* Called each frame: a new landform moves the far ground and rebuilds
+ * the slots; then one build step. */
+static void town_frame(int wx, int wy)
+{
+    if (town_gen != hoof_town_terrain_generation()) {
+        town_gen = hoof_town_terrain_generation();
+        colour_reset(park_col_n);
+        col_dynamic = 0;
+        for (int by = 0; by < TBY * HOOF_TOWN_ROWS; ++by)
+            for (int bx = 0; bx < TBX * HOOF_TOWN_COLS; ++bx)
+                if (bx >= TBX || by >= TBY) town_far_block(bx, by, 0);
+        col_dynamic = 1;
+        static_col_n = p3_col_n;
+        for (int s = 0; s < P3_TOWN_SLOTS; ++s) {
+            slot_show(s, 0);
+            town_slot[s].district = -1;
+        }
+    }
+    town_stream(wx, wy);
+}
+
+/* At boot: the far ground (static), empty slots. */
+static void town_build_far(void)
+{
+    town_far_obj0 = p3_obj_n;
+    town_far_v0 = p3_vtx_n;
+    col_dynamic = 0;
+    for (int d = 1; d < HOOF_DISTRICTS; ++d) {
+        int dc = d % HOOF_TOWN_COLS, dr = d / HOOF_TOWN_COLS;
+        for (int by = dr * TBY; by < dr * TBY + TBY; ++by)
+            for (int bx = dc * TBX; bx < dc * TBX + TBX; ++bx) town_far_block(bx, by, 1);
+    }
+    town_gen = hoof_town_terrain_generation();
+}
+static void town_reset_slots(void)
+{
+    for (int s = 0; s < P3_TOWN_SLOTS; ++s) {
+        town_slot[s].district = -1; town_slot[s].live = 0;
+        for (unsigned i = slot_o0(s); i < slot_o0(s) + P3_SLOT_O; ++i) {
+            memset(&p3_obj[i], 0, sizeof p3_obj[i]);
+            p3_obj[i].kind = O_MODEL;
+        }
+    }
+}
+
+/* Every district once into slot 0 (its skins and CLUTs made at boot, its
+ * tables checked by the host test), then the slots empty. */
+void p3_town_build_now(int d)
+{
+    town_slot[0] = (TownSlot){(int8_t)d, 0, 0, 0};
+    while (!slot_step(0)) { }
+}
+static void town_build_all(void)
+{
+    for (int d = 1; d < HOOF_DISTRICTS; ++d) if (hoof_town_built(d)) p3_town_build_now(d);
+    town_reset_slots();
+}

@@ -15,12 +15,20 @@
 enum { CELL = HOOF_SLICE_CELL, MW = HOOF_SLICE_W, MH = HOOF_SLICE_H };
 #define RAMP(r,s) PAL_RAMP(RAMP_##r, s)
 
-#ifndef P3_VMAX
-#define P3_VMAX 15200
-#define P3_PMAX 8400
-#define P3_OMAX 1300
-#endif
-enum { VMAX = P3_VMAX, PMAX = P3_PMAX, OMAX = P3_OMAX };
+/* The tables: the park and the town's far ground (built at boot), then
+ * P3_TOWN_SLOTS district slots, then a frame's moving pieces. */
+#include "../../../slice/town.h"
+enum { PARK_V = 16200, PARK_P = 6500, PARK_O = 1640, DYN_V = 800, DYN_P = 450, DYN_O = 80 };
+enum { VMAX = PARK_V + P3_TOWN_SLOTS * P3_SLOT_V + DYN_V, PMAX = PARK_P + P3_TOWN_SLOTS * P3_SLOT_P + DYN_P,
+       OMAX = PARK_O + P3_TOWN_SLOTS * P3_SLOT_O + DYN_O };
+DOOMO_STATIC_ASSERT(VMAX < 65536 && PMAX < 65536, table_indices_fit);
+static unsigned town_park_v = PARK_V, town_park_p = PARK_P, town_park_o = PARK_O;
+static unsigned lim_v, lim_p, lim_o;   /* while a slot builds: its end (0: the table's) */
+static int town_quantise;              /* a slot's light: colour pairs to a 1/64 step */
+static unsigned town_cursor[P3_TOWN_SLOTS][3], town_peak[3];
+unsigned p3_town_peak(int k) { return town_peak[k]; }
+static unsigned park_used[3];
+unsigned p3_park_used(int k) { return park_used[k]; }
 P3Vtx p3_vtx[VMAX];
 P3Poly p3_poly[PMAX];
 P3Object p3_obj[OMAX];
@@ -38,6 +46,7 @@ static unsigned colour_pair(const uint8_t c[2][3])
 {
     uint32_t day = c[0][0] | (uint32_t)c[0][1] << 8 | (uint32_t)c[0][2] << 16;
     uint32_t dusk = c[1][0] | (uint32_t)c[1][1] << 8 | (uint32_t)c[1][2] << 16;
+    if (town_quantise) { day &= 0xfcfcfcu; dusk &= 0xfcfcfcu; }
     if (col_dynamic) {
         if (p3_col_n >= P3_COLS) { p3_col_full = 1; return P3_COLS - 1; }
         p3_col[0][p3_col_n] = day; p3_col[1][p3_col_n] = dusk;
@@ -56,6 +65,22 @@ static unsigned colour_pair(const uint8_t c[2][3])
     }
     p3_col_full = 1;
     return 0;
+}
+/* Back to the first n pairs (a new landform drops the town's). */
+static void colour_reset(unsigned n)
+{
+    memset(col_hash, 0, sizeof col_hash);
+    p3_col_n = 0;
+    int dyn = col_dynamic;
+    col_dynamic = 0;
+    for (unsigned i = 0; i < n; ++i) {
+        uint32_t day = p3_col[0][i], dusk = p3_col[1][i];
+        uint32_t h = (day * 2654435761u ^ dusk * 2246822519u) >> 20;
+        while (col_hash[h]) h = (h + 1) & (COL_HASH - 1);
+        col_hash[h] = (uint16_t)(i + 1);
+    }
+    p3_col_n = n;
+    col_dynamic = dyn;
 }
 unsigned p3_vtx_n, p3_poly_n, p3_obj_n, p3_skin_n, p3_static_obj_n;
 int p3_world_full;   /* the static world left too little room for a frame */
@@ -157,7 +182,7 @@ static void material(int tex, uint8_t paint, int scale)
 
 static void begin_object(int kind, int layer)
 {
-    if (p3_obj_n >= OMAX) { cur_obj = OMAX - 1; return; }
+    if (p3_obj_n >= (lim_o ? lim_o : OMAX)) { cur_obj = (lim_o ? lim_o : OMAX) - 1; return; }
     P3Object *o = &p3_obj[p3_obj_n];
     memset(o, 0, sizeof *o);
     o->x0 = 32767; o->y0 = 32767; o->x1 = -32768; o->y1 = -32768; o->z1 = -32768;
@@ -175,7 +200,7 @@ static void end_object(void)
 /* Another copy of a model object (built at the origin), moved by x,y,z. */
 static void instance(unsigned model, int x, int y, int z, int kind, int layer)
 {
-    if (p3_obj_n >= OMAX || model >= p3_obj_n) return;
+    if (p3_obj_n >= (lim_o ? lim_o : OMAX) || model >= p3_obj_n) return;
     P3Object *o = &p3_obj[p3_obj_n++];
     *o = p3_obj[model];
     o->kind = (uint8_t)kind; o->layer = (uint8_t)layer;
@@ -227,7 +252,7 @@ static void grow(int x, int y, int z)
 
 static int vtx(int x, int y, int z, const int n[3], int ao)
 {
-    if (p3_vtx_n >= VMAX) return VMAX - 1;
+    if (p3_vtx_n >= (lim_v ? lim_v : VMAX)) return (int)(lim_v ? lim_v : VMAX) - 1;
     P3Vtx *v = &p3_vtx[p3_vtx_n];
     int nn[3] = {n[0], n[1], n[2]};
     if (base_z > -999 && z - base_z < 30) ao = ao * (154 + 102 * clamp(z - base_z, 0, 30) / 30) >> 8;
@@ -255,7 +280,7 @@ static void set_normal(const int n[3])
 }
 static void emit(const int *idx_in, int n, int uv_in[][2], int flags)
 {
-    if (p3_poly_n >= PMAX) return;
+    if (p3_poly_n >= (lim_p ? lim_p : PMAX)) return;
     int idx[4], uv[4][2];
     for (int i = 0; i < n; ++i) { idx[i] = idx_in[i]; uv[i][0] = uv_in[i][0]; uv[i][1] = uv_in[i][1]; }
     if (have_n && !(flags & P3F_TWO)) {
@@ -549,7 +574,7 @@ static int water_depth(int x, int y)
 }
 static int ground(int x, int y)
 {
-    int h = hoof_slice_ground(x, y);
+    int h = hoof_slice_ground(x, y) + hoof_town_lake_depth(x, y);
     int d = water_depth(x, y);
     if (d > 0) h = -4 - (d > 8 ? 8 : d) * 13 / 10;
     else if (d > -8) h = -4 * (8 + d) / 8;
@@ -707,53 +732,48 @@ static void terrain_cell(int col, int row)
     end_object();
 }
 
-/* Lawn beyond the hedges: 64-unit quads in 4x4 blocks out to 384 units,
- * then 768-unit tiles to the fog. */
+/* Lawn beyond the town (Dec 23: the town's districts have their own
+ * ground): 64-unit quads in 3x3 blocks in the band 576 units west and
+ * north of the park, then 576-unit tiles three deep round the whole town. */
 static void outer_ground(void)
 {
     int up[3] = {0, 0, 4096};
-    for (int by = -384; by < MH*CELL + 384; by += 256) for (int bx = -384; bx < MW*CELL + 384; bx += 256) {
-        if (bx >= 0 && by >= 0 && bx + 256 <= MW*CELL && by + 256 <= MH*CELL) continue;
+    enum { T = 576, NB = 192 };
+    const int TW = HOOF_TOWN_W * CELL, TH = HOOF_TOWN_H * CELL;
+    for (int by = -T; by < 3*T; by += NB) for (int bx = -T; bx < 4*T; bx += NB) {
+        if (bx >= 0 && by >= 0) continue;
         begin_object(O_CELL, L_GROUND);
         material(P3T_GRASS, RAMP(GRASS,4), 64);
-        int grid[5][5], any = 0;
-        for (int j = 0; j <= 4; ++j) for (int i = 0; i <= 4; ++i)
+        int grid[4][4];
+        for (int j = 0; j <= 3; ++j) for (int i = 0; i <= 3; ++i)
             grid[j][i] = vtx(bx + i*64, by + j*64, 0, up, 230 * tint_noise(bx + i*64, by + j*64) >> 8);
-        for (int j = 0; j < 4; ++j) for (int i = 0; i < 4; ++i) {
-            int x = bx + i*64, y = by + j*64;
-            if (x >= 0 && y >= 0 && x < MW*CELL && y < MH*CELL) continue;
+        for (int j = 0; j < 3; ++j) for (int i = 0; i < 3; ++i) {
             int idx[4] = {grid[j][i], grid[j][i+1], grid[j+1][i+1], grid[j+1][i]};
             int uv[4][2] = {{0, 0}, {64, 0}, {64, 64}, {0, 64}};
             emit(idx, 4, uv, 0);
-            ++any;
         }
-        if (any == 16) {
-            int idx[4];
-            const int corner[4][2] = {{0, 0}, {0, 4}, {4, 4}, {4, 0}};
-            for (int k = 0; k < 4; ++k) {
-                idx[k] = (int)p3_vtx_n;
-                if (p3_vtx_n < VMAX) p3_vtx[p3_vtx_n++] = p3_vtx[grid[corner[k][0]][corner[k][1]]];
-            }
-            int uv[4][2] = {{0, 0}, {255, 0}, {255, 255}, {0, 255}};
-            emit(idx, 4, uv, 0);
-            p3_obj[cur_obj].coarse = 1;
+        int idx[4];
+        const int corner[4][2] = {{0, 0}, {0, 3}, {3, 3}, {3, 0}};
+        for (int k = 0; k < 4; ++k) {
+            idx[k] = (int)p3_vtx_n;
+            if (p3_vtx_n < VMAX) p3_vtx[p3_vtx_n++] = p3_vtx[grid[corner[k][0]][corner[k][1]]];
         }
+        int uv[4][2] = {{0, 0}, {192, 0}, {192, 192}, {0, 192}};
+        emit(idx, 4, uv, 0);
+        p3_obj[cur_obj].coarse = 1;
         end_object();
     }
-    for (int by = -384 - 2*768; by < MH*CELL + 384 + 768; by += 768)
-        for (int bx = -384 - 2*768; bx < MW*CELL + 384 + 2*768; bx += 768) {
-            if (bx + 768 > -384 && by + 768 > -384 && bx < MW*CELL + 384 && by < MH*CELL + 384) {
-                /* Inside the near ring: split into the parts outside it. */
-                continue;
-            }
-            begin_object(O_GROUND, L_GROUND);
-            material(P3T_GRASS, RAMP(GRASS,4), 64);
-            int idx[4] = {vtx(bx, by, 0, up, 220), vtx(bx + 768, by, 0, up, 220),
-                          vtx(bx + 768, by + 768, 0, up, 220), vtx(bx, by + 768, 0, up, 220)};
-            int uv[4][2] = {{0, 0}, {255, 0}, {255, 255}, {0, 255}};
-            emit(idx, 4, uv, 0);
-            end_object();
-        }
+    for (int by = -3*T; by < TH + 3*T; by += T) for (int bx = -3*T; bx < TW + 3*T; bx += T) {
+        if (bx >= 0 && by >= 0 && bx < TW && by < TH) continue;
+        if (bx >= -T && by >= -T && bx < 4*T && by < 3*T) continue;
+        begin_object(O_GROUND, L_GROUND);
+        material(P3T_GRASS, RAMP(GRASS,4), 64);
+        int idx[4] = {vtx(bx, by, 0, up, 220), vtx(bx + T, by, 0, up, 220),
+                      vtx(bx + T, by + T, 0, up, 220), vtx(bx, by + T, 0, up, 220)};
+        int uv[4][2] = {{0, 0}, {255, 0}, {255, 255}, {0, 255}};
+        emit(idx, 4, uv, 0);
+        end_object();
+    }
 }
 
 /* Stone setts along the lanes, the gravel loop and both avenue verges. */
@@ -1607,6 +1627,8 @@ static void waterwheel_models(void);
 static void dusk_lights(void);
 static void post_models(void);
 static void groups_build(void);
+#include "p3_town.inc"
+
 void p3_world_build(void)
 {
     for (int y = 0; y < MH; ++y) for (int x = 0; x < MW; ++x) tile[y][x] = hoof_slice_tile((unsigned)x, (unsigned)y);
@@ -1662,10 +1684,19 @@ void p3_world_build(void)
     band_near = 0;
     avenue_fixtures();
     pegs();
+    park_col_n = p3_col_n;
+    town_build_far();
+    p3_world_full = p3_vtx_n > PARK_V || p3_poly_n > PARK_P || p3_obj_n > PARK_O;
+    park_used[0] = p3_vtx_n; park_used[1] = p3_poly_n; park_used[2] = p3_obj_n;
+    /* The slots follow the park; a frame's pieces follow the slots. */
+    for (unsigned i = p3_obj_n; i < PARK_O; ++i) { memset(&p3_obj[i], 0, sizeof p3_obj[i]); p3_obj[i].kind = O_MODEL; }
+    p3_vtx_n = PARK_V + P3_TOWN_SLOTS * P3_SLOT_V;
+    p3_poly_n = PARK_P + P3_TOWN_SLOTS * P3_SLOT_P;
+    p3_obj_n = PARK_O + P3_TOWN_SLOTS * P3_SLOT_O;
     static_vtx_n = p3_vtx_n; static_poly_n = p3_poly_n; p3_static_obj_n = p3_obj_n;
     static_col_n = p3_col_n; col_dynamic = 1;
+    town_build_all();
     groups_build();
-    p3_world_full = p3_vtx_n >= VMAX - 600 || p3_poly_n >= PMAX - 400 || p3_obj_n >= OMAX - 60;
 }
 
 /* ---- Per frame ----------------------------------------------------------- */
@@ -2010,7 +2041,7 @@ static void cull_orbit(int walker_x, int walker_y, int dusk)
         /* Every rule only hides, so they are tried cheapest first (the
          * outcome is the same in any order): the flags, the object's group,
          * its level of detail (one 2D product pair), then its own box. */
-        if (o->kind == O_MODEL || (o->dusk_only && !dusk) ||
+        if (o->kind == O_MODEL || (o->dusk_only & 2) || ((o->dusk_only & 1) && !dusk) ||
             (i < p3_static_obj_n && obj_group[i] != G_LOOSE && group[obj_group[i]].hide)) { o->hidden = 1; continue; }
         int near_d = box_min2(o, fwd);
         if ((o->near_max8 && near_d > o->near_max8 * 8) || (o->far_min8 && near_d <= o->far_min8 * 8) ||
@@ -2049,7 +2080,7 @@ static void cull(int walker_x, int walker_y, int cam_x, int cam_y, int dusk)
         if (!hide && o->far_min8 && near_d <= o->far_min8 * 8) hide = 1;
         if (!hide && (o->kind == O_TREE || o->kind == O_TREE_FAR || o->kind == O_MIRROR) && near_d < P3_ARM - 20 &&
             o->x0 < cam_x + 60 && o->x1 > cam_x - P3_SHOULDER - 90 && o->z1 > 12) hide = 1;
-        if (o->kind == O_MODEL || (o->dusk_only && !dusk)) hide = 1;
+        if (o->kind == O_MODEL || (o->dusk_only & 2) || ((o->dusk_only & 1) && !dusk)) hide = 1;
         o->hidden = (uint8_t)hide;
     }
 }
@@ -2059,6 +2090,7 @@ void p3_world_frame(const P3View *v, int cam_x, int cam_y, int cam_z)
     (void)cam_z;
     p3_vtx_n = static_vtx_n; p3_poly_n = static_poly_n; p3_obj_n = p3_static_obj_n;
     p3_col_n = static_col_n;
+    town_frame(v->x, v->y);
     dyn_cam_y = cam_y;
     figures(v);
     p3_wheel_angle = (int)((v->clock >> 1) & 63u) * 64;

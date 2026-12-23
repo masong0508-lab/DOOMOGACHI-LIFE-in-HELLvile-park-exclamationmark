@@ -80,6 +80,17 @@ typedef struct {
 } P3Skin;
 enum { P3_SKINS = 160 };
 
+/* The town's district slots (p3_town.inc): each holds one district's
+ * near ground, water, decks, hedges, trees, kit and props. */
+#ifndef P3_TOWN_SLOTS
+#define P3_TOWN_SLOTS 2
+#endif
+enum { P3_SLOT_V = 3800, P3_SLOT_P = 1400, P3_SLOT_O = 240 };
+extern int p3_town_full, p3_col_full;
+unsigned p3_town_peak(int k);
+unsigned p3_park_used(int k);    /* the park and far ground's vertices, polygons, objects */   /* the most vertices (0), polygons (1), objects (2) a slot held */
+/* Host test: build district d into slot 0 now (all its steps). */
+void p3_town_build_now(int d);
 extern P3Vtx p3_vtx[];
 extern P3Poly p3_poly[];
 extern P3Object p3_obj[];

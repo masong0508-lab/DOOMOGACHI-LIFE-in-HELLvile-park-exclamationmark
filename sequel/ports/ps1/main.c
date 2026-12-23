@@ -253,6 +253,7 @@ static int blit_tile(int x, int y, const DoomoImage *im)
 /* park_view's skyline strip: eight opaque 64x27 tiles drawn across every
  * field frame. Keep their RGB555 rows (one slot per tile, 27.6 KiB) and
  * copy words, clipped to the frame, instead of a palette lookup a pixel. */
+#ifndef HOOF_PS1_GPU_FIELD   /* the 3D field build draws no software field */
 enum { STRIP_W = 64, STRIP_H = 27, STRIPS = 8 };
 typedef struct {
     uint32_t uid;
@@ -285,6 +286,9 @@ static int blit_strip(int x, int y, const DoomoImage *im)
     }
     return 1;
 }
+#else
+static int blit_strip(int x, int y, const DoomoImage *im) { (void)x; (void)y; (void)im; return 0; }
+#endif
 
 void plat_image(int x,int y,const DoomoImage *image,int scale,int flags,uint8_t light)
 {

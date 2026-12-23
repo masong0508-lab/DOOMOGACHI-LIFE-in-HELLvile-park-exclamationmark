@@ -3,6 +3,7 @@
  * at real vertices and a real skin, and each tour view stays inside the
  * per-frame budgets. VRAM calls are stubbed. Prints the counts per view. */
 #include <stdio.h>
+#include <stdlib.h>
 #include "p3.h"
 #include "../../../slice/slice.h"
 
@@ -25,9 +26,9 @@ int main(void)
     int bad = 0;
     p3_textures_build(&tex, upload);
     p3_world_build();
-    printf("static world: %u vertices, %u polygons, %u objects, %u skins (%u CLUT rows)\n",
-           p3_vtx_n, p3_poly_n, p3_obj_n, p3_skin_n, cluts);
-    if (p3_world_full) { printf("FAIL: world tables too full\n"); bad = 1; }
+    printf("park and far ground: %u vertices, %u polygons, %u objects; %u skins (%u CLUT rows), %u colour pairs\n",
+           p3_park_used(0), p3_park_used(1), p3_park_used(2), p3_skin_n, cluts, p3_col_n);
+    if (p3_world_full) { printf("FAIL: park tables too full\n"); bad = 1; }
     if (cluts > 192) { printf("FAIL: CLUT rows exceed VRAM\n"); bad = 1; }
     for (unsigned i = 0; i < p3_poly_n; ++i) {
         const P3Poly *p = &p3_poly[i];
@@ -55,6 +56,41 @@ int main(void)
         printf("%-10s objects %4u vertices %5u candidate polygons %5u\n", views[n].name, objects, verts, polys);
         if (verts > 6000 || polys > 2600) { printf("FAIL: %s over the per-frame budget\n", views[n].name); bad = 1; }
     }
+    /* The town: every district into a slot on flat ground and three
+     * landforms; then a view in each district with its slots streamed. */
+    static const uint32_t seeds[] = {0, 0x565e0810u, 0x4b90d777u, 0x00c0ffeeu};
+    static const struct { const char *name; int x, y; } town[] = {
+        {"high-street", 1700, 870}, {"clock-square", 2336, 480}, {"farm-lane", 3400, 870},
+        {"promenade", 900, 2016}, {"ferry-lane", 2080, 2016}, {"survey-wood", 3808, 1600},
+        {"riverside", 864, 2592}, {"mill-bridge", 2304, 2850}, {"far-bank", 3970, 3232},
+    };
+    for (unsigned k = 0; k < sizeof seeds / sizeof seeds[0]; ++k) {
+        hoof_town_set_seed(seeds[k]);
+        for (int d = 1; d < HOOF_DISTRICTS; ++d) { p3_town_build_now(d); if (getenv("P3_DEBUG")) printf("district %d: %u %u %u\n", d, p3_town_peak(0), p3_town_peak(1), p3_town_peak(2)); }
+        for (unsigned n = 0; n < sizeof town / sizeof town[0]; ++n) {
+            P3View v = {town[n].x, town[n].y, 0, 0, 0, 0, 0, 0, 0, 40, NULL, NULL, NULL, 0, 0, 0};
+            int cy = v.y + P3_ARM;
+            for (int f = 0; f < 120; ++f)
+                p3_world_frame(&v, v.x + P3_SHOULDER, cy, hoof_slice_ground(v.x, v.y) + P3_CAM_H);
+            unsigned verts = 0, polys = 0, objects = 0;
+            for (unsigned i = 0; i < p3_obj_n; ++i) {
+                const P3Object *o = &p3_obj[i];
+                if (o->hidden || !o->pn) continue;
+                int lod = o->coarse && cy - o->y1 > 300;
+                verts += lod ? 4u : o->coarse ? o->vn - 4u : o->vn;
+                polys += lod ? 1u : o->coarse ? o->pn - 1u : o->pn;
+                ++objects;
+            }
+            if (!k || seeds[k] == 0x4b90d777u)
+                printf("%08x %-12s objects %4u vertices %5u candidate polygons %5u\n", (unsigned)seeds[k], town[n].name, objects, verts, polys);
+            if (verts > 6000 || polys > 2600) { printf("FAIL: %s over the per-frame budget\n", town[n].name); bad = 1; }
+        }
+    }
+    printf("town slots: at most %u of %u vertices, %u of %u polygons, %u of %u objects; %u colour pairs\n",
+           p3_town_peak(0), (unsigned)P3_SLOT_V, p3_town_peak(1), (unsigned)P3_SLOT_P, p3_town_peak(2), (unsigned)P3_SLOT_O, p3_col_n);
+    if (p3_town_full) { printf("FAIL: a town slot filled\n"); bad = 1; }
+    if (p3_col_full) { printf("FAIL: the colour pairs filled\n"); bad = 1; }
+    if (cluts > 192) { printf("FAIL: CLUT rows exceed VRAM\n"); bad = 1; }
     printf(bad ? "field3d world: FAILED\n" : "field3d world: ok\n");
     return bad;
 }
