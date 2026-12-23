@@ -1351,9 +1351,11 @@ static void build_runs_of(Pool *pl, Runs *r);
 #include "f3_town.inc"
 
 static void build_runs(void);
+static void town_corner_table(void);
 void f3_field_init(void)
 {
     f3_tex_init();
+    town_corner_table();   /* at boot, not on the first frame (a 35 ms tick on the SH4) */
     for (int y = 0; y < TH; ++y) hoof_town_row(0, y, TW, tile[y]);
     for (int i = 0; i < HOOF_PLACES; ++i) hoof_slice_anchor((HoofSlicePlace)i, &anchor[i][0], &anchor[i][1]);
     for (unsigned p = 0; p < 3 && p < hoof_park_pond_count(); ++p) {
