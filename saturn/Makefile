@@ -52,9 +52,10 @@ $(BUILD)/core/packed/%.o: $(BUILD)/core/packed/%.c $(CORE_FLAGS_STAMP)
 # ---- Jo Engine's settings (Compiler/COMMON/jo_engine_makefile reads them) ----
 JO_COMPILE_WITH_VIDEO_MODULE = 0
 JO_COMPILE_WITH_3D_MODULE = 1
-# S7a: the SCSP through Jo Engine (src/audio_sat.c): sounds only, no 68000 driver, no DSP (its ring would take the
-# sound RAM's end, where the waves and effects are)
+# S7a: the SCSP through Jo Engine (src/audio_sat.c): sounds only, no 68000 driver
 JO_COMPILE_WITH_AUDIO_MODULE = 1
+# S7b: the SCSP's DSP reverb (src/audio_sat.c plat_reverb(): the studio's room); its ring is the sound RAM's last 16 KB
+JO_COMPILE_WITH_AUDIO_DSP_MODULE = 1
 JO_COMPILE_USING_SGL = 0
 # the slave CPU (src/views.c: the town's bottom rows, jo_core_split_rows())
 JO_COMPILE_WITH_DUAL_CPU_MODULE = 1

@@ -9,8 +9,13 @@
  *
  * The sound RAM: Jo Engine's own area at its start (the 68000's idle loop and the sounds it copies when they play,
  * which this game never asks for), then SND.BIN (the packed art, regions.c) from 128 KB, then the waves and the
- * effects here, before the end (0x80000). They are Jo Engine sounds marked resident at their offset (jo_sound
- * .resident = offset + 1), so nothing is copied when they play. The sound RAM takes 16-bit writes. */
+ * effects here, before the DSP's reverb ring (Jo Engine's last 16 KB, from 0x7C000). They are Jo Engine sounds marked
+ * resident at their offset (jo_sound .resident = offset + 1), so nothing is copied when they play. The sound RAM takes
+ * 16-bit writes.
+ *
+ * S7b: the music driver runs on the VBLANK interrupt (the music clock below), and plat_reverb() puts the four tone
+ * channels through the SCSP's DSP reverb (Jo Engine's audio DSP module), as the PS1 puts its tone voices through the
+ * SPU's. */
 #include <jo/jo.h>
 #include "sat.h"
 #include "doomo/doomo.h"
@@ -20,7 +25,7 @@
 void sat_music_clock_start(void);
 
 #define SRAM        0x25A00000u
-#define SRAM_END    0x80000u
+#define SRAM_END    0x7C000u                  /* (the DSP's reverb ring after it: 16 KB) */
 #define N_LEN       5
 #define NOISE_LEN   8192u
 #define TONE_CH     4
@@ -34,6 +39,7 @@ static const uint16_t lens[N_LEN] = { 256, 128, 64, 32, 16 };
 static jo_sound wave[WAVE_COUNT][N_LEN];      /* WAVE_NOISE uses [WAVE_NOISE][0] */
 static jo_sound sfx[SFX_COUNT];
 static struct { uint8_t on, wave, len, vol; uint16_t freq; } ch[TONE_CH];
+static unsigned char tone_send;               /* the tones' send to the reverb (0: none; plat_reverb())  */
 static int ready, next_sfx;
 
 /* n signed 8-bit samples at sound RAM offset off (even), by 16-bit writes (first sample in the high byte) */
@@ -207,6 +213,7 @@ static void tone_body(int channel, uint16_t freq_hz, uint8_t vol, uint8_t wave_i
         if (ch[channel].on) jo_audio_stop_channel((unsigned char)channel);
         s->sample_rate = rate;
         s->volume = (unsigned char)vol127(vol);
+        s->reverb = tone_send;
         jo_audio_play_sound_loop_on_channel(s, (unsigned char)channel);
         ch[channel].on = 1;
         ch[channel].wave = (uint8_t)w;
@@ -231,6 +238,27 @@ void plat_sample(int sfx_id, uint8_t vol)
         jo_audio_play_sound_on_next_channel(s, SFX_FIRST, SFX_COUNT_CH, &next_sfx);
         plat_irq_restore(sv);
     }
+}
+
+/* The reverb (PLAT_REVERB_ROOM / HALL, the studio asks for the room): the DSP's room and the tones' send, -12 dB (6
+ * dB steps; the PS1's SPU reverb sits at -15 dB for the room, -11 dB for the hall). The effects stay dry. */
+void plat_reverb(int mode)
+{
+    int c;
+    uint32_t sv;
+    if (!ready) return;
+    sv = plat_irq_save();
+    if (mode == PLAT_REVERB_ROOM || mode == PLAT_REVERB_HALL) {
+        jo_audio_set_reverb(&jo_audio_reverb_presets[mode == PLAT_REVERB_HALL ? JO_AUDIO_REVERB_HALL
+                                                                             : JO_AUDIO_REVERB_ROOM]);
+        tone_send = 5;
+    } else {
+        jo_audio_set_reverb(JO_NULL);
+        tone_send = 0;
+    }
+    for (c = 0; c < TONE_CH; c++)
+        if (ch[c].on) jo_audio_set_channel_reverb((unsigned char)c, tone_send);
+    plat_irq_restore(sv);
 }
 
 #ifdef SAT_SHOW_FPS
