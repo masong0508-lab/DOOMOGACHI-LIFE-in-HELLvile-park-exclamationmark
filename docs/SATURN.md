@@ -544,7 +544,7 @@ The 2D draw list on both CPUs (S9, 2026-12-23, `saturn/src/plat_saturn.c`): ever
 line, text, its outline pass, image, scaled image) now draws inside an explicit clip window, so the same call can be
 drawn again inside a band of rows. The calls of a frame are recorded, 32 bytes each, with their clip window, a text's
 string copied and an image's pixels resolved through the art cache by the master as it records, in the 3D view's quad
-buffer after the town's slave tiles (`sat_ow_slave_bytes`, about 17 KB: some 500 calls, with a flush when it fills).
+buffer after the town's slave tiles (`sat_ow_slave_bytes`: 15,856 bytes are left, about 490 calls, with a flush when it fills).
 At a flush both CPUs draw the whole list, each in its own rows (`jo_core_split_rows`, one split per flush of the frame,
 balanced as Jo Engine does): every call only touches pixels inside its band, so the frame is the one a single CPU
 draws in order. A flush comes before the town and the 3D view (both hold the list off while they draw: they draw
