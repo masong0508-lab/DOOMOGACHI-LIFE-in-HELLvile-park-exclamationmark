@@ -90,7 +90,7 @@ enum { P3_SKINS = 160 };
 #ifndef P3_TOWN_SLOTS
 #define P3_TOWN_SLOTS 2
 #endif
-enum { P3_SLOT_V = 3800, P3_SLOT_P = 1400, P3_SLOT_O = 240 };
+enum { P3_SLOT_V = 4000, P3_SLOT_P = 1450, P3_SLOT_O = 250 };
 extern int p3_town_full, p3_col_full;
 unsigned p3_town_peak(int k);
 unsigned p3_park_used(int k);    /* the park and far ground's vertices, polygons, objects */   /* the most vertices (0), polygons (1), objects (2) a slot held */

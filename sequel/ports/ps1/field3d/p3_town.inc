@@ -138,15 +138,32 @@ static void town_block_ground(int bx, int by)
         town_normal(x, y, n);
         grid[j][i] = vtx(x, y, town_ground(x, y), n, 236);
     }
+    int count[8] = {0}, best = 0, gaps = 0;
+    static const char kinds[8] = {'.', '=', ':', ',', '~', 'r', 'w', '#'};
     for (int j = 0; j < TB_H; ++j) for (int i = 0; i < TB_W; ++i) {
         char t = ttile(c0 + i, r0 + j);
-        if (t == 'w' || t == ' ') continue;   /* decks are drawn on their posts */
+        if (t == 'w' || t == ' ') { ++gaps; continue; }   /* decks are drawn on their posts */
         cur_skin = skin_for(town_tile_tex(t), town_tile_paint(t));
         int idx[4] = {grid[j][i], grid[j][i+1], grid[j+1][i+1], grid[j+1][i]};
-        int u0 = (i * 64) & 255, v0 = (j * 64) & 255;
         int uv[4][2] = {{0, 0}, {64, 0}, {64, 64}, {0, 64}};
-        (void)u0; (void)v0;
         emit(idx, 4, uv, 0);
+        char k = t == 'T' ? '.' : t == 'B' ? '=' : t;
+        for (int q = 0; q < 8; ++q) if (kinds[q] == k) { ++count[q]; break; }
+    }
+    /* Past 300 units one quad in the block's main paint (as the park's
+     * cells); it owns the last four vertices. */
+    if (!gaps) {
+        for (int q = 1; q < 8; ++q) if (count[q] > count[best]) best = q;
+        cur_skin = skin_for(town_tile_tex(kinds[best]), town_tile_paint(kinds[best]));
+        int idx[4];
+        const int corner[4][2] = {{0, 0}, {0, TB_W}, {TB_H, TB_W}, {TB_H, 0}};
+        for (int k = 0; k < 4; ++k) {
+            idx[k] = (int)p3_vtx_n;
+            if (p3_vtx_n < lim_v) p3_vtx[p3_vtx_n++] = p3_vtx[grid[corner[k][0]][corner[k][1]]];
+        }
+        int uv[4][2] = {{0, 0}, {255, 0}, {255, 191}, {0, 191}};
+        emit(idx, 4, uv, 0);
+        p3_obj[cur_obj].coarse = 1;
     }
     end_object();
     /* Water over the block's lake cells: one quad per run in a row. */
@@ -342,8 +359,12 @@ static void town_kit(const HoofKit *k)
             box(cx - 6, cx + 6, ym - 6, ym + 6, top - 14, top + 12);
         }
     }
+    end_object();
     /* Windows on the street face, a storey at a time; the door(s) and,
-     * for a shop, a glazed front on the ground floor. */
+     * for a shop, a glazed front on the ground floor: their own object,
+     * shown nearer than 330 units (the park's building LOD). */
+    begin_object(O_MARKET, L_OBJ);
+    p3_obj[cur_obj].near_max8 = 330 / 8;
     uint8_t trim = town_walls[wall].trim;
     int shop = k->style == HOOF_KIT_SHOP;
     for (int s = 0; s < k->storeys; ++s) {

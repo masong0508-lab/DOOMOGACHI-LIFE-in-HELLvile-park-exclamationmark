@@ -28,6 +28,16 @@ static int town_quantise;              /* a slot's light: colour pairs to a 1/64
 static unsigned town_cursor[P3_TOWN_SLOTS][3], town_peak[3];
 unsigned p3_town_peak(int k) { return town_peak[k]; }
 static unsigned park_used[3];
+/* The park's own objects (after the outer lawn, before the town's far
+ * ground): all hidden at once when the lens is farther than P3_FAR from
+ * the park (the whole town is drawn now). */
+static unsigned park_obj0, park_obj1;
+static int park_out_of_view(void)
+{
+    const P3Cam *c = &p3_cam;
+    enum { M = P3_FAR + 200 };
+    return c->x < -M || c->y < -M - 400 || c->x > MW * CELL + M || c->y > MH * CELL + M + 400;
+}
 unsigned p3_park_used(int k) { return park_used[k]; }
 P3Vtx p3_vtx[VMAX];
 P3Poly p3_poly[PMAX];
@@ -1642,6 +1652,7 @@ void p3_world_build(void)
     p3_vtx_n = p3_poly_n = p3_obj_n = 0;
     p3_col_n = 0; col_dynamic = 0; memset(col_hash, 0, sizeof col_hash);
     outer_ground();
+    park_obj0 = p3_obj_n;
     band_near = GROUND_LOD / 8;
     for (int r = 0; r < MH; ++r) for (int c = 0; c < MW; ++c) terrain_cell(c, r);
     band_near = 0;
@@ -1685,6 +1696,7 @@ void p3_world_build(void)
     avenue_fixtures();
     pegs();
     park_col_n = p3_col_n;
+    park_obj1 = p3_obj_n;
     town_build_far();
     p3_world_full = p3_vtx_n > PARK_V || p3_poly_n > PARK_P || p3_obj_n > PARK_O;
     park_used[0] = p3_vtx_n; park_used[1] = p3_poly_n; park_used[2] = p3_obj_n;
@@ -2053,8 +2065,15 @@ static void cull_orbit(int walker_x, int walker_y, int dusk)
                   box_min_xy(G->x0, G->y0, G->x1, G->y1, G->z1, right) > 0 ||
                   box_min_xy(G->x0, G->y0, G->x1, G->y1, G->z1, left) > 0;
     }
+    int park_off = park_out_of_view();
     for (unsigned i = 0; i < p3_obj_n; ++i) {
         P3Object *o = &p3_obj[i];
+        if (park_off && i == park_obj0) {
+            for (; i < park_obj1; ++i) p3_obj[i].hidden = 1;
+            --i;
+            continue;
+        }
+        if (!o->pn) { o->hidden = 1; continue; }   /* an empty entry of a slot */
         /* Every rule only hides, so they are tried cheapest first (the
          * outcome is the same in any order): the flags, the object's group,
          * its level of detail (one 2D product pair), then its own box. */
@@ -2082,8 +2101,15 @@ static void cull_orbit(int walker_x, int walker_y, int dusk)
 static void cull(int walker_x, int walker_y, int cam_x, int cam_y, int dusk)
 {
     if (!p3_cam.axis) { cull_orbit(walker_x, walker_y, dusk); return; }
+    int park_off = park_out_of_view();
     for (unsigned i = 0; i < p3_obj_n; ++i) {
         P3Object *o = &p3_obj[i];
+        if (park_off && i == park_obj0) {
+            for (; i < park_obj1; ++i) p3_obj[i].hidden = 1;
+            --i;
+            continue;
+        }
+        if (!o->pn) { o->hidden = 1; continue; }   /* an empty entry of a slot */
         int near_d = cam_y - o->y1, far_d = cam_y - o->y0;
         int hide = far_d < P3_NEAR || near_d > P3_FAR;
         /* Outside the frustum's sides at the object's far edge (no division). */

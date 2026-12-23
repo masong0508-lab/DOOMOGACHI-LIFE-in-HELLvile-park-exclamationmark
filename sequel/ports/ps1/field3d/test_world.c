@@ -19,6 +19,9 @@ void plat_image(int x, int y, const DoomoImage *i, int s, int f, uint8_t l) { (v
 int plat_screen_w(void) { return 240; }
 int plat_screen_h(void) { return 160; }
 static void upload(int t, const P3Texture *x) { (void)t; (void)x; }
+/* Core pieces the host link does not carry. */
+uint32_t doomo_image_new_uid(void) { static uint32_t u = 0x02000000u; return ++u; }
+const char *lang_tr(const char *s) { return s; }
 
 int main(void)
 {
