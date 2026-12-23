@@ -56,6 +56,8 @@ JO_COMPILE_WITH_3D_MODULE = 1
 # sound RAM's end, where the waves and effects are)
 JO_COMPILE_WITH_AUDIO_MODULE = 1
 JO_COMPILE_USING_SGL = 0
+# the slave CPU (src/views.c: the town's bottom rows, jo_core_split_rows())
+JO_COMPILE_WITH_DUAL_CPU_MODULE = 1
 JO_FRAMERATE = 2
 JO_DEBUG = 1
 JO_GLOBAL_MEMORY_SIZE_FOR_MALLOC = 16384
@@ -68,6 +70,10 @@ _CCFLAGS += -I$(CORE_INC) -I$(ROOT)/core/native -DNAT_MAX_W=320 -DNAT_MAX_H=240 
 # a test build that pushes one scene after the title (src/main.c boot_scene): make SAT_BOOT=COMBAT SAT_BOOT_ARG=3
 ifneq ($(SAT_FPS),)
 _CCFLAGS += -DSAT_SHOW_FPS
+ifeq ($(SAT_SPLIT_CHECK),1)
+# (with SAT_FPS) the town's two-CPU rows checked against the master's alone, 48 rows a frame (src/views.c)
+_CCFLAGS += -DSAT_SPLIT_CHECK
+endif
 endif
 # a test build that tries the backup RAM step by step on the text screen before the game (src/save.c)
 ifneq ($(SAT_BKTEST),)

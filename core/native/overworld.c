@@ -19,7 +19,7 @@
 #include "native.h"
 
 #ifndef NAT_OW_PROF                        /* a platform's profiler hook: (kind) at a stretch's start, -1 at its end */
-#define NAT_OW_PROF(k) ((void)0)              /* 0 ground, 1 a sprite, 2 the raised blocks */
+#define NAT_OW_PROF(o, k) ((void)0)           /* 0 ground, 1 a sprite, 2 the raised blocks, 3 the colours (o: the drawing) */
 #endif
 
 /* (a platform option) the ground drawn on a layer of its own (the Saturn's VDP2): the frame keeps index 0 (see-through)
@@ -32,13 +32,50 @@
 #define UNITS_PER_PX (DOOMO_CELL_UNITS / TILE)
 #define BLOCK_H 10
 
-static const DoomoOverworldView *OV;
-static int ox, oy, ow, oh, scrollx, scrolly, day_level;
+#ifdef NAT_OW_TILE_CACHE
+#ifndef TC_N
+#define TC_N 64
+#endif
+#ifndef NAT_OW_TILE_CACHE_SECTION
+#define NAT_OW_TILE_CACHE_SECTION
+#endif
+typedef struct { const void *key; int lvl; uint8_t pix[TILE * TILE]; } NatOwTile;
+#endif
 
-/* texture_pixels() of each texture, worked out once a frame (the same frame for every cell that uses it) */
-static const uint8_t *tex_memo[256];
-static uint16_t tex_memo_at[256], tex_memo_now;
-static const uint8_t *ow_tex(int tex)
+/* A drawing of the view: its state, so that two drawings can run at once (a platform with two CPUs draws the view's
+ * top rows on one and its bottom rows on the other, each with its own NatOw: nat_ow_band()) */
+typedef struct NatOw {
+    const DoomoOverworldView *ov;
+    int ox, oy, ow, oh, scrollx, scrolly, day_level;
+    int main;                                    /* the platform's own drawing (1) or a helper's (0): the profiler */
+    int16_t order[256];
+    const uint8_t *tex_memo[256];                /* texture_pixels() of each texture, worked out once a frame */
+    uint16_t tex_memo_at[256], tex_memo_now;
+#ifdef NAT_OW_TILE_CACHE
+    NatOwTile *tc;                               /* TC_N lit tiles kept between frames */
+    uint8_t tc_age[TC_N], tc_zero[TC_N], tc_now;
+#endif
+} NatOw;
+#define OV          (o->ov)
+#define ox          (o->ox)
+#define oy          (o->oy)
+#define ow          (o->ow)
+#define oh          (o->oh)
+#define scrollx     (o->scrollx)
+#define scrolly     (o->scrolly)
+#define day_level   (o->day_level)
+#define order       (o->order)
+#define tex_memo    (o->tex_memo)
+#define tex_memo_at (o->tex_memo_at)
+#define tex_memo_now (o->tex_memo_now)
+#ifdef NAT_OW_TILE_CACHE
+#define tc          (o->tc)
+#define tc_age      (o->tc_age)
+#define tc_zero     (o->tc_zero)
+#define tc_now      (o->tc_now)
+#endif
+
+static const uint8_t *ow_tex(NatOw *o, int tex)
 {
     if (tex_memo_at[tex & 255] != tex_memo_now) {
         tex_memo[tex & 255] = texture_pixels(tex, OV->time);
@@ -47,7 +84,7 @@ static const uint8_t *ow_tex(int tex)
     return tex_memo[tex & 255];
 }
 
-static int cell_level(const DoomoCell *c)
+static int cell_level(NatOw *o, const DoomoCell *c)
 {
     int l = day_level;
     if (c->light >= 13 && l < 10) l += 3;     /* lamps glow at night */
@@ -59,19 +96,11 @@ static int cell_level(const DoomoCell *c)
 /* (a platform option: the Saturn defines it) The lit 16x16 tiles kept between frames, keyed by the texture frame
  * (texture_pixels(), before NAT_PIX: unique per animation frame) and the light level, so an unshadowed row is one
  * copy instead of two table reads a pixel. The same pixels as the loop below. */
-#ifndef TC_N
-#define TC_N 64
-#endif
-#ifndef NAT_OW_TILE_CACHE_SECTION
-#define NAT_OW_TILE_CACHE_SECTION
-#endif
-static struct { const void *key; int lvl; uint8_t pix[TILE * TILE]; } tc[TC_N] NAT_OW_TILE_CACHE_SECTION;
-static uint8_t tc_age[TC_N];                     /* a slot's last use, in frames (two ways: the older one is refilled) */
-static uint8_t tc_now;
+/* (tc_age: a slot's last use, in frames; two ways: the older one is refilled) */
 
 /* the slot for (key, kl): *hit says whether it already holds it. The texture frames are 4 KB apart, so the address is
  * mixed by a multiply before the slot is picked (a plain modulo put most of them in three slots). */
-static int tc_find(const void *key, int kl, int *hit)
+static int tc_find(NatOw *o, const void *key, int kl, int *hit)
 {
     uint32_t m = ((uint32_t)(uintptr_t)key ^ ((uint32_t)kl << 5)) * 2654435761u;
     int a = (int)(((m >> 16) * TC_N) >> 16), b = a + 1 < TC_N ? a + 1 : 0;
@@ -85,9 +114,9 @@ static int tc_find(const void *key, int kl, int *hit)
     return a;
 }
 
-static const uint8_t *tile_cached(const void *key, const uint8_t *tp, uint8_t avg, int lvl, const uint8_t *cm)
+static const uint8_t *tile_cached(NatOw *o, const void *key, const uint8_t *tp, uint8_t avg, int lvl, const uint8_t *cm)
 {
-    int hit, h = tc_find(key, lvl, &hit), x, y;
+    int hit, h = tc_find(o, key, lvl, &hit), x, y;
     if (hit) return tc[h].pix;
     for (y = 0; y < TILE; y++) {
         const uint8_t *row = tp ? tp + (y * 4 + 1) * 64 + 1 : NULL;
@@ -98,12 +127,12 @@ static const uint8_t *tile_cached(const void *key, const uint8_t *tp, uint8_t av
 
 /* a block's front face, h rows (block_front's pixels), in the same cache: keyed with the height (lvl | h << 8) and
  * the pixels resolved only on a miss */
-static uint8_t tc_zero[TC_N];                    /* a front's bottom row has see-through pixels (its contact row reads under) */
-static const uint8_t *front_cached(int tex, int lvl, int h, int *zero)
+/* (tc_zero: a front's bottom row has see-through pixels, so its contact row reads what is under) */
+static const uint8_t *front_cached(NatOw *o, int tex, int lvl, int h, int *zero)
 {
-    const void *vp = (tex > 0 && tex < 255) ? (const void *)ow_tex(tex) : NULL;
+    const void *vp = (tex > 0 && tex < 255) ? (const void *)ow_tex(o, tex) : NULL;
     const void *key = vp ? vp : (const void *)(uintptr_t)(tex + 1);
-    int hit, s = tc_find(key, lvl | (h << 8), &hit), x, y;
+    int hit, s = tc_find(o, key, lvl | (h << 8), &hit), x, y;
     const uint8_t *tp, *cm;
     uint8_t avg;
     if (hit) { *zero = tc_zero[s]; return tc[s].pix; }
@@ -127,12 +156,12 @@ static const uint8_t *front_cached(int tex, int lvl, int h, int *zero)
 }
 
 /* a top tile (tile_cached's pixels and key), the texture's pixels resolved only on a miss */
-static const uint8_t *top_cached(int tex, int lvl)
+static const uint8_t *top_cached(NatOw *o, int tex, int lvl)
 {
-    const void *vp = (tex > 0 && tex < 255) ? (const void *)ow_tex(tex) : NULL;
+    const void *vp = (tex > 0 && tex < 255) ? (const void *)ow_tex(o, tex) : NULL;
     const void *key = vp ? vp : (const void *)(uintptr_t)(tex + 1);
     const uint8_t *tp, *cm = doomo_colormap[lvl];
-    int hit, s = tc_find(key, lvl, &hit), x, y;
+    int hit, s = tc_find(o, key, lvl, &hit), x, y;
     uint8_t avg;
     if (hit) return tc[s].pix;
     tp = vp ? NAT_PIX((const uint8_t *)vp) : NULL;
@@ -201,7 +230,7 @@ static void tile_row(uint8_t *d, const uint8_t *s, int n)
 }
 #endif
 
-static void tile_from_tex(int px, int py, int tex, int lvl, int lift_px, unsigned shadow)
+static void tile_from_tex(NatOw *o, int px, int py, int tex, int lvl, int lift_px, unsigned shadow)
 {
     int y0 = DOOMO_MAX(0, oy - (py - lift_px));
     int y1 = DOOMO_MIN(TILE, oy + oh - (py - lift_px));
@@ -209,13 +238,13 @@ static void tile_from_tex(int px, int py, int tex, int lvl, int lift_px, unsigne
     if (x0 >= x1 || y0 >= y1) return;
 #ifdef NAT_OW_TILE_CACHE
     if (!shadow) {                                /* the usual case: rows from the cache, pixels resolved on a miss */
-        const uint8_t *c = top_cached(tex, DOOMO_CLAMP(lvl, 0, 15));
+        const uint8_t *c = top_cached(o, tex, DOOMO_CLAMP(lvl, 0, 15));
         for (int y = y0; y < y1; ++y)
             tile_row(&nat_fb[(py + y - lift_px) * nat_w + px + x0], c + y * TILE + x0, x1 - x0);
         return;
     }
 #endif
-    const uint8_t *tp = (tex > 0 && tex < 255) ? NAT_PIX(ow_tex(tex)) : NULL;
+    const uint8_t *tp = (tex > 0 && tex < 255) ? NAT_PIX(ow_tex(o, tex)) : NULL;
     const uint8_t *cm = doomo_colormap[DOOMO_CLAMP(lvl, 0, 15)];
     const uint8_t *shade = doomo_colormap[DOOMO_CLAMP(lvl - 4, 0, 15)];
     uint8_t avg = tp ? 0 : texture_avg(tex);
@@ -224,7 +253,7 @@ static void tile_from_tex(int px, int py, int tex, int lvl, int lift_px, unsigne
     int west = (((shadow >> SURFACE_SW) & 3u) + 1) / 2;
     int corner = ((shadow >> SURFACE_NW) & 3u) * 3 / 2;
 #ifdef NAT_OW_TILE_CACHE
-    const uint8_t *cached = tile_cached(tp ? (const void *)ow_tex(tex)
+    const uint8_t *cached = tile_cached(o, tp ? (const void *)ow_tex(o, tex)
                                            : (const void *)(uintptr_t)(tex + 1),
                                         tp, avg, DOOMO_CLAMP(lvl, 0, 15), cm);
 #endif
@@ -254,13 +283,13 @@ static void tile_from_tex(int px, int py, int tex, int lvl, int lift_px, unsigne
  * (the texture frame, the light, the shadow corners), the same pixels as tile_from_tex() with no lift.
  * The platform gives: uint8_t *NAT_OW_GROUND_SLOT(tx, ty, key_a, key_b) (a 16x16 buffer to fill, or NULL when the slot
  * already shows it) and NAT_OW_GROUND_PUT(tx, ty) (the filled buffer to the slot). */
-static void ground_tile(int tx, int ty, int px, int py, int tex, int lvl, unsigned shadow)
+static void ground_tile(NatOw *o, int tx, int ty, int px, int py, int tex, int lvl, unsigned shadow)
 {
     const uint8_t *vp, *tp, *cm, *shade;
     uint8_t *buf, avg;
     int north, west, corner, x, y;
     if (py + TILE <= oy || py >= oy + oh || px + TILE <= ox || px >= ox + ow) return;
-    vp = (tex > 0 && tex < 255) ? ow_tex(tex) : NULL;
+    vp = (tex > 0 && tex < 255) ? ow_tex(o, tex) : NULL;
     lvl = DOOMO_CLAMP(lvl, 0, 15);
     buf = NAT_OW_GROUND_SLOT(tx, ty, vp ? (uint32_t)(uintptr_t)vp : (uint32_t)(tex + 1),
                              (uint32_t)lvl | ((uint32_t)shadow << 8));
@@ -284,14 +313,14 @@ static void ground_tile(int tx, int ty, int px, int py, int tex, int lvl, unsign
 }
 #endif
 
-static void block_front(int px, int py, int tex, int lvl, int h)
+static void block_front(NatOw *o, int px, int py, int tex, int lvl, int h)
 {
     int x, y, xa = DOOMO_MAX(0, ox - px), xb = DOOMO_MIN(TILE, ox + ow - px);
 #ifdef NAT_OW_TILE_CACHE
     if (xa >= xb) return;
     if (h <= TILE) {
         int zero;
-        const uint8_t *c = front_cached(tex, DOOMO_CLAMP(lvl - 4, 1, 15), h, &zero);
+        const uint8_t *c = front_cached(o, tex, DOOMO_CLAMP(lvl - 4, 1, 15), h, &zero);
         for (y = 0; y < h; y++) {
             int sy = py + TILE - h + y;
             if (sy >= oy && sy < oy + oh) tile_row(&nat_fb[sy * nat_w + px + xa], c + y * TILE + xa, xb - xa);
@@ -305,7 +334,7 @@ static void block_front(int px, int py, int tex, int lvl, int h)
         goto contact;
     }
 #endif
-    const uint8_t *tp = (tex > 0 && tex < 255) ? NAT_PIX(ow_tex(tex)) : NULL;
+    const uint8_t *tp = (tex > 0 && tex < 255) ? NAT_PIX(ow_tex(o, tex)) : NULL;
     const uint8_t *cm = doomo_colormap[DOOMO_CLAMP(lvl - 4, 1, 15)];
     uint8_t avg = tp ? 0 : texture_avg(tex);
     if (xa >= xb) return;
@@ -333,7 +362,7 @@ contact:
         }
 }
 
-static void blit_sprite(const DoomoBillboard *b)
+static void blit_sprite(NatOw *o, const DoomoBillboard *b)
 {
     const DoomoImage *img = b->img;
     int scale, w, h, x0, y0, x, y, lvl, sx0, sx1, sy0, sy1;
@@ -407,23 +436,11 @@ static void blit_sprite(const DoomoBillboard *b)
     }
 }
 
-static int16_t order[256];
 
-void plat_overworld(const DoomoOverworldView *v)
+/* the view's rectangle, scroll and light for v, and the cells it shows (t: tx0, ty0, tx1, ty1); 0: nothing to draw */
+static int nat_ow_view(NatOw *o, const DoomoOverworldView *v, int *t)
 {
-    nat_calls[NC_VIEW]++;
-    const DoomoMap *m;
-    int tx0, ty0, tx1, ty1, tx, ty, i, n, si;
-#ifdef NAT_OW_GROUND_LAYER
-    int layer = 0;
-#endif
-    if (!v) return;
-#ifdef NAT_OW_TILE_CACHE
-    tc_now++;
-#endif
-    if (++tex_memo_now == 0) { memset(tex_memo_at, 0, sizeof tex_memo_at); tex_memo_now = 1; }
     OV = v;
-    m = v->map;
     ox = v->vw > 0 ? v->vx : 0;
     oy = v->vh > 0 ? v->vy : 0;
     ow = v->vw > 0 ? v->vw : nat_w;
@@ -432,49 +449,89 @@ void plat_overworld(const DoomoOverworldView *v)
     if (oy < 0) { oh += oy; oy = 0; }
     if (ox + ow > nat_w) ow = nat_w - ox;
     if (oy + oh > nat_h) oh = nat_h - oy;
-    if (ow <= 0 || oh <= 0) return;
+    if (ow <= 0 || oh <= 0) return 0;
     day_level = 5 + DOOMO_CLAMP(v->daylight, 0, 15) * 10 / 15;
-    if (!m) { plat_rect(ox, oy, ow, oh, PAL_RAMP(RAMP_GRASS, 5)); return; }
-
     scrollx = (int)((v->cx >> 16) / UNITS_PER_PX) - ow / 2;
     scrolly = (int)((v->cy >> 16) / UNITS_PER_PX) - oh / 2;
-    tx0 = (scrollx >= 0 ? scrollx / TILE : (scrollx - TILE + 1) / TILE) - 1;
-    ty0 = (scrolly >= 0 ? scrolly / TILE : (scrolly - TILE + 1) / TILE) - 1;
-    tx1 = tx0 + ow / TILE + 3;
-    ty1 = ty0 + oh / TILE + 4;
+    t[0] = (scrollx >= 0 ? scrollx / TILE : (scrollx - TILE + 1) / TILE) - 1;
+    t[1] = (scrolly >= 0 ? scrolly / TILE : (scrolly - TILE + 1) / TILE) - 1;
+    t[2] = t[0] + ow / TILE + 3;
+    t[3] = t[1] + oh / TILE + 4;
+    return 1;
+}
 
-    /* ground */
-    NAT_OW_PROF(0);
-#ifdef NAT_OW_GROUND_LAYER
-    /* on the layer unless a night or tint colours the whole view this frame (then all in the frame, as before) */
-    {
-        int tint = v->tint > TINT_NONE && v->tint < TINT_COUNT ? v->tint : TINT_NONE;
-        layer = !(v->daylight < 8) && !(tint && DOOMO_CLAMP(v->tint_level, 0, 16));
-    }
-    if (layer) NAT_OW_GROUND_BEGIN(ox, oy, ow, oh, scrollx, scrolly);
+/* a new frame for this drawing's memos */
+static void nat_ow_frame(NatOw *o)
+{
+#ifdef NAT_OW_TILE_CACHE
+    tc_now++;
 #endif
-    for (ty = ty0; ty <= ty1; ty++)
-        for (tx = tx0; tx <= tx1; tx++) {
+    if (++tex_memo_now == 0) { memset(tex_memo_at, 0, sizeof tex_memo_at); tex_memo_now = 1; }
+}
+
+/* the ground on the platform's layer this frame: unless a night or tint colours the whole view (then in the frame) */
+static int nat_ow_layer(const DoomoOverworldView *v)
+{
+#ifdef NAT_OW_GROUND_LAYER
+    int tint = v->tint > TINT_NONE && v->tint < TINT_COUNT ? v->tint : TINT_NONE;
+    return !(v->daylight < 8) && !(tint && DOOMO_CLAMP(v->tint_level, 0, 16));
+#else
+    (void)v;
+    return 0;
+#endif
+}
+
+/* the ground: on the layer (the whole view), or in the frame's rows oy .. oy+oh-1 */
+static void nat_ow_ground(NatOw *o, const DoomoOverworldView *v, const int *t, int layer)
+{
+    const DoomoMap *m = v->map;
+    int tx, ty;
+    NAT_OW_PROF(o, 0);
+#ifdef NAT_OW_GROUND_LAYER
+    if (layer) NAT_OW_GROUND_BEGIN(ox, oy, ow, oh, scrollx, scrolly);
+#else
+    (void)layer;
+#endif
+    for (ty = t[1]; ty <= t[3]; ty++) {
+        int py = oy + ty * TILE - scrolly;
+        if (!layer && (py + TILE <= oy || py >= oy + oh)) continue;     /* (a row of another band) */
+        for (tx = t[0]; tx <= t[2]; tx++) {
             const DoomoCell *c = map_cell_safe(m, tx, ty);
-            int px = ox + tx * TILE - scrollx, py = oy + ty * TILE - scrolly;
-            int lvl = cell_level(c);
+            int px = ox + tx * TILE - scrollx;
+            int lvl = cell_level(o, c);
             if (c->wall) {
 #ifdef NAT_OW_GROUND_LAYER
-                if (layer) { ground_tile(tx, ty, px, py, c->floor_tex ? c->floor_tex : TEX_GRASS, lvl - 3, 0); continue; }
+                if (layer) { ground_tile(o, tx, ty, px, py, c->floor_tex ? c->floor_tex : TEX_GRASS, lvl - 3, 0); continue; }
 #endif
-                tile_from_tex(px, py, c->floor_tex ? c->floor_tex : TEX_GRASS, lvl - 3, 0, 0);
+                tile_from_tex(o, px, py, c->floor_tex ? c->floor_tex : TEX_GRASS, lvl - 3, 0, 0);
                 continue;
             }
             if (c->floor_h < 0) lvl -= 3;
             unsigned shadow = c->floor_h > 0 ? 0 :
                 surface_floor_shadow(m, tx, ty, c->floor_h * DOOMO_HEIGHT_STEP);
 #ifdef NAT_OW_GROUND_LAYER
-            if (layer) { ground_tile(tx, ty, px, py, c->floor_tex, lvl, shadow); continue; }
+            if (layer) { ground_tile(o, tx, ty, px, py, c->floor_tex, lvl, shadow); continue; }
 #endif
-            tile_from_tex(px, py, c->floor_tex, lvl, 0, shadow);
+            tile_from_tex(o, px, py, c->floor_tex, lvl, 0, shadow);
         }
+    }
+    NAT_OW_PROF(o, -1);
+}
 
-    NAT_OW_PROF(-1);
+/* The ground when it is in the frame (ground), the raised blocks, the residents and the view's colours, in the frame's
+ * rows y0 .. y1-1 only (the whole view: the view's rows). Two bands drawn by two NatOw at once give the same pixels as
+ * one: each pixel is drawn by the band that holds it, in the same order. */
+static void nat_ow_band(NatOw *o, const DoomoOverworldView *v, int y0, int y1, int ground)
+{
+    const DoomoMap *m = v->map;
+    int t[4], tx, ty, i, n, si;
+    nat_ow_frame(o);
+    if (!m || !nat_ow_view(o, v, t)) return;
+    if (y0 > oy) { int d = y0 - oy; oy += d; oh -= d; scrolly += d; }   /* the same places: oy - scrolly is kept */
+    if (oy + oh > y1) oh = y1 - oy;
+    if (oh <= 0) return;
+    if (ground) nat_ow_ground(o, v, t, 0);
+
     /* sort sprites by feet y */
     n = v->sprites ? DOOMO_MIN(v->sprite_count, 256) : 0;
     for (i = 0; i < n; i++) {
@@ -488,32 +545,36 @@ void plat_overworld(const DoomoOverworldView *v)
 
     /* raised things row by row, sprites interleaved by their feet */
     si = 0;
-    NAT_OW_PROF(2);
-    for (ty = ty0; ty <= ty1; ty++) {
+    NAT_OW_PROF(o, 2);
+    for (ty = t[1]; ty <= t[3]; ty++) {
         int32_t row_bottom = (int32_t)(ty + 1) * DOOMO_CELL_UNITS;
-        for (tx = tx0; tx <= tx1; tx++) {
-            const DoomoCell *c = map_cell_safe(m, tx, ty);
-            int px = ox + tx * TILE - scrollx, py = oy + ty * TILE - scrolly;
-            int lvl = cell_level(c);
-            if (c->wall) {
-                int h = c->ceil_h > c->floor_h ? DOOMO_CLAMP((c->ceil_h - c->floor_h) * 2, 6, 14) : BLOCK_H;
-                block_front(px, py, c->wall, lvl, h);
-                tile_from_tex(px, py, c->floor_tex ? c->floor_tex : c->wall, lvl + 1, h, 0);
-            } else if (c->floor_h > 0) {
-                int lift = DOOMO_MIN(c->floor_h * 2, 8);
-                block_front(px, py, c->floor_tex, lvl, lift);
-                tile_from_tex(px, py, c->floor_tex, lvl + 1, lift, 0);
+        int py = oy + ty * TILE - scrolly;
+        if (py + TILE > oy && py - TILE < oy + oh)    /* (a block reaches at most a tile above its cell) */
+            for (tx = t[0]; tx <= t[2]; tx++) {
+                const DoomoCell *c = map_cell_safe(m, tx, ty);
+                int px = ox + tx * TILE - scrollx;
+                int lvl;
+                if (c->wall) {
+                    int h = c->ceil_h > c->floor_h ? DOOMO_CLAMP((c->ceil_h - c->floor_h) * 2, 6, 14) : BLOCK_H;
+                    lvl = cell_level(o, c);
+                    block_front(o, px, py, c->wall, lvl, h);
+                    tile_from_tex(o, px, py, c->floor_tex ? c->floor_tex : c->wall, lvl + 1, h, 0);
+                } else if (c->floor_h > 0) {
+                    int lift = DOOMO_MIN(c->floor_h * 2, 8);
+                    lvl = cell_level(o, c);
+                    block_front(o, px, py, c->floor_tex, lvl, lift);
+                    tile_from_tex(o, px, py, c->floor_tex, lvl + 1, lift, 0);
+                }
             }
-        }
         while (si < n && (v->sprites[order[si]].y >> 16) < row_bottom) {
-            NAT_OW_PROF(1);
-            blit_sprite(&v->sprites[order[si]]);
-            NAT_OW_PROF(-1);
+            NAT_OW_PROF(o, 1);
+            blit_sprite(o, &v->sprites[order[si]]);
+            NAT_OW_PROF(o, -1);
             si++;
         }
     }
-    NAT_OW_PROF(-1);
-    while (si < n) blit_sprite(&v->sprites[order[si++]]);
+    NAT_OW_PROF(o, -1);
+    while (si < n) blit_sprite(o, &v->sprites[order[si++]]);
 
     /* Uniform night and atmosphere colours, in their original order.
      * Only the world viewport is transformed: HUD/dialogue and other views
@@ -522,17 +583,62 @@ void plat_overworld(const DoomoOverworldView *v)
         int night = v->daylight < 8 ? (8 - v->daylight) * 2 : 0;
         int tint = v->tint > TINT_NONE && v->tint < TINT_COUNT ? v->tint : TINT_NONE;
         int strength = tint ? DOOMO_CLAMP(v->tint_level, 0, 16) : 0;
-        const uint8_t *nm = palette_tint_blend(TINT_NIGHT, night);
-        const uint8_t *tm = palette_tint_blend(tint, strength);
         if (night || strength) {
+            NAT_OW_PROF(o, 3);
+            const uint8_t *nm = palette_tint_blend(TINT_NIGHT, night);
+            const uint8_t *tm = palette_tint_blend(tint, strength);
+            uint8_t map[256];                    /* both steps in one table (the same colours) */
+            typedef uint32_t __attribute__((may_alias)) ow_u32;
             int y, x;
-            for (y = oy; y < oy + oh; y++)
-                for (x = ox; x < ox + ow; x++) {
-                    uint8_t *p = &nat_fb[y * nat_w + x], c = *p;
-                    if (night) c = nm[c];
-                    if (strength) c = tm[c];
-                    *p = c;
+            for (x = 0; x < 256; x++) {
+                uint8_t c = (uint8_t)x;
+                if (night) c = nm[c];
+                if (strength) c = tm[c];
+                map[x] = c;
+            }
+            for (y = oy; y < oy + oh; y++) {
+                uint8_t *p = &nat_fb[y * nat_w + ox], *e = p + ow;
+                while (p < e && ((uintptr_t)p & 3)) { *p = map[*p]; p++; }
+                for (; p + 4 <= e; p += 4) {         /* four pixels a word: the byte order does not matter here */
+                    uint32_t w = *(ow_u32 *)(void *)p;
+                    *(ow_u32 *)(void *)p = (uint32_t)map[w & 255] | (uint32_t)map[(w >> 8) & 255] << 8 |
+                                           (uint32_t)map[(w >> 16) & 255] << 16 | (uint32_t)map[w >> 24] << 24;
                 }
+                while (p < e) { *p = map[*p]; p++; }
+            }
+            NAT_OW_PROF(o, -1);
         }
     }
+}
+
+static NatOw ow_main_ctx;
+#ifdef NAT_OW_TILE_CACHE
+static NatOwTile ow_main_tiles[TC_N] NAT_OW_TILE_CACHE_SECTION;
+#endif
+#ifdef NAT_OW_SPLIT
+/* (a platform option) the bands drawn by the platform: NAT_OW_SPLIT(o, v, ground) calls nat_ow_band() for its rows, o
+ * for the first ones, NatOw of its own for the others (the platform defines it after this file) */
+static void NAT_OW_SPLIT(NatOw *o, const DoomoOverworldView *v, int ground);
+#endif
+
+void plat_overworld(const DoomoOverworldView *v)
+{
+    NatOw *o = &ow_main_ctx;
+    int t[4], layer;
+    nat_calls[NC_VIEW]++;
+    if (!v) return;
+    o->main = 1;
+#ifdef NAT_OW_TILE_CACHE
+    tc = ow_main_tiles;
+#endif
+    nat_ow_frame(o);
+    if (!nat_ow_view(o, v, t)) return;
+    if (!v->map) { plat_rect(ox, oy, ow, oh, PAL_RAMP(RAMP_GRASS, 5)); return; }
+    layer = nat_ow_layer(v);
+    if (layer) nat_ow_ground(o, v, t, 1);              /* (the layer: the whole view first) */
+#ifdef NAT_OW_SPLIT
+    NAT_OW_SPLIT(o, v, !layer);
+#else
+    nat_ow_band(o, v, oy, oy + oh, !layer);
+#endif
 }

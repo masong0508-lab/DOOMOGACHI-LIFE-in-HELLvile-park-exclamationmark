@@ -227,8 +227,20 @@ static int roof_of3(const DoomoMap *M, int cx, int cy)
 
 static void view3d(const DoomoView3D *v);
 
+static unsigned scratch_epoch;
+
+/* pts[] is filled again at each frame of the 3D view: between them, the town's second CPU keeps its tiles there
+ * (views.c), dropped when the epoch moves */
+void *sat_view3d_scratch(unsigned *bytes, unsigned *epoch)
+{
+    *bytes = sizeof pts;
+    *epoch = scratch_epoch;
+    return pts;
+}
+
 void plat_view3d(const DoomoView3D *v)
 {
+    scratch_epoch++;
     SAT_PROF(PF_3D);
     view3d(v);
     SAT_PROF_END;
