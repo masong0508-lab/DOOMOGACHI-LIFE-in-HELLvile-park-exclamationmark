@@ -86,6 +86,10 @@ ifeq ($(SAT_SPLIT_CHECK),1)
 _CCFLAGS += -DSAT_SPLIT_CHECK
 endif
 endif
+# the music on the core's legacy bridge (the four tone channels, plat_tone) instead of the native tier (src/audio_sat.c)
+ifeq ($(SAT_MUSIC_BRIDGE),1)
+_CCFLAGS += -DSAT_MUSIC_BRIDGE
+endif
 # a test build that tries the backup RAM step by step on the text screen before the game (src/save.c)
 ifneq ($(SAT_BKTEST),)
 _CCFLAGS += -DSAT_BKTEST
