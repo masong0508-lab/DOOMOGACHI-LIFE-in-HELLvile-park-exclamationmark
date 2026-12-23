@@ -1213,9 +1213,13 @@ static void build_billboards(void)
     ow_bb_focus(draw_x, draw_y);
     vx0 = draw_x - 640 * OWQ; vx1 = draw_x + 640 * OWQ;
     vy0 = draw_y - 700 * OWQ; vy1 = draw_y + 520 * OWQ;
-#if !defined(DOOMO_PLATFORM_GBA) && !defined(DOOMO_PLATFORM_PS1) && !defined(DOOMO_PLATFORM_DC)
-    /* Native and PS2 use four world units per pixel, including their
-     * wider views. Keep the same generous margins beyond the viewport. */
+#if !defined(DOOMO_PLATFORM_GBA) && (!defined(DOOMO_PLATFORM_PS1) || defined(DOOMO_PLATFORM_SATURN)) && \
+    !defined(DOOMO_PLATFORM_DC)
+    /* Native, PS2 and the Saturn (which builds the core in its PS1 setup
+     * but draws the native top-down town) use four world units per pixel,
+     * including their wider views. Keep the same generous margins beyond
+     * the viewport: with the PS1's, a tree or lamp standing just below the
+     * Saturn's screen lost the top that reaches into it. */
     vx0 = draw_x - DOOMO_MAX(640, plat_screen_w() * 2 + 160) * OWQ;
     vx1 = draw_x + DOOMO_MAX(640, plat_screen_w() * 2 + 160) * OWQ;
     vy0 = draw_y - DOOMO_MAX(700, plat_screen_h() * 2 + 380) * OWQ;
