@@ -555,6 +555,24 @@ draws 32 rows of each flush again on the master alone: 0 mismatches in 4,959 flu
 visit). Yabause: the concert's show 13.5 to 19.5 fps, its results 8 to 10-13, cooking 23 to 24-30, the title 27;
 the 3D Breaches the same as before (their HUD over the 3D view checked by eye).
 
+Picture checks against the native runner (S2, 2026-12-23, `make SAT_SCRIPT=... SAT_PIC=1 SAT_FPS=1`): the build first
+runs `core/build/runner` on the same script at 320x240 with `--frame-hash`, and `tools/script2c.py` turns each `shot`
+into a check of that frame's hash (FNV-1a of the 8bpp frame), until the first command the Saturn cannot follow frame
+for frame (`skip-talk`, `type`, `mouse`, a setup command such as `money`). In such a build the script starts at the
+first frame, a press takes two frames as in the runner, `seed` is played, `plat_entropy()` is the runner's, the music
+runs in the frame on the bridge as the runner's does, and `plat_name()` says NATIVE (the title's corner). At a shot the
+Saturn hashes its own frame, with the town's ground and a room's shell read from NBG1 where the frame is see-through;
+a frame with the 3D view or a full-screen effect (both drawn by the hardware here, by the CPU in the runner) is
+counted apart. A different frame stays on screen for 2.5 s so the harness's shots catch it, and the frame line shows a
+mark a shot (`=` the same, `x` different, `h` the hardware's). Yabause, 2026-12-23: the title (`fp_title`) 8 of 8
+the same, pixel for pixel; `dream` 9 of 9; `story_ch1` 17 of 20 (and the opening fade); `cooking` 11 of 13; `fishing`
+10 of 12; `concert_band` 2 of 7 (a rhythm game: its notes follow its own timing). 57 of 69 in all. The checks found
+two Saturn bugs, both fixed: every figure had lost its dark outline (the portrait's outline scan read its words in
+little-endian order, section 11), and trees and lamps standing just below the screen lost the top that reaches into it
+(the core's town took the PS1's prop margins, appendix A). Still different: in `story_ch1` the pause screen lacks the
+controls hint at the bottom (the hint's timer runs out a little earlier) and two talk frames differ in a few pixels;
+the next step there is a per-row hash for the first different shot, to see where.
+
 Next items, in order: the residents as VDP1 sprites where nothing covers them, then the postfx tints on the 3D view's
 light palettes, then kept backdrops on a second VDP2 layer.
 
@@ -706,6 +724,13 @@ triggers later). The analog stick feeds the existing stick code
 Every other port so far is little-endian (GBA, PS1, PS2, Dreamcast SH4, host).
 The Saturn is big-endian. Anything that reads multi-byte values from bytes
 with a cast breaks silently.
+
+Found by the S2 picture checks (2026-12-23): `core/src/portrait_gfx.c` `scan_transitions()` reads the id canvas four
+pixels a word and took byte b as pixel i + b, so on the Saturn every figure lost its outline and inner contours. The
+words are now byte-swapped on a big-endian build only (`PC_LE32`); the big-endian test `portrait_classic_golden`
+failed before and passes now. Other big-endian failures in `make -C core test-be` were there before this work (packs,
+the story VM, `home_visit_determinism`, `ow_npc_update_exact_trace`, `sim_x4_*`); the whole run takes more than 25
+minutes under QEMU, so run it by file (`TEST_BE_FILTER=test_portrait.c`).
 
 Checklist for S1:
 
@@ -1325,6 +1350,7 @@ Known exceptions, where a Saturn check must come first (`#if defined(DOOMO_PLATF
 | `core/src/input.c` `input_pad()`, `pad_names` | **done 2026-12-22:** `PAD_SATURN` (C = SELECT, Z = R2, no L2), with rows in `core/src/fp_options.c` (`help_controls`, `help_turn`, `help_camera`), `lib_help.c` (the buttons page), `tips.c` (a tip's SELECT says C), `combat_card.c` (`CC_SEL` "C") and `core/native/runner_main.c` (`--pad saturn`). The new pad does not exist in a GBA build (`input.h`), so the GBA's bytes are unchanged; the host tests that loop over every pad cover it | S2 |
 | `core/include/doomo/save_budget.h`, `save.h` | the PS1's card budgets; the Saturn's backup RAM is smaller (section 9) | S8 |
 | `core/include/doomo/talk.h`, `song.h`, `song_ext.h` | sizes picked for the PS1's SPU and RAM; keep them unless S7 measures otherwise | S7 |
+| `core/src/overworld.c` `build_billboards()` | **done 2026-12-23:** the props' prefilter margins. The PS1's suit its 3D town; the Saturn draws the native top-down town at four units a pixel, so it takes the native and PS2 margins (with the PS1's, a tree just below the screen lost its top) | S4 |
 | anything that calls PS1-only platform hooks | none found: the link of S1 has no undefined symbol | - |
 
 The core's own PS1 build compiles the core without `-Werror` (the PS1 configuration has unused-variable warnings),
