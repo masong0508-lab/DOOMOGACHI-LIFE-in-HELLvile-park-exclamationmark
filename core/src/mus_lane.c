@@ -71,7 +71,7 @@ static const uint8_t *var_block(const MusGen *g, uint16_t *mask)
 void mus_gen_enter(MusGen *g, int node, uint32_t pos, int pass, int var)
 {
     const MusNode *n = &g->cv.nodes[node];
-    const uint8_t *pack = g->cv.blob + n->pack_off, *vb;
+    const uint8_t *pack = g->cv.blob + MUS_LE16(n->pack_off), *vb;
     const MusRole *roles = g->cv.roles;
     uint16_t vmask = 0;
     int r, lead = -1, kv = 0;

@@ -41,10 +41,10 @@ static const MusDirEnt *dir_find(int kind_sting, int id)
     const MusBank *b = mus_bank();
     const MusDirEnt *dir;
     int lo, hi, end;
-    if (b->magic != MUS_BANK_MAGIC || id < 0 || id > 255) return NULL;
-    dir = (const MusDirEnt *)(const void *)(BANKB + b->dir_off);
-    lo = kind_sting ? b->n_cues : 0;
-    end = hi = kind_sting ? b->n_cues + b->n_stings : b->n_cues;
+    if (MUS_LE16(b->magic) != MUS_BANK_MAGIC || id < 0 || id > 255) return NULL;
+    dir = (const MusDirEnt *)(const void *)(BANKB + MUS_LE32(b->dir_off));
+    lo = kind_sting ? MUS_LE16(b->n_cues) : 0;
+    end = hi = kind_sting ? MUS_LE16(b->n_cues) + MUS_LE16(b->n_stings) : MUS_LE16(b->n_cues);
     while (lo < hi) {                                     /* sorted by id */
         int mid = (lo + hi) / 2;
         if (dir[mid].id < id) lo = mid + 1;
@@ -58,10 +58,10 @@ static int view(const MusDirEnt *e, int id, MusCueView *out)
     const uint8_t *blob;
     int at;
     if (!e || !out) return 0;
-    blob = BANKB + e->off;
+    blob = BANKB + MUS_LE32(e->off);
     out->blob = blob;
     out->cue = (const MusCue *)(const void *)blob;
-    out->len = e->len;
+    out->len = MUS_LE16(e->len);
     out->id = (uint8_t)id;
     out->kind = (uint8_t)MUS_DIR_KIND(e);
     at = (int)sizeof(MusCue);
@@ -81,10 +81,10 @@ const uint8_t *mus_bank_misc(int i)
 {
     const MusBank *b = mus_bank();
     uint32_t off;
-    if (b->magic != MUS_BANK_MAGIC || i < 0 || i >= MUS_MISC_COUNT || !b->misc_off || b->misc_off + 32u > b->total)
+    if (MUS_LE16(b->magic) != MUS_BANK_MAGIC || i < 0 || i >= MUS_MISC_COUNT || !MUS_LE32(b->misc_off) || MUS_LE32(b->misc_off) + 32u > MUS_LE32(b->total))
         return NULL;
-    off = (uint32_t)mus_rd16(BANKB + b->misc_off + 4 * i) | ((uint32_t)mus_rd16(BANKB + b->misc_off + 4 * i + 2) << 16);
-    return off && off < b->total ? BANKB + off : NULL;
+    off = (uint32_t)mus_rd16(BANKB + MUS_LE32(b->misc_off) + 4 * i) | ((uint32_t)mus_rd16(BANKB + MUS_LE32(b->misc_off) + 4 * i + 2) << 16);
+    return off && off < MUS_LE32(b->total) ? BANKB + off : NULL;
 }
 
 /* the built-in bed instruments (MUS_INST_BED0 + n): chirp, soft noise, tick, hum */
@@ -100,8 +100,8 @@ const MusInst *mus_bank_inst(int i)
     static const MusInst silent = { TIMBRE_PULSE, TIMBRE_PULSE, 0, 255, 0, 255, 0, 8, 0, 0, 0, 0, 0, 16, 0, 0, 0, 0 };
     const MusBank *b = mus_bank();
     if (i >= MUS_INST_BED0 && i < MUS_INST_BED0 + 4) return &bed_inst[i - MUS_INST_BED0];
-    if (b->magic != MUS_BANK_MAGIC || i < 0 || i >= b->n_inst) return &silent;
-    return (const MusInst *)(const void *)(BANKB + b->inst_off) + i;
+    if (MUS_LE16(b->magic) != MUS_BANK_MAGIC || i < 0 || i >= MUS_LE16(b->n_inst)) return &silent;
+    return (const MusInst *)(const void *)(BANKB + MUS_LE32(b->inst_off)) + i;
 }
 
 const MusInst *mus_inst_tab;
@@ -444,7 +444,7 @@ void mus_core_init(void)
     C.b.max_roles = MUS_B_VOICES;
     C.b.deck = 1;
     mus_inst_tab = mus_bank_inst(0);
-    mus_inst_n = mus_bank()->magic == MUS_BANK_MAGIC ? mus_bank()->n_inst : 0;
+    mus_inst_n = MUS_LE16(mus_bank()->magic) == MUS_BANK_MAGIC ? MUS_LE16(mus_bank()->n_inst) : 0;
     mus_intensity_now = 128;
     mus_drv_reset();
     plat_audio_caps(&caps);
@@ -767,7 +767,7 @@ static int sting_start(int id, uint32_t H, int flags)
     if (C.st_live && (prio < C.st_prio || !(flags & STF_REPLACE))) return -1;
     if (DECK_A_ON() && bar_of(H) == C.st_bar) return -1;          /* house rule: <= 1 per bar */
     scale = DECK_A_ON() ? (uint32_t)C.a.cv.cue->bpm * 256u / DOOMO_MAX(cv.cue->bpm, 1) : 256u;
-    S = (H - (sh->hit_units * scale >> 8)) & MUS_POS_MASK;
+    S = (H - (MUS_LE16(sh->hit_units) * scale >> 8)) & MUS_POS_MASK;
     mus_core_b_claim(BM_STING);
     mus_gen_start(&C.b, &cv, 0, mus_rate256(cv.cue->bpm), MGF_ONCE, NULL);
     C.b.scale_q8 = (uint16_t)DOOMO_CLAMP(scale, 64, 1024);
@@ -810,7 +810,7 @@ int music_sting(int sting, int grid, int flags)
     uint32_t H;
     if (!C.inited) mus_core_init();
     if (!mus_bank_sting(sting, &cv)) return -1;
-    H = (lead() + (uint32_t)cv.sting->hit_units) & MUS_POS_MASK;
+    H = (lead() + (uint32_t)MUS_LE16(cv.sting->hit_units)) & MUS_POS_MASK;
     H = grid_at(grid, H);
     return sting_start(sting, H, flags);
 }
@@ -992,7 +992,7 @@ static void quote_at(uint32_t pos)
     int r, voice = -1, i, n, id = C.q_motif - 1, tonic = 60 + (c->key & 15);
     if ((c->flags & (MCF_NO_QUOTES | MCF_EXACT)) || C.st_live || mus_vy.on) return;
     if ((uint16_t)(C.bars - C.q_bar) < 4 || (C.q_motif == C.q_last && (uint16_t)(C.bars - C.q_mbar) < 16)) return;
-    if (!tab || id >= mus_bank()->n_motif || !mus_rd16(tab + 2 * id)) { C.q_motif = 0; return; }
+    if (!tab || id >= MUS_LE16(mus_bank()->n_motif) || !mus_rd16(tab + 2 * id)) { C.q_motif = 0; return; }
     for (r = 0; r < C.a.n_roles; r++)
         if ((C.a.cv.roles[r].flags & RF_QUOTE) && C.a.vmap[r] < MUS_A_VOICES) { voice = C.a.vmap[r]; break; }
     if (voice < 0) return;
@@ -1325,8 +1325,8 @@ int  music_cue_exists(int cue) { MusCueView cv; return mus_bank_cue(cue, &cv); }
 const char *music_cue_name(int cue)
 {
     MusCueView cv;
-    if (!mus_bank_cue(cue, &cv) || !cv.cue->common_len || cv.kind != MDK_LEGACY) return "";
-    return (const char *)cv.blob + cv.cue->common_off;   /* classic: the display name */
+    if (!mus_bank_cue(cue, &cv) || !MUS_LE16(cv.cue->common_len) || cv.kind != MDK_LEGACY) return "";
+    return (const char *)cv.blob + MUS_LE16(cv.cue->common_off);   /* classic: the display name */
 }
 
 uint32_t music_cue_length(int cue)
