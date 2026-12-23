@@ -122,6 +122,8 @@ uint8_t sat_ground_under_xy(int sx, int sy)
     return used ? VRAM_B[((gy + sy) & (GH - 1)) * GW + ((gx + sx) & (GW - 1))] : 0;
 }
 
+int sat_ground_used(void) { return used; }
+
 uint8_t sat_ground_under(const uint8_t *p)
 {
     int off, sx, sy;
