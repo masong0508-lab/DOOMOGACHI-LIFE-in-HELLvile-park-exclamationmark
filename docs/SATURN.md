@@ -601,8 +601,8 @@ core's volume (0 to 15, linear) maps to the SCSP's total level in dB. The music 
 (`plat_weak_music.c`) on the tones. Checked in Yabause with SDL's disk audio driver (`SDL_AUDIODRIVER=disk
 SDL_DISKAUDIOFILE=out.raw sh tools/run_yabause.sh ...`: 44.1 kHz, 16-bit stereo): the title music peaks at about
 -4 dB with no clipping, its strongest frequencies sit on notes (131, 220, 659, 988 Hz), and the Vape Cellar has its
-music and effects. `SAT_FPS=1` shows which of the 10 channels play. Not yet: S7b (the music engine's own voices,
-`plat_voice`), reverb.
+music and effects. `SAT_FPS=1` shows which of the 10 channels play. S7b (below) has since added the music engine's own voices
+(`plat_voice`) and the reverb.
 
 **S7b started (2026-12-23).** The music's clock: the core ran the music driver once per drawn frame (`doomo_frame()`
 calls `audio_tick()`), so the music slowed with the frame rate (90 % at 27 fps, a quarter at the old 8 fps night
@@ -614,8 +614,22 @@ the ticks a second (`mt`): 240 to 248 while the chapters tour draws at 19 to 21 
 sets Jo Engine's DSP room (`JO_COMPILE_WITH_AUDIO_DSP_MODULE`; the studio asks for the room) and sends the four tone
 channels to it at -12 dB (the PS1's SPU reverb is about -15 dB for the room); the waves and effects now end before the
 DSP's ring, the sound RAM's last 16 KB. Not heard yet: Yabause 0.9.15 does not play the SCSP's DSP (Jo Engine's own
-`demo - audio reverb` is dry there too), so it waits for another BIOS-free emulator or a console. Still to come in
-S7b: more music voices than the bridge's four (the engine's deck voices on SCSP slots).
+`demo - audio reverb` is dry there too), so it waits for another BIOS-free emulator or a console.
+
+**S7b, the native tier (2026-12-23), option (a).** `plat_audio_caps()` now says `AT_NATIVE` with `CAP_DRV_IRQ`, as
+the Dreamcast does (`dc/src/musvoice.c`): the core's driver runs 60 Hz control frames on the VBLANK clock and
+`plat_voice()` plays each voice record on its own SCSP channel (Jo Engine channels 10 to 13; 0 to 3 stay the game's
+tones, 4 to 9 the effects, so the babble and the comedy kit no longer cut a note of the music). Kept from the
+records, where the bridge rounded: the pitch to 1/16 semitone (the sample rate of the wave's cycle, from a table of
+2^(i/192); the bridge sent whole Hz), the instruments' own timbres (pulse at 12.5, 25 or 50 % from the duty, saw,
+triangle for the triangle and sine timbres, noise; the bridge played several of them as a 50 % pulse), the volume in
+64 steps (the SCSP's level in dB), and the kit's classic noise sweep, restarted at each hit. S1's mute, duck and tape
+stop are probed every 8 driver ticks, as the Dreamcast does, and applied to every voice. The jukebox's meters keep
+the classic tones (`audio_channel_state`). The core's driver has four voices on every platform (`MUS_DRV_VOICES`),
+so the Saturn plays four music voices too; more would be a change to the core for every port. `make
+SAT_MUSIC_BRIDGE=1` builds the old bridge. Yabause capture: the title music on the same notes as the bridge (a little
+quieter: the triangle and sine instruments are no longer square waves), and the chapter 1 tour with the music on
+channels 10 to 13 at 240 driver ticks a second.
 
 ---
 
