@@ -48,6 +48,8 @@ void plat_begin_frame(void) {
  * speed does not count) in the top left corner, and under it the milliseconds a frame spent in each kind of drawing
  * (the SH-2's free running timer, 32 clocks a tick; a stretch is charged to the innermost kind running) */
 static uint32_t pf_acc[PF_N], pf_ms10[PF_N], pf_out10;
+
+#ifndef SAT_NO_PROF
 static uint8_t pf_stack[8], pf_sp;
 static unsigned pf_mark;
 
@@ -59,6 +61,7 @@ static void pf_charge(void)
 }
 void sat_prof_push(int kind) { pf_charge(); if (pf_sp < 7) pf_stack[++pf_sp] = (uint8_t)kind; }
 void sat_prof_pop(void) { pf_charge(); if (pf_sp) pf_sp--; }
+#endif
 
 static void fps_meter(void)
 {
@@ -214,6 +217,15 @@ static void plat_rect_body(int x, int y, int w, int h, uint8_t color)
 }
 void plat_rect(int x, int y, int w, int h, uint8_t color)
 {
+    /* the rooms draw about 5,000 rects a frame, most of them a pixel or a 2-pixel column: those go straight in */
+    if (w <= 2 && !nat_clip_on && (unsigned)x <= (unsigned)(nat_w - 2) && (unsigned)y < (unsigned)nat_h &&
+        h > 0 && y + h <= nat_h && w > 0) {
+        uint8_t *p = &nat_fb[y * nat_w + x];
+        RC_COUNT(0, w * h);
+        if (w == 1) for (; h; h--, p += nat_w) *p = color;
+        else for (; h; h--, p += nat_w) { p[0] = color; p[1] = color; }
+        return;
+    }
     SAT_PROF(PF_RECT);
     plat_rect_body(x, y, w, h, color);
     SAT_PROF_END;
