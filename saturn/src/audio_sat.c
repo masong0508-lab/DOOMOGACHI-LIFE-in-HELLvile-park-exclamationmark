@@ -13,9 +13,9 @@
  * resident at their offset (jo_sound .resident = offset + 1), so nothing is copied when they play. The sound RAM takes
  * 16-bit writes.
  *
- * S7b: the music driver runs on the VBLANK interrupt (the music clock below), and plat_reverb() puts the four tone
- * channels through the SCSP's DSP reverb (Jo Engine's audio DSP module), as the PS1 puts its tone voices through the
- * SPU's. */
+ * S7b: the music driver runs on the VBLANK interrupt (the music clock below) and plays its voices on channels 10 to
+ * 13 (plat_voice, the native tier), and plat_reverb() puts the tone and music channels through the SCSP's DSP reverb
+ * (Jo Engine's audio DSP module), as the PS1 puts its tone voices through the SPU's. */
 #include <jo/jo.h>
 #include "sat.h"
 #include "doomo/doomo.h"
@@ -157,10 +157,19 @@ void plat_audio_caps(DoomoAudioCaps *out)
 {
     if (!out) return;
     memset(out, 0, sizeof(*out));
-    out->tier = AT_BRIDGE;
+#ifdef SAT_MUSIC_BRIDGE
+    out->tier = AT_BRIDGE;                     /* the core's four tones through plat_tone() */
+#else
+    out->tier = AT_NATIVE;                     /* plat_voice() below (S7b) */
+    out->soft_voices = 4;
+#endif
     out->flags = CAP_DRV_IRQ;
     music_ready = 1;
 }
+
+#ifndef SAT_MUSIC_BRIDGE
+static void music_sync(void);
+#endif
 
 static void music_vblank(void)
 {
@@ -168,6 +177,9 @@ static void music_vblank(void)
     music_acc += 240u;
     while (music_acc >= music_fields) {
         music_acc -= music_fields;
+#ifndef SAT_MUSIC_BRIDGE
+        if (!(music_mt & 7u)) music_sync();
+#endif
         mus_drv_tick();
         music_mt++;
         if (mus_drv_take_frame() || ++music_n >= 8) {
@@ -176,6 +188,165 @@ static void music_vblank(void)
         }
     }
 }
+
+/* ---- the music engine's own voices (S7b): the native tier ----------------------------------------------------------
+ * plat_audio_caps() says AT_NATIVE with the IRQ driver, as the Dreamcast's mixer does (dc/src/musvoice.c): the core's
+ * driver then runs 60 Hz control frames on the VBLANK clock above and hands each changed voice record to plat_voice(),
+ * which plays it on its own SCSP channel (10 to 13), apart from the game's four tone channels (0 to 3: the babble, the
+ * comedy kit and the other plat_tone() users no longer cut the music's notes). What the bridge rounded is kept: the
+ * pitch to 1/16 semitone (the bridge sent whole Hz: up to 30 cents off in the bass), the pulse's duty from the
+ * instrument (12.5, 25 or 50 %), the volume in 64 steps. Kit hits and the noise timbres play the classic noise sweep, as
+ * on the bridge. S1's mute, duck and tape stop (audio_fx.c) are asked once per 8 driver ticks (a probe, as the
+ * Dreamcast does) and applied to every voice. SAT_MUSIC_BRIDGE=1 (make) keeps the old bridge. */
+#ifndef SAT_MUSIC_BRIDGE
+#include "../../core/src/mus_int.h"           /* MUS_INST, mus_kit_classic */
+#include "../../core/src/audio_int.h"         /* audio_fx_music */
+
+#define MUS_CH0  10
+#define MUS_N    4
+
+static const uint32_t p2_192[192] = {       /* 2^(i / 192) x 65536 */
+    65536, 65773, 66011, 66250, 66489, 66730, 66971, 67213, 67456, 67700, 67945, 68191,
+    68438, 68685, 68933, 69183, 69433, 69684, 69936, 70189, 70443, 70698, 70953, 71210,
+    71468, 71726, 71985, 72246, 72507, 72769, 73032, 73297, 73562, 73828, 74095, 74363,
+    74632, 74902, 75172, 75444, 75717, 75991, 76266, 76542, 76819, 77096, 77375, 77655,
+    77936, 78218, 78501, 78785, 79069, 79355, 79642, 79930, 80220, 80510, 80801, 81093,
+    81386, 81681, 81976, 82273, 82570, 82869, 83169, 83469, 83771, 84074, 84378, 84683,
+    84990, 85297, 85606, 85915, 86226, 86538, 86851, 87165, 87480, 87796, 88114, 88433,
+    88752, 89073, 89396, 89719, 90043, 90369, 90696, 91024, 91353, 91684, 92015, 92348,
+    92682, 93017, 93354, 93691, 94030, 94370, 94711, 95054, 95398, 95743, 96089, 96436,
+    96785, 97135, 97487, 97839, 98193, 98548, 98905, 99262, 99621, 99982, 100343, 100706,
+    101070, 101436, 101803, 102171, 102540, 102911, 103283, 103657, 104032, 104408, 104786, 105165,
+    105545, 105927, 106310, 106694, 107080, 107468, 107856, 108246, 108638, 109031, 109425, 109821,
+    110218, 110617, 111017, 111418, 111821, 112226, 112631, 113039, 113448, 113858, 114270, 114683,
+    115098, 115514, 115932, 116351, 116772, 117194, 117618, 118043, 118470, 118899, 119329, 119760,
+    120194, 120628, 121065, 121502, 121942, 122383, 122825, 123270, 123715, 124163, 124612, 125063,
+    125515, 125969, 126425, 126882, 127341, 127801, 128263, 128727, 129193, 129660, 130129, 130600,
+};
+static const uint8_t vol127_of63[64] = { 0, 79, 87, 92, 95, 98, 100, 102, 103, 104, 106, 107, 108, 109, 110, 110, 111, 112, 112, 113, 114, 114, 115, 115, 116, 116, 117, 117, 118, 118, 118, 119, 119, 120, 120, 120, 121, 121, 121, 121, 122, 122, 122, 123, 123, 123, 123, 124, 124, 124, 124, 125, 125, 125, 125, 125, 126, 126, 126, 126, 126, 127, 127, 127 };
+
+static DoomoVoice mvoice[MUS_N];
+static struct { uint8_t on, wave, len, vol; uint32_t rate; } mch[MUS_N];
+static int mus_bus = 255, mus_tape;            /* S1: the bus gain (255 = full), the tape stop in 1/16 semitones */
+
+/* the sample rate of a wave cycle of 256 >> l samples at pitch p (1/16 semitones above C0) */
+static uint32_t rate_of(int32_t p, int l)
+{
+    uint32_t oct, f256_q4;
+    if (p < 0) p = 0;
+    if (p > 192 * 10 - 1) p = 192 * 10 - 1;
+    oct = (uint32_t)p / 192u;
+    f256_q4 = (uint32_t)((4186009ull * p2_192[p % 192]) >> 16) * 16u / 1000u;   /* C8 = C0 x 256 = 4186.009 Hz */
+    return (uint32_t)(((uint64_t)f256_q4 << oct) >> (4 + l));
+}
+
+static void voice_out(int i, int restart)
+{
+    const DoomoVoice *v = &mvoice[i];
+    unsigned char c = (unsigned char)(MUS_CH0 + i);
+    uint32_t rate;
+    int w = WAVE_PULSE50, l = 0, vol = v->vol_l & 63;
+    vol = (vol * mus_bus + 127) / 255;
+    if (!v->pitch16 || (v->flags & DVF_CUT) || !vol) {
+        if (mch[i].on) jo_audio_stop_channel(c);
+        mch[i].on = 0;
+        return;
+    }
+    if (v->inst >= MUS_INST_KIT0) {
+        const MusKitHit *d = &mus_kit_classic[v->pitch16 & 7];
+        int t = v->tparam;
+        uint32_t f = (t >= d->ticks_sweep || d->ticks_sweep == 0) ? d->f1 :
+                     (uint32_t)(d->f0 + ((int32_t)d->f1 - d->f0) * t / d->ticks_sweep);
+        w = WAVE_NOISE;
+        rate = f * 4u;
+        restart |= (v->flags & DVF_KEYON) != 0;          /* every hit sounds the same */
+    } else {
+        int32_t p = (int32_t)v->pitch16 - mus_tape;
+        switch (MUS_INST(v->inst)->timbre) {
+        case TIMBRE_PULSE: case TIMBRE_PWM: {
+            int d = v->tparam ? v->tparam : 4;              /* in 32nds; 0: the bridge's 12.5 % */
+            if (d > 16) d = 32 - d;
+            w = d <= 5 ? WAVE_PULSE12 : d <= 11 ? WAVE_PULSE25 : WAVE_PULSE50;
+            break;
+        }
+        case TIMBRE_SAW: case TIMBRE_SYNC_SAW: w = WAVE_SAW; break;
+        case TIMBRE_TRI: case TIMBRE_TRI4: case TIMBRE_SINE: w = WAVE_TRIANGLE; break;
+        case TIMBRE_NOISE15: case TIMBRE_NOISE7: w = WAVE_NOISE; break;
+        default: break;
+        }
+        if (w == WAVE_NOISE) {
+            rate = (uint32_t)audio_int_hz(p) * 4u;
+            restart |= (v->flags & DVF_KEYON) != 0;
+        } else {
+            while (l < N_LEN - 1 && rate_of(p, l) > 88200u) l++;
+            rate = rate_of(p, l);
+        }
+    }
+    if (rate < 1378u) rate = 1378u;
+    if (rate > 88200u) rate = 88200u;
+    if (restart || !mch[i].on || mch[i].wave != w || mch[i].len != l) {
+        jo_sound *s = &wave[w][w == WAVE_NOISE ? 0 : l];
+        if (mch[i].on) jo_audio_stop_channel(c);
+        s->sample_rate = rate;
+        s->volume = vol127_of63[vol];
+        s->reverb = tone_send;
+        jo_audio_play_sound_loop_on_channel(s, c);
+        mch[i].on = 1;
+        mch[i].wave = (uint8_t)w;
+        mch[i].len = (uint8_t)l;
+    } else {
+        if (mch[i].rate != rate) jo_audio_set_channel_sample_rate(c, rate);
+        if (mch[i].vol != vol) jo_audio_set_channel_volume(c, vol127_of63[vol]);
+    }
+    mch[i].rate = rate;
+    mch[i].vol = (uint8_t)vol;
+}
+
+/* (the music interrupt) a changed record of voice 0..3 */
+void plat_voice(int voice, const DoomoVoice *v)
+{
+    if (voice < 0 || voice >= MUS_N || !v) return;
+    mus_bridge_tone(v, &mus_bridge_tones[voice]);        /* the jukebox's meters read the classic tone */
+    mvoice[voice] = *v;
+    if (ready) voice_out(voice, 0);
+}
+
+/* S1's state, as the bridge's flush would apply it (the Dreamcast's probe): once per 8 driver ticks */
+static void music_sync(void)
+{
+    uint16_t f = 60000;
+    int v = 256, bus, tape = 0, i;
+    audio_fx_music(0, &f, &v);
+    bus = v > 255 ? 255 : v;
+    if (f && f < 60000) {                                  /* 192 log2(60000 / f), from the table */
+        uint32_t r = 60000u * 65536u / f;                  /* 2^(tape / 192) x 65536 */
+        while (r >= 131072u) { r >>= 1; tape += 192; }
+        for (i = 191; i > 0 && p2_192[i] > r; i--) {}
+        tape += i;
+    }
+    if (bus == mus_bus && tape == mus_tape) return;
+    mus_bus = bus;
+    mus_tape = tape;
+    for (i = 0; i < MUS_N; i++) voice_out(i, 0);
+}
+
+/* the jukebox's meters (core/src/audio_seq.c has a weak alias): the classic tone of voice c through S1's gains */
+void audio_channel_state(int c, DoomoToneState *out)
+{
+    const DoomoToneState *t;
+    uint16_t f;
+    int v;
+    if (!out) return;
+    if (c < 0 || c >= 4) { memset(out, 0, sizeof(*out)); return; }
+    t = &mus_bridge_tones[c];
+    f = t->freq;
+    v = t->vol;
+    audio_fx_music(c, &f, &v);
+    out->freq = v ? f : 0;
+    out->vol = (uint8_t)v;
+    out->wave = t->wave;
+}
+#endif
 
 void sat_music_clock_start(void)
 {
@@ -258,17 +429,21 @@ void plat_reverb(int mode)
     }
     for (c = 0; c < TONE_CH; c++)
         if (ch[c].on) jo_audio_set_channel_reverb((unsigned char)c, tone_send);
+#ifndef SAT_MUSIC_BRIDGE
+    for (c = 0; c < MUS_N; c++)
+        if (mch[c].on) jo_audio_set_channel_reverb((unsigned char)(MUS_CH0 + c), tone_send);
+#endif
     plat_irq_restore(sv);
 }
 
 #ifdef SAT_SHOW_FPS
 unsigned sat_music_mt(void) { return music_mt; }
 
-/* the test build's frame line: which of the 10 channels play */
+/* the test build's frame line: which of the 14 channels play (0-3 tones, 4-9 effects, 10-13 music) */
 unsigned sat_audio_channels_on(void)
 {
     unsigned m = 0, k;
-    for (k = 0; k < TONE_CH + SFX_COUNT_CH; k++)
+    for (k = 0; k < JO_SOUND_MAX_CHANNEL; k++)
         if (jo_audio_is_channel_playing((unsigned char)k)) m |= 1u << k;
     return m;
 }
