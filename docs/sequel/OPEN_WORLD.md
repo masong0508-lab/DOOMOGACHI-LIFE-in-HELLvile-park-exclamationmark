@@ -410,6 +410,17 @@ ranges and the districts they stream.
 | GBA (mGBA harness, ten town legs and ten Ferry Lane / East Fields legs, after the terrain merge) | 29.5-30.1 drawn fps on most legs; 28.4 on the Market Row leg where the household's first landform finishes building (the terrain stream's build alone: 29.5 there) and 28.9 on the lane into Ferry Lane (alone: 30.0). On the GBA the crowd updates at 15 Hz (drawn every frame) and the verges and the residents' shadows are left out. Flicker suite: avenue, high street and promenade standing 0 blinks, 0 toggles. | EWRAM `.bss` +1,672 B (the crowd's poses, places and shrink scratch use the core's scene scratch, 3.6 KB, while the field runs); ROM 10.3 MB (+4.4 MB: the premade pose blob) of 32 MB |
 | PS1 (PCSX-Redux, default disc) | Town walks 30.00 on every leg; pinned 13:00: one leg 29.95; pinned rain: 30.00 (before the terrain merge). After it: town walks 30.00 on every leg; `test_card.py` 38 boots passed | 737 KB left below the stack top (roster and gene tables linked) |
 | PS2 GS (host GS previews) | every view within 12,000 triangles (largest 10,033 on a hilly seed) | atlas 128x64 |
+
+**Into main (December 22, 2026).** With the hills, the livelier town and the console extras
+together, the GBA pocket-loupe spot (the walk east of the avenue) drew 26.7 fps, so three
+GBA speed-ups came with the merge, each drawing the same picture: the lawn's rows are filled by
+four-word store-multiples from fast memory (not one DMA a row), grass tufts are picked without a
+library division a cell, and each town row visits only its own buildings and props (and only
+scans for deck rails and hill blocks on rows that have them). The landform's hash for the log
+is folded a few rows at a time in the wait before a flip (it was one 8 ms frame when the hills
+finished building mid-walk), and on the GBA a window shift stages two rows a frame (one when
+only the landform changed). The spot now draws 29.7 fps (main alone: 29.0), Riley's lab path
+30.0; all 100 GBA Hoof journeys pass.
 | Dreamcast PVR (Flycast) | walk-speed gate passes; town walks at 08:00, noon, dusk, night, rain and mist held 0 ticks over 33.3 ms before the terrain merge; after it one tick over in each walk (34.5 ms at the first landform build; the terrain stream's build alone: 37.1 ms there) | mesh BSS 3,663,590 of 3,670,016 B; largest district 5,122 triangles on a hilly seed (cap 5,200); the kit builds in eight steps, props and woods on their own |
 
 Open: the GBA legs under 30.0 (worst where the first landform finishes); the Dreamcast's tick at the first landform build;

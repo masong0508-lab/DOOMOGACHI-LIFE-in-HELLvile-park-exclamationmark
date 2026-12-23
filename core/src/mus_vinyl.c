@@ -35,7 +35,7 @@ int mus_vinyl_get(int pattern, MusVinylView *out)
     unsigned o;
     int i;
     uint32_t len = 0;
-    if (pattern <= 0 || !tab || pattern >= mus_bank()->n_vinyl || !(o = mus_rd16(tab + 2 * pattern))) return 0;
+    if (pattern <= 0 || !tab || pattern >= MUS_LE16(mus_bank()->n_vinyl) || !(o = mus_rd16(tab + 2 * pattern))) return 0;
     p = tab + o;
     if (!p[0]) return 0;                                  /* CRACKLE: a toggle, no segments */
     out->seg = p + 4;

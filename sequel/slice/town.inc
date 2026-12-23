@@ -591,6 +591,7 @@ int hoof_town_relief(int x, int y)
     if (!terrain_seed || !terrain_ready || x < 0 || y < 0 || x >= HOOF_TOWN_W * HOOF_TOWN_CELL || y >= HOOF_TOWN_H * HOOF_TOWN_CELL)
         return 0;
     int cx = x >> 6, cy = y >> 6, fx = x & 63, fy = y & 63;
+    if (!(fx | fy)) return relief[cy][cx];   /* a cell corner (the window's heights): exact */
     int a = relief[cy][cx], b = relief[cy][cx + 1], c = relief[cy + 1][cx], d = relief[cy + 1][cx + 1];
     if (!(a | b | c | d)) return 0;
     return ((a * (64 - fx) + b * fx) * (64 - fy) + (c * (64 - fx) + d * fx) * fy) >> 12;   /* all >= 0 */
@@ -603,11 +604,22 @@ int hoof_town_corner_relief(int c, int r)
     return relief[r][c];
 }
 
+int hoof_town_height_hash_step(uint32_t *hash, int *row, int rows)
+{
+    if (*row <= 0) { *row = 0; *hash = 2166136261u ^ terrain_seed; }
+    uint32_t h = *hash;
+    for (int cy = *row; cy < RELIEF_H && cy < *row + rows; ++cy)
+        for (int cx = 0; cx < RELIEF_W; ++cx) h = (h ^ (uint8_t)relief[cy][cx]) * 16777619u;
+    *hash = h;
+    *row = *row + rows < RELIEF_H ? *row + rows : RELIEF_H;
+    return *row >= RELIEF_H;
+}
+
 uint32_t hoof_town_height_hash(void)
 {
-    if (terrain_seed && build_row >= RELIEF_H) return built_hash;
-    uint32_t h = 2166136261u ^ terrain_seed;
-    for (int cy = 0; cy < RELIEF_H; ++cy)
-        for (int cx = 0; cx < RELIEF_W; ++cx) h = (h ^ (uint8_t)relief[cy][cx]) * 16777619u;
+    if (terrain_seed && build_row >= RELIEF_H) return built_hash;   /* folded in as it was built */
+    uint32_t h;
+    int row = 0;
+    hoof_town_height_hash_step(&h, &row, RELIEF_H);
     return h;
 }

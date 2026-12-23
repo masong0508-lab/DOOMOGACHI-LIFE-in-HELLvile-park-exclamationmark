@@ -459,8 +459,124 @@ for the stack) and copied a row at a time in words; `core/native/overworld.c` ga
 skip the 64-bit sampling, and the raised block fronts find their texture row once a row instead of once a pixel.
 Yabause: HaHaland's plaza went from 6.5 to 13.5 fps (ground 67 to 26 ms, residents 37 to 23 ms, blocks 53 to 14 ms).
 
-Next items, in order: the town on the VDP2 (S4: a scrolling tile layer for the ground, which is still the largest
-part), then both CPUs on what is left of the 2D drawing, then the postfx tints on the 3D view's light palettes, then kept backdrops on a second VDP2 layer.
+The town's ground on the VDP2 (2026-12-22, S4 first step, `saturn/src/ground.c`): NBG1 is a second 512x512 bitmap of
+256 colours in VRAM bank B, under the frame buffer (priority 3 against 6) and in the same palette. Each 16x16 ground
+tile has a fixed place in it (the bitmap wraps) and is redrawn only when what it shows changes; NBG1's scroll follows
+the camera (and the postfx shake and zoom). The frame keeps index 0 (see-through) over the ground; a pixel darkened
+over it (a resident's shadow, a block's contact line, a dimmed panel) reads the ground's colour from the VRAM first.
+`core/native/overworld.c` gained this as an option (`NAT_OW_GROUND_LAYER`, off elsewhere). A night or a tint over the
+whole view still draws the ground in the frame, as before. Jo Engine's frame buffer has no call for a second bitmap,
+so `ground.c` writes NBG1's registers in a VBLANK callback (after Jo Engine's own register copy). Yabause: HaHaland
+13.5 to 17 fps (ground 26 to 8.5 ms), and walking around the town shows no seams. `saturn.ld` now keeps 24 KB of stack
+under the high work RAM's end (with 16 KB the disc loader hung): big buffers go to `.sat_lwbss`.
+
+Script builds (2026-12-23): `make -C saturn SAT_SCRIPT=../core/tests/scripts/story_ch1.txt SAT_FPS=1` plays a runner
+script's buttons and scene commands frame by frame (`tools/script2c.py`, `src/main.c`), the script's line shown by
+the frame rate. In Yabause, `story_ch1.txt` plays to its end (the Mayor, the pause panel and quest log, the plaza, the
+Giggling Fog), and `story_chapters.txt` shows chapter 2's vapour, chapter 3's invaded town and nest, chapter 4's
+Hellvile and the festival at night, all with no cartridge. The high work RAM's free room under the stacks hung the
+disc loader twice (at about 28 KB); the art cache's sky buffer moved to `.sat_lwbss` and the loader's buffer is now
+16 KB, and `saturn.ld` keeps 47 KB free.
+
+The town's raised blocks (2026-12-23, same picture): the block fronts and the unshadowed tops come from the same lit
+tile cache as the ground (a miss reads the texture then), the contact line is kept with the front, and each texture's
+frame is looked up once a frame. The cache's slot was the texture's address modulo the slot count, and the frames are
+4 KB apart, so most of them fell in three slots and were rebuilt every frame: a multiply now mixes the address and a
+key has two slots (the older one is refilled). Rows at frame offsets 1 to 3 are copied as shifted words, not bytes.
+Yabause: HaHaland 17 to 20.6 fps.
+
+Both CPUs on the town (2026-12-23, same picture): `core/native/overworld.c` keeps a drawing's state in a `NatOw` and
+draws in bands of rows (`nat_ow_band()`: the ground when it is in the frame, the raised blocks, the residents and the
+night or tint colours), so two drawings can run at once; the PC draws one band, and its frames hash the same as before
+(`story_ch1.txt`, `story_chapters.txt`). `saturn/src/views.c` turns on Jo Engine's slave CPU
+(`JO_COMPILE_WITH_DUAL_CPU_MODULE`) and gives it the view's bottom rows with `jo_core_split_rows()`. Before the split
+the master decodes every texture and resident frame of the view, and both bands then only read the art cache
+(`sat_art_peek()`). The slave's state and its own 48 tiles live in the 3D view's quad buffer (filled again at each 3D
+frame, so they are cleared when the 3D view has drawn), and the disc loader's 16 KB buffer moved there too (the slave
+module took 8 KB of the high work RAM). Jo Engine's split times each band with the 16-bit free running timer, which
+wraps at 78 ms: the first night frame (empty caches) wrapped, read as fast, and the slave kept 9 rows in 10; the bands
+are now timed past the wrap (the VBLANK count gives the wraps) and the split is set from those times. The night colours
+are one table, four pixels a word. `make SAT_FPS=1 SAT_SPLIT_CHECK=1` redraws 48 rows a frame on the master alone and
+compares: 0 differences in 5,740 frames of the two story scripts. Yabause: HaHaland 20.6 to 27.5 fps; the festival at
+night 8.4 to 20.3 fps; the Vape Cellar's 3D view as before (21 to 22 fps).
+
+A run of 16 more runner scripts in Yabause (2026-12-23: the house, the concert, the studio, the pet, cooking,
+fishing, two minigames, two breaches, the epilogue, the jukebox, the creator, the dream, the towers, the invasion):
+all play but one. The Plushie Factory's view listed 525 quads (2,100 points) and stopped on Jo Engine's error screen
+(`jo_3d_draw_polygons`: too many vertices, max 2040; a release build would have drawn garbage): `view3d_jo.c` now
+draws its quads in meshes of 128 with their points numbered in the mesh, and Jo Engine sorts the whole frame's
+polygons together, so the order is the same. (`life_pet` names its egg with the runner's `type` command, which
+`script2c.py` skips: the Saturn run waits at the name keyboard.) Then the S5 check: all seven breach scripts (`levels2_cathedral`,
+`_cloud_nine` with the Lord Vapula fight, `_graveyard`, `_underbelly`, `_vape_cellar`, `_sewers`, `_factory`) and the
+combat scripts (`action_arena`, `action_combat`, `action_workshop`, `levels_arena`, `levels_breach` with the
+third-person camera) play in Yabause with no cartridge, at 13 to 26 fps.
+
+The 3D view on both CPUs (2026-12-23): the slave CPU transforms the second half of the meshes
+(`jo_3d_slave_begin()`, `jo_core_exec_on_slave()`, `jo_3d_slave_mesh_draw()`) while the master transforms the first;
+Jo Engine's 3D tables are sized for meshes of 512 points on each CPU and 480 slave commands
+(`JO_3D_MAX_VERTICES`, `JO_3D_SLAVE_MAX_VERTICES`, `JO_3D_SLAVE_MAX_COMMANDS`), which keeps the high work RAM's room
+for the stacks. Each texture is looked up once a frame (the cache was searched one entry at a time for every quad) and
+the light-to-palette step is a table. The Plushie Factory: Jo Engine's part 19 to 14 ms, the quad list 23 to 14 ms,
+11-14 to 13-21 fps.
+
+Slow 2D screens (2026-12-23, `SAT_FPS=1` now also counts rects, shades, checkers and lines a second; `SAT_FPS=2`
+shows the frame rate without the profile's timers, which cost about 100 cycles a call): the concert's results fill
+about five screens of rects a frame (1,150 rects) and the house's rooms draw about 5,200 rects a frame, most of them a
+pixel or a 2-pixel column (`core/src/room_ref.c`, the reference room drawer). Rect rows are now filled in place (words
+between the ends; small rects go straight in) and shades map four pixels a word away from the town: the concert's
+results 7.5 to 8.1 fps, the rooms about 8 to 9-10 fps. The rest of the rooms' time is the drawer itself (core code
+in the scene overlay, compiled for size; at `-O2` its overlay group no longer fits the low work RAM).
+
+Rooms on NBG1 (S6b, first step, 2026-12-23): most of a room's rects are its shell (the background, the roof, the
+walls, the floor and the lip), which reads no clock. `room_ref.c` now hashes everything the shell reads (the view's
+place, size, turn and paints, the light's lamps, the backdrop and the roof) and asks `plat_room_shell_begin` whether
+the platform already shows it; the weak default answers no, so every other platform draws as before (the PC's frame
+hashes of `home_rooms`, `home_editor`, `home_haunt` and `home_flats` are unchanged). The Saturn (`ground.c`) copies the
+shell from the frame to the top left of the town's second VDP2 bitmap the frame it is drawn, then keeps the viewport
+see-through (index 0) while the hash and the viewport stay the same; shades over it read the bitmap, as over the
+town's ground. The bitmap is copied only while NBG1 is not on screen, and the town forgets its slots when the room
+took the bitmap. `make SAT_FPS=1 SAT_SPLIT_CHECK=1` draws a kept shell again and compares it with the bitmap: 0
+differing pixels in 1,623 views (`home_visit`, `home_editor`, `home_rooms`: roofs, turns, the editor, Towers 7B, the
+open park plot). Yabause: Nana Puddin's room 6.5 to 30 fps, the editor's park plot 7.5 to 30, Towers 7B 27. A room
+still draws its shell in the frame on the frames it changes (a lamp, a paint, a turn, a pan, the hour's light).
+
+The 2D draw list on both CPUs (S9, 2026-12-23, `saturn/src/plat_saturn.c`): every 2D call (rect, shade, checker,
+line, text, its outline pass, image, scaled image) now draws inside an explicit clip window, so the same call can be
+drawn again inside a band of rows. The calls of a frame are recorded, 32 bytes each, with their clip window, a text's
+string copied and an image's pixels resolved through the art cache by the master as it records, in the 3D view's quad
+buffer after the town's slave tiles (`sat_ow_slave_bytes`: 15,856 bytes are left, about 490 calls, with a flush when it fills).
+At a flush both CPUs draw the whole list, each in its own rows (`jo_core_split_rows`, one split per flush of the frame,
+balanced as Jo Engine does): every call only touches pixels inside its band, so the frame is the one a single CPU
+draws in order. A flush comes before the town and the 3D view (both hold the list off while they draw: they draw
+straight into the frame, and the 3D view fills the quad buffer), a room's kept shell, a scene's code being loaded and
+the end of the frame; `plat_clear` drops what is listed. If the art cache dropped a listed frame (more art than the
+arena holds), the master draws that list alone and resolves every image again. `make SAT_FPS=1 SAT_SPLIT_CHECK=1`
+draws 32 rows of each flush again on the master alone: 0 mismatches in 4,959 flushes (concert, cooking, the house
+visit). Yabause: the concert's show 13.5 to 19.5 fps, its results 8 to 10-13, cooking 23 to 24-30, the title 27;
+the 3D Breaches the same as before (their HUD over the 3D view checked by eye).
+
+Picture checks against the native runner (S2, 2026-12-23, `make SAT_SCRIPT=... SAT_PIC=1 SAT_FPS=1`): the build first
+runs `core/build/runner` on the same script at 320x240 with `--frame-hash`, and `tools/script2c.py` turns each `shot`
+into a check of that frame's hash (FNV-1a of the 8bpp frame), until the first command the Saturn cannot follow frame
+for frame (`skip-talk`, `type`, `mouse`, a setup command such as `money`). In such a build the script starts at the
+first frame, a press takes two frames as in the runner, `seed` is played, `plat_entropy()` is the runner's, the music
+runs in the frame on the bridge as the runner's does, and `plat_name()` says NATIVE (the title's corner). At a shot the
+Saturn hashes its own frame, with the town's ground and a room's shell read from NBG1 where the frame is see-through;
+a frame with the 3D view or a full-screen effect (both drawn by the hardware here, by the CPU in the runner) is
+counted apart. A different frame stays on screen for 2.5 s so the harness's shots catch it, and the frame line shows a
+mark a shot (`=` the same, `x` different, `h` the hardware's). Yabause, 2026-12-23: the title (`fp_title`) 8 of 8
+the same, pixel for pixel; `dream` 9 of 9; `story_ch1` 17 of 20 (and the opening fade); `cooking` 11 of 13; `fishing`
+10 of 12; `concert_band` 2 of 7 (a rhythm game: its notes follow its own timing). 57 of 69 in all. The checks found
+two Saturn bugs, both fixed: every figure had lost its dark outline (the portrait's outline scan read its words in
+little-endian order, section 11), and trees and lamps standing just below the screen lost the top that reaches into it
+(the core's town took the PS1's prop margins, appendix A). Still different: in `story_ch1` the pause screen lacks the
+controls hint at the bottom (the hint's timer runs out a little earlier) and two talk frames differ in a few pixels.
+The likely cause is the portrait cache, not the drawing: the Saturn keeps the PS1's 48 cache blocks (`PC_BLOCKS`,
+`core/src/portrait.c`; the runner has 96) and runs no idle-time portrait slices, so a talk portrait lands on another
+frame and what waits for it shifts. A per-row hash of the first different shot would confirm it.
+
+Next items, in order: the residents as VDP1 sprites where nothing covers them, then the postfx tints on the 3D view's
+light palettes, then kept backdrops on a second VDP2 layer.
 
 ---
 
@@ -496,6 +612,45 @@ Saturn plan:
   SH-2 into a Jo Engine stream (`jo_audio_stream_open()`,
   `jo_audio_stream_write()`). Choose by measuring CPU cost in S7.
 
+**S7a done (2026-12-23, `saturn/src/audio_sat.c`, Jo Engine's audio module, no 68000 driver, no DSP):** the four
+tone channels are Jo Engine channels 0 to 3, each a looped single-cycle wave (pulse 12.5/25/50 %, triangle, saw: 256,
+128, 64, 32 or 16 samples, the longest whose rate stays under 88,200 Hz) or an 8,192-sample noise, in the sound RAM
+after `SND.BIN`; the pitch is the channel's sample rate. The effects (`SFX.BIN`) are copied there at boot and play on
+channels 4 to 9. They are Jo Engine sounds marked resident at their offset, so nothing is copied when they play. The
+core's volume (0 to 15, linear) maps to the SCSP's total level in dB. The music plays through the core's legacy bridge
+(`plat_weak_music.c`) on the tones. Checked in Yabause with SDL's disk audio driver (`SDL_AUDIODRIVER=disk
+SDL_DISKAUDIOFILE=out.raw sh tools/run_yabause.sh ...`: 44.1 kHz, 16-bit stereo): the title music peaks at about
+-4 dB with no clipping, its strongest frequencies sit on notes (131, 220, 659, 988 Hz), and the Vape Cellar has its
+music and effects. `SAT_FPS=1` shows which of the 10 channels play. S7b (below) has since added the music engine's own voices
+(`plat_voice`) and the reverb.
+
+**S7b started (2026-12-23).** The music's clock: the core ran the music driver once per drawn frame (`doomo_frame()`
+calls `audio_tick()`), so the music slowed with the frame rate (90 % at 27 fps, a quarter at the old 8 fps night
+festival). As the GBA does, `plat_audio_caps()` now reports `CAP_DRV_IRQ` on the bridge tier and Jo Engine's VBLANK
+interrupt runs 240 driver ticks a second (4 a field at 60 Hz, 24 every 5 fields at 50 Hz, from VDP2 TVSTAT), sending
+the tones every 8th tick (`audio_seq_irq_flush()`). `plat_irq_save()`/`plat_irq_restore()` mask the CPU's
+interrupts, and `plat_tone()`/`plat_sample()` run one at a time with the interrupt. The test build's frame line shows
+the ticks a second (`mt`): 240 to 248 while the chapters tour draws at 19 to 21 fps. The reverb: `plat_reverb()`
+sets Jo Engine's DSP room (`JO_COMPILE_WITH_AUDIO_DSP_MODULE`; the studio asks for the room) and sends the four tone
+channels to it at -12 dB (the PS1's SPU reverb is about -15 dB for the room); the waves and effects now end before the
+DSP's ring, the sound RAM's last 16 KB. Not heard yet: Yabause 0.9.15 does not play the SCSP's DSP (Jo Engine's own
+`demo - audio reverb` is dry there too), so it waits for another BIOS-free emulator or a console.
+
+**S7b, the native tier (2026-12-23), option (a).** `plat_audio_caps()` now says `AT_NATIVE` with `CAP_DRV_IRQ`, as
+the Dreamcast does (`dc/src/musvoice.c`): the core's driver runs 60 Hz control frames on the VBLANK clock and
+`plat_voice()` plays each voice record on its own SCSP channel (Jo Engine channels 10 to 13; 0 to 3 stay the game's
+tones, 4 to 9 the effects, so the babble and the comedy kit no longer cut a note of the music). Kept from the
+records, where the bridge rounded: the pitch to 1/16 semitone (the sample rate of the wave's cycle, from a table of
+2^(i/192); the bridge sent whole Hz), the instruments' own timbres (pulse at 12.5, 25 or 50 % from the duty, saw,
+triangle for the triangle and sine timbres, noise; the bridge played several of them as a 50 % pulse), the volume in
+64 steps (the SCSP's level in dB), and the kit's classic noise sweep, restarted at each hit. S1's mute, duck and tape
+stop are probed every 8 driver ticks, as the Dreamcast does, and applied to every voice. The jukebox's meters keep
+the classic tones (`audio_channel_state`). The core's driver has four voices on every platform (`MUS_DRV_VOICES`),
+so the Saturn plays four music voices too; more would be a change to the core for every port. `make
+SAT_MUSIC_BRIDGE=1` builds the old bridge. Yabause capture: the title music on the same notes as the bridge (a little
+quieter: the triangle and sine instruments are no longer square waves), and the chapter 1 tour with the music on
+channels 10 to 13 at 240 driver ticks a second.
+
 ---
 
 ## 9. Saves
@@ -526,6 +681,16 @@ Plan:
 
 Question in section 16: allow a "needs a backup cartridge for big islands"
 note, or cap island size on the Saturn.
+
+**Done (2026-12-23, `saturn/src/save.c`):** the core streams a save into one 32 KB buffer in the low work RAM, which
+goes to `DOOMO_00` / `DOOMO_01` in the internal backup RAM (a backup cartridge when one is present and the internal
+memory is full) and is read back and compared; `DOOMO_CF` holds the config record. Jo Engine's backup library takes
+24 KB from a `jo_malloc` zone given in the low work RAM; loads call the BIOS's read straight into the buffer. A save
+over 32 KB fails cleanly. A backup cartridge is mounted only when the cartridge port's id says one is there (mounting
+none stops a debug build). In Yabause (`run_yabause.sh` keeps the backup RAM in `SAT_BKRAM`): a story quick-save says
+"Game saved!" (11 KB), and after a restart the title offers Continue ("Story: You; Ch.1, Day 1"), which loads into
+HaHaland (`docs/img/saturn/s8_continue.png`). `make -C saturn SAT_BKTEST=1` tries mount, write and read on the text
+screen before the game.
 
 ---
 
@@ -562,6 +727,13 @@ Every other port so far is little-endian (GBA, PS1, PS2, Dreamcast SH4, host).
 The Saturn is big-endian. Anything that reads multi-byte values from bytes
 with a cast breaks silently.
 
+Found by the S2 picture checks (2026-12-23): `core/src/portrait_gfx.c` `scan_transitions()` reads the id canvas four
+pixels a word and took byte b as pixel i + b, so on the Saturn every figure lost its outline and inner contours. The
+words are now byte-swapped on a big-endian build only (`PC_LE32`); the big-endian test `portrait_classic_golden`
+failed before and passes now. Other big-endian failures in `make -C core test-be` were there before this work (packs,
+the story VM, `home_visit_determinism`, `ow_npc_update_exact_trace`, `sim_x4_*`); the whole run takes more than 25
+minutes under QEMU, so run it by file (`TEST_BE_FILTER=test_portrait.c`).
+
 Checklist for S1:
 
 1. Build and run the core tests on a big-endian target with user-mode QEMU:
@@ -595,7 +767,7 @@ by file). Every failure family reads a generated or packed blob as little-endian
 | story text packs (**fixed**) | `story_vm_*`, `textpack_*`, `story_ch12_*`, `story_ch34_*`, `side_a_*`, `side_b_*`, `story_full_playthrough_reaches_the_credits` | `core/gen/text_*.c` (`core/tools/textpack.py`), read by `core/src/txt.c` through `hdr16()`, `off32()` and the `StoryOp` / `BeatEv` structs. Fixed: each pack's C table holds a second copy with its 16- and 32-bit fields big-endian, chosen under `__BYTE_ORDER__`; the little-endian copy compiles to the same bytes as before (checked file by file for all 119 packs) |
 | Talk (**fixed**) | `talk_db_*` | the bank's reader (`core/src/talk_db.c`) already reads little-endian bytes on every CPU; only the tests' fixture (`core/gen/talk_fixture.c`, little-endian words) and one native read in `test_talk_db.c` were wrong. Fixed in `core/tools/talkc.py` (big-endian words that put the same bytes in memory) and the test. `TALK_en.BIN` on a disc needs nothing |
 | user content and story packs (E0, E2) | `pack_*`, `story_vm_e0_*`, `e2_*`, `e9_*`, `mslot_*` | files a player supplies, little-endian by their format (`pack.h`, `TXF_RAW` story packs). Not fixed yet: on the Saturn they need a byte-swapping step when they are loaded (into RAM, before `txt_user_set()` and `pack_open()`); only the optional mature-content feature uses them |
-| music | see above | not fixed yet: belongs with S7 (sound). The bank's records are built byte by byte in `tools/mmlc.py`, so the second copy needs a walker of the `mus_data.h` format. The Saturn plays no music before S7, and the game runs with the bank misread (seen in Yabause) |
+| music | see above | fixed (2026-12-23): the bank stays little-endian as `tools/mmlc.py` writes it, and the core reads its 16- and 32-bit struct fields through `MUS_LE16` / `MUS_LE32` (`core/src/mus_int.h`, no-ops on a little-endian CPU); the music tests read them the same way. `test-be`: audio 17/17 and music 73/73 pass |
 | part shapes (found 2026-12-22) | `part_scripts_pass_the_shape_gate` ("Candy Cane Tail vs Looped Tail differ by 5 chibi px"), `cr4_a5_shape_gate_for_the_gene_only_outfit_lists`, `portrait_classic_golden` | not found yet: a few character parts draw a few pixels differently on a big-endian CPU (`core/gen/parts_*.c`, `tools/parts_build.py`, `core/src/portrait_script.c`) |
 | hashes and traces | `home_visit_determinism`, `sim_x4_*`, `ow_npc_update_exact_trace`, `concert_stage_frames_match_the_golden` | to check: these compare hashes or byte traces recorded on a little-endian CPU (some may hash memory as bytes, which differs by design; the concert follows the music) |
 
@@ -1132,6 +1304,29 @@ Checks: the speed tour table in this file (windows at 30 / under 30, worst
 frame); CI `saturn.yml` builds the disc and runs the boot and family tests;
 `README.md` names the Saturn port; `ROADMAP.md` entry.
 
+**Where S9 stands (2026-12-23).** The draw list is in `saturn/src/plat_saturn.c` (section 7a), not a file of its
+own. The speed tour so far, measured in Yabause 0.9.15 with `make SAT_FPS=1 SAT_SCRIPT=...` (frames a second the
+frame line shows over a second; an emulator, so a console may differ either way):
+
+| Stretch | Script | fps | What limits it |
+|---|---|---|---|
+| Title | `fp_title` | 27 to 30 | the parade's figures |
+| HaHaland, bus stop | `home_visit`, `story_ch1` | 25 to 30 | the town's raised blocks and residents (both CPUs) |
+| HaHaland, plaza | `story_ch1` | 19 to 25 | the same, more blocks in view |
+| Night festival | `story_chapters` | 20 | the night tint over the town (both CPUs) |
+| House rooms | `home_visit`, `home_rooms` | 27 to 30 | the pieces (the shell is kept on NBG1) |
+| Entering a room | `home_visit` | 13 for a second | the second of the walk in, with the fade and the room's first frame (the shell drawn and copied); then 30 |
+| Concert show | `concert_band` | 19.5 | the game's own work (`gm` 15 to 30 ms) and the stage |
+| Concert results | `concert_band` | 10 to 13 | five screens of rects a frame |
+| Cooking | `cooking` | 24 to 30 | the striped kitchen's rects |
+| Vape Cellar (3D) | `levels2_vape_cellar` | 16 to 20 | the 3D view's quads (both CPUs) |
+| Plushie Factory (3D) | `levels2_factory` | 14 to 19 | the same, more quads |
+
+CI: `.github/workflows/saturn.yml` (2026-12-23) fetches Jo Engine at the pin (`tools/setup_jo.sh`, cached by its
+commit), builds the disc and the RAM ledger, builds the chapter 1 script disc, and keeps the disc for 14 days. It is a
+build check only: no BIOS and no emulator run there. Not done yet: kept backdrops on a VDP2 layer (`plat_stage_*`, `plat_panel_*`), the residents as VDP1 sprites (S4b: the town's
+sprites cost 1 to 3 ms of a 35 ms frame, so it waits behind the rest).
+
 ### File owners inside `saturn/` (for parallel work after S3)
 
 | Phase | Owns |
@@ -1180,6 +1375,7 @@ Known exceptions, where a Saturn check must come first (`#if defined(DOOMO_PLATF
 | `core/src/input.c` `input_pad()`, `pad_names` | **done 2026-12-22:** `PAD_SATURN` (C = SELECT, Z = R2, no L2), with rows in `core/src/fp_options.c` (`help_controls`, `help_turn`, `help_camera`), `lib_help.c` (the buttons page), `tips.c` (a tip's SELECT says C), `combat_card.c` (`CC_SEL` "C") and `core/native/runner_main.c` (`--pad saturn`). The new pad does not exist in a GBA build (`input.h`), so the GBA's bytes are unchanged; the host tests that loop over every pad cover it | S2 |
 | `core/include/doomo/save_budget.h`, `save.h` | the PS1's card budgets; the Saturn's backup RAM is smaller (section 9) | S8 |
 | `core/include/doomo/talk.h`, `song.h`, `song_ext.h` | sizes picked for the PS1's SPU and RAM; keep them unless S7 measures otherwise | S7 |
+| `core/src/overworld.c` `build_billboards()` | **done 2026-12-23:** the props' prefilter margins. The PS1's suit its 3D town; the Saturn draws the native top-down town at four units a pixel, so it takes the native and PS2 margins (with the PS1's, a tree just below the screen lost its top) | S4 |
 | anything that calls PS1-only platform hooks | none found: the link of S1 has no undefined symbol | - |
 
 The core's own PS1 build compiles the core without `-Werror` (the PS1 configuration has unused-variable warnings),

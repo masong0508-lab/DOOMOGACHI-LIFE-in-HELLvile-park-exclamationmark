@@ -117,7 +117,13 @@ static int anchor[HOOF_PLACES][2];
 static int min(int a, int b) { return a < b ? a : b; }
 static int max(int a, int b) { return a > b ? a : b; }
 
-static int grass_tuft(int x, int y) { return (x * 11 + y * 7) % 5 == 0; }
+/* One cell in five. (v * 0xCCCD) >> 18 is v / 5 for v under 81920 (the
+ * town's cells give under 1200): no library division per cell. */
+static int grass_tuft(int x, int y)
+{
+    unsigned v = (unsigned)(x * 11 + y * 7);
+    return v == ((v * 0xCCCDu) >> 18) * 5u;
+}
 
 
 static uint8_t terrain_paint(char t)
@@ -255,7 +261,15 @@ static void follow_window(int x, int y)
         pc >= win_c + 5 && pc <= win_c + WIN_W - 6 && pr >= win_r + 10 && pr <= win_r + WIN_H - 4) return;
 #endif
     if (stage_row < 0 || stage_c != c0 || stage_r != r0) { stage_c = c0; stage_r = r0; stage_row = 0; }
-    int end = min(WIN_H, stage_row + STAGE_ROWS);
+    int rows = STAGE_ROWS;
+#ifdef DOOMO_PLATFORM_GBA
+    /* With the hills each row costs more on the GBA: two a frame (a shift
+     * takes nine frames; the walker would need six cells to reach the old
+     * window's edge). A new landform under a window that stays put: the old
+     * ground covers the walker as long as it takes, so one a frame. */
+    rows = restage && c0 == win_c && r0 == win_r ? 1 : 2;
+#endif
+    int end = min(WIN_H, stage_row + rows);
     fill_window(stage_tile, stage_height, stage_next, stage_hill, c0, r0, stage_row, end);
     stage_row = end;
     if (stage_row < WIN_H) return;
@@ -803,14 +817,23 @@ static void blit_ridge(int dusk, int scroll)
  * own ground distance: mown stripes stay fixed to the world as the walker
  * moves, and the far rows dither into the distant colour bank. On GBA a
  * two-colour row costs the same word stores as a plain one. */
-static void ground_row(int y, uint8_t a, uint8_t b)
+#ifdef DOOMO_PLATFORM_GBA
+/* A whole 240-pixel row in fifteen four-word store-multiples: VRAM takes
+ * them in sequential cycles, quicker than a DMA fill and its set-up. */
+static inline __attribute__((always_inline, target("arm"))) void fill_row(volatile uint32_t *row, uint32_t ink)
+{
+    __asm__ volatile(
+        "mov r4, %[ink]\n\tmov r5, %[ink]\n\tmov r6, %[ink]\n\tmov r7, %[ink]\n\t"
+        ".rept 15\n\tstmia %[p]!, {r4-r7}\n\t.endr"
+        : [p] "+r" (row) : [ink] "r" (ink) : "r4", "r5", "r6", "r7", "memory");
+}
+#endif
+
+static inline __attribute__((always_inline)) void ground_row(int y, uint8_t a, uint8_t b)
 {
 #ifdef DOOMO_PLATFORM_GBA
     uint32_t ink = (y & 1) ? (uint32_t)b | a << 8 : (uint32_t)a | b << 8;
-    /* DMA reads the fixed source word every cycle: keep it in IWRAM. */
-    IWRAM_BSS static volatile uint32_t word;
-    word = ink | ink << 16;
-    dma3_fill32((uint32_t *)gba_back + y * (WIDTH / 4), &word, WIDTH / 4);
+    fill_row((volatile uint32_t *)gba_back + y * (WIDTH / 4), ink | ink << 16);
 #else
 #ifdef HOOF_PS1_SOFT_FILL
     if (b != a && hoof_ps1_pair_rect(0, y, WIDTH, 1, a, b)) return;
@@ -820,7 +843,7 @@ static void ground_row(int y, uint8_t a, uint8_t b)
 #endif
 }
 
-static void lawn(void)
+static PARK_HOT void lawn(void)
 {
     uint8_t near = park_light_rows[0][COL(GRASS,4)];
     uint8_t mown = park_light_rows[0][COL(GRASS,5)];
@@ -2118,6 +2141,7 @@ static void hill_face(int c0, int c1, int r0, int r1, int near_y)
 static void hill_blocks(int row, int west, int east, int near_y)
 {
     WINDOW_ORIGIN;
+    if (!hill_row[row - 1 - wr] && !hill_row[row - wr]) return;
     /* Far off the lawn's haze stands for the hills; in the middle distance
      * a face covers four cells by two where all eight rise. */
     int depth = camera_y - (row - 1) * CELL;

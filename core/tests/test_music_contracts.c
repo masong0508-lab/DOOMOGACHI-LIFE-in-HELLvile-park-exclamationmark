@@ -1,6 +1,7 @@
 /* test_music_contracts.c - the music contracts (owner: MU0;
  * docs/design/music/SPEC.md sec.5, 9, 21.2 MU0 acceptance). */
 #include "test.h"
+#include "../src/mus_int.h"
 #include "doomo/music.h"
 
 /* D12: the engine tick is music_update(); `music_tick` must not exist
@@ -82,11 +83,11 @@ TEST(music_contract_bank_header)
     const MusBank *b = (const MusBank *)(const void *)doomo_mus_bank;
     uint32_t h = 0x811C9DC5u, i;
     CHECK_EQ(((uintptr_t)doomo_mus_bank) & 3u, 0);   /* read in place */
-    CHECK_EQ(b->magic, MUS_BANK_MAGIC);
-    CHECK_EQ(b->version, MUS_BANK_VERSION);
-    CHECK_EQ(b->total, doomo_mus_bank_size);
-    for (i = sizeof(MusBank); i < b->total; i++) { h ^= doomo_mus_bank[i]; h *= 0x01000193u; }
-    CHECK_EQ_U(h, b->fnv);
+    CHECK_EQ(MUS_LE16(b->magic), MUS_BANK_MAGIC);
+    CHECK_EQ(MUS_LE16(b->version), MUS_BANK_VERSION);
+    CHECK_EQ(MUS_LE32(b->total), doomo_mus_bank_size);
+    for (i = sizeof(MusBank); i < MUS_LE32(b->total); i++) { h ^= doomo_mus_bank[i]; h *= 0x01000193u; }
+    CHECK_EQ_U(h, MUS_LE32(b->fnv));
 }
 
 TEST(music_contract_weak_bridge_defaults)
