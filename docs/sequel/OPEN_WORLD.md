@@ -395,3 +395,32 @@ Open: the GBA legs under 30.0 (worst where the first landform finishes); the Dre
 rounded corners and curved paths; skyline cards on the GPU fields; the PS1 GTE field (opt-in)
 has no crowd. Captures: `/tmp/claude-0/s/714817622532/scratchpad/lively/` (sheet-gba-before-after.png,
 sheet-dc-before-after.png, ps2/sheet-weather.png, ps1/sheet-t1.png).
+
+## 9. Section 7.2 leftovers (December 23, 2026)
+
+- **Rounded corners and a bending path.** `hoof_town_corners` (town.h) marks the town cells where
+  paving, gravel or soil turns or meets grass at a corner; the renderers lay a quarter-round
+  fillet there (grass over a path's outer corner, the path into grass at an inner one). Looks
+  only: walking still goes by tiles. The 3D fields draw them live near the walker from a table
+  built once, with the ground's own material and light (no static triangles: the Dreamcast's
+  district caps are full); the software field from a per-window cache, to 520 units (380 on the
+  PS1). The Survey Wood path now bends round two trees (its tiles and the forager's route
+  follow; terrain reference hashes: seed 1 e89ca25c, c0ffee ebf9d861, 12345678 663c4b47).
+  **Not on the GBA:** even cached, fillets within 300 units cost most town legs 0.5-2 fps.
+- **The distant town on the 3D fields.** Kit buildings of districts no slot holds stand as plain
+  blocks with their wall colour and roof, from 400 units to the far plane, fogged with the rest.
+- **Survey Wood has errands:** a woodsman along the wood path, a forager down from the East
+  Fields gate, the surveyors between their hut and the path, a word outside the hut (6 walkers,
+  68 in all).
+- **Mist on the Dreamcast:** the PVR fog table is rebuilt when the weather's fog distances
+  change (`f3_fog_range`), so mist draws the fog in to 90-620 units there as on the PS2.
+- The PS1 GTE field still has no district slots (the other stream's), so no crowd there.
+
+| Port | Before this phase (640d4184) | After |
+|---|---|---|
+| GBA, ten town legs | 27.0-30.1 drawn fps (Market Row 28.4, lane 29.9, down1 29.5) | 27.0-30.1 (Market Row 28.4, high street 29.8, lane 29.8, down1 29.4); ROM and EWRAM: +88 B `.bss` |
+| GBA, ten Ferry Lane / East Fields legs, five Survey Wood legs | Survey Wood: 28.5 down from the gate, 30.0 elsewhere | 28.4 down from the gate, 30.0 elsewhere |
+| GBA, 20 park legs | min 29.8, mean work 27.21 ms | min 30.0, mean work 27.30 ms |
+| PS1 town walks | 30.00 every leg; wood path down 29.36 | 30.00 every leg; wood path down 29.36; 735 KB below the stack top |
+| PS2 GS previews | | largest view 10,033 triangles (12,000) |
+| Dreamcast (Flycast) town walks | one tick over 33.3 ms (34.2 ms, the first landform build) | the same tick (34.2 ms); every other window within 0.3 ms of before; mesh BSS 3,667,482 of 3,670,016 B |
