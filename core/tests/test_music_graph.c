@@ -66,7 +66,7 @@ static int var_family(int cue, int node, int var)
     MusCueView cv;
     const uint8_t *pack, *dir;
     if (!mus_bank_cue(cue, &cv)) return -1;
-    pack = cv.blob + cv.nodes[node].pack_off;
+    pack = cv.blob + MUS_LE16(cv.nodes[node].pack_off);
     if (!(pack[1] & MNP_VARIANTS) || var >= 8) return -1;
     dir = pack + mus_rd16(pack + 2 + 2 * pack[0]);
     return pack[mus_rd16(dir + 4 + 2 * var)] >> 4;
@@ -527,8 +527,8 @@ TEST(music_m4_the_walk_keeps_its_seams)
     mus_core_init();
     mus_seams = 0;
     b = mus_bank();
-    dir = (const MusDirEnt *)(const void *)((const uint8_t *)b + b->dir_off);
-    for (e = 0; e < b->n_cues; e++) {
+    dir = (const MusDirEnt *)(const void *)((const uint8_t *)b + MUS_LE32(b->dir_off));
+    for (e = 0; e < MUS_LE16(b->n_cues); e++) {
         if (MUS_DIR_KIND(&dir[e]) != MDK_CUE) continue;
         for (I = 0; I < 256; I += 85) CHECK(walk(dir[e].id, I, 99u + (uint32_t)I, p, 200) == 200);
     }

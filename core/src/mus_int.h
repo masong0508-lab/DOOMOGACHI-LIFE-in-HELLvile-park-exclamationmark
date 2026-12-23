@@ -75,6 +75,15 @@ int32_t mus_rate256(int bpm);
 /* frames a note of `units` lasts (the classic note_ticks) */
 int  mus_note_frames(int units, int32_t rate256);
 static inline unsigned mus_rd16(const uint8_t *p) { return (unsigned)p[0] | ((unsigned)p[1] << 8); }
+/* The bank's 16- and 32-bit struct fields are little-endian (tools/mmlc.py writes it byte by byte): read through
+ * these, which are no-ops on a little-endian CPU (Saturn S7: the SH-2 is big-endian; core/Makefile test-be checks) */
+#if defined(__BYTE_ORDER__) && __BYTE_ORDER__ == __ORDER_BIG_ENDIAN__
+#define MUS_LE16(v) ((uint16_t)__builtin_bswap16((uint16_t)(v)))
+#define MUS_LE32(v) ((uint32_t)__builtin_bswap32((uint32_t)(v)))
+#else
+#define MUS_LE16(v) (v)
+#define MUS_LE32(v) (v)
+#endif
 static inline int32_t mus_pdiff(uint32_t a, uint32_t b) { return (int32_t)((a - b) << 4) >> 4; }
 
 /* ---- the arranger (mus_lane.c) ---------------------------------------------------------- */
