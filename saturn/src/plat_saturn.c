@@ -83,7 +83,11 @@ static void fps_meter(void)
 #endif
     {
         extern unsigned sat_audio_channels_on(void);
-        jo_sprintf(buf + strlen(buf), "  snd %x", sat_audio_channels_on());
+        static uint32_t d0, dr0, dps, drps;
+        uint32_t d, dr;
+        sat_art_stats(&d, &dr);
+        if (frames == 0) { dps = d - d0; drps = dr - dr0; d0 = d; dr0 = dr; }   /* (a second's art decodes, drops) */
+        jo_sprintf(buf + strlen(buf), "  snd %x  art %u/%u", sat_audio_channels_on(), (unsigned)dps, (unsigned)drps);
     }
     plat_text_outline(2, 26, buf, PAL_WHITE, PAL_BLACK);
     for (n = 0, k = 0; k < PF_N; k++) {

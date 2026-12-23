@@ -25,7 +25,7 @@
 /* (a platform option) the ground drawn on a layer of its own (the Saturn's VDP2): the frame keeps index 0 (see-through)
  * where the ground shows, and a pixel darkened over it reads the ground's colour first (NAT_OW_GROUND_PX) */
 #ifndef NAT_OW_UNDER
-#define NAT_OW_UNDER(p) (*(p))
+#define NAT_OW_UNDER(p, x, y) (*(p))
 #endif
 
 #define TILE 16
@@ -68,6 +68,41 @@ static const uint8_t *tile_cached(const void *key, const uint8_t *tp, uint8_t av
     return tc[h].pix;
 }
 
+/* a block's front face, h rows (block_front's pixels), in the same cache: keyed with the height (lvl | h << 8) and
+ * the pixels resolved only on a miss */
+static const uint8_t *front_cached(int tex, int lvl, int h)
+{
+    const void *vp = (tex > 0 && tex < 255) ? (const void *)texture_pixels(tex, OV->time) : NULL;
+    const void *key = vp ? vp : (const void *)(uintptr_t)(tex + 1);
+    int kl = lvl | (h << 8), x, y;
+    unsigned hh = ((unsigned)((uintptr_t)key >> 2) * 31u + (unsigned)kl * 7u) % TC_N;
+    const uint8_t *tp, *cm;
+    uint8_t avg;
+    if (tc[hh].key == key && tc[hh].lvl == kl) return tc[hh].pix;
+    tp = vp ? NAT_PIX((const uint8_t *)vp) : NULL;
+    cm = doomo_colormap[lvl];
+    avg = tp ? 0 : texture_avg(tex);
+    for (y = 0; y < h; y++) {
+        const uint8_t *row = tp ? tp + ((y * 64 / h) & 63) * 64 + 2 : NULL;
+        for (x = 0; x < TILE; x++) tc[hh].pix[y * TILE + x] = cm[row ? row[x * 4] : avg];
+    }
+    tc[hh].key = key;
+    tc[hh].lvl = kl;
+    return tc[hh].pix;
+}
+
+/* a top tile (tile_cached's pixels and key), the texture's pixels resolved only on a miss */
+static const uint8_t *top_cached(int tex, int lvl)
+{
+    const void *vp = (tex > 0 && tex < 255) ? (const void *)texture_pixels(tex, OV->time) : NULL;
+    const void *key = vp ? vp : (const void *)(uintptr_t)(tex + 1);
+    unsigned hh = ((unsigned)((uintptr_t)key >> 2) * 31u + (unsigned)lvl * 7u) % TC_N;
+    const uint8_t *tp;
+    if (tc[hh].key == key && tc[hh].lvl == lvl) return tc[hh].pix;
+    tp = vp ? NAT_PIX((const uint8_t *)vp) : NULL;
+    return tile_cached(key, tp, tp ? 0 : texture_avg(tex), lvl, doomo_colormap[lvl]);
+}
+
 /* a whole 16-pixel row in words or halfwords where the frame allows (the cached rows are word aligned), not a call */
 typedef uint32_t __attribute__((may_alias)) tc_u32;
 typedef uint16_t __attribute__((may_alias)) tc_u16;
@@ -100,6 +135,14 @@ static void tile_from_tex(int px, int py, int tex, int lvl, int lift_px, unsigne
     int y1 = DOOMO_MIN(TILE, oy + oh - (py - lift_px));
     int x0 = DOOMO_MAX(0, ox - px), x1 = DOOMO_MIN(TILE, ox + ow - px);
     if (x0 >= x1 || y0 >= y1) return;
+#ifdef NAT_OW_TILE_CACHE
+    if (!shadow) {                                /* the usual case: rows from the cache, pixels resolved on a miss */
+        const uint8_t *c = top_cached(tex, DOOMO_CLAMP(lvl, 0, 15));
+        for (int y = y0; y < y1; ++y)
+            tile_row(&nat_fb[(py + y - lift_px) * nat_w + px + x0], c + y * TILE + x0, x1 - x0);
+        return;
+    }
+#endif
     const uint8_t *tp = (tex > 0 && tex < 255) ? NAT_PIX(texture_pixels(tex, OV->time)) : NULL;
     const uint8_t *cm = doomo_colormap[DOOMO_CLAMP(lvl, 0, 15)];
     const uint8_t *shade = doomo_colormap[DOOMO_CLAMP(lvl - 4, 0, 15)];
@@ -171,10 +214,21 @@ static void ground_tile(int tx, int ty, int px, int py, int tex, int lvl, unsign
 
 static void block_front(int px, int py, int tex, int lvl, int h)
 {
+    int x, y, xa = DOOMO_MAX(0, ox - px), xb = DOOMO_MIN(TILE, ox + ow - px);
+#ifdef NAT_OW_TILE_CACHE
+    if (xa >= xb) return;
+    if (h <= TILE) {
+        const uint8_t *c = front_cached(tex, DOOMO_CLAMP(lvl - 4, 1, 15), h);
+        for (y = 0; y < h; y++) {
+            int sy = py + TILE - h + y;
+            if (sy >= oy && sy < oy + oh) tile_row(&nat_fb[sy * nat_w + px + xa], c + y * TILE + xa, xb - xa);
+        }
+        goto contact;
+    }
+#endif
     const uint8_t *tp = (tex > 0 && tex < 255) ? NAT_PIX(texture_pixels(tex, OV->time)) : NULL;
     const uint8_t *cm = doomo_colormap[DOOMO_CLAMP(lvl - 4, 1, 15)];
     uint8_t avg = tp ? 0 : texture_avg(tex);
-    int x, y, xa = DOOMO_MAX(0, ox - px), xb = DOOMO_MIN(TILE, ox + ow - px);
     if (xa >= xb) return;
     for (y = 0; y < h; y++) {
         int sy = py + TILE - h + y;
@@ -186,13 +240,16 @@ static void block_front(int px, int py, int tex, int lvl, int h)
         if (row) for (x = xa; x < xb; x++) d[x] = cm[row[x * 4]];
         else     for (x = xa; x < xb; x++) d[x] = cm[avg];
     }
+#ifdef NAT_OW_TILE_CACHE
+contact:
+#endif
     /* a darker contact line where the block meets the ground */
     if (py + TILE - 1 >= oy && py + TILE - 1 < oy + oh)
         for (x = 0; x < TILE; x++) {
             int sx = px + x;
             if (sx >= ox && sx < ox + ow) {
                 uint8_t *p = &nat_fb[(py + TILE - 1) * nat_w + sx];
-                *p = doomo_colormap[3][NAT_OW_UNDER(p)];
+                *p = doomo_colormap[3][NAT_OW_UNDER(p, sx, py + TILE - 1)];
             }
         }
 }
@@ -223,7 +280,7 @@ static void blit_sprite(const DoomoBillboard *b)
                 int sx = x0 + w / 2 + x, sy = fy + k;
                 if (sx >= ox && sx < ox + ow && sy >= oy && sy < oy + oh) {
                     uint8_t *p = &nat_fb[sy * nat_w + sx];
-                    *p = doomo_colormap[8][NAT_OW_UNDER(p)];
+                    *p = doomo_colormap[8][NAT_OW_UNDER(p, sx, sy)];
                 }
             }
     }
