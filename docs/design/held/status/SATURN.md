@@ -82,8 +82,11 @@ Update this file with every landing: what landed, the numbers, what is open.
   20.6 fps), then **both CPUs draw the town** (`jo_core_split_rows()`, the same pixels: 0 differences in 5,740 checked
   frames): HaHaland 27.5 fps, the night festival 8.4 to 20.3 fps. **S7b:** the music runs on the VBLANK interrupt
   (240 ticks a second at any frame rate; it used to slow with the frame rate), and the studio's reverb is on the SCSP's
-  DSP (built; Yabause 0.9.15 does not play the DSP, so not heard yet). Open: S7b more music voices, S4b VDP1
-  residents, S2 harness, S9.
+  DSP (built; Yabause 0.9.15 does not play the DSP, so not heard yet). 16 more scripts run in Yabause; the Plushie
+  Factory's 3D stopped on Jo Engine's vertex limit and now plays (meshes of 128 quads). **S5 check:** all seven
+  breaches and the combat scripts play (13 to 26 fps). The 3D view's transform is
+  shared with the slave CPU (Factory 11-14 to 13-21 fps). Faster rects (rooms about 9-10 fps, concert results 8).
+  Open: S7b more music voices, S4b VDP1 residents, S6b VDP1 rooms, S2 harness, S9 (2D draw list on both CPUs).
 - **Next up (was):** S3b (art and maps packed the PS1's way and read from the disc, scene families in overlays, then the
   same run with `SAT_CART=none`), the part shapes and the user packs on the big-endian CPU (music waits for S7),
   then S2's harness.

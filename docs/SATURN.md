@@ -500,9 +500,37 @@ are one table, four pixels a word. `make SAT_FPS=1 SAT_SPLIT_CHECK=1` redraws 48
 compares: 0 differences in 5,740 frames of the two story scripts. Yabause: HaHaland 20.6 to 27.5 fps; the festival at
 night 8.4 to 20.3 fps; the Vape Cellar's 3D view as before (21 to 22 fps).
 
-Next items, in order: both CPUs on what is left of the 2D drawing (text and panels), the residents as VDP1 sprites
-where nothing covers them, then the postfx tints on the 3D view's light palettes, then kept backdrops on a second VDP2
-layer.
+A run of 16 more runner scripts in Yabause (2026-12-23: the house, the concert, the studio, the pet, cooking,
+fishing, two minigames, two breaches, the epilogue, the jukebox, the creator, the dream, the towers, the invasion):
+all play but one. The Plushie Factory's view listed 525 quads (2,100 points) and stopped on Jo Engine's error screen
+(`jo_3d_draw_polygons`: too many vertices, max 2040; a release build would have drawn garbage): `view3d_jo.c` now
+draws its quads in meshes of 128 with their points numbered in the mesh, and Jo Engine sorts the whole frame's
+polygons together, so the order is the same. (`life_pet` names its egg with the runner's `type` command, which
+`script2c.py` skips: the Saturn run waits at the name keyboard.) Then the S5 check: all seven breach scripts (`levels2_cathedral`,
+`_cloud_nine` with the Lord Vapula fight, `_graveyard`, `_underbelly`, `_vape_cellar`, `_sewers`, `_factory`) and the
+combat scripts (`action_arena`, `action_combat`, `action_workshop`, `levels_arena`, `levels_breach` with the
+third-person camera) play in Yabause with no cartridge, at 13 to 26 fps.
+
+The 3D view on both CPUs (2026-12-23): the slave CPU transforms the second half of the meshes
+(`jo_3d_slave_begin()`, `jo_core_exec_on_slave()`, `jo_3d_slave_mesh_draw()`) while the master transforms the first;
+Jo Engine's 3D tables are sized for meshes of 512 points on each CPU and 480 slave commands
+(`JO_3D_MAX_VERTICES`, `JO_3D_SLAVE_MAX_VERTICES`, `JO_3D_SLAVE_MAX_COMMANDS`), which keeps the high work RAM's room
+for the stacks. Each texture is looked up once a frame (the cache was searched one entry at a time for every quad) and
+the light-to-palette step is a table. The Plushie Factory: Jo Engine's part 19 to 14 ms, the quad list 23 to 14 ms,
+11-14 to 13-21 fps.
+
+Slow 2D screens (2026-12-23, `SAT_FPS=1` now also counts rects, shades, checkers and lines a second; `SAT_FPS=2`
+shows the frame rate without the profile's timers, which cost about 100 cycles a call): the concert's results fill
+about five screens of rects a frame (1,150 rects) and the house's rooms draw about 5,200 rects a frame, most of them a
+pixel or a 2-pixel column (`core/src/room_ref.c`, the reference room drawer). Rect rows are now filled in place (words
+between the ends; small rects go straight in) and shades map four pixels a word away from the town: the concert's
+results 7.5 to 8.1 fps, the rooms about 8 to 9-10 fps. The rest of the rooms' time is the drawer itself (core code
+in the scene overlay, compiled for size; at `-O2` its overlay group no longer fits the low work RAM): S6b's VDP1
+room is the way past it.
+
+Next items, in order: both CPUs on what is left of the 2D drawing (a draw list split into bands, as the town is), the
+residents as VDP1 sprites where nothing covers them, then the postfx tints on the 3D view's light palettes, then kept
+backdrops on a second VDP2 layer.
 
 ---
 
