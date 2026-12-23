@@ -30,6 +30,7 @@
 #include "doomo/surface_light.h"
 
 #define MAXQ      640                     /* quads a frame (VDP1 commands: Jo's table holds more)           */
+#define BATCHQ    510                     /* quads a jo_3d_mesh_draw(): its points (4 each) stay under Jo's 2040 */
 #define VIEW_R    10                      /* cells around the camera                                         */
 #define SKY_R     2400                    /* units: the sky cylinder's radius                               */
 #define SKY_SEGS  8
@@ -183,10 +184,10 @@ static void quad(const Tex *t, int x0, int y0, int z0, int x1, int y1, int z1, i
     p[1].x = jo_int2fixed(x1); p[1].y = jo_int2fixed(-z1); p[1].z = jo_int2fixed(-y1);
     p[2].x = jo_int2fixed(x2); p[2].y = jo_int2fixed(-z2); p[2].z = jo_int2fixed(-y2);
     p[3].x = jo_int2fixed(x3); p[3].y = jo_int2fixed(-z3); p[3].z = jo_int2fixed(-y3);
-    polys[nq].vertices[0] = (unsigned short)(nq * 4);
-    polys[nq].vertices[1] = (unsigned short)(nq * 4 + 1);
-    polys[nq].vertices[2] = (unsigned short)(nq * 4 + 2);
-    polys[nq].vertices[3] = (unsigned short)(nq * 4 + 3);
+    polys[nq].vertices[0] = (unsigned short)(nq % BATCHQ * 4);       /* (in its batch's points) */
+    polys[nq].vertices[1] = (unsigned short)(nq % BATCHQ * 4 + 1);
+    polys[nq].vertices[2] = (unsigned short)(nq % BATCHQ * 4 + 2);
+    polys[nq].vertices[3] = (unsigned short)(nq % BATCHQ * 4 + 3);
     polys[nq].normal.x = polys[nq].normal.y = polys[nq].normal.z = 0;
     attrs[nq] = t->attr;
     attrs[nq].color = (unsigned short)JO_MULT_BY_256(bank_of(light_at_dist(cur_light, (x0 + x2) / 2, (y0 + y2) / 2)));
@@ -406,9 +407,18 @@ static void view3d(const DoomoView3D *v)
         quad(image(im), bx - rx, by - ry, bz + h, bx + rx, by + ry, bz + h, bx + rx, by + ry, bz, bx - rx, by - ry, bz);
     }
 
-    mesh.data.point_count = (unsigned int)nq * 4;
-    mesh.data.polygon_count = (unsigned int)nq;
-    if (nq) jo_3d_mesh_draw(&mesh);
+    /* in batches: Jo Engine transforms at most 2040 points a mesh (the Plushie Factory's view had 525 quads, 2100
+     * points, and stopped on Jo Engine's error screen); it sorts the polygons of the whole frame together, so the
+     * batches draw in the same order as one mesh */
+    for (k = 0; k < nq; k += BATCHQ) {
+        int n = nq - k < BATCHQ ? nq - k : BATCHQ;
+        mesh.data.points = &pts[k * 4];
+        mesh.data.point_count = (unsigned int)n * 4;
+        mesh.data.polygons = &polys[k];
+        mesh.data.polygon_count = (unsigned int)n;
+        mesh.data.attributes = &attrs[k];
+        jo_3d_mesh_draw(&mesh);
+    }
     nq = 0;
 }
 
