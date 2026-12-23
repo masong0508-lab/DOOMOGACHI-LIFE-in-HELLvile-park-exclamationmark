@@ -570,8 +570,10 @@ the same, pixel for pixel; `dream` 9 of 9; `story_ch1` 17 of 20 (and the opening
 two Saturn bugs, both fixed: every figure had lost its dark outline (the portrait's outline scan read its words in
 little-endian order, section 11), and trees and lamps standing just below the screen lost the top that reaches into it
 (the core's town took the PS1's prop margins, appendix A). Still different: in `story_ch1` the pause screen lacks the
-controls hint at the bottom (the hint's timer runs out a little earlier) and two talk frames differ in a few pixels;
-the next step there is a per-row hash for the first different shot, to see where.
+controls hint at the bottom (the hint's timer runs out a little earlier) and two talk frames differ in a few pixels.
+The likely cause is the portrait cache, not the drawing: the Saturn keeps the PS1's 48 cache blocks (`PC_BLOCKS`,
+`core/src/portrait.c`; the runner has 96) and runs no idle-time portrait slices, so a talk portrait lands on another
+frame and what waits for it shifts. A per-row hash of the first different shot would confirm it.
 
 Next items, in order: the residents as VDP1 sprites where nothing covers them, then the postfx tints on the 3D view's
 light palettes, then kept backdrops on a second VDP2 layer.
