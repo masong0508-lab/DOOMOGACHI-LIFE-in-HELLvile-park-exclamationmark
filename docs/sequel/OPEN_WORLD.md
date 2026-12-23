@@ -418,7 +418,7 @@ sheet-dc-before-after.png, ps2/sheet-weather.png, ps1/sheet-t1.png).
 
 | Port | Before this phase (640d4184) | After |
 |---|---|---|
-| GBA, ten town legs | 27.0-30.1 drawn fps (Market Row 28.4, lane 29.9, down1 29.5) | 27.0-30.1 (Market Row 28.4, high street 29.8, lane 29.8, down1 29.4); ROM and EWRAM: +88 B `.bss` |
+| GBA, ten town legs | 27.0-30.1 drawn fps (Market Row 28.4, lane 29.9, down1 29.5) | 27.0-30.1 (Market Row 28.4, high street 29.8, lane 29.8, down1 29.4); EWRAM `.bss` +88 B |
 | GBA, ten Ferry Lane / East Fields legs, five Survey Wood legs | Survey Wood: 28.5 down from the gate, 30.0 elsewhere | 28.4 down from the gate, 30.0 elsewhere |
 | GBA, 20 park legs | min 29.8, mean work 27.21 ms | min 30.0, mean work 27.30 ms |
 | PS1 town walks | 30.00 every leg; wood path down 29.36 | 30.00 every leg; wood path down 29.36; 735 KB below the stack top |
