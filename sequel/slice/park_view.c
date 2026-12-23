@@ -919,8 +919,9 @@ static void life_sky(int dusk)
 }
 
 /* How far the field draws land and things. The GBA's town windows stop
- * at 730 units (its town frames are full; the skyline cards stand in
- * beyond); the park and every other port draw to FAR_Z. */
+ * at 660 units, the PS1's software field at 730 (their town frames are
+ * full; the skyline cards stand in beyond); the park and the 3D fields
+ * draw to FAR_Z. */
 static int town_drawn_far = FAR_Z;
 static int town_draw_z(void) { return town_drawn_far; }
 
@@ -2226,8 +2227,10 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
     town_life_frame();
     follow_window(x,y);
     WINDOW_ORIGIN;
-#ifdef DOOMO_PLATFORM_GBA
+#if defined(DOOMO_PLATFORM_GBA)
     town_drawn_far = (wc || wr) ? 660 : FAR_Z;
+#elif defined(HOOF_PS1_SOFT_FILL)
+    town_drawn_far = (wc || wr) ? 730 : FAR_Z;   /* the PS1's software field, by the Mere */
 #endif
     int first = max(wr,(camera_y-town_draw_z())/CELL);
     int last = min(wr+WIN_H-1,(near_y-1)/CELL);
