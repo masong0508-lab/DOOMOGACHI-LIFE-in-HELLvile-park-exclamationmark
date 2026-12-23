@@ -307,8 +307,9 @@ dips and banks of the town, so no two games share the same ground. The plan:
   on the south bank where the landform rises. The bank path joins the three on the south side.
   HUD: RIVERSIDE, RIVER STEPS, FERRY CROSSING, MILL BRIDGE, MILL RACE, OLD LANDING, BANK PATH.
   The laundry slip stays at the Mere, where phase 2 put it. The mill bridge is two cells wide.
-  Reference hashes since the river row: seed 1 0ddec9cc, c0ffee 179d3849, 12345678 568548a3,
-  565e0810 a1d4cf93, 4b90d777 1d216e2a; the 400-seed rules hold (worst step 28, highest 92).
+  Reference hashes since the bending wood path (Dec 23): seed 1 7f47ea08, c0ffee 9549ef1d,
+  12345678 01c8e06b, 565e0810 7e97d3b3, 4b90d777 86e167c2; the 400-seed rules hold (worst step
+  28, highest 92).
 - **field3d.** Level plateau cells on the hills join flat runs; hedge runs on the hills go on
   within one four-unit step and stand on the lowest ground. The Dreamcast's Market Row on seed
   565e0810 had overflowed its 5,200-triangle slot since the kit went to eighths (the host test
@@ -322,13 +323,12 @@ dips and banks of the town, so no two games share the same ground. The plan:
   bank 30.0, far bank 29.8 / 30.0; lane to Ferry Lane 30.0. PS1 software field (seed 99b27a1e):
   30.00 on every river-row leg but the Mere gate (29.72) and the riverside road below it
   (28.08), where the Mere's three south houses fill the near view.
-- **Not done: the PS1 GTE field in district slots.** The opt-in `gte3d` build already ends
-  60,452 B below the stack top on c63f53a8 and 55,432 B after this phase's merge, under the
-  65,520 B floor (`elf2exe` refuses it), and its park world fills 14,651 of its 15,200 vertices
-  (its largest RAM users: `p3_vtx` 182 KB, `p3_poly` 168 KB, the GPU `prims` 156 KB, the soft
-  field's `frame` 77 KB). Slots for the town need about 100-250 KB
-  more, so the RAM has to be found first (for example dropping the software field's fallback
-  copy in that build). It still hands the town to the software field.
+- **The PS1 GTE field draws the whole town (Dec 23, opt-in `gte3d` disc).** See
+  `sequel/ports/ps1/field3d/README.md`: 8-byte vertices with a table of colour pairs, the
+  town's far ground and distant blocks at boot, two district slots built a step a frame, the
+  software field no longer linked into that build. The gte3d EXE ends 91,772 B below the stack
+  top (it did not link before: 55,432 B). Frame rates are in the README; the default software
+  disc is unchanged.
 
 ### 7.2 Livelier and less like a tile editor (owner, December 21)
 

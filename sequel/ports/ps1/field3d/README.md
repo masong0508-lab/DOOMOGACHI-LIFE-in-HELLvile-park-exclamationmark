@@ -1,11 +1,12 @@
 # Hoof's PS1 GPU field
 
-The PS1 build of Hoof draws the park with the GTE and the GPU. The old
-software field (`sequel/slice/park_view.c`, a 240x160 CPU frame) stays as the
-fallback: build with `-DHOOF_PS1_FIELD=soft` to get it back. With the GPU
-field (`-DHOOF_PS1_FIELD=gpu`, the default) park_view.c is compiled with its
-entry points renamed `*_soft`, and `p3_hook.c` records each field view for
-`p3_build`. Menus, the notebook and the overview still use the CPU frame.
+The opt-in PS1 build of Hoof (`-DHOOF_PS1_FIELD=gte3d`) draws the park and
+the whole town with the GTE and the GPU. The default disc keeps the software
+field (`sequel/slice/park_view.c`, a 240x160 CPU frame). In the gte3d build
+park_view.c is compiled with its entry points renamed `*_soft` (its shared
+tables and helpers are still used), `p3_hook.c` records each field view for
+`p3_build`, and the software field's drawing code is no longer linked.
+Menus, the notebook and the overview still use the CPU frame.
 
 The scene follows the PS2 GS field (`ps2/src/hoof3d/h3_field.c`): the same
 chase camera, places, buildings, trees, ponds, lamps and park games, at PS1
@@ -61,13 +62,77 @@ check skips its divisions when the segment's own box misses. On a host
 bench over 5,040 views the hidden flags are identical; products fell 53%.
 The opt-in disc's low view went from 19-21 to 22.5-25 fps in PCSX-Redux.
 
+## The town (Dec 23)
+
+`p3_town.inc`. Built at boot after the park: the town's far ground (every
+district as 4x3-cell blocks, one quad each, moved and relit in place on a new
+landform) and the distant town (each kit building as a plain block in its
+walls' and roof's paint). Two district slots follow the park's tables; each
+holds one district's near ground on the save's hills (4x3-cell blocks with a
+one-quad LOD past 300), rounded corners, water, decks, hedges (runs within one
+four-unit step), trees, the kit (gables along `hoof_kit_ridge_x`, towers
+capped, windows, doors and shopfronts in an object shown nearer than 330) and
+props. The nearest districts to the walker take the slots; a slot is rebuilt a
+step a frame (a block row of ground, a third of the greenery, two buildings)
+and stays hidden until done, its district showing the far ground and the
+blocks. Every district is built once at boot so its skins and CLUTs exist. The
+crowd game.c picks is drawn as billboards: eight beside the household (two
+poses to a texture slot inside the 64x64 window), ten residents in all.
+
+Tables, after the park: `PARK_V/P/O` (park, outer lawn, far ground, distant
+blocks), `P3_TOWN_SLOTS` x `P3_SLOT_V/P/O`, then a frame's pieces. A vertex is
+x, y, z and an index into `p3_col` (baked day and dusk colour pairs; the
+park's 14,651 vertices share 676). A slot that fills sets `p3_town_full`, the
+colour table `p3_col_full`; `make -C sequel/ports/ps1/field3d test` builds
+every district on four landforms and a view in each, and fails on either,
+on a park table that fills, on an object over the transform buffer, or on a
+view over the per-frame budget.
+
+The cull gathers this frame's objects (`p3_vis`) from the place groups in
+view (256-unit squares over the whole town, member lists built at boot), the
+loose static objects, the slots' filled entries and the frame's pieces;
+`p3_build` walks that list.
+
+RAM of the gte3d EXE (left below the stack top 0x801ffff0; floor 65,520 B,
+plan gate 73,728 B):
+
+| Build | Left | Note |
+| --- | --- | --- |
+| ddbc4929 (park only) | 180,124 B | the town drawn by the software field |
+| c63f53a8 | 60,452 B | did not link (the crowd, the town data) |
+| before this work (9dc47af8) | 55,432 B | did not link |
+| 8-byte vertices | 85,240 B | park only |
+| whole town, 3 slots | 48,908 B | did not fit; two slots |
+| whole town, 2 slots, no software field | 105,256 B | |
+| + crowd billboards, LOD objects, cull lists, corners, distant blocks; prims 56 KB, transform buffer 512 | 91,772 B | now |
+
+Frame rates (PCSX-Redux, new game seed, drawn fps per leg; old = ddbc4929's
+gte3d disc, whose town legs were the software field):
+
+| Leg | old | now |
+| --- | --- | --- |
+| park: home / avenue / to the footbridge | 20.8 / 19.6 / 25.2 | 20.4 / 17.4 / 18.5 |
+| Market Row (the avenue to the high street) | 20.3 | 18.0 |
+| high street / farm lane / fields | 30.0 / 30.0 / 30.0 | 21.3 / 23.1 / 26.3 |
+| wood approach / wood path / wood street | 29.5 / 30.0 / 30.0 | 26.7 / 26.9 / 26.5 |
+| Ferry Lane / the Mere / Mere bridge | 30.0 / 30.0 / 30.0 | 26.9 / 23.7 / 24.5 |
+| Mere gate / riverside / riverside east / mill road | (river row not built) | 23.3 / 25.5 / 25.6 / 26.5 |
+| mill bridge / bank path / south bank / far bank | | 26.0 / 28.6 / 30.0 / 30.0 |
+| lane north / mid / south / Ferry Lane crossing | | 22.4 / 23.3 / 29.2 / 29.5 |
+
+The town in 3D is slower than the software field it replaces (18-30 fps
+against 30); the profile on the high street standing still: draw_object
+20%, BIOS interrupt and wait code about 20%, the cull 7%, transform 5%, the
+sky 5%, the HUD text 4%. Whether the 3D field becomes the default is the
+owner's decision.
+
 ## VRAM
 
 | Area | Use |
 | --- | --- |
 | (0,0) and (0,240), 320x240 | display and draw pages |
 | (0,480), 256x1 | game palette CLUT (residents) |
-| (320+64k, 0 or 256) | one 64x64 texture per texture page (16 textures, 2 resident slots) |
+| (320+64k, 0 or 256) | one 64x64 texture per texture page (16 textures, 2 resident slots, 4 crowd slots of two poses) |
 | (320,64), 240x51 | HUD bars staged for the sprites |
 | (320..831, 320..), one row per skin | 32 fogged CLUTs per skin |
 
