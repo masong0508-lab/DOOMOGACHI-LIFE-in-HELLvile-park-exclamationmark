@@ -28,7 +28,7 @@ uint32_t sat_view3d_uploads(void);    /* textures sent to the VDP1 VRAM (view3d_
 
 
 /* SAT_FPS=1 test builds: time spent per kind of drawing a frame (plat_saturn.c); nothing in a normal build */
-enum { PF_GAME, PF_IMG, PF_RECT, PF_TEXT, PF_PRES, PF_3D, PF_OW, PF_OWG, PF_OWS, PF_N };
+enum { PF_GAME, PF_IMG, PF_RECT, PF_TEXT, PF_PRES, PF_3D, PF_OW, PF_OWG, PF_OWS, PF_OWB, PF_N };
 #ifdef SAT_SHOW_FPS
 void sat_prof_push(int kind);
 void sat_prof_pop(void);

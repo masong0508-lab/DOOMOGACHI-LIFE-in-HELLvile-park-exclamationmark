@@ -7,7 +7,7 @@
 #define NAT_OW_TILE_CACHE 1                    /* lit tiles and block fronts kept between frames (low work RAM) */
 #define TC_N 48
 #define NAT_OW_TILE_CACHE_SECTION __attribute__((section(".sat_lwbss.ow_tiles")))
-#define NAT_OW_PROF(k) ((k) < 0 ? SAT_PROF_END : SAT_PROF((k) ? PF_OWS : PF_OWG))
+#define NAT_OW_PROF(k) ((k) < 0 ? SAT_PROF_END : SAT_PROF((k) == 2 ? PF_OWB : (k) ? PF_OWS : PF_OWG))
 #define NAT_OW_GROUND_LAYER 1                  /* the ground on NBG1 (ground.c) */
 #define NAT_OW_GROUND_BEGIN(ox, oy, ow, oh, sx, sy) sat_ground_view(ox, oy, ow, oh, sx, sy)
 #define NAT_OW_GROUND_SLOT(tx, ty, ka, kb) sat_ground_slot(tx, ty, ka, kb)
