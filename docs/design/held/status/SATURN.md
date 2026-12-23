@@ -92,7 +92,9 @@ Update this file with every landing: what landed, the numbers, what is open.
   cooking 23 to 24-30, checked against one CPU (0 mismatches in 4,959 flushes).
   The music engine plays its own voices on SCSP channels of their own (the native tier, as on the
   Dreamcast): exact pitch and the instruments' timbres; the babble no longer cuts the music.
-  Open: S4b VDP1 residents, S2 harness, S9's CI and speed tour.
+  Picture checks against the PC (S2): 57 of 69 script shots pixel for pixel the same; they found and fixed
+  two Saturn bugs (figures without their outline; trees cut at the screen's bottom).
+  Open: S4b VDP1 residents, the last S2 differences (story pause hint), S9's CI and speed tour.
 - **Next up (was):** S3b (art and maps packed the PS1's way and read from the disc, scene families in overlays, then the
   same run with `SAT_CART=none`), the part shapes and the user packs on the big-endian CPU (music waits for S7),
   then S2's harness.
