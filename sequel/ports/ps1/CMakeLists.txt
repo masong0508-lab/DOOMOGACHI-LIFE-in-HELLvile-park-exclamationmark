@@ -9,11 +9,12 @@ foreach(src aging campaign control household life_ledger rehearsal research resi
     list(APPEND PROTOTYPES "${PROTO}/${src}.c")
 endforeach()
 file(GLOB SHARED_CORE "${CORE}/src/portrait*.c")
-foreach(src part_meta catalog palette font ui_fmt game map texbank textures resident look_pool options_store)
+# roster and gene: the town crowd draws the premade citizens (sequel/slice/crowd.inc).
+foreach(src part_meta catalog palette font ui_fmt game map texbank textures resident look_pool options_store roster gene)
     list(APPEND SHARED_CORE "${CORE}/src/${src}.c")
 endforeach()
 file(GLOB PARTS "${CORE}/gen/parts_*.c")
-list(APPEND SHARED_CORE "${CORE}/gen/part_meta_data.c" "${CORE}/gen/art_data.c" ${PARTS})
+list(APPEND SHARED_CORE "${CORE}/gen/part_meta_data.c" "${CORE}/gen/art_data.c" "${CORE}/gen/roster_data.c" "${CORE}/gen/gene_table.c" ${PARTS})
 # Draw from the shared texture, palette, font and resident-art implementations.
 # The archive and section GC keep the first game's menus and data out of Hoof.
 psn00bsdk_add_library(hoof_art STATIC ${SHARED_CORE})

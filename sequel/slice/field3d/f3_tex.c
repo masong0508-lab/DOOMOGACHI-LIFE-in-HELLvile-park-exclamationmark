@@ -294,6 +294,7 @@ void f3_tex_init(void)
         [F3T_GLASS] = {32, 32, glass}, [F3T_BLOB] = {32, 32, 0},
         [F3T_GLOW] = {32, 32, 0}, [F3T_CLOUD] = {64, 32, 0},
         [F3T_SIGN] = {128, 128, 0}, [F3T_RES0] = {32, 64, 0}, [F3T_RES1] = {32, 64, 0}, [F3T_TUFT] = {32, 32, tuft},
+        [F3T_CROWD] = {F3_CROWD_W, F3_CROWD_H, 0},
     };
     for (int i = 0; i < F3T_COUNT; ++i) {
         int w = spec[i].w, h = spec[i].h;

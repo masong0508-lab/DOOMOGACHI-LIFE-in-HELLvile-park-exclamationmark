@@ -309,6 +309,27 @@ static const struct { int tex; uint8_t front, trim; } kit3d_walls[] = {
 static const uint8_t kit3d_roofs[] = {RAMP(PASTEL_PINK,3), RAMP(STEEL,3), RAMP(MINT,2)};
 
 /* A lean window on a face of normal (0, dir, 0): frame, sill, glass. */
+#ifdef F3_LOD
+/* A box against a wall (window boxes, door frames, doors, steps, a shop's
+ * fascia): its street face (dir picks +y or -y), its top and, with ends,
+ * its two short sides; box()'s face toward the wall is never seen. */
+static void window_box(float x0, float x1, float y0, float y1, float z0, float z1, int dir, int ends)
+{
+    CULL_SOLID((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    if (dir > 0) quad_n((P3){x0,y1,z0}, (P3){x1,y1,z0}, (P3){x1,y1,z1}, (P3){x0,y1,z1}, 0, 1, 0);
+    else quad_n((P3){x0,y0,z0}, (P3){x1,y0,z0}, (P3){x1,y0,z1}, (P3){x0,y0,z1}, 0, -1, 0);
+    if (ends) {
+        quad_n((P3){x0,y0,z0}, (P3){x0,y1,z0}, (P3){x0,y1,z1}, (P3){x0,y0,z1}, -1, 0, 0);
+        quad_n((P3){x1,y0,z0}, (P3){x1,y1,z0}, (P3){x1,y1,z1}, (P3){x1,y0,z1}, 1, 0, 0);
+    }
+    quad_n((P3){x0,y0,z1}, (P3){x1,y0,z1}, (P3){x1,y1,z1}, (P3){x0,y1,z1}, 0, 0, 1);
+    CULL_OFF();
+}
+#define WALL_BOX(x0, x1, y0, y1, z0, z1, dir) window_box(x0, x1, y0, y1, z0, z1, dir, 1)
+#else
+#define WALL_BOX(x0, x1, y0, y1, z0, z1, dir) box(x0, x1, y0, y1, z0, z1)
+#endif
+
 static void kit_pane(float x0, float x1, float y, float z0, float z1, float dir, uint8_t trim)
 {
     float n[3] = {0, dir, 0}, fy = y + dir * 1.0f, gy = y + dir * 1.5f;
@@ -394,6 +415,16 @@ static void kit3d(const HoofKit *k)
         gable_x(x0, x1, y0, y1, eave, top, e);
         material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 32);
         box(x0 - e - 2, x1 + e + 2, ym - 2, ym + 2, top - 1, top + 3);
+        if (k->style == HOOF_KIT_HOUSE) {
+            /* A house's chimney on the ridge, at the end its plot picks
+             * (the software field's; the smoke is drawn live). */
+            uint32_t h = hoof_town_hash(k->col, k->row);
+            float span = x1 - x0, cx = (h & 1) ? x0 + span / 5 : x1 - span / 5;
+            material(F3T_STONE, M_OPAQUE, RAMP(FLESH,3), 20);
+            box(cx - 6, cx + 6, ym - 6, ym + 6, top - 14, top + 12);
+            material(F3T_STONE, M_OPAQUE, RAMP(STONE,6), 20);
+            box(cx - 8, cx + 8, ym - 8, ym + 8, top + 10, top + 14);
+        }
         if (k->style == HOOF_KIT_TERRACE || k->style == HOOF_KIT_HALL)
             for (int c = k->col + 1; c < k->col + k->w; c += 2) {
                 material(F3T_STONE, M_OPAQUE, RAMP(FLESH,3), 20);
@@ -422,8 +453,27 @@ static void kit3d(const HoofKit *k)
                 if (i) d = ix0 + ix1 - d;
                 if (fabsf(d - cx) < 40) by_door = 1;
             }
-            if (!(s == 0 && (shop || by_door)))
+            if (!(s == 0 && (shop || by_door))) {
                 kit_pane(cx - 11, cx + 11, street, z + 23, z + 45, dir, trim);
+                /* Window boxes under some homes' ground-floor windows. */
+                if (s == 0 && k->style != HOOF_KIT_SHOP && (hoof_town_hash(c, k->row) & 3u) != 0) {
+                    uint32_t h = hoof_town_hash(c * 3, k->row + 7);
+                    static const uint8_t bloom[4] = {RAMP(CANDY,3), RAMP(MINT,3), RAMP(SKY,3), RAMP(PASTEL_PINK,3)};
+                    float b0 = dir > 0 ? street : street - 6, b1 = dir > 0 ? street + 6 : street;
+                    material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,3), 20);
+#ifdef F3_LOD
+                    /* The Dreamcast's slots: no face against the wall, and the
+                     * bed's short ends left off (12 triangles, not 20). */
+                    window_box(cx - 13, cx + 13, b0, b1, z + 16, z + 22, dir, 1);
+                    material(F3T_LEAF, M_OPAQUE, bloom[(h >> 3) & 3u], 20);
+                    window_box(cx - 11, cx + 11, b0 + 1, b1 - 1, z + 22, z + 27, dir, 0);
+#else
+                    box(cx - 13, cx + 13, b0, b1, z + 16, z + 22);
+                    material(F3T_LEAF, M_OPAQUE, bloom[(h >> 3) & 3u], 20);   /* the flowers, one bed */
+                    box(cx - 11, cx + 11, b0 + 1, b1 - 1, z + 22, z + 27);
+#endif
+                }
+            }
 #ifdef F3_LOD
             /* The Dreamcast's mesh RAM: the back walls keep their upper windows only. */
             if (s) kit_pane(cx - 11, cx + 11, back, z + 23, z + 45, -dir, trim);
@@ -447,7 +497,7 @@ static void kit3d(const HoofKit *k)
         poly(g, 4, n, 1);
         cur_emit = 0;
         material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 32);
-        box(x0 + 4, x1 - 4, dir > 0 ? street : street - 3, dir > 0 ? street + 3 : street, 44, 56);
+        WALL_BOX(x0 + 4, x1 - 4, dir > 0 ? street : street - 3, dir > 0 ? street + 3 : street, 44, 56, dir);
         float out = street + dir * 16;
         for (float ax = x0 + 6; ax < x1 - 6; ax += 18) {
             float bx = ax + 18 > x1 - 6 ? x1 - 6 : ax + 18;
@@ -460,12 +510,16 @@ static void kit3d(const HoofKit *k)
         if (i) d = ix0 + ix1 - d;
         float fy0 = dir > 0 ? street - 1 : street - 2, fy1 = dir > 0 ? street + 2 : street + 1;
         material(F3T_WOOD, M_OPAQUE, trim, 24);
-        box(d - 17, d + 17, fy0, fy1, 8, HOOF_KIT_DOOR_H + 4);
-        material(F3T_WOOD, M_OPAQUE, shop ? RAMP(MINT,3) : RAMP(WOOD,2), 24);
-        box(d - 14, d + 14, fy0 + dir * 0.5f, fy1 + dir * 0.5f, 8, HOOF_KIT_DOOR_H);
+        WALL_BOX(d - 17, d + 17, fy0, fy1, 8, HOOF_KIT_DOOR_H + 4, dir);
+        /* Each plot paints its own front door (as the software field). */
+        static const uint8_t door_paint[8] = {
+            RAMP(WOOD,2), RAMP(CANDY,3), RAMP(MINT,3), RAMP(SKY,3), RAMP(PASTEL_PINK,3), RAMP(STEEL,2), RAMP(GRASS,3), RAMP(WOOD,4)
+        };
+        material(F3T_WOOD, M_OPAQUE, shop ? RAMP(MINT,3) : door_paint[hoof_town_hash((int)d >> 5, (int)street >> 5) & 7u], 24);
+        WALL_BOX(d - 14, d + 14, fy0 + dir * 0.5f, fy1 + dir * 0.5f, 8, HOOF_KIT_DOOR_H, dir);
         kit_pane(d - 8, d + 8, street + dir * 0.5f, 26, 38, dir, trim);
         material(F3T_STONE, M_OPAQUE, RAMP(STONE,6), 24);
-        box(d - 19, d + 19, dir > 0 ? street : street - 8, dir > 0 ? street + 8 : street, 0, 4);
+        WALL_BOX(d - 19, d + 19, dir > 0 ? street : street - 8, dir > 0 ? street + 8 : street, 0, 4, dir);
     }
     int word = f3_sign_word(k->sign);
     if (word >= 0) {
@@ -591,7 +645,8 @@ static void town_woodland(int only)
 #define F3_TOWN_SLOTS 4
 #endif
 #endif
-enum { SLOTS = F3_TOWN_SLOTS, SLOT_STEPS = 2 * HOOF_CHUNK_H + 4 };
+/* Ground: two steps a row; the kit in KIT_STEPS; props; woods; the sort. */
+enum { KIT_STEPS = 8, SLOTS = F3_TOWN_SLOTS, SLOT_STEPS = 2 * HOOF_CHUNK_H + KIT_STEPS + 3 };
 enum { SLOT_FREE, SLOT_BUILDING, SLOT_SHOWN };
 typedef struct { Pool p; int district, state, step; unsigned obj0, obj_n; } Slot;
 static WV slot_v[SLOTS][SLOT_TRIS * 3];
@@ -634,14 +689,19 @@ static void slot_step(Slot *s)
         span_r0 = r0 + s->step / 2; span_r1 = span_r0 + 1;
         span_c0 = c0 + (s->step & 1) * (MW / 2); span_c1 = span_c0 + MW / 2;
         town_terrain(); town_kerbs(); town_hedges(); town_decks();
-    } else if (s->step < 2 * MH + 3) {
-        unsigned n = hoof_town_kit_count(), third = (n + 2) / 3, k = (unsigned)(s->step - 2 * MH);
+    } else if (s->step < 2 * MH + KIT_STEPS) {
+        /* An eighth of the kit a step: homes carry window boxes and chimneys
+         * (docs/sequel/OPEN_WORLD.md 7.2), so a step stays short on the SH4. */
+        unsigned n = hoof_town_kit_count(), part = (n + KIT_STEPS - 1) / KIT_STEPS, k = (unsigned)(s->step - 2 * MH);
         span_r0 = r0; span_r1 = r0 + MH;
-        town_buildings(d, k * third, (k + 1) * third);
-    } else {
+        town_buildings(d, k * part, (k + 1) * part);
+    } else if (s->step == 2 * MH + KIT_STEPS) {
         span_r0 = r0; span_r1 = r0 + MH;
         town_props(d);
+    } else if (s->step == 2 * MH + KIT_STEPS + 1) {
+        span_r0 = r0; span_r1 = r0 + MH;
         town_woodland(d);
+    } else {
         sort_pool(&s->p, s->p.v, s->p.bucket, s->p.obj);
         {
             int i = (int)(s - slots);

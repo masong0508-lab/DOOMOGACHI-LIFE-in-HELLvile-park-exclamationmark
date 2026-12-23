@@ -174,7 +174,10 @@ ifeq ($(filter -DDOOMO_HAS_TALK=1,$(DEFS)),)
 GBA_ASMS  := $(filter-out $(GBA)/src/talk_blob.s,$(GBA_ASMS))
 endif
 ifeq ($(filter game game-det mature,$(VARIANT)),)
-GBA_ASMS := $(filter-out $(addprefix $(GBA)/src/,weapon_pose_blob.s body_poses_blob.s body_pose_shades_blob.s),$(GBA_ASMS))
+# Hoof keeps the premade citizens' exact poses: its town crowd decodes them
+# (sequel/slice/crowd.inc) instead of painting them while walking.
+GBA_ASMS := $(filter-out $(addprefix $(GBA)/src/,weapon_pose_blob.s body_pose_shades_blob.s \
+             $(if $(filter hoof,$(VARIANT)),,body_poses_blob.s)),$(GBA_ASMS))
 else
 $(addprefix $(OBJ)/core/src/,weld_gfx.o weld_slice.o combat_hud.o): CORE_CFLAGS += -DGBA_COMBAT_WEAPON_POSES
 $(OBJ)/core/src/portrait.o: CORE_CFLAGS += -DGBA_BODY_POSES=1
@@ -358,9 +361,11 @@ $(OBJ)/gba/src/weapon_pose_blob.o: $(GBA)/src/weapon_pose_blob.s $(WEAPON_POSES)
 
 # Exact premade citizen poses, painted by the core's native body renderer.
 # The payload belongs to this cartridge variant; a failed bake never
-# replaces a previous complete file. Hoof and engine ROMs use their normal
-# body paths and neither define the lookup hook nor link this blob.
-ifneq ($(filter game game-det mature,$(VARIANT)),)
+# replaces a previous complete file. Engine ROMs use their normal body
+# paths and neither define the lookup hook nor link this blob. Hoof links
+# the blob only: its town crowd decodes the poses itself (no lookup hook,
+# sequel/slice/crowd.inc).
+ifneq ($(filter game game-det mature hoof,$(VARIANT)),)
 BODY_POSES := $(OBJ)/gen/body_poses.bin
 $(BODY_POSES): backdrops-runner $(GBA)/src/body_poses_format.h
 	@mkdir -p $(dir $@)
@@ -368,6 +373,8 @@ $(BODY_POSES): backdrops-runner $(GBA)/src/body_poses_format.h
 	@if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv $@.tmp $@; fi
 $(OBJ)/gba/src/body_poses_blob.o: ASFLAGS += '-DGBA_BODY_POSES_BIN="$(BODY_POSES)"'
 $(OBJ)/gba/src/body_poses_blob.o: $(BODY_POSES)
+endif
+ifneq ($(filter game game-det mature,$(VARIANT)),)
 # Exact uniform-light raw copies of the two standing poses. They reuse the
 # complete BDY1 bank as input, so the procedural painter remains the single
 # source of the body artwork. No new RAM or compressed-data decoder is used.

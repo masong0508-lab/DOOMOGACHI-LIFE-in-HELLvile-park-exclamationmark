@@ -312,3 +312,86 @@ look away today, and what replaces it:
 Each item is measured like the field overhaul: before/after captures on every port, frame work
 on the GBA walking legs, and memory per port. The GPU fields (PS2, Dreamcast, PS1) take the
 richer versions; the GBA gets the cheapest form that still reads.
+
+## 8. Livelier town: results (December 22, 2026)
+
+What section 7.2 asked for, as built. Everything is a pure function of the life clock, the day
+counter and a position (`sequel/slice/town.h`, `town_life.inc`); nothing allocates.
+
+**Clock, light and weather.** The life clock counts field ticks from the first step (a fresh
+still view redraws identically). The outdoor day starts at 08:00; a game minute is one second,
+so dusk falls after about ten minutes of walking. Light: day, low sun (before 09:00 and after
+16:30), dusk, night (20:00-05:00). The home day picks the weather: the first two days are fine,
+then about one day in eight is wet, one misty, one windy. Dusk and night use the field's evening
+paint; the Night Call keeps its own evening.
+
+**Residents on the streets (the owner's priority).** 62 walkers on 30 errand routes and standing
+spots in all five districts: bakery to the town hall, clinic to the stores, terraces to the tea
+room, round Clock Square, down the lane to St. Cuddles, laundry to the ferry office, out along
+the slip and the ferry landing, the allotments, farm to barn, and people who stop a while (a word
+at the bakery door, under the clock, the cafe tables, the chapel steps, waiting for the ferry).
+Each keeps its own hours: Market Row is busiest at midday, a dog walker is out before breakfast,
+the ferry crew late; at 02:00 at most four are out, at noon over thirty. Rain and mist keep a
+third indoors. Walkers keep to one side of the path, so people going opposite ways pass.
+
+- Who: the game's own citizens. The game picks roster citizens once (grown-ups for grown-up
+  slots, children for kid slots, never the story cast) and draws their own chibi bodies (the
+  original's `bodyspr` art). The GBA links the original cartridge's premade pose blob (every
+  roster citizen's 16 poses, painted by the same renderer at build time) and decodes a pose in a
+  few hundred bytes of copying; the other ports paint one pose a frame (two on the PS2) into a
+  small cache.
+- Kids (the cute filter): a child walker goes out only between 09:00 and 17:00, never in rain,
+  and only beside its grown-up (the walker before it, same route, a step behind). Tested.
+- Anti-flicker: `crowd_pick.h` (the flicker stream's caps: GBA 6, PS1 10, PS2 16; the Dreamcast
+  8, its field's atlas cells), nearest the lens first with hysteresis and id tie-breaks, back to
+  front; a walker is drawn only once a pose of its own is ready; the GBA's cap also follows the
+  frame time (one step at a time, at most one change in half a second). GBA flicker suite,
+  standing: avenue, high street and promenade 0 blinks, 0 toggles.
+- 3D fields: an atlas texture of 16x32 cells (16 on the PS2, 8 on the Dreamcast); a walker keeps
+  its cell while drawn; the atlas is sent only when a pose changes.
+
+**Ground without the grid.** Worn verges where town grass meets paving (ragged earth and pale
+grass across the cell edge; decals on the GPU fields); puddles on the paving on wet days; the
+Mere's ripples move with the clock. Not done: rounded street corners and curved paths (they need
+the map's tiles to change, and the terrain stream owns the ground builder).
+
+**Variety from the kit.** Each plot paints its own door (eight paints), homes carry window boxes
+with their own flowers and a chimney at the end the plot picks; the town's street trees vary by
+place. Same choices on every port (the town's position hash).
+
+**Ambient life.** Chimney smoke from homes in the cool of the morning and evening (leaning in the
+wind); boats bob at the ferry landing and the slip; the Clock Square flag and the washing by the
+slip move in the wind (the washing is taken in when it rains); two flocks of birds cross by day;
+lit windows and lamp pools at dusk and night.
+
+**Light and weather.** The sun crosses east to west, low and warm morning and evening; moon and
+stars at night (a navy sky on the GPU fields); grey overcast and rain streaks on wet days; mist
+over the far ridge (the PS2 draws its fog in to 90-620 units).
+
+**Distance.** The software field (GBA, PS1, Dreamcast fallback) stands every kit building beyond
+the drawn land on the horizon as a card in its own far colours: the clock tower and the next
+district's roofs show over the trees from the Mere and Ferry Lane. The GPU fields keep their hill
+ranges and the districts they stream.
+
+| Port | Frame time | Memory |
+|---|---|---|
+| GBA (mGBA harness, ten town legs and ten Ferry Lane / East Fields legs, after the terrain merge) | 29.5-30.1 drawn fps on most legs; 28.4 on the Market Row leg where the household's first landform finishes building (the terrain stream's build alone: 29.5 there) and 28.9 on the lane into Ferry Lane (alone: 30.0). On the GBA the crowd updates at 15 Hz (drawn every frame) and the verges and the residents' shadows are left out. Flicker suite: avenue, high street and promenade standing 0 blinks, 0 toggles. | EWRAM `.bss` +1,672 B (the crowd's poses, places and shrink scratch use the core's scene scratch, 3.6 KB, while the field runs); ROM 10.3 MB (+4.4 MB: the premade pose blob) of 32 MB |
+| PS1 (PCSX-Redux, default disc) | Town walks 30.00 on every leg; pinned 13:00: one leg 29.95; pinned rain: 30.00 (before the terrain merge). After it: town walks 30.00 on every leg; `test_card.py` 38 boots passed | 737 KB left below the stack top (roster and gene tables linked) |
+| PS2 GS (host GS previews) | every view within 12,000 triangles (largest 10,033 on a hilly seed) | atlas 128x64 |
+
+**Into main (December 22, 2026).** With the hills, the livelier town and the console extras
+together, the GBA pocket-loupe spot (the walk east of the avenue) drew 26.7 fps, so three
+GBA speed-ups came with the merge, each drawing the same picture: the lawn's rows are filled by
+four-word store-multiples from fast memory (not one DMA a row), grass tufts are picked without a
+library division a cell, and each town row visits only its own buildings and props (and only
+scans for deck rails and hill blocks on rows that have them). The landform's hash for the log
+is folded a few rows at a time in the wait before a flip (it was one 8 ms frame when the hills
+finished building mid-walk), and on the GBA a window shift stages two rows a frame (one when
+only the landform changed). The spot now draws 29.7 fps (main alone: 29.0), Riley's lab path
+30.0; all 100 GBA Hoof journeys pass.
+| Dreamcast PVR (Flycast) | walk-speed gate passes; town walks at 08:00, noon, dusk, night, rain and mist held 0 ticks over 33.3 ms before the terrain merge; after it one tick over in each walk (34.5 ms at the first landform build; the terrain stream's build alone: 37.1 ms there) | mesh BSS 3,663,590 of 3,670,016 B; largest district 5,122 triangles on a hilly seed (cap 5,200); the kit builds in eight steps, props and woods on their own |
+
+Open: the GBA legs under 30.0 (worst where the first landform finishes); the Dreamcast's tick at the first landform build;
+rounded corners and curved paths; skyline cards on the GPU fields; the PS1 GTE field (opt-in)
+has no crowd. Captures: `/tmp/claude-0/s/714817622532/scratchpad/lively/` (sheet-gba-before-after.png,
+sheet-dc-before-after.png, ps2/sheet-weather.png, ps1/sheet-t1.png).

@@ -127,16 +127,16 @@ void f3b_upload(int id, unsigned w, unsigned h, const uint32_t *rgba)
         t->w = (uint16_t)w; t->h = (uint16_t)h;
         t->has_alpha = (uint8_t)alpha;
         /* The residents are redrawn often: two copies, binary alpha. */
-        t->fmt = id == F3T_RES0 || id == F3T_RES1 ? PVR_TXRFMT_ARGB1555
+        t->fmt = id == F3T_RES0 || id == F3T_RES1 || id == F3T_CROWD ? PVR_TXRFMT_ARGB1555
                : !alpha ? PVR_TXRFMT_RGB565 : binary ? PVR_TXRFMT_ARGB1555 : PVR_TXRFMT_ARGB4444;
-        t->mip = (uint8_t)(w == h && w >= 8 && w <= 64 && id != F3T_GLOW && id != F3T_BLOB);
+        t->mip = (uint8_t)(w == h && w >= 8 && w <= 64 && id != F3T_GLOW && id != F3T_BLOB && id != F3T_CROWD);
         bytes = t->mip ? mip_offset(w) + n * 2 : n * 2;
         bytes = (bytes + 31u) & ~31u;
-        for (i = 0; i < (id == F3T_RES0 || id == F3T_RES1 ? 2u : 1u); ++i) {
+        for (i = 0; i < (id == F3T_RES0 || id == F3T_RES1 || id == F3T_CROWD ? 2u : 1u); ++i) {
             t->ptr[i] = pvr_mem_malloc(bytes);
             if (!t->ptr[i]) { dc_log("Hoof 3D: no video RAM for a field texture"); t->w = 0; return; }
         }
-        f3_pvr_stats.tex_bytes += bytes * (id == F3T_RES0 || id == F3T_RES1 ? 2u : 1u);
+        f3_pvr_stats.tex_bytes += bytes * (id == F3T_RES0 || id == F3T_RES1 || id == F3T_CROWD ? 2u : 1u);
     } else if (t->ptr[1]) {
         t->cur ^= 1;            /* the PVR may still draw the other copy */
     }
