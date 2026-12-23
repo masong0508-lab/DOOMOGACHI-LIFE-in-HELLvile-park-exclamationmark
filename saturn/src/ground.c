@@ -117,6 +117,11 @@ void sat_ground_put(int tx, int ty)
 
 /* the ground's colour under frame pixel p (for a pixel darkened over the see-through ground), or *p when it is not 0
  * or the layer is not in use this frame */
+uint8_t sat_ground_under_xy(int sx, int sy)
+{
+    return used ? VRAM_B[((gy + sy) & (GH - 1)) * GW + ((gx + sx) & (GW - 1))] : 0;
+}
+
 uint8_t sat_ground_under(const uint8_t *p)
 {
     int off, sx, sy;

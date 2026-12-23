@@ -75,6 +75,10 @@ Update this file with every landing: what landed, the numbers, what is open.
   raycaster (lintels in the lower ceiling's texture, back faces left out) match the native reference.
 - **Speed (2026-12-22):** 2D drawing rewritten (title 7.6 to 26 fps), town ground tiles cached, then moved to a
   VDP2 layer (NBG1, `ground.c`): HaHaland 6.5 to 17 fps in Yabause. `SAT_FPS=1` shows ms per kind of drawing.
+- **2026-12-23:** script test builds (`SAT_SCRIPT`): chapters 1 to 4 and the festival play in Yabause. The music
+  bank reads right on the big-endian CPU (`MUS_LE16/32`; test-be music 73/73, audio 17/17). **S8 saves done**
+  (`save.c`, backup RAM): save, restart, Continue works in Yabause. **S7a sound done** (`audio_sat.c`): music and effects on the SCSP, checked
+  by recording Yabause's output. Open: S7b music voices, S4b VDP1 residents, S2 harness, S9.
 - **Next up (was):** S3b (art and maps packed the PS1's way and read from the disc, scene families in overlays, then the
   same run with `SAT_CART=none`), the part shapes and the user packs on the big-endian CPU (music waits for S7),
   then S2's harness.

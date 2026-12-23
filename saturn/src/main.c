@@ -106,6 +106,10 @@ void plat_init_hw(void)
         for (;;) jo_core_run_frame();
     }
     jo_core_set_screen_resolution(SAT_W, SAT_H);
+    sat_audio_init();
+#ifdef SAT_BKTEST
+    { extern void sat_save_selftest(void); sat_save_selftest(); }
+#endif
     sat_fb_init();
     SAT_ALIVE();
 }

@@ -52,6 +52,9 @@ $(BUILD)/core/packed/%.o: $(BUILD)/core/packed/%.c $(CORE_FLAGS_STAMP)
 # ---- Jo Engine's settings (Compiler/COMMON/jo_engine_makefile reads them) ----
 JO_COMPILE_WITH_VIDEO_MODULE = 0
 JO_COMPILE_WITH_3D_MODULE = 1
+# S7a: the SCSP through Jo Engine (src/audio_sat.c): sounds only, no 68000 driver, no DSP (its ring would take the
+# sound RAM's end, where the waves and effects are)
+JO_COMPILE_WITH_AUDIO_MODULE = 1
 JO_COMPILE_USING_SGL = 0
 JO_FRAMERATE = 2
 JO_DEBUG = 1
@@ -65,6 +68,10 @@ _CCFLAGS += -I$(CORE_INC) -I$(ROOT)/core/native -DNAT_MAX_W=320 -DNAT_MAX_H=240 
 # a test build that pushes one scene after the title (src/main.c boot_scene): make SAT_BOOT=COMBAT SAT_BOOT_ARG=3
 ifneq ($(SAT_FPS),)
 _CCFLAGS += -DSAT_SHOW_FPS
+endif
+# a test build that tries the backup RAM step by step on the text screen before the game (src/save.c)
+ifneq ($(SAT_BKTEST),)
+_CCFLAGS += -DSAT_BKTEST
 endif
 # a test build that plays a runner script's buttons and scene commands (tools/script2c.py, src/main.c play_script):
 #   make SAT_SCRIPT=../core/tests/scripts/story_ch1.txt SAT_FPS=1   (the script's line shows by the frame rate)

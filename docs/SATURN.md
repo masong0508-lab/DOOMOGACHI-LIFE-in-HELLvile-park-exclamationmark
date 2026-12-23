@@ -515,6 +515,18 @@ Saturn plan:
   SH-2 into a Jo Engine stream (`jo_audio_stream_open()`,
   `jo_audio_stream_write()`). Choose by measuring CPU cost in S7.
 
+**S7a done (2026-12-23, `saturn/src/audio_sat.c`, Jo Engine's audio module, no 68000 driver, no DSP):** the four
+tone channels are Jo Engine channels 0 to 3, each a looped single-cycle wave (pulse 12.5/25/50 %, triangle, saw: 256,
+128, 64, 32 or 16 samples, the longest whose rate stays under 88,200 Hz) or an 8,192-sample noise, in the sound RAM
+after `SND.BIN`; the pitch is the channel's sample rate. The effects (`SFX.BIN`) are copied there at boot and play on
+channels 4 to 9. They are Jo Engine sounds marked resident at their offset, so nothing is copied when they play. The
+core's volume (0 to 15, linear) maps to the SCSP's total level in dB. The music plays through the core's legacy bridge
+(`plat_weak_music.c`) on the tones. Checked in Yabause with SDL's disk audio driver (`SDL_AUDIODRIVER=disk
+SDL_DISKAUDIOFILE=out.raw sh tools/run_yabause.sh ...`: 44.1 kHz, 16-bit stereo): the title music peaks at about
+-4 dB with no clipping, its strongest frequencies sit on notes (131, 220, 659, 988 Hz), and the Vape Cellar has its
+music and effects. `SAT_FPS=1` shows which of the 10 channels play. Not yet: S7b (the music engine's own voices,
+`plat_voice`), reverb.
+
 ---
 
 ## 9. Saves
@@ -545,6 +557,16 @@ Plan:
 
 Question in section 16: allow a "needs a backup cartridge for big islands"
 note, or cap island size on the Saturn.
+
+**Done (2026-12-23, `saturn/src/save.c`):** the core streams a save into one 32 KB buffer in the low work RAM, which
+goes to `DOOMO_00` / `DOOMO_01` in the internal backup RAM (a backup cartridge when one is present and the internal
+memory is full) and is read back and compared; `DOOMO_CF` holds the config record. Jo Engine's backup library takes
+24 KB from a `jo_malloc` zone given in the low work RAM; loads call the BIOS's read straight into the buffer. A save
+over 32 KB fails cleanly. A backup cartridge is mounted only when the cartridge port's id says one is there (mounting
+none stops a debug build). In Yabause (`run_yabause.sh` keeps the backup RAM in `SAT_BKRAM`): a story quick-save says
+"Game saved!" (11 KB), and after a restart the title offers Continue ("Story: You; Ch.1, Day 1"), which loads into
+HaHaland (`docs/img/saturn/s8_continue.png`). `make -C saturn SAT_BKTEST=1` tries mount, write and read on the text
+screen before the game.
 
 ---
 
@@ -614,7 +636,7 @@ by file). Every failure family reads a generated or packed blob as little-endian
 | story text packs (**fixed**) | `story_vm_*`, `textpack_*`, `story_ch12_*`, `story_ch34_*`, `side_a_*`, `side_b_*`, `story_full_playthrough_reaches_the_credits` | `core/gen/text_*.c` (`core/tools/textpack.py`), read by `core/src/txt.c` through `hdr16()`, `off32()` and the `StoryOp` / `BeatEv` structs. Fixed: each pack's C table holds a second copy with its 16- and 32-bit fields big-endian, chosen under `__BYTE_ORDER__`; the little-endian copy compiles to the same bytes as before (checked file by file for all 119 packs) |
 | Talk (**fixed**) | `talk_db_*` | the bank's reader (`core/src/talk_db.c`) already reads little-endian bytes on every CPU; only the tests' fixture (`core/gen/talk_fixture.c`, little-endian words) and one native read in `test_talk_db.c` were wrong. Fixed in `core/tools/talkc.py` (big-endian words that put the same bytes in memory) and the test. `TALK_en.BIN` on a disc needs nothing |
 | user content and story packs (E0, E2) | `pack_*`, `story_vm_e0_*`, `e2_*`, `e9_*`, `mslot_*` | files a player supplies, little-endian by their format (`pack.h`, `TXF_RAW` story packs). Not fixed yet: on the Saturn they need a byte-swapping step when they are loaded (into RAM, before `txt_user_set()` and `pack_open()`); only the optional mature-content feature uses them |
-| music | see above | not fixed yet: belongs with S7 (sound). The bank's records are built byte by byte in `tools/mmlc.py`, so the second copy needs a walker of the `mus_data.h` format. The Saturn plays no music before S7, and the game runs with the bank misread (seen in Yabause) |
+| music | see above | fixed (2026-12-23): the bank stays little-endian as `tools/mmlc.py` writes it, and the core reads its 16- and 32-bit struct fields through `MUS_LE16` / `MUS_LE32` (`core/src/mus_int.h`, no-ops on a little-endian CPU); the music tests read them the same way. `test-be`: audio 17/17 and music 73/73 pass |
 | part shapes (found 2026-12-22) | `part_scripts_pass_the_shape_gate` ("Candy Cane Tail vs Looped Tail differ by 5 chibi px"), `cr4_a5_shape_gate_for_the_gene_only_outfit_lists`, `portrait_classic_golden` | not found yet: a few character parts draw a few pixels differently on a big-endian CPU (`core/gen/parts_*.c`, `tools/parts_build.py`, `core/src/portrait_script.c`) |
 | hashes and traces | `home_visit_determinism`, `sim_x4_*`, `ow_npc_update_exact_trace`, `concert_stage_frames_match_the_golden` | to check: these compare hashes or byte traces recorded on a little-endian CPU (some may hash memory as bytes, which differs by design; the concert follows the music) |
 
