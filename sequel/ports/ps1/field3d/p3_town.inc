@@ -582,7 +582,7 @@ static void town_stream(int wx, int wy)
 
 /* Called each frame: a new landform moves the far ground and rebuilds
  * the slots; then one build step. */
-static void town_frame(int wx, int wy)
+static __attribute__((noinline)) void town_frame(int wx, int wy)
 {
     if (town_gen != hoof_town_terrain_generation()) {
         town_gen = hoof_town_terrain_generation();

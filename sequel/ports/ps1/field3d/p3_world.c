@@ -1850,7 +1850,7 @@ static void resident_texture(int slot, const DoomoImage *img)
     last[slot] = img; uid[slot] = img->uid;
     p3_upload_resident(slot, p3_resident_pixels(img));
 }
-static void figures(const P3View *v)
+static __attribute__((noinline)) void figures(const P3View *v)
 {
     int w = 20, h = 30;
     if (v->housemate) {
@@ -2017,7 +2017,10 @@ static int segment_hits(const P3Object *o, int wx, int wy, int pad)
  * no more than over a box inside it), so a group off the view hides
  * every member exactly as its own tests would, for 4 products instead
  * of up to 20 per member. Objects with no box (models) stay loose. */
-enum { GCELL = 128, GW = (MW * CELL + GCELL - 1) / GCELL, GH = (MH * CELL + GCELL - 1) / GCELL, G_LOOSE = 255 };
+/* Dec 23: 256-unit squares over the whole town (the far ground joins the
+ * park's groups), and the chase lens uses them too. */
+enum { GCELL = 256, GW = (HOOF_TOWN_W * CELL + GCELL - 1) / GCELL, GH = (HOOF_TOWN_H * CELL + GCELL - 1) / GCELL,
+       G_LOOSE = 255 };
 typedef struct { int16_t x0, y0, x1, y1, z1; uint8_t hide, used; } Group;
 static Group group[GW * GH];
 static uint8_t obj_group[OMAX];
@@ -2098,12 +2101,22 @@ static void cull_orbit(int walker_x, int walker_y, int dusk)
 
 /* Objects outside the view or between the lens and the walker are hidden
  * (the park_view rules, as on the PS2). */
-static void cull(int walker_x, int walker_y, int cam_x, int cam_y, int dusk)
+static __attribute__((noinline)) void cull(int walker_x, int walker_y, int cam_x, int cam_y, int dusk)
 {
     if (!p3_cam.axis) { cull_orbit(walker_x, walker_y, dusk); return; }
     int park_off = park_out_of_view();
+    /* A group off the view hides its members (the same rules on a box
+     * round them only ever hide more). */
+    for (unsigned g = 0; g < GW * GH; ++g) {
+        Group *G = &group[g];
+        if (!G->used) continue;
+        int nd = cam_y - G->y1, fd = cam_y - G->y0;
+        G->hide = fd < P3_NEAR || nd > P3_FAR || (G->x0 - cam_x) * P3_FOCAL > fd * (P3_W - P3_CX + 40) ||
+                  (cam_x - G->x1) * P3_FOCAL > fd * (P3_CX + 40);
+    }
     for (unsigned i = 0; i < p3_obj_n; ++i) {
         P3Object *o = &p3_obj[i];
+        if (i < p3_static_obj_n && obj_group[i] != G_LOOSE && group[obj_group[i]].hide) { o->hidden = 1; continue; }
         if (park_off && i == park_obj0) {
             for (; i < park_obj1; ++i) p3_obj[i].hidden = 1;
             --i;
