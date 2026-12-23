@@ -1322,8 +1322,9 @@ frame line shows over a second; an emulator, so a console may differ either way)
 | Vape Cellar (3D) | `levels2_vape_cellar` | 16 to 20 | the 3D view's quads (both CPUs) |
 | Plushie Factory (3D) | `levels2_factory` | 14 to 19 | the same, more quads |
 
-Not done yet: CI (`saturn.yml`: it needs the Jo Engine release and its compiler in the runner, about 300 MB a run),
-kept backdrops on a VDP2 layer (`plat_stage_*`, `plat_panel_*`), the residents as VDP1 sprites (S4b: the town's
+CI: `.github/workflows/saturn.yml` (2026-12-23) fetches Jo Engine at the pin (`tools/setup_jo.sh`, cached by its
+commit), builds the disc and the RAM ledger, builds the chapter 1 script disc, and keeps the disc for 14 days. It is a
+build check only: no BIOS and no emulator run there. Not done yet: kept backdrops on a VDP2 layer (`plat_stage_*`, `plat_panel_*`), the residents as VDP1 sprites (S4b: the town's
 sprites cost 1 to 3 ms of a 35 ms frame, so it waits behind the rest).
 
 ### File owners inside `saturn/` (for parallel work after S3)
