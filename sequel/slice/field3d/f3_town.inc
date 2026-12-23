@@ -822,6 +822,15 @@ static void slots_init(void)
     f3_field_stream(MW * CELL / 2, MH * CELL / 2, -1);
 }
 
+/* Does a slot hold district d (drawn, or being built)? */
+static int town_district_shown(int d)
+{
+    for (int s = 0; s < SLOTS; ++s)
+        if (slots[s].state != SLOT_FREE && slots[s].district == d) return 1;   /* shown or building */
+    return 0;
+}
+
+
 static void draw_slots(int mode_from, int mode_to)
 {
     for (int s = 0; s < SLOTS; ++s)

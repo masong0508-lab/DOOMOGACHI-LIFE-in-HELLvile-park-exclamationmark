@@ -228,3 +228,9 @@ targets, walker) is already a stable insertion sort.
   over the sorted items), `field3d/f3_town.inc` and `f3_field.c` (`hilly` means sloped; plateau runs;
   `hedge_at` for hedge runs within one step), `town.inc` (the river row, `hoof_town_prepare`,
   `hoof_town_corner_relief`), `game.c` (where each port builds a new landform).
+* 2026-12-23 (Claude, Hoof 7.2 leftovers, OPEN_WORLD.md section 9): `town.inc` (Survey Wood's path bends:
+  local rows 3-8, columns 10-11), `town.h` / `town_life.inc` (`hoof_town_corners`, 68 walkers, three-word
+  masks), `town_view.inc` (corner fillets, off on the GBA), `field3d/f3_field.c` (`town_far3d`,
+  `town_corners3d`, a corner and verge table built once, `f3_fog_range`), `field3d/f3_town.inc`
+  (`town_district_shown`), `dc/hoof/f3_pvr.c` (fog table rebuilt on a weather change).
+

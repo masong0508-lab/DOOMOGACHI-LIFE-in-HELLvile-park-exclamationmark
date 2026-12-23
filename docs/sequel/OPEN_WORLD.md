@@ -261,8 +261,8 @@ dips and banks of the town, so no two games share the same ground. The plan:
 - **Rules, checked over 400 seeds** (`test_slice`): park, story anchors, streets, paving, pads
   and water at authored height; worst step 28 units between neighbouring corners (about 24
   degrees); highest hill 92 (Survey Wood's open ridge); every seed hilly; the same seed always
-  gives the same hash. Reference hashes since Survey Wood: seed 1 635286e8, c0ffee 833e7ab5,
-  12345678 e478704f; seed 0 (flat) 5b410b87.
+  gives the same hash. Reference hashes since Survey Wood's bend (December 23): seed 1 e89ca25c, c0ffee ebf9d861,
+  12345678 663c4b47; seed 0 (flat) 5b410b87.
 - **Cross-port hash.** Each port logs `Hoof: terrain seed=... hash=...`. Host, GBA, PS1, PS2
   previews and the Dreamcast host test agree for every seed tried (d1308195, f6ed96f6, 565e0810,
   4cf932c6, 99b27a1e, 4b90d777, c0ffee, 64c4b906).
@@ -438,3 +438,37 @@ Open: the GBA legs under 30.0 (worst where the first landform finishes); the Dre
 rounded corners and curved paths; skyline cards on the GPU fields; the PS1 GTE field (opt-in)
 has no crowd. Captures: `/tmp/claude-0/s/714817622532/scratchpad/lively/` (sheet-gba-before-after.png,
 sheet-dc-before-after.png, ps2/sheet-weather.png, ps1/sheet-t1.png).
+
+## 9. Section 7.2 leftovers (December 23, 2026)
+
+- **Rounded corners and a bending path.** `hoof_town_corners` (town.h) marks the town cells where
+  paving, gravel or soil turns or meets grass at a corner; the renderers lay a quarter-round
+  fillet there (grass over a path's outer corner, the path into grass at an inner one). Looks
+  only: walking still goes by tiles. The 3D fields draw them live near the walker from a table
+  built once, with the ground's own material and light (no static triangles: the Dreamcast's
+  district caps are full); the software field from a per-window cache, to 520 units (380 on the
+  PS1). The Survey Wood path now bends round two trees (its tiles and the forager's route
+  follow; terrain reference hashes: seed 1 e89ca25c, c0ffee ebf9d861, 12345678 663c4b47).
+  **Not on the GBA:** even cached, fillets within 300 units cost most town legs 0.5-2 fps.
+- **The distant town on the 3D fields.** Kit buildings of districts no slot holds stand as plain
+  blocks with their wall colour and roof, from 400 units to the far plane, fogged with the rest.
+- **Survey Wood has errands:** a woodsman along the wood path, a forager down from the East
+  Fields gate, the surveyors between their hut and the path, a word outside the hut (6 walkers,
+  68 in all).
+- **Mist on the Dreamcast:** the PVR fog table is rebuilt when the weather's fog distances
+  change (`f3_fog_range`), so mist draws the fog in to 90-620 units there as on the PS2.
+- The PS1 GTE field still has no district slots (the other stream's), so no crowd there.
+
+After merging the river row and the other stream's GBA and terrain speed work (9dc47af8 is
+"before"): the corners, verges and distant blocks cover the river row too (7, 4 and 1 corner
+cells in The River, Mill Bridge and Far Bank). Survey Wood's bend changes the seed hashes the
+ports print (4b90d777: 86e167c2).
+
+| Port | Before (9dc47af8) | After |
+|---|---|---|
+| GBA, seeds 565e0810 and 4b90d777 (crowd on): ten legs through the town, ten through the river row, five down the lane, the 19 town-route legs and five Survey Wood legs | every leg 29.8-30.1 (Mere gate 29.9, far bank 29.8 on 565e0810) | the same on every leg; the Mere bridge reads 29.9 (one video frame more in its window; work 16.5 ms either way) |
+| GBA, 20 park legs | min 29.9 (riley home to stage) | min 29.8 (jules return to stage; work 30.3 ms as before) |
+| GBA memory | | EWRAM `.bss` +80 B (231,876 B), ROM +116 B; corners stay off on the GBA |
+| PS1 | | town walks 30.00 on every leg, the wood path down 29.81; 731 KB below the stack top |
+| PS2 GS previews | | largest view 9,072 triangles (12,000) |
+| Dreamcast (Flycast) | town walks, Survey Wood and the river row: 0 ticks over 33.3 ms | the same, worst 31.8 ms; walk-speed gate passes; largest district 4,836 triangles (5,200); mesh BSS 3,667,482 of 3,670,016 B |

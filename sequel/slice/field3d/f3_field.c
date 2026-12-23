@@ -1351,9 +1351,11 @@ static void build_runs_of(Pool *pl, Runs *r);
 #include "f3_town.inc"
 
 static void build_runs(void);
+static void town_corner_table(void);
 void f3_field_init(void)
 {
     f3_tex_init();
+    town_corner_table();   /* at boot, not on the first frame (a 35 ms tick on the SH4) */
     for (int y = 0; y < TH; ++y) hoof_town_row(0, y, TW, tile[y]);
     for (int i = 0; i < HOOF_PLACES; ++i) hoof_slice_anchor((HoofSlicePlace)i, &anchor[i][0], &anchor[i][1]);
     for (unsigned p = 0; p < 3 && p < hoof_park_pond_count(); ++p) {
@@ -1467,6 +1469,7 @@ static void fog_for_weather(void)
     FOG_END = w == HOOF_WEATHER_FOG ? 620.0f : w == HOOF_WEATHER_RAIN ? 1150.0f : 1400.0f;
 }
 const uint8_t *f3_fog_rgb(int dusk) { fog_for_weather(); return fog_rgb[dusk ? 1 : 0]; }
+void f3_fog_range(float *start, float *end) { fog_for_weather(); *start = FOG_START; *end = FOG_END; }
 
 typedef struct { float vx, vy, d, u, v; uint8_t c[4]; } CV;
 
@@ -2470,6 +2473,125 @@ static void life_box(float x0, float x1, float y0, float y1, float z0, float z1,
     }
 }
 
+/* Is (x, y) roughly inside the lens's view (m units of slack)? A cheap
+ * test for live town things: depth and the half width at that depth. */
+static int near_view(float x, float y, float m)
+{
+    float d = depth_h(x, y), lat = (x - cam_x) * rx[0] + (y - cam_y) * rx[1];
+    return d > -m && fabsf(lat) < d * (CX / FOCAL + 0.3f) + m;
+}
+
+/* The distant town: kit buildings of districts no slot holds now stand as
+ * plain blocks with their wall colour and roof (a few triangles each, live
+ * each frame, fogged with the rest), so the next district's roofs and the
+ * clock tower show over the trees instead of an empty edge. */
+static void town_far3d(void)
+{
+    int shown[HOOF_DISTRICTS];
+    for (int d = 0; d < HOOF_DISTRICTS; ++d) shown[d] = d == HOOF_DISTRICT_PARK || town_district_shown(d);
+    for (unsigned i = 0; i < hoof_town_kit_count(); ++i) {
+        const HoofKit *k = hoof_town_kit(i);
+        int ix0, ix1, iy0, iy1;
+        hoof_kit_box(k, &ix0, &ix1, &iy0, &iy1);
+        float x0 = ix0, x1 = ix1, y0 = iy0, y1 = iy1, cx = (x0 + x1) / 2, cy = (y0 + y1) / 2;
+        int d = hoof_town_district((int)cx, (int)cy);
+        if (d < 0 || shown[d]) continue;
+        float dd = depth_h(cx, cy);
+        if (dd < 400 || dd > FAR - 40 || !near_view(cx, cy, x1 - x0 + y1 - y0)) continue;
+        float eave = hoof_kit_eave(k), top = eave + hoof_kit_rise(k), z0 = stand(cx, cy);
+        const int wall = k->wall < sizeof kit3d_walls / sizeof kit3d_walls[0] ? k->wall : 0;
+        material(F3T_NONE, M_OPAQUE, kit3d_walls[wall].front, 24);
+        box(x0, x1, y0, y1, z0, z0 + eave);
+        if (k->style == HOOF_KIT_TOWER) {
+            material(F3T_NONE, M_OPAQUE, kit3d_roofs[k->roof % 3u], 24);
+            P3 apex = {cx, cy, z0 + top};
+            tri_auto((P3){x0,y1,z0+eave}, apex, (P3){x1,y1,z0+eave}, 1);
+            tri_auto((P3){x1,y1,z0+eave}, apex, (P3){x1,y0,z0+eave}, 1);
+            tri_auto((P3){x1,y0,z0+eave}, apex, (P3){x0,y0,z0+eave}, 1);
+            tri_auto((P3){x0,y0,z0+eave}, apex, (P3){x0,y1,z0+eave}, 1);
+        } else {
+            gable_ends_x(x0, x1, y0, y1, z0 + eave, z0 + top);
+            material(F3T_NONE, M_OPAQUE, kit3d_roofs[k->roof % 3u], 24);
+            gable_x(x0, x1, y0, y1, z0 + eave, z0 + top, HOOF_KIT_EAVE);
+        }
+    }
+}
+
+/* Rounded corners (town.h's hoof_town_corners), live near the walker: a
+ * quarter-round fan of the neighbouring ground's own material and light
+ * just over the cell corner, so paths bend instead of turning on the cell
+ * grid. No static triangles (the Dreamcast's district caps are full). */
+#ifndef F3_CORNER_FAR
+#ifdef F3_LITE_VERTS
+#define F3_CORNER_FAR 560.0f   /* the SH4's frame: near corners only */
+#else
+#define F3_CORNER_FAR 900.0f
+#endif
+#endif
+/* The whole town's corners, worked out once (the tile reads are the cost):
+ * per cell the mask in the low four bits, the fill above them. */
+static uint8_t corner_cells[HOOF_TOWN_H][HOOF_TOWN_W];
+static void town_corner_table(void)
+{
+    static int ready;
+    static const char fills[4] = {'.', '=', ':', ','};
+    if (ready) return;
+    ready = 1;
+    for (int r = 0; r < HOOF_TOWN_H; ++r) for (int c = 0; c < HOOF_TOWN_W; ++c) {
+        char fill = 0;
+        unsigned mask = hoof_town_corners(c, r, &fill);
+        int f = 0;
+        while (f < 3 && fills[f] != fill) ++f;
+        unsigned cell = mask ? mask | (unsigned)f << 4 : 0;
+        /* Worn verges (town_life3d): bit 6 a verge, bit 7 on the north edge. */
+        if (hoof_town_district(c * CELL, r * CELL) > HOOF_DISTRICT_PARK && hoof_town_tile(c, r) == '.') {
+            char n = hoof_town_tile(c, r - 1), so = hoof_town_tile(c, r + 1);
+            int up = n == '=' || n == ':', down = so == '=' || so == ':';
+            if ((up || down) && !(hoof_town_hash(c * 5 + 1, r) & 1u)) cell |= 64u | (up ? 128u : 0u);
+        }
+        corner_cells[r][c] = (uint8_t)cell;
+    }
+}
+
+static void town_corners3d(const F3View *v)
+{
+    static const char fills[4] = {'.', '=', ':', ','};
+    int c0 = v->x / CELL - 8, r0 = v->y / CELL - 10;
+    float up[3] = {0, 0, 1};
+    town_corner_table();
+    for (int r = r0; r < r0 + 15; ++r) for (int c = c0; c < c0 + 17; ++c) {
+        if (r < 0 || c < 0 || r >= HOOF_TOWN_H || c >= HOOF_TOWN_W || !(corner_cells[r][c] & 15u)) continue;
+        unsigned mask = corner_cells[r][c] & 15u;
+        char fill = fills[(corner_cells[r][c] >> 4) & 3u];
+        float cd = depth_h(c * CELL + CELL / 2, r * CELL + CELL / 2);
+        if (cd > F3_CORNER_FAR || !near_view(c * CELL + CELL / 2, r * CELL + CELL / 2, CELL)) continue;
+        int tex = town_tex(fill);
+        material(tex, M_OPAQUE, tex == F3T_GRASS ? RAMP(BONE,7) : town_paint(fill), tex == F3T_GRASS ? 56 : 64);
+        for (int k = 0; k < 4; ++k) {
+            if (!(mask >> k & 1u)) continue;
+            float cx = c * CELL + (k == 1 || k == 2 ? CELL : 0), cy = r * CELL + (k >= 2 ? CELL : 0);
+            float sx = k == 1 || k == 2 ? -1 : 1, sy = k >= 2 ? -1 : 1, R = HOOF_CORNER_R;
+            if (depth_h(cx, cy) < NEAR) continue;
+            /* One height and one light a fillet (it is small and flat):
+             * the corner's, shared by the arc. */
+            static const float arc[4][2] = {{0, 1}, {0.5f, 0.8660254f}, {0.8660254f, 0.5f}, {1, 0}};
+            WV p[5];
+            float ox = cx + sx * R, oy = cy + sy * R, z = ground(cx, cy) + 0.6f;
+            p[0] = vert(cx, cy, z, cx / uv_scale, cy / uv_scale, up, ground_ao(cx, cy) * tint_noise(cx, cy));
+            for (int i = 0; i < 4; ++i) {   /* the arc in thirds (i = 0: A, 3: B) */
+                float x = ox - sx * R * arc[i][0], y = oy - sy * R * arc[i][1];
+                p[i + 1] = p[0];
+                p[i + 1].x = x; p[i + 1].y = y; p[i + 1].u = x / uv_scale; p[i + 1].v = y / uv_scale;
+            }
+            for (int i = 1; i <= 3; ++i) {
+                /* Face up whichever way the corner winds. */
+                if (sx * sy > 0) emit_tri(&p[0], &p[i], &p[i + 1]);
+                else emit_tri(&p[0], &p[i + 1], &p[i]);
+            }
+        }
+    }
+}
+
 static void town_life3d(const F3View *v)
 {
     int weather = hoof_life_weather(), m = hoof_life_minute();
@@ -2546,12 +2668,11 @@ static void town_life3d(const F3View *v)
      * field's cells and shapes): soft earth decals across the cell edge. */
     {
         int c0 = v->x / CELL - 7, r0 = v->y / CELL - 9;
+        town_corner_table();
         for (int r = r0; r < r0 + 14; ++r) for (int c = c0; c < c0 + 15; ++c) {
-            if (hoof_town_district(c * CELL, r * CELL) <= HOOF_DISTRICT_PARK || hoof_town_tile(c, r) != '.') continue;
-            char n = hoof_town_tile(c, r - 1), so = hoof_town_tile(c, r + 1);
-            int up = n == '=' || n == ':', down = so == '=' || so == ':';
+            if (r < 0 || c < 0 || r >= HOOF_TOWN_H || c >= HOOF_TOWN_W || !(corner_cells[r][c] & 64u)) continue;
+            int up = (corner_cells[r][c] >> 7) & 1u;
             uint32_t h = hoof_town_hash(c * 5 + 1, r);
-            if ((!up && !down) || (h & 1u)) continue;
             float len = 22 + (float)(h >> 8 & 15u), x = c * CELL + 8 + (float)(h >> 3 & 15u) + len / 2;
             float y = up ? r * CELL : (r + 1) * CELL;
             if (depth_h(x, y) < NEAR + 10 || depth_h(x, y) > 700) continue;
@@ -2747,6 +2868,8 @@ void f3_field_prepare(const F3View *v, F3Stats *st)
     stage_props(v);
     grass_detail(v);
     town_life3d(v);
+    town_far3d();
+    town_corners3d(v);
     if (v->dusk) dusk_bloom();
     else water_glints(v->clock);
     if (v->dusk) lamps_at_dusk();

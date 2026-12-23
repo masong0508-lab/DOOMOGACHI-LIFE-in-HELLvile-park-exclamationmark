@@ -327,6 +327,13 @@ static void deck_rails(int row, int west, int east)
  * it by lowering the lens, as town_prop does. */
 #define ON_GROUND(x, y, draw) do { int lift_ = hoof_slice_ground((x), (y)); camera_z -= lift_; draw; camera_z += lift_; } while (0)
 
+#ifdef DOOMO_PLATFORM_GBA
+enum { LIFE_CORNER_FAR = 0 };   /* off: even cached, at 300 units most town legs lost 0.5-2 fps (measured) */
+#elif defined(DOOMO_PLATFORM_PS1) || defined(HOOF_PS1_SOFT_FILL)   /* the Hoof PS1 disc defines only the latter */
+enum { LIFE_CORNER_FAR = 380 };   /* the PS1's frame: near corners only */
+#else
+enum { LIFE_CORNER_FAR = 520 };
+#endif
 /* Things that move in the wind and on the water, row by row. */
 static void life_boat(int x, int y, int depth)
 {
@@ -416,9 +423,54 @@ static void town_life_frame(void)
     life_view.town = hoof_town_district(camera_x, camera_y - CELL) > HOOF_DISTRICT_PARK;
 }
 
+/* Rounded corners (town.h's hoof_town_corners): a quarter-round fillet
+ * of grass over a path's outer corner, or of the path into grass at an
+ * inner corner, so paths bend instead of turning on the cell grid. Three
+ * triangles fanned from the cell corner; near cells only. */
+static void life_corner(int cx, int cy, int sx, int sy, uint8_t ink)
+{
+    enum { R = HOOF_CORNER_R };
+    World c = {cx, cy, 0}, a = {cx + sx*R, cy, 0}, b = {cx, cy + sy*R, 0};
+    World m1 = {cx + sx*R - sx*R/2, cy + sy*R - sy*(R*111/128), 0};   /* 30 degrees round */
+    World m2 = {cx + sx*R - sx*(R*111/128), cy + sy*R - sy*R/2, 0};   /* 60 degrees */
+    triangle(c,a,m1,ink);
+    triangle(c,m1,m2,ink);
+    triangle(c,m2,b,ink);
+}
+
+static void life_corners(int row, int west, int east)
+{
+    WINDOW_ORIGIN;
+    int wy = row*CELL, depth = camera_y-wy-CELL;
+    if (depth < NEAR_Z || depth > LIFE_CORNER_FAR || row < wr || row >= wr+WIN_H) return;
+    /* The window's corners, worked out once per window (the tile reads
+     * are the cost, not the fillets). */
+    static uint8_t corner_mask[WIN_H][WIN_W];
+    static char corner_fill[WIN_H][WIN_W];
+    static int corner_c = -1, corner_r = -1;
+    if (corner_c != wc || corner_r != wr) {
+        corner_c = wc; corner_r = wr;
+        for (int r = 0; r < WIN_H; ++r) for (int c = 0; c < WIN_W; ++c)
+            corner_mask[r][c] = (uint8_t)hoof_town_corners(wc + c, wr + r, &corner_fill[r][c]);
+    }
+    for (int col = max(west,wc); col <= east && col < wc+WIN_W; ++col) {
+        unsigned mask = corner_mask[row-wr][col-wc];
+        char fill = corner_fill[row-wr][col-wc];
+        if (!mask) continue;
+        uint8_t ink = fill == '.' ? (((wy >> 5) & 1) ? COL(GRASS,5) : COL(GRASS,4)) : terrain_paint(fill);
+        for (int k = 0; k < 4; ++k) {
+            if (!(mask >> k & 1u)) continue;
+            int cx = col*CELL + (k == 1 || k == 2 ? CELL : 0), cy = wy + (k >= 2 ? CELL : 0);
+            int sx = k == 1 || k == 2 ? -1 : 1, sy = k >= 2 ? -1 : 1;
+            ON_GROUND(cx, cy, life_corner(cx, cy, sx, sy, ink));
+        }
+    }
+}
+
 static void town_life_row(int row, int west, int east)
 {
     WINDOW_ORIGIN;
+    if (LIFE_CORNER_FAR && life_view.town) life_corners(row,west,east);
 #ifndef DOOMO_PLATFORM_GBA
     /* The GBA's town frames have no room left with the terrain's hills. */
     if (life_view.town) life_verges(row,west,east);

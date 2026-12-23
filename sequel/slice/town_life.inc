@@ -134,6 +134,11 @@ static const LifeRoute life_routes[] = {
     {1, {{40,25}}},                                           /* 27 the chapel steps */
     {1, {{19,30}}},                                           /* 28 waiting for the ferry */
     {1, {{32,13}}},                                           /* 29 crossing to the lane */
+    /* Survey Wood: the wood path, the way down from the fields, the hut. */
+    {2, {{48,31}, {70,31}}},                                  /* 30 along the wood path */
+    {6, {{59,18}, {59,21}, {58,21}, {58,26}, {59,26}, {59,30}}},/* 31 down from the East Fields gate, round the bend */
+    {3, {{65,30}, {65,31}, {55,31}}},                         /* 32 the survey hut to the path */
+    {1, {{62,31}}},                                           /* 33 a word outside the hut */
 };
 enum { LIFE_ROUTES = sizeof life_routes / sizeof life_routes[0] };
 
@@ -177,6 +182,11 @@ static const LifeWalker life_walkers[HOOF_LIFE_WALKERS] = {
     {19,   0, 2,  10,  5, 20, 0}, {19, 128, 2, 246,  6, 17, 0},
     {20,  50, 3,  10,  7, 19, 0}, {20, 180, 2, 246,  9, 16, 0},
     {21,  80, 1,   8,  6, 18, 0}, {21, 200, 1, 248,  8, 15, 0},
+    /* Survey Wood: a woodsman, a forager, the surveyors at their hut */
+    {30,  40, 2,  10,  6, 18, 0}, {30, 170, 2, 246, 10, 16, 0},
+    {31,  90, 1,   8,  8, 17, 0},
+    {32,  20, 1,  10,  8, 16, 0}, {32, 150, 1, 246,  9, 15, 0},
+    {33,  60, 1,  18, 10, 17, 0},
 };
 
 unsigned hoof_life_route_count(void) { return LIFE_ROUTES; }
@@ -246,21 +256,20 @@ static int life_out(unsigned i)
 
 /* Who is out, worked out again only when the minute, the day or the
  * weather changes (a renderer asks every frame). */
-static uint32_t life_out_bits[2], life_out_key = ~0u;
+static uint32_t life_out_bits[HOOF_LIFE_MASK_WORDS], life_out_key = ~0u;
 static void life_out_refresh(void)
 {
     uint32_t key = (uint32_t)hoof_life_minute() | (uint32_t)hoof_life_weather() << 11 | hoof_life_day << 13;
     if (key == life_out_key) return;
     life_out_key = key;
-    life_out_bits[0] = life_out_bits[1] = 0;
+    memset(life_out_bits, 0, sizeof life_out_bits);
     for (unsigned i = 0; i < HOOF_LIFE_WALKERS; ++i)
         if (life_out(i)) life_out_bits[i >> 5] |= 1u << (i & 31);
 }
-void hoof_life_out_mask(uint32_t mask[2])
+void hoof_life_out_mask(uint32_t mask[HOOF_LIFE_MASK_WORDS])
 {
     life_out_refresh();
-    mask[0] = life_out_bits[0];
-    mask[1] = life_out_bits[1];
+    memcpy(mask, life_out_bits, sizeof life_out_bits);
 }
 
 static int life_walker_at(unsigned i, HoofWalker *out);
@@ -342,4 +351,32 @@ unsigned hoof_life_out_count(void)
     life_out_refresh();
     for (unsigned i = 0; i < HOOF_LIFE_WALKERS; ++i) n += (life_out_bits[i >> 5] >> (i & 31)) & 1u;
     return n;
+}
+
+/* ---- Rounded corners (town.h) ------------------------------------------ */
+static int corner_path(char t) { return t == '=' || t == ':' || t == ','; }
+unsigned hoof_town_corners(int col, int row, char *fill)
+{
+    if (hoof_town_district(col * HOOF_TOWN_CELL, row * HOOF_TOWN_CELL) <= HOOF_DISTRICT_PARK) return 0;
+    char t = hoof_town_tile(col, row);
+    static const int8_t dc[4] = {-1, 1, 1, -1}, dr[4] = {-1, -1, 1, 1};
+    unsigned mask = 0;
+    if (corner_path(t)) {
+        for (int k = 0; k < 4; ++k)
+            if (hoof_town_tile(col + dc[k], row) == '.' && hoof_town_tile(col, row + dr[k]) == '.' &&
+                hoof_town_tile(col + dc[k], row + dr[k]) == '.') mask |= 1u << k;
+        if (mask) *fill = '.';
+        return mask;
+    }
+    if (t != '.') return 0;
+    char p = 0;
+    for (int k = 0; k < 4; ++k) {
+        char a = hoof_town_tile(col + dc[k], row), b = hoof_town_tile(col, row + dr[k]);
+        if (corner_path(a) && a == b && hoof_town_tile(col + dc[k], row + dr[k]) == a && (!p || p == a)) {
+            p = a;
+            mask |= 1u << k;
+        }
+    }
+    if (mask) *fill = p;
+    return mask;
 }

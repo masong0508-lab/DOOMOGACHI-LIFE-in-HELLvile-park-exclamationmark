@@ -114,6 +114,9 @@ void f3_field_emit(unsigned passes);
 void f3_field_finish(void);
 /* The fog colour of a view (day or dusk). */
 const uint8_t *f3_fog_rgb(int dusk);
+/* The fog's start and end distances for the day's weather (town.h): a
+ * backend with a fog table (the PVR) rebuilds it when they change. */
+void f3_fog_range(float *start, float *end);
 /* The palette colour of an index, 8 bits a channel. */
 void f3_rgb(uint8_t index, int out[3]);
 

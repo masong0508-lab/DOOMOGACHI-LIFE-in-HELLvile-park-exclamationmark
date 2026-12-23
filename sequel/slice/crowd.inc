@@ -23,7 +23,7 @@
 enum { CROWD_DRAW = 6, CROWD_SLOTS = 8, CROWD_PAINTS = 2, CROWD_FAR = 470 };
 #elif defined(DOOMO_PLATFORM_DC)
 enum { CROWD_DRAW = 8, CROWD_SLOTS = 28, CROWD_PAINTS = 1, CROWD_FAR = 760 };   /* field3d's 8 atlas cells */
-#elif defined(DOOMO_PLATFORM_PS1)
+#elif defined(DOOMO_PLATFORM_PS1) || defined(HOOF_PS1_SOFT_FILL)   /* the Hoof PS1 disc defines only the latter */
 enum { CROWD_DRAW = 10, CROWD_SLOTS = 32, CROWD_PAINTS = 1, CROWD_FAR = 620 };
 #else
 enum { CROWD_DRAW = 16, CROWD_SLOTS = 48, CROWD_PAINTS = 2, CROWD_FAR = 860 };
@@ -265,7 +265,7 @@ static int crowd_range(const HoofWalker *w, int x, int y)
 }
 
 /* Fill hoof_crowd for this frame's view from the walker at (x, y). */
-static uint32_t crowd_last_seen[2];
+static uint32_t crowd_last_seen[HOOF_LIFE_MASK_WORDS];
 /* The scratch was taken (or is new): no pose and no last place is kept. */
 static void crowd_lost(void)
 {
@@ -275,7 +275,7 @@ static void crowd_lost(void)
     hoof_crowd_fit = crowd_mem->fit;
 #endif
     crowd_job = -1;
-    crowd_last_seen[0] = crowd_last_seen[1] = 0;
+    memset(crowd_last_seen, 0, sizeof crowd_last_seen);
 }
 
 static void crowd_prepare(int x, int y, int evening)
@@ -296,16 +296,16 @@ static void crowd_prepare(int x, int y, int evening)
      * crosses into another cell), then the walkers out on them. */
     const uint8_t *walker_route = crowd_mem->walker_route;
     static int box_c = -1, box_r = -1, box_free = -1;
-    static uint32_t near;
+    static uint32_t near[2];   /* routes in view, as bits (two words: no 64-bit shifts on the GBA) */
     int all_round = hoof_camera_free;
     if (x / 64 != box_c || y / 64 != box_r || all_round != box_free) {
         box_c = x / 64; box_r = y / 64; box_free = all_round;
-        near = 0;
-        for (unsigned r = 0; r < hoof_life_route_count() && r < 32; ++r)
+        near[0] = near[1] = 0;
+        for (unsigned r = 0; r < hoof_life_route_count() && r < 64; ++r)
             if (hoof_life_route_meets(r, x - CROWD_FAR - 128, y - CROWD_FAR - 96,
-                                      x + CROWD_FAR + 128, all_round ? y + CROWD_FAR + 96 : y + 96)) near |= 1u << r;
+                                      x + CROWD_FAR + 128, all_round ? y + CROWD_FAR + 96 : y + 96)) near[r >> 5] |= 1u << (r & 31);
     }
-    uint32_t out[2];
+    uint32_t out[HOOF_LIFE_MASK_WORDS];
     hoof_life_out_mask(out);
     /* The GBA moves walkers beyond 300 units every other frame (half a
      * pixel a tick there); the near ones every frame. */
@@ -316,13 +316,14 @@ static void crowd_prepare(int x, int y, int evening)
 #else
     int stagger = 0;
 #endif
-    uint32_t was[2] = {crowd_last_seen[0], crowd_last_seen[1]};
-    crowd_last_seen[0] = crowd_last_seen[1] = 0;
+    uint32_t was[HOOF_LIFE_MASK_WORDS];
+    memcpy(was, crowd_last_seen, sizeof was);
+    memset(crowd_last_seen, 0, sizeof crowd_last_seen);
     HoofCrowdCand cand[HOOF_LIFE_WALKERS];
     int n = 0;
     for (unsigned i = 0; i < HOOF_LIFE_WALKERS; ++i) {
         int had = (was[i >> 5] >> (i & 31)) & 1u;
-        if (!(out[i >> 5] >> (i & 31) & 1u) || !(near >> walker_route[i] & 1u)) continue;
+        if (!(out[i >> 5] >> (i & 31) & 1u) || !(near[walker_route[i] >> 5] >> (walker_route[i] & 31) & 1u)) continue;
         if (!(stagger && had && last_range[i] > 300) && !hoof_life_walker_out(i, &seen[i])) continue;
         crowd_last_seen[i >> 5] |= 1u << (i & 31);
         int range = crowd_range(&seen[i], x, y);
