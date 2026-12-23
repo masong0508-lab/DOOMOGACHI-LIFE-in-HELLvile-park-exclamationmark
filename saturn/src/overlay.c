@@ -61,6 +61,7 @@ static int read_at(uint32_t offset, void *dst, uint32_t n)
 static void load(int g)
 {
     int tries;
+    sat_dl_flush();                       /* (recorded 2D calls may point at the old group's data) */
     if (!s_ready || g < 1 || g > s_ngroups) {
         plat_log("ovl: cannot load a group (no OVL.BIN)");
         s_cur = 0;
