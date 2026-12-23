@@ -470,6 +470,14 @@ so `ground.c` writes NBG1's registers in a VBLANK callback (after Jo Engine's ow
 13.5 to 17 fps (ground 26 to 8.5 ms), and walking around the town shows no seams. `saturn.ld` now keeps 24 KB of stack
 under the high work RAM's end (with 16 KB the disc loader hung): big buffers go to `.sat_lwbss`.
 
+Script builds (2026-12-23): `make -C saturn SAT_SCRIPT=../core/tests/scripts/story_ch1.txt SAT_FPS=1` plays a runner
+script's buttons and scene commands frame by frame (`tools/script2c.py`, `src/main.c`), the script's line shown by
+the frame rate. In Yabause, `story_ch1.txt` plays to its end (the Mayor, the pause panel and quest log, the plaza, the
+Giggling Fog), and `story_chapters.txt` shows chapter 2's vapour, chapter 3's invaded town and nest, chapter 4's
+Hellvile and the festival at night, all with no cartridge. The high work RAM's free room under the stacks hung the
+disc loader twice (at about 28 KB); the art cache's sky buffer moved to `.sat_lwbss` and the loader's buffer is now
+16 KB, and `saturn.ld` keeps 47 KB free.
+
 Next items, in order: the residents and objects in the town as VDP1 sprites (now the largest part, about 26 ms),
 then both CPUs on what is left of the 2D drawing, then the postfx tints on the 3D view's light palettes, then kept backdrops on a second VDP2 layer.
 
