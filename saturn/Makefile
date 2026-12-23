@@ -66,6 +66,10 @@ _CCFLAGS += -I$(CORE_INC) -I$(ROOT)/core/native -DNAT_MAX_W=320 -DNAT_MAX_H=240 
 ifneq ($(SAT_FPS),)
 _CCFLAGS += -DSAT_SHOW_FPS
 endif
+# a test build that tries the backup RAM step by step on the text screen before the game (src/save.c)
+ifneq ($(SAT_BKTEST),)
+_CCFLAGS += -DSAT_BKTEST
+endif
 # a test build that plays a runner script's buttons and scene commands (tools/script2c.py, src/main.c play_script):
 #   make SAT_SCRIPT=../core/tests/scripts/story_ch1.txt SAT_FPS=1   (the script's line shows by the frame rate)
 ifneq ($(SAT_SCRIPT),)

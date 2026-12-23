@@ -4,7 +4,8 @@
  * buildings) comes in S4 (docs/SATURN.md section 5). */
 #include "sat.h"
 #define NAT_PIX(p) sat_art_pix(p)               /* packed art: decoded on demand (artcache.c) */
-#define NAT_OW_TILE_CACHE 1                    /* lit ground tiles kept between frames (17 KB, low work RAM) */
+#define NAT_OW_TILE_CACHE 1                    /* lit ground tiles kept between frames (low work RAM): only nights and tints use it now (the ground layer) */
+#define TC_N 32
 #define NAT_OW_TILE_CACHE_SECTION __attribute__((section(".sat_lwbss.ow_tiles")))
 #define NAT_OW_PROF(k) ((k) < 0 ? SAT_PROF_END : SAT_PROF((k) ? PF_OWS : PF_OWG))
 #define NAT_OW_GROUND_LAYER 1                  /* the ground on NBG1 (ground.c) */
