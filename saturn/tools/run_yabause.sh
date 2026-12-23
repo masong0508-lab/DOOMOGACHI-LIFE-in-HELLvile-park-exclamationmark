@@ -3,6 +3,7 @@
 # is read or needed), headless under Xvfb, and save one screenshot of the emulator's display per second:
 # OUTDIR/s00.png, s01.png ... (the last one is also OUTDIR/last.png).
 #
+#   SAT_BKRAM=file      keep the backup RAM (saves) in that file between runs (default: a new one each run)
 #   SAT_KEYS="9:Return 12:z 15:Down"   press a key at those seconds (pad 1, the keyboard map below; xdotool)
 #   SAT_CART=dram                      with the 4 MB RAM cartridge (default: none; the game has not needed it since S3b)
 #
@@ -23,6 +24,7 @@ cart=0; [ "${SAT_CART:-}" = dram ] && cart=7
 cat > "$work/.config/yabause/qt/yabause.ini" <<INI
 [0.9.11]
 Cartridge\\Type=$cart
+Memory\\Path=${SAT_BKRAM:-$work/bkram.bin}
 Input\\Port\\1\\Id\\1\\Type=2
 Input\\Port\\1\\Id\\1\\Controller\\2\\Key\\0=16777235
 Input\\Port\\1\\Id\\1\\Controller\\2\\Key\\1=16777236

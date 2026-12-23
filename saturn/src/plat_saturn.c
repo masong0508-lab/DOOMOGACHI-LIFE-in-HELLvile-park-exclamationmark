@@ -433,31 +433,7 @@ void plat_tone(int channel, uint16_t freq_hz, uint8_t vol, uint8_t wave)
 }
 void plat_sample(int sfx_id, uint8_t vol) { (void)sfx_id; (void)vol; }
 
-/* ---- saves: S8 (docs/SATURN.md section 9). Until then a save fails cleanly (the core says so on screen) and
- * nothing is found to load. The scratch is only the stream window, so no 100 KB buffer sits in RAM. ---- */
-void *plat_save_scratch(uint32_t *cap)
-{
-    static uint8_t buf[DOOMO_SAVE_STREAM_MIN] __attribute__((aligned(8)));
-    if (cap) *cap = (uint32_t)sizeof(buf);
-    return buf;
-}
-int plat_save_stream_begin(int slot, uint32_t size) { (void)slot; (void)size; return 0; }
-int plat_save_stream_write(const void *data, uint32_t n) { (void)data; (void)n; return 0; }
-int plat_save_stream_end(int commit) { (void)commit; return 0; }
-int plat_save_read_at(int slot, uint32_t offset, void *data, uint32_t n, uint32_t *size)
-{
-    (void)slot; (void)offset; (void)data; (void)n;
-    if (size) *size = 0;
-    return 0;
-}
-int plat_save_write(int slot, const void *data, uint32_t size) { (void)slot; (void)data; (void)size; return 0; }
-int plat_save_read(int slot, void *data, uint32_t cap, uint32_t *size)
-{
-    (void)slot; (void)data; (void)cap;
-    if (size) *size = 0;
-    return 0;
-}
-int plat_save_erase(int slot) { (void)slot; return 1; }
+/* ---- saves: save.c (S8) ---- */
 
 /* ---- misc ------------------------------------------------------------------ */
 uint32_t plat_entropy(void) { return 0x5A7u ^ (ticks * 2654435761u); }

@@ -546,6 +546,16 @@ Plan:
 Question in section 16: allow a "needs a backup cartridge for big islands"
 note, or cap island size on the Saturn.
 
+**Done (2026-12-23, `saturn/src/save.c`):** the core streams a save into one 32 KB buffer in the low work RAM, which
+goes to `DOOMO_00` / `DOOMO_01` in the internal backup RAM (a backup cartridge when one is present and the internal
+memory is full) and is read back and compared; `DOOMO_CF` holds the config record. Jo Engine's backup library takes
+24 KB from a `jo_malloc` zone given in the low work RAM; loads call the BIOS's read straight into the buffer. A save
+over 32 KB fails cleanly. A backup cartridge is mounted only when the cartridge port's id says one is there (mounting
+none stops a debug build). In Yabause (`run_yabause.sh` keeps the backup RAM in `SAT_BKRAM`): a story quick-save says
+"Game saved!" (11 KB), and after a restart the title offers Continue ("Story: You; Ch.1, Day 1"), which loads into
+HaHaland (`docs/img/saturn/s8_continue.png`). `make -C saturn SAT_BKTEST=1` tries mount, write and read on the text
+screen before the game.
+
 ---
 
 ## 10. Input

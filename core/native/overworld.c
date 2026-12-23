@@ -47,7 +47,9 @@ static int cell_level(const DoomoCell *c)
 /* (a platform option: the Saturn defines it) The lit 16x16 tiles kept between frames, keyed by the texture frame
  * (texture_pixels(), before NAT_PIX: unique per animation frame) and the light level, so an unshadowed row is one
  * copy instead of two table reads a pixel. The same pixels as the loop below. */
+#ifndef TC_N
 #define TC_N 64
+#endif
 #ifndef NAT_OW_TILE_CACHE_SECTION
 #define NAT_OW_TILE_CACHE_SECTION
 #endif
