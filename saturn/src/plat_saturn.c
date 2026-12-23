@@ -72,7 +72,15 @@ static void fps_meter(void)
         frames = 0;
         last_vb = vb;
     }
+#ifdef SAT_SCRIPT_FILE
+    {
+        extern int sat_script_line;
+        jo_sprintf(buf, "%u.%u fps  out %u.%u  ln %d", shown / 10u, shown % 10u, (unsigned)pf_out10 / 10u,
+                   (unsigned)pf_out10 % 10u, sat_script_line);
+    }
+#else
     jo_sprintf(buf, "%u.%u fps  out %u.%u", shown / 10u, shown % 10u, (unsigned)pf_out10 / 10u, (unsigned)pf_out10 % 10u);
+#endif
     plat_text_outline(2, 26, buf, PAL_WHITE, PAL_BLACK);
     for (n = 0, k = 0; k < PF_N; k++) {
         n += jo_sprintf(buf + n, "%s%u.%u ", nm[k], (unsigned)pf_ms10[k] / 10u, (unsigned)pf_ms10[k] % 10u);

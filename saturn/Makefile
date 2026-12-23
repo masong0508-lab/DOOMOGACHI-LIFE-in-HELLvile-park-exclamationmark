@@ -66,6 +66,14 @@ _CCFLAGS += -I$(CORE_INC) -I$(ROOT)/core/native -DNAT_MAX_W=320 -DNAT_MAX_H=240 
 ifneq ($(SAT_FPS),)
 _CCFLAGS += -DSAT_SHOW_FPS
 endif
+# a test build that plays a runner script's buttons and scene commands (tools/script2c.py, src/main.c play_script):
+#   make SAT_SCRIPT=../core/tests/scripts/story_ch1.txt SAT_FPS=1   (the script's line shows by the frame rate)
+ifneq ($(SAT_SCRIPT),)
+SAT_SCRIPT_H := $(BUILD)/sat_script.h
+$(shell mkdir -p $(BUILD); python3 -I $(SAT)/tools/script2c.py $(abspath $(SAT_SCRIPT)) $(SAT_SCRIPT_H).new && \
+    (cmp -s $(SAT_SCRIPT_H).new $(SAT_SCRIPT_H) || (mv $(SAT_SCRIPT_H).new $(SAT_SCRIPT_H) && touch $(SAT)/src/main.c)))
+_CCFLAGS += -DSAT_SCRIPT_FILE=\"$(SAT_SCRIPT_H)\"
+endif
 ifneq ($(SAT_BOOT),)
 _CCFLAGS += -DSAT_BOOT_SCENE=\"$(SAT_BOOT)\" -DSAT_BOOT_ARG=$(or $(SAT_BOOT_ARG),0)
 endif

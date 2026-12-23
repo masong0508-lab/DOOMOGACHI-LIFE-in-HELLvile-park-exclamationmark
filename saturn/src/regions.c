@@ -9,7 +9,7 @@ extern char _sat_low_start[], _sat_low_end[], _sat_data_start[], _sat_data_end[]
 extern char _sat_snd_start[], _sat_snd_end[];
 extern char _sat_lwbss_start[], _sat_lwbss_end[];
 
-static uint32_t bounce[8192];               /* 32 KB */
+static uint32_t bounce[4096];               /* 16 KB */
 
 static int load(const char *name, char *dst, char *end, int words)
 {
