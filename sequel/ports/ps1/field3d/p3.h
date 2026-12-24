@@ -93,6 +93,9 @@ enum { P3_SKINS = 160 };
 enum { P3_SLOT_V = 4000, P3_SLOT_P = 1450, P3_SLOT_O = 250 };
 extern int p3_town_full, p3_col_full;
 unsigned p3_town_peak(int k);
+/* Set by the GPU side each frame: the last frame took more than two
+ * vblanks (the town's slots then wait to build, up to three frames). */
+extern int p3_last_slow;
 unsigned p3_park_used(int k);    /* the park and far ground's vertices, polygons, objects */   /* the most vertices (0), polygons (1), objects (2) a slot held */
 /* Host test: build district d into slot 0 now (all its steps). */
 void p3_town_build_now(int d);

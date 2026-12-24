@@ -149,7 +149,7 @@ void p3_init(void)
 /* ---- Transform and emit ----------------------------------------------------- */
 /* An object's vertices go to the scratchpad when they fit, else to RAM:
  * screen xy, screen z and the fogged vertex colour. */
-enum { PAD_VERTS = 80, RAM_VERTS = P3_RAM_VERTS };
+enum { PAD_VERTS = 80, PAD_TEX_VERTS = 128, RAM_VERTS = P3_RAM_VERTS };
 static uint32_t ram_xy[RAM_VERTS], ram_z[RAM_VERTS], ram_c[RAM_VERTS];
 #define PAD ((uint32_t *)0x1f800000)
 static uint32_t *vxy, *vz, *vc;
@@ -454,6 +454,12 @@ uint32_t *p3_build(int page, const uint16_t *hud, P3Stats *stats)
     static P3Stats scratch;
     st = stats ? stats : &scratch;
     memset(st, 0, sizeof *st);
+    {
+        static int last_vbl;
+        int now = VSync(-1);
+        p3_last_slow = now - last_vbl > 2;
+        last_vbl = now;
+    }
     const P3View *v = &p3_last_view;
     dusk = v->dusk ? 1 : 0;
     camera(v);
@@ -487,7 +493,12 @@ uint32_t *p3_build(int page, const uint16_t *hud, P3Stats *stats)
             ((cam->fx > 0 ? o->x0 : o->x1) - cam_x) * cam->fx + ((cam->fy > 0 ? o->y0 : o->y1) - cam_y) * cam->fy >> 12) > o->coarse * 8;
         unsigned v0 = lod ? o->v0 + o->vn - 4u : o->v0, vn = lod ? 4u : o->coarse ? o->vn - 4u : o->vn;
         if (vn > RAM_VERTS) continue;
-        if (vn <= PAD_VERTS) { vxy = PAD; vz = PAD + PAD_VERTS; vc = PAD + 2 * PAD_VERTS; }
+        /* The scratchpad (1 KB) holds the screen xy and z of up to 128
+         * vertices, or 80 with the colour a raw (untextured) layer needs. */
+        int raw_layer = o->layer == L_WATER || o->layer == L_SHADOW || o->layer == L_POOL ||
+                        o->layer == L_GLOW || o->layer == L_UNDER;
+        if (!raw_layer && vn <= PAD_TEX_VERTS) { vxy = PAD; vz = PAD + PAD_TEX_VERTS; vc = ram_c; }
+        else if (vn <= PAD_VERTS) { vxy = PAD; vz = PAD + PAD_VERTS; vc = PAD + 2 * PAD_VERTS; }
         else { vxy = ram_xy; vz = ram_z; vc = ram_c; }
         if (cam->axis) { m.t[0] = o->ox - cam_x; m.t[1] = cam_z - o->oz; m.t[2] = cam_y - o->oy; }
         else {

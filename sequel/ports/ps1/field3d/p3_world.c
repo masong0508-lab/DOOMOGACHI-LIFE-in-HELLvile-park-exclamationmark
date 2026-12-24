@@ -41,7 +41,8 @@ static unsigned static_col_n;
 enum { COL_HASH = 4096, COL_STATIC = 2048 };
 static uint16_t col_hash[COL_HASH];
 static int col_dynamic;
-int p3_col_full;   /* a colour pair found no room (the host test fails) */
+int p3_col_full;
+int p3_last_slow;   /* a colour pair found no room (the host test fails) */
 static unsigned colour_pair(const uint8_t c[2][3])
 {
     uint32_t day = c[0][0] | (uint32_t)c[0][1] << 8 | (uint32_t)c[0][2] << 16;

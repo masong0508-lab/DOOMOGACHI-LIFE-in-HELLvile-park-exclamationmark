@@ -19,6 +19,7 @@ typedef struct {
     uint16_t sub;               /* progress inside a step */
 } TownSlot;
 static TownSlot town_slot[P3_TOWN_SLOTS];
+static int town_warm = 1;   /* the next frame builds the nearest slots whole */
 static unsigned town_block_obj0[HOOF_DISTRICTS], town_block_obj1[HOOF_DISTRICTS];   /* the distant town's blocks */
 static unsigned town_far_obj0, town_far_v0;   /* the far ground: 36 objects a district (park skipped) */
 static unsigned town_gen;                    /* the landform the town was built for */
@@ -446,9 +447,9 @@ static void town_kit(const HoofKit *k)
     end_object();
 }
 
-static void town_props(int d)
+static void town_props(int d, unsigned first, unsigned end)
 {
-    for (unsigned i = 0; i < hoof_town_prop_count(); ++i) {
+    for (unsigned i = first; i < end && i < hoof_town_prop_count(); ++i) {
         const HoofProp *p = hoof_town_prop(i);
         if (hoof_town_district(p->x, p->y) != d) continue;
         int x = p->x, y = p->y, z = town_ground(x, y);
@@ -489,7 +490,11 @@ static void town_props(int d)
 /* ---- Building a slot -------------------------------------------------------- */
 /* Steps: the ground a block row at a time (TBY), decks and greenery a
  * third of the district each, the kit two buildings a step, the props. */
-enum { STEP_GROUND = 0, STEP_GREEN = TBY, STEP_KIT = STEP_GREEN + 3, KIT_PER_STEP = 2 };
+/* Dec 24: small steps (one block, one row, one building, eight props),
+ * so a frame that builds stays near its budget (a block row or two
+ * buildings were 66-83 ms frames). */
+enum { STEP_GROUND = 0, STEP_GREEN = TBX * TBY, STEP_KIT = STEP_GREEN + HOOF_CHUNK_H, STEP_PROPS = STEP_KIT + 1,
+       KIT_PER_STEP = 1, PROPS_PER_STEP = 8 };
 
 static void slot_begin(int s)
 {
@@ -523,15 +528,15 @@ static int slot_step(int s)
     slot_begin(s);
     int done = 0;
     if (t->step < STEP_GREEN) {
-        int by = dr * TBY + t->step;
-        for (int bx = dc * TBX; bx < dc * TBX + TBX; ++bx) town_block_ground(bx, by);
+        int b = t->step;
+        town_block_ground(dc * TBX + b % TBX, dr * TBY + b / TBX);
         ++t->step;
     } else if (t->step < STEP_KIT) {
-        int part = t->step - STEP_GREEN, ra = r0 + part * HOOF_CHUNK_H / 3, rb = r0 + (part + 1) * HOOF_CHUNK_H / 3;
-        town_decks(c0, ra, c0 + HOOF_CHUNK_W, rb);
-        town_greenery(c0, ra, c0 + HOOF_CHUNK_W, rb);
+        int r = r0 + (t->step - STEP_GREEN);
+        town_decks(c0, r, c0 + HOOF_CHUNK_W, r + 1);
+        town_greenery(c0, r, c0 + HOOF_CHUNK_W, r + 1);
         ++t->step;
-    } else {
+    } else if (t->step == STEP_KIT) {
         unsigned n = 0, i = t->sub;
         for (; i < hoof_town_kit_count() && n < KIT_PER_STEP; ++i) {
             const HoofKit *k = hoof_town_kit(i);
@@ -540,7 +545,12 @@ static int slot_step(int s)
             ++n;
         }
         t->sub = (uint16_t)i;
-        if (i >= hoof_town_kit_count()) { town_props(d); done = 1; }
+        if (i >= hoof_town_kit_count()) { t->step = STEP_PROPS; t->sub = 0; }
+    } else {
+        unsigned end = t->sub + PROPS_PER_STEP;
+        town_props(d, t->sub, end);
+        t->sub = (uint16_t)end;
+        if (end >= hoof_town_prop_count()) done = 1;
     }
     slot_end();
     col_dynamic = 1;
@@ -590,8 +600,26 @@ static void town_stream(int wx, int wy)
         want[at] = d; dist[at] = dd;
         if (nwant < P3_TOWN_SLOTS) ++nwant;
     }
-    /* A slot still building goes on; else the nearest wanted district
-     * missing from the slots takes a slot nobody wants. */
+    /* A slot still building goes on (after a slow frame it waits, up to
+     * three frames, so building does not pile onto a full frame); else the
+     * nearest wanted district missing from the slots takes a slot nobody
+     * wants. */
+    static unsigned waited;
+    if (town_warm) {
+        /* The field's first frame (a new game, a load, a new landform):
+         * the nearest districts are built now, whole, in that one frame. */
+        town_warm = 0;
+        for (int k = 0; k < nwant; ++k) {
+            int s = k;
+            slot_show(s, 0);
+            town_slot[s] = (TownSlot){(int8_t)want[k], 0, 0, 0};
+            while (!slot_step(s)) { }
+            slot_show(s, 1);
+        }
+        return;
+    }
+    if (p3_last_slow && waited < 3) { ++waited; return; }
+    waited = 0;
     for (int s = 0; s < P3_TOWN_SLOTS; ++s)
         if (town_slot[s].district >= 0 && !town_slot[s].live) {
             if (slot_step(s)) slot_show(s, 1);
@@ -633,6 +661,7 @@ static __attribute__((noinline)) void town_frame(int wx, int wy)
             slot_show(s, 0);
             town_slot[s].district = -1;
         }
+        town_warm = 1;
     }
     town_stream(wx, wy);
 }
@@ -726,4 +755,5 @@ static void town_build_all(void)
 {
     for (int d = 1; d < HOOF_DISTRICTS; ++d) if (hoof_town_built(d)) p3_town_build_now(d);
     town_reset_slots();
+    town_warm = 1;
 }
