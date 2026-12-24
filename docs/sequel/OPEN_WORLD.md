@@ -329,6 +329,9 @@ dips and banks of the town, so no two games share the same ground. The plan:
   software field no longer linked into that build. The gte3d EXE ends 91,772 B below the stack
   top (it did not link before: 55,432 B). Frame rates are in the README; the default software
   disc is unchanged.
+- **PS1 GTE field speed round (Dec 24).** Every measured walk now runs at 29.5 to 30.0 fps in
+  PCSX-Redux (was 17 to 30). The EXE ends 79,260 B below the stack top. The figures and the
+  causes are in `sequel/ports/ps1/field3d/README.md`, "Speed round (Dec 24)".
 
 ### 7.2 Livelier and less like a tile editor (owner, December 21)
 
