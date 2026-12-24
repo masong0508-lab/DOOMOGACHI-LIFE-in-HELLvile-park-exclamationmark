@@ -43,9 +43,9 @@ uint16_t p3_make_cluts(const uint8_t rgb[16][3])
         uint16_t *c = &row[(d * 16 + step) * 16];
         c[0] = 0;
         for (int i = 1; i < 16; ++i) {
-            int r = rgb[i][0] + ((p3_fog_rgb[d][0] - rgb[i][0]) * f >> 8);
-            int g = rgb[i][1] + ((p3_fog_rgb[d][1] - rgb[i][1]) * f >> 8);
-            int b = rgb[i][2] + ((p3_fog_rgb[d][2] - rgb[i][2]) * f >> 8);
+            int r = rgb[i][0] + ((p3_haze_rgb[d][0] - rgb[i][0]) * f >> 8);
+            int g = rgb[i][1] + ((p3_haze_rgb[d][1] - rgb[i][1]) * f >> 8);
+            int b = rgb[i][2] + ((p3_haze_rgb[d][2] - rgb[i][2]) * f >> 8);
             uint16_t v = (uint16_t)((r >> 3) | (g >> 3) << 5 | (b >> 3) << 10);
             c[i] = v ? v : 0x8000;   /* 0x0000 would be clear */
         }
@@ -183,7 +183,7 @@ static __attribute__((noinline)) void transform(const P3Vtx *v, unsigned n, int 
     /* Fog: textured surfaces take a fogged CLUT step per polygon; raw
      * layers fade to the fog colour (water) or to nothing (shadows and
      * glows, which blend) per vertex. */
-    if (layer == L_WATER || layer == L_UNDER) gte_SetFarColor(p3_fog_rgb[dusk][0], p3_fog_rgb[dusk][1], p3_fog_rgb[dusk][2]);
+    if (layer == L_WATER || layer == L_UNDER) gte_SetFarColor(p3_haze_rgb[dusk][0], p3_haze_rgb[dusk][1], p3_haze_rgb[dusk][2]);
     else if (layer == L_SHADOW || layer == L_POOL || layer == L_GLOW) gte_SetFarColor(0, 0, 0);
     else return;
     for (i = 0; i < n; ++i) {
@@ -347,10 +347,14 @@ static __attribute__((noinline)) void sky(const P3View *v, int cam_x)
         }
         uint32_t hcol = rgb(hc[0], hc[1], hc[2]), lcol = rgb(lc[0], lc[1], lc[2]);
         int base_y = hz + 2;
+        /* Dec 24: each edge's height once, with shifts (was six divisions
+         * per strip edge, twice). */
+        int amp = layer ? 5 : 8, lift = layer ? 9 : 15;
+        int w0 = -8 + shift;
+        int h1 = lift + ((amp * sinb(layer ? w0 >> 1 : w0 >> 2)) >> 7) + ((3 * sinb(w0 + (w0 >> 2) + layer * 40)) >> 7);
         for (int x = -8; x < P3_W + 8; x += 8) {
-            int w0 = x + shift, w1 = x + 8 + shift;
-            int h0 = (layer ? 9 : 15) + (layer ? 5 : 8) * sinb(w0 * (layer ? 50 : 25) / 100) / 127 + 3 * sinb(w0 * 125 / 100 + layer * 40) / 127;
-            int h1 = (layer ? 9 : 15) + (layer ? 5 : 8) * sinb(w1 * (layer ? 50 : 25) / 100) / 127 + 3 * sinb(w1 * 125 / 100 + layer * 40) / 127;
+            int h0 = h1, w1 = x + 8 + shift;
+            h1 = lift + ((amp * sinb(layer ? w1 >> 1 : w1 >> 2)) >> 7) + ((3 * sinb(w1 + (w1 >> 2) + layer * 40)) >> 7);
             uint32_t *w = alloc_prim(9);
             if (!w) return;
             w[1] = hcol | 0x38u << 24; w[2] = (uint32_t)(x & 0xffff) | (uint32_t)(base_y - h0) << 16;

@@ -108,7 +108,8 @@ extern P3Object p3_obj[];
 extern P3Skin p3_skin[P3_SKINS];
 extern unsigned p3_vtx_n, p3_poly_n, p3_obj_n, p3_skin_n, p3_static_obj_n;
 extern int p3_world_full;
-extern const uint8_t p3_fog_rgb[2][3];
+extern const uint8_t p3_fog_rgb[2][3];    /* the sky's horizon */
+extern const uint8_t p3_haze_rgb[2][3];   /* what far objects fog to */
 
 /* Camera (park_view.c's PS2 lens: arm 196 behind, 102 up, 64 right). */
 enum { P3_ARM = 196, P3_CAM_H = 102, P3_SHOULDER = 64, P3_FOCAL = 156,

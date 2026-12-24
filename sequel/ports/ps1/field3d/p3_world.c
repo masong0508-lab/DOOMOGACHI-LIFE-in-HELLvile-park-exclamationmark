@@ -87,6 +87,10 @@ unsigned p3_vtx_n, p3_poly_n, p3_obj_n, p3_skin_n, p3_static_obj_n;
 int p3_world_full;   /* the static world left too little room for a frame */
 static unsigned static_vtx_n, static_poly_n;
 const uint8_t p3_fog_rgb[2][3] = {{196, 214, 230}, {150, 112, 160}};
+/* What far things fade to (Dec 24): the near range of hills behind them
+ * (the sky's own fog colour above at 3/8, the hill green at 5/8), so far
+ * trees go grey-green into the hills, not near-white. */
+const uint8_t p3_haze_rgb[2][3] = {{155, 174, 168}, {116, 114, 120}};
 extern uint16_t p3_res_clut;
 
 /* ---- Integer maths ---------------------------------------------------- */
