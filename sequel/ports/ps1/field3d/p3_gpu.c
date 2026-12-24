@@ -282,14 +282,19 @@ static void fan2d(uint32_t *slot, int cx, int cy, int rx, int ry, uint32_t centr
     static const int8_t cs[13][2] = {{127,0},{110,63},{63,110},{0,127},{-63,110},{-110,63},{-127,0},
                                      {-110,-63},{-63,-110},{0,-127},{63,-110},{110,-63},{127,0}};
     (void)segs;
+    /* The rim once (shifts, not 48 divisions a fan), then the 12 slices. */
+    uint32_t rim[13];
+    for (int i = 0; i < 13; ++i) {
+        int x = cx + ((cs[i][0] * rx + 64) >> 7), y = cy + ((cs[i][1] * ry + 64) >> 7);
+        rim[i] = (uint32_t)(x & 0xffff) | (uint32_t)(y & 0xffff) << 16;
+    }
+    uint32_t mid = (uint32_t)(cx & 0xffff) | (uint32_t)(cy & 0xffff) << 16;
     for (int i = 0; i < 12; ++i) {
         uint32_t *w = alloc_prim(7);
         if (!w) return;
-        int x1 = cx + cs[i][0] * rx / 127, y1 = cy + cs[i][1] * ry / 127;
-        int x2 = cx + cs[i+1][0] * rx / 127, y2 = cy + cs[i+1][1] * ry / 127;
-        w[1] = centre | 0x32u << 24; w[2] = (uint32_t)(cx & 0xffff) | (uint32_t)(cy & 0xffff) << 16;
-        w[3] = 0; w[4] = (uint32_t)(x1 & 0xffff) | (uint32_t)(y1 & 0xffff) << 16;
-        w[5] = 0; w[6] = (uint32_t)(x2 & 0xffff) | (uint32_t)(y2 & 0xffff) << 16;
+        w[1] = centre | 0x32u << 24; w[2] = mid;
+        w[3] = 0; w[4] = rim[i];
+        w[5] = 0; w[6] = rim[i + 1];
         add(slot, w);
     }
 }

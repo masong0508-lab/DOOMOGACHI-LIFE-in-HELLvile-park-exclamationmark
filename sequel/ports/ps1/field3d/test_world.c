@@ -62,9 +62,9 @@ int main(void)
                 const P3Object *o = &p3_obj[p3_vis[q]];
                 int lod = o->coarse && cy - o->y1 > o->coarse * 8;
                 unsigned pp = lod ? 1u : o->coarse ? o->pn - 1u : o->pn;
-                byk[o->kind & 15][0] += pp; byk[o->kind & 15][1] += o->layer == L_GROUND;
+                byk[o->kind & 15][0] += pp; if (o->kind == O_GROUND) byk[o->layer][1] += pp;
             }
-            for (int k = 0; k < 16; ++k) if (byk[k][0]) printf("   kind %2d: %4u polys\n", k, byk[k][0]);
+            for (int k = 0; k < 16; ++k) if (byk[k][0] || byk[k][1]) printf("   kind %2d: %4u polys (O_GROUND in layer %d: %u)\n", k, byk[k][0], k, byk[k][1]);
         }
         if (verts > 6000 || polys > 2600) { printf("FAIL: %s over the per-frame budget\n", views[n].name); bad = 1; }
     }

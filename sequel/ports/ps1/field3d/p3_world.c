@@ -792,7 +792,7 @@ static void outer_ground(void)
 static void kerbs(void)
 {
     int up[3] = {0, 0, 4096};
-    band_near = 360 / 8;
+    band_near = 260 / 8;   /* Dec 24: 360 -> 260 (a fifth of the avenue's polygons were setts) */
     for (int row = 0; row < MH; ++row) for (int chunk = 0; chunk < MW; chunk += 4) {
         begin_object(O_GROUND, L_FLAT);
         for (int col = chunk; col < chunk + 4 && col < MW; ++col) {
