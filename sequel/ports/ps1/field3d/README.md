@@ -126,13 +126,55 @@ against 30); the profile on the high street standing still: draw_object
 sky 5%, the HUD text 4%. Whether the 3D field becomes the default is the
 owner's decision.
 
+## Speed round (Dec 24)
+
+The "about 20% in BIOS code" was not the GPU and not the vsync wait: the
+debug SDK printed `transfer data length / 2 (1800) is not a multiple of 16`
+through the BIOS TTY every frame, for the HUD's 240x15 top bar. The bar now
+goes up as 16 rows. After that, each change measured on the same legs in
+PCSX-Redux (drawn fps; the first column is the Dec 23 table above):
+
+| Leg | Dec 23 | TTY fix | now |
+| --- | --- | --- | --- |
+| park: home / avenue / to the footbridge | 20.4 / 17.4 / 18.5 | 29.4 / 23.7 / 25.5 | 30.0 / 29.5 / 29.9 |
+| Market Row / high street / farm lane / fields | 18.0 / 21.3 / 23.1 / 26.3 | 24.8 / 28.4 / 28.3 / 30.0 | 29.7 / 29.9 / 29.9 / 29.8 |
+| wood approach / path / street | 26.7 / 26.9 / 26.5 | 30.0 / 29.3 / 29.3 | 30.0 / 29.9 / 30.0 |
+| Ferry Lane / the Mere / Mere bridge | 26.9 / 23.7 / 24.5 | 29.6 / 28.6 / 30.0 | 30.0 / 29.9 / 30.0 |
+| Mere gate / riverside / east / mill road | 23.3 / 25.5 / 25.6 / 26.5 | 29.6 / 30.0 / 28.8 / 30.0 | 29.9 / 30.0 / 30.0 / 30.0 |
+| mill bridge / bank path / south bank / far bank | 26.0 / 28.6 / 30.0 / 30.0 | 29.3 / 28.9 / 30.0 / 30.0 | 30.0 / 30.0 / 30.0 / 30.0 |
+| lane: to it / north / mid / south / crossing | 18.3 / 22.4 / 23.3 / 29.2 / 29.5 | 25.3 / 30.0 / 27.7 / 30.0 / 30.0 | 29.7 / 29.9 / 30.0 / 30.0 / 30.0 |
+
+What helped, in order: the TTY fix; park cells' one-quad LOD from 200
+units and no pond search away from the ponds; slots built in small steps
+(one block, row, building or eight props a frame), waiting after a slow
+frame, and whole on the field's first frame; sky fans and hill ranges
+without divisions, setts to 260 units; a frame that barely moved re-tests
+only what was shown; the gte3d build's HUD recorded and skipped when
+unchanged (`main.c`, under `HOOF_PS1_GPU_FIELD`); slots wanted from 1,600
+units. What did not: colours fetched per vertex in transform, NCLIP for the
+facing and one-test rejects in draw_object (slower in PCSX-Redux), the
+park's far blocks as single quads (no uniform blocks in view), trees'
+near model to 260.
+
+Left: the park's avenue (29.5) and the walk into Market Row (29.7) still
+lose a frame in thirty now and then. Their CPU, standing in the avenue:
+draw_object 41%, transform 14%, the cull 8%, the vsync wait 14% (a
+frame of the GPU's own time is not modelled by PCSX-Redux). The frames
+that miss are the ones where a slot builds a step or the crowd uploads a
+new pose; a hand-written draw_object (GTE batches, the scratchpad) is the
+next lever.
+
+Look changes: far things fog to the near hills' colour (155,174,168 by
+day; was the sky's 196,214,230), the town's signs, park cells 200-300 units
+away and lane setts 260-360 away are one quad less detailed.
+
 ## VRAM
 
 | Area | Use |
 | --- | --- |
 | (0,0) and (0,240), 320x240 | display and draw pages |
 | (0,480), 256x1 | game palette CLUT (residents) |
-| (320+64k, 0 or 256) | one 64x64 texture per texture page (16 textures, 2 resident slots, 4 crowd slots of two poses) |
+| (320+64k, 0 or 256) | one 64x64 texture per texture page (16 textures, 2 resident slots, 4 crowd slots of two poses, 2 sign textures) |
 | (320,64), 240x51 | HUD bars staged for the sprites |
 | (320..831, 320..), one row per skin | 32 fogged CLUTs per skin |
 
