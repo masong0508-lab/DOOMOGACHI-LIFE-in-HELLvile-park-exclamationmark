@@ -566,9 +566,17 @@ static int pond_depth(unsigned p, int x, int y)
     if (f < d) d = f;
     return d;
 }
+static int pond_box[3][4];   /* x0, y0, x1, y1 of each pond, 48 units out */
 static int water_depth(int x, int y)
 {
     int best = -99;
+    if (x < 0 || y < 0 || x >= MW * CELL || y >= MH * CELL) return best;   /* the town: no park ponds */
+    {
+        int near = 0;
+        for (unsigned p = 0; p < 3; ++p)
+            if (x >= pond_box[p][0] && x <= pond_box[p][2] && y >= pond_box[p][1] && y <= pond_box[p][3]) near = 1;
+        if (!near) return best;   /* every pond_depth here is under -8: dry land */
+    }
     for (unsigned p = 0; p < 3; ++p) { int d = pond_depth(p, x, y); if (d > best) best = d; }
     return best;
 }
@@ -640,6 +648,9 @@ static void ground_normal(int x, int y, int n[3])
  * quad per cell in the cell's main skin (open water left out), shown
  * beyond GROUND_LOD where the cells themselves are hidden. */
 enum { GROUND_LOD = 480 };
+/* A park cell's 2x2 (or 4x4) quads give way to its one-quad LOD past this
+ * (Dec 24: 300 -> 200; the cells were a third of the avenue's polygons). */
+enum { PARK_CELL_LOD = 200 };
 static void ground_blocks(void)
 {
     band_far = GROUND_LOD / 8;
@@ -727,7 +738,7 @@ static void terrain_cell(int col, int row)
         }
         int uv[4][2] = {{0, 0}, {64, 0}, {64, 64}, {0, 64}};
         emit(idx, 4, uv, 0);
-        p3_obj[cur_obj].coarse = 1;
+        p3_obj[cur_obj].coarse = PARK_CELL_LOD / 8;
     }
     end_object();
 }
@@ -760,7 +771,7 @@ static void outer_ground(void)
         }
         int uv[4][2] = {{0, 0}, {192, 0}, {192, 192}, {0, 192}};
         emit(idx, 4, uv, 0);
-        p3_obj[cur_obj].coarse = 1;
+        p3_obj[cur_obj].coarse = 300 / 8;
         end_object();
     }
     for (int by = -3*T; by < TH + 3*T; by += T) for (int bx = -3*T; bx < TW + 3*T; bx += T) {
@@ -1638,6 +1649,14 @@ void p3_world_build(void)
         if (pond_n[p] > 16) pond_n[p] = 16;
         for (unsigned s = 0; s < pond_n[p]; ++s)
             hoof_park_pond_section(p, s, &pond_sec[p][s].y, &pond_sec[p][s].l, &pond_sec[p][s].r);
+        int x0 = 1 << 20, x1 = -(1 << 20);
+        for (unsigned s = 0; s < pond_n[p]; ++s) {
+            if (pond_sec[p][s].l < x0) x0 = pond_sec[p][s].l;
+            if (pond_sec[p][s].r > x1) x1 = pond_sec[p][s].r;
+        }
+        pond_box[p][0] = x0 - 48; pond_box[p][2] = x1 + 48;
+        pond_box[p][1] = pond_n[p] ? pond_sec[p][0].y - 48 : 0;
+        pond_box[p][3] = pond_n[p] ? pond_sec[p][pond_n[p] - 1].y + 48 : -1;
     }
     p3_vtx_n = p3_poly_n = p3_obj_n = 0;
     p3_col_n = 0; col_dynamic = 0; memset(col_hash, 0, sizeof col_hash);

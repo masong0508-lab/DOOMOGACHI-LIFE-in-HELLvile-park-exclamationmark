@@ -484,7 +484,7 @@ uint32_t *p3_build(int page, const uint16_t *hud, P3Stats *stats)
         const P3Object *o = &p3_obj[p3_vis[q]];
         if (!o->pn) continue;
         int lod = o->coarse && (cam->axis ? cam_y - o->y1 :
-            ((cam->fx > 0 ? o->x0 : o->x1) - cam_x) * cam->fx + ((cam->fy > 0 ? o->y0 : o->y1) - cam_y) * cam->fy >> 12) > 300;
+            ((cam->fx > 0 ? o->x0 : o->x1) - cam_x) * cam->fx + ((cam->fy > 0 ? o->y0 : o->y1) - cam_y) * cam->fy >> 12) > o->coarse * 8;
         unsigned v0 = lod ? o->v0 + o->vn - 4u : o->v0, vn = lod ? 4u : o->coarse ? o->vn - 4u : o->vn;
         if (vn > RAM_VERTS) continue;
         if (vn <= PAD_VERTS) { vxy = PAD; vz = PAD + PAD_VERTS; vc = PAD + 2 * PAD_VERTS; }

@@ -50,12 +50,22 @@ int main(void)
         unsigned verts = 0, polys = 0, objects = 0;
         for (unsigned q = 0; q < p3_vis_n; ++q) {
             const P3Object *o = &p3_obj[p3_vis[q]];
-            int lod = o->coarse && cy - o->y1 > 300;
+            int lod = o->coarse && cy - o->y1 > o->coarse * 8;
             verts += lod ? 4u : o->coarse ? o->vn - 4u : o->vn;
             polys += lod ? 1u : o->coarse ? o->pn - 1u : o->pn;
             ++objects;
         }
         printf("%-10s objects %4u vertices %5u candidate polygons %5u\n", views[n].name, objects, verts, polys);
+        if (getenv("P3_KINDS")) {
+            unsigned byk[16][2] = {{0}};
+            for (unsigned q = 0; q < p3_vis_n; ++q) {
+                const P3Object *o = &p3_obj[p3_vis[q]];
+                int lod = o->coarse && cy - o->y1 > o->coarse * 8;
+                unsigned pp = lod ? 1u : o->coarse ? o->pn - 1u : o->pn;
+                byk[o->kind & 15][0] += pp; byk[o->kind & 15][1] += o->layer == L_GROUND;
+            }
+            for (int k = 0; k < 16; ++k) if (byk[k][0]) printf("   kind %2d: %4u polys\n", k, byk[k][0]);
+        }
         if (verts > 6000 || polys > 2600) { printf("FAIL: %s over the per-frame budget\n", views[n].name); bad = 1; }
     }
     /* The town: every district into a slot on flat ground and three
@@ -78,7 +88,7 @@ int main(void)
             for (unsigned q = 0; q < p3_vis_n; ++q) {
                 const P3Object *o = &p3_obj[p3_vis[q]];
                 if (!o->pn) continue;
-                int lod = o->coarse && cy - o->y1 > 300;
+                int lod = o->coarse && cy - o->y1 > o->coarse * 8;
                 verts += lod ? 4u : o->coarse ? o->vn - 4u : o->vn;
                 polys += lod ? 1u : o->coarse ? o->pn - 1u : o->pn;
                 ++objects;

@@ -164,7 +164,7 @@ static void town_block_ground(int bx, int by)
         }
         int uv[4][2] = {{0, 0}, {255, 0}, {255, 191}, {0, 191}};
         emit(idx, 4, uv, 0);
-        p3_obj[cur_obj].coarse = 1;
+        p3_obj[cur_obj].coarse = 300 / 8;
     }
     end_object();
     /* Rounded corners (town.h's hoof_town_corners): a quarter-round of

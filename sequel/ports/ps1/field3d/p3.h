@@ -55,7 +55,7 @@ typedef struct {
     int16_t x0, y0, x1, y1, z1;
     uint8_t kind, layer;
     uint16_t v0, vn, p0, pn;
-    uint8_t hidden, coarse;    /* coarse: the last poly (on the last four
+    uint8_t hidden, coarse;    /* coarse (x8 units, 0 = none): past it only the last poly (on the last four
                                 * vertices) is a one-quad LOD */
     int16_t ox, oy, oz;        /* an instance of a model: drawn moved by this */
     uint8_t near_max8, far_min8;  /* level of detail: shown only nearer than
