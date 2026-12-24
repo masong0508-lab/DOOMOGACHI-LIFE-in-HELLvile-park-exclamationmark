@@ -1024,7 +1024,9 @@ static void window_pane(int x0, int x1, int y, int z0, int z1)
     int k = 64 * 16 / 32;
     int idx[4] = {vtx(x0, y + 3, z0, n, 256), vtx(x1, y + 3, z0, n, 256), vtx(x1, y + 3, z1, n, 256), vtx(x0, y + 3, z1, n, 256)};
     int uv[4][2] = {{0, 63}, {clamp((x1 - x0) * k >> 4, 8, 63), 63}, {clamp((x1 - x0) * k >> 4, 8, 63), 0}, {0, 0}};
+    set_normal(n);
     emit(idx, 4, uv, 0);
+    have_n = 0;
     near_bias = 0;
     cur_emit = 0;
 }
@@ -1040,7 +1042,9 @@ static void side_window(int x, int y0, int y1, int z0, int z1, int out)
     xx = x + out * 3;
     int idx[4] = {vtx(xx, y0, z0, n, 256), vtx(xx, y1, z0, n, 256), vtx(xx, y1, z1, n, 256), vtx(xx, y0, z1, n, 256)};
     int uv[4][2] = {{0, 63}, {63, 63}, {63, 0}, {0, 0}};
+    set_normal(n);
     emit(idx, 4, uv, 0);
+    have_n = 0;
     near_bias = 0;
     cur_emit = 0;
 }
@@ -1058,7 +1062,9 @@ static void sign(int x, int y, int z, int half, int word)
     int idx[4] = {vtx(x - half, y + 2, z, n, 256), vtx(x + half, y + 2, z, n, 256),
                   vtx(x + half, y + 2, z + h, n, 256), vtx(x - half, y + 2, z + h, n, 256)};
     int uv[4][2] = {{u0, word*16 + 14}, {u1, word*16 + 14}, {u1, word*16 + 2}, {u0, word*16 + 2}};
+    set_normal(n);
     emit(idx, 4, uv, 0);
+    have_n = 0;
     near_bias = 0;
 }
 

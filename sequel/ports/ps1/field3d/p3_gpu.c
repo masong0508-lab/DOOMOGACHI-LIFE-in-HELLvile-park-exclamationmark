@@ -221,7 +221,7 @@ static __attribute__((noinline)) void transform(const P3Vtx *v, unsigned n, int 
 #define SY(w) ((int)(int16_t)((w) >> 16))
 
 /* Ground that passes under a low lens is cut at the near plane and projected
- * here (the GTE cannot, see draw_object; it left a bare strip along the
+ * here (the GTE cannot, see draw_textured; it left a bare strip along the
  * bottom of the low view).
  * A few polygons a frame at most: plain integer clipping in the world. */
 static __attribute__((noinline)) void clip_poly(const P3Poly *p, uint32_t *lot)
@@ -290,77 +290,133 @@ static __attribute__((noinline)) void clip_poly(const P3Poly *p, uint32_t *lot)
     }
 }
 
-static __attribute__((noinline)) void draw_object(const P3Object *o, unsigned v0, int lod)
+/* The skins as the textured loop wants them: the CLUT base for this
+ * frame's day or dusk set and the texture page, both shifted into place;
+ * bit 0 of the page word marks an 8-bit texture (no fog steps). */
+static uint32_t skin_word[P3_SKINS][2];
+static void skin_words(void)
+{
+    static unsigned have;
+    static int have_dusk = -1;
+    if (have == p3_skin_n && have_dusk == dusk) return;
+    have = p3_skin_n; have_dusk = dusk;
+    for (unsigned i = 0; i < p3_skin_n; ++i) {
+        const P3Skin *k = &p3_skin[i];
+        int wide = p3_tex_8bit(k->tex);
+        skin_word[i][0] = ((uint32_t)k->clut + (wide ? 0u : (unsigned)dusk * 16u)) << 16;
+        skin_word[i][1] = (uint32_t)k->tpage << 16 | (unsigned)wide;
+    }
+}
+
+/* Textured polygons (Dec 24: rewritten for fewer steps a polygon; it is
+ * half the CPU of a full view). The back-face test comes before the
+ * screen's edges, the primitive pointer and counters stay in registers,
+ * and an object wholly beyond NEAR_SAFE (far) needs neither the near test
+ * nor the GPU's size limits. Two copies, so each loop stays small. */
+enum { NEAR_SAFE = 200 };
+static inline __attribute__((always_inline)) void draw_textured(const P3Object *o, unsigned v0, unsigned first,
+                                                                unsigned last, const int far)
 {
     const int layer = o->layer, shift = layer_shift[layer], depth = layer_depth[layer];
     uint32_t *lot = cur_ot + layer_base[layer];
-    const int raw = layer == L_WATER || layer == L_SHADOW || layer == L_POOL || layer == L_GLOW || layer == L_UNDER;
-    /* The GTE's divide saturates nearer than half the focal length: under a
-     * turned or lowered lens such ground is cut and projected by the CPU. */
-    const int cut = !p3_cam.axis && !o->spin && (layer == L_GROUND || layer == L_FLAT);
+    const uint32_t *xy = vxy - v0, *zs = vz - v0, *col = p3_col_now;
+    const P3Vtx *vt = p3_vtx;
+    const int cut = !far && !p3_cam.axis && !o->spin && (layer == L_GROUND || layer == L_FLAT);
     const int near_z = cut ? P3_FOCAL / 2 + 1 : P3_NEAR;
-    const uint32_t semi = (layer != L_UNDER && raw) ? 2u << 24 : 0;
-    const uint32_t *xy = vxy - v0, *zs = vz - v0, *cs = vc - v0;
-    unsigned first = o->p0, last = o->p0 + o->pn;
-    if (o->coarse) { if (lod) first = last - 1; else last--; }
-    for (unsigned pi = first; pi < last; ++pi) {
-        const uint32_t *pw = (const uint32_t *)&p3_poly[pi];
+    const uint32_t *pw = (const uint32_t *)&p3_poly[first], *end = (const uint32_t *)&p3_poly[last];
+    uint32_t *w = (uint32_t *)(void *)next;
+    unsigned back = 0, drawn = 0;
+    if (next + (last - first) * 52u > limit) return;   /* the most these can take */
+    for (; pw != end; pw += 5) {
         const uint32_t v01 = pw[0], v23 = pw[1], sf = pw[4];
-        const unsigned flags = (sf >> 8) & 255u;
-        const int quad = flags & P3F_QUAD;
-        unsigned a = v01 & 0xffffu, b = v01 >> 16, c = v23 & 0xffffu, d = v23 >> 16;
-        int za = (int)zs[a], zb = (int)zs[b], zc = (int)zs[c], zd = (int)zs[d];
-        if (za < near_z || zb < near_z || zc < near_z || zd < near_z) {
-            if (cut) clip_poly(&p3_poly[pi], lot);
-            continue;
+        const unsigned a = v01 & 0xffffu, b = v01 >> 16, c = v23 & 0xffffu, d = v23 >> 16;
+        const uint32_t wa = xy[a], wb = xy[b], wc = xy[c];
+        const int ax = SX(wa), ay = SY(wa), bx = SX(wb), by = SY(wb), cx = SX(wc), cy = SY(wc);
+        if (far && !(sf & (unsigned)P3F_TWO << 8) && (bx - ax) * (cy - ay) - (cx - ax) * (by - ay) <= 0) { ++back; continue; }
+        const int za = (int)zs[a], zb = (int)zs[b], zc = (int)zs[c], zd = (int)zs[d];
+        if (!far) {
+            if (za < near_z || zb < near_z || zc < near_z || zd < near_z) {
+                if (cut) { next = (uint8_t *)w; clip_poly((const P3Poly *)pw, lot); w = (uint32_t *)(void *)next; }
+                continue;
+            }
+            if (!(sf & (unsigned)P3F_TWO << 8) && (bx - ax) * (cy - ay) - (cx - ax) * (by - ay) <= 0) { ++back; continue; }
         }
+        const uint32_t wd = xy[d];
+        const int dx = SX(wd), dy = SY(wd);
+        if (ax < 0 && bx < 0 && cx < 0 && dx < 0) continue;
+        if (ax >= P3_W && bx >= P3_W && cx >= P3_W && dx >= P3_W) continue;
+        if (ay < P3_TOP && by < P3_TOP && cy < P3_TOP && dy < P3_TOP) continue;
+        if (ay >= P3_BOTTOM && by >= P3_BOTTOM && cy >= P3_BOTTOM && dy >= P3_BOTTOM) continue;
+        if (!far && ((unsigned)(ax - bx + 1000) > 2000 || (unsigned)(ax - cx + 1000) > 2000 ||
+                     (unsigned)(ay - by + 480) > 960 || (unsigned)(ay - cy + 480) > 960)) continue;
+        const uint32_t quad = sf & (unsigned)P3F_QUAD << 8;
+        int otz = (za + zb + zc + (quad ? zd : zc)) >> 2;
+        if (sf & (unsigned)P3F_NEAR << 8) otz -= 6;
+        int k = otz >> shift;
+        uint32_t *slot = lot + (k < 0 ? 0 : k >= depth ? depth - 1 : k);
+        const uint32_t *skin = skin_word[sf & 255u];
+        uint32_t clut = skin[0], page = skin[1];
+        if (page & 1u) page &= ~1u;
+        else { unsigned fz = (unsigned)otz >> 3; clut += (uint32_t)fog_step[fz > 255 ? 255 : fz] << 16; }
+        const uint32_t uv01 = pw[2], uv23 = pw[3], tag = *slot;
+        *slot = (uint32_t)w & 0xffffffu;
+        w[2] = wa; w[3] = (uv01 & 0xffffu) | clut;
+        w[4] = col[vt[b].col]; w[5] = wb; w[6] = (uv01 >> 16) | page;
+        if (quad) {
+            w[0] = tag | 12u << 24;
+            w[1] = col[vt[a].col] | 0x3cu << 24;
+            w[7] = col[vt[d].col]; w[8] = wd; w[9] = uv23 >> 16;
+            w[10] = col[vt[c].col]; w[11] = wc; w[12] = uv23 & 0xffffu;
+            w += 13;
+        } else {
+            w[0] = tag | 9u << 24;
+            w[1] = col[vt[a].col] | 0x34u << 24;
+            w[7] = col[vt[c].col]; w[8] = wc; w[9] = uv23 & 0xffffu;
+            w += 10;
+        }
+        ++drawn;
+    }
+    next = (uint8_t *)w;
+    st->polys += drawn; st->culled_back += back;
+}
+static __attribute__((noinline)) void draw_near(const P3Object *o, unsigned v0, unsigned first, unsigned last)
+{
+    draw_textured(o, v0, first, last, 0);
+}
+static __attribute__((noinline)) void draw_far(const P3Object *o, unsigned v0, unsigned first, unsigned last)
+{
+    draw_textured(o, v0, first, last, 1);
+}
+
+/* Untextured polygons: water, shadows, light pools and glows. */
+static __attribute__((noinline)) void draw_raw(const P3Object *o, unsigned v0, unsigned first, unsigned last)
+{
+    const int layer = o->layer, shift = layer_shift[layer], depth = layer_depth[layer];
+    uint32_t *lot = cur_ot + layer_base[layer];
+    const uint32_t semi = layer != L_UNDER ? 2u << 24 : 0;
+    const uint32_t *xy = vxy - v0, *zs = vz - v0, *cs = vc - v0;
+    for (unsigned pi = first; pi < last; ++pi) {
+        const P3Poly *p = &p3_poly[pi];
+        const int quad = p->flags & P3F_QUAD;
+        unsigned a = p->v[0], b = p->v[1], c = p->v[2], d = p->v[3];
+        int za = (int)zs[a], zb = (int)zs[b], zc = (int)zs[c], zd = (int)zs[d];
+        if (za < P3_NEAR || zb < P3_NEAR || zc < P3_NEAR || zd < P3_NEAR) continue;
         uint32_t wa = xy[a], wb = xy[b], wc = xy[c], wd = xy[d];
         int ax = SX(wa), ay = SY(wa), bx = SX(wb), by = SY(wb), cx = SX(wc), cy = SY(wc), dx = SX(wd), dy = SY(wd);
         if (ax < 0 && bx < 0 && cx < 0 && dx < 0) continue;
         if (ax >= P3_W && bx >= P3_W && cx >= P3_W && dx >= P3_W) continue;
         if (ay < P3_TOP && by < P3_TOP && cy < P3_TOP && dy < P3_TOP) continue;
         if (ay >= P3_BOTTOM && by >= P3_BOTTOM && cy >= P3_BOTTOM && dy >= P3_BOTTOM) continue;
-        if (!(flags & P3F_TWO) && (bx - ax) * (cy - ay) - (cx - ax) * (by - ay) <= 0) { st->culled_back++; continue; }
+        if (!(p->flags & P3F_TWO) && (bx - ax) * (cy - ay) - (cx - ax) * (by - ay) <= 0) { st->culled_back++; continue; }
         if ((unsigned)(ax - bx + 1000) > 2000 || (unsigned)(ax - cx + 1000) > 2000 ||
             (unsigned)(ay - by + 480) > 960 || (unsigned)(ay - cy + 480) > 960) continue;
-        int otz = quad ? (za + zb + zc + zd) >> 2 : (za + zb + zc + zc) >> 2;
-        if (flags & P3F_NEAR) otz -= 6;
-        int k = otz >> shift;
+        int otz = quad ? (za + zb + zc + zd) >> 2 : (za + zb + zc + zc) >> 2, k = otz >> shift;
         uint32_t *slot = lot + (k < 0 ? 0 : k >= depth ? depth - 1 : k);
-        uint32_t ca, cb, cc, cd;
-        if (!raw) {
-            const uint32_t *col = p3_col_now;
-            ca = col[p3_vtx[a].col]; cb = col[p3_vtx[b].col]; cc = col[p3_vtx[c].col]; cd = col[p3_vtx[d].col];
-            const P3Skin *s = &p3_skin[sf & 255u];
-            unsigned fz = (unsigned)otz >> 3;
-            unsigned clut = s->clut;
-            if (!p3_tex_8bit(s->tex)) clut += (unsigned)dusk * 16 + fog_step[fz > 255 ? 255 : fz];
-            const uint32_t uv01 = pw[2], uv23 = pw[3];
-            uint32_t *w = alloc_prim(quad ? 13 : 10);
-            if (!w) return;
-            if (quad) {
-                w[1] = ca | 0x3cu << 24; w[2] = wa; w[3] = (uv01 & 0xffffu) | clut << 16;
-                w[4] = cb; w[5] = wb; w[6] = (uv01 >> 16) | (uint32_t)s->tpage << 16;
-                w[7] = cd; w[8] = wd; w[9] = uv23 >> 16;
-                w[10] = cc; w[11] = wc; w[12] = uv23 & 0xffffu;
-            } else {
-                w[1] = ca | 0x34u << 24; w[2] = wa; w[3] = (uv01 & 0xffffu) | clut << 16;
-                w[4] = cb; w[5] = wb; w[6] = (uv01 >> 16) | (uint32_t)s->tpage << 16;
-                w[7] = cc; w[8] = wc; w[9] = uv23 & 0xffffu;
-            }
-            add(slot, w);
-            st->polys++;
-            continue;
-        }
-        ca = cs[a]; cb = cs[b]; cc = cs[c]; cd = cs[d];
         uint32_t *w = alloc_prim(quad ? 9 : 7);
         if (!w) return;
-        if (quad) {
-            w[1] = ca | semi | 0x38u << 24; w[2] = wa; w[3] = cb; w[4] = wb;
-            w[5] = cd; w[6] = wd; w[7] = cc; w[8] = wc;
-        } else {
-            w[1] = ca | semi | 0x30u << 24; w[2] = wa; w[3] = cb; w[4] = wb; w[5] = cc; w[6] = wc;
-        }
+        w[1] = cs[a] | semi | (quad ? 0x38u : 0x30u) << 24; w[2] = wa; w[3] = cs[b]; w[4] = wb;
+        if (quad) { w[5] = cs[d]; w[6] = wd; w[7] = cs[c]; w[8] = wc; }
+        else { w[5] = cs[c]; w[6] = wc; }
         add(slot, w);
         st->polys++;
     }
@@ -668,6 +724,7 @@ uint32_t *p3_build(int page, const uint16_t *hud, P3Stats *stats)
     }
     gte_SetRotMatrix(&m);
     gte_SetTransMatrix(&m);
+    skin_words();
     sky(v, cam_x);
     layer_blend(L_WATER, 0);
     layer_blend(L_SHADOW, 2);
@@ -679,8 +736,10 @@ uint32_t *p3_build(int page, const uint16_t *hud, P3Stats *stats)
     for (unsigned q = 0; q < p3_vis_n; ++q) {
         const P3Object *o = &p3_obj[p3_vis[q]];
         if (!o->pn) continue;
-        int lod = o->coarse && (cam->axis ? cam_y - o->y1 :
-            ((cam->fx > 0 ? o->x0 : o->x1) - cam_x) * cam->fx + ((cam->fy > 0 ? o->y0 : o->y1) - cam_y) * cam->fy >> 12) > o->coarse * 8;
+        /* The ground distance to the nearest corner of the object's box. */
+        int ahead = cam->axis ? cam_y - o->y1 :
+            ((cam->fx > 0 ? o->x0 : o->x1) - cam_x) * cam->fx + ((cam->fy > 0 ? o->y0 : o->y1) - cam_y) * cam->fy >> 12;
+        int lod = o->coarse && ahead > o->coarse * 8;
         unsigned v0 = lod ? o->v0 + o->vn - 4u : o->v0, vn = lod ? 4u : o->coarse ? o->vn - 4u : o->vn;
         if (vn > RAM_VERTS) continue;
         /* The scratchpad (1 KB) holds the screen xy and z of up to 128
@@ -714,7 +773,11 @@ uint32_t *p3_build(int page, const uint16_t *hud, P3Stats *stats)
         }
         transform(&p3_vtx[v0], vn, o->layer);
         if (o->spin) gte_SetRotMatrix(&m);
-        draw_object(o, v0, lod);
+        unsigned first = o->p0, last = o->p0 + o->pn;
+        if (o->coarse) { if (lod) first = last - 1; else --last; }
+        if (raw_layer) draw_raw(o, v0, first, last);
+        else if (ahead > NEAR_SAFE) draw_far(o, v0, first, last);
+        else draw_near(o, v0, first, last);
         verts += vn;
         st->objects++;
     }
