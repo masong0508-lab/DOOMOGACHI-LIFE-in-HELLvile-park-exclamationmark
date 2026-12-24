@@ -592,8 +592,10 @@ static int slot_step(int s)
     return done;
 }
 
+void p3_cull_reset(void);
 static void slot_show(int s, int on)
 {
+    p3_cull_reset();   /* the shown set changes */
     for (unsigned i = slot_o0(s); i < slot_o0(s) + P3_SLOT_O; ++i)
         if (on) p3_obj[i].dusk_only &= 1; else p3_obj[i].dusk_only |= 2;
     town_slot[s].live = (uint8_t)on;

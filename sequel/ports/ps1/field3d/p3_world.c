@@ -2076,9 +2076,22 @@ DOOMO_STATIC_ASSERT(GW * GH < G_LOOSE, groups_fit_a_byte);
  * static objects, the slots' filled entries and the frame's pieces. */
 uint16_t p3_vis[OMAX];
 unsigned p3_vis_n;
+/* Dec 24: a frame whose lens moved at most 6 units since the last full
+ * cull (and did not turn) only re-tests the static objects that were
+ * shown then, and the frame's own pieces: an object entering the view
+ * shows a frame later, nothing else changes. */
+static uint16_t keep_vis[OMAX];
+static unsigned keep_n;
+static int keep_valid, keep_x, keep_y, keep_turn, keep_dusk, cull_reuse;
 static void candidates(void)
 {
     unsigned n = 0;
+    if (cull_reuse) {
+        for (unsigned k = 0; k < keep_n; ++k) p3_vis[n++] = keep_vis[k];
+        for (unsigned i = p3_static_obj_n; i < p3_obj_n; ++i) p3_vis[n++] = (uint16_t)i;
+        p3_vis_n = n;
+        return;
+    }
     for (unsigned g = 0; g < GW * GH; ++g)
         if (group[g].used && !group[g].hide)
             for (unsigned k = grp_first[g]; k < grp_first[g + 1]; ++k) p3_vis[n++] = grp_idx[k];
@@ -2186,8 +2199,19 @@ void p3_world_frame(const P3View *v, int cam_x, int cam_y, int cam_z)
     figures(v);
     p3_wheel_angle = (int)((v->clock >> 1) & 63u) * 64;
     pennant(v->clock);
-    cull(v->x, v->y, cam_x, cam_y, v->dusk);
+    {
+        const P3Cam *c = &p3_cam;
+        cull_reuse = keep_valid && iabs(c->x - keep_x) + iabs(c->y - keep_y) <= 6 &&
+                     c->turn == keep_turn && v->dusk == keep_dusk;
+        cull(v->x, v->y, cam_x, cam_y, v->dusk);
+        if (!cull_reuse) {
+            keep_n = 0;
+            for (unsigned q = 0; q < p3_vis_n; ++q) if (p3_vis[q] < p3_static_obj_n) keep_vis[keep_n++] = p3_vis[q];
+            keep_valid = 1; keep_x = c->x; keep_y = c->y; keep_turn = c->turn; keep_dusk = v->dusk;
+        }
+    }
 }
+void p3_cull_reset(void) { keep_valid = 0; }
 unsigned p3_world_dyn_polys(void) { return p3_poly_n - static_poly_n; }
 
 /* ---- Textures ------------------------------------------------------------ */
