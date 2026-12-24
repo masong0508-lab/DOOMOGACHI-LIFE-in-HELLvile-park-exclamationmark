@@ -152,18 +152,18 @@ static void rgb_of(uint8_t index, int out[3])
     out[2] = ((c >> 10) & 31) << 3 | ((c >> 10) & 31) >> 2;
 }
 
-static uint8_t tex_level[P3T_COUNT][16][3];
+static uint8_t tex_level[P3T_ALL][16][3];
 
 static int skin_for(int tex, uint8_t paint)
 {
     for (unsigned i = 0; i < p3_skin_n; ++i)
-        if (p3_skin[i].tex == tex && (tex >= P3T_RES0 || p3_skin[i].paint == paint)) return (int)i;
+        if (p3_skin[i].tex == tex && (p3_tex_8bit(tex) || p3_skin[i].paint == paint)) return (int)i;
     if (p3_skin_n >= P3_SKINS) return 0;
     P3Skin *s = &p3_skin[p3_skin_n];
     s->tex = (uint8_t)tex; s->paint = paint;
     if (tex == P3T_NONE) {
         s->tpage = 0; s->clut = 0;
-    } else if (tex >= P3T_RES0) {
+    } else if (p3_tex_8bit(tex)) {
         s->tpage = p3_tex_tpage(tex); s->clut = p3_res_clut;
     } else {
         int a[3];
@@ -2364,6 +2364,30 @@ static void quantise(int tex, P3Texture *t)
     t->alpha = opaque < 64*64;
 }
 
+/* The town's sign words, in the order the kit first names them. */
+static const char *sign_words[16];
+static int sign_word_n;
+int p3_sign_word(const char *word, int *tex)
+{
+    for (int i = 0; i < sign_word_n; ++i)
+        if (!strcmp(sign_words[i], word)) { *tex = P3T_SIGNS + i / 8; return i % 8; }
+    return -1;
+}
+static void gen_signs(int part)
+{
+    for (int i = 0; i < 64*64; ++i) gbuf[i] = mix(RAMP(MINT,1), RAMP(MINT,1), 0, 128);
+    for (int k = 0; k < 8 && part * 8 + k < sign_word_n; ++k) {
+        const char *s = sign_words[part * 8 + k];
+        int len = (int)strlen(s), x0 = (64 - len * 6) / 2 + 1, y0 = k * 8;
+        for (int i = 0; s[i]; ++i) {
+            if (s[i] == ' ') continue;
+            const uint8_t *g = doomo_font[s[i] - FONT_FIRST];
+            for (int col = 0; col < 5; ++col) for (int row = 0; row < 7; ++row)
+                if (g[col] & (1u << row)) gbuf[(y0 + row)*64 + x0 + i*6 + col] = mix(RAMP(BONE,7), RAMP(BONE,7), 0, 128);
+        }
+    }
+}
+
 void p3_textures_build(P3Texture *scratch, void (*upload)(int tex, const P3Texture *))
 {
     static uint32_t buffer[64*64];
@@ -2374,6 +2398,17 @@ void p3_textures_build(P3Texture *scratch, void (*upload)(int tex, const P3Textu
         gen(tex, size[tex]);
         quantise(tex, scratch);
         if (upload) upload(tex, scratch);
+    }
+    sign_word_n = 0;
+    for (unsigned i = 0; i < hoof_town_kit_count() && sign_word_n < 16; ++i) {
+        const HoofKit *k = hoof_town_kit(i);
+        int tex;
+        if (k->sign && p3_sign_word(k->sign, &tex) < 0) sign_words[sign_word_n++] = k->sign;
+    }
+    for (int part = 0; part < 2; ++part) {
+        gen_signs(part);
+        quantise(P3T_SIGNS + part, scratch);
+        if (upload) upload(P3T_SIGNS + part, scratch);
     }
 }
 

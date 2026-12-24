@@ -428,6 +428,31 @@ static void town_kit(const HoofKit *k)
         quad_auto(a[0], a[1], a[2], a[3], P3F_TWO);
         near_bias = 0;
     }
+    if (k->sign) {
+        /* The building's sign on its street face: over a shop's window,
+         * else high on the wall (the other ports' places). */
+        int tex, row = p3_sign_word(k->sign, &tex);
+        if (row >= 0) {
+            int len = (int)strlen(k->sign), tw = len * 6 + 4, half = tw + 4, h = 16;
+            int zs = shop ? 62 : eave - 24, sx = (x0 + x1) / 2;   /* a shop's above its awning */
+            near_bias = P3F_NEAR;
+            material(P3T_WOOD, RAMP(WOOD,2), 32);
+            P3 b[4] = {{sx-half-3,street+2*dir,zs-3}, {sx+half+3,street+2*dir,zs-3}, {sx+half+3,street+2*dir,zs+h+3}, {sx-half-3,street+2*dir,zs+h+3}};
+            poly(b, 4, nf, 256, 0);
+            material(tex, RAMP(BONE,7), 64);
+            int u0 = (64 - tw) / 2, u1 = u0 + tw, v0 = row * 8, v1 = v0 + 7;
+            int l = dir > 0 ? sx - half : sx + half, r = dir > 0 ? sx + half : sx - half;
+            /* The words stand 6 units off the board: inside one ordering
+             * bucket the board would cover them. */
+            int idx[4] = {vtx(l, street + 8*dir, zs, nf, 256), vtx(r, street + 8*dir, zs, nf, 256),
+                          vtx(r, street + 8*dir, zs + h, nf, 256), vtx(l, street + 8*dir, zs + h, nf, 256)};
+            int uv[4][2] = {{u0, v1}, {u1, v1}, {u1, v0}, {u0, v0}};
+            set_normal(nf);
+            emit(idx, 4, uv, 0);
+            have_n = 0;
+            near_bias = 0;
+        }
+    }
     for (int i = 0; i < k->doors; ++i) {
         int d = k->col*CELL + k->door*CELL/2;
         if (i) d = x0 + x1 - d;

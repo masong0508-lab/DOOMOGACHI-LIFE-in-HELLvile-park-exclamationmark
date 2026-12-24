@@ -79,6 +79,12 @@ enum { P3T_GRASS, P3T_PAVE, P3T_GRAVEL, P3T_SOIL, P3T_SAND, P3T_PLASTER, P3T_WOO
  * 64x64 texture window), eight in all from P3T_CROWD0 (ten residents with
  * the household, the PS1's cap). */
 enum { P3_CROWD = 8 };
+/* The town's shop and building signs (Dec 24): two more 4-bit textures,
+ * eight words each, after the crowd's slots. */
+enum { P3T_SIGNS = P3T_CROWD0 + P3_CROWD / 2, P3T_ALL = P3T_SIGNS + 2 };
+static inline int p3_tex_8bit(int tex) { return tex >= P3T_RES0 && tex < P3T_SIGNS; }
+/* A town sign's word: its texture and row (-1 if it has none). */
+int p3_sign_word(const char *word, int *tex);
 typedef struct {
     uint8_t tex, paint;
     uint16_t tpage, clut;

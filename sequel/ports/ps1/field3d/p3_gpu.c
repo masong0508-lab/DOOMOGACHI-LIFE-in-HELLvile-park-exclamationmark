@@ -29,7 +29,7 @@ static int slot_x(int s) { return TEX_X + 64 * (s % 11); }
 static int slot_y(int s) { return 256 * (s / 11); }
 uint16_t p3_tex_tpage(int tex)
 {
-    return (uint16_t)getTPage(tex >= P3T_RES0 ? 1 : 0, 0, slot_x(tex), slot_y(tex));
+    return (uint16_t)getTPage(p3_tex_8bit(tex) ? 1 : 0, 0, slot_x(tex), slot_y(tex));
 }
 static unsigned clut_n;
 uint16_t p3_make_cluts(const uint8_t rgb[16][3])
@@ -234,7 +234,7 @@ static __attribute__((noinline)) void draw_object(const P3Object *o, unsigned v0
             const P3Skin *s = &p3_skin[sf & 255u];
             unsigned fz = (unsigned)otz >> 3;
             unsigned clut = s->clut;
-            if (s->tex < P3T_RES0) clut += (unsigned)dusk * 16 + fog_step[fz > 255 ? 255 : fz];
+            if (!p3_tex_8bit(s->tex)) clut += (unsigned)dusk * 16 + fog_step[fz > 255 ? 255 : fz];
             const uint32_t uv01 = pw[2], uv23 = pw[3];
             uint32_t *w = alloc_prim(quad ? 13 : 10);
             if (!w) return;
