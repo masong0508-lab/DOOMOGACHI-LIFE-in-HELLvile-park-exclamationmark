@@ -130,6 +130,14 @@ static inline __attribute__((always_inline)) void fill_pairs(uint16_t *p, int n,
     while (n-- > 0) *d++ = pair;
 }
 
+#ifdef HOOF_PS1_GPU_FIELD
+/* The 3D build records the CPU frame's drawing (frame_ops below). */
+#define plat_rect plat_rect_now
+#define plat_checker plat_checker_now
+#define hoof_ps1_pair_rect pair_rect_now
+#define plat_text plat_text_now
+#define plat_image plat_image_now
+#endif
 void plat_rect(int x,int y,int w,int h,uint8_t color)
 {
 #ifdef HOOF_PS1_FIELD_NATIVE
@@ -149,7 +157,9 @@ void plat_rect(int x,int y,int w,int h,uint8_t color)
     }
 }
 
+#ifndef HOOF_PS1_GPU_FIELD
 void plat_clear(uint8_t color) { plat_rect(0,0,W,H,color); }
+#endif
 
 void plat_checker(int x,int y,int w,int h,uint8_t color)
 {
@@ -340,6 +350,93 @@ void plat_image(int x,int y,const DoomoImage *image,int scale,int flags,uint8_t 
     }
 }
 
+#ifdef HOOF_PS1_GPU_FIELD
+/* Dec 24: the 3D field's frames redraw the same HUD into the CPU frame
+ * every frame (a twentieth of the frame's CPU). The drawing calls are
+ * recorded with a hash; at presentation an unchanged list is skipped
+ * (the frame still holds it), else it is played in order. A list that
+ * overflows, a long text or an image plays what is pending and draws at
+ * once, and that frame is always played. */
+#undef plat_rect
+#undef plat_checker
+#undef hoof_ps1_pair_rect
+#undef plat_text
+#undef plat_image
+enum { OPS = 64, OP_TEXT = 40 };   /* the field HUD is about thirty calls */
+typedef struct { uint8_t kind, a, b; int16_t x, y, w, h; char text[OP_TEXT]; } FrameOp;
+static FrameOp ops[OPS];
+static unsigned ops_n;
+static uint32_t ops_hash = 2166136261u, ops_last = 1;
+static int ops_dirty;
+static void ops_mix(uint32_t v) { ops_hash = (ops_hash ^ v) * 16777619u; }
+static void ops_play(void)
+{
+    for (unsigned i = 0; i < ops_n; ++i) {
+        const FrameOp *o = &ops[i];
+        switch (o->kind) {
+        case 0: plat_rect_now(o->x, o->y, o->w, o->h, o->a); break;
+        case 1: plat_checker_now(o->x, o->y, o->w, o->h, o->a); break;
+        case 2: pair_rect_now(o->x, o->y, o->w, o->h, o->a, o->b); break;
+        default: plat_text_now(o->x, o->y, o->text, o->a); break;
+        }
+    }
+    ops_n = 0;
+}
+/* Before drawing at once: play what is pending; this frame must show. */
+static void ops_direct(void) { ops_play(); ops_dirty = 1; }
+static FrameOp *ops_add(int kind, int x, int y, int w, int h, uint8_t a, uint8_t b)
+{
+    if (ops_n >= OPS) { ops_direct(); return NULL; }
+    FrameOp *o = &ops[ops_n++];
+    o->kind = (uint8_t)kind; o->a = a; o->b = b;
+    o->x = (int16_t)x; o->y = (int16_t)y; o->w = (int16_t)w; o->h = (int16_t)h;
+    ops_mix((uint32_t)kind | (uint32_t)a << 8 | (uint32_t)b << 16);
+    ops_mix((uint32_t)(x & 0xffff) | (uint32_t)y << 16);
+    ops_mix((uint32_t)(w & 0xffff) | (uint32_t)h << 16);
+    return o;
+}
+void plat_rect(int x,int y,int w,int h,uint8_t color)
+{
+    if (!ops_add(0, x, y, w, h, color, 0)) plat_rect_now(x, y, w, h, color);
+}
+void plat_clear(uint8_t color) { plat_rect(0,0,W,H,color); }
+void plat_checker(int x,int y,int w,int h,uint8_t color)
+{
+    if (!ops_add(1, x, y, w, h, color, 0)) plat_checker_now(x, y, w, h, color);
+}
+int hoof_ps1_pair_rect(int x,int y,int w,int h,uint8_t a,uint8_t b)
+{
+    if (!ops_add(2, x, y, w, h, a, b)) return pair_rect_now(x, y, w, h, a, b);
+    return 1;
+}
+void plat_text(int x,int y,const char *s,uint8_t color)
+{
+    size_t n = strlen(s);
+    FrameOp *o = n < OP_TEXT ? ops_add(3, x, y, 0, 0, color, 0) : NULL;
+    if (!o) { if (n >= OP_TEXT) ops_direct(); plat_text_now(x, y, s, color); return; }
+    memcpy(o->text, s, n + 1);
+    for (size_t i = 0; i < n; i += 4) {
+        uint32_t v = 0;
+        for (size_t k = 0; k < 4 && i + k < n; ++k) v |= (uint32_t)(uint8_t)s[i + k] << (8 * k);
+        ops_mix(v);
+    }
+}
+void plat_image(int x,int y,const DoomoImage *image,int scale,int flags,uint8_t light)
+{
+    ops_direct();
+    plat_image_now(x, y, image, scale, flags, light);
+}
+/* At presentation: skip an unchanged list, else play it. */
+static void ops_commit(void)
+{
+    if (!ops_dirty && ops_hash == ops_last) ops_n = 0;
+    else ops_play();
+    ops_last = ops_dirty ? 1 : ops_hash;
+    ops_hash = 2166136261u;
+    ops_dirty = 0;
+}
+#endif
+
 #ifdef HOOF_PS1_TOUR
 /* A test build: hold each named field view for TOUR_FRAMES frames with a
  * fixed HUD so the emulator harness can capture and time it. The views
@@ -460,6 +557,7 @@ int main(void)
         /* Field frames overlap: the GPU draws this frame's ordering table
          * while the CPU runs the next game frame; the page is shown one
          * frame later, once DrawSync says it is complete. */
+        ops_commit();
         if (p3_view_pending) {
             static P3Stats stats;
             static uint32_t last_report;
