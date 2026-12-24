@@ -10,7 +10,7 @@
  * p3_town_full (the host test fails on it) and keeps what fitted. */
 
 enum { TB_W = 4, TB_H = 3, TBX = HOOF_CHUNK_W / TB_W, TBY = HOOF_CHUNK_H / TB_H,
-       TOWN_LOD = 480, TOWN_NEAR = 1100 };
+       TOWN_LOD = 480, TOWN_NEAR = 1600 };
 DOOMO_STATIC_ASSERT(HOOF_CHUNK_W % TB_W == 0 && HOOF_CHUNK_H % TB_H == 0, town_blocks_tile_a_district);
 
 typedef struct {
