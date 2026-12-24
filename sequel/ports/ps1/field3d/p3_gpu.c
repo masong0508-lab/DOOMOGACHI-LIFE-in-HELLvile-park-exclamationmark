@@ -363,7 +363,11 @@ static __attribute__((noinline)) void sky(const P3View *v, int cam_x)
 /* ---- HUD ---------------------------------------------------------------------- */
 static void hud_bars(const uint16_t *hud)
 {
-    RECT top = {HUD_X, HUD_Y, 240, 15}, bottom = {HUD_X, HUD_Y + 15, 240, 36};
+    /* The top bar goes up as 16 rows: a transfer whose word count is not a
+     * multiple of 16 makes the SDK print a warning through the BIOS TTY
+     * every frame (about a fifth of the frame's CPU, Dec 24); the bottom
+     * bar, loaded after it, overwrites the extra row. */
+    RECT top = {HUD_X, HUD_Y, 240, 16}, bottom = {HUD_X, HUD_Y + 15, 240, 36};
     LoadImage(&top, (const uint32_t *)hud);
     LoadImage(&bottom, (const uint32_t *)(hud + 124 * 240));
     uint16_t ink = hud[0];
