@@ -2195,9 +2195,10 @@ static void new_terrain(void)
 #endif
     /* The walker starts in the park, which the landform never touches.
      * The GBA (about 29 ms in all) and the PS1 build it over the first
-     * ticks, so it is done within a second; the Dreamcast and the PS2
-     * build it now, before the field builds any district. */
-#if defined(DOOMO_PLATFORM_GBA) || defined(HOOF_PS1_SOFT_FILL)
+     * ticks, so it is done within a second; the Dreamcast, the PS2 and
+     * the PS1's 3D field build it now, before the field builds any
+     * district (a landform that arrived later built them all twice). */
+#if defined(DOOMO_PLATFORM_GBA) || (defined(HOOF_PS1_SOFT_FILL) && !defined(HOOF_PS1_GPU_FIELD))
     hoof_town_begin_seed(game.terrain_seed);
 #else
     hoof_town_set_seed(game.terrain_seed);

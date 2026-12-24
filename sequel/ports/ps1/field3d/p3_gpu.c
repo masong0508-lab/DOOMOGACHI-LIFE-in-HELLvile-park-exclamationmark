@@ -32,23 +32,39 @@ uint16_t p3_tex_tpage(int tex)
     return (uint16_t)getTPage(p3_tex_8bit(tex) ? 1 : 0, 0, slot_x(tex), slot_y(tex));
 }
 static unsigned clut_n;
-uint16_t p3_make_cluts(const uint8_t rgb[16][3])
+uint16_t p3_make_cluts(const uint8_t day[16][3], const uint8_t evening[16][3])
 {
     static uint16_t row[32 * 16] __attribute__((aligned(4)));
     int y = CLUT_Y + (int)clut_n;
     if (y > 511) return getClut(CLUT_X, CLUT_Y);
     ++clut_n;
-    for (int d = 0; d < 2; ++d) for (int step = 0; step < 16; ++step) {
-        int f = step * 256 / 15;
+    for (int d = 0; d < 2; ++d) {
+      const uint8_t (*rgb)[3] = d && evening ? evening : day;
+      int mean[3] = {0, 0, 0}, used = 0;
+      for (int i = 1; i < 16; ++i) {
+          if (!(day[i][0] | day[i][1] | day[i][2])) continue;   /* a level no texel uses */
+          ++used;
+          for (int k = 0; k < 3; ++k) mean[k] += rgb[i][k];
+      }
+      for (int k = 0; k < 3; ++k) mean[k] /= used ? used : 1;
+      for (int step = 0; step < 16; ++step) {
+        /* Towards the haze, and first towards the skin's own mean: a far
+         * texture loses its contrast as a mipmap would, so it does not
+         * shimmer. */
+        int f = step * 256 / 15, soft = step * 40 > 256 ? 256 : step * 40;
         uint16_t *c = &row[(d * 16 + step) * 16];
         c[0] = 0;
         for (int i = 1; i < 16; ++i) {
-            int r = rgb[i][0] + ((p3_haze_rgb[d][0] - rgb[i][0]) * f >> 8);
-            int g = rgb[i][1] + ((p3_haze_rgb[d][1] - rgb[i][1]) * f >> 8);
-            int b = rgb[i][2] + ((p3_haze_rgb[d][2] - rgb[i][2]) * f >> 8);
+            int q[3];
+            for (int k = 0; k < 3; ++k) {
+                int v = rgb[i][k] + ((mean[k] - rgb[i][k]) * soft >> 8);
+                q[k] = v + ((p3_haze_rgb[d][k] - v) * f >> 8);
+            }
+            int r = q[0], g = q[1], b = q[2];
             uint16_t v = (uint16_t)((r >> 3) | (g >> 3) << 5 | (b >> 3) << 10);
             c[i] = v ? v : 0x8000;   /* 0x0000 would be clear */
         }
+      }
     }
     RECT r = {CLUT_X, (int16_t)y, 512, 1};
     LoadImage(&r, (const uint32_t *)row);
@@ -116,6 +132,15 @@ static void layer_blend(int layer, int abr)
 /* ---- Fog ------------------------------------------------------------------ */
 static uint8_t fog_of[256];       /* by screen z / 8 */
 static uint8_t fog_step[256];     /* the CLUT step (0..15) for that fog */
+static void fog_range(int start, int end)
+{
+    for (int i = 0; i < 256; ++i) {
+        int z = i * 8, f = (z - start) * 256 / (end - start);
+        f = f < 0 ? 0 : f > 255 ? 255 : f;
+        fog_of[i] = (uint8_t)((f * 3 + (f * f >> 8)) >> 2);
+        fog_step[i] = (uint8_t)((fog_of[i] * 15 + 128) >> 8);
+    }
+}
 static inline uint32_t rgb(int r, int g, int b) { return (uint32_t)r | (uint32_t)g << 8 | (uint32_t)b << 16; }
 
 /* ---- Init ----------------------------------------------------------------- */
@@ -126,12 +151,7 @@ void p3_init(void)
     gte_SetGeomScreen(P3_FOCAL);
     unsigned b = FRONT + 1;
     for (int l = L_LAYERS - 1; l >= 0; --l) { layer_base[l] = (uint16_t)b; b += layer_depth[l] + 1u; }
-    for (int i = 0; i < 256; ++i) {
-        int z = i * 8, f = (z - P3_FOG_START) * 256 / (P3_FOG_END - P3_FOG_START);
-        f = f < 0 ? 0 : f > 255 ? 255 : f;
-        fog_of[i] = (uint8_t)((f * 3 + (f * f >> 8)) >> 2);
-        fog_step[i] = (uint8_t)((fog_of[i] * 15 + 128) >> 8);
-    }
+    fog_range(P3_FOG_START, P3_FOG_END);
     /* The game palette for the residents: index 0 clear, black kept opaque. */
     static uint16_t pal[256] __attribute__((aligned(4)));
     for (int i = 0; i < 256; ++i) pal[i] = doomo_palette[i] ? doomo_palette[i] : 0x8000;
@@ -140,8 +160,10 @@ void p3_init(void)
     LoadImage(&r, (const uint32_t *)pal);
     DrawSync(0);
     p3_res_clut = (uint16_t)getClut(0, 480);
-    static P3Texture scratch;
-    p3_textures_build(&scratch, upload_texture);
+    /* The textures are painted in the primitive buffer, idle until the
+     * first frame. */
+    DOOMO_STATIC_ASSERT(sizeof(P3TexWork) <= PRIM_BYTES, texture_work_fits_the_prims);
+    p3_textures_build((P3TexWork *)prims[0], upload_texture);
     p3_world_build();
     p3_ready = 1;
 }
@@ -183,11 +205,12 @@ static __attribute__((noinline)) void transform(const P3Vtx *v, unsigned n, int 
     /* Fog: textured surfaces take a fogged CLUT step per polygon; raw
      * layers fade to the fog colour (water) or to nothing (shadows and
      * glows, which blend) per vertex. */
-    if (layer == L_WATER || layer == L_UNDER) gte_SetFarColor(p3_haze_rgb[dusk][0], p3_haze_rgb[dusk][1], p3_haze_rgb[dusk][2]);
+    if (layer == L_WATER || layer == L_UNDER) gte_SetFarColor(p3_haze_now[0], p3_haze_now[1], p3_haze_now[2]);
     else if (layer == L_SHADOW || layer == L_POOL || layer == L_GLOW) gte_SetFarColor(0, 0, 0);
     else return;
+    const uint32_t *col = layer == L_WATER || layer == L_UNDER ? p3_col_now : p3_col[dusk];
     for (i = 0; i < n; ++i) {
-        uint32_t c = p3_col[dusk][v[i].col];
+        uint32_t c = col[v[i].col];
         unsigned z = vz[i] >> 3;
         int f = fog_of[z > 255 ? 255 : z];
         vc[i] = f ? gte_fade(c, f << 4) : c;
@@ -197,11 +220,85 @@ static __attribute__((noinline)) void transform(const P3Vtx *v, unsigned n, int 
 #define SX(w) ((int)(int16_t)(w))
 #define SY(w) ((int)(int16_t)((w) >> 16))
 
+/* Ground that passes under a low lens is cut at the near plane and projected
+ * here (the GTE cannot, see draw_object; it left a bare strip along the
+ * bottom of the low view).
+ * A few polygons a frame at most: plain integer clipping in the world. */
+static __attribute__((noinline)) void clip_poly(const P3Poly *p, uint32_t *lot)
+{
+    enum { CUT = 34 };
+    typedef struct { P3Vtx v; int d, uv[2]; uint32_t c; } Cv;
+    Cv in[4], out[6];
+    const P3Cam *cam = &p3_cam;
+    int n = p->flags & P3F_QUAD ? 4 : 3, m = 0, any = 0;
+    for (int i = 0; i < n; ++i) {
+        const P3Vtx *v = &p3_vtx[p->v[i]];
+        in[i].v = *v;
+        in[i].d = ((v->x - cam->x) * cam->rd[0] + (v->y - cam->y) * cam->rd[1] + (v->z - cam->z) * cam->rd[2]) >> 12;
+        in[i].uv[0] = p->uv[i][0]; in[i].uv[1] = p->uv[i][1];
+        in[i].c = p3_col_now[v->col];
+        if (in[i].d > CUT) any = 1;
+    }
+    if (!any) return;
+    for (int i = 0; i < n; ++i) {
+        const Cv *a = &in[i], *b = &in[i + 1 == n ? 0 : i + 1];
+        if (a->d >= CUT) out[m++] = *a;
+        if ((a->d >= CUT) != (b->d >= CUT)) {
+            int t = (CUT - a->d) * 256 / (b->d - a->d);
+            Cv *o = &out[m++];
+            o->d = CUT;
+            o->v.x = (int16_t)(a->v.x + ((b->v.x - a->v.x) * t >> 8));
+            o->v.y = (int16_t)(a->v.y + ((b->v.y - a->v.y) * t >> 8));
+            o->v.z = (int16_t)(a->v.z + ((b->v.z - a->v.z) * t >> 8));
+            for (int k = 0; k < 2; ++k) o->uv[k] = a->uv[k] + ((b->uv[k] - a->uv[k]) * t >> 8);
+            o->c = 0;
+            for (int s = 0; s < 24; s += 8) {
+                int ca = (int)(a->c >> s & 255u), cb = (int)(b->c >> s & 255u);
+                o->c |= (uint32_t)(ca + ((cb - ca) * t >> 8)) << s;
+            }
+        }
+    }
+    uint32_t xy[6];
+    int left = 0, right = 0, low = 0;
+    for (int i = 0; i < m; ++i) {
+        int dx = out[i].v.x - cam->x, dy = out[i].v.y - cam->y, dz = out[i].v.z - cam->z, d = out[i].d;
+        int x = P3_CX + ((dx * cam->rx[0] + dy * cam->rx[1] + dz * cam->rx[2]) >> 12) * P3_FOCAL / d;
+        int y = P3_HY + ((dx * cam->ry[0] + dy * cam->ry[1] + dz * cam->ry[2]) >> 12) * P3_FOCAL / d;
+        if (x < -340 || x > 660 || y < -200 || y > 300) {   /* over the GPU's reach: pulled in, off the screen */
+            x = x < -340 ? -340 : x > 660 ? 660 : x;
+            y = y < -200 ? -200 : y > 300 ? 300 : y;
+        }
+        left += x < 0; right += x >= P3_W; low += y >= P3_BOTTOM;
+        xy[i] = (uint32_t)(x & 0xffff) | (uint32_t)(y & 0xffff) << 16;
+    }
+    if (left == m || right == m || low == m) return;
+    const P3Skin *s = &p3_skin[p->skin];
+    unsigned clut = s->clut + (unsigned)dusk * 16;
+    for (int i = 1; i + 1 < m; ++i) {
+        const int k[3] = {0, i, i + 1};
+        uint32_t *w = alloc_prim(10);
+        if (!w) return;
+        for (int j = 0; j < 3; ++j) {
+            const Cv *q = &out[k[j]];
+            w[1 + j * 3] = q->c | (j ? 0 : 0x34u << 24);
+            w[2 + j * 3] = xy[k[j]];
+            w[3 + j * 3] = (uint32_t)(q->uv[0] & 255) | (uint32_t)(q->uv[1] & 255) << 8 |
+                           (j == 0 ? clut << 16 : j == 1 ? (uint32_t)s->tpage << 16 : 0);
+        }
+        add(lot, w);
+        st->polys++;
+    }
+}
+
 static __attribute__((noinline)) void draw_object(const P3Object *o, unsigned v0, int lod)
 {
     const int layer = o->layer, shift = layer_shift[layer], depth = layer_depth[layer];
     uint32_t *lot = cur_ot + layer_base[layer];
     const int raw = layer == L_WATER || layer == L_SHADOW || layer == L_POOL || layer == L_GLOW || layer == L_UNDER;
+    /* The GTE's divide saturates nearer than half the focal length: under a
+     * turned or lowered lens such ground is cut and projected by the CPU. */
+    const int cut = !p3_cam.axis && !o->spin && (layer == L_GROUND || layer == L_FLAT);
+    const int near_z = cut ? P3_FOCAL / 2 + 1 : P3_NEAR;
     const uint32_t semi = (layer != L_UNDER && raw) ? 2u << 24 : 0;
     const uint32_t *xy = vxy - v0, *zs = vz - v0, *cs = vc - v0;
     unsigned first = o->p0, last = o->p0 + o->pn;
@@ -213,7 +310,10 @@ static __attribute__((noinline)) void draw_object(const P3Object *o, unsigned v0
         const int quad = flags & P3F_QUAD;
         unsigned a = v01 & 0xffffu, b = v01 >> 16, c = v23 & 0xffffu, d = v23 >> 16;
         int za = (int)zs[a], zb = (int)zs[b], zc = (int)zs[c], zd = (int)zs[d];
-        if (za < P3_NEAR || zb < P3_NEAR || zc < P3_NEAR || zd < P3_NEAR) continue;
+        if (za < near_z || zb < near_z || zc < near_z || zd < near_z) {
+            if (cut) clip_poly(&p3_poly[pi], lot);
+            continue;
+        }
         uint32_t wa = xy[a], wb = xy[b], wc = xy[c], wd = xy[d];
         int ax = SX(wa), ay = SY(wa), bx = SX(wb), by = SY(wb), cx = SX(wc), cy = SY(wc), dx = SX(wd), dy = SY(wd);
         if (ax < 0 && bx < 0 && cx < 0 && dx < 0) continue;
@@ -229,7 +329,7 @@ static __attribute__((noinline)) void draw_object(const P3Object *o, unsigned v0
         uint32_t *slot = lot + (k < 0 ? 0 : k >= depth ? depth - 1 : k);
         uint32_t ca, cb, cc, cd;
         if (!raw) {
-            const uint32_t *col = p3_col[dusk];
+            const uint32_t *col = p3_col_now;
             ca = col[p3_vtx[a].col]; cb = col[p3_vtx[b].col]; cc = col[p3_vtx[c].col]; cd = col[p3_vtx[d].col];
             const P3Skin *s = &p3_skin[sf & 255u];
             unsigned fz = (unsigned)otz >> 3;
@@ -298,6 +398,52 @@ static void fan2d(uint32_t *slot, int cx, int cy, int rx, int ry, uint32_t centr
         add(slot, w);
     }
 }
+/* A heap of cloud: a half fan over a flat base, bright along the base. */
+static void cloud2d(uint32_t *slot, int cx, int cy, int rx, int ry, uint32_t centre)
+{
+    static const int8_t cs[7][2] = {{127,0},{104,62},{58,108},{0,120},{-52,112},{-108,60},{-127,0}};
+    uint32_t last = 0, mid = (uint32_t)(cx & 0xffff) | (uint32_t)(cy & 0xffff) << 16;
+    for (int i = 0; i < 7; ++i) {
+        int x = cx + (cs[i][0] * rx >> 7), y = cy - (cs[i][1] * ry >> 7);
+        uint32_t at = (uint32_t)(x & 0xffff) | (uint32_t)(y & 0xffff) << 16;
+        if (i) {
+            uint32_t *w = alloc_prim(7);
+            if (!w) return;
+            w[1] = centre | 0x32u << 24; w[2] = mid;
+            w[3] = 0; w[4] = last;
+            w[5] = 0; w[6] = at;
+            add(slot, w);
+        }
+        last = at;
+    }
+    /* the base's soft underside */
+    uint32_t under = (uint32_t)(cx & 0xffff) | (uint32_t)((cy + 3) & 0xffff) << 16;
+    for (int i = 0; i < 2; ++i) {
+        uint32_t *w = alloc_prim(7);
+        if (!w) return;
+        w[1] = centre | 0x32u << 24; w[2] = mid;
+        w[3] = 0; w[4] = (uint32_t)((cx + (i ? rx : -rx)) & 0xffff) | (uint32_t)(cy & 0xffff) << 16;
+        w[5] = 0; w[6] = under;
+        add(slot, w);
+    }
+}
+/* Rain: short additive streaks over the whole field. */
+static void rain(int cam_x)
+{
+    if (p3_last_view.plain || hoof_life_weather() != HOOF_WEATHER_RAIN) return;
+    uint32_t c = dusk ? rgb(44, 50, 74) : rgb(64, 72, 84);
+    for (unsigned i = 0; i < 44; ++i) {
+        uint32_t seed = i * 2654435761u;
+        int fast = 9 + (int)(i & 3u) * 2, len = 8 + (int)(i & 3u) * 3;
+        int x = (int)(((seed >> 7) - (unsigned)cam_x / 2u) % 336u), y = P3_TOP + (int)(((seed >> 17) + hoof_life_tick * (unsigned)fast) % 180u);
+        uint32_t *w = alloc_prim(4);
+        if (!w) return;
+        w[1] = c | 0x42u << 24;
+        w[2] = (uint32_t)(x & 0xffff) | (uint32_t)y << 16;
+        w[3] = (uint32_t)((x - 2) & 0xffff) | (uint32_t)(y + len) << 16;
+        add(cur_ot + layer_base[L_GLOW], w);
+    }
+}
 static int sinb(int a) /* a in 1/256 turns -> -127..127 */
 {
     static const int8_t q[17] = {0,12,25,37,49,60,71,81,90,98,106,112,117,122,125,126,127};
@@ -311,11 +457,19 @@ static __attribute__((noinline)) void sky(const P3View *v, int cam_x)
      * the yaw in pixels, 1024 a turn, so the hills (whole waves in 1024)
      * and the clouds (940 a turn, two wraps) go round without a seam. */
     const int hz = p3_cam.horizon, turn = p3_cam.turn;
-    static const uint8_t top[2][3] = {{92, 150, 214}, {58, 44, 104}};
-    static const uint8_t mid[2][3] = {{150, 196, 236}, {200, 104, 132}};
-    const uint8_t *fog = p3_fog_rgb[dusk];
+    /* The hour's colours (p3_daylight). */
+    const uint8_t *top = p3_sky_rgb[0], *mid = p3_sky_rgb[1], *fog = p3_sky_rgb[2];
+    const int minute = v->plain ? (dusk ? 1150 : 720) : hoof_life_minute();
+    const int light = v->plain ? (dusk ? HOOF_LIGHT_DUSK : HOOF_LIGHT_DAY) : hoof_life_light();
+    const int weather = v->plain ? HOOF_WEATHER_CLEAR : hoof_life_weather();
+    const int overcast = weather == HOOF_WEATHER_RAIN || weather == HOOF_WEATHER_FOG;
+    {   /* the day's weather sets how far one sees */
+        static int fogged = -1;
+        static const int16_t reach[4][2] = {{P3_FOG_START, P3_FOG_END}, {170, 760}, {90, 560}, {P3_FOG_START, P3_FOG_END}};
+        if (weather != fogged) { fogged = weather; fog_range(reach[weather][0], reach[weather][1]); }
+    }
     uint32_t *base = cur_ot + layer_base[L_SKY];
-    uint32_t t = rgb(top[dusk][0], top[dusk][1], top[dusk][2]), m = rgb(mid[dusk][0], mid[dusk][1], mid[dusk][2]);
+    uint32_t t = rgb(top[0], top[1], top[2]), m = rgb(mid[0], mid[1], mid[2]);
     uint32_t f = rgb(fog[0], fog[1], fog[2]);
     /* Drawn first: the texture window (64x64 repeat at each page origin). */
     uint32_t *tw = alloc_prim(3);
@@ -325,23 +479,50 @@ static __attribute__((noinline)) void sky(const P3View *v, int cam_x)
     if (h1 > P3_TOP) g4(base + 6, 0, P3_TOP, P3_W, h1, t, m, 0);
     if (h2 > h1) g4(base + 6, 0, h1, P3_W, h2, m, f, 0);
     if (P3_BOTTOM > h2) g4(base + 6, 0, h2, P3_W, P3_BOTTOM, f, f, 0);
-    /* Sun glow and drifting clouds (additive), scrolling with the camera. */
-    int sx = 235 - cam_x / 28 - p3_cam.turn * 490 / 512, sy = dusk ? hz - 8 : hz - 32, r = dusk ? 30 : 22;
-    if (sx > -r && sx < P3_W + r && sy > P3_TOP - r) fan2d(base + 5, sx, sy, r, r, dusk ? rgb(150, 80, 40) : rgb(90, 84, 60), 12);
-    for (int i = 0; i < 6; ++i) {
-        int w = 60 + (i * 53 % 45), h = w * 36 / 200;
-        int x = (int)(((unsigned)(i * 211) + v->clock * (1u + (unsigned)i % 3) / 16u - (unsigned)(cam_x / (10 + i * 3))
-                       - (unsigned)(turn * 940 / 1024)) % (P3_W + 150)) - 75;
-        int y = P3_TOP + 6 + (i * 37 % 26) + hz - P3_HY;
-        if (y + h / 2 >= hz) continue;
-        fan2d(base + 4, x + w / 2, y + h / 2, w / 2, h / 2, dusk ? rgb(60, 34, 44) : rgb(48, 48, 50), 12);
+    /* The sun by the clock (from the right at 6:00 to the left at 20:00,
+     * highest at 13:00), or a small pale moon and stars: a wide faint halo
+     * and a bright disc. Clouds are flat-bottomed heaps lit by the sky's
+     * middle colour. All additive; none under rain cloud or mist. */
+    if (!overcast) {
+        int night = light == HOOF_LIGHT_NIGHT;
+        int since = minute < 360 ? 0 : minute > 1200 ? 840 : minute - 360, arc = (since - 420) * (since - 420) / 3400;
+        int sx = (night ? 90 + ((minute + 240) % 720) / 4 : 306 - since * 31 / 100) - cam_x / 40 - turn * 490 / 512;
+        int sy = night ? hz - 36 : hz - 8 - (52 - arc) * 34 / 52, r = night ? 5 : 7;
+        if (sx > -40 && sx < P3_W + 40 && sy > P3_TOP - 30) {
+            int low = arc > 24;
+            fan2d(base + 5, sx, sy, night ? 16 : low ? 40 : 28, night ? 16 : low ? 30 : 28,
+                  night ? rgb(34, 38, 60) : low ? rgb(120, 66, 30) : rgb(70, 66, 44), 12);
+            for (int k = 0; k < 2; ++k)   /* twice: a solid disc with a soft edge */
+                fan2d(base + 5, sx, sy, r + 2 - k * 2, r + 2 - k * 2, night ? rgb(150, 156, 180) : rgb(255, 230, 170), 12);
+        }
+        if (light >= HOOF_LIGHT_DUSK)
+            for (int i = 0; i < 14; ++i) {
+                if (((v->clock >> 4) + (unsigned)i) % 9u == 0) continue;   /* twinkle */
+                int x = (int)((unsigned)(i * 83 - cam_x / 40 - turn * 490 / 512) % 340u), y = P3_TOP + 2 + (i * 37 % 34);
+                uint32_t *w = alloc_prim(3);
+                if (!w) return;
+                int s = night ? 200 : 110;
+                w[1] = rgb(s, s, s) | 0x6au << 24; w[2] = (uint32_t)x | (uint32_t)y << 16;
+                add(base + 5, w);
+            }
+        uint32_t puff = rgb(mid[0] >> 2, mid[1] >> 2, mid[2] >> 2);
+        for (int i = 0; i < 5; ++i) {
+            int w = 44 + (i * 53 % 45), h = 9 + (i * 5 & 7);
+            int x = (int)(((unsigned)(i * 211) + v->clock * (1u + (unsigned)i % 3) * (weather == HOOF_WEATHER_WIND ? 3u : 1u) / 16u
+                           - (unsigned)(cam_x / (10 + i * 3)) - (unsigned)(turn * 940 / 1024)) % (P3_W + 150)) - 75;
+            int y = P3_TOP + 14 + (i * 37 % 24) + hz - P3_HY;
+            if (y >= hz - 4 || x + w < 0 || x > P3_W) continue;
+            cloud2d(base + 4, x + w / 2, y, w / 2, h, puff);
+            cloud2d(base + 4, x + w / 3, y, w / 4, h + 4, puff);
+        }
     }
     /* Two ranges of hills, far and near, with parallax. */
     for (int layer = 0; layer < 2; ++layer) {
         int shift = cam_x / (layer ? 9 : 22) + turn;
         int hc[3], lc[3];
         for (int k = 0; k < 3; ++k) {
-            int far_col = dusk ? (layer ? 96 : 120) : (layer ? 130 : 160);
+            /* the hills darken with the horizon behind them */
+            int far_col = (layer ? 122 : 152) * (fog[0] + fog[1] + fog[2]) / 640;
             hc[k] = (fog[k] * (layer ? 3 : 5) + (k == 1 ? far_col + 20 : far_col) * (layer ? 5 : 3)) / 8;
             lc[k] = (fog[k] * 6 + hc[k] * 2) / 8;
         }
@@ -538,6 +719,7 @@ uint32_t *p3_build(int page, const uint16_t *hud, P3Stats *stats)
         st->objects++;
     }
     st->verts = verts;
+    rain(cam_x);
     hud_bars(hud);
     st->bytes = (unsigned)(next - prims[page]);
     return &cur_ot[OT_LEN - 1];

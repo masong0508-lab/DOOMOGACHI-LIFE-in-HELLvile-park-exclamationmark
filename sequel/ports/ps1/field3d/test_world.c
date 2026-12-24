@@ -8,9 +8,10 @@
 #include "../../../slice/slice.h"
 
 uint16_t p3_res_clut;
+P3View p3_last_view;
 static unsigned cluts;
 uint16_t p3_tex_tpage(int tex) { return (uint16_t)tex; }
-uint16_t p3_make_cluts(const uint8_t c[16][3]) { (void)c; return (uint16_t)cluts++; }
+uint16_t p3_make_cluts(const uint8_t c[16][3], const uint8_t e[16][3]) { (void)c; (void)e; return (uint16_t)cluts++; }
 void p3_upload_resident(int s, const uint8_t *p) { (void)s; (void)p; }
 void plat_rect(int x, int y, int w, int h, uint8_t c) { (void)x; (void)y; (void)w; (void)h; (void)c; }
 void plat_checker(int x, int y, int w, int h, uint8_t c) { (void)x; (void)y; (void)w; (void)h; (void)c; }
@@ -25,7 +26,7 @@ const char *lang_tr(const char *s) { return s; }
 
 int main(void)
 {
-    static P3Texture tex;
+    static P3TexWork tex;
     int bad = 0;
     p3_textures_build(&tex, upload);
     p3_world_build();
@@ -44,7 +45,7 @@ int main(void)
         {"pond", 168, 404, 0}, {"dusk", 640, 900, 1},
     };
     for (unsigned n = 0; n < sizeof views / sizeof views[0]; ++n) {
-        P3View v = {views[n].x, views[n].y, 0, 0, views[n].dusk, 0, 0, 0, 0, 40, NULL, NULL, NULL, 0, 0, 0};
+        P3View v = {views[n].x, views[n].y, 0, 0, views[n].dusk, 0, 0, 0, 0, 40, NULL, NULL, NULL, 0, 0, 0, 0};
         int cy = v.y + P3_ARM;
         p3_world_frame(&v, v.x + P3_SHOULDER, cy, hoof_slice_ground(v.x, v.y) + P3_CAM_H);
         unsigned verts = 0, polys = 0, objects = 0;
@@ -80,7 +81,7 @@ int main(void)
         hoof_town_set_seed(seeds[k]);
         for (int d = 1; d < HOOF_DISTRICTS; ++d) { p3_town_build_now(d); if (getenv("P3_DEBUG")) printf("district %d: %u %u %u\n", d, p3_town_peak(0), p3_town_peak(1), p3_town_peak(2)); }
         for (unsigned n = 0; n < sizeof town / sizeof town[0]; ++n) {
-            P3View v = {town[n].x, town[n].y, 0, 0, 0, 0, 0, 0, 0, 40, NULL, NULL, NULL, 0, 0, 0};
+            P3View v = {town[n].x, town[n].y, 0, 0, 0, 0, 0, 0, 0, 40, NULL, NULL, NULL, 0, 0, 0, 0};
             int cy = v.y + P3_ARM;
             for (int f = 0; f < 120; ++f)
                 p3_world_frame(&v, v.x + P3_SHOULDER, cy, hoof_slice_ground(v.x, v.y) + P3_CAM_H);

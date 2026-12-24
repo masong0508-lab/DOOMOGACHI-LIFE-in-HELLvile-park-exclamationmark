@@ -22,13 +22,17 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int supplied, unsi
     (void)supplied;
     hoof_camera_free = p3_ready;   /* the GTE field's camera orbits everywhere */
     if (!p3_ready) { p3_view_pending = 0; return; }
-    int dusk = call_stage == HOOF_CALL_EN_ROUTE || (play && play->mode == FIREFLIES);
+    /* The town clock's evening and night too (Dec 24), as on the other
+     * 3D fields; a call or a park game keeps its own light. */
+    int plain = call_stage == HOOF_CALL_EN_ROUTE || (play && play->mode != FREE_WALK);
+    int dusk = call_stage == HOOF_CALL_EN_ROUTE || (play && play->mode == FIREFLIES)
+        || (!plain && hoof_life_light() >= HOOF_LIGHT_DUSK);
     if (dusk) {
         resident = hoof_park_evening_pose(resident);
         housemate = hoof_park_evening_pose(housemate);
     }
     p3_last_view = (P3View){x, y, lift, facing, dusk, escorting, supplied, route_stage, call_stage,
                             g_loop_frames, resident, housemate, play,
-                            hoof_camera.yaw, hoof_camera.tilt, hoof_camera.zoom};
+                            hoof_camera.yaw, hoof_camera.tilt, hoof_camera.zoom, plain};
     p3_view_pending = 1;
 }

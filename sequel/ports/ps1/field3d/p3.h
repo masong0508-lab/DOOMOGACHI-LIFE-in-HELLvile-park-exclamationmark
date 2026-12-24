@@ -24,6 +24,7 @@ typedef struct {
     const DoomoImage *resident, *housemate;
     const ParkPlay *play;
     int yaw, tilt, zoom;   /* the orbit camera (park_camera.h); 0 = chase */
+    int plain;             /* a scene with its own light: not the clock's */
 } P3View;
 
 typedef struct {
@@ -38,8 +39,16 @@ typedef struct {
 typedef struct { int16_t x, y, z; uint16_t col; } __attribute__((aligned(4))) P3Vtx;
 /* Colour pairs, 0x00bbggrr: [0] day, [1] dusk. The static world's pairs
  * come first (deduplicated), then each frame's moving pieces. */
-enum { P3_COLS = 2816 };
+enum { P3_COLS = 2560 };
 extern uint32_t p3_col[2][P3_COLS];
+/* The same pairs lit for this minute of the town's clock and its weather
+ * (Dec 24): what surfaces are drawn with. Glows and shadows keep p3_col. */
+extern uint32_t p3_col_now[P3_COLS];
+/* The sky for this minute: zenith, middle, horizon. */
+extern uint8_t p3_sky_rgb[3][3], p3_haze_now[3];
+/* Follow the clock (p3_world_frame's caller, once a frame). plain: a
+ * scene that sets its own evening (a call, the fireflies). */
+void p3_daylight(int dusk, int plain);
 extern unsigned p3_col_n;
 /* Poly flags: a quad (else a triangle), two-sided, and drawn just in front
  * of its neighbours (a decal painted on a face: glass, signs). */
@@ -96,7 +105,7 @@ enum { P3_SKINS = 160 };
 #ifndef P3_TOWN_SLOTS
 #define P3_TOWN_SLOTS 2
 #endif
-enum { P3_SLOT_V = 4000, P3_SLOT_P = 1450, P3_SLOT_O = 250 };
+enum { P3_SLOT_V = 4020, P3_SLOT_P = 1430, P3_SLOT_O = 240 };
 extern int p3_town_full, p3_col_full;
 unsigned p3_town_peak(int k);
 /* Set by the GPU side each frame: the last frame took more than two
@@ -143,7 +152,9 @@ unsigned p3_world_dyn_polys(void);
 /* Texture texels (p3_world.c generates, p3_gpu.c uploads): 64x64 4-bit
  * level indices and 16 level colours (index 0 = transparent). */
 typedef struct { uint8_t pix[64 * 32]; uint8_t level[16][3]; uint8_t alpha; } P3Texture;
-void p3_textures_build(P3Texture *scratch, void (*upload)(int tex, const P3Texture *));
+/* The builder's work memory (18 KB), wanted only at boot. */
+typedef struct { uint32_t texel[64 * 64]; P3Texture out; } P3TexWork;
+void p3_textures_build(P3TexWork *work, void (*upload)(int tex, const P3Texture *));
 /* Resident billboards: an 8-bit Scale2x copy of the 16x24 pose (32x48). */
 const uint8_t *p3_resident_pixels(const DoomoImage *img);
 
@@ -155,7 +166,8 @@ void p3_init(void);
 /* VRAM slots the world builder asks for while making skins. */
 uint16_t p3_tex_tpage(int tex);
 /* Upload a skin's 32 fogged CLUTs from its 16 colours (0 = clear). */
-uint16_t p3_make_cluts(const uint8_t rgb[16][3]);
+/* evening: the 16 colours after dusk, or NULL for the same. */
+uint16_t p3_make_cluts(const uint8_t rgb[16][3], const uint8_t evening[16][3]);
 /* Slots 0, 1: the household; 2..2+P3_CROWD-1: the crowd. */
 void p3_upload_resident(int slot, const uint8_t *pix32x48);
 /* Build the frame's ordering table for draw buffer `page`; the HUD bars of

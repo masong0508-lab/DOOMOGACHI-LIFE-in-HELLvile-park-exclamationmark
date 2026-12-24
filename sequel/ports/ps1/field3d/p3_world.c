@@ -33,12 +33,27 @@ P3Vtx p3_vtx[VMAX];
 P3Poly p3_poly[PMAX];
 P3Object p3_obj[OMAX];
 P3Skin p3_skin[P3_SKINS];
-uint32_t p3_col[2][P3_COLS];
+uint32_t p3_col[2][P3_COLS], p3_col_now[P3_COLS];
+uint8_t p3_sky_rgb[3][3], p3_haze_now[3];
+/* This minute's light: how much of each pair's day and dusk colour (256 =
+ * all of it) goes into p3_col_now, by channel; lit glass keeps its dusk
+ * colour through the night. */
+static int day_w[3] = {256, 256, 256}, dusk_w[3], lit_w;
+static void colour_now(unsigned i)
+{
+    uint32_t a = p3_col[0][i], b = p3_col[1][i], out = 0;
+    int lit = (b & 255u) >= 200u;
+    for (int k = 0; k < 3; ++k) {
+        int v = ((int)(a >> (k * 8) & 255u) * day_w[k] + (int)(b >> (k * 8) & 255u) * (lit ? lit_w : dusk_w[k])) >> 8;
+        out |= (uint32_t)(v > 255 ? 255 : v) << (k * 8);
+    }
+    p3_col_now[i] = out;
+}
 unsigned p3_col_n;
 static unsigned static_col_n;
 /* The static world's colour pairs are deduplicated through this hash
  * (index + 1, open addressing); a frame's moving pieces append theirs. */
-enum { COL_HASH = 4096, COL_STATIC = 2048 };
+enum { COL_HASH = 4096, COL_STATIC = 1760 };
 static uint16_t col_hash[COL_HASH];
 static int col_dynamic;
 int p3_col_full;
@@ -51,6 +66,7 @@ static unsigned colour_pair(const uint8_t c[2][3])
     if (col_dynamic) {
         if (p3_col_n >= P3_COLS) { p3_col_full = 1; return P3_COLS - 1; }
         p3_col[0][p3_col_n] = day; p3_col[1][p3_col_n] = dusk;
+        colour_now(p3_col_n);
         return p3_col_n++;
     }
     uint32_t h = (day * 2654435761u ^ dusk * 2246822519u) >> 20;
@@ -60,6 +76,7 @@ static unsigned colour_pair(const uint8_t c[2][3])
             if (p3_col_n >= COL_STATIC) { p3_col_full = 1; return 0; }
             p3_col[0][p3_col_n] = day; p3_col[1][p3_col_n] = dusk;
             col_hash[h] = (uint16_t)(p3_col_n + 1);
+            colour_now(p3_col_n);
             return p3_col_n++;
         }
         if (p3_col[0][e - 1] == day && p3_col[1][e - 1] == dusk) return e - 1;
@@ -171,7 +188,15 @@ static int skin_for(int tex, uint8_t paint)
         rgb_of(paint, a);
         for (int i = 0; i < 16; ++i) for (int k = 0; k < 3; ++k) c[i][k] = (uint8_t)(tex_level[tex][i][k] * a[k] / 255);
         s->tpage = p3_tex_tpage(tex);
-        s->clut = p3_make_cluts(c);
+        if (tex == P3T_GLASS) {
+            /* After dusk the room lights show: warm panes, dark bars. */
+            uint8_t e[16][3];
+            for (int i = 0; i < 16; ++i) {
+                int bar = tex_level[tex][i][0] > 180;   /* the cream sash */
+                e[i][0] = bar ? 58 : 128; e[i][1] = bar ? 44 : (uint8_t)(98 + i * 2); e[i][2] = bar ? 46 : (uint8_t)(54 + i * 4);
+            }
+            s->clut = p3_make_cluts(c, e);
+        } else s->clut = p3_make_cluts(c, NULL);
     }
     return (int)p3_skin_n++;
 }
@@ -221,8 +246,12 @@ static void instance(unsigned model, int x, int y, int z, int kind, int layer)
 static void light(const int n[3], int ao, uint8_t out[2][3])
 {
     static const int sun[2][3] = {{-1720, 2376, 2867}, {-3523, 901, 1393}};
-    static const int sun_rgb[2][3] = {{205, 189, 159}, {189, 118, 102}};
-    static const int sky_rgb[2][3] = {{143, 159, 179}, {118, 108, 164}};
+    /* Dec 24: a paint at full sun stays near its own colour (the lawn was
+     * lit to 1.6 times it and burnt out); warm sun, a blue sky fill and the
+     * lawn's warm bounce under it, so a shaded wall reads as shade. */
+    static const int sun_rgb[2][3] = {{214, 190, 146}, {214, 116, 82}};
+    static const int sky_rgb[2][3] = {{112, 130, 166}, {98, 92, 150}};
+    static const int bounce[2][3] = {{40, 42, 26}, {34, 20, 22}};
     static const int glow[3] = {397, 302, 169};
     for (int d = 0; d < 2; ++d) {
         int lam = (n[0]*sun[d][0] + n[1]*sun[d][1] + n[2]*sun[d][2]) >> 12;
@@ -231,12 +260,13 @@ static void light(const int n[3], int ao, uint8_t out[2][3])
         for (int k = 0; k < 3; ++k) {
             int l = (sky_rgb[d][k] * hemi >> 8) * ao >> 8;
             l += (sun_rgb[d][k] * lam >> 12) * (115 + (141 * ao >> 8)) >> 8;
+            l += (bounce[d][k] * (4096 - n[2]) >> 12) * ao >> 8;
             int v;
             if (textured) {
                 if (cur_emit) l = d ? 77 + (glow[k] * cur_emit >> 8) : l + (38 * cur_emit >> 8);
-                v = l * 169 >> 8;
+                v = l * 148 >> 8;
             } else {
-                v = albedo[k] * l * 338 >> 16;
+                v = albedo[k] * l * 296 >> 16;
                 if (cur_emit) v = d ? (albedo[k] * 77 >> 8) + (glow[k] * cur_emit >> 8) * 255 / 256
                                     : v + (albedo[k] * 38 * cur_emit >> 16);
             }
@@ -912,6 +942,7 @@ static void tree_model(int x, int y, int z, int variation)
  * pond reflections of four more, so the park's ninety trees cost the
  * memory of twelve. */
 enum { TREE_LOD = 330, BUILDING_LOD = 330 };
+static unsigned lamp_pool, lamp_halo;   /* a town lamp's light, instanced */
 static unsigned tree_near[4], tree_farm[4], tree_mirror[4], tree_shadow[2], tree_card[2];
 enum { TREE_CARD = 620 };
 static int ground(int x, int y);
@@ -936,11 +967,16 @@ static void tree_models(void)
     band_far = 0;
     band_near = 600 / 8;
     for (int oak = 0; oak < 2; ++oak) {
-        tree_shadow[oak] = p3_obj_n;
+        tree_shadow[oak] = p3_obj_n;   /* (the lamps' pool and halo follow) */
         begin_object(O_MODEL, L_SHADOW);
         shadow_fan(16, -12, oak ? 34 : 26, oak ? 24 : 20, 70, 8);
         end_object();
     }
+    band_near = 700 / 8;
+    lamp_pool = p3_obj_n; begin_object(O_MODEL, L_POOL); glow_fan(0, 6, 2, 50, 0, 120, 80, 40, 10); end_object();
+    p3_obj[cur_obj].dusk_only = 1;
+    lamp_halo = p3_obj_n; begin_object(O_MODEL, L_GLOW); glow_fan(0, 1, 45, 14, 1, 130, 92, 50, 8); end_object();
+    p3_obj[cur_obj].dusk_only = 1;
     band_near = 0;
 }
 static void tree(int x, int y, int z, int variation)
@@ -1852,15 +1888,90 @@ static void targets(const ParkPlay *pl)
 }
 
 static int dyn_cam_y;
+static void town_smoke(void);
+/* ---- The hour's light ------------------------------------------------------ */
+/* The town clock (town.h) runs a minute a second. The light runs between
+ * these hours in a straight line: how much of the day and the dusk colours
+ * shows, and the sky's three colours. The dusk CLUTs take over at 18:45 and
+ * end at 6:30, where the surfaces are at their dusk colours. */
+typedef struct { int16_t minute, day[3], dusk[3]; uint8_t sky[3][3]; } Hour;
+#define SKY_NIGHT {{16, 20, 54}, {46, 46, 98}, {82, 84, 128}}
+#define SKY_DUSK {{58, 44, 104}, {200, 104, 132}, {226, 150, 132}}
+#define SKY_WARM {{92, 138, 200}, {214, 196, 188}, {246, 214, 176}}
+#define SKY_DAY {{74, 138, 212}, {140, 192, 238}, {196, 214, 230}}
+static const Hour hours[] = {
+    {0,    {0, 0, 0},       {126, 142, 236}, SKY_NIGHT},
+    {285,  {0, 0, 0},       {126, 142, 236}, SKY_NIGHT},
+    {330,  {0, 0, 0},       {256, 256, 256}, SKY_DUSK},
+    {390,  {0, 0, 0},       {256, 256, 256}, SKY_DUSK},
+    {460,  {272, 236, 190}, {0, 0, 0},       SKY_WARM},
+    {570,  {256, 256, 256}, {0, 0, 0},       SKY_DAY},
+    {960,  {256, 256, 256}, {0, 0, 0},       SKY_DAY},
+    {1065, {272, 230, 180}, {0, 0, 0},       SKY_WARM},
+    {1125, {0, 0, 0},       {256, 256, 256}, SKY_DUSK},
+    {1185, {0, 0, 0},       {256, 256, 256}, SKY_DUSK},
+    {1225, {0, 0, 0},       {126, 142, 236}, SKY_NIGHT},
+    {1440, {0, 0, 0},       {126, 142, 236}, SKY_NIGHT},
+};
+void p3_daylight(int dusk, int plain)
+{
+    static int seen = -1;
+    static unsigned cursor;      /* pairs still to relight, from here up */
+    int m = plain ? (dusk ? 1150 : 720) : hoof_life_minute(), weather = plain ? HOOF_WEATHER_CLEAR : hoof_life_weather();
+    int key = m * 8 + weather, jump = seen < 0 || (key >> 3) - (seen >> 3) > 2 || key < seen - 7 || ((key ^ seen) & 7);
+    if (key != seen) {
+        seen = key;
+        const Hour *b = hours;
+        while (b->minute <= m) ++b;
+        const Hour *a = b - 1;
+        int span = b->minute - a->minute, t = (m - a->minute) * 256 / span;
+        static const int16_t cloud[4][3] = {{256, 256, 256}, {196, 208, 226}, {226, 232, 240}, {256, 256, 256}};
+        for (int k = 0; k < 3; ++k) {
+            day_w[k] = (a->day[k] + ((b->day[k] - a->day[k]) * t >> 8)) * cloud[weather][k] >> 8;
+            dusk_w[k] = (a->dusk[k] + ((b->dusk[k] - a->dusk[k]) * t >> 8)) * cloud[weather][k] >> 8;
+            for (int i = 0; i < 3; ++i) p3_sky_rgb[i][k] = (uint8_t)(a->sky[i][k] + ((b->sky[i][k] - a->sky[i][k]) * t >> 8));
+        }
+        for (int k = 0; k < 3; ++k)
+            p3_haze_now[k] = (uint8_t)clamp((p3_haze_rgb[0][k] * day_w[k] + p3_haze_rgb[1][k] * dusk_w[k]) >> 8, 0, 255);
+        lit_w = 256 - (day_w[1] > 256 ? 256 : day_w[1]);
+        if (weather == HOOF_WEATHER_RAIN || weather == HOOF_WEATHER_FOG)
+            for (int i = 0; i < 3; ++i) {     /* cloud: the sky's own brightness, grey */
+                int l = (p3_sky_rgb[i][0] * 3 + p3_sky_rgb[i][1] * 4 + p3_sky_rgb[i][2]) * (weather == HOOF_WEATHER_RAIN ? 7 : 8) >> 6;
+                static const int tint[3] = {-6, 0, 10};
+                for (int k = 0; k < 3; ++k) p3_sky_rgb[i][k] = (uint8_t)clamp((p3_sky_rgb[i][k] + (l + tint[k]) * 5) / 6, 0, 255);
+            }
+        cursor = p3_col_n < COL_STATIC ? p3_col_n : COL_STATIC;
+    }
+    /* A minute's change is small: 48 pairs a frame, the whole table on a
+     * jump (a load, a call, the notebook's hours). */
+    for (unsigned n = jump ? cursor : cursor < 48 ? cursor : 48; n; --n) colour_now(--cursor);
+}
 /* The chase camera until p3_build sets the frame's lens. */
 P3Cam p3_cam = {0, 0, 0, 1, P3_ARM, P3_HY, 0, {4096, 0, 0}, {0, 0, -4096}, {0, -4096, 0}, 0, -4096};
+static const DoomoImage *last[2 + P3_CROWD];
+static uint32_t uid[2 + P3_CROWD];
 static void resident_texture(int slot, const DoomoImage *img)
 {
-    static const DoomoImage *last[2 + P3_CROWD];
-    static uint32_t uid[2 + P3_CROWD];
     if (img == last[slot] && img->uid == uid[slot]) return;
     last[slot] = img; uid[slot] = img->uid;
     p3_upload_resident(slot, p3_resident_pixels(img));
+}
+/* A crowd pose's place in VRAM (Dec 24): the slot that still holds it, else
+ * the one unused the longest, so a walk's few poses stay up there and the
+ * crowd's changing order costs no uploads. */
+static int crowd_slot(const DoomoImage *img)
+{
+    static uint16_t used[P3_CROWD], now;
+    static unsigned frame = ~0u;
+    int pick = 0;
+    if (frame != p3_last_view.clock) { frame = p3_last_view.clock; ++now; }
+    for (int s = 0; s < P3_CROWD; ++s) {
+        if (last[2 + s] == img && uid[2 + s] == img->uid) { used[s] = now; return s; }
+        if ((uint16_t)(now - used[s]) > (uint16_t)(now - used[pick])) pick = s;
+    }
+    used[pick] = now;
+    resident_texture(2 + pick, img);
+    return pick;
 }
 static __attribute__((noinline)) void figures(const P3View *v)
 {
@@ -1916,11 +2027,11 @@ static __attribute__((noinline)) void figures(const P3View *v)
         if (!f->pose) continue;
         int depth = p3_cam.axis ? dyn_cam_y - f->y : ((f->x - p3_cam.x) * p3_cam.fx + (f->y - p3_cam.y) * p3_cam.fy) >> 12;
         if (depth < P3_NEAR + 20 || depth > 700) continue;
-        resident_texture(2 + (int)k, f->pose);
+        int slot = crowd_slot(f->pose);
         int fz = ground(f->x, f->y), fw = f->kid ? 15 : 20, fh = f->kid ? 22 : 30;
         begin_object(O_DYN, L_SHADOW); shadow_fan(f->x + 2, f->y - 1, f->kid ? 7 : 9, 4, 80, 8); end_object();
         begin_object(O_DYN, L_OBJ);
-        billboard_u(P3T_CROWD0 + (int)k / 2, (int)(k % 2) * 32, f->flip, f->x, f->y, fz, fw, fh);
+        billboard_u(P3T_CROWD0 + slot / 2, (slot & 1) * 32, f->flip, f->x, f->y, fz, fw, fh);
         end_object();
         ++k;
     }
@@ -2194,9 +2305,11 @@ void p3_world_frame(const P3View *v, int cam_x, int cam_y, int cam_z)
     (void)cam_z;
     p3_vtx_n = static_vtx_n; p3_poly_n = static_poly_n; p3_obj_n = p3_static_obj_n;
     p3_col_n = static_col_n;
+    p3_daylight(v->dusk, v->plain);
     town_frame(v->x, v->y);
     dyn_cam_y = cam_y;
     figures(v);
+    town_smoke();
     p3_wheel_angle = (int)((v->clock >> 1) & 63u) * 64;
     pennant(v->clock);
     {
@@ -2248,66 +2361,108 @@ static uint32_t mix(uint8_t p, uint8_t q, int t, int lightv)
 }
 static uint32_t grey(int v) { return pack(v * 2, v * 2, v * 2, 1); }  /* 128 = white: paint shows as is */
 
+/* One mason's unit (a slab, brick, cobble or tile) wx x wy texels: how far
+ * a texel is from its edges, for the bevel: lit from the top left, dark
+ * towards the bottom right, `joint` in the gap. */
+static int bevel(int fx, int fy, int wx, int wy, int lit, int shade, int joint)
+{
+    if (fx == wx - 1 || fy == wy - 1) return -joint;
+    if (fx == 0 || fy == 0) return lit;
+    if (fx == wx - 2 || fy == wy - 2) return -shade;
+    return 0;
+}
 static void gen(int tex, int w)
 {
     for (int y = 0; y < w; ++y) for (int x = 0; x < w; ++x) {
         uint32_t c = 0;
+        int fine = noise(x, y, 2);
         switch (tex) {
         case P3T_GRASS: {
-            int big = vnoise(x, y, 16, w, 1), fine = noise(x, y, 2), t = (big + fine/3) * 256 / 340;
-            c = mix(RAMP(GRASS,4), RAMP(GRASS,6), t, 118 + (fine & 15));
-            if (noise(x, y/3, 3) > 236) c = mix(RAMP(GRASS,6), RAMP(GRASS,7), fine, 132);
-            if (noise(x, y, 9) > 250) c = mix(RAMP(GRASS,3), RAMP(GRASS,3), 0, 120);
+            /* Broad patches, then tufts: short blades, dark at the foot
+             * and pale at the tip; a few clover flowers. */
+            int big = vnoise(x, y, 32, w, 1) * 5 + vnoise(x, y, 8, w, 31) * 3;
+            c = mix(RAMP(GRASS,4), RAMP(GRASS,6), 30 + big / 12, 112 + (fine >> 5));
+            for (int k = 0; k < 4; ++k) {
+                int by = (y + k) & (w - 1);          /* the blade's foot is k below */
+                int bx = (x + (k >> 1)) & (w - 1);
+                if (noise(bx, by, 3) > 236)
+                    c = mix(RAMP(GRASS,4), RAMP(GRASS,6), 60 + k * 70, k ? 110 + k * 5 : 96);
+            }
+            if (noise(x, y, 9) == 255) c = mix(RAMP(BONE,7), RAMP(PEACH,6), fine, 126);
             break; }
         case P3T_PAVE: {
-            int row = y / (w/4), sx = (x + (row & 1) * (w/4)) % w;
-            int joint = (y % (w/4)) == 0 || (sx % (w/2)) == 0;
-            int slab = noise(sx / (w/2), row, 4), fine = noise(x, y, 5);
-            c = joint ? mix(RAMP(PEACH,3), RAMP(PEACH,4), fine, 128) : mix(RAMP(PEACH,5), RAMP(PEACH,6), 120 + slab/3 + fine/8, 124);
+            /* Flagstones in four courses of three widths, worn unevenly. */
+            static const uint8_t at[4][4] = {{0, 20, 44, 64}, {10, 32, 52, 74}, {0, 26, 42, 64}, {14, 36, 58, 78}};
+            int row = y >> 4, xx = x < at[row][0] ? x + w : x, k = 0;
+            while (k < 2 && xx >= at[row][k + 1]) ++k;
+            int slab = noise(k, row, 4), wear = vnoise(x, y, 8, w, 5);
+            int v = 112 + slab / 16 + wear / 22 + (fine >> 6) +
+                    bevel(xx - at[row][k], y & 15, at[row][k + 1] - at[row][k], 16, 7, 7, 30);
+            c = mix(RAMP(BONE,5), RAMP(BONE,7), 80 + slab / 2, v);
             break; }
         case P3T_GRAVEL: {
-            int n = noise(x, y, 6), m = vnoise(x, y, 4, w, 7);
-            c = mix(RAMP(STONE,4), RAMP(STONE,6), m, 128);
-            if (n > 200) c = mix(RAMP(STONE,6), RAMP(BONE,7), (n - 200) * 4, 128);
-            if (n < 40) c = mix(RAMP(STONE,3), RAMP(STONE,4), n * 4, 128);
+            /* Setts: rounded stones in staggered courses. */
+            int row = y >> 3, sx = (x + (row & 1) * 4 + (row * 3 & 7)) & (w - 1), fx = sx & 7, fy = y & 7;
+            int stone = noise(sx >> 3, row, 6), d = (fx * 2 - 6) * (fx * 2 - 6) + (fy * 2 - 6) * (fy * 2 - 6);
+            int v = 118 + stone / 12 - d / 3 + (6 - fx - fy) + (fine >> 6);
+            if (fx == 7 || fy == 7) v = 72 + (fine >> 5);
+            c = mix(RAMP(STONE,6), RAMP(BONE,6), stone / 2, v + 10);
             break; }
         case P3T_SOIL: {
-            int n = noise(x, y, 8), m = vnoise(x, y, 8, w, 9);
-            c = mix(RAMP(PEACH,5), RAMP(WOOD,6), m, 120 + (n & 15));
-            if (n > 240) c = mix(RAMP(BONE,6), RAMP(BONE,6), 0, 120);
+            int m = vnoise(x, y, 8, w, 9), clod = vnoise(x, y, 4, w, 8);
+            c = mix(RAMP(PEACH,5), RAMP(WOOD,6), m, 104 + clod / 9 + (fine >> 6));
+            if (noise(x, y, 12) > 250) c = mix(RAMP(BONE,5), RAMP(BONE,6), fine, 122);
             break; }
         case P3T_SAND: {
-            int n = noise(x, y, 10), m = vnoise(x, y, 8, w, 11);
-            c = mix(RAMP(PEACH,5), RAMP(BONE,6), m, 122 + (n & 7));
+            /* Low ripples running across, bent by slow noise. */
+            int m = vnoise(x, y, 16, w, 11), r = (y * 8 + (vnoise(x, y, 32, w, 10) >> 1)) & 63;
+            c = mix(RAMP(BONE,5), RAMP(BONE,7), 60 + m / 2, 112 + (r < 32 ? r : 63 - r) / 4 + (fine >> 6));
             break; }
-        case P3T_PLASTER:
-            c = grey(128 + ((vnoise(x, y, 8, w, 23) - 128) * 40 >> 8) + ((noise(x, y, 23) - 128) * 40 >> 9));
-            break;
+        case P3T_PLASTER: {
+            /* Trowelled lime: slow clouds, fine strokes, faint courses. */
+            int v = 118 + vnoise(x, y, 32, w, 23) / 22 + vnoise(x, y, 8, w, 24) / 40 + (noise(x >> 2, y, 25) >> 6);
+            int cr = vnoise(x, y, 16, w, 26) - 128;
+            if (iabs(cr) < 3 && vnoise(x, y, 32, w, 27) > 150) v -= 12;   /* a hairline crack */
+            c = grey(v); break; }
         case P3T_WOOD: {
-            int board = y / (w/8), grain = noise(x/6, y, 14) / 10 + vnoise(x, board*8, 16, w, 15) / 8, v = 112 + grain;
-            if (y % (w/8) == 0) v = 84;
-            if ((x + board*23) % w == 0) v = 90;
+            /* Lapped boards: a lit upper edge, the lap's shadow below. */
+            int board = y >> 3, fy = y & 7, xs = (x + board * 23) & (w - 1);
+            int grain = (vnoise(x, y, 8, w, 14) >> 5) + (noise(x >> 3, y, 15) >> 5) - 6;
+            int v = 116 + (noise(board, 0, 13) >> 5) + grain;
+            if (fy == 0) v += 9; else if (fy == 6) v -= 12; else if (fy == 7) v = 78;
+            if (xs == 0 && fy < 7) v -= 30;
+            if ((xs == 2 || xs == w - 3) && fy == 3) v -= 26;            /* nails */
             c = grey(v); break; }
         case P3T_ROOF: {
-            int row = y / (w/8), sx = (x + (row & 1) * (w/16)) % w;
-            int fy = y % (w/8), v = 124 + (noise(sx / (w/8), row, 16) & 15) - fy;
-            if (sx % (w/8) == 0) v -= 26;
-            if (fy == w/8 - 1) v -= 34;
+            /* Plain tiles: rounded tails, each lapping the next course. */
+            int row = y >> 3, sx = (x + (row & 1) * 4) & (w - 1), fx = sx & 7, fy = y & 7;
+            int tone = noise(sx >> 3, row, 16) >> 3, v = 104 + tone + fy * 2;
+            if (fx == 7) v -= 26;
+            if (fx == 0) v += 5;
+            if (fy == 0) v = 76 + (tone >> 1);                          /* under the course above */
+            else if (fy == 1) v -= 12;
+            if (fy == 7 && (fx == 0 || fx >= 6)) v = 78;                /* the tail's round corners */
             c = grey(v); break; }
         case P3T_STONE: {
-            int row = y / (w/4), sx = (x + (row & 1) * (w/6)) % w;
-            int v = 118 + (noise(sx / (w/3), row, 17) & 31) - 8 + (noise(x, y, 18) & 7);
-            if (y % (w/4) < 2 || sx % (w/3) < 2) v = 78;
+            /* Coursed blocks, 16 by 8. */
+            int row = y >> 3, sx = (x + (row & 1) * 8) & (w - 1), k = sx >> 4;
+            int v = 108 + (noise(k, row, 17) >> 3) + (noise(x, y, 18) >> 5) +
+                    bevel(sx & 15, y & 7, 16, 8, 8, 8, 40);
             c = grey(v); break; }
         case P3T_BARK:
-            c = grey(104 + vnoise(x*3 % w, y, 4, w, 20) / 6 + (noise(x, y/4, 21) & 15));
+            c = grey(92 + vnoise(x*4 % w, y >> 1, 4, w, 20) / 5 + (noise(x, y >> 2, 21) >> 4) - ((x & 7) == 0 ? 20 : 0));
             break;
-        case P3T_GLASS:
-            c = mix(RAMP(SKY,6), RAMP(SKY,3), y * 256 / w, 128);
-            if (((x + y) % w) > w/2 && ((x + y) % w) < w/2 + w/8) c = mix(RAMP(SKY,7), RAMP(BONE,7), 128, 132);
-            if (x < 2 || y < 2 || x >= w-2 || y >= w-2 || (x >= w/2-1 && x <= w/2) || (y >= w/2-1 && y <= w/2))
-                c = mix(RAMP(BONE,7), RAMP(BONE,7), 0, 128);
-            break;
+        case P3T_GLASS: {
+            /* A sash: a cream frame with its shadow, four panes that hold
+             * the sky above and a dim room below, one slanting glint. */
+            int h = w / 2, fx = x % h, fy = y % h;
+            c = mix(RAMP(SKY,5), RAMP(SKY,1), y * 280 / w, 118);
+            if (x + y > w * 5 / 8 && x + y < w * 7 / 8) c = mix(RAMP(SKY,7), RAMP(SKY,4), y * 256 / w, 124);
+            /* Broad bars: a window is seen at a quarter of its texels. */
+            if (x < 4 || y < 4 || x >= w-4 || y >= w-4 || fx < 2 || fx >= h - 2 || fy < 2 || fy >= h - 2)
+                c = mix(RAMP(BONE,6), RAMP(BONE,7), 160, 122);
+            else if (y < 8) c = mix(RAMP(SKY,2), RAMP(SKY,1), 128, 112);
+            break; }
         case P3T_SIGN:
             c = mix(RAMP(MINT,1), RAMP(MINT,1), 0, 128);
             break;
@@ -2320,15 +2475,20 @@ static void gen(int tex, int w)
     if (tex == P3T_LEAF) {
         /* Clumps of round leaves, clear between them for cut-out cards. */
         for (int i = 0; i < 64*64; ++i) gbuf[i] = 0;
-        for (int i = 0; i < 200; ++i) {
-            int cx = noise(i, 0, 19) % w, cy = noise(i, 1, 19) % w, r = 2 + noise(i, 2, 19) % 4;
-            int shade = noise(i, 3, 19);
+        /* Dark clumps first, then smaller, paler leaves over them, each lit
+         * at the top left and with a dark lower rim. */
+        for (int i = 0; i < 300; ++i) {
+            int cx = noise(i, 0, 19) % w, cy = noise(i, 1, 19) % w, r = i < 80 ? 4 + (noise(i, 2, 19) & 1) : 2 + (noise(i, 2, 19) & 1);
+            int shade = i * 220 / 300 + (noise(i, 3, 19) >> 3);
             int d2 = (cx - w/2)*(cx - w/2) + (cy - w/2)*(cy - w/2);
-            if (d2 > (w/2 - 4)*(w/2 - 4)) continue;
+            if (d2 > (w/2 - 5)*(w/2 - 5)) continue;
             for (int yy = -r; yy <= r; ++yy) for (int xx = -r; xx <= r; ++xx) {
-                if (xx*xx + yy*yy > r*r) continue;
+                int e = xx*xx + yy*yy;
+                if (e > r*r + 1) continue;
                 int px = (cx + xx + w) % w, py = (cy + yy + w) % w;
-                gbuf[py*64 + px] = mix(RAMP(GRASS,4), RAMP(GRASS,6), shade, 128 - yy * 6 + (shade & 31));
+                int v = 100 + i / 12 - (xx + yy) * 5;
+                if (e >= r*r - 1 && xx + yy > 0) v -= 26;
+                gbuf[py*64 + px] = mix(RAMP(GRASS,3), RAMP(GRASS,6), shade, v);
             }
         }
     }
@@ -2351,7 +2511,7 @@ static void gen(int tex, int w)
 
 static void quantise(int tex, P3Texture *t)
 {
-    /* Rank by brightness into 15 equal-population levels; each level's
+    /* Rank by brightness into 15 levels; each level's
      * colour is the mean of its texels. Index 0 stays clear. */
     static uint16_t hist[256];
     static uint32_t sum[16][3], count[16];
@@ -2364,9 +2524,14 @@ static void quantise(int tex, P3Texture *t)
         hist[l]++; opaque++;
     }
     uint8_t level_of[256];
-    int acc = 0;
+    int acc = 0, lo = 0, hi = 255;
+    while (lo < 255 && !hist[lo]) ++lo;
+    while (hi > lo && !hist[hi]) --hi;
     for (int l = 0; l < 256; ++l) {
-        int lv = 1 + (opaque ? (acc + hist[l] / 2) * 15 / opaque : 0);
+        /* Half by population, half by brightness: joints, glints and
+         * flowers are few texels, but they keep levels of their own. */
+        int pop = opaque ? (acc + hist[l] / 2) * 256 / opaque : 0, rng = clamp((l - lo) * 256 / (hi - lo + 1), 0, 255);
+        int lv = 1 + ((pop + rng) * 15 >> 9);
         level_of[l] = (uint8_t)clamp(lv, 1, 15);
         acc += hist[l];
     }
@@ -2412,13 +2577,14 @@ static void gen_signs(int part)
     }
 }
 
-void p3_textures_build(P3Texture *scratch, void (*upload)(int tex, const P3Texture *))
+void p3_textures_build(P3TexWork *work, void (*upload)(int tex, const P3Texture *))
 {
-    static uint32_t buffer[64*64];
-    static const uint8_t size[P3T_RES0] = {64, 64, 32, 32, 32, 32, 64, 64, 64, 64, 32, 32, 64, 64};
+    uint32_t *buffer = work->texel;
+    P3Texture *scratch = &work->out;
+    static const uint8_t size[P3T_RES0] = {64, 64, 64, 64, 64, 64, 64, 64, 64, 64, 32, 64, 64, 64};
     gbuf = buffer;
     for (int tex = 0; tex < P3T_RES0; ++tex) {
-        memset(buffer, 0, sizeof buffer);
+        memset(buffer, 0, sizeof work->texel);
         gen(tex, size[tex]);
         quantise(tex, scratch);
         if (upload) upload(tex, scratch);

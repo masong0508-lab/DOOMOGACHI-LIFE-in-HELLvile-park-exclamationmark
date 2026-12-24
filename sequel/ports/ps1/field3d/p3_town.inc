@@ -128,6 +128,46 @@ static unsigned slot_v0(int s) { return town_park_v + (unsigned)s * P3_SLOT_V; }
 static unsigned slot_p0(int s) { return town_park_p + (unsigned)s * P3_SLOT_P; }
 static unsigned slot_o0(int s) { return town_park_o + (unsigned)s * P3_SLOT_O; }
 
+/* The light left on a cell corner: the lawn's slow tint, darker beside
+ * walls, under hedges and round trees (a quarter-step scale keeps the
+ * colour pairs few). */
+static int town_ground_ao(int c, int r)
+{
+    int ao = 244 * tint_noise(c * CELL, r * CELL) >> 8;
+    for (int k = 0; k < 4; ++k) {
+        char t = ttile(c - (k & 1), r - (k >> 1));
+        ao -= t == 'B' ? 30 : t == '#' ? 20 : t == 'T' ? 12 : 0;
+    }
+    return ao < 150 ? 150 : ao & ~3;
+}
+/* A building's shadow on its street and side, swept from the sun, with a
+ * soft far edge: five polygons. */
+static void town_shadow(int x0, int x1, int y0, int y1, int h)
+{
+    begin_object(O_GROUND, L_SHADOW);
+    p3_obj[cur_obj].near_max8 = TOWN_LOD / 8;
+    raw_mode = 2; cur_skin = skin_for(P3T_NONE, 0); textured = 0;
+    int dx = h * 46 / 100, dy = -h * 40 / 100, up[3] = {0, 0, 4096};
+    enum { S = 14 };
+    /* 0..3 the dark part (front left, front right, swept right corners),
+     * 4..8 its clear rim along the open sides. */
+    const int at[9][2] = {{x0, y1 + 5}, {x1 + 3, y1 + 5}, {x1 + dx, y1 + dy}, {x1 + dx, y0 + dy},
+                          {x0 - 5, y1 + 5 + S}, {x1 + 8, y1 + 5 + S}, {x1 + dx + S, y1 + dy + 6}, {x1 + dx + S, y0 + dy},
+                          {x1, y0 + dy}};
+    int v[9], uv[4][2] = {{0}};
+    for (int k = 0; k < 9; ++k) {
+        int dark = k < 4 || k == 8;
+        raw_c[0] = dark ? 66 : 0; raw_c[1] = dark ? 62 : 0; raw_c[2] = dark ? 46 : 0;
+        v[k] = vtx(at[k][0], at[k][1], town_ground(at[k][0], at[k][1]), up, 256);
+    }
+    int side[4] = {v[1], v[2], v[3], v[8]}, front[4] = {v[0], v[4], v[5], v[1]};
+    int corner[4] = {v[1], v[5], v[6], v[2]}, edge[4] = {v[2], v[6], v[7], v[3]};
+    emit(side, 4, uv, P3F_TWO); emit(front, 4, uv, P3F_TWO);
+    emit(corner, 4, uv, P3F_TWO); emit(edge, 4, uv, P3F_TWO);
+    raw_mode = 0;
+    end_object();
+}
+
 static void town_block_ground(int bx, int by)
 {
     int c0 = bx * TB_W, r0 = by * TB_H;
@@ -138,7 +178,7 @@ static void town_block_ground(int bx, int by)
     for (int j = 0; j <= TB_H; ++j) for (int i = 0; i <= TB_W; ++i) {
         int x = (c0 + i) * CELL, y = (r0 + j) * CELL, n[3];
         town_normal(x, y, n);
-        grid[j][i] = vtx(x, y, town_ground(x, y), n, 236);
+        grid[j][i] = vtx(x, y, town_ground(x, y), n, town_ground_ao(c0 + i, r0 + j));
     }
     int count[8] = {0}, best = 0, gaps = 0;
     static const char kinds[8] = {'.', '=', ':', ',', '~', 'r', 'w', '#'};
@@ -336,8 +376,12 @@ static void town_window(int x0, int x1, int y, int z0, int z1, int dir, uint8_t 
     material(P3T_GLASS, RAMP(BONE,7), 32);
     cur_emit = 256;
     near_bias = P3F_NEAR;
-    P3 g[4] = {{x0,y+2*dir,z0}, {x1,y+2*dir,z0}, {x1,y+2*dir,z1}, {x0,y+2*dir,z1}};
-    poly(g, 4, n, 256, 0);
+    int l = dir > 0 ? x0 : x1, r = dir > 0 ? x1 : x0;   /* one whole sash */
+    int idx[4] = {vtx(l, y+2*dir, z0, n, 256), vtx(r, y+2*dir, z0, n, 256), vtx(r, y+2*dir, z1, n, 256), vtx(l, y+2*dir, z1, n, 256)};
+    int uv[4][2] = {{0, 63}, {63, 63}, {63, 0}, {0, 0}};
+    set_normal(n);
+    emit(idx, 4, uv, 0);
+    have_n = 0;
     cur_emit = 0;
     near_bias = 0;
 }
@@ -350,6 +394,7 @@ static void town_kit(const HoofKit *k)
     int tower = k->style == HOOF_KIT_TOWER, wall = k->wall < 5 ? k->wall : 0;
     if (ttile(k->col - 1, k->row + k->d - 1) == 'B') x0 -= HOOF_KIT_INSET;
     if (ttile(k->col + k->w, k->row + k->d - 1) == 'B') x1 += HOOF_KIT_INSET;
+    town_shadow(x0, x1, y0, y1, eave + rise / 2);
     begin_object(O_MARKET, L_OBJ);   /* hidden between the lens and the walker, like the park's */
     MAXE = 192;
     material(P3T_STONE, RAMP(STONE,4), 64);
@@ -418,10 +463,21 @@ static void town_kit(const HoofKit *k)
     int nf[3] = {0, dir * 4096, 0};
     if (shop) {
         material(P3T_GLASS, RAMP(BONE,7), 32);
-        cur_emit = 160;
+        cur_emit = 256;
         near_bias = P3F_NEAR;
-        P3 g[4] = {{x0+10,street+dir,12}, {x1-10,street+dir,12}, {x1-10,street+dir,40}, {x0+10,street+dir,40}};
-        poly(g, 4, nf, 256, 0);
+        /* Display windows, a sash of the glass texture each, with the
+         * wall's piers between them. */
+        int bays = clamp((x1 - x0) / 84, 2, 4), pitch = (x1 - x0 - 12) / bays;
+        for (int b = 0; b < bays; ++b) {
+            int l = x0 + 6 + b * pitch + 5, r = l + pitch - 10;
+            if (dir < 0) { int t = l; l = r; r = t; }
+            int idx[4] = {vtx(l, street + 2*dir, 12, nf, 240), vtx(r, street + 2*dir, 12, nf, 240),
+                          vtx(r, street + 2*dir, 42, nf, 256), vtx(l, street + 2*dir, 42, nf, 256)};
+            int uv[4][2] = {{0, 63}, {63, 63}, {63, 0}, {0, 0}};
+            set_normal(nf);
+            emit(idx, 4, uv, 0);
+            have_n = 0;
+        }
         cur_emit = 0;
         material(P3T_SOLID, RAMP(CANDY,5), 32);
         P3 a[4] = {{x0+6,street,58}, {x1-6,street,58}, {x1-6,street+dir*16,46}, {x0+6,street+dir*16,46}};
@@ -483,6 +539,8 @@ static void town_props(int d, unsigned first, unsigned end)
             begin_object(O_LAMP, L_OBJ);
             lantern(x, y, z);
             end_object();
+            instance(lamp_pool, x, y, z, O_GROUND, L_POOL);
+            instance(lamp_halo, x, y, z, O_GROUND, L_GLOW);
             break;
         case HOOF_PROP_BENCH:
             begin_object(O_BENCH, L_OBJ);
@@ -509,6 +567,82 @@ static void town_props(int d, unsigned first, unsigned end)
             end_object();
             break;
         }
+    }
+}
+
+/* What the townsfolk leave out (the other fields' places): boats at the
+ * ferry landing and the slip, the flag in Clock Square, the washing. */
+static void town_extras(int d)
+{
+    static const int16_t boats[3][2] = {{17*CELL+16, 28*CELL+30}, {19*CELL+48, 27*CELL+40}, {5*CELL+44, 28*CELL+20}};
+    for (int b = 0; b < 3; ++b) {
+        int x = boats[b][0], y = boats[b][1], z = HOOF_LAKE_SURFACE;
+        if (hoof_town_district(x, y) != d) continue;
+        begin_object(O_GROUND, L_OBJ);
+        material(P3T_WOOD, RAMP(WOOD,4), 32);
+        box(x - 22, x + 22, y - 9, y + 9, z - 2, z + 6);
+        material(P3T_WOOD, RAMP(BONE,6), 24);
+        flat_quad(x - 22, x + 22, y + 9, z + 5, z + 8);
+        box(x - 4, x + 4, y - 8, y + 8, z + 6, z + 9);
+        end_object();
+    }
+    int fx = 30*CELL + 20, fy = 5*CELL + 30;
+    if (hoof_town_district(fx, fy) == d) {
+        int g = town_ground(fx, fy), n[3] = {0, 4096, 0};
+        begin_object(O_GROUND, L_OBJ);
+        material(P3T_SOLID, RAMP(STONE,4), 64);
+        cylinder(fx, fy, g, g + 96, 20, 16, 3, 0);
+        material(P3T_SOLID, RAMP(PASTEL_PINK,3), 64);
+        P3 f[4] = {{fx + 1, fy, g + 80}, {fx + 26, fy + 4, g + 77}, {fx + 26, fy + 4, g + 91}, {fx + 1, fy, g + 95}};
+        poly(f, 4, n, 256, P3F_TWO);
+        end_object();
+    }
+    int wx = 1*CELL + 40, wy = 30*CELL + 40;
+    if (hoof_town_district(wx, wy) == d) {
+        static const uint8_t cloth[5] = {RAMP(BONE,7), RAMP(SKY,6), RAMP(PASTEL_PINK,3), RAMP(MINT,6), RAMP(CANDY,6)};
+        int g = town_ground(wx + CELL, wy), n[3] = {0, 4096, 0};
+        begin_object(O_GROUND, L_OBJ);
+        material(P3T_WOOD, RAMP(WOOD,3), 24);
+        cylinder(wx, wy, g, g + 42, 24, 20, 3, 0);
+        cylinder(wx + 2*CELL, wy, g, g + 42, 24, 20, 3, 0);
+        for (int i = 0; i < 5; ++i) {
+            int cx = wx + 14 + i * 25, low = g + 14 + (i & 1) * 5;
+            material(P3T_SOLID, cloth[i], 64);
+            P3 c[4] = {{cx - 8, wy + 2, low}, {cx + 8, wy + 4, low}, {cx + 8, wy, g + 38}, {cx - 8, wy, g + 38}};
+            poly(c, 4, n, 256, P3F_TWO);
+        }
+        end_object();
+    }
+}
+/* Chimney smoke (the software field's houses and hours): the two nearest
+ * chimneys in view, three thin puffs each, blown by the day's wind. */
+static __attribute__((noinline)) void town_smoke(void)
+{
+    if (p3_last_view.plain) return;
+    int m = hoof_life_minute(), cool = m < 10 * 60 || m >= 17 * 60, done = 0;
+    int wind = hoof_life_weather() == HOOF_WEATHER_WIND ? 22 : 7;
+    const P3Cam *c = &p3_cam;
+    for (unsigned i = 0; i < hoof_town_kit_count() && done < 2; ++i) {
+        const HoofKit *k = hoof_town_kit(i);
+        if (k->style != HOOF_KIT_HOUSE) continue;
+        int dx = k->col * CELL - c->x, dy = k->row * CELL - c->y;
+        if (dx > 700 || dx < -700 || dy > 700 || dy < -900) continue;
+        int depth = (dx * c->fx + dy * c->fy) >> 12;
+        if (depth < 120 || depth > 640) continue;
+        uint32_t h = hoof_town_hash(k->col, k->row);
+        if (!((cool || (h & 6u) == 0) && (h & 8u))) continue;
+        int x0, x1, y0, y1;
+        hoof_kit_box(k, &x0, &x1, &y0, &y1);
+        int cx = (h & 1) ? x0 + (x1 - x0) / 5 : x1 - (x1 - x0) / 5, cy = (y0 + y1) / 2;
+        int top = hoof_kit_eave(k) + hoof_kit_rise(k) + 14;
+        ++done;
+        begin_object(O_DYN, L_GLOW);
+        for (unsigned p = 0; p < 3; ++p) {
+            unsigned t = (hoof_life_tick + h % 64u + p * 24u) % 72u;
+            int g = 54 - (int)t * 3 / 4;
+            glow_fan(cx + (int)t * wind / 16, cy, top + (int)t * 3 / 4, 6 + (int)t / 5, 1, g, g, g, 6);
+        }
+        end_object();
     }
 }
 
@@ -575,7 +709,7 @@ static int slot_step(int s)
         unsigned end = t->sub + PROPS_PER_STEP;
         town_props(d, t->sub, end);
         t->sub = (uint16_t)end;
-        if (end >= hoof_town_prop_count()) done = 1;
+        if (end >= hoof_town_prop_count()) { town_extras(d); done = 1; }
     }
     slot_end();
     col_dynamic = 1;
