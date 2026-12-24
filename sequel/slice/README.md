@@ -37,7 +37,7 @@ On GBA, press **A** or **START** at the title to begin or continue. A new househ
 
 On GBA the camera has exactly these two views. Over the 20 timed district-walk legs (Riley and Jules), mean frame work is 27.0 ms raised and 25.8 ms lower against a 33.3 ms budget; the heaviest leg averages 30.2 ms raised and 28.3 ms lower, and every leg draws 30.0 frames a second. The lower view adds 672 bytes of EWRAM (its scaled walker pose).
 
-**Camera on the 3D fields.** The PS2 GS field, the Dreamcast PVR field and the PS1 GTE field (each opt-in, see the port pages) have a camera you control. Walking is camera-relative: Up walks away from the camera, turned to the park's nearest axis and kept while you hold a direction. The camera never goes under the ground; a building or tree between the camera and the walker is hidden, as is one round the camera. The choice lasts for the session; it is not saved.
+**Camera on the 3D fields.** The PS2 GS field, the Dreamcast PVR field and the PS1 GTE field (see the port pages) have a camera you control. Walking is camera-relative: Up walks away from the camera, turned to the park's nearest axis and kept while you hold a direction. The camera never goes under the ground; a building or tree between the camera and the walker is hidden, as is one round the camera. The choice lasts for the session; it is not saved.
 
 | Control | 3D field camera |
 | --- | --- |

@@ -14,13 +14,12 @@ This standalone NTSC disc plays the two-resident field study in the shared seque
 | R1 | Rest at home |
 | Start | Save |
 
-The default (soft) disc has the raised and lower views. The GTE field
-(`-DHOOF_PS1_FIELD=gte3d`) has the orbit camera of the
+The disc draws the park and town in 3D (the GTE field, the default since
+December 24, 2026). `-DHOOF_PS1_FIELD=soft` builds the software field instead,
+with the raised and lower views only. The GTE field has the orbit camera of the
 [controls table](../../slice/README.md): one GTE rotation per frame, the
 same cull rules turned with it, and tilt from 14 to 55 degrees (the GPU field
 drops faces that cross the near plane, so the lens stays higher than on the PS2).
-On PCSX-Redux the GTE disc measured 29.35 frames a second at home with the chase
-camera (29.51 before) and 21–23 with the camera turned or lowered: it stays opt-in.
 
 After filing the shelter relief receipt, **Cross at home** opens Home Together.
 Choose supper, the usual routine, or Maybe tomorrow with Up/Down and Cross.
@@ -70,9 +69,9 @@ PCSX-Redux build 516 with its bundled OpenBIOS measured 30.00 presented frames p
 From December 19 to 21 the default disc ran at about 15 fps at home and on the avenue: a merged `plat_checker` drew one `plat_rect` per pixel, and the graded lawn and band blends call it on most field rows. `main.c` now fills the lawn rows and blends in one pass of word stores (`hoof_ps1_pair_rect`), clears only the HUD bands, and keeps the sky strip tiles as RGB555. The pictures are unchanged.
 
 
-## 3D park field (opt-in)
+## 3D field (default)
 
-`-DHOOF_PS1_FIELD=gte3d` draws the park as a 3D scene with the GTE and the
+The disc draws the park and the whole town as a 3D scene with the GTE and the
 GPU, after the PS2 GS field: textured and Gouraud-lit polygons from the game
 palette, ordering-table layers instead of a z-buffer, fog by CLUT steps, a sky
 with hills and clouds, subtractive shadows, additive dusk lamps, a
@@ -80,12 +79,10 @@ semi-transparent pond over mirrored trees, and residents as Scale2x
 billboards. It fills the 320x240 screen; the HUD bars stay 1:1. See
 [field3d/README.md](field3d/README.md) for the design and VRAM plan.
 
-It stays opt-in because it does not yet hold 30 frames per second while
-walking. PCSX-Redux (build 516, OpenBIOS) measured 29.4 at home, 27.1 walking
-east along the avenue and 30.0 on the overview and in the notebook in the
-`test_card.py` journey. The view tour measured 27 to 30 in the park and 24 in
-the slalom. The EXE uses 1.76 MB of the 2 MB RAM (static world 14,465
-vertices, 6,014 polygons, 1,228 objects; two 76 KiB primitive buffers).
+Every measured walk runs at 29.7 to 30 frames a second in PCSX-Redux (build
+516, OpenBIOS), which does not time the GPU: a real console is still to be
+tried. The table, the RAM and the light, hours and weather are in
+[field3d/README.md](field3d/README.md).
 
 Check the world builder on the host from the repository root:
 
@@ -103,7 +100,7 @@ cc -std=c99 -O2 -Wall -Wextra -Werror -ffunction-sections -fdata-sections \
 ## Experimental PS1 field renderer
 
 Configure a separate build directory with the same toolchain flags plus
-`-DHOOF_PS1_FIELD=gpu`. The default `soft` keeps the indexed field draws.
+`-DHOOF_PS1_FIELD=gpu`. `-DHOOF_PS1_FIELD=soft` keeps the indexed field draws.
 The new renderer keeps the authored projection and painter order. Eligible
 stone, timber, lawn, roof and siding faces use native PS1 Gouraud-textured
 triangles. Nearby avenue tiles split at world boundaries to limit texture

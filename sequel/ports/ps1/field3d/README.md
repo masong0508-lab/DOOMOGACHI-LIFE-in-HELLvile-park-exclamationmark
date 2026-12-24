@@ -1,8 +1,9 @@
 # Hoof's PS1 GPU field
 
-The opt-in PS1 build of Hoof (`-DHOOF_PS1_FIELD=gte3d`) draws the park and
-the whole town with the GTE and the GPU. The default disc keeps the software
-field (`sequel/slice/park_view.c`, a 240x160 CPU frame). In the gte3d build
+The PS1 disc of Hoof draws the park and the whole town with the GTE and the
+GPU (`-DHOOF_PS1_FIELD=gte3d`, the default since December 24, 2026).
+`-DHOOF_PS1_FIELD=soft` builds the software field instead
+(`sequel/slice/park_view.c`, a 240x160 CPU frame). In the gte3d build
 park_view.c is compiled with its entry points renamed `*_soft` (its shared
 tables and helpers are still used), `p3_hook.c` records each field view for
 `p3_build`, and the software field's drawing code is no longer linked.
@@ -104,7 +105,8 @@ plan gate 73,728 B):
 | 8-byte vertices | 85,240 B | park only |
 | whole town, 3 slots | 48,908 B | did not fit; two slots |
 | whole town, 2 slots, no software field | 105,256 B | |
-| + crowd billboards, LOD objects, cull lists, corners, distant blocks; prims 56 KB, transform buffer 512 | 91,772 B | now |
+| + crowd billboards, LOD objects, cull lists, corners, distant blocks; prims 56 KB, transform buffer 512 | 91,772 B | Dec 23 |
+| + light, hours, weather, the new polygon loop | 76,556 B | now (Dec 24) |
 
 Frame rates (PCSX-Redux, new game seed, drawn fps per leg; old = ddbc4929's
 gte3d disc, whose town legs were the software field):
@@ -123,8 +125,7 @@ gte3d disc, whose town legs were the software field):
 The town in 3D is slower than the software field it replaces (18-30 fps
 against 30); the profile on the high street standing still: draw_object
 20%, BIOS interrupt and wait code about 20%, the cull 7%, transform 5%, the
-sky 5%, the HUD text 4%. Whether the 3D field becomes the default is the
-owner's decision.
+sky 5%, the HUD text 4%.
 
 ## Speed round (Dec 24)
 
@@ -167,6 +168,44 @@ next lever.
 Look changes: far things fog to the near hills' colour (155,174,168 by
 day; was the sky's 196,214,230), the town's signs, park cells 200-300 units
 away and lane setts 260-360 away are one quad less detailed.
+
+## Light, hours and weather (Dec 24)
+
+- **Baked light.** Vertices take a warm sun, a cool sky and light bounced off
+  the ground. Buildings darken the ground at their feet (`town_ground_ao`) and
+  each casts one long shadow away from the sun (`town_shadow`). None of it
+  costs a frame anything.
+- **Hours.** `p3_daylight` blends each colour pair between its day and dusk
+  colour by the town clock (48 pairs a frame), with a key table for the sky,
+  the fog and the sun or moon's place. At night the lamps throw pools of light
+  and the windows and shopfronts are lit: glass has its own dusk palette.
+- **Weather.** Rain draws streaks and dulls the sky; mist pulls the fog in.
+- **Textures.** All repainted at 64x64: grass blades, flagstones, setts,
+  bricks, lapped boards, roof tiles, sashes, layered leaves. Far things lose
+  contrast as well as colour, so they no longer shimmer.
+- **Ground under a low lens** is cut at the near plane on the CPU
+  (`clip_poly`); the low view had a bare strip along its bottom.
+- **Fixed on the way:** the park's window glass and signs were wound backwards
+  and never drew; the opening view built both districts twice (a hitch).
+
+The polygon loop was rewritten to pay for it (`draw_textured`: facing first,
+registers for the packet pointer, a second copy without the near and size
+tests for objects wholly beyond 200 units). A crowd pose keeps its VRAM slot
+until it is the least used. Drawn fps now, the legs of the table above:
+
+| Leg | now |
+| --- | --- |
+| park: home / avenue / to the footbridge | 30.0 / 29.9 / 30.0 |
+| Market Row / high street / farm lane / fields | 29.9 / 29.9 / 29.7 / 29.8 |
+| wood approach / path / street | 30.0 / 29.9 / 30.0 |
+| Ferry Lane / the Mere / Mere bridge | 30.0 / 29.9 / 30.0 |
+| Mere gate / riverside / east / mill road | 29.8 / 30.0 / 30.0 / 30.0 |
+| mill bridge / bank path / south bank / far bank | 30.0 / 30.0 / 30.0 / 30.0 |
+| lane: to it / north / mid / south / crossing | 29.9 / 30.0 / 29.9 / 30.0 / 30.0 |
+
+Standing in the avenue the CPU now idles 40% of the frame (9% before the new
+loop). PCSX-Redux does not time the GPU, so a real console is still to be
+tried. `-DHOOF_PS1_FIELD=soft` is the fallback.
 
 ## VRAM
 

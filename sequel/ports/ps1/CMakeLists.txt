@@ -20,14 +20,13 @@ list(APPEND SHARED_CORE "${CORE}/gen/part_meta_data.c" "${CORE}/gen/art_data.c" 
 psn00bsdk_add_library(hoof_art STATIC ${SHARED_CORE})
 target_include_directories(hoof_art PRIVATE ${CORE}/include ${CORE}/gen)
 target_compile_options(hoof_art PRIVATE -Os -ffunction-sections -fdata-sections)
-# HOOF_PS1_FIELD=soft (default) draws the CPU field; gpu sends park_view's
-# polygons to the GPU (field_gpu.c, experimental); gte3d draws the park as
-# a 3D scene with the GTE and ordering tables (field3d/, opt-in until it
-# holds 30 ticks per second while walking; park_view.c keeps its entry
-# points as *_soft for the first frames). HOOF_PS1_TOUR=ON builds a capture
+# HOOF_PS1_FIELD=gte3d (default since Dec 24, 2026) draws the park and town
+# as a 3D scene with the GTE and ordering tables (field3d/; park_view.c keeps
+# its entry points as *_soft); soft is the CPU field, the fallback; gpu sends
+# park_view's polygons to the GPU (field_gpu.c, experimental). HOOF_PS1_TOUR=ON builds a capture
 # tour of the named field views instead of the game (see field3d/README.md).
-set(HOOF_PS1_FIELD "soft" CACHE STRING "Hoof field renderer: soft, gpu (experimental) or gte3d (opt-in)")
-set_property(CACHE HOOF_PS1_FIELD PROPERTY STRINGS soft gpu gte3d)
+set(HOOF_PS1_FIELD "gte3d" CACHE STRING "Hoof field renderer: gte3d, soft (the CPU fallback) or gpu (experimental)")
+set_property(CACHE HOOF_PS1_FIELD PROPERTY STRINGS gte3d soft gpu)
 option(HOOF_PS1_TOUR "Build the field view capture tour instead of the game" OFF)
 set(FIELD3D)
 if(HOOF_PS1_FIELD STREQUAL "gte3d")
@@ -42,7 +41,7 @@ if(HOOF_PS1_FIELD STREQUAL "gpu")
     target_sources(hoof PRIVATE field_gpu.c)
     target_compile_definitions(hoof PRIVATE HOOF_PS1_FIELD_NATIVE=1)
 elseif(NOT HOOF_PS1_FIELD STREQUAL "soft" AND NOT HOOF_PS1_FIELD STREQUAL "gte3d")
-    message(FATAL_ERROR "HOOF_PS1_FIELD must be soft, gpu or gte3d")
+    message(FATAL_ERROR "HOOF_PS1_FIELD must be gte3d, soft or gpu")
 endif()
 target_include_directories(hoof PRIVATE ${CORE}/include ${CORE}/gen ${SLICE} ${ROOT}/ps1/src)
 # park_view.c fills the lawn rows and dithered spans through main.c's CPU frame.

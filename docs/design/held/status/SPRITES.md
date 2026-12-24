@@ -233,4 +233,7 @@ targets, walker) is already a stable insertion sort.
   masks), `town_view.inc` (corner fillets, off on the GBA), `field3d/f3_field.c` (`town_far3d`,
   `town_corners3d`, a corner and verge table built once, `f3_fog_range`), `field3d/f3_town.inc`
   (`town_district_shown`), `dc/hoof/f3_pvr.c` (fog table rebuilt on a weather change).
-
+* 2026-12-24 (Claude, Hoof PS1 3D default): shared files touched: `sequel/slice/game.c` (`new_terrain`: the PS1
+  3D build makes the landform whole at the start), `sequel/ports/ps1/CMakeLists.txt` (`HOOF_PS1_FIELD` defaults
+  to `gte3d`; `soft` is the fallback), `.github/workflows/ci.yml` (the `build-gte3d` disc is now `build-soft`; the
+  GPU disc's pictures are compared with the software journey). The PS2 and Dreamcast textures are unchanged.

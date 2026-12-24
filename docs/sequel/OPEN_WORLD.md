@@ -112,10 +112,10 @@ How the districts connect:
 | Port | Renderer | How it streams | Budget |
 |---|---|---|---|
 | GBA | `park_view.c` | A sliding window of 24x18 cells over the town (the same arrays as today). Inside the park the window is the park, so park frames do not change. Outside, the window re-centres in steps of four cells. | No new EWRAM for the window; town data is ROM. 30 fps on walks. |
-| PS1 (default) and Dreamcast (default) | `park_view.c` | As GBA | As GBA |
+| PS1 (`soft`, the fallback) and Dreamcast (default) | `park_view.c` | As GBA | As GBA |
 | PS2 (GS, default) | `field3d` | The park and its first ring are built once into the static pool. Kit buildings and flat town ground are lean (runs of flat cells share one quad). | 32,000 static triangles, 12,000 a view |
 | Dreamcast PVR (opt-in) | `field3d` | As PS2 | 24,000 static triangles |
-| PS1 GTE field (opt-in) | `p3_world.c` | Its tables hold the park only. Outside the park it draws the shared software field. Phase 2 rebuilds its tables per chunk. | 15,200 vertices, 1,300 objects |
+| PS1 GTE field (default since Dec 24) | `p3_world.c` | The park at boot, then two district slots rebuilt in small steps. | See `sequel/ports/ps1/field3d/README.md` |
 
 Later phases: field3d keeps one slot of static geometry per loaded chunk and rebuilds the slot
 that falls out of range (a chunk at a time, spread over frames); the PS1 GTE field does the
@@ -332,6 +332,9 @@ dips and banks of the town, so no two games share the same ground. The plan:
 - **PS1 GTE field speed round (Dec 24).** Every measured walk now runs at 29.5 to 30.0 fps in
   PCSX-Redux (was 17 to 30). The EXE ends 79,260 B below the stack top. The figures and the
   causes are in `sequel/ports/ps1/field3d/README.md`, "Speed round (Dec 24)".
+- **The PS1 GTE field is the default (Dec 24, owner's decision).** `-DHOOF_PS1_FIELD=soft` still
+  builds the software field, and CI plays both. The 3D town gained baked light, building shadows,
+  the hours, lit windows and lamps, rain and mist, and new textures; walks run at 29.7 to 30 fps.
 
 ### 7.2 Livelier and less like a tile editor (owner, December 21)
 
