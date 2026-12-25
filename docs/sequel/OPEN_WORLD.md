@@ -206,8 +206,8 @@ software field (it is opt-in; its tables need the same slots).
 - The PS1 GTE field in chunk slots (as field3d now does).
 - Survey Wood and the river row (the laundry slip, the mill bridge, the far bank and the
   disused landing); residents walking the streets; far-chunk skyline cards on the GBA.
-- More desk jobs as the story grows (the chapel's suppers, the ferry crew).
-- The relief text still says "File receipt at Park Lab"; the Parks Office takes it too.
+- More desk jobs as the story grows: done December 25, section 10 (every outer district has a desk).
+- The relief text names the Parks Office as well as Park Lab: done.
 
 ### 7.1 Elevation that differs in every save (owner, December 21)
 
@@ -480,3 +480,38 @@ ports print (4b90d777: 86e167c2).
 | PS1 | | town walks 30.00 on every leg, the wood path down 29.81; 731 KB below the stack top |
 | PS2 GS previews | | largest view 9,072 triangles (12,000) |
 | Dreamcast (Flycast) | town walks, Survey Wood and the river row: 0 ticks over 33.3 ms | the same, worst 31.8 ms; walk-speed gate passes; largest district 4,836 triangles (5,200); mesh BSS 3,667,482 of 3,670,016 B |
+
+## 10. Work in every district (December 25, 2026)
+
+Every district past Market Row now has one desk with its own short list. Walk up to the door and
+press A. A desk opens once the relief order is filed, like the grocer and the clinic. Each choice is
+one household day. The desks reuse the household's existing plans, so costs, needs and saves do not
+change.
+
+| District | Desk | What you can do there |
+|---|---|---|
+| Ferry Lane | St Cuddles | One bowl (5 funds), two bowls (9 funds), serve supper (earn 2 food) |
+| The Mere | Ferry | Crew the ferry (paid), ride across together |
+| East Fields | Farm | Pick rows (earn 2 food), buy 6 food (30 funds) |
+| Survey Wood | Survey hut | Map trails (skill 40), lead a census (skill 80) |
+| The River | Wash house | Fold linens (paid), rest and eat (1 food) |
+| Mill Bridge | Mill | Carry sacks (paid), buy 2 food (12 funds) |
+| Far Bank | Boat shed | Paint hulls (paid), practice work (6 funds) |
+
+- **Help wanted.** Each day one of the seven desks needs hands. A day's work there pays 6 funds more.
+  Meals, shopping, trips and practice do not. The Parks Office board names the desk and its bearing.
+  After the Quiet Beat ends, the field line shows it too (HELP, the job, the direction). The card
+  comes from the day and the residents (`hoof_slice_help`), so nothing new is saved.
+- **Where it lives.** `town.h` / `town.inc`: `HOOF_DESK_*`, `hoof_town_desk_spot`. `slice.c`:
+  `hoof_desk_action` (each desk's list), `hoof_slice_help`. `home_day.h`: the `HOOF_HOME_TOWN` page.
+  `game.c`: `desk_texts` and `draw_desk_choices`. To add a desk, add a line to each table.
+- **A bug this fixed.** In the normal 3D view, A jumped in front of the grocer and the clinic instead
+  of opening them. Their menus opened only from the map view. A now opens every desk; R still dashes.
+- **PS1 memory.** The disc builds its menu pages, household rules, studio and save code for size.
+  It ends 81,184 B below the stack top (76,556 B before; the floor is 73,728 B). Field speed is the same
+  as the last commit on all ten town legs.
+
+Checks: the host tests walk from home to every desk, play each choice for both residents over twelve
+days, and open every page through the pad. The GBA journey walks to St Cuddles for a bowl and on to
+the ferry for a shift. **Open:** in the older `test_quiet_gba.py` journey the GBA market-to-lab walk
+draws 28.2 fps against its limit of 29. The build before this one reads the same.

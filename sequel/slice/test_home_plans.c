@@ -319,6 +319,114 @@ static void town_desks(const HoofSlice *fixture)
     CHECK(hoof_slice_act(&t,HOOF_ACT_PERSONAL_CARE,t.world.campaign.serial+1u)&&t.world.home.day==s.world.home.day+1u);
 }
 
+/* Every outer district's desk is reachable on foot from home, opens only
+ * its own page, and each listed job commits there and nowhere else. */
+static void outer_desks(const HoofSlice *fixture)
+{
+    enum { STEP=16, W=HOOF_TOWN_W*HOOF_TOWN_CELL/STEP, H=HOOF_TOWN_H*HOOF_TOWN_CELL/STEP };
+    static uint8_t seen[H][W];
+    static uint16_t queue[W*H][2];
+    unsigned head=0,tail=0,helped=0;
+    HoofSlice s; prepared(&s,fixture,0);
+    int ox=s.x%STEP,oy=s.y%STEP;
+    queue[tail][0]=(uint16_t)(s.x/STEP); queue[tail++][1]=(uint16_t)(s.y/STEP);
+    seen[s.y/STEP][s.x/STEP]=1;
+    while(head<tail) {
+        static const int way[4][2]={{4,0},{-4,0},{0,4},{0,-4}};
+        int cx=queue[head][0],cy=queue[head][1]; ++head;
+        for(unsigned d=0;d<4;d++) {
+            int nx=cx+way[d][0]/4,ny=cy+way[d][1]/4,ok=1;
+            if(nx<0||ny<0||nx>=W||ny>=H||seen[ny][nx]) continue;
+            s.x=(uint16_t)(cx*STEP+ox); s.y=(uint16_t)(cy*STEP+oy);
+            for(unsigned k=0;k<STEP/4&&ok;k++) ok=hoof_slice_move(&s,way[d][0],way[d][1]);
+            if(!ok) continue;
+            seen[ny][nx]=1; queue[tail][0]=(uint16_t)nx; queue[tail++][1]=(uint16_t)ny;
+        }
+    }
+    unsigned districts=0;
+    for(int desk=HOOF_DESK_TOWN_FIRST;desk<HOOF_DESKS;desk++) {
+        int x,y,near=0;
+        CHECK(hoof_town_desk_spot(desk,&x,&y)&&hoof_town_desk(x,y)==desk);
+        districts|=1u<<hoof_town_district(x,y);
+        for(int r=0;r<H;r++) for(int c=0;c<W;c++) if(seen[r][c]&&hoof_town_desk(c*STEP+ox,r*STEP+oy)==desk) ++near;
+        CHECK(near>=8);
+        for(unsigned choice=0;choice<HOOF_DESK_ACTIONS;choice++) for(unsigned day=0;day<12;day++) for(unsigned who=0;who<2;who++) {
+            HoofSliceAction action=hoof_desk_action(desk,choice);
+            HoofHomeScene scene={0};
+            HoofSlice before,plain;
+            if(action==HOOF_ACT_SWITCH) { CHECK(choice>1); continue; }
+            prepared(&s,fixture,who);
+            for(unsigned i=0;i<2;i++) s.world.home.members[i].wage_skill=90;
+            s.world.home.day=day;
+            s.x=(uint16_t)x; s.y=(uint16_t)y;
+            s.world.home.members[who].flags&=(uint8_t)~HOOF_HOME_PRESENT; /* out walking */
+            CHECK(hoof_slice_valid(&s));
+            for(unsigned page=0;page<HOOF_HOME_PAGES;page++) if(page!=HOOF_HOME_TOWN)
+                CHECK(!hoof_home_scene_begin_at(&scene,&s,page));
+            CHECK(hoof_home_scene_begin_at(&scene,&s,HOOF_HOME_TOWN)&&scene.desk==desk);
+            hoof_home_scene_page(&scene,1); hoof_home_scene_more(&scene);
+            CHECK(scene.section==HOOF_HOME_TOWN);
+            unsigned count=hoof_home_scene_count(&scene);
+            for(unsigned c=0;c<count;c++) hoof_home_scene_pick(&scene,1);
+            CHECK(!scene.choice);
+            hoof_home_scene_pick(&scene,-1);
+            CHECK(hoof_home_scene_action(&scene)==HOOF_ACT_SWITCH);
+            hoof_home_scene_pick(&scene,1);
+            for(unsigned c=0;c<choice;c++) hoof_home_scene_pick(&scene,1);
+            CHECK(hoof_home_scene_action(&scene)==action);
+            /* Moved to another desk with the page open: nothing happens. */
+            before=s;
+            HoofHomeScene moved=scene;
+            int fx,fy;
+            CHECK(hoof_town_desk_spot(desk==HOOF_DESK_CHAPEL?HOOF_DESK_FERRY:HOOF_DESK_CHAPEL,&fx,&fy));
+            s.x=(uint16_t)fx; s.y=(uint16_t)fy; plain=s;
+            CHECK(hoof_home_scene_commit(&moved,&s)==HOOF_HOME_SCENE_STALE&&!memcmp(&s,&plain,sizeof s));
+            s=before;
+            /* The plan's own result, plus the card's pay and nothing else. */
+            int help=hoof_slice_help(&s)==desk;
+            CHECK(!!scene.help==help);
+            plain=s;
+            plain.world.home.members[who].flags|=HOOF_HOME_PRESENT;
+            static const uint8_t plan[]={HOOF_HOME_PLAN_SHOP,HOOF_HOME_PLAN_WORK_PRACTICE,HOOF_HOME_PLAN_SHIFT,
+                HOOF_HOME_PLAN_LEARN,HOOF_HOME_PLAN_PERSONAL_CARE,HOOF_HOME_PLAN_OUTING,HOOF_HOME_PLAN_BULK_SHOP,
+                HOOF_HOME_PLAN_SOUP,HOOF_HOME_PLAN_TWO_SOUPS,HOOF_HOME_PLAN_STOCK,HOOF_HOME_PLAN_CATALOG,
+                HOOF_HOME_PLAN_MAP,HOOF_HOME_PLAN_LEAD};
+            CHECK(hoof_home_day_plan(&plain.world.home,&plain.world.campaign,day+1u,HOOF_PROJECTS,plan[action-HOOF_ACT_SHOP]));
+            CHECK(hoof_home_scene_success(hoof_home_scene_commit(&scene,&s)));
+            CHECK(s.world.home.funds==plain.world.home.funds+(help&&hoof_desk_works(action)?HOOF_HELP_PAY:0u));
+            CHECK(s.world.home.food==plain.world.home.food+(hoof_slice_kitchen_return(&s)?2u:0u));
+            CHECK(!(s.world.home.members[who].flags&HOOF_HOME_PRESENT)&&s.x==x&&s.y==y);
+            CHECK(s.world.home.day==day+1u&&hoof_slice_valid(&s));
+            helped+=help&&hoof_desk_works(action);
+            round_trip(&s,&before);
+            /* No room for the card's pay is a refusal, never a short payment. */
+            if(help&&hoof_desk_works(action)) {
+                s=before; s.world.home.funds=HOOF_HOME_FUNDS_MAX-HOOF_HELP_PAY+1u; before=s;
+                CHECK(!hoof_slice_act(&s,action,s.world.campaign.serial+1u)&&!memcmp(&s,&before,sizeof s));
+            }
+        }
+        /* Actions off this desk's list are refused here. */
+        prepared(&s,fixture,0); s.x=(uint16_t)x; s.y=(uint16_t)y;
+        for(unsigned a=HOOF_ACT_SHOP;a<=HOOF_ACT_LEAD;a++) {
+            int listed=0;
+            for(unsigned c=0;c<HOOF_DESK_ACTIONS;c++) listed|=hoof_desk_action(desk,c)==(HoofSliceAction)a;
+            if(!listed) CHECK(!hoof_slice_act(&s,(HoofSliceAction)a,s.world.campaign.serial+1u));
+        }
+    }
+    /* One desk in each district past Market Row. */
+    CHECK(districts==((1u<<HOOF_DISTRICTS)-1u-(1u<<HOOF_DISTRICT_PARK)-(1u<<HOOF_DISTRICT_MARKET_ROW)));
+    /* The card visits every desk over a season and waits for the order. */
+    unsigned cards=0;
+    prepared(&s,fixture,0);
+    for(unsigned day=0;day<90;day++) { s.world.home.day=day; cards|=1u<<hoof_slice_help(&s); }
+    CHECK(cards==(((1u<<HOOF_DESK_TOWN)-1u)<<HOOF_DESK_TOWN_FIRST)&&helped);
+    hoof_slice_new(&s);
+    CHECK(hoof_slice_help(&s)==HOOF_DESK_NONE&&!*hoof_slice_help_bearing(&s));
+    HoofHomeScene scene={0}; int x,y;
+    CHECK(hoof_town_desk_spot(HOOF_DESK_MILL,&x,&y)); s.x=(uint16_t)x; s.y=(uint16_t)y;
+    CHECK(!hoof_home_scene_begin_at(&scene,&s,HOOF_HOME_TOWN));
+}
+
 int main(int argc,char **argv)
 {
     FILE *input=argc==2?fopen(argv[1],"rb"):NULL;
@@ -341,6 +449,7 @@ int main(int argc,char **argv)
         CHECK(hoof_slice_encode(&back,fixture.world.generation,again,sizeof again)&&!memcmp(again,wire,sizeof again));
     }
     town_desks(&fixture);
+    outer_desks(&fixture);
     successful_days(&fixture);
     model_boundaries(&fixture);
     scene_and_location_guards(&fixture);

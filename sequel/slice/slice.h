@@ -96,6 +96,17 @@ int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event);
  * successfully completed home day applies its two portions; asking or
  * loading never applies it. Existing food/day fields save the result. */
 int hoof_slice_kitchen_return(const HoofSlice *s);
+/* The outer districts' desks (town.h) offer up to three of the household
+ * plans each; HOOF_ACT_SWITCH past the last one. */
+enum { HOOF_DESK_ACTIONS = 3, HOOF_HELP_PAY = 6 };
+HoofSliceAction hoof_desk_action(int desk, unsigned choice);
+/* Work, not a meal or a trip: what a help-wanted card pays for. */
+int hoof_desk_works(HoofSliceAction action);
+/* Today's help-wanted card: the outer desk that adds HOOF_HELP_PAY funds to
+ * a day's work there. HOOF_DESK_NONE before the relief order is filed. It
+ * follows from the day and the residents, so nothing new is saved. */
+int hoof_slice_help(const HoofSlice *s);
+const char *hoof_slice_help_bearing(const HoofSlice *s);
 /* The post-survey relief order is separate from the seven research jobs. */
 int hoof_slice_relief_here(const HoofSlice *s);
 int hoof_slice_relief_act(HoofSlice *s, uint32_t event);

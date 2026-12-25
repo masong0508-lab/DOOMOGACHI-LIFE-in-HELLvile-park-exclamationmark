@@ -540,6 +540,43 @@ int hoof_slice_kitchen_return(const HoofSlice *s)
     return (x&3u)==0;
 }
 
+HoofSliceAction hoof_desk_action(int desk, unsigned choice)
+{
+    static const uint8_t jobs[HOOF_DESK_TOWN][HOOF_DESK_ACTIONS] = {
+        {HOOF_ACT_SOUP, HOOF_ACT_TWO_SOUPS, HOOF_ACT_STOCK},          /* St Cuddles */
+        {HOOF_ACT_SHIFT, HOOF_ACT_OUTING, HOOF_ACT_SWITCH},           /* ferry */
+        {HOOF_ACT_STOCK, HOOF_ACT_BULK_SHOP, HOOF_ACT_SWITCH},        /* farm */
+        {HOOF_ACT_MAP, HOOF_ACT_LEAD, HOOF_ACT_SWITCH},               /* survey hut */
+        {HOOF_ACT_SHIFT, HOOF_ACT_PERSONAL_CARE, HOOF_ACT_SWITCH},    /* wash house */
+        {HOOF_ACT_SHIFT, HOOF_ACT_SHOP, HOOF_ACT_SWITCH},             /* mill */
+        {HOOF_ACT_SHIFT, HOOF_ACT_WORK_PRACTICE, HOOF_ACT_SWITCH}     /* boat shed */
+    };
+    if (desk < HOOF_DESK_TOWN_FIRST || desk >= HOOF_DESKS || choice >= HOOF_DESK_ACTIONS) return HOOF_ACT_SWITCH;
+    return (HoofSliceAction)jobs[desk - HOOF_DESK_TOWN_FIRST][choice];
+}
+
+int hoof_desk_works(HoofSliceAction action)
+{
+    return action == HOOF_ACT_SHIFT || action == HOOF_ACT_STOCK || action == HOOF_ACT_MAP || action == HOOF_ACT_LEAD;
+}
+
+int hoof_slice_help(const HoofSlice *s)
+{
+    uint32_t x;
+    if (!s || s->relief.stage != HOOF_RELIEF_FILED) return HOOF_DESK_NONE;
+    x = (s->people[0].traits.seed ^ s->people[1].traits.seed * UINT32_C(0x85ebca77)) +
+        s->world.home.day * UINT32_C(0x9e3779b1);
+    x ^= x >> 16; x *= UINT32_C(0x7feb352d); x ^= x >> 15;
+    return HOOF_DESK_TOWN_FIRST + (int)((x >> 8) % HOOF_DESK_TOWN);
+}
+
+const char *hoof_slice_help_bearing(const HoofSlice *s)
+{
+    int x, y, desk = hoof_slice_help(s);
+    if (!hoof_town_desk_spot(desk, &x, &y)) return "";
+    return hoof_town_desk(s->x, s->y) == desk ? "HERE" : bearing_to(s, x, y);
+}
+
 int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event)
 {
     HoofCampaign *c;
@@ -577,6 +614,8 @@ int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event)
                         * clinic: a personal care day. */
                        (desk==HOOF_DESK_GROCER && (action==HOOF_ACT_SHOP||action==HOOF_ACT_BULK_SHOP)) ||
                        (desk==HOOF_DESK_CLINIC && action==HOOF_ACT_PERSONAL_CARE);
+        /* The outer districts: each desk's own short list. */
+        for (unsigned i = 0; i < HOOF_DESK_ACTIONS; ++i) if (hoof_desk_action(desk, i) == action) visiting = 1;
         if (!visiting && (p!=HOOF_PLACE_HOME || market || lab)) return 0;
         /* Offsite shopping/work is a real featured activity for the visitor.
          * Stage participation privately, then retain their actual location;
@@ -586,7 +625,11 @@ int hoof_slice_act(HoofSlice *s, HoofSliceAction action, uint32_t event)
         if(visiting) proposed.members[c->life.actor].flags|=HOOF_HOME_PRESENT;
         /* Reserve the extra pay before the regular job and housemate
          * simulation. A rejected day or a read-only preview awards nothing. */
-        if (action == HOOF_ACT_STOCK && s->quiet.stage == HOOF_QUIET_KITCHEN) {
+        if (desk == hoof_slice_help(s) && hoof_desk_works(action)) {
+            if (proposed.funds > HOOF_HOME_FUNDS_MAX - HOOF_HELP_PAY) return 0;
+            proposed.funds += HOOF_HELP_PAY;
+        }
+        if (action == HOOF_ACT_STOCK && p == HOOF_PLACE_MARKET && s->quiet.stage == HOOF_QUIET_KITCHEN) {
             if (proposed.food > HOOF_HOME_FOOD_MAX - 3u) return 0;
             ++proposed.food;
         }

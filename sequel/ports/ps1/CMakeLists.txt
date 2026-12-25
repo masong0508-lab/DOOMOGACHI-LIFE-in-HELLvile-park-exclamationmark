@@ -57,6 +57,11 @@ target_link_libraries(hoof PRIVATE hoof_art ${PSN00BSDK_EXECUTABLE_LINK_LIBRARIE
 target_link_options(hoof PRIVATE -T${PSN00BSDK_LDSCRIPTS}/exe.ld)
 target_compile_options(hoof PRIVATE -O2 -ffunction-sections -fdata-sections)
 target_link_options(hoof PRIVATE -Wl,--gc-sections)
+# The menus, story and household rules are large and run once a frame at
+# most; built small they buy room for them (docs/PS1.md, the 72 KB floor).
+# The field renderers and slice.c's terrain stay at -O2.
+set_source_files_properties(${SLICE}/studio.c ${SLICE}/slice_save.c ${PROTOTYPES}
+    PROPERTIES COMPILE_OPTIONS -Os)
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 add_custom_command(TARGET hoof POST_BUILD
     COMMAND ${Python3_EXECUTABLE} ${ROOT}/ps1/tools/elf2exe.py

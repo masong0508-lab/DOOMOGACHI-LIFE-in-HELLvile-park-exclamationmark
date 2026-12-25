@@ -33,9 +33,17 @@ const char *hoof_town_district_name(int district);
 const char *hoof_town_place(int x, int y);
 /* Town desks that take a household errand (docs/sequel/OPEN_WORLD.md):
  * the grocer sells the market's provisions, the Two-Door Clinic hosts a
- * personal care day, the Parks Office takes the filed relief receipt. */
-enum { HOOF_DESK_NONE, HOOF_DESK_GROCER, HOOF_DESK_CLINIC, HOOF_DESK_PARKS };
+ * personal care day, the Parks Office takes the filed relief receipt and
+ * keeps the help-wanted board. From HOOF_DESK_CHAPEL on, one desk in each
+ * outer district offers its own day's work (hoof_desk_action, slice.h). */
+enum { HOOF_DESK_NONE, HOOF_DESK_GROCER, HOOF_DESK_CLINIC, HOOF_DESK_PARKS,
+       HOOF_DESK_CHAPEL, HOOF_DESK_FERRY, HOOF_DESK_FARM, HOOF_DESK_SURVEY,
+       HOOF_DESK_WASH, HOOF_DESK_MILL, HOOF_DESK_BOATS, HOOF_DESKS,
+       HOOF_DESK_TOWN_FIRST = HOOF_DESK_CHAPEL,
+       HOOF_DESK_TOWN = HOOF_DESKS - HOOF_DESK_TOWN_FIRST };
 int hoof_town_desk(int x, int y);
+/* The spot to stand at a desk: in front of its door. */
+int hoof_town_desk_spot(int desk, int *x, int *y);
 
 /* The building kit. A footprint in whole cells, inset 5 units from its
  * cell edges. Storeys are 60 units. The roof follows docs/ROOFS.md: a

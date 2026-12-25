@@ -350,14 +350,36 @@ int hoof_town_lake_depth(int x, int y)
     return HOOF_LAKE_BED * t / 4096;
 }
 
+static const char *const desk_signs[HOOF_DESKS] = {
+    NULL, "STORES", "CLINIC", "PARKS", "ST CUDDLES", "FERRY", "FARM", "SURVEY HUT", "WASH HOUSE", "MILL", "BOAT SHED"
+};
+
 int hoof_town_desk(int x, int y)
 {
+    /* Asked several times a frame; a place keeps its one name string. */
+    static const char *last;
+    static int desk;
     const char *p = hoof_town_place(x, y);
-    if (!p) return HOOF_DESK_NONE;
-    if (!strcmp(p, "STORES")) return HOOF_DESK_GROCER;
-    if (!strcmp(p, "CLINIC")) return HOOF_DESK_CLINIC;
-    if (!strcmp(p, "PARKS")) return HOOF_DESK_PARKS;
-    return HOOF_DESK_NONE;
+    if (p != last) {
+        last = p; desk = HOOF_DESK_NONE;
+        if (p) for (int d = 1; d < HOOF_DESKS; ++d) if (!strcmp(p, desk_signs[d])) desk = d;
+    }
+    return desk;
+}
+
+int hoof_town_desk_spot(int desk, int *x, int *y)
+{
+    if (desk <= HOOF_DESK_NONE || desk >= HOOF_DESKS) return 0;
+    for (unsigned i = 0; i < hoof_town_kit_count(); ++i) {
+        const HoofKit *k = &kit[i];
+        int x0, x1, y0, y1;
+        if (!k->sign || strcmp(k->sign, desk_signs[desk])) continue;
+        hoof_kit_box(k, &x0, &x1, &y0, &y1);
+        *x = (x0 + x1) / 2;
+        *y = k->north ? y0 - 32 : y1 + 32;
+        return 1;
+    }
+    return 0;
 }
 
 static const char *town_place_at(int x, int y);

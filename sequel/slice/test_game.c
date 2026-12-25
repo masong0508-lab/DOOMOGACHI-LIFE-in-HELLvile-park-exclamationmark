@@ -162,7 +162,10 @@ void plat_text(int x,int y,const char *text,uint8_t color)
     }
     if (!strcmp(text,"HOME TOGETHER") || !strcmp(text,"HOME PANTRY") || !strcmp(text,"HOME WORK") ||
         !strcmp(text,"HOUSEHOLD PLANS") || !strcmp(text,"PARK MARKET") || !strcmp(text,"PARK LAB WORK") ||
-        !strcmp(text,"PARK LAB JOBS") || !strcmp(text,"MARKET KITCHEN")) saw_home=1;
+        !strcmp(text,"PARK LAB JOBS") || !strcmp(text,"MARKET KITCHEN") ||
+        !strcmp(text,"ST CUDDLES SUPPER") || !strcmp(text,"FERRY CREW") || !strcmp(text,"FARM WORK") ||
+        !strcmp(text,"SURVEY HUT") || !strcmp(text,"WASH HOUSE") || !strcmp(text,"THE MILL") ||
+        !strcmp(text,"BOAT SHED")) saw_home=1;
     if (!strcmp(text,"HOME WORK")) ++work_pages;
     if (!strcmp(text,"PLAN PREVIEW")) saw_preview=saw_home=1;
     if (saw_preview && x==192 && y==5) preview_day=(unsigned)strtoul(text,NULL,10);
@@ -287,6 +290,81 @@ static void camera_journey(void)
     hoof_camera=(HoofCamera){0,0,0,0};
     hoof_camera_free=0;
     controller_walk(x0,y0);
+}
+
+/* The outer districts' desks through the pad: prompt, every choice's page,
+ * preview and receipt, with and without the day's help-wanted card. */
+static void desk_controller(const HoofSlice *initial)
+{
+    static const char *const did[]={"Served the supper","Crewed the ferry","Picked at the farm","Worked the survey",
+        "Folded the linens","Carried mill sacks","Painted a hull"};
+    const char *preview_controls=HOOF_A_KEY "/" HOOF_B_KEY " Back  START Save";
+    int carded=0,plain=0;
+    for(int desk=HOOF_DESK_TOWN_FIRST;desk<HOOF_DESKS;desk++) for(unsigned day=0;day<16;day++)
+        for(unsigned choice=0;choice<=HOOF_DESK_ACTIONS;choice++) {
+        int x,y;
+        *live=*initial;
+        live->world.home.funds=80; live->world.home.food=6; live->world.home.day=day;
+        for(unsigned i=0;i<2;i++) {
+            HoofHomeMember *m=&live->world.home.members[i];
+            m->hunger=m->energy=m->social=m->health=80; m->wage_skill=(uint8_t)(day&1?85:20);
+        }
+        CHECK(hoof_town_desk_spot(desk,&x,&y));
+        live->x=(uint16_t)x; live->y=(uint16_t)y;
+        live->world.home.members[0].flags&=(uint8_t)~HOOF_HOME_PRESENT;
+        int help=hoof_slice_help(live)==desk;
+        if(!help&&day>1) continue;
+        HoofSliceAction action=hoof_desk_action(desk,choice);
+        if(choice&&hoof_desk_action(desk,choice-1u)==HOOF_ACT_SWITCH) continue;
+        for(unsigned t=0;t<76;t++) hoof_game_tick(0);   /* the last notice runs out */
+        hoof_game_draw(0);
+        CHECK(!strncmp(field_message,HOOF_A_KEY " ",strlen(HOOF_A_KEY)+1u));
+        HoofSlice before=*live;
+        press(BTN_A);
+        capture_notebook=1;
+        for(unsigned i=0;i<choice;i++) press(BTN_DOWN);
+        expect_footer(choose);
+        CHECK(notebook_shows("Maybe tomorrow")&&!notebook_shows("Paid shift"));
+        CHECK(notebook_shows("Help wanted: +6 funds")==(help&&hoof_desk_works(action)));
+        press(BTN_RIGHT); press(BTN_LEFT); press(BTN_L); press(BTN_R);   /* one page: nothing turns */
+        expect_footer(choose);
+        press(HOOF_VIEW_BUTTON); expect_footer(preview_controls);
+        CHECK(!memcmp(live,&before,sizeof before));
+        if(action==HOOF_ACT_SWITCH) {
+            CHECK(!strcmp(preview_plan,"Maybe tomorrow"));
+            press(BTN_A); press(BTN_A);
+            CHECK(!memcmp(live,&before,sizeof before));
+            capture_notebook=0;
+            continue;
+        }
+        unsigned funds=preview_funds,food=preview_food;
+        CHECK(strcmp(preview_plan,"Paid lab shift"));   /* the desk's own words */
+        int locked=(action==HOOF_ACT_MAP||action==HOOF_ACT_LEAD)&&!(day&1);
+        if(locked) {
+            CHECK(!strncmp(preview_reason,"Reach skill",11));
+            press(BTN_A); press(BTN_A); capture_notebook=0;
+            CHECK(!memcmp(live,&before,sizeof before));
+            continue;
+        }
+        if(hoof_desk_works(action)) CHECK(!strcmp(preview_actions[0],did[desk-HOOF_DESK_TOWN_FIRST]));
+        press(BTN_A); press(BTN_A);
+        expect_footer(next);
+        CHECK(live->world.home.day==day+1u&&live->world.home.funds==funds&&live->world.home.food==food);
+        CHECK((notebook_shows("Help wanted paid 6 extra funds.")||notebook_shows("6 extra funds. Kitchen sent 2 food."))==
+              (help&&hoof_desk_works(action)));
+        if(hoof_desk_works(action)) { if(help) ++carded; else ++plain; }
+        capture_notebook=0;
+        press(BTN_B);
+        /* The field HUD's card and the Parks Office board fit the screen. */
+        live->call.stage=HOOF_BELL_CLEAR; live->quiet.stage=HOOF_QUIET_KITCHEN;
+        hoof_game_draw(0);
+        CHECK(hoof_town_desk_spot(HOOF_DESK_PARKS,&x,&y));
+        live->x=(uint16_t)x; live->y=(uint16_t)y;
+        press(BTN_A); hoof_game_draw(0);
+        CHECK(!strncmp(field_message,"Wanted: ",8));
+    }
+    CHECK(carded>=7&&plain>=7);
+    *live=*initial;
 }
 
 static void expanded_controller(const HoofSlice *initial)
@@ -1820,6 +1898,7 @@ int main(int argc,char **argv)
     press(BTN_LEFT); press(BTN_B);
     capture_notebook=0;
     expanded_controller(&initial);
+    desk_controller(&initial);
     first_crossing(&initial,0);
     first_crossing(&initial,1);
     printf("Hoof Home Together and district plans: %u checks, %u failures\n",checks,failures);

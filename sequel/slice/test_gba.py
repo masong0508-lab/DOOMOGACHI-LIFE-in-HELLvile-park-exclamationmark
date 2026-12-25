@@ -881,6 +881,58 @@ def district_plans_journey(journey, zero_image, practiced_image):
     (journey.out / "district-plans-state.json").write_text(json.dumps(summary, indent=2) + "\n")
 
 
+TOWN_DESK_DAYS = (
+    # desk, route from the last stop (movement ticks), menu downs, plan
+    ("chapel", "hold RIGHT 464\nhold DOWN 272\nhold RIGHT 128\nhold UP 96\n", 0, "soup"),
+    ("ferry", "hold DOWN 112\nhold LEFT 344\n", 0, "shift"),
+)
+
+
+def town_desks_journey(journey, zero_image):
+    """Walk out to St Cuddles for a bowl, then down to the ferry for a shift."""
+    path = journey.out / "town-desks.sav"
+    path.write_bytes(zero_image)
+
+    def record():
+        image = path.read_bytes()
+        at = physical_records(image)[-1]["offset"]
+        return image[at:at + 512]
+
+    summary = {}
+    for desk, route, downs, plan in TOWN_DESK_DAYS:
+        before = record()
+        walk = re.sub(r"^hold (LEFT|RIGHT|UP|DOWN) (\d+)$",
+                      lambda m: f"hold {m.group(1)} {int(m.group(2)) - 1}", route, flags=re.M)
+        body = (walk + f"shot {desk}-front\npress A\n" + "press DOWN\n" * downs +
+                f"shot {desk}-desk\npress SELECT\nexpect-log Hoof: home preview result=\nshot {desk}-preview\n"
+                f"press A\nshot {desk}-returned\nfps start\nwait 60\nexpect-fps 29 {desk}-desk\n"
+                f"hold A 12\nwait 1\nexpect-log Hoof: home day plan={plan}\nshot {desk}-result\n"
+                "press START\nexpect-log Hoof: save ok\npress B\n")
+        name = f"town-{desk}"
+        journey.run(name, path, body)
+        after = record()
+        old, new = home_snapshot(before), home_snapshot(after)
+        x, y = struct.unpack_from("<HH", after, 436)
+        log = (journey.out / name / "run.log").read_text()
+        events, previews = home_events(log), home_preview_events(log)
+        require(len(events) == 1 and len(previews) == 1 and events[0][0] == plan and
+                new["day"] == old["day"] + 1 and previews[0][1:] == (new["day"], new["funds"], new["food"]),
+                f"{desk}: the preview, the day and the save disagree: {previews} {events} {new}")
+        rider, mate = new["people"]
+        wage = 8 + mate["wage_skill"] // 20
+        fee = -5 if plan == "soup" else 8 + rider["wage_skill"] // 20
+        require(new["funds"] in (old["funds"] + wage + fee, old["funds"] + wage + fee + 6 * (plan == "shift")),
+                f"{desk}: the fee or wage is wrong: {old['funds']} -> {new['funds']}")
+        require(rider["action"] == (2 if plan == "soup" else 6) and rider["flags"] == 6,
+                f"{desk}: Riley did not spend the day at the desk")
+        require((journey.out / name / f"{desk}-desk.png").read_bytes() ==
+                (journey.out / name / f"{desk}-returned.png").read_bytes(),
+                f"{desk}: the preview did not return to the same choice")
+        summary[desk] = {"x": x, "y": y, "day": new["day"], "funds": new["funds"], "food": new["food"]}
+    require(summary["ferry"]["y"] > 1152 and summary["chapel"]["x"] > 1536, "the desks are out of the park")
+    (journey.out / "town-desks-state.json").write_text(json.dumps(summary, indent=2) + "\n")
+
+
 def gallery_rivals(journey, home):
     path = journey.out / "rivals.sav"
     path.write_bytes(home)
@@ -1770,6 +1822,7 @@ def main():
     home_work_journey(journey, (journey.out / "home-day-zero.sav").read_bytes())
     district_plans_journey(journey, (journey.out / "home-day-zero.sav").read_bytes(),
                            (journey.out / "home-work-practiced.sav").read_bytes())
+    town_desks_journey(journey, (journey.out / "home-day-zero.sav").read_bytes())
     surveyor_journey(journey, (journey.out / "home-work-practiced.sav").read_bytes())
     gallery_rivals(journey, (journey.out / "home-day-zero.sav").read_bytes())
     park_games(journey, (journey.out / "home-day-zero.sav").read_bytes())

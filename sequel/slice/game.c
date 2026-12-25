@@ -32,6 +32,13 @@
 #define MINT PAL_RAMP(RAMP_MINT, 6)
 #define DONE(a) ((game.flags & (1u << (a))) != 0)
 
+/* Whole-screen menu pages. The PS1 disc is near its memory floor
+ * (docs/PS1.md), so it builds them for size; field code stays fast. */
+#ifdef HOOF_PS1_GPU_FIELD
+#define HOOF_MENU __attribute__((cold, noinline))
+#else
+#define HOOF_MENU
+#endif
 enum Page { TITLE, FIELD, NOTEBOOK, FINISHED, STUDIO, PEG_WATCH, RELIEF_SCENE, HOME_DAY, HOME_PREVIEW, PLATE_SCENE, NIGHT_CALL, BELL_WATCH, WARDROBE, CREATOR, PARK_ARCADE, QUIET_BEAT };
 static enum Page page;
 static enum Page studio_return;
@@ -44,7 +51,7 @@ static struct {
 } slip;
 static HoofSlice game;
 static HoofReliefScene relief_scene;
-static HoofHomeScene home_scene;     /* 8 bytes of transient menu state, no save fields */
+static HoofHomeScene home_scene;     /* 12 bytes of transient menu state, no save fields */
 /* Computed only when requested, using a private copy of the real day action.
  * Drawing or saving this page never advances the live household. */
 static HoofHome home_preview;
@@ -412,7 +419,7 @@ static void fitting_window(int x, const DoomoImage *pose, int dusk)
     plat_image(x+28-BODYSPR_W,104-2*BODYSPR_H,pose,2,0,0);
 }
 
-static void draw_wardrobe(void)
+static HOOF_MENU void draw_wardrobe(void)
 {
     unsigned id = actor(), dye = (fitting >> 2) & 3u;
     const DoomoImage *pose = fitting_pose(id);
@@ -572,7 +579,7 @@ static void cover(void)
     }
 }
 
-static void field_collection(void)
+static HOOF_MENU void field_collection(void)
 {
     static const char *const items[] = { "Survey kit", "Rim rubbing", "Soil card", "Specimen" };
     static const char *const sites[] = { "Home", "West rim", "East soil", "South peg" };
@@ -646,7 +653,7 @@ static const char *lab_rank(unsigned skill)
 
 /* Read the live household only. Opening the notebook never predicts or
  * commits a plan; recorded actions describe the last household day. */
-static void household_notes(void)
+static HOOF_MENU void household_notes(void)
 {
     const HoofHome *home=&game.world.home;
     plat_text(106,16,"Day",MINT); number(134,16,home->day,PAPER);
@@ -682,7 +689,7 @@ static void order_peg(int y, HoofSliceAction action, const char *place)
     plat_text(8, y + 11, peg_note(action), INK);
 }
 
-static void work_order(void)
+static HOOF_MENU void work_order(void)
 {
     plat_text(8, 28, game.quiet.stage >= HOOF_QUIET_VOTE ? "FILL ORDER WITHDRAWN  /  TRACK KEPT" :
                        DONE(HOOF_ACT_REPORT) ? "FILL ORDER HELD  /  KEEP BOTH PEGS" :
@@ -704,12 +711,43 @@ static const char *const relief_objectives[] = {
     "Accept relief order at lab", "Collect linens at home",
     "Deliver to the bandstand", "File receipt: Lab or Parks"
 };
+/* The outer districts' desks, in HOOF_DESK_* order from the chapel. Choices
+ * follow hoof_desk_action; "did" is the day's work as a receipt line. */
+typedef struct { const char *prompt, *title, *line, *wanted, *did, *choice[HOOF_DESK_ACTIONS]; } DeskText;
+static const DeskText desk_texts[HOOF_DESK_TOWN] = {
+    {HOOF_A_KEY " St Cuddles: supper or lend a hand", "ST CUDDLES SUPPER",
+     "Long tables. Nobody asks your parish.", "Supper hands at St Cuddles", "Served the supper",
+     {"One bowl (5 funds)", "Two bowls (9 funds)", "Serve supper (earn 2 food)"}},
+    {HOOF_A_KEY " Ferry: crew a shift or ride", "FERRY CREW",
+     "The rope burns are complimentary.", "A deckhand on the ferry", "Crewed the ferry",
+     {"Crew the ferry (paid)", "Ride across together", NULL}},
+    {HOOF_A_KEY " Farm: pick rows or buy a sack", "FARM WORK",
+     "The scarecrow has better benefits.", "Pickers at the farm", "Picked at the farm",
+     {"Pick rows (earn 2 food)", "Buy 6 food (30 funds)", NULL}},
+    {HOOF_A_KEY " Survey hut: skilled work", "SURVEY HUT",
+     "Count the hooves. Divide by regret.", "Surveyors at the hut", "Worked the survey",
+     {"Map trails (skill 40)", "Lead a census (skill 80)", NULL}},
+    {HOOF_A_KEY " Wash house: work or rest", "WASH HOUSE",
+     "Forty sheets. One of them bit someone.", "Folders at the wash house", "Folded the linens",
+     {"Fold linens (paid)", "Rest and eat for me (1 food)", NULL}},
+    {HOOF_A_KEY " Mill: carry sacks or buy food", "THE MILL",
+     "The wheel turns. So does the miller.", "Strong backs at the mill", "Carried mill sacks",
+     {"Carry sacks (paid)", "Buy 2 food (12 funds)", NULL}},
+    {HOOF_A_KEY " Boat shed: work or practice", "BOAT SHED",
+     "It floats if you say it kindly.", "Hull painters, far bank", "Painted a hull",
+     {"Paint hulls (paid)", "Practice work (6 funds)", NULL}}
+};
+static const DeskText *desk_text(int desk)
+{
+    return desk >= HOOF_DESK_TOWN_FIRST && desk < HOOF_DESKS ? &desk_texts[desk - HOOF_DESK_TOWN_FIRST] : NULL;
+}
+
 static const char *const relief_prompts[] = {
     HOOF_A_KEY " Read relief order", HOOF_A_KEY " Collect donated linens",
     HOOF_A_KEY " Deliver linen bundle", HOOF_A_KEY " File delivery receipt"
 };
 
-static void relief_order(void)
+static HOOF_MENU void relief_order(void)
 {
     static const char *const tasks[] = {
         "Accept order at Park Lab", "Collect donated linens at home",
@@ -748,7 +786,7 @@ static const char *route_notice(void)
         "Chalk arrows lead along the road." : "Shelter map shows the road in.";
 }
 
-static void plate_notes(void)
+static HOOF_MENU void plate_notes(void)
 {
     static const char *const labels[] = {"West / first","East / first","West / return","East / return"};
     plat_text(8,30,"THE RIM PATH",TEAL);
@@ -769,7 +807,7 @@ static void plate_notes(void)
     }
 }
 
-static void notebook(void)
+static HOOF_MENU void notebook(void)
 {
     plat_clear(PAPER);
     plat_rect(0, 0, 240, 24, INK);
@@ -1120,6 +1158,11 @@ static void field_hud(HoofSlicePlace p, int stage, HoofCaseStep step, int sing, 
         plat_text(5,129,"NEXT",GOLD);
         plat_text(35,129,quiet_goal(),PAPER);
         plat_text(208,129,hoof_quiet_bearing(&game),MINT);
+    } else if (game.quiet.stage >= HOOF_QUIET_KITCHEN) {
+        /* The story's jobs are done: the town's own daily card. */
+        plat_text(5,129,"HELP",GOLD);
+        plat_text(35,129,desk_text(hoof_slice_help(&game))->wanted,PAPER);
+        plat_text(208,129,hoof_slice_help_bearing(&game),MINT);
     } else {
         plat_text(5, 129, sing ? "Sing field verse at the bandstand" :
                                  "Arrange a field verse in the studio", GOLD);
@@ -1172,7 +1215,8 @@ static void field_hud(HoofSlicePlace p, int stage, HoofCaseStep step, int sing, 
             (desk==HOOF_DESK_PARKS ? "Parks Office: relief orders." : "Opens after the relief order.") :
             desk==HOOF_DESK_GROCER ? HOOF_A_KEY " Stores: provisions" :
             desk==HOOF_DESK_CLINIC ? HOOF_A_KEY " Clinic: personal care day" :
-            "Parks Office: order on file.",PAPER);
+            desk_text(desk) ? desk_text(desk)->prompt :
+            HOOF_A_KEY " Parks Office: help wanted",PAPER);
     } else if (p == HOOF_PLACE_MARKET) {
         plat_text(5,140,game.relief.stage==HOOF_RELIEF_FILED?
             HOOF_A_KEY " Market: choose a food basket":"Market opens after the relief order.",PAPER);
@@ -1317,6 +1361,17 @@ static void perform_relief(void)
     log_state();
 }
 
+/* The Parks Office board: "Wanted: a deckhand on the ferry SW". */
+static void tell_help(void)
+{
+    static char line[48];
+    const char *part[]={"Wanted: ",desk_text(hoof_slice_help(&game))->wanted," ",hoof_slice_help_bearing(&game)};
+    unsigned n=0;
+    for(unsigned i=0;i<4;i++) for(const char *c=part[i];*c&&n<sizeof line-1u;c++) line[n++]=*c;
+    line[n]=0;
+    tell(line);
+}
+
 static void open_home_day(unsigned section)
 {
     if(!hoof_home_scene_begin_at(&home_scene,&game,section)) return;
@@ -1332,14 +1387,23 @@ static unsigned lab_pay(unsigned job)
         (!job && game.quiet.stage == HOOF_QUIET_LISTEN ? HOOF_QUIET_PAY : 0u);
 }
 
+/* Funds a day's work brings in before any help-wanted card. */
+static unsigned hoof_desk_wage(HoofSliceAction action)
+{
+    return action==HOOF_ACT_SHIFT?8u+game.world.home.members[actor()].wage_skill/20u:
+           action==HOOF_ACT_MAP||action==HOOF_ACT_LEAD?hoof_lab_jobs[action-HOOF_ACT_CATALOG].wage:0u;
+}
+
 static const char *home_plan_refusal(void)
 {
     HoofSliceAction action=hoof_home_scene_action(&home_scene);
     const HoofHome *home=&game.world.home;
     const HoofHomeMember *m=&home->members[actor()];
+    if(home_scene.help&&hoof_desk_works(action)&&home->funds>HOOF_HOME_FUNDS_MAX-HOOF_HELP_PAY-hoof_desk_wage(action))
+        return "No room for today's wage.";
     if(action==HOOF_ACT_SOUP) return "Need 5 funds for one bowl.";
     if(action==HOOF_ACT_TWO_SOUPS) return "Need 9 funds for two bowls.";
-    if(action==HOOF_ACT_STOCK && game.quiet.stage==HOOF_QUIET_KITCHEN && home->food>96)
+    if(action==HOOF_ACT_STOCK && !home_scene.desk && game.quiet.stage==HOOF_QUIET_KITCHEN && home->food>96)
         return "Need room for three more portions.";
     if(action==HOOF_ACT_STOCK) return home->food>97?"Need room for two more portions.":
         "Stocking needs rest and health.";
@@ -1397,6 +1461,8 @@ static void home_day_counter(unsigned day)
 
 static const char *home_plan_name(void)
 {
+    if(home_scene.desk&&home_scene.choice+1u<hoof_home_scene_count(&home_scene))
+        return desk_text(home_scene.desk)->choice[home_scene.choice];
     switch(hoof_home_scene_action(&home_scene)) {
     case HOOF_ACT_SUPPER:return "Share supper";
     case HOOF_ACT_REST:return "Usual routine";
@@ -1418,7 +1484,7 @@ static const char *home_plan_name(void)
     }
 }
 
-static void draw_home_members(const HoofHome *home,int result)
+static HOOF_MENU void draw_home_members(const HoofHome *home,int result)
 {
     int care=result==HOOF_HOME_SCENE_CARE||result==HOOF_HOME_SCENE_PERSONAL_CARE;
     int soup=result==HOOF_HOME_SCENE_SOUP||result==HOOF_HOME_SCENE_TWO_SOUPS;
@@ -1440,6 +1506,8 @@ static void draw_home_members(const HoofHome *home,int result)
         else if(i==actor()&&result==HOOF_HOME_SCENE_CATALOG) activity="Cataloged samples";
         else if(i==actor()&&result==HOOF_HOME_SCENE_MAP) activity="Mapped trails";
         else if(i==actor()&&result==HOOF_HOME_SCENE_LEAD) activity="Led a census";
+        if(home_scene.desk&&i==actor()&&m->action==HOOF_HOME_WORK) activity=desk_text(home_scene.desk)->did;
+        else if(home_scene.desk==HOOF_DESK_FERRY&&result==HOOF_HOME_SCENE_OUTING) activity="Rode the ferry together";
         plat_text(45,y+11,activity,INK);
         plat_text(45,y+22,"Full",INK); number(74,y+22,m->hunger,INK);
         plat_text(105,y+22,care||soup?"Health":"Social",INK); number(147,y+22,care||soup?m->health:m->social,INK);
@@ -1454,7 +1522,7 @@ static void draw_home_work_gain(const HoofHome *home)
     plat_text(118,108,"Next wage",TEAL); number(182,108,8+skill/20,INK);
 }
 
-static void draw_station_result(const HoofHome *home,int result)
+static HOOF_MENU void draw_station_result(const HoofHome *home,int result)
 {
     if(result>=HOOF_HOME_SCENE_CATALOG) {
         unsigned skill=home->members[actor()].wage_skill;
@@ -1465,14 +1533,14 @@ static void draw_station_result(const HoofHome *home,int result)
     } else {
         plat_text(8,108,result==HOOF_HOME_SCENE_SOUP?"One bowl for 5 funds.":
             result==HOOF_HOME_SCENE_TWO_SOUPS?"Two bowls. Both spent the day.":
-            game.quiet.stage==HOOF_QUIET_KITCHEN ? "Morning kitchen paid 3 food." :
+            !home_scene.desk && game.quiet.stage==HOOF_QUIET_KITCHEN ? "Morning kitchen paid 3 food." :
             "Earned 2 food instead of a wage.",TEAL);
     }
 }
 
 /* Keep station-specific details off the original basket and shift pages.
  * All thresholds here are opening needs, before the ordinary daily costs. */
-static void draw_station_choices(int jobs)
+static HOOF_MENU void draw_station_choices(int jobs)
 {
     static const char *const lab[]={"Catalog samples","Map trails","Lead a census","Maybe tomorrow"};
     static const char *const meals[]={"Hot soup (5 funds)","Soup for two (9 funds)",
@@ -1529,7 +1597,45 @@ static void draw_station_choices(int jobs)
     plat_text(8,136,hint,TEAL);
 }
 
-static void draw_home_preview(void)
+/* An outer district's desk: one line of place, what the picked choice pays,
+ * the household's means, then its short list. */
+static HOOF_MENU void draw_desk_choices(void)
+{
+    const DeskText *t=desk_text(home_scene.desk);
+    const HoofHomeMember *m=&game.world.home.members[actor()];
+    HoofSliceAction action=hoof_home_scene_action(&home_scene);
+    unsigned count=hoof_home_scene_count(&home_scene),wage=hoof_desk_wage(action);
+    int works=hoof_desk_works(action);
+    plat_text(8,31,resident(actor()),TEAL);
+    plat_text(116,31,"Skill",TEAL); number(150,31,m->wage_skill,INK);
+    plat_text(8,43,t->line,INK);
+    if(works) {
+        plat_text(8,55,"Pays",TEAL);
+        if(wage) { number(38,55,wage,INK); plat_text(54,55,"funds",INK); }
+        else plat_text(38,55,"2 food",INK);
+        if(home_scene.help) plat_text(92,55,"Help wanted: +6 funds",TEAL);
+    } else plat_text(8,55,action==HOOF_ACT_SOUP||action==HOOF_ACT_TWO_SOUPS?"A bowl: 50 full, 20 rest, 8 health.":
+        action==HOOF_ACT_OUTING?"Both gain 35 social.":
+        action==HOOF_ACT_PERSONAL_CARE?"Gain 40 full, 35 rest, 4 health.":
+        action==HOOF_ACT_WORK_PRACTICE?"Gain up to 10 skill.":
+        action==HOOF_ACT_SWITCH?"No day will pass.":"It all goes in the pantry.",INK);
+    draw_home_resources(&game.world.home,67);
+    for(unsigned i=0;i<count;i++) {
+        int y=83+(int)i*13;
+        if(home_scene.choice==i) plat_rect(5,y-2,230,13,MINT);
+        plat_text(8,y,home_scene.choice==i?">":" ",INK);
+        plat_text(20,y,i==count-1u?"Maybe tomorrow":
+            i==1&&home_scene.desk==HOOF_DESK_CHAPEL&&!hoof_home_soup_price(&game.world.home)?
+            "Two bowls (shelter pays)":t->choice[i],INK);
+    }
+    plat_text(8,136,action==HOOF_ACT_SWITCH?"Keep today as it is.":
+        action==HOOF_ACT_MAP&&m->wage_skill<40?"Locked. Reach work skill 40.":
+        action==HOOF_ACT_LEAD&&m->wage_skill<80?"Locked. Reach work skill 80.":
+        action==HOOF_ACT_TWO_SOUPS||action==HOOF_ACT_OUTING?"One day together. Both skip work.":
+        "One day. Housemate keeps a routine.",TEAL);
+}
+
+static HOOF_MENU void draw_home_preview(void)
 {
     plat_clear(PAPER);
     plat_rect(0,0,240,24,INK);
@@ -1564,7 +1670,16 @@ static void draw_home_preview(void)
     plat_text(8,150,notice_ticks?notice:HOOF_A_KEY "/" HOOF_B_KEY " Back  START Save",PAPER);
 }
 
-static void draw_home_day(void)
+/* The last line of a day's receipt. */
+static const char *receipt_note(void)
+{
+    return home_scene.help&&game.world.home.members[actor()].action==HOOF_HOME_WORK?
+               hoof_slice_kitchen_return(&game)?"6 extra funds. Kitchen sent 2 food.":"Help wanted paid 6 extra funds.":
+           hoof_slice_kitchen_return(&game)?"Shelter kitchen sent two portions.":
+               "Today's food and needs are updated.";
+}
+
+static HOOF_MENU void draw_home_day(void)
 {
     static const char *const choices[]={"Share supper (2 food)","Usual routine",
         "Rest and eat (2 food)","Maybe tomorrow"};
@@ -1578,10 +1693,11 @@ static void draw_home_day(void)
     static const char *const market_choices[]={"Buy 2 food (12 funds)","Buy 6 food (30 funds)","Maybe tomorrow"};
     static const char *const desk_choices[]={"Work a paid shift","Practice work (6 funds)","Maybe tomorrow"};
     static const char *const titles[]={"HOME TOGETHER","HOME PANTRY","HOME WORK","",
-        "HOUSEHOLD PLANS","PARK MARKET","PARK LAB WORK","MARKET KITCHEN","PARK LAB JOBS"};
+        "HOUSEHOLD PLANS","PARK MARKET","PARK LAB WORK","MARKET KITCHEN","PARK LAB JOBS",""};
+    int town=home_scene.section==HOOF_HOME_TOWN;
     plat_clear(PAPER);
     plat_rect(0,0,240,24,INK);
-    plat_text(8,5,titles[home_scene.section],PAPER);
+    plat_text(8,5,town?desk_text(home_scene.desk)->title:titles[home_scene.section],PAPER);
     if(home_scene.open) {
         if(home_scene.section<HOOF_HOME_SECTIONS) {
             plat_text(1,5,"<",MINT); plat_text(232,5,">",MINT);
@@ -1589,13 +1705,14 @@ static void draw_home_day(void)
         plat_text(8,16,HOOF_VIEW_KEY " Preview",MINT);
         if(home_scene.section<HOOF_HOME_SECTIONS||home_scene.section==HOOF_HOME_MORE)
             plat_text(126,16,home_scene.section==HOOF_HOME_MORE?HOOF_LINE_KEYS " Home":HOOF_LINE_KEYS " More",MINT);
-        else plat_text(126,16,home_scene.section==HOOF_HOME_MARKET?"<> Kitchen":
+        else if(!town) plat_text(126,16,home_scene.section==HOOF_HOME_MARKET?"<> Kitchen":
             home_scene.section==HOOF_HOME_KITCHEN?"<> Baskets":
             home_scene.section==HOOF_HOME_DESK?"<> Jobs":"<> Work desk",MINT);
     }
     home_day_counter(game.world.home.day);
     if(home_scene.open&&(home_scene.section==HOOF_HOME_JOBS||home_scene.section==HOOF_HOME_KITCHEN))
         draw_station_choices(home_scene.section==HOOF_HOME_JOBS);
+    else if(home_scene.open&&town) draw_desk_choices();
     else if(home_scene.open) {
         int pantry=home_scene.section==HOOF_HOME_PANTRY;
         int work=home_scene.section==HOOF_HOME_WORK_PAGE;
@@ -1618,8 +1735,8 @@ static void draw_home_day(void)
             plat_text(8,32,resident(actor()),TEAL);
             plat_text(8,43,home_scene.choice==1?"Tutor: skill 40 and more than mine.":
                 home_scene.choice==2?"We can share the paths for a day.":"One bowl, a blanket, a quiet day.",INK);
-            plat_text(8,57,"Market: northwest of the stage.",INK);
-            plat_text(8,68,"Work desk: east at Park Lab.",INK);
+            plat_text(8,57,"Market: by the stage. Work: Park Lab.",INK);
+            plat_text(8,68,"In town: ask at the Parks Office.",INK);
         } else if(desk) {
             unsigned skill=game.world.home.members[actor()].wage_skill;
             plat_text(8,32,resident(actor()),TEAL);
@@ -1664,8 +1781,7 @@ static void draw_home_day(void)
         if(home_scene.result>=HOOF_HOME_SCENE_SOUP) {
             draw_station_result(&game.world.home,home_scene.result);
             draw_home_resources(&game.world.home,121);
-            plat_text(8,134,hoof_slice_kitchen_return(&game)?"Shelter kitchen sent two portions.":
-                "Today's food and needs are updated.",TEAL);
+            plat_text(8,134,receipt_note(),TEAL);
         } else if(work) {
             draw_home_work_gain(&game.world.home);
             draw_home_resources(&game.world.home,121);
@@ -1685,8 +1801,7 @@ static void draw_home_day(void)
                 plat_text(99,121,"funds",INK);
             } else plat_text(8,121,home_scene.result==HOOF_HOME_SCENE_PERSONAL_CARE?
                 "One recovery meal. One food used.":"Shared paths. No food or wages.",INK);
-            plat_text(8,134,hoof_slice_kitchen_return(&game)?"Shelter kitchen sent two portions.":
-                "Today's food and needs are updated.",TEAL);
+            plat_text(8,134,receipt_note(),TEAL);
         } else {
             plat_text(8,113,home_scene.result==HOOF_HOME_SCENE_SUPPER?
             (actor()==0?byline(0,"Two bowls. No forms to file."):byline(1,"Sit down while it's warm.")):
@@ -1801,7 +1916,7 @@ static void night_input(uint32_t pressed)
     slip_sound();
 }
 
-static void draw_night_call(void)
+static HOOF_MENU void draw_night_call(void)
 {
     static const char *const directions[] = {"Up","Right","Down","Left"};
     plat_clear(PAPER);
@@ -1891,7 +2006,7 @@ static void draw_night_call(void)
     if (notice_ticks) plat_text(8,149,notice,MINT);
 }
 
-static void draw_plates(void)
+static HOOF_MENU void draw_plates(void)
 {
     plat_clear(PAPER);
     plat_rect(0,0,240,24,INK);
@@ -2048,7 +2163,7 @@ static void bell_cart(int x, int y, int linen)
     }
 }
 
-static void draw_bell(void)
+static HOOF_MENU void draw_bell(void)
 {
     int shelter = at_bandstand(hoof_slice_near(&game));
     int clear = game.call.stage == HOOF_BELL_CLEAR;
@@ -2129,7 +2244,7 @@ static void draw_bell(void)
     if (notice_ticks) plat_text(8,148,notice,GOLD);
 }
 
-static void draw_relief_scene(void)
+static HOOF_MENU void draw_relief_scene(void)
 {
     static const char *const confirm[] = {
         "Accept order", "Pack linens", "Hand over sheets", "File receipt", "Back to field"
@@ -2595,7 +2710,8 @@ void hoof_game_tick(uint32_t buttons)
             notice_ticks = 0;
             toy_begin();
         }
-        else if (p==HOOF_PLACE_NONE && !at_bandstand(p) && !overview && (pressed&(BTN_A|BTN_R))) {
+        else if (p==HOOF_PLACE_NONE && !at_bandstand(p) && !overview &&
+                 ((pressed&BTN_R) || ((pressed&BTN_A) && hoof_town_desk(game.x,game.y)==HOOF_DESK_NONE))) {
             if ((pressed&BTN_A) && !field_air) field_air=23;
             if ((pressed&BTN_R) && !field_cool) { field_dash=8; field_cool=34; }
             walk(buttons|pressed);
@@ -2620,6 +2736,10 @@ void hoof_game_tick(uint32_t buttons)
             else if(p==HOOF_PLACE_NONE && hoof_town_desk(game.x,game.y)!=HOOF_DESK_NONE &&
                     game.relief.stage!=HOOF_RELIEF_FILED)
                 tell("Open after the relief order is filed.");
+            else if(p==HOOF_PLACE_NONE && hoof_town_desk(game.x,game.y)==HOOF_DESK_PARKS)
+                tell_help();
+            else if(p==HOOF_PLACE_NONE && desk_text(hoof_town_desk(game.x,game.y)))
+                open_home_day(HOOF_HOME_TOWN);
             else if(game.relief.stage==HOOF_RELIEF_FILED &&
                 (p==HOOF_PLACE_HOME||p==HOOF_PLACE_MARKET||p==HOOF_PLACE_LAB))
                 open_home_day(p==HOOF_PLACE_MARKET?HOOF_HOME_MARKET:

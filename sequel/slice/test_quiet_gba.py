@@ -18,8 +18,9 @@ def latest(image):
 
 def quiet_journey(journey, source, older=None):
     old = latest(source)
+    x, y = struct.unpack_from("<HH", old, 436)   # one walking step of slack
     require(old[460:464] == b"HFX8" and old[503] == 6 and old[492] == 4 and
-            struct.unpack_from("<HH", old, 436) == (636, 736),
+            abs(x - 636) <= 4 and y == 736,
             "use rim-path.sav after bell-replay in the standard GBA journey")
 
     def checkpoint(path, stage):

@@ -538,7 +538,9 @@ The playable district is 24 by 18 cells. It contains two adult household members
 
 The current Hoof prototype has English-only authored text. The market offers
 two food baskets, kitchen meals and a stocking job. Park Lab offers a regular
-shift, practice and three paid jobs with rank progression. Scarce shop
+shift, practice and three paid jobs with rank progression. Seven desks in
+the outer districts add suppers, crew shifts, farm and survey work, with one
+help-wanted card a day (`docs/sequel/OPEN_WORLD.md`, section 10). Scarce shop
 stock, wider career changes, a house interior, pet care, broader schooling,
 the longer terrestrial campaign, neighboring regions and later instruments
 remain development goals. The Parkship transition is targeted for 80–140 hours into ordinary future campaign progression. [Sequel preproduction](../../docs/sequel/PREPRODUCTION.md)

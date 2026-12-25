@@ -242,3 +242,7 @@ targets, walker) is already a stable insertion sort.
   glow, `f3_town.inc` whole-sash windows), `ps2/src/hoof3d/h3_gif.c` (mip levels), `ps2/src/hoof3d/h3_ps2.c`
   (1 MiB of texture memory), `dc/hoof/f3_pvr.c` (128x128 mipmaps, two window copies), `dc/hoof/tour.*` (six more
   views), `ps2/tests/` (hours, weather, mip levels in the host GS).
+* 2026-12-25 (Claude, Hoof desks in every district, OPEN_WORLD.md section 10): shared files touched: `sequel/slice/`
+  `town.h` / `town.inc` (`HOOF_DESK_CHAPEL` to `HOOF_DESK_BOATS`), `slice.c` / `slice.h` (`hoof_desk_action`,
+  `hoof_slice_help`), `home_day.h` (`HOOF_HOME_TOWN`), `game.c` (`desk_texts`, A opens desks in the 3D view),
+  `sequel/ports/ps1/CMakeLists.txt` (studio, save and household code built `-Os`). No save change.
