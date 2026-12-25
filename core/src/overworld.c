@@ -119,20 +119,85 @@ int ow_walkable_cell(int cx, int cy, int from_fh)
     return 1;
 }
 
+/* The props that can matter near a point. A map has up to 256 props and
+ * its users want a handful, so each keeps the short list of props
+ * in its box plus a margin and scans the whole map again only when the box
+ * has moved by the margin (or the props were loaded again). The users
+ * still test every listed prop exactly, in the map's order. */
+#define OW_NEAR_MARGIN 128               /* world units: two cells */
+typedef struct OwNearHead {
+    int16_t x, y;                        /* the box centre when it was listed (world units) */
+    int16_t hx, up, dn;                  /* the box: x +- hx, y - up .. y + dn */
+    int16_t props;                       /* ow_prop_count then */
+    uint8_t gen, n, ok;                  /* ow_prop_gen then; listed; 0: too many, scan them all */
+} OwNearHead;
+
+/* the list's length; -1: use every prop */
+static int ow_near_props(OwNearHead *h, uint8_t *list, int cap, int x, int y, int hx, int up, int dn)
+{
+    int i, n = 0;
+    if (h->gen == ow_prop_gen && h->props == ow_prop_count && h->hx == hx && h->up == up && h->dn == dn &&
+        (unsigned)(x - h->x + OW_NEAR_MARGIN) <= 2u * OW_NEAR_MARGIN &&
+        (unsigned)(y - h->y + OW_NEAR_MARGIN) <= 2u * OW_NEAR_MARGIN)
+        return h->ok ? h->n : -1;
+    {
+        const int x0 = x - hx - OW_NEAR_MARGIN, y0 = y - up - OW_NEAR_MARGIN;
+        const unsigned w = (unsigned)(2 * (hx + OW_NEAR_MARGIN)), ht = (unsigned)(up + dn + 2 * OW_NEAR_MARGIN);
+        const OwProp *p = ow_props;
+        for (i = 0; i < ow_prop_count; i++, p++) {
+            if ((unsigned)(p->x - x0) > w || (unsigned)(p->y - y0) > ht) continue;
+            if (n == cap) { n = -1; break; }
+            list[n++] = (uint8_t)i;
+        }
+    }
+    h->x = (int16_t)x; h->y = (int16_t)y;
+    h->hx = (int16_t)hx; h->up = (int16_t)up; h->dn = (int16_t)dn;
+    h->props = (int16_t)ow_prop_count;
+    h->gen = ow_prop_gen;
+    h->ok = n >= 0;
+    h->n = (uint8_t)(n < 0 ? 0 : n);
+    return n;
+}
+DOOMO_STATIC_ASSERT(OW_PROP_MAX <= 256, ow_near_index_is_a_byte);
+
+/* the props round the player: what they bump into, what A would read */
+static OwNearHead player_near_h;
+static uint8_t player_near_l[24];
+#define PLAYER_NEAR 82                    /* reaches both (64 and 80 units, and the rounding) */
+static int player_near(int32_t x, int32_t y)
+{
+    return ow_near_props(&player_near_h, player_near_l, (int)sizeof player_near_l, x / OWQ, y / OWQ,
+                         PLAYER_NEAR, PLAYER_NEAR, PLAYER_NEAR);
+}
+
+static int prop_blocks_at(const OwProp *p, int32_t ux, int32_t uy, int r)
+{
+    int32_t dx, dy, rr;
+    if (!p->r) return 0;
+    dx = ux - p->x;
+    dy = uy - p->y;
+    if (dx > 64 || dx < -64 || dy > 64 || dy < -64) return 0;
+    rr = p->r + r;
+    return dx * dx + dy * dy * 2 < rr * rr;                 /* squashed: feet */
+}
+
 int ow_prop_blocks(int32_t x, int32_t y, int r)
 {
     int i;
     int32_t ux = x / OWQ, uy = y / OWQ;
-    for (i = 0; i < ow_prop_count; i++) {
-        const OwProp *p = &ow_props[i];
-        int32_t dx, dy, rr;
-        if (!p->r) continue;
-        dx = ux - p->x;
-        dy = uy - p->y;
-        if (dx > 64 || dx < -64 || dy > 64 || dy < -64) continue;
-        rr = p->r + r;
-        if (dx * dx + dy * dy * 2 < rr * rr) return 1;      /* squashed: feet */
-    }
+    for (i = 0; i < ow_prop_count; i++)
+        if (prop_blocks_at(&ow_props[i], ux, uy, r)) return 1;
+    return 0;
+}
+
+/* the same answer for a step of the player's */
+static int player_prop_blocks(int32_t x, int32_t y, int r)
+{
+    int k, n = player_near(x, y);
+    int32_t ux = x / OWQ, uy = y / OWQ;
+    if (n < 0) return ow_prop_blocks(x, y, r);
+    for (k = 0; k < n; k++)
+        if (prop_blocks_at(&ow_props[player_near_l[k]], ux, uy, r)) return 1;
     return 0;
 }
 
@@ -145,7 +210,7 @@ static int can_stand(int32_t x, int32_t y, int from_fh)
         if (qx < 0 || qy < 0) return 0;
         if (!ow_walkable_cell(qx / OW_CELL, qy / OW_CELL, from_fh)) return 0;
     }
-    if (ow_prop_blocks(x, y, 6)) return 0;
+    if (player_prop_blocks(x, y, 6)) return 0;
     if (ownpc_blocks(x, y, -1)) return 0;
     return 1;
 }
@@ -606,8 +671,9 @@ static void find_interactables(void)
     ow.near_npc = (int16_t)best;
     if (best < 0) {
         int32_t pd = (int32_t)(40 * OWQ) * (40 * OWQ);
-        for (i = 0; i < ow_prop_count; i++) {
-            const OwProp *p = &ow_props[i];
+        int k, near_n = player_near(ow.px, ow.py);
+        for (k = 0; k < (near_n < 0 ? ow_prop_count : near_n); k++) {
+            const OwProp *p = &ow_props[i = near_n < 0 ? k : player_near_l[k]];
             int32_t ddx, ddy, d;
             if (p->type != THING_PROP_SIGN && p->type != THING_PROP_FLOWERS &&
                 p->type != THING_PROP_MAILBOX && p->type != THING_PROP_FOUNTAIN) continue;
@@ -1197,7 +1263,9 @@ int ow_image_in_view(int32_t x, int32_t y, int z, const DoomoImage *img, int fla
 static void build_billboards(void)
 {
     int32_t draw_x, draw_y, vx0, vx1, vy0, vy1;
-    int i, cx, cy, z, frame;
+    int i, k, cx, cy, z, frame, near_n;
+    static OwNearHead near_h;
+    static uint8_t near_l[80];
     const DoomoImage *player_img;
     /* Keep prop animation on the overworld's simulation clock. A dialogue
      * pauses story_update(), but doomo_frame_count() continues: using the
@@ -1233,8 +1301,10 @@ static void build_billboards(void)
     player_img = bodyspr_image_player(playas_avatar(), ow.dir, frame);
     /* props (V13: their cell, sprite, flags and frame count are in the prop,
      * set when it was loaded; the floor and the frame are still read here) */
-    for (i = 0; i < ow_prop_count; i++) {
-        const OwProp *p = &ow_props[i];
+    near_n = ow_near_props(&near_h, near_l, (int)sizeof near_l, draw_x / OWQ, draw_y / OWQ,
+                           (vx1 - draw_x) / OWQ + 1, (draw_y - vy0) / OWQ + 1, (vy1 - draw_y) / OWQ + 1);
+    for (k = 0; k < (near_n < 0 ? ow_prop_count : near_n); k++) {
+        const OwProp *p = &ow_props[i = near_n < 0 ? k : near_l[k]];
         const DoomoImage *img;
         int flags;
         int32_t x = (int32_t)p->x * OWQ, y = (int32_t)p->y * OWQ;

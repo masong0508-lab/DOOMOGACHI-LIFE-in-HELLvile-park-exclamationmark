@@ -219,7 +219,7 @@ HOOF_SRCS := $(addprefix slice/,game.c park_view.c peg_watch.c score.c studio.c 
 ALL_OBJS += $(addprefix $(OBJ)/sequel/,$(HOOF_SRCS:.c=.o))
 endif
 
-.PHONY: all rom engine-test engine-test-nocore harness test test-et test-game test-save test-coresave test-oldsave test-cutsave test-cardgone test-home test-ow test-lang test-optvol test-exorcism test-speed test-life profile-title profile-pause profile-invaded profile-all test-talk profile-sung profile-play profile-creator test-creator test-creator-sliders test-speed2 test-breach2 test-3d-census profile-speed2 profile-concert profile-exorcism clean sizes
+.PHONY: all rom engine-test engine-test-nocore harness test test-et test-game test-save test-coresave test-oldsave test-cutsave test-cardgone test-home test-ow test-lang test-optvol test-exorcism test-park-speed test-speed test-life profile-title profile-pause profile-invaded profile-all test-talk profile-sung profile-play profile-creator test-creator test-creator-sliders test-speed2 test-breach2 test-3d-census profile-speed2 profile-concert profile-exorcism clean sizes
 .DEFAULT_GOAL := all
 
 # Cartridge size (user decision 2026-11-01): the game ROM is a full 256 Mbit
@@ -460,6 +460,7 @@ test:
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-3d
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-optvol
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-exorcism
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-park-speed
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-flicker
 
 # The crowded towns replayed with every refresh recorded (--record-rgb): standing in the crowd
@@ -846,6 +847,13 @@ test-exorcism: harness
 	$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/exorcism_fps.txt \
 	    --shots $(SHOTS)/exorcism_fps --quiet
 # --- end G2-EX ---
+
+# --- the first game's town on foot (docs/GBA.md "Park speed"): the slowest places hold 30 ---
+test-park-speed: harness
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0
+	@mkdir -p $(SHOTS)/park_speed
+	$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/park_speed.txt \
+	    --shots $(SHOTS)/park_speed --quiet
 
 # --- G1: the speed tour (docs/GBA.md "Speed pass 4"): every target scene's
 # fps (expect-fps floors), screenshots and output-frame hashes, printed as a

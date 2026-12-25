@@ -44,6 +44,8 @@
 #define BLOCK_H 10
 #define CACHE_SETS 32            /* power of two: the set is a mask  */
 #define CACHE_WAYS 2
+#define OW_VSLOTS 20             /* VRAM copies of tiles (tile_src)  */
+#define VOWN_NONE 255
 
 DOOMO_STATIC_ASSERT(sizeof(OwLuts) == 2096 && offsetof(OwLuts, classes) == 2082 &&
                     offsetof(OwLuts, s_nm) == 2084 && offsetof(OwLuts, s_night) == 2092 &&
@@ -57,7 +59,7 @@ typedef struct OwTile {
     const uint8_t *src;          /* texture frame it was built from   */
     uint32_t key;                /* level | front h << 4 | tint << 8   */
     uint8_t  tex, used;
-    uint8_t  vslot;              /* (G2) this frame's VRAM copy + 1, or 0 */
+    uint8_t  vslot;              /* (G2) its VRAM copy + 1, or 0: kept until it is rebuilt */
     uint8_t  uses;               /* (G2) copies drawn from it this frame */
 } OwTile;
 
@@ -78,7 +80,8 @@ typedef struct OwLit {
     uint32_t tick;
     uint32_t tint_state;         /* changes invalidate by key        */
     uint32_t builds;             /* (G2) tiles built (cache misses)  */
-    uint32_t vused;              /* (G2) VRAM tile slots taken this frame */
+    uint8_t vown[OW_VSLOTS];     /* (G2) the tile each VRAM slot was last given to (set * 2 + way) */
+    uint8_t vnext, vfull;        /* where to look for a slot; no more to have this frame */
     /* this frame's texture pixels per id (animated textures change frame);
      * ids >= TEX_COUNT (textures.h: <= 56) fall back to TEX_GRASS below. NULL = not looked up
      * yet this frame (LV7: no separate flag array, so the 7 new textures cost no RAM) */
@@ -93,6 +96,8 @@ const DoomoMap *ow_frame_map;
 
 void ow_invalidate(void)
 {
+    /* the lower half may be a scene's from here on: forget its tiles */
+    memset(lc.vown, VOWN_NONE, sizeof lc.vown);
     if (lc.hi) memset(cache[CACHE_SETS / 2], 0, OW_SET_BYTES * CACHE_SETS / 2);
     else memset(cache, 0, OW_SET_BYTES * CACHE_SETS);
     cv_invalidate();                    /* G5: the tile metadata, too */
@@ -253,7 +258,7 @@ static const OwTile *lit_cached(int tex, int lvl, int front)
     for (w = 0; w < CACHE_WAYS; w++) {
         t = &cache[set][w];
         if (t->src == tp && t->key == key && t->tex == tex && tp) {
-            t->used = (uint8_t)tick;
+            if (t->used != (uint8_t)tick) { t->used = (uint8_t)tick; t->uses = 0; }
             return t;
         }
         if ((uint8_t)(tick - t->used) > (uint8_t)(tick - victim->used)) victim = t;
@@ -267,10 +272,25 @@ static const OwTile *lit_cached(int tex, int lvl, int front)
     for (w = 0; w < CACHE_WAYS; w++) {
         t = &cache[set][w];
         if (t->src == tp && t->key == key && t->tex == tex && tp) {
-            t->used = (uint8_t)tick;
+            if (t->used != (uint8_t)tick) { t->used = (uint8_t)tick; t->uses = 0; }
             return t;
         }
         if ((uint8_t)(tick - t->used) > (uint8_t)(tick - victim->used)) victim = t;
+    }
+    /* Both choices failed. When all four tiles there are in use this very
+     * frame, two tiles would go on evicting each other, a rebuild (15 times
+     * this scan) for each on every frame, with most of the cache free: such
+     * a tile lives in the oldest place anywhere, and is found there again. */
+    {
+        OwTile *const end = cache[CACHE_SETS];
+        const int full = victim->used == (uint8_t)tick;
+        for (t = cache[L->hi]; t < end; t++) {
+            if (t->key == key && t->src == tp && t->tex == tex && tp) {
+                if (t->used != (uint8_t)tick) { t->used = (uint8_t)tick; t->uses = 0; }
+                return t;
+            }
+            if (full && (uint8_t)(tick - t->used) > (uint8_t)(tick - victim->used)) victim = t;
+        }
     }
     t = victim;
     L->builds++;
@@ -304,82 +324,89 @@ static const OwTile *lit_cached(int tex, int lvl, int front)
     return t;
 }
 
-/* Mode 4's common case only needs to find an existing tile. Keep this
- * bounded probe beside its callers in IWRAM; misses retain the original
- * ROM builder, victim choice, animation lookup and invalidation behavior.
- * The tile-mode renderer continues to use lit_cached directly. */
-static IWRAM_OW_CODE const OwTile *lit_cached_ow(int tex, int lvl, int front)
+/* (G2) VRAM copies of the busiest lit tiles. Copying a tile row from EWRAM
+ * (16-bit bus, 2 wait states) costs about twice what it does from VRAM, so
+ * a tile drawn a second time in a frame is first copied (DMA) into one of
+ * 20 slots in the two 2,560-byte gaps the Mode 4 pages leave (0x06009600,
+ * 0x06013600: never displayed) and drawn from there. The copies stay: a
+ * standing or walking view asks for the same dozen tiles frame after frame.
+ * A slot is given to another tile once its own went two frames unused, or
+ * was rebuilt.
+ * The raycaster's colormap rows (r3d_int.h), a held 3D view, the house's
+ * roof tables (room.c, HART) and plat_strip's band live in the same gaps.
+ * Each of them calls view_hold_drop() before it writes there, which ends
+ * these copies too (ow_vram_mine); a copy made here ends the raycaster's
+ * rows. Tile frames (canvas_int.h) never touch the gaps. */
+uint8_t ow_vram_mine;
+
+static uint8_t *vslot_addr(int slot)
 {
-    const uint8_t *tp;
-    uint32_t key, set;
-    int choice, way;
-    if (tex <= 0 || tex >= TEX_COUNT || (unsigned)lvl > 15u ||
-        !(tp = lc.frame_tex[tex])) return lit_cached(tex, lvl, front);
-    key = (uint32_t)lvl | ((uint32_t)front << 4) | (lc.tint_state << 8);
-    set = (((uint32_t)tex * 7u + (uint32_t)lvl * 13u + (uint32_t)front * 5u) &
-           (CACHE_SETS - 1)) | lc.hi;
-    for (choice = 0; choice < 2; choice++) {
-        for (way = 0; way < CACHE_WAYS; way++) {
-            OwTile *t = &cache[set][way];
-            if (t->src == tp && t->key == key && t->tex == tex) {
-                t->used = (uint8_t)lc.tick;
-                return t;
-            }
-        }
-        set ^= 1u | (((uint32_t)tex >> 2) & 14u);
-    }
-    return lit_cached(tex, lvl, front);
+    return slot < 10 ? (uint8_t *)0x06009600 + slot * 256 : (uint8_t *)0x06013600 + (slot - 10) * 256;
 }
 
-/* (G2) VRAM copies of this frame's busiest lit tiles. Copying a tile row
- * from EWRAM (16-bit bus, 2 wait states) costs about twice what it does
- * from VRAM, so a tile drawn a second time in a frame is first copied
- * (DMA) into one of 20 slots in the two 2,560-byte gaps the Mode 4 pages
- * leave (0x06009600, 0x06013600: never displayed) and drawn from there.
- * The raycaster keeps its colormap rows in the same gaps (r3d_int.h), so
- * an overworld frame that takes a slot makes it rebuild them. The house's
- * roof tables (room.c, HART) live there too: no scene draws the house and
- * a map in one frame, and the house rebuilds them after any frame it did
- * not draw. Only Mode 4 frames copy (tile frames, canvas_int.h, never
- * touch the gaps). The slots are per frame: plat_overworld clears every
- * tile's vslot first, and a tile rebuilt in the frame drops its slot. */
-#define OW_VSLOTS 20
-
-static IWRAM_OW_CODE const uint8_t *tile_src(const OwTile *ct)
+static const uint8_t *tile_src(const OwTile *ct)
 {
     OwTile *t = (OwTile *)(uintptr_t)ct;
-    uint8_t *d;
-    if (t->vslot) return t->vslot <= 10 ? (const uint8_t *)0x06009600 + (t->vslot - 1) * 256
-                                        : (const uint8_t *)0x06013600 + (t->vslot - 11) * 256;
-    if (!t->uses++ || lc.vused >= OW_VSLOTS) return t->pix;
-    if (!lc.vused) r3d_cmrow[0] = 0;             /* the raycaster's rows are gone */
-    d = lc.vused < 10 ? (uint8_t *)0x06009600 + lc.vused * 256 : (uint8_t *)0x06013600 + (lc.vused - 10) * 256;
-    dma3_copy32(d, t->pix, TILE * TILE / 4);
-    t->vslot = (uint8_t)++lc.vused;
-    return d;
+    int i, slot;
+    if (t->vslot) return vslot_addr(t->vslot - 1);
+    if (!t->uses) { t->uses = 1; return t->pix; }
+    t->uses = 2;
+    if (lc.vfull) return t->pix;
+    for (i = 0, slot = lc.vnext; i < OW_VSLOTS; i++) {
+        OwTile *o = lc.vown[slot] == VOWN_NONE ? 0 : &cache[0][0] + lc.vown[slot];
+        if (!o || o->vslot != slot + 1 || (uint8_t)(lc.tick - o->used) >= 2) {
+            if (o && o->vslot == slot + 1) o->vslot = 0;
+            r3d_cmrow[0] = 0;                    /* the raycaster's rows are gone */
+            dma3_copy32(vslot_addr(slot), t->pix, TILE * TILE / 4);
+            t->vslot = (uint8_t)(slot + 1);
+            lc.vown[slot] = (uint8_t)(t - &cache[0][0]);
+            lc.vnext = (uint8_t)(slot + 1 < OW_VSLOTS ? slot + 1 : 0);
+            return vslot_addr(slot);
+        }
+        if (++slot == OW_VSLOTS) slot = 0;
+    }
+    lc.vfull = 1;
+    return t->pix;
 }
 
-/* (G2) the last lookup of one kind (ground, front, top) in this frame: a
- * neighbour with the same texture, level and front height reuses it
- * without the hash and the ways. Valid while no tile has been built since
- * (a build may have evicted it); cleared at the start of every frame
- * (animated textures and the tint change the tiles). */
-typedef struct OwMemo {
-    const OwTile *t;
+/* The frame's tiles by what was asked for (texture, level, front height),
+ * on ow_draw_m4's stack: a frame draws some 200 tile faces out of a few
+ * dozen different ones, so nearly every lookup ends here, in IWRAM, with
+ * the pointer to draw from. An entry is kept once that pointer is settled
+ * for the frame: the VRAM copy, or from the second use on the cached tile
+ * when there was no slot for one (tile_src). Building a tile may evict
+ * another, so a build empties the table. */
+#define OW_SRC_N 32
+typedef struct OwSrcTab {
+    struct { uint32_t key; const uint8_t *src; } e[OW_SRC_N];   /* key 0: empty */
     uint32_t builds;
-    int tex, lvl, front;
-} OwMemo;
+} OwSrcTab;
 
-static inline const OwTile *lit_memo(OwMemo *mo, int tex, int lvl, int front)
+static ROM_COLD void ow_src_clear(OwSrcTab *T)
 {
-    if (mo->t && mo->tex == tex && mo->lvl == lvl && mo->front == front && mo->builds == lc.builds)
-        return mo->t;
-    mo->t = lit_cached_ow(tex, lvl, front);
-    mo->builds = lc.builds;
-    mo->tex = tex;
-    mo->lvl = lvl;
-    mo->front = front;
-    return mo->t;
+    int i;
+    for (i = 0; i < OW_SRC_N; i++) T->e[i].key = 0;
+    T->builds = lc.builds;
+}
+
+static ROM_COLD const uint8_t *ow_src_find(OwSrcTab *T, uint32_t key, uint32_t slot)
+{
+    const OwTile *t = lit_cached((int)(key & 255u), (int8_t)(key >> 8), (int)((key >> 16) & 255u));
+    const uint8_t *src;
+    if (T->builds != lc.builds) ow_src_clear(T);
+    src = tile_src(t);
+    if (t->vslot || t->uses > 1) {
+        T->e[slot].key = key;
+        T->e[slot].src = src;
+    }
+    return src;
+}
+
+static inline const uint8_t *tile_pix(OwSrcTab *T, int tex, int lvl, int front)
+{
+    const uint32_t key = (uint32_t)tex | (uint32_t)(lvl & 255) << 8 | (uint32_t)front << 16 | 1u << 31;
+    const uint32_t slot = ((uint32_t)tex * 3u + (uint32_t)lvl * 8u - (uint32_t)lvl + (uint32_t)front) & (OW_SRC_N - 1);
+    return T->e[slot].key == key ? T->e[slot].src : ow_src_find(T, key, slot);
 }
 
 /* ---- for the tile mode (ow_tiles.c, G5) ---- */
@@ -420,10 +447,9 @@ static ROM_COLD void blit_tile(int x0, int x1, int y0, int y1,
     ow_blit(x0, x1, y0, y1, src, stride);
 }
 
-/* Adjacent equal raised tops share one source tile. Setup stays in ROM;
- * the existing ARM run copier reads each source row once. No cached
- * source pointer survives another terrain lookup or allocation. */
-static ROM_COLD void draw_tile_run(int px, int py, int tex, int lvl, int lift, int count, OwMemo *mo)
+/* Adjacent equal raised tops share one source tile; the ARM run copier
+ * reads each source row once. */
+static IWRAM_OW_CODE void draw_tile_run(int px, int py, int tex, int lvl, int lift, int count, OwSrcTab *T)
 {
     const uint8_t *src;
     int a, whole;
@@ -433,7 +459,7 @@ static ROM_COLD void draw_tile_run(int px, int py, int tex, int lvl, int lift, i
     if (y0 < owf.oy) y0 = owf.oy;
     if (y1 > owf.oy + owf.oh) y1 = owf.oy + owf.oh;
     if (x0 >= x1 || y0 >= y1) return;
-    src = tile_src(lit_memo(mo, tex, lvl, 0)) + (y0 - (py - lift)) * TILE;
+    src = tile_pix(T, tex, lvl, 0) + (y0 - (py - lift)) * TILE;
     a = px + ((x0 - px) / TILE) * TILE;
     if (x0 > a) {
         int end = DOOMO_MIN(a + TILE, x1);
@@ -456,9 +482,9 @@ static ROM_COLD void draw_tile_run(int px, int py, int tex, int lvl, int lift, i
  * the ground (screen row py + 15, the face's own last row: no block top
  * reaches it) is left to the caller, which shades a row's lines as runs
  * before the row's sprites; *cx0 / *cx1 get its columns. */
-static IWRAM_OW_CODE void draw_front(int px, int py, int tex, int lvl, int h, int *cx0, int *cx1, OwMemo *mo)
+static IWRAM_OW_CODE void draw_front(int px, int py, int tex, int lvl, int h, int *cx0, int *cx1, OwSrcTab *T)
 {
-    const uint8_t *src = tile_src(lit_memo(mo, tex, DOOMO_CLAMP(lvl - 4, 1, 15), h));
+    const uint8_t *src = tile_pix(T, tex, DOOMO_CLAMP(lvl - 4, 1, 15), h);
     int sy0 = py + TILE - h, y0 = sy0, y1 = sy0 + h, x0 = px, x1 = px + TILE;
     if (y0 < owf.oy) y0 = owf.oy;
     if (y1 > owf.oy + owf.oh) y1 = owf.oy + owf.oh;
@@ -673,6 +699,7 @@ void plat_overworld(const DoomoOverworldView *v)
 {
     const DoomoMap *m;
     int ty0, ty1, mode;
+    const uint8_t vram_mine = ow_vram_mine;
     if (gba_nodraw == 1 || !v) return;
     view_hold_drop();                           /* (S2-2) its tile slots share the page gaps */
     if (gba_nodraw == GBA_NODRAW_CANVAS) {      /* a second world this frame */
@@ -727,15 +754,14 @@ void plat_overworld(const DoomoOverworldView *v)
     }
     lc.tick++;
     memset(lc.frame_tex, 0, sizeof(lc.frame_tex));
-    {
-        /* (G2) no VRAM tile copies yet this frame (only the sets in use:
-         * beside a large scratch claim the lower half is the scene's) */
-        uint32_t set;
-        int w;
-        lc.vused = 0;
-        for (set = lc.hi; set < CACHE_SETS; set++)
-            for (w = 0; w < CACHE_WAYS; w++) cache[set][w].vslot = cache[set][w].uses = 0;
+    lc.vfull = 0;
+    if (!vram_mine) {
+        /* the VRAM copies are gone: no tile in use may point at one (beside
+         * a large scratch claim the lower half of the sets is the scene's) */
+        OwTile *t = cache[lc.hi], *end = cache[CACHE_SETS];
+        for (; t < end; t++) t->vslot = 0;
     }
+    ow_vram_mine = 1;
 
     /* horizontal scroll in 2-pixel steps: every row copy is then halfword
      * aligned with VRAM (DMA / halfword copies, no byte shuffling) */
@@ -765,37 +791,69 @@ void plat_overworld(const DoomoOverworldView *v)
  * ridge crease on a lit top's first row under a shaded one, a
  * north-south ridge down a top's first column, the eaves' shadow on a
  * front face's first row. In ROM: the OW overlay has no room. */
+typedef struct RoofRun { int x0, x1, y; } RoofRun;
+
+/* One dark row over neighbouring cells: a run is shaded in one call. */
+static void roof_run(RoofRun *r, int x0, int x1, int y)
+{
+    if (r->x0 < r->x1) {
+        if (r->x1 == x0 && r->y == y && x0 < x1) { r->x1 = x1; return; }
+        ow_shade(r->x0, r->x1, r->y, r->y + 1, doomo_colormap[3]);
+    }
+    r->x0 = x0; r->x1 = x1; r->y = y;
+}
+
 static ROM_COLD void ow_roof_lines(const DoomoMap *m, int txa, int pxa, int ty, int py, uint32_t mask,
                                    const uint8_t *rbits)
 {
-    int k;
-    for (k = 0; mask; k++, mask >>= 1) {
-        int tx = txa + k, px = pxa + k * TILE, rb, h, x0, x1, y0, y1;
-        if (!(mask & 1) || !(rb = rbits[k])) continue;
-        h = raise_h(cell_at(m, tx, ty));
-        x0 = DOOMO_MAX(px, owf.ox);
-        x1 = DOOMO_MIN(px + TILE, owf.ox + owf.ow);
-        y0 = py - h;
-        y1 = y0 + ((rb & OW_ROOF_CREASE) ? TILE : 1);
-        if (rb & OW_ROOF_CREASE) x1 = DOOMO_MIN(px + 1, x1);
-        if (rb & (OW_ROOF_RIDGE | OW_ROOF_CREASE)) {
-            y0 = DOOMO_MAX(y0, owf.oy);
-            y1 = DOOMO_MIN(y1, owf.oy + owf.oh);
-            if (x0 < x1 && y0 < y1) ow_shade(x0, x1, y0, y1, doomo_colormap[3]);
-            x0 = DOOMO_MAX(px, owf.ox);
-            x1 = DOOMO_MIN(px + TILE, owf.ox + owf.ow);
+    const int left = owf.ox, right = owf.ox + owf.ow, top = owf.oy, bottom = owf.oy + owf.oh;
+    /* cells with roof bits are inside the map (ow_roof_row) */
+    const DoomoCell *c = &m->cells[ty * m->w + txa];
+    const int below = ty + 1 < m->h ? m->w : 0;
+    RoofRun ridge = { 0, 0, 0 }, eave = { 0, 0, 0 };
+    int px, h = 0, ceil = -1, floor = -1;
+    /* On any one pixel the order is ridge, trim, eave, as in the tile
+     * mode. Lines of different cells never meet, so ridges and eaves wait
+     * and are shaded as runs. */
+    for (px = pxa; mask; px += TILE, mask >>= 1, c++, rbits++) {
+        const DoomoCell *under;
+        int rb, y, x0, x1;
+        if (!(mask & 1)) continue;
+        rb = *rbits;
+        if (c->ceil_h != ceil || c->floor_h != floor) {
+            ceil = c->ceil_h; floor = c->floor_h;
+            h = raise_h(c);
         }
-        if (rb & (OW_ROOF_VERGE_W | OW_ROOF_VERGE_E)) {
-            y0 = DOOMO_MAX(py - h, owf.oy);
-            y1 = DOOMO_MIN(py - h + TILE, owf.oy + owf.oh);
-            if ((rb & OW_ROOF_VERGE_W) && px >= owf.ox && px < owf.ox + owf.ow && y0 < y1)
-                ow_shade(px, px + 1, y0, y1, doomo_colormap[OW_ROOF_TRIM]);
-            if ((rb & OW_ROOF_VERGE_E) && px + TILE - 1 >= owf.ox && px + TILE - 1 < owf.ox + owf.ow && y0 < y1)
+        x0 = DOOMO_MAX(px, left);
+        x1 = DOOMO_MIN(px + TILE, right);
+        if (x0 >= x1) continue;
+        y = py - h;
+        if ((rb & OW_ROOF_RIDGE) && y >= top && y < bottom) roof_run(&ridge, x0, x1, y);
+        if (rb & (OW_ROOF_CREASE | OW_ROOF_VERGE_W | OW_ROOF_VERGE_E)) {
+            const int y0 = DOOMO_MAX(y, top), y1 = DOOMO_MIN(y + TILE, bottom);
+            roof_run(&ridge, 0, 0, 0);
+            if ((rb & OW_ROOF_CREASE) && px >= left) ow_shade(px, px + 1, y0, y1, doomo_colormap[3]);
+            if ((rb & OW_ROOF_VERGE_W) && px >= left) ow_shade(px, px + 1, y0, y1, doomo_colormap[OW_ROOF_TRIM]);
+            if ((rb & OW_ROOF_VERGE_E) && px + TILE <= right)
                 ow_shade(px + TILE - 1, px + TILE, y0, y1, doomo_colormap[OW_ROOF_TRIM]);
         }
-        y0 = py + TILE - h;      /* the eave line: when the front shows */
-        if (raise_h(cell_at(m, tx, ty + 1)) < h && x0 < x1 && y0 >= owf.oy && y0 < owf.oy + owf.oh)
-            ow_shade(x0, x1, y0, y0 + 1, doomo_colormap[3]);
+        y = py + TILE - h;       /* the eave line: when the front shows */
+        if (y < top || y >= bottom) continue;
+        under = below ? c + below : map_cell_safe(m, 0, m->h);
+        if ((!under->wall && under->floor_h <= 0) || raise_h(under) < h) roof_run(&eave, x0, x1, y);
+    }
+    roof_run(&ridge, 0, 0, 0);
+    roof_run(&eave, 0, 0, 0);
+}
+
+static ROM_COLD void ow_light_levels(uint8_t *lit)
+{
+    DoomoCell c;
+    int i;
+    memset(&c, 0, sizeof c);
+    for (i = 0; i < 16; i++) {
+        c.light = (uint8_t)i;
+        lit[i] = (uint8_t)cell_level(&c);
     }
 }
 
@@ -805,7 +863,10 @@ static IWRAM_OW_CODE void ow_draw_m4(const DoomoOverworldView *v, const DoomoMap
     uint32_t rmask[SCREEN_H / TILE + 5];
     OwLuts luts;
     static OwLuts luts_store;
-    OwMemo fm, tm;
+    OwSrcTab src;
+    uint8_t lit[16];                          /* cell_level() by the cell's light */
+    ow_light_levels(lit);
+    ow_src_clear(&src);
     ow_frame_luts_keep(&luts, &luts_store);   /* (G2, V4) the sprites' pixel classes */
 
     /* ground: every visible cell's lit tile (16-pixel block copies; the
@@ -820,10 +881,9 @@ static IWRAM_OW_CODE void ow_draw_m4(const DoomoOverworldView *v, const DoomoMap
     pxa = owf.ox + txa * TILE - owf.scrollx;     /* <= ox, even */
     nt = (owf.ox + owf.ow - pxa + TILE - 1) / TILE;
     {
-        OwMemo gm;
         const uint8_t *gt = 0;                    /* V11: the tile of the last ground cell, reused for an equal one */
-        int g_tex = -1, g_light = -1, g_fh = 0;
-        gm.t = 0;
+        uint32_t g_key = 1;                       /* its wall (0), texture and height, as in the cell's first word */
+        int g_light = -1;
         for (ty = ty0; ty <= ty1; ty++) {
             const int py = owf.oy + ty * TILE - owf.scrolly;
             const int ya = DOOMO_MAX(py, owf.oy), yb = DOOMO_MIN(py + TILE, owf.oy + owf.oh);
@@ -837,18 +897,18 @@ static IWRAM_OW_CODE void ow_draw_m4(const DoomoOverworldView *v, const DoomoMap
                 const DoomoCell *c = row && (unsigned)tx < (unsigned)m->w ? row + tx
                                                                          : map_cell_safe(m, tx, ty);
                 const uint8_t *t;
+                /* Cells are word aligned. The third byte is the ceiling
+                 * texture, which the ground does not show. */
+                const uint32_t key = *(const uint32_t *)(const void *)c & 0xFF00FFFFu;
                 int lvl, x0, x1, run = 1, a, whole;
-                if (c->wall || c->floor_h > 0) { mask |= 1u << k; continue; }
+                /* a block, or a floor above 0 (the top byte, signed) */
+                if ((key & 255u) || (int32_t)key >= 0x01000000) { mask |= 1u << k; continue; }
                 if (ya >= yb) continue;
-                if (gt && c->floor_tex == g_tex && c->light == g_light && c->floor_h == g_fh) {
+                if (key == g_key && c->light == g_light) {
                     t = gt;                       /* same texture, light and height: the same lit tile */
                     /* Only an existing equal-ground hit looks ahead.
                      * Mixed cells keep the original one-tile path. */
                     if (row && tx >= 0) {
-                        /* Map cells are word aligned. Ignore the ceiling
-                         * byte: wall, texture, height and light determine
-                         * the ground tile. */
-                        const uint32_t key = ((uint32_t)g_tex << 8) | ((uint32_t)(uint8_t)g_fh << 24);
                         while (k + run < nt && tx + run < m->w) {
                             const DoomoCell *next = row + tx + run;
                             if ((*(const uint32_t *)(const void *)next & 0xFF00FFFFu) != key ||
@@ -857,10 +917,10 @@ static IWRAM_OW_CODE void ow_draw_m4(const DoomoOverworldView *v, const DoomoMap
                         }
                     }
                 } else {
-                    lvl = cell_level(c);
-                    if (c->floor_h < 0) lvl -= 3;
-                    t = tile_src(lit_memo(&gm, c->floor_tex, lvl, 0));
-                    gt = t; g_tex = c->floor_tex; g_light = c->light; g_fh = c->floor_h;
+                    lvl = lit[DOOMO_MIN(c->light, 15)];
+                    if ((int32_t)key < 0) lvl -= 3;
+                    t = tile_pix(&src, (int)(key >> 8 & 255u), lvl, 0);
+                    gt = t; g_key = key; g_light = c->light;
                 }
                 if (run == 1) {
                     x0 = DOOMO_MAX(px, owf.ox);
@@ -919,7 +979,6 @@ static IWRAM_OW_CODE void ow_draw_m4(const DoomoOverworldView *v, const DoomoMap
 
     /* raised things row by row, sprites interleaved by their feet */
     si = 0;
-    fm.t = tm.t = 0;
     for (ty = ty0; ty <= ty1; ty++) {
         int32_t row_bottom = (int32_t)(ty + 1) * DOOMO_CELL_UNITS;
         int py = owf.oy + ty * TILE - owf.scrolly;
@@ -930,6 +989,7 @@ static IWRAM_OW_CODE void ow_draw_m4(const DoomoOverworldView *v, const DoomoMap
         uint32_t mask = rmask[ty - ty0];
         uint8_t rbits[32];
         int k;
+        const uint32_t roofs = mask ? ow_roof_row(m, txa, ty, mask, rbits) : 0;
         for (k = 0; mask; k++, mask >>= 1) {
             const int tx = txa + k;
             const DoomoCell *c;
@@ -937,11 +997,10 @@ static IWRAM_OW_CODE void ow_draw_m4(const DoomoOverworldView *v, const DoomoMap
             int lvl, h, tex;
             if (!(mask & 1)) continue;
             c = cell_at(m, tx, ty);
-            lvl = cell_level(c);
+            lvl = lit[DOOMO_MIN(c->light, 15)];
             h = raise_h(c);
             tex = c->wall && !c->floor_tex ? c->wall : c->floor_tex;
             /* (roofs) the shaded slope of a gable roof, darker */
-            rbits[k] = (uint8_t)(c->wall ? ow_roof_bits(m, tx, ty) : 0);
             if ((rbits[k] & OW_ROOF_SIDE) == 1) lvl -= OW_ROOF_SHADE;
             /* Reuse the exact values already needed by the front pass.
              * A gap, texture, light or height change ends this top run.
@@ -950,7 +1009,7 @@ static IWRAM_OW_CODE void ow_draw_m4(const DoomoOverworldView *v, const DoomoMap
              * drawing, after any intervening front-cache allocations. */
             if (top_count && (top_px + top_count * TILE != px || top_tex != tex ||
                               top_lvl != lvl || top_h != h)) {
-                draw_tile_run(top_px, py, top_tex, top_lvl + 1, top_h, top_count, &tm);
+                draw_tile_run(top_px, py, top_tex, top_lvl + 1, top_h, top_count, &src);
                 top_count = 0;
             }
             if (!top_count) {
@@ -965,7 +1024,7 @@ static IWRAM_OW_CODE void ow_draw_m4(const DoomoOverworldView *v, const DoomoMap
              * is overwritten by that opaque top, as before. */
             cx0 = cx1 = 0;
             if (raise_h(cell_at(m, tx, ty + 1)) < h)
-                draw_front(px, py, c->wall ? c->wall : c->floor_tex, cell_level(c), h, &cx0, &cx1, &fm);
+                draw_front(px, py, c->wall ? c->wall : c->floor_tex, lit[DOOMO_MIN(c->light, 15)], h, &cx0, &cx1, &src);
             /* this block's contact line joins the run, or flushes it */
             if (cx0 < cx1 && sy_on) {
                 if (cx0 != rx1) {
@@ -976,8 +1035,8 @@ static IWRAM_OW_CODE void ow_draw_m4(const DoomoOverworldView *v, const DoomoMap
             }
         }
         if (top_count)
-            draw_tile_run(top_px, py, top_tex, top_lvl + 1, top_h, top_count, &tm);
-        if (rmask[ty - ty0]) ow_roof_lines(m, txa, pxa, ty, py, rmask[ty - ty0], rbits);
+            draw_tile_run(top_px, py, top_tex, top_lvl + 1, top_h, top_count, &src);
+        if (roofs) ow_roof_lines(m, txa, pxa, ty, py, roofs, rbits);
         if (rx0 < rx1)
             ow_shade(rx0, rx1, sy, sy + 1, doomo_colormap[3]);
         while (si < n && (v->sprites[order[si]].y >> 16) < row_bottom) {

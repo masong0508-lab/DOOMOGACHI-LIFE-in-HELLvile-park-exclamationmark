@@ -186,6 +186,7 @@ void stage_note(int x0, int y0, int x1, int y1);   /* drawn after plat_stage_end
 extern int16_t stage_box[5];                       /* (G2-EX) the clip box inside plat_clip (stage.c) */
 int  hold_page(void);                     /* page held as the backdrop, -1 none */
 void hold_band_release(void);            /* SP5: a world frame: the band's borrowed cache bytes go back (hold.c) */
+extern uint8_t ow_vram_mine;              /* overworld.c: the page gaps still hold its tile copies */
 void view_hold_drop(void);                /* S2-2 (viewhold.c): the held 3D view copy is gone */
 int  hold_building(void);                /* I10: a frame is being built over several ticks: video_flip does not flip */
 void hold_room_slice(void);              /* S2-11: this tick's frame is a slice of the house's view turn: no flip */

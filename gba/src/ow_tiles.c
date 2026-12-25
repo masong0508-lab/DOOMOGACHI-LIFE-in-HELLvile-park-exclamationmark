@@ -87,9 +87,15 @@ static int roof_find(const DoomoMap *m, int cx, int cy, DoomoRoof *r)
         /* a run too long for a gable (the Unity Stage, a terrace): every
          * cell of its row (or column) run is flat as well */
         if (kind == OWROOF_FLAT && r->x1 - r->x0 + 1 > DOOMO_ROOF_MAX_SPAN) {
+            /* the scan stopped at the limit: keep the whole run, so that
+             * one entry answers for the row however the view scrolls */
+            while (keep.x0 > 0 && doomo_roof_same(c, &m->cells[cy * m->w + keep.x0 - 1])) keep.x0--;
+            while (keep.x1 + 1 < m->w && doomo_roof_same(c, &m->cells[cy * m->w + keep.x1 + 1])) keep.x1++;
             keep.y0 = keep.y1 = (uint8_t)cy;
             ok = 1;
         } else if (kind == OWROOF_FLAT && r->y1 - r->y0 + 1 > DOOMO_ROOF_MAX_SPAN) {
+            while (keep.y0 > 0 && doomo_roof_same(c, &m->cells[(keep.y0 - 1) * m->w + cx])) keep.y0--;
+            while (keep.y1 + 1 < m->h && doomo_roof_same(c, &m->cells[(keep.y1 + 1) * m->w + cx])) keep.y1++;
             keep.x0 = keep.x1 = (uint8_t)cx;
             ok = 1;
         }
@@ -119,6 +125,61 @@ int ow_roof_bits(const DoomoMap *m, int cx, int cy)
     if (cx == r.x0) bits |= OW_ROOF_VERGE_W;
     if (cx == r.x1) bits |= OW_ROOF_VERGE_E;
     return bits;
+}
+
+/* (Mode 4) ow_roof_bits of a row's raised cells, 0 for a raised floor:
+ * bits[k] for cell txa + k, for every bit k of mask. Returns the cells with
+ * any. Neighbours under one roof share the lookup: an exact roof or long
+ * flat run from the cache, or a cell that is flat by itself (greenery, a
+ * factory, a low wall), whose equals all are. */
+ROM_COLD uint32_t ow_roof_row(const DoomoMap *m, int txa, int ty, uint32_t mask, uint8_t *bits)
+{
+    const DoomoCell *c;
+    uint32_t bit, some = 0, ref = 0;        /* ref: the last looked-up cell's wall, roof and floor height */
+    int cx, left = 0, right = -1, ceil = 0; /* the cells that may share its answer, its eave */
+    int base = 0;
+    if ((unsigned)ty >= m->h) {
+        for (; mask; mask >>= 1) *bits++ = 0;
+        return 0;
+    }
+    c = &m->cells[ty * m->w] + txa;
+    for (cx = txa, bit = 1; mask; cx++, c++, bits++, bit <<= 1, mask >>= 1) {
+        uint32_t key;
+        int b;
+        if (!(mask & 1)) continue;
+        if ((unsigned)cx >= m->w) { *bits = 0; continue; }
+        key = *(const uint32_t *)(const void *)c & 0xFF00FFFFu;     /* cells are word aligned */
+        if (key == ref && cx <= right && c->ceil_h == ceil) {
+            if (!base) { *bits = 0; continue; }
+            b = base;
+            if (cx == left) b |= OW_ROOF_VERGE_W;
+            if (cx == right) b |= OW_ROOF_VERGE_E;
+        } else {
+            if (!c->wall) { *bits = 0; continue; }
+            b = ow_roof_bits(m, cx, ty);
+            ref = key;
+            ceil = c->ceil_h;
+            base = b & ~(OW_ROOF_VERGE_W | OW_ROOF_VERGE_E);
+            right = -1;
+            if (!doomo_roof_wall_ok(c->wall) || ceil <= c->floor_h || doomo_roof_flat_tex(c->floor_tex) ||
+                ceil - c->floor_h < DOOMO_ROOF_MIN_H) {
+                right = m->w;               /* flat by itself: so is every equal cell */
+            } else {
+                /* only a cache entry is known to hold for its whole row;
+                 * a north-south roof's sides differ along the row */
+                const DoomoRoof *e = &roof_cache[roof_cache_hit].r;
+                if (roof_cache[roof_cache_hit].def == m->def && e->kind && e->kind != OWROOF_GABLE_Y &&
+                    (e->kind == OWROOF_GABLE_X) == (b != 0) && cx >= e->x0 && cx <= e->x1 && ty >= e->y0 &&
+                    ty <= e->y1 && doomo_roof_same(&m->cells[e->y0 * m->w + e->x0], c)) {
+                    left = e->x0;
+                    right = e->x1;
+                }
+            }
+        }
+        *bits = (uint8_t)b;
+        if (b) some |= bit;
+    }
+    return some;
 }
 
 static int roof_lvl(int lvl, int bits)

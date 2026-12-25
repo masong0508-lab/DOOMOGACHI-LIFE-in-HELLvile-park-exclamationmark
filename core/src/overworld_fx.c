@@ -311,9 +311,8 @@ void owfx_draw_world(void)
             break;
         case PT_FIREFLY:
             if (((t + p->ph) & 31) < 20) {
+                plat_rect(x - 1, y, 3, 1, p->col);
                 plat_rect(x, y, 1, 1, PAL_WHITE);
-                plat_rect(x - 1, y, 1, 1, p->col);
-                plat_rect(x + 1, y, 1, 1, p->col);
                 plat_rect(x, y - 1, 1, 1, p->col);
                 plat_rect(x, y + 1, 1, 1, p->col);
             }
@@ -430,7 +429,12 @@ static void objective_star(int x, int y, int w, int bob, const UiStyle *st)
 
 /* CL1 (clarity C1): the objective pill's text and size, worked out once a frame: the HUD band under it is where
  * the toast's lane and the region banner go, so neither ever covers the goal. */
-typedef struct ObjPill { const char *o; char buf[96]; int maxw, w, lines, ph; } ObjPill;
+typedef struct ObjPill { const char *o; const char *text; char buf[96]; uint32_t key; int maxw, w, lines, ph; } ObjPill;
+
+/* The size of the text shown last: measuring and wrapping it again on every frame was 0.4 ms on the GBA. The key
+ * covers the text, the room for it and every option its size depends on. */
+static uint32_t pill_key;
+static int16_t pill_w, pill_lines;
 
 static int objective_pill(ObjPill *g)
 {
@@ -438,15 +442,29 @@ static int objective_pill(ObjPill *g)
     g->o = ow.visit ? "Free stroll - enjoy the town!" : story_objective();
     g->maxw = plat_screen_w() - 92;
     if (!g->o || !g->o[0]) return 0;
-    doomo_snprintf(g->buf, sizeof(g->buf), "%s", g->o);
-    text_width = ui_text_width(g->buf);
-    if (text_width <= g->maxw) {
-        g->lines = 1;
-        g->w = text_width + 20;
-    } else {
-        g->lines = ui_text_wrap(0, 0, g->maxw, g->buf, 0, 0);
-        if (g->lines > 2) { fit(g->buf, g->o, sizeof(g->buf), g->maxw * 2 - 12); g->lines = 2; }
-        g->w = g->maxw + 20;
+    g->text = g->o;
+    if (strlen(g->o) >= sizeof(g->buf)) {
+        doomo_snprintf(g->buf, sizeof(g->buf), "%s", g->o);
+        g->text = g->buf;
+    }
+    g->key = ui_key_str(ui_key_int(ui_panel_key(), g->maxw), g->text);
+    if (g->key != pill_key || !pill_lines) {
+        text_width = ui_text_width(g->text);
+        if (text_width <= g->maxw) {
+            pill_lines = 1;
+            pill_w = (int16_t)(text_width + 20);
+        } else {
+            pill_lines = (int16_t)ui_text_wrap(0, 0, g->maxw, g->text, 0, 0);
+            pill_w = (int16_t)(g->maxw + 20);
+        }
+        pill_key = g->key;
+    }
+    g->lines = pill_lines;
+    g->w = pill_w;
+    if (g->lines > 2) {
+        fit(g->buf, g->o, sizeof(g->buf), g->maxw * 2 - 12);
+        g->text = g->buf;
+        g->lines = 2;
     }
     g->ph = g->lines * FONT_LINE + 5;
     return 1;
@@ -454,7 +472,7 @@ static int objective_pill(ObjPill *g)
 
 static void draw_objective(int style, const ObjPill *g)
 {
-    const char *buf = g->buf;
+    const char *buf = g->text;
     int maxw = g->maxw, w = g->w, x = 3, y = 3, lines = g->lines, bob, ph = g->ph;
     const UiStyle *st = ui_style(style);
     uint32_t t = doomo_frame_count(), key;
@@ -467,8 +485,7 @@ static void draw_objective(int style, const ObjPill *g)
          * every frame, and the bob stays out of the key. While a toast
          * covers the pill the panel would be spoiled on every frame (and
          * recaptured on a retry cycle), so then it is drawn plainly. */
-        key = ui_key_str(ui_panel_key(), buf);
-        key = ui_key_int(key, style | lines << 4 | (ow.visit != 0) << 8 | maxw << 16);
+        key = ui_key_int(g->key, style | lines << 4 | (ow.visit != 0) << 8);
         if (!plat_panel_begin(PANEL_OW_OBJECTIVE, x, y, w, ph, key)) {
             plat_panel_end();
             objective_star(x, y, w, bob, st);
@@ -490,21 +507,28 @@ static void draw_objective(int style, const ObjPill *g)
 
 static void draw_clock(int style)
 {
-    char tbuf[16], mbuf[16];
+    static char tbuf[16], mbuf[16];          /* written again only when the time, the money or an option changes */
+    static uint32_t text_key;
+    static int16_t text_w;
     int sw = plat_screen_w(), w, x, y = 3;
     const UiStyle *st = ui_style(style);
     int night = town_is_night(), use;
     uint32_t key;
     if (plat_draw_skipped()) return;
-    town_time_str(tbuf, sizeof(tbuf));
-    doomo_snprintf(mbuf, sizeof(mbuf), "H$%u", (unsigned)doomo_town.money);   /* C16: one currency name, H$ */
-    w = DOOMO_MAX(ui_text_width(tbuf), ui_text_width(mbuf) + 8) + 16;
+    key = ui_key_int(ui_panel_key(), (int)doomo_town.minute << 1 | (opt_get(OPT_CLOCK_24H) != 0));
+    key = ui_key_int(key, (int)doomo_town.money);
+    if (key != text_key || !text_w) {
+        town_time_str(tbuf, sizeof(tbuf));
+        doomo_snprintf(mbuf, sizeof(mbuf), "H$%u", (unsigned)doomo_town.money);   /* C16: one currency name, H$ */
+        text_w = (int16_t)(DOOMO_MAX(ui_text_width(tbuf), ui_text_width(mbuf) + 8) + 16);
+        text_key = key;
+    }
+    w = text_w;
     x = sw - w - 3;
     /* G7: a retained panel, unless a toast covers it (then it is spoiled on
      * every frame: draw it plainly, see draw_objective) */
     use = UI_PANELS && !ui_toast_over(x, y, w, 23);
     if (use) {
-        key = ui_key_str(ui_key_str(ui_panel_key(), tbuf), mbuf);
         key = ui_key_int(key, style | (night != 0) << 4);
         if (!plat_panel_begin(PANEL_OW_CLOCK, x, y, w, 23, key)) { plat_panel_end(); return; }
     }

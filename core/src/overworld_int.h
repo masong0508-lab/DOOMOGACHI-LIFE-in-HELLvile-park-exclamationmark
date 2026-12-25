@@ -171,6 +171,7 @@ extern OwScratch *ow_scr;
 #define ow_props (ow_scr->props)
 extern int ow_npc_count;
 extern int ow_prop_count;
+extern uint8_t ow_prop_gen;               /* changes when the props are loaded */
 /* 1 if the scratch is the overworld's (ow_scr valid). */
 int  ow_scratch_mine(void);
 /* Take the scratch for the overworld; returns 1 when it had to be

@@ -11,17 +11,15 @@
 extern const uint32_t gba_sprite_shades[];
 extern const uint8_t gba_sprite_shades_end[];
 
-const uint8_t *gba_sprite_shades_pixels(const DoomoImage *img,
-                                      const uint8_t *cm, int x, int y)
+/* The frame table of one colour state (map, night and tint), or NULL when
+ * the bank does not hold it. */
+static const uint32_t *shade_state(const uint8_t *cm)
 {
     const uint32_t *blob = gba_sprite_shades;
     const uint8_t *bytes = (const uint8_t *)blob;
     uintptr_t colour, tint_offset;
-    uint32_t frame, key, state, phases, pixels, phase, total, pad, stride;
+    uint32_t key, state, total;
     unsigned level, night = 0, tint = 0, strength = 0;
-    if (!img || !cm) return NULL;
-    frame = img->uid - DOOMO_ART_SPR_UID;
-    if (frame >= doomo_art_frame_total || img != &doomo_art_frames[frame]) return NULL;
     colour = (uintptr_t)cm - (uintptr_t)doomo_art_colormap;
     if (colour >= sizeof doomo_art_colormap || (colour & 255u)) return NULL;
     level = (unsigned)(colour >> 8);
@@ -54,7 +52,59 @@ const uint8_t *gba_sprite_shades_pixels(const DoomoImage *img,
     state = blob[4u + key];
     if (!state || (state & 3u) || state > total ||
         (uint32_t)doomo_art_frame_total * 4u > total - state) return NULL;
-    phases = ((const uint32_t *)(bytes + state))[frame];
+    return (const uint32_t *)(const void *)(bytes + state);
+}
+
+/* The last two states asked for: a frame's props use one or two (the
+ * day's light level and the fullbright one), and working a state out
+ * costs more than drawing a small prop. */
+typedef struct ShadeMemo {
+    const uint8_t *cm, *night_map, *tint_map;
+    const uint32_t *frames;
+    uint8_t night, tint_level, luts, ok;
+} ShadeMemo;
+static ShadeMemo shade_memo[2];
+static uint8_t shade_last;
+
+static const uint32_t *shade_frames(const uint8_t *cm)
+{
+    const uint8_t luts = owf.luts != NULL;
+    ShadeMemo *m = &shade_memo[shade_last];
+    int i;
+    for (i = 0; i < 2; i++) {
+        if (m->ok && m->cm == cm && m->luts == luts &&
+            (!luts || (m->night == (uint8_t)owf.night && m->tint_level == (uint8_t)owf.tint_level &&
+                       m->night_map == owf.night_map && m->tint_map == owf.tint_map))) return m->frames;
+        shade_last ^= 1u;
+        m = &shade_memo[shade_last];
+    }
+    /* neither: the older one goes */
+    shade_last ^= 1u;
+    m = &shade_memo[shade_last];
+    m->cm = cm;
+    m->luts = luts;
+    m->night = (uint8_t)owf.night;
+    m->tint_level = (uint8_t)owf.tint_level;
+    m->night_map = owf.night_map;
+    m->tint_map = owf.tint_map;
+    m->frames = shade_state(cm);
+    m->ok = 1;
+    return m->frames;
+}
+
+const uint8_t *gba_sprite_shades_pixels(const DoomoImage *img,
+                                      const uint8_t *cm, int x, int y)
+{
+    const uint8_t *bytes = (const uint8_t *)gba_sprite_shades;
+    const uint32_t *frames;
+    uint32_t frame, phases, pixels, phase, total, pad, stride;
+    if (!img || !cm) return NULL;
+    frame = img->uid - DOOMO_ART_SPR_UID;
+    if (frame >= doomo_art_frame_total || img != &doomo_art_frames[frame]) return NULL;
+    frames = shade_frames(cm);
+    if (!frames) return NULL;
+    total = gba_sprite_shades[1];
+    phases = frames[frame];
     if (!phases || (phases & 3u) || phases > total || 64u > total - phases) return NULL;
     phase = (((uint32_t)y & 3u) << 2) | ((uint32_t)x & 3u);
     pad = (uint32_t)x & 3u;

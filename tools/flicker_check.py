@@ -161,12 +161,25 @@ def is_shift(a, ax, ay, b, bx, by, size):
     n = int(np.count_nonzero(changed))
     if n == 0:
         return True
+    # A block at the sprite's edge holds little of it, and the ground it uncovers matches nothing:
+    # with 40 to 60% matched, the 16-pixel window around the block decides, by the same move and the
+    # same 60%. A sprite that vanished matches neither (it is its own pixels that are missing).
+    p = size // 2
+    wide = (0 <= bx - p and bx + size + p <= b.shape[1] and 0 <= by - p and by + size + p <= b.shape[0] and
+            m <= ax - p and ax + size + p + m <= w and m <= ay - p and ay + size + p + m <= h)
     for dy in range(-m, m + 1):
         for dx in range(-m, m + 1):
             if (dx or dy) and 0 <= ax + dx and ax + dx + size <= w and 0 <= ay + dy and ay + dy + size <= h:
                 moved = a[ay + dy:ay + dy + size, ax + dx:ax + dx + size]
-                if int(np.count_nonzero((moved == got) & changed)) * 10 >= n * 6:
+                hit = int(np.count_nonzero((moved == got) & changed))
+                if hit * 10 >= n * 6:
                     return True
+                if wide and hit * 10 >= n * 4:
+                    got2 = b[by - p:by + size + p, bx - p:bx + size + p]
+                    chg2 = got2 != a[ay - p:ay + size + p, ax - p:ax + size + p]
+                    mov2 = a[ay + dy - p:ay + dy + size + p, ax + dx - p:ax + dx + size + p]
+                    if int(np.count_nonzero((mov2 == got2) & chg2)) * 10 >= int(np.count_nonzero(chg2)) * 6:
+                        return True
     return False
 
 

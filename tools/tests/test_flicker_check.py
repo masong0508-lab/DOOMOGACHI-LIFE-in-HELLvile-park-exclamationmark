@@ -91,6 +91,15 @@ def main():
     good &= case('bob peak with --fail-jitter', 1,
                  [frame(t, [(60, 60 - (t == 12), (255, 0, 0), always)], world=FLAT) for t in range(n)],
                  '--fail-jitter')
+    # The same peak over a textured ground: the uncovered ground at the edges is no blink.
+    for ox in range(8):
+        good &= case('bob peak over texture %d' % ox, 0,
+                     [frame(t, [(60 + ox, 60 + ox - (t == 12), (255, 0, 0), always)]) for t in range(n)])
+    # A sprite that vanishes right beside a bobbing one, in the same frame, is still a blink.
+    for ox in range(8):
+        good &= case('drop beside a bob %d' % ox, 1,
+                     [frame(t, [(60 + ox, 60 - (t == 12), (255, 0, 0), always),
+                                (70 + ox, 60, (0, 0, 255), lambda t: t != 12)]) for t in range(n)])
     # Three frames away is not a blink (a short animation or a walker), only one or two.
     good &= case('three-frame gap', 0, [frame(t, [(60, 60, (255, 0, 0), lambda t: t not in (12, 13, 14))])
                                         for t in range(n)])

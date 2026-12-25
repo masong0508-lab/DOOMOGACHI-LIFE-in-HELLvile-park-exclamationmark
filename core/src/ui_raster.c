@@ -985,13 +985,50 @@ void ui_drop_shadow(int x, int y, int w, int h, int r)
     rr_bands(x, y, w, h, r, band_shade, 9);
 }
 
+/* The strips of the last few shadows, relative to the shadow's corner. A box that stays up asks for the same shape
+ * on every frame, and finding its strips cost the GBA more than shading them (0.6 ms a pop-up). Only shapes wholly
+ * inside the screen's rows and under 256 pixels are kept; a longer list than fits is worked out each time.
+ * Not on the PS1: its CPU does not need it, and its program has no room to spare (docs/PS1.md). */
+#if defined(DOOMO_PLATFORM_PS1)
+#define SHADOW_MEMO 0
+#else
+#define SHADOW_MEMO 1
+#endif
+#if SHADOW_MEMO
+#define SHM_STRIPS 20
+#define SHM_N 3
+typedef struct ShadowMemo {
+    int16_t w, h, dx, dy, ow, oh;            /* the shadow's size, the box's place in it and size */
+    uint8_t r, orr, n, have;
+    struct { uint8_t x, y, w, h; } s[SHM_STRIPS];
+} ShadowMemo;
+static ShadowMemo shadow_memo[SHM_N];
+static uint8_t shadow_memo_next;
+
+static void shadow_strip(int x, int y, int w, int h, int level, int sx, int sy, ShadowMemo *rec)
+{
+    ui_shade(x, y, w, h, level);
+    if (!rec || w <= 0) return;
+    if (rec->n < SHM_STRIPS) {
+        rec->s[rec->n].x = (uint8_t)(x - sx);
+        rec->s[rec->n].y = (uint8_t)(y - sy);
+        rec->s[rec->n].w = (uint8_t)w;
+        rec->s[rec->n].h = (uint8_t)h;
+    }
+    if (rec->n < 255) rec->n++;
+}
+#else
+typedef struct ShadowMemo ShadowMemo;
+#define shadow_strip(x, y, w, h, level, sx, sy, rec) ((void)(rec), ui_shade(x, y, w, h, level))
+#endif
+
 /* The drop shadow (sx, sy, w, h, r) minus the part that the opaque rounded
  * rect (ox, oy, ow, oh, orr) - drawn by the caller right afterwards - will
  * cover anyway: the same picture for a fraction of the shading work. The
  * rows are walked in bands: inside the straight parts of both shapes
  * every row is the same. */
 static void shade_minus(int sx, int sy, int w, int h, int r, int level,
-                        int ox, int oy, int ow, int oh, int orr)
+                        int ox, int oy, int ow, int oh, int orr, ShadowMemo *rec)
 {
     int i, end, sh = plat_screen_h();
     int band_y = 0, band_n = 0, bn = 0, ba[2] = { 0, 0 }, bb[2] = { 0, 0 };
@@ -1027,7 +1064,7 @@ static void shade_minus(int sx, int sy, int w, int h, int r, int level,
             band_n += len;
         } else {
             for (k = 0; k < bn; k++)
-                ui_shade(ba[k], band_y, bb[k] - ba[k] + 1, band_n, level);
+                shadow_strip(ba[k], band_y, bb[k] - ba[k] + 1, band_n, level, sx, sy, rec);
             bn = n; band_y = y; band_n = len;
             for (k = 0; k < n; k++) { ba[k] = a2[k]; bb[k] = b2[k]; }
         }
@@ -1035,19 +1072,42 @@ static void shade_minus(int sx, int sy, int w, int h, int r, int level,
     }
     {
         int k;
-        for (k = 0; k < bn; k++) ui_shade(ba[k], band_y, bb[k] - ba[k] + 1, band_n, level);
+        for (k = 0; k < bn; k++) shadow_strip(ba[k], band_y, bb[k] - ba[k] + 1, band_n, level, sx, sy, rec);
     }
 }
 
 void ui_drop_shadow_under(int sx, int sy, int w, int h, int r,
                           int ox, int oy, int ow, int oh, int orr)
 {
-    shade_minus(sx, sy, w, h, r, 9, ox, oy, ow, oh, orr);
+#if SHADOW_MEMO
+    ShadowMemo *m = NULL;
+    int i, k;
+    if (plat_draw_skipped()) return;
+    if (sy >= 0 && sy + h <= plat_screen_h() && w > 0 && w < 256 && h > 0 && (unsigned)r < 256 &&
+        (unsigned)orr < 256) {
+        for (i = 0; i < SHM_N; i++) {
+            m = &shadow_memo[i];
+            if (!m->have || m->w != w || m->h != h || m->r != r || m->orr != orr || m->dx != ox - sx ||
+                m->dy != oy - sy || m->ow != ow || m->oh != oh) continue;
+            for (k = 0; k < m->n; k++) ui_shade(sx + m->s[k].x, sy + m->s[k].y, m->s[k].w, m->s[k].h, 9);
+            return;
+        }
+        m = &shadow_memo[shadow_memo_next];
+        shadow_memo_next = (uint8_t)(shadow_memo_next + 1 < SHM_N ? shadow_memo_next + 1 : 0);
+        m->w = (int16_t)w; m->h = (int16_t)h; m->dx = (int16_t)(ox - sx); m->dy = (int16_t)(oy - sy);
+        m->ow = (int16_t)ow; m->oh = (int16_t)oh; m->r = (uint8_t)r; m->orr = (uint8_t)orr;
+        m->n = m->have = 0;
+    }
+    shade_minus(sx, sy, w, h, r, 9, ox, oy, ow, oh, orr, m);
+    if (m) m->have = m->n <= SHM_STRIPS;
+#else
+    shade_minus(sx, sy, w, h, r, 9, ox, oy, ow, oh, orr, NULL);
+#endif
 }
 
 void ui_shade_screen_under(int level, int ox, int oy, int ow, int oh, int orr)
 {
-    shade_minus(0, 0, plat_screen_w(), plat_screen_h(), 0, level, ox, oy, ow, oh, orr);
+    shade_minus(0, 0, plat_screen_w(), plat_screen_h(), 0, level, ox, oy, ow, oh, orr, NULL);
 }
 
 /* ====================================================================== */

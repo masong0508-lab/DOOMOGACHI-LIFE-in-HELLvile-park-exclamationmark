@@ -45,6 +45,8 @@ extern uint32_t gba_work_now(void);                         /* main.c */
 #define PATIENCE_BIG 15                     /* ... before one dear slice (over CHEAP_CYC) is */
 #define CHEAP_CYC   90000u
 #define NCLS        PORTRAIT_SLICE_CLASSES
+#define IDLE_MIN_CYC    26000u              /* choosing a slice costs up to ~1.1 ms (three cache searches): with less idle
+                                             * time than that, or a frame that is already late, do not even look */
 #define WELD_MIN_CYC    50000u              /* (S2-9) a weapon pass is worth starting with 3 ms of idle time */
 #define WELD_MARGIN_CYC 25000u              /* ... and stops looking for work 1.5 ms before the vblank (it looks at
                                              * the clock every ~1 ms of work, and a row is up to 0.5 ms) */
@@ -142,7 +144,9 @@ void gba_pslice_idle(uint32_t target)
     in_idle = 1;
     if (portrait_idle_next && portrait_idle_run)
         for (n = 0; n < 24; n++) {
-            int cls = portrait_idle_next();
+            int cls;
+            if (cycles_until(target) < IDLE_MIN_CYC) break;
+            cls = portrait_idle_next();
             if (cls < 0) break;
             if (est(cls) > cycles_until(target)) break;
             portrait_idle_run();            /* calls plat_portrait_slice_ok / _done: timed and learned */

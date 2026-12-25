@@ -250,3 +250,8 @@ targets, walker) is already a stable insertion sort.
   (`fill_band` in ARM assembly, `terrain` in the IWRAM UI overlay with its rare parts in ROM, `ground_piece`, ground
   cells by the lens's width; GBA only except the split of `terrain`), `sequel/slice/park_shadow.inc` (shadow patches
   grouped by roof, every port). GBA IWRAM overlay slot 12,216 bytes: the main stack is 176 bytes over its limit.
+* 2026-12-25 (Claude, first game's GBA park speed, GBA.md "Park speed"): shared files touched: `core/src/overworld.c`
+  (`ow_near_props`, `player_near`), `overworld_npc.c` / `overworld_int.h` (`ow_prop_gen`: bump it if props ever move or
+  reload), `overworld_fx.c` (goal pill and clock text kept), `ui_raster.c` (`ShadowMemo`, off on the PS1); GBA:
+  `overworld.c`, `ow_tiles.c`, `pslice.c`, `sprite_shades.c`, `viewhold.c`. New code that writes to the Mode 4 page gaps
+  (0x06009600, 0x06013600) must call `view_hold_drop()` first. GBA EWRAM: 972 bytes free. PS1: about 1.2 KB over the gate.

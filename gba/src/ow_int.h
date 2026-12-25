@@ -176,5 +176,6 @@ const DoomoCell *ow_cell(const DoomoMap *m, int tx, int ty);
 #define OW_ROOF_SHADE   3
 #define OW_ROOF_TRIM    8
 int ow_roof_bits(const DoomoMap *m, int cx, int cy) ROM_CALL;
+uint32_t ow_roof_row(const DoomoMap *m, int txa, int ty, uint32_t mask, uint8_t *bits) ROM_CALL;
 
 #endif

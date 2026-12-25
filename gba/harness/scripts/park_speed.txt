@@ -1,0 +1,46 @@
+# The first game's town on foot, at the places that were slowest before
+# December 25 2026 (docs/GBA.md "Park speed"): the park at night by the
+# spawn point and by the Unity Stage, and the invaded map; standing with a
+# pop-up on, then walking. expect-scene: a talk or a fight would measure
+# something else. The gates are drawn frames per second.
+wait 70
+seed 4242
+scene STORY 219
+wait 60
+hold DOWN 60
+wait 30
+fps start
+wait 90
+expect-fps 28.5 invaded, standing
+fps start
+hold DOWN 30
+hold LEFT 30
+hold UP 30
+hold RIGHT 30
+expect-fps 28.5 invaded, walking
+expect-scene STORY
+seed 4242
+scene STORY 255
+wait 90
+fps start
+wait 90
+expect-fps 28.5 night, standing
+fps start
+hold DOWN 30
+hold LEFT 30
+hold UP 30
+hold RIGHT 30
+expect-fps 28.5 night, walking
+expect-scene STORY
+hold RIGHT 60
+wait 30
+fps start
+wait 90
+expect-fps 28.5 night stage, standing
+fps start
+hold DOWN 20
+hold UP 20
+hold LEFT 20
+hold RIGHT 20
+expect-fps 28.5 night stage, walking
+expect-scene STORY

@@ -125,6 +125,7 @@ static volatile uint32_t *vh_row(int r, int stride)
 void view_hold_drop(void)
 {
     vh_ok = 0;
+    ow_vram_mine = 0;                          /* nor are the overworld's tile copies (overworld.c) */
 }
 
 #if defined(ENGINE_TEST)

@@ -17,6 +17,7 @@
 /* ow_npcs / ow_props live in the scene scratch (overworld_int.h) */
 int ow_npc_count;
 int ow_prop_count;
+uint8_t ow_prop_gen = 1;                  /* 0: no list was ever made (OwNearHead starts zeroed) */
 
 static DoomoRng nrng;
 static struct { uint8_t x, y, n; } secrets[8];
@@ -104,6 +105,7 @@ void ownpc_load_props(void)
 {
     const DoomoMapDef *d = doomo_map.def;
     int i, x, y;
+    ow_prop_gen++;
     ow_prop_count = 0;
     nsecrets = 0;
     memset(nest_at, 0, sizeof(nest_at));

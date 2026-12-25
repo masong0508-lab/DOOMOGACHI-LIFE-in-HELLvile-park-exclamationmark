@@ -3604,6 +3604,56 @@ the first window includes the harness's town setup):
   the native panel tests) saved only 0.5 ms (25.8 fps) and was not kept. The banner wants a cheaper call path for
   narrow rects and shading, or a plate of OBJs (a G-area pass).
 
+### Park speed: the first game's town on foot (2026-12-25)
+
+The story town drew 22 to 28 frames a second at its busy places. It now
+holds 29.5 to 30 in mGBA, with the same pictures. Drawn frames a second,
+standing / walking (`make -C gba test-park-speed` gates all six at 28.5):
+
+| place | before | after |
+|---|---|---|
+| park, night, by the spawn point | 25.1 / 22.0 | 29.8 / 28.8 |
+| park, night, by the Unity Stage | 26.5 / 21.2 | 30.0 / 30.0 |
+| invaded map, south | 25.7 / 24.0 | 29.7 / 29.6 |
+
+What was slow, largest first:
+
+* **Roofs.** A roof wider than 12 cells (the Unity Stage) was measured
+  again many times a frame, up to 5.9 ms. `roof_find` (`ow_tiles.c`) now
+  keeps the whole row in its cache, and `ow_roof_row` answers a row of
+  cells in one call.
+* **Two tiles that evicted each other.** Each was rebuilt on every frame
+  (2.5 ms) while most of the tile cache was empty. When all four places a
+  tile may take are in use this frame, `lit_cached` now takes the oldest
+  place anywhere.
+* **Tile copies in VRAM** stay from frame to frame. Whoever else writes to
+  the two page gaps calls `view_hold_drop()`, which ends them
+  (`ow_vram_mine`).
+* **Tile lookups.** `ow_draw_m4` keeps the frame's tiles in a 32-entry
+  table on its stack.
+* **Props.** What is drawn, what A would read and what blocks a step used
+  to scan all 256 props. Each now scans a short list near the player
+  (`ow_near_props`, shared by every port).
+* **HUD and pop-ups.** The goal's layout and the clock's text are kept
+  until they change. A pop-up's shadow shape is remembered (not on the
+  PS1, whose program has no room).
+* **Late frames** no longer start a portrait slice in time they do not
+  have (`IDLE_MIN_CYC`, `pslice.c`).
+
+Checked with `vhash-seq` against the old ROM: 2,088 park frames, day,
+night and invaded, are the same. Across scene changes five frames differ,
+for one reason each: the fight HUD's face is drawn in time slices, and the
+goal arrow's flash counts drawn frames.
+
+The flicker test then flagged a balloon in the invaded town. It bobs one
+pixel for one frame, in both ROMs (240 ticks identical); at the balloon's
+edge the detector took that for a blink. `tools/flicker_check.py` now looks
+at a wider window for such edge squares, with test cases for the bob and for
+a sprite that vanishes beside one (still a failure).
+
+Still slower: the moment a talk opens (one frame of about 85 ms) and the
+load into a fight (0.4 s). Both are as before.
+
 ### Combat detail (SP8; G7's "3D: Faster / Better")
 
 > **Historical implementation notes:** the G-C1 governor description and
