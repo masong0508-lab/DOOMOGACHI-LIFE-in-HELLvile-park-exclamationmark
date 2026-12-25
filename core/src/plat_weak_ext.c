@@ -116,6 +116,9 @@ WEAK int plat_beam_rows(int ax, int ay, int tx, int ty, int hw0, int hw1, uint8_
     return 0;
 }
 
+#if !defined(DOOMO_PLATFORM_PS1)
+WEAK int plat_rows_down(int x, int y, int w, int h) { (void)x; (void)y; (void)w; (void)h; return 0; }
+#endif
 WEAK int plat_keep_rows(int op, int rows)
 {
     (void)op; (void)rows;

@@ -493,9 +493,11 @@ int story_side2_gate(const StorySideRow *rows, int sid, const uint8_t *side2,
     if (r->requires && (r->requires - 1 >= STORY_SIDE2_ROWS || side2_bits(side2, r->requires - 1) != 3)) return 0;
     if (r->chain >= 'A' && r->chain <= 'Z') {
         if (r->step > 1) {
+            const StorySideRow *q = rows;
+            const int chain = r->chain, step = r->step - 1;
             int prev = -1;
-            for (i = 0; i < STORY_SIDE2_ROWS; i++)
-                if (rows[i].kind && rows[i].chain == r->chain && rows[i].step == r->step - 1) { prev = i; break; }
+            for (i = 0; i < STORY_SIDE2_ROWS; i++, q++)
+                if (q->chain == chain && q->step == step && q->kind) { prev = i; break; }
             if (prev < 0 || side2_bits(side2, prev) != 3) return 0;
             /* (S4) grafts are exempt; (S5) so is the post-game: Chapter 5
              * has no chapters left to space the parts out (chains L, U and
@@ -517,14 +519,22 @@ int story_side2_gate(const StorySideRow *rows, int sid, const uint8_t *side2,
 int story_side2_available(int sid)
 {
     const DoomoResident *g;
-    int ch = chapter_now(), ep41;
+    const uint8_t *side2;
+    int ch, ep41;
     if (sid < 0 || sid >= STORY_SIDE2_ROWS || !doomo_side_rows[sid].kind) return 0;
+    /* the gate's two cheapest questions first: a map's cast asks all the
+     * rows, and most are over or belong to another chapter */
+    side2 = story_stry()->side2;
+    if (side2_bits(side2, sid) != 0) return 0;
+    ch = chapter_now();
+    if (ch < doomo_side_rows[sid].ch_lo || ch > doomo_side_rows[sid].ch_hi) return 0;
     g = town_res(doomo_side_rows[sid].giver);
     if (!g || g->status != RES_ALIVE) return 0;
     /* (S4) after=: the episode the mission follows from is done */
     if (doomo_side_rows[sid].tag && !story_episode_done(doomo_side_rows[sid].tag)) return 0;
-    ep41 = story_episode_order(story_beat()) >= story_episode_order(BEAT_EP4_1);
-    return story_side2_gate(doomo_side_rows, sid, story_stry()->side2, ch, ep41, chain_done_ch);
+    /* only a chain's third part and later ask for Episode 4-1 */
+    ep41 = doomo_side_rows[sid].step >= 3 && story_episode_order(story_beat()) >= story_episode_order(BEAT_EP4_1);
+    return story_side2_gate(doomo_side_rows, sid, side2, ch, ep41, chain_done_ch);
 }
 
 /* Where a mission's giver stands: Hillvile givers are on the invaded town
@@ -1104,7 +1114,7 @@ void side_callback(int cb, int choice)
         break;
     }
     case CB_LIFE_HOUSEHOLD: vm_set_var(0, life_family_count()); break;
-    case CB_LIFE_KIDS: { LifeEndingFacts f; life_ending_facts(&f); vm_set_var(0, f.kids); break; }
+    case CB_LIFE_KIDS: vm_set_var(0, life_kids_count()); break;
     case CB_LIFE_PARTNER: vm_set_var(0, life_player_partner()); break;
     case CB_LIFE_EVENT: vm_set_var(0, life_event_fire(choice)); break;   /* LS3 */
     case CB_LIFE_HELP: vm_set_var(0, family_help_call(choice)); break;   /* LS4b */

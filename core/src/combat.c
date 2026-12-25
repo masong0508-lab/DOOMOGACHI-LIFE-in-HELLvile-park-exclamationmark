@@ -273,10 +273,11 @@ static int count_secret_regions(void)
     uint16_t *stack = flood_stack;
     uint8_t seen[DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H / 8];
     int n = 0, i, w = doomo_map.w, total = doomo_map.w * doomo_map.h;
+    const DoomoCell *cell = doomo_map.cells;
     memset(seen, 0, sizeof(seen));
-    for (i = 0; i < total; i++) {
+    for (i = 0; i < total; i++, cell++) {
         int sp = 0;
-        if (!(doomo_map.cells[i].flags & CELL_SECRET) || (seen[i >> 3] & (1 << (i & 7)))) continue;
+        if (!(cell->flags & CELL_SECRET) || (seen[i >> 3] & (1 << (i & 7)))) continue;
         n++;
         stack[sp++] = (uint16_t)i;
         seen[i >> 3] |= (uint8_t)(1 << (i & 7));
@@ -356,6 +357,7 @@ void combat_start_at(int map_id, int goal, int cx, int cy, int angle)
     ext = map_ext_of(d);
 #endif
     density = opt_get(OPT_DEMON_DENSITY);
+    actor_bulk(1);
     if (d && d->things) {
         for (i = 0; i < d->thing_count; i++) {
             const DoomoThing *t = &d->things[i];
@@ -396,6 +398,7 @@ void combat_start_at(int map_id, int goal, int cx, int cy, int angle)
 #endif
         }
     }
+    actor_bulk(0);
 #if LV_HAS_NEW
     if (ext && ext->tflags2) lv_collect_begin(map_id, ext);
 #endif

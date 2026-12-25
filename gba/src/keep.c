@@ -58,3 +58,20 @@ int plat_keep_rows(int op, int rows)
         return 0;
     }
 }
+
+/* plat_ext.h: a row copied down (the concert's curtain: folds of 1 to 3 columns, 160 rows tall, a byte store in
+ * video memory each). An odd edge column goes through plat_rect, in the colour the row has there. */
+int plat_rows_down(int x, int y, int w, int h)
+{
+    uint16_t *row;
+    int i;
+    if (gba_nodraw != 0 || (gba_back != (uint16_t *)VRAM_PAGE0 && gba_back != (uint16_t *)VRAM_PAGE1)) return 0;
+    if (w <= 0) return 1;
+    row = gba_back + y * (SCREEN_W / 2);
+    if (x & 1) { plat_rect(x, y, 1, h, (uint8_t)(row[x >> 1] >> 8)); x++; w--; }
+    if (w & 1) { w--; plat_rect(x + w, y, 1, h, (uint8_t)row[(x + w) >> 1]); }
+    if (!w) return 1;
+    row += x >> 1;
+    for (i = 1; i < h; i++) dma3_copy16(row + i * (SCREEN_W / 2), row, (uint32_t)w >> 1);
+    return 1;
+}

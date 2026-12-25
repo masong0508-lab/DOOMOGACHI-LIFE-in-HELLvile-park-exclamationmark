@@ -3651,8 +3651,34 @@ edge the detector took that for a blink. `tools/flicker_check.py` now looks
 at a wider window for such edge squares, with test cases for the bob and for
 a sprite that vanishes beside one (still a failure).
 
-Still slower: the moment a talk opens (one frame of about 85 ms) and the
-load into a fight (0.4 s). Both are as before.
+### Park hitches: fights, talks and the curtain (2026-12-25)
+
+The three slow moments left after the park pass. Same pictures (checked
+with the timing-free build, `PSLICE_DET=1`: 1,134 frames of concerts,
+talks and a fight's start, none different).
+
+| moment | before | after |
+|---|---|---|
+| a street fight starts (the session's first, with its control card) | 401 ms | about 268 ms |
+| a talk opens (its longest frame) | 83 ms | about 65 ms |
+| the concert's curtain opens (about 1.3 s) | 21.3 fps | 25.7 fps |
+
+* **Fights set the map up twice**: once for the scene and once for the
+  encounter. `combat_scene_encounter` is now called before `scene_push`
+  and the scene opens as that encounter. Also, a map with more props than
+  the 128 actor slots walked the full table up to three times a prop
+  (`actor_bulk`), and dropping the far props measured every distance
+  again for each one.
+* **Talks** refresh the map's cast. That asked for the island's mean
+  happiness twice, over 1,000 ids (`life_ending_facts` now walks the
+  slots), and worked out the story position for each of 118 side missions
+  before the cheap questions.
+* **The curtain**: its folds are drawn for two rows and copied down
+  (`plat_rows_down`, `keep.c`). Singers and fans who stand whole behind it
+  are not drawn. The playbill's spotlight lay under the bill at 240 x 160.
+
+Still short: the curtain's opening is not 30. The first frame of the
+opening is 88 ms and pressing Start is 97 ms.
 
 ### Combat detail (SP8; G7's "3D: Faster / Better")
 

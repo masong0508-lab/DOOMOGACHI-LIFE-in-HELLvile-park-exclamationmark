@@ -1136,13 +1136,25 @@ void concert_draw_stage(const StageView *v, const StageLayout *L)
 /* performers                                                               */
 static const DoomoResident *res_of(int id) { return town_res(id); }
 
+/* The columns the curtain leaves open. It is drawn last and covers its two sides from top to bottom, so somebody
+ * who stands whole behind it is not drawn; the picture is still asked for (the cache keeps it for when it shows). */
+static int16_t open_l, open_r;
+static int curtain_w(const StageView *v, const StageLayout *L) { return L->w / 2 * v->curtain / 256; }
+static void curtain_open(const StageView *v, const StageLayout *L)
+{
+    open_l = (int16_t)curtain_w(v, L);
+    open_r = (int16_t)(L->w - open_l);
+}
+
 static void chibi(int id, int x, int feet, int scale, int dir, int flags, uint8_t c)
 {
     const DoomoImage *img;
     if (id < 0 || !res_of(id)) return;
     img = bodyspr_image(id, dir, 0);
     if (!img) return;
-    plat_image(x - img->w * scale / 2, feet - img->h * scale, img, scale, flags, c);
+    x -= img->w * scale / 2;
+    if (x + img->w * scale <= open_l || x >= open_r) return;
+    plat_image(x, feet - img->h * scale, img, scale, flags, c);
 }
 
 static void mic_stand(int x, int feet, int top, uint8_t c)
@@ -1473,6 +1485,7 @@ void concert_draw_performers(const StageView *v, const StageLayout *L)
     const ConcertGenre *g = &concert_genres[v->genre];
     int i, lead = c->ids[0], cx = L->w / 2, feet = L->floor_y + (L->big ? 12 : 9);
     uint8_t steel = PAL_RAMP(RAMP_STEEL, 3);
+    curtain_open(v, L);
     if (c->mode == CMODE_CHOIR) {
         ChoirDims d;
         choir_dims(v, L, &d);
@@ -1578,6 +1591,7 @@ void concert_draw_crowd(const StageView *v, const StageLayout *L)
     uint8_t sil = v->stage == STAGE_HELLFIRE ? PAL_RAMP(RAMP_BLOOD, 0) : PAL_RAMP(RAMP_VAPE, 0);
     if (back < 0) back = 0;
     if (amp > 1 && hype < 30) amp--;
+    curtain_open(v, L);
     /* big screens: a middle row of silhouettes further back in the house */
     if (L->big && back > 2) {
         for (i = 0; i < back; i++) {
@@ -1704,9 +1718,13 @@ void concert_draw_fx(const StageView *v, const StageLayout *L)
  * with y0 = 0 only; the held intro repaints a strip further down) */
 void concert_draw_curtain_rows(const StageView *v, const StageLayout *L, int y0, int y1)
 {
-    int half = L->w / 2, cw = half * v->curtain / 256, i, x, h = y1 - y0;
+    int cw = curtain_w(v, L), i, x, h = y1 - y0, down;
     uint8_t c0 = PAL_PAINT(PAINT_CHERRY, 0), c1 = PAL_PAINT(PAINT_CHERRY, 1), c2 = PAL_PAINT(PAINT_CHERRY, 2);
     if (cw <= 0 || h <= 0) return;
+    /* every row of the folds is the same: where the platform copies rows
+     * down, two are drawn and the rest are copies of them */
+    down = h > 8 && plat_rows_down(0, y0, 0, 0);
+    if (down) h = 2;
     for (i = 0; i < 2; i++) {
         int x0 = i ? L->w - cw : 0;
         plat_rect(x0, y0, cw, h, c1);
@@ -1716,6 +1734,7 @@ void concert_draw_curtain_rows(const StageView *v, const StageLayout *L, int y0,
             plat_rect(fx + 6, y0, 1, h, c2);
         }
         plat_rect(i ? L->w - cw : cw - 2, y0, 2, h, c0);
+        if (down) (void)plat_rows_down(x0, y0, cw, y1 - y0);
     }
     if (y0 > 0) return;
     /* valance + gold fringe */

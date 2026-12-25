@@ -259,6 +259,7 @@ int actor_solid_candidates(uint8_t *near, fix16 x, fix16 y, int radius, int omit
 /* Native hit-check instrumentation; no production counter. */
 unsigned actor_solid_rebuilds(void);
 int  actor_alloc(int effect);                    /* -1 if full */
+void actor_bulk(int on);                         /* round a level's setup: only allocations, no slot is given back */
 int  actor_spawn_thing(const DoomoThing *t, int appear);
 int  actor_spawn_demon(int type, fix16 x, fix16 y, int appear, int tflags, int arg);
 void actors_tick(void);
@@ -410,6 +411,8 @@ static inline int combat_view_draw(const DoomoView3D *v, int still, uint32_t sal
 }
 /* tests: the next story fight (SCENE_COMBAT | COMBAT_ARG_CARD) shows its card again, as after power-on */
 void combat_scene_card_reset(void);
+/* The next SCENE_COMBAT opens as an encounter at this cell (call it just before scene_push): the map is then set
+ * up once, not once for the scene and once more for the encounter. */
 void combat_scene_encounter(int cx, int cy, int pack);
 
 /* (perf, X5) the billboard cull + nearest-first order of combat_build_view: the AF_USED actors in front of the eye

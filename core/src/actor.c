@@ -582,10 +582,21 @@ void actors_clear(void)
 #endif
 }
 
+/* While a level is set up slots are only taken, so the next free one is
+ * never below the last, and once the table is full it stays full: a big
+ * map's 200 props would otherwise walk all the slots up to three times each. */
+static uint8_t bulk_on, bulk_from, bulk_full;
+void actor_bulk(int on)
+{
+    bulk_on = (uint8_t)on;
+    bulk_from = bulk_full = 0;
+}
+
 int actor_alloc(int effect)
 {
     int i, oldest = -1, oldest_t = -1;
-    for (i = 0; i < ACTOR_MAX; i++)
+    if (bulk_full) return -1;
+    for (i = bulk_from; i < ACTOR_MAX; i++)
         if (!(doomo_actors[i].flags & AF_USED)) {
             /* A caller can retire a slot directly by clearing its flags. */
             if (doomo_actors[i].type >= THING_HEALTH_SMALL && doomo_actors[i].type <= THING_CANDY &&
@@ -601,6 +612,7 @@ int actor_alloc(int effect)
             ai_los[i] = 0;
             if (doomo_player.lock_target == i) doomo_player.lock_target = -1;
             if (i == actor_end) actor_end++;
+            if (bulk_on) bulk_from = (uint8_t)(i + 1);
             return i;
         }
     /* full: recycle the oldest effect / gib (never for important actors
@@ -616,6 +628,7 @@ int actor_alloc(int effect)
         /* last resort: the oldest corpse */
         for (i = 0; i < ACTOR_MAX; i++)
             if (doomo_actors[i].flags & AF_CORPSE) { oldest = i; corpse_count--; break; }
+        if (oldest < 0) bulk_full = bulk_on;
     }
     if (oldest < 0) return -1;
 #if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)

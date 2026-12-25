@@ -255,3 +255,7 @@ targets, walker) is already a stable insertion sort.
   reload), `overworld_fx.c` (goal pill and clock text kept), `ui_raster.c` (`ShadowMemo`, off on the PS1); GBA:
   `overworld.c`, `ow_tiles.c`, `pslice.c`, `sprite_shades.c`, `viewhold.c`. New code that writes to the Mode 4 page gaps
   (0x06009600, 0x06013600) must call `view_hold_drop()` first. GBA EWRAM: 972 bytes free. PS1: about 1.2 KB over the gate.
+* 2026-12-25 (Claude, GBA.md "Park hitches"): shared files: `combat_scene.c`, `story.c` (call `combat_scene_encounter`
+  BEFORE `scene_push(&SCENE_COMBAT)`: it now arms the next entry), `actor.c` (`actor_bulk` round a level's setup only),
+  `combat.c`, `map.c`, `family.c` (`life_kids_count`), `story_side.c`, `concert_gfx.c`, `concert_scene.c`,
+  `plat_ext.h` (`plat_rows_down`, weak default 0), GBA `keep.c`.

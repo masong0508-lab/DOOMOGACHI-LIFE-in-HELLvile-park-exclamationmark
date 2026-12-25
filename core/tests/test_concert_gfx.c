@@ -129,6 +129,45 @@ TEST(concert_stage_frames_match_the_golden)
     CHECK(n == 2 * MUSIC_COUNT * 6 * 3 || bad);
 }
 
+/* Somebody who stands whole behind the curtain is not drawn: the picture under a curtain is the one of the show with
+ * no curtain and the curtain put over it, at every width, for every genre, both resolutions. */
+TEST(concert_curtain_hides_exactly_what_it_covers)
+{
+    static ConcertCast cast;
+    static uint8_t want[320 * 240];
+    int res, g, k, cur, bad = 0;
+    town_new(TOWN_FREEPLAY, 777, TOWN_POP_PREMADE);
+    sim_init();
+    for (res = 0; res < 2; res++) {
+        int w = res ? 320 : 240, h = res ? 240 : 160;
+        nat_w = w; nat_h = h;
+        portrait_cache_reset();
+        for (g = 0; g < MUSIC_COUNT && !bad; g += 2)
+            for (k = 0; k < 6 && !bad; k++)
+                for (cur = 8; cur < 256 && !bad; cur += 31) {
+                    StageView v;
+                    StageLayout L;
+                    make_view(&v, &cast, g, k, res);
+                    concert_layout(&L);
+                    v.t = 100u + (uint32_t)(g * 97 + k * 41 + cur);
+                    v.curtain = 0;
+                    memset(nat_fb, 0, (size_t)(w * h));
+                    concert_draw_performers(&v, &L);
+                    concert_draw_crowd(&v, &L);
+                    v.curtain = cur;
+                    concert_draw_curtain(&v, &L);
+                    memcpy(want, nat_fb, (size_t)(w * h));
+                    memset(nat_fb, 0, (size_t)(w * h));
+                    concert_draw_performers(&v, &L);
+                    concert_draw_crowd(&v, &L);
+                    concert_draw_curtain(&v, &L);
+                    bad = memcmp(want, nat_fb, (size_t)(w * h)) != 0;
+                    CHECK_MSG(!bad, "res %d genre %d view %d curtain %d", res, g, k, cur);
+                }
+    }
+    nat_w = 240; nat_h = 160;
+}
+
 /* (G2-CO) The stage over a kept picture of its still parts (the GBA's baked backdrop; the native platform keeps
  * one when nat_stage_on is set) is the stage drawn whole, pixel for pixel: every theme (the Dreamland's clouds are
  * live parts), every genre's show, kicks on and off, the props at every phase, both resolutions. A part that moves

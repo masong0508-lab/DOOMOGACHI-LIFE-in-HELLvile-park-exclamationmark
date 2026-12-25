@@ -1059,10 +1059,11 @@ static void draw_bill(const StageLayout *L, int bob)
     const UiStyle *st = ui_style(WIN_CREAM);
     uint8_t ink = PAL_PAINT(PAINT_CHERRY, 0), gold = PAL_PAINT(PAINT_HONEY, 2);
     bill_box(L, bob, &x, &y, &w, &h);
-    {
+    if (L->big) {
         /* the spotlight: its inner ring (G2-CO land: the two outer rings' square roots were worked out and never
-         * drawn, ~3 ms a frame on the GBA) */
-        int rr = (L->big ? 130 : 105) - 2 * 18;
+         * drawn). Big screens only: at 240 x 160 it is x 51..189, y 40..109, all of it under the bill (190 x 82
+         * from y 31) */
+        int rr = 130 - 2 * 18;
         int yy;
         for (yy = -rr / 2; yy <= rr / 2; yy += 2) {
             int dx = (int)fx_isqrt((uint32_t)(rr * rr / 4 - yy * yy)) * 2;

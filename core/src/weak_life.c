@@ -23,6 +23,7 @@ WEAK int life_player_partner(void) { return -1; }
 
 WEAK int life_family_count(void) { return 0; }
 
+WEAK int life_kids_count(void) { return 0; }
 WEAK void life_ending_facts(LifeEndingFacts *out)
 {
     if (!out) return;

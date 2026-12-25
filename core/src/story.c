@@ -650,8 +650,8 @@ void story_push_combat(int map_id, int ctx, int extra, int cx, int cy, int nest)
         dispatch_result();
         return;
     }
-    scene_push(&SCENE_COMBAT, map_id | COMBAT_ARG_CARD);   /* C10: the first fight after power-on explains itself */
     if (cx >= 0 && cy >= 0) combat_scene_encounter(cx, cy, nest);
+    scene_push(&SCENE_COMBAT, map_id | COMBAT_ARG_CARD);   /* C10: the first fight after power-on explains itself */
 }
 
 void story_push_exorcism(int resident_id, int ctx, int extra)

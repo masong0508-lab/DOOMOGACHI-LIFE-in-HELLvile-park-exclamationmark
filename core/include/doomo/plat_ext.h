@@ -388,6 +388,14 @@ int plat_beam_rows(int ax, int ay, int tx, int ty, int hw0, int hw1, uint8_t col
  * A skipped tick (plat_draw_skipped) does nothing and returns 0. Weak default: 0 (not on the PS1). */
 enum { PLAT_KEEP_DROP = 0, PLAT_KEEP_DRAW = 1, PLAT_KEEP_END = 2, PLAT_KEEP_PUT = 3, PLAT_KEEP_HELD = 4 };
 int plat_keep_rows(int op, int rows);
+/* The frame's row y, columns [x, x + w), copied over the rows below it, down to row y + h - 1 (inside the screen;
+ * the row above y + 1 is drawn already). Returns 1 when done (w = 0: when it could), 0 when the platform cannot
+ * (the weak default, or a frame that is not a plain bitmap): the caller draws every row itself. */
+#if defined(DOOMO_PLATFORM_PS1)
+#define plat_rows_down(x, y, w, h) 0            /* its GPU fills rectangles */
+#else
+int plat_rows_down(int x, int y, int w, int h);
+#endif
 
 /* ---- (S2-2) the 3D view held under a card -----------------------------------
  * A scene whose 3D view stands still (an intro card, a pause menu, a results or death screen: the world does not

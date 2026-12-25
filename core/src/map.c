@@ -131,6 +131,7 @@ __attribute__((weak)) void map_def_cells(const DoomoMapDef *d, DoomoCell *dst, i
 
 void map_load_def(const DoomoMapDef *d)
 {
+    DoomoCell *c;
     int i, n;
 #if defined(DOOMO_PLATFORM_GBA)
     /* The ROM cell copy overwrites the whole active rectangle. Clear the
@@ -200,10 +201,9 @@ void map_load_def(const DoomoMapDef *d)
                 c->light = 13;
         }
     }
-    for (i = 0; i < n && nmovers < MOVER_MAX; i++) {
-        DoomoCell *c = &doomo_map.cells[i];
+    for (i = 0, c = doomo_map.cells; i < n && nmovers < MOVER_MAX; i++, c++) {
         Mover *mv;
-        if (c->wall || !(c->flags & (CELL_DOOR | CELL_LIFT))) continue;
+        if (!(c->flags & (CELL_DOOR | CELL_LIFT)) || c->wall) continue;
         mv = &movers[nmovers++];
         memset(mv, 0, sizeof(*mv));
         mv->cell = (uint16_t)i;

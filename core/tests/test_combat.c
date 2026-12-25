@@ -1327,6 +1327,57 @@ TEST(combat_infighting_and_charm)
     CHECK(doomo_actors[a].hp < 60 || doomo_actors[b].target == a);
 }
 
+/* ---- a level's setup and a street fight's --------------------------------- */
+/* actor_bulk only saves time: every map's things land in the same slots, and an encounter pushed as a scene is the
+ * map set up at the fight's cell with room made for its demons */
+TEST(combat_bulk_setup_fills_the_same_slots)
+{
+    static DoomoActor want[ACTOR_MAX];
+    static const uint8_t maps[] = { MAPID_HAHALAND, MAPID_HAHALAND_INVADED, MAPID_HELLVILE, MAPID_PARK_UNITED,
+                                    MAPID_VAPE_CELLAR, MAPID_ARENA };
+    int m, i, on, full = 0;
+    for (m = 0; m < (int)sizeof(maps); m++) {
+        const DoomoMapDef *d = doomo_maps[maps[m]];
+        for (on = 0; on < 2; on++) {
+            map_load(maps[m]);
+            actors_clear();
+            rng_seed(&doomo_rng, 99u + (uint32_t)m);
+            actor_bulk(on);
+            for (i = 0; i < d->thing_count; i++)
+                if (d->things[i].type != THING_PLAYER_START) actor_spawn_thing(&d->things[i], 0);
+            i = actor_alloc(0);
+            actor_bulk(0);
+            full += i < 0;
+            if (!on) memcpy(want, doomo_actors, sizeof(want));
+        }
+        CHECK_MSG(memcmp(want, doomo_actors, sizeof(want)) == 0, "map %d", maps[m]);
+    }
+    CHECK(full > 0);                                   /* at least one map holds more than the table */
+}
+
+TEST(combat_encounter_sets_the_map_up_once)
+{
+    int i, demons = 0, props = 0;
+    town_new(TOWN_STORY, 5, TOWN_POP_PREMADE);
+    combat_scene_encounter(34, 26, 0);
+    scene_push(&SCENE_COMBAT, MAPID_HAHALAND_INVADED);
+    CHECK_EQ(cell_of(doomo_player.x), 34);
+    CHECK_EQ(cell_of(doomo_player.y), 26);
+    for (i = 0; i < ACTOR_MAX; i++) {
+        const DoomoActor *a = &doomo_actors[i];
+        if (!(a->flags & AF_USED)) continue;
+        if (a->type >= THING_PROP_TREE && a->type <= THING_VAPE_PORTAL) props++;
+        else if (a->flags & AF_COUNTKILL) demons++;
+    }
+    CHECK_EQ(demons, 4);
+    CHECK(props > 0 && props <= 72);
+    scene_pop();
+    /* the encounter was for that scene only */
+    scene_push(&SCENE_COMBAT, MAPID_ARENA);
+    CHECK_EQ(map_current_id(), MAPID_ARENA);
+    scene_pop();
+}
+
 /* ---- doors, lifts, secrets, pickups and keys in a live session ---------- */
 TEST(combat_doors_lifts_secrets_pickups)
 {

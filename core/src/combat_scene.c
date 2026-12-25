@@ -17,6 +17,7 @@ static int cs_state, cs_map, cs_t, cs_sel, cs_wsel, cs_top;
 static uint32_t cs_rewarded;
 static int16_t cs_encounter_x, cs_encounter_y;
 static int8_t cs_encounter_pack;
+static uint8_t cs_encounter_next;        /* the next entry is an encounter */
 /* (clarity C10) the story's first fight after power-on waits on the control card; the fights after it start
  * at once, as before (the nests come four in a row). Not saved: a new session explains it again. */
 static uint8_t cs_card_shown;
@@ -48,26 +49,28 @@ static int spot_open(int cx, int cy)
 #define STORY_KEEP_PROPS 72
 static void make_room_for_demons(int cx, int cy)
 {
+    int16_t dist[ACTOR_MAX];
     int i, n = 0;
     for (i = 0; i < ACTOR_MAX; i++) {
         const DoomoActor *a = &doomo_actors[i];
         if ((a->flags & AF_USED) && a->type >= THING_PROP_TREE && a->type <= THING_VAPE_PORTAL) n++;
     }
-    while (n > STORY_KEEP_PROPS) {
-        int far = -1;
-        int32_t fd = -1;
-        for (i = 0; i < ACTOR_MAX; i++) {
-            const DoomoActor *a = &doomo_actors[i];
-            int32_t dx, dy, d;
-            if (!(a->flags & AF_USED) || a->type < THING_PROP_TREE || a->type > THING_VAPE_PORTAL) continue;
-            dx = FIX2INT(a->x) / DOOMO_CELL_UNITS - cx;
-            dy = FIX2INT(a->y) / DOOMO_CELL_UNITS - cy;
-            d = dx * dx + dy * dy;
-            if (d > fd) { fd = d; far = i; }
-        }
-        if (far < 0) break;
+    if (n <= STORY_KEEP_PROPS) return;
+    for (i = 0; i < ACTOR_MAX; i++) {               /* cells squared (a map is 64 x 64), -1: not a prop */
+        const DoomoActor *a = &doomo_actors[i];
+        int32_t dx, dy;
+        dist[i] = -1;
+        if (!(a->flags & AF_USED) || a->type < THING_PROP_TREE || a->type > THING_VAPE_PORTAL) continue;
+        dx = FIX2INT(a->x) / DOOMO_CELL_UNITS - cx;
+        dy = FIX2INT(a->y) / DOOMO_CELL_UNITS - cy;
+        dist[i] = (int16_t)(dx * dx + dy * dy);
+    }
+    for (; n > STORY_KEEP_PROPS; n--) {
+        int far = 0, fd = dist[0];
+        for (i = 1; i < ACTOR_MAX; i++)
+            if (dist[i] > fd) { fd = dist[i]; far = i; }
         doomo_actors[far].flags = 0;
-        n--;
+        dist[far] = -1;
     }
 }
 
@@ -95,7 +98,7 @@ void combat_scene_encounter(int cx, int cy, int pack)
     cs_encounter_x = (int16_t)cx;
     cs_encounter_y = (int16_t)cy;
     cs_encounter_pack = (int8_t)pack;
-    restart_encounter();
+    cs_encounter_next = 1;
 }
 
 static void combat_enter(int arg)
@@ -103,8 +106,12 @@ static void combat_enter(int arg)
     int card = arg >= 0 && (arg & COMBAT_ARG_CARD);
     if (arg >= 0) arg &= ~COMBAT_ARG_CARD;
     cs_map = (arg >= 0 && arg < MAPID_COUNT) ? arg : MAPID_VAPE_CELLAR;
-    cs_encounter_x = -1;
-    combat_start(cs_map);
+    if (cs_encounter_next) restart_encounter();
+    else {
+        cs_encounter_x = -1;
+        combat_start(cs_map);
+    }
+    cs_encounter_next = 0;
     cs_state = card && !cs_card_shown && !combat_autopilot_on() ? CS_CARD : CS_PLAY;
     cs_t = 0;
     cs_sel = 0;

@@ -559,20 +559,26 @@ int life_player_partner(void)
 int life_family_count(void) { return fam_n_ ? fam_n_ + 1 : 0; }
 
 /* life.h: the facts the ending resolver reads (partner, household, kids). */
-void life_ending_facts(LifeEndingFacts *out)
+int life_kids_count(void)
 {
     int i, kids = 0;
+    for (i = 0; i < fam_n_; i++)
+        if (fam_[i].role == FAMROLE_CHILD) kids++;
+    return (uint8_t)kids;
+}
+
+void life_ending_facts(LifeEndingFacts *out)
+{
+    int i;
     if (!out) return;
     memset(out, 0, sizeof(*out));
     out->partner = (int16_t)life_player_partner();
-    for (i = 0; i < fam_n_; i++)
-        if (fam_[i].role == FAMROLE_CHILD) kids++;
     if (out->partner >= 0)
         out->partner_adult = (uint8_t)(LIFE_IS_ADULT(sim_life_stage(out->partner)) && LIFE_IS_ADULT(sim_life_stage(DOOMO_PLAYER_ID)));
     {   /* island happiness: the mean HAPPY of everyone alive */
+        const DoomoResident *r = doomo_town.res;      /* by slot: the same people, no look-up of 1000 ids */
         int n = 0, sum = 0, k;
-        for (k = 0; k < DOOMO_MAX_RESIDENTS; k++) {
-            const DoomoResident *r = TOWN_RES(k);
+        for (k = 0; k < DOOMO_LIVE_RESIDENTS; k++, r++) {
             if (r->status == RES_ALIVE) { sum += r->stat[STAT_HAPPY]; n++; }
         }
         out->happiness = (uint8_t)(n ? DOOMO_CLAMP(sum / n, 0, 100) : 0);
@@ -580,7 +586,7 @@ void life_ending_facts(LifeEndingFacts *out)
     out->household = (uint8_t)life_family_count();
     for (i = 0; i < fam_n_; i++)             /* housemates who have a closest housemate */
         if (family_close_id(fam_[i].id) >= 0 && out->best_friends < 255) out->best_friends++;
-    out->kids = (uint8_t)kids;
+    out->kids = (uint8_t)life_kids_count();
     for (i = 0; i < family_memorial_count(); i++) {
         const FamilyMemorial *m = family_memorial(i);
         if (m && m->cause == FAMLOSS_NEGLECT && out->neglect_deaths < 255) out->neglect_deaths++;

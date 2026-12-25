@@ -63,6 +63,7 @@ typedef struct LifeEndingFacts {
     uint8_t  happiness;        /* island happiness 0..100                  */
     uint8_t  reserved[6];
 } LifeEndingFacts;
+int  life_kids_count(void);                          /* children in the household (LifeEndingFacts.kids) */
 void life_ending_facts(LifeEndingFacts *out);
 
 #endif

@@ -1,5 +1,7 @@
 # BOREagotchi roadmap (what's left)
 
+**December 25 — Shorter hitches in the GBA park and concert.** A street fight starts in 0.27 s, not 0.40: the map was set up twice. A talk opens in 65 ms, not 83. The concert's curtain opens at 26 fps, not 21. The pictures are the same. The fight and talk fixes are shared by every port. Still short of 30: the curtain's opening. Details: `docs/GBA.md`, "Park hitches".
+
 **December 25 — The first game's GBA park at 30 fps.** Walking and standing in the story town rose from 21-28 fps to 29-30, by day, by night and invaded, with the same pictures. Wide roofs were measured over and over, two ground tiles kept pushing each other out of the cache, and every step looked at all 256 props. `make -C gba test-park-speed` (part of `make -C gba test`) keeps it there. Not tested on a real console. Details: `docs/GBA.md`, "Park speed".
 
 **December 25 — There is work in every district of Hoof's town.** Seven outer desks now open with A: suppers at St Cuddles, the ferry crew, the farm, the survey hut, the wash house, the mill and the boat shed. Each has its own short list and costs one household day. One desk a day has a help-wanted card that pays 6 extra funds; the Parks Office names it, and after the Quiet Beat the field line points to it. Saves do not change. This also fixes the grocer and the clinic: in the normal 3D view, A made you jump instead of opening them. The PS1 disc has more room than before (81,184 B below the stack top) at the same speed. All ports share it. Details: `docs/sequel/OPEN_WORLD.md`, section 10.
