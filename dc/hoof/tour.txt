@@ -48,4 +48,28 @@ wait-log 6000 TOUR ready old southpond
 shot old-southpond
 wait-log 6000 TOUR ready new southpond
 shot new-southpond
+wait-log 6000 TOUR ready old street
+shot old-street
+wait-log 6000 TOUR ready new street
+shot new-street
+wait-log 6000 TOUR ready old sunset
+shot old-sunset
+wait-log 6000 TOUR ready new sunset
+shot new-sunset
+wait-log 6000 TOUR ready old night
+shot old-night
+wait-log 6000 TOUR ready new night
+shot new-night
+wait-log 6000 TOUR ready old mere-night
+shot old-mere-night
+wait-log 6000 TOUR ready new mere-night
+shot new-mere-night
+wait-log 6000 TOUR ready old home-night
+shot old-home-night
+wait-log 6000 TOUR ready new home-night
+shot new-home-night
+wait-log 6000 TOUR ready old rain
+shot old-rain
+wait-log 6000 TOUR ready new rain
+shot new-rain
 wait-log 6000 TOUR done

@@ -112,7 +112,7 @@ void f3_field_frame(const F3View *view, F3Stats *stats);
 void f3_field_prepare(const F3View *view, F3Stats *stats);
 void f3_field_emit(unsigned passes);
 void f3_field_finish(void);
-/* The fog colour of a view (day or dusk). */
+/* The fog colour of a view (day or dusk) at the town clock's hour. */
 const uint8_t *f3_fog_rgb(int dusk);
 /* The fog's start and end distances for the day's weather (town.h): a
  * backend with a fog table (the PVR) rebuilds it when they change. */

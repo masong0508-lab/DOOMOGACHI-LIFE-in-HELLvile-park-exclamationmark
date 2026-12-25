@@ -12,13 +12,13 @@
 #include <string.h>
 #include "h3_soft_gs.h"
 
-enum { MAXTEX = 64 };
+enum { MAXTEX = 256 };
 static struct { unsigned tbp, w, h; uint32_t *pix; } tex[MAXTEX];
 static unsigned ntex;
 uint32_t h3soft_frame[H3_H*H3_W];
 static uint16_t zbuf[H3_H*H3_W];
 static struct {
-    uint64_t prim, tex0, tex1, clamp, fogcol, alpha, test, zbuf, dthe, scissor;
+    uint64_t prim, tex0, tex1, mip[2], clamp, fogcol, alpha, test, zbuf, dthe, scissor;
     uint8_t r, g, b, a; float q, s, t;
     H3Vert v[3]; unsigned nv;
 } gs;
@@ -179,7 +179,27 @@ static void triangle(const H3Vert *v0, const H3Vert *v1, const H3Vert *v2)
             float s = (w0*v0->s + w1*v1->s + w2*v2->s) / q;
             float tt = (w0*v0->t + w1*v1->t + w2*v2->t) / q;
             int tc[4];
-            sample(t, tw, th, s * tw, tt * th, bil, cs, ct, tc);
+            int mxl = (int)(gs.tex1 >> 2) & 7;
+            float lod = 0;
+            if (mxl && q > 0) {
+                int k = (int)(gs.tex1 >> 32) & 0xfff;
+                lod = log2f(1 / q) + (k >= 2048 ? k - 4096 : k) / 16.0f;
+                if (lod > mxl) lod = (float)mxl;
+            }
+            if (lod <= 0) sample(t, tw, th, s * tw, tt * th, bil, cs, ct, tc);
+            else {
+                /* Trilinear between two levels (TEX1 MMIN 5). */
+                int l0 = (int)lod, hi[4], f16 = (int)((lod - l0) * 16);
+                for (int part = 0; part < 2; ++part) {
+                    int lv = l0 + part > mxl ? mxl : l0 + part;
+                    unsigned lw = tw, lh = th;
+                    const uint32_t *lt = t;
+                    if (lv) lt = find_tex((unsigned)(gs.mip[(lv-1) / 3] >> (20 * ((lv-1) % 3))) & 0x3fff, &lw, &lh);
+                    if (!lt || lw != tw >> lv) { fprintf(stderr, "mip level %d missing\n", lv); exit(1); }
+                    sample(lt, lw, lh, s * lw, tt * lh, 1, cs, ct, part ? hi : tc);
+                }
+                for (int i = 0; i < 4; ++i) tc[i] = (tc[i] * (16 - f16) + hi[i] * f16) >> 4;
+            }
             for (int k = 0; k < 3; ++k) c[k] = clamp8((c[k] * tc[k]) >> 7);
             if (tcc) c[3] = clamp8((c[3] * tc[3]) >> 7);
         }
@@ -223,6 +243,8 @@ static void write_reg(unsigned reg, uint64_t v)
         break; }
     case H3_TEX0: gs.tex0 = v; break;
     case H3_TEX1: gs.tex1 = v; break;
+    case H3_MIPTBP1: gs.mip[0] = v; break;
+    case H3_MIPTBP2: gs.mip[1] = v; break;
     case H3_CLAMP: gs.clamp = v; break;
     case H3_FOGCOL: gs.fogcol = v; break;
     case H3_ALPHA: gs.alpha = v; break;

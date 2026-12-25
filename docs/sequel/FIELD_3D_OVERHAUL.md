@@ -122,3 +122,31 @@ views (raised and lower) on the handhelds. Controls: `sequel/slice/README.md`.
 
 Captures: `/tmp/claude-0/s/714817622532/scratchpad/camera/` (gba-raised-lower.png,
 ps2-gs-orbit.png, ps2-gs-edges.png, dc-pvr-orbit.png, ps1-gte3d-orbit.png).
+
+## Light, textures and hours (Dec 25)
+
+The PS1 town's new look (December 24) came to the shared field, so the PS2 and the Dreamcast
+both have it. No triangles were added to the static world.
+
+- **Textures** (`f3_tex.c`). Grass, paving, road setts, boards, tiles, stone and leaves are
+  128x128; the rest 64x64. A building texture's 0x80 now shows its paint at half brightness
+  (`grey()`), so sunlit walls reach their real colour. An untextured solid gets the same gain in
+  `light()`.
+- **Light** (`light()`). A warm sun, a cool sky fill and a bounce from the lawn.
+- **Hours** (`daylight()`). One table gives each hour's share of the baked day and dusk colours and
+  the sky's three colours. The town clock blends between the keys. The result is one look-up table
+  a channel, rebuilt only when the minute or the weather changes. At noon and at full dusk the
+  colours are used as they are. Figures get a gentler version, so faces stay readable at night.
+- **Weather.** Rain and mist grey the sky and dim the land.
+- **Windows** (`f3_tex_evening()`). One glass texture with two pictures: sky by day, a lit room from
+  evening on. It is sent again only when the evening starts or ends. The Dreamcast keeps two copies
+  and works out its light table again. Shop fronts show whole bays.
+- **Lamps.** A lamp that is hidden because it stands near the lens no longer leaves its glow behind.
+- **PS2 mip levels** (`h3_gif.c`). Square textures have half sizes down to 8x8, blended by distance.
+  The host GS (`ps2/tests/h3_soft_gs.c`) follows the same registers. Textures take 904 KiB of the
+  1 MiB set aside for them.
+
+Checks: `make -C ps2 test-hoof-gs` has 12 new views of hours and weather, runs its four towns side
+by side, and now fails when a seeded town fails (a pipe hid that before). `make -C dc hoof-tour` has
+six more views. In Flycast the frame's SH4 work rose 2 to 8 percent, and 14 percent while the sun
+sets and both colour sets blend. The slowest view (slalom) peaks at 25.0 ms of 33.3 ms.

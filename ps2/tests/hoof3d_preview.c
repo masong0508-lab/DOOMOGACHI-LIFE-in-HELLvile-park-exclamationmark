@@ -2,7 +2,7 @@
  * current indexed field (park_view.c, presented 2x like the PS2 port) and
  * the GS field (the real GIF packet through the host software GS), with
  * the same HUD bars, and writes them side by side as a 1280x480 PPM.
- * Usage: hoof3d_preview OUTDIR [frames]
+ * Usage: hoof3d_preview OUTDIR [views to draw] [first view]
  * It also prints triangle, vertex, packet and GS fill counts per view and
  * checks that every packet parses and ends on its EOP tag. */
 #include <stdio.h>
@@ -46,58 +46,73 @@ static void hud(const char *place)
     plat_text(35, 129, "Walk the park", PAL_UI_CREAM);
 }
 
-typedef struct { const char *name; int x, y, dusk, mode, yaw, tilt, zoom; } View;
+/* minute: the town clock (0 = 11:00, or 13:00 in the town); day: picks the
+ * weather (town_life.inc). */
+typedef struct { const char *name; int x, y, dusk, mode, yaw, tilt, zoom, minute, weather; } View;
 
 int main(int argc, char **argv)
 {
     static const View views[] = {
-        {"home", 224, 905, 0, FREE_WALK, 0, 0, 0}, {"avenue", 470, 880, 0, FREE_WALK, 0, 0, 0},
-        {"bandstand", 768, 930, 0, FREE_WALK, 0, 0, 0}, {"market", 640, 790, 0, FREE_WALK, 0, 0, 0},
-        {"lab", 1240, 905, 0, FREE_WALK, 0, 0, 0}, {"basin", 1120, 470, 0, FREE_WALK, 0, 0, 0},
-        {"pond", 168, 404, 0, FREE_WALK, 0, 0, 0}, {"dusk", 640, 900, 1, FREE_WALK, 0, 0, 0},
-        {"slalom", 1120, 920, 0, SLALOM, 0, 0, 0}, {"fireflies", 610, 292, 1, FIREFLIES, 0, 0, 0},
-        {"starfall", 1120, 510, 0, STARFALL, 0, 0, 0}, {"southpond", 520, 930, 0, FREE_WALK, 0, 0, 0},
-        {"bell", 700, 900, 0, FREE_WALK, 0, 0, 0},
+        {"home", 224, 905, 0, FREE_WALK, 0, 0, 0, 0, 0}, {"avenue", 470, 880, 0, FREE_WALK, 0, 0, 0, 0, 0},
+        {"bandstand", 768, 930, 0, FREE_WALK, 0, 0, 0, 0, 0}, {"market", 640, 790, 0, FREE_WALK, 0, 0, 0, 0, 0},
+        {"lab", 1240, 905, 0, FREE_WALK, 0, 0, 0, 0, 0}, {"basin", 1120, 470, 0, FREE_WALK, 0, 0, 0, 0, 0},
+        {"pond", 168, 404, 0, FREE_WALK, 0, 0, 0, 0, 0}, {"dusk", 640, 900, 1, FREE_WALK, 0, 0, 0, 0, 0},
+        {"slalom", 1120, 920, 0, SLALOM, 0, 0, 0, 0, 0}, {"fireflies", 610, 292, 1, FIREFLIES, 0, 0, 0, 0, 0},
+        {"starfall", 1120, 510, 0, STARFALL, 0, 0, 0, 0, 0}, {"southpond", 520, 930, 0, FREE_WALK, 0, 0, 0, 0, 0},
+        {"bell", 700, 900, 0, FREE_WALK, 0, 0, 0, 0, 0},
         /* The orbit camera (park_camera.h): turned, tilted and zoomed
          * views of the same places, and the park's edges seen from inside. */
-        {"home-east", 224, 905, 0, FREE_WALK, 1024, 0, 0},
-        {"home-low", 224, 905, 0, FREE_WALK, 0, -256, 0},
-        {"home-high", 224, 905, 0, FREE_WALK, 0, 256, 0},
-        {"avenue-south", 470, 880, 0, FREE_WALK, 2048, 0, 0},
-        {"avenue-west-low", 470, 880, 0, FREE_WALK, 3072, -200, -120},
-        {"bandstand-orbit", 768, 930, 0, FREE_WALK, 600, 80, 0},
-        {"bandstand-near", 768, 930, 0, FREE_WALK, 3500, -100, -256},
-        {"market-far", 640, 790, 0, FREE_WALK, 300, 160, 256},
-        {"lab-west", 1240, 905, 0, FREE_WALK, 3072, 0, 0},
-        {"basin-high", 1120, 470, 0, FREE_WALK, 1700, 256, 256},
-        {"pond-low", 168, 404, 0, FREE_WALK, 3400, -256, 0},
-        {"dusk-south", 640, 900, 1, FREE_WALK, 2048, -120, 0},
-        {"edge-south", 700, 1100, 0, FREE_WALK, 2048, -256, 0},
-        {"edge-east", 1480, 600, 0, FREE_WALK, 1024, -256, 0},
-        {"edge-west", 60, 600, 0, FREE_WALK, 3072, -256, 0},
-        {"edge-north", 700, 60, 0, FREE_WALK, 0, -256, 0},
+        {"home-east", 224, 905, 0, FREE_WALK, 1024, 0, 0, 0, 0},
+        {"home-low", 224, 905, 0, FREE_WALK, 0, -256, 0, 0, 0},
+        {"home-high", 224, 905, 0, FREE_WALK, 0, 256, 0, 0, 0},
+        {"avenue-south", 470, 880, 0, FREE_WALK, 2048, 0, 0, 0, 0},
+        {"avenue-west-low", 470, 880, 0, FREE_WALK, 3072, -200, -120, 0, 0},
+        {"bandstand-orbit", 768, 930, 0, FREE_WALK, 600, 80, 0, 0, 0},
+        {"bandstand-near", 768, 930, 0, FREE_WALK, 3500, -100, -256, 0, 0},
+        {"market-far", 640, 790, 0, FREE_WALK, 300, 160, 256, 0, 0},
+        {"lab-west", 1240, 905, 0, FREE_WALK, 3072, 0, 0, 0, 0},
+        {"basin-high", 1120, 470, 0, FREE_WALK, 1700, 256, 256, 0, 0},
+        {"pond-low", 168, 404, 0, FREE_WALK, 3400, -256, 0, 0, 0},
+        {"dusk-south", 640, 900, 1, FREE_WALK, 2048, -120, 0, 0, 0},
+        {"edge-south", 700, 1100, 0, FREE_WALK, 2048, -256, 0, 0, 0},
+        {"edge-east", 1480, 600, 0, FREE_WALK, 1024, -256, 0, 0, 0},
+        {"edge-west", 60, 600, 0, FREE_WALK, 3072, -256, 0, 0, 0},
+        {"edge-north", 700, 60, 0, FREE_WALK, 0, -256, 0, 0, 0},
         /* The town around the park (docs/sequel/OPEN_WORLD.md). */
-        {"town-gate", 1440, 864, 0, FREE_WALK, 0, 0, 0},
-        {"high-street", 2336, 864, 0, FREE_WALK, 0, 0, 0},
-        {"high-street-east", 2000, 900, 0, FREE_WALK, 1024, -60, 0},
-        {"clock-square", 2336, 520, 0, FREE_WALK, 0, 0, 0},
-        {"footbridge", 864, 1600, 0, FREE_WALK, 0, 0, 0},
-        {"promenade", 864, 2016, 0, FREE_WALK, 0, 0, 0},
-        {"edge-mere-south", 1100, 2000, 0, FREE_WALK, 2048, -40, 0},
-        {"mere-dusk", 864, 1800, 1, FREE_WALK, 300, 60, 120},
+        {"town-gate", 1440, 864, 0, FREE_WALK, 0, 0, 0, 0, 0},
+        {"high-street", 2336, 864, 0, FREE_WALK, 0, 0, 0, 0, 0},
+        {"high-street-east", 2000, 900, 0, FREE_WALK, 1024, -60, 0, 0, 0},
+        {"clock-square", 2336, 520, 0, FREE_WALK, 0, 0, 0, 0, 0},
+        {"footbridge", 864, 1600, 0, FREE_WALK, 0, 0, 0, 0, 0},
+        {"promenade", 864, 2016, 0, FREE_WALK, 0, 0, 0, 0, 0},
+        {"edge-mere-south", 1100, 2000, 0, FREE_WALK, 2048, -40, 0, 0, 0},
+        {"mere-dusk", 864, 1800, 1, FREE_WALK, 300, 60, 120, 0, 0},
         /* Phase 2: Ferry Lane and East Fields. */
-        {"ferry-lane", 2400, 2016, 0, FREE_WALK, 0, 0, 0},
-        {"st-cuddles", 2592, 1720, 0, FREE_WALK, 0, 0, 0},
-        {"ferry-lane-east", 2100, 1980, 0, FREE_WALK, 1024, -60, 0},
-        {"farm-lane", 3400, 870, 0, FREE_WALK, 0, 0, 0},
-        {"survey-line", 4100, 1000, 0, FREE_WALK, 0, -80, 0},
+        {"ferry-lane", 2400, 2016, 0, FREE_WALK, 0, 0, 0, 0, 0},
+        {"st-cuddles", 2592, 1720, 0, FREE_WALK, 0, 0, 0, 0, 0},
+        {"ferry-lane-east", 2100, 1980, 0, FREE_WALK, 1024, -60, 0, 0, 0},
+        {"farm-lane", 3400, 870, 0, FREE_WALK, 0, 0, 0, 0, 0},
+        {"survey-line", 4100, 1000, 0, FREE_WALK, 0, -80, 0, 0, 0},
         /* Phase 3: Survey Wood. */
-        {"survey-wood", 59*64+32, 25*64, 0, FREE_WALK, 0, 0, 0},
-        {"survey-hut", 65*64, 31*64+32, 0, FREE_WALK, 0, 40, 0},
+        {"survey-wood", 59*64+32, 25*64, 0, FREE_WALK, 0, 0, 0, 0, 0},
+        {"survey-hut", 65*64, 31*64+32, 0, FREE_WALK, 0, 40, 0, 0, 0},
         /* Phase 4: the river row. */
-        {"riverside", 13*64+32, 40*64+32, 0, FREE_WALK, 0, 0, 0},
-        {"mill-bridge", 36*64+32, 44*64+32, 0, FREE_WALK, 0, 0, 0},
-        {"far-bank", 62*64, 50*64+32, 0, FREE_WALK, 0, 0, 0},
+        {"riverside", 13*64+32, 40*64+32, 0, FREE_WALK, 0, 0, 0, 0, 0},
+        {"mill-bridge", 36*64+32, 44*64+32, 0, FREE_WALK, 0, 0, 0, 0, 0},
+        {"far-bank", 62*64, 50*64+32, 0, FREE_WALK, 0, 0, 0, 0, 0},
+        /* The hours and the weather (daylight(), f3_field.c). */
+        {"hour-0600", 470, 880, 0, FREE_WALK, 0, 0, 0, 6*60, 0},
+        {"hour-0740", 224, 905, 0, FREE_WALK, 0, 0, 0, 7*60+40, 0},
+        {"hour-1745", 2336, 864, 0, FREE_WALK, 0, 0, 0, 17*60+45, 0},
+        {"hour-1835", 224, 905, 0, FREE_WALK, 0, 0, 0, 18*60+35, 0},
+        {"hour-1930", 2336, 864, 0, FREE_WALK, 0, 0, 0, 19*60+30, 0},
+        {"hour-2010", 640, 790, 0, FREE_WALK, 0, 0, 0, 20*60+10, 0},
+        {"night-home", 224, 905, 0, FREE_WALK, 0, 0, 0, 22*60, 0},
+        {"night-street", 2336, 864, 0, FREE_WALK, 0, 0, 0, 22*60, 0},
+        {"night-mere", 864, 2016, 0, FREE_WALK, 0, 0, 0, 23*60, 0},
+        {"rain-street", 2336, 864, 0, FREE_WALK, 0, 0, 0, 13*60, HOOF_WEATHER_RAIN},
+        {"mist-avenue", 470, 880, 0, FREE_WALK, 0, 0, 0, 10*60, HOOF_WEATHER_FOG},
+        {"rain-night", 640, 900, 0, FREE_WALK, 0, 0, 0, 21*60, HOOF_WEATHER_RAIN},
     };
     const char *out = argc > 1 ? argv[1] : ".";
     /* HOOF_SEED (hex): preview a save's landform (OPEN_WORLD.md 7.1). */
@@ -108,6 +123,8 @@ int main(int argc, char **argv)
     }
     int only = argc > 2 ? atoi(argv[2]) : (int)(sizeof views / sizeof views[0]);
     if (only < 1 || (size_t)only > sizeof views / sizeof views[0]) return 2;
+    int first = argc > 3 ? atoi(argv[3]) : 0;
+    if (first < 0 || first >= only) return 2;
     palette_init();
     hoof_park_prepare();
     for (unsigned i = 0; i < 40; ++i) hoof_park_ps2_tick();
@@ -119,7 +136,7 @@ int main(int argc, char **argv)
     { extern void h3_debug(void); if (getenv("H3DBG")) { h3_debug(); return 0; } }
 #endif
     int bad = 0;
-    for (int n = 0; n < only; ++n) {
+    for (int n = first; n < only; ++n) {
         const View *v = &views[n];
         ParkPlay game = {.mode = v->mode, .dash = 1, .dx = 8, .ticks = 12};
         if (v->mode != FREE_WALK) for (int i = 0; i < 4; ++i) {
@@ -138,7 +155,12 @@ int main(int argc, char **argv)
         hoof_park_phase(stride);
         hoof_camera = (HoofCamera){0, v->yaw, v->tilt, v->zoom};
         /* The town's residents at 11:00 (13:00 on the town views), none in the park games. */
-        if (!play) hoof_preview_crowd(v->x, v->y, v->x >= 1536 || v->y >= 1152 ? 9000u : 5400u, v->dusk);
+        hoof_life_day = 0;
+        while (v->weather && hoof_life_weather() != v->weather) ++hoof_life_day;
+        unsigned tick = v->minute ? (unsigned)((v->minute + 1440 - HOOF_LIFE_START_MIN) % 1440 * HOOF_LIFE_TICKS_PER_MIN) :
+                        v->x >= 1536 || v->y >= 1152 ? 9000u : 5400u;
+        hoof_life_tick = tick;
+        if (!play) hoof_preview_crowd(v->x, v->y, tick, v->dusk || hoof_life_light() >= HOOF_LIGHT_DUSK);
         else hoof_crowd_count = 0;
         for (int native = 0; native < 2; ++native) {
             h3_gs_ready = native;

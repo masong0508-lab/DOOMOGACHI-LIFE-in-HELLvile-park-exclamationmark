@@ -201,7 +201,7 @@ endif
 hoof:
 	@$(MAKE) --no-print-directory -f $(DC)/Makefile HOOF_SLICE=1 all-disc
 
-# The field view tour on Flycast: twelve views, the 2x field then the PVR
+# The field view tour on Flycast: eighteen views, the 2x field then the PVR
 # field, shots in build/hoof-tour/shots, a side-by-side sheet and the
 # frame times (dc/hoof/tour.c).
 .PHONY: hoof-tour

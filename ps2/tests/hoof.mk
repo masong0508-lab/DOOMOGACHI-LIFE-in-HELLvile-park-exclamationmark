@@ -70,9 +70,11 @@ test-hoof-gs:
 		../core/gen/part_meta_data.c ../core/gen/parts_*.c ../core/src/resident.c ../core/src/look_pool.c ../core/src/options_store.c \
 		../core/src/roster.c ../core/gen/roster_data.c ../core/src/gene.c ../core/gen/gene_table.c \
 		../core/src/palette.c ../core/gen/art_data.c src/game2d.c -lm -o build/hoof/tests/gs_field
-	build/hoof/tests/gs_field build/hoof/tests/gs
-	@# Two saves' landforms (OPEN_WORLD.md 7.1): the same budgets on hills.
+	@# The default town and three saves' landforms (OPEN_WORLD.md 7.1): the
+	@# same budgets on hills. Side by side; each run's own result counts.
 	@mkdir -p build/hoof/tests/gs-seed1 build/hoof/tests/gs-seed2 build/hoof/tests/gs-seed3
-	HOOF_SEED=00c0ffee build/hoof/tests/gs_field build/hoof/tests/gs-seed1 | grep -E "terrain|park |objects|town|street|square|bridge|promenade|ferry|cuddles|farm|survey|mere"
-	HOOF_SEED=565e0810 build/hoof/tests/gs_field build/hoof/tests/gs-seed2 | grep -E "terrain|park |objects|farm|survey|ferry"
-	HOOF_SEED=4b90d777 build/hoof/tests/gs_field build/hoof/tests/gs-seed3 | grep -E "terrain|park |objects|survey"
+	@cd build/hoof/tests && run() { HOOF_SEED=$$1 ./gs_field $$2 > $$2.log 2>&1 || { cat $$2.log; echo "FAILED: $$2"; return 1; }; }; \
+	{ ./gs_field gs > gs.log 2>&1 || { cat gs.log; echo "FAILED: gs"; false; }; } & a=$$!; \
+	run 00c0ffee gs-seed1 & b=$$!; run 565e0810 gs-seed2 & c=$$!; run 4b90d777 gs-seed3 & d=$$!; \
+	bad=0; for p in $$a $$b $$c $$d; do wait $$p || bad=1; done; \
+	[ $$bad = 0 ] && cat gs.log && grep -hE "terrain|park |objects" gs-seed1.log gs-seed2.log gs-seed3.log

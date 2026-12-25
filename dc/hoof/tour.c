@@ -1,6 +1,6 @@
 /* tour.c - Hoof's field view tour (make -C dc hoof-tour; HOOF_DC_TOUR).
  *
- * Instead of the game, the disc shows the twelve views of the PS2 GS
+ * Instead of the game, the disc shows the eighteen views of the PS2 GS
  * preview (ps2/tests/hoof3d_preview.c: same walker positions, dusk, park
  * games and HUD bars), each first with the 2x indexed field and then with
  * the PVR field, and logs the time each frame took:
@@ -21,14 +21,20 @@
 #include "doomo/sprites.h"
 #include "game.h"
 
-typedef struct { const char *name; int x, y, dusk, mode; } View;
+/* minute: the town clock (0: 8:00); weather: town.h. */
+typedef struct { const char *name; int x, y, dusk, mode, minute, weather; } View;
 static const View views[] = {
-    {"home", 224, 905, 0, FREE_WALK}, {"avenue", 470, 880, 0, FREE_WALK},
-    {"bandstand", 768, 930, 0, FREE_WALK}, {"market", 640, 790, 0, FREE_WALK},
-    {"lab", 1240, 905, 0, FREE_WALK}, {"basin", 1120, 470, 0, FREE_WALK},
-    {"pond", 168, 404, 0, FREE_WALK}, {"dusk", 640, 900, 1, FREE_WALK},
-    {"slalom", 1120, 920, 0, SLALOM}, {"fireflies", 610, 292, 1, FIREFLIES},
-    {"starfall", 1120, 510, 0, STARFALL}, {"southpond", 520, 930, 0, FREE_WALK},
+    {"home", 224, 905, 0, FREE_WALK, 0, 0}, {"avenue", 470, 880, 0, FREE_WALK, 0, 0},
+    {"bandstand", 768, 930, 0, FREE_WALK, 0, 0}, {"market", 640, 790, 0, FREE_WALK, 0, 0},
+    {"lab", 1240, 905, 0, FREE_WALK, 0, 0}, {"basin", 1120, 470, 0, FREE_WALK, 0, 0},
+    {"pond", 168, 404, 0, FREE_WALK, 0, 0}, {"dusk", 640, 900, 1, FREE_WALK, 0, 0},
+    {"slalom", 1120, 920, 0, SLALOM, 0, 0}, {"fireflies", 610, 292, 1, FIREFLIES, 0, 0},
+    {"starfall", 1120, 510, 0, STARFALL, 0, 0}, {"southpond", 520, 930, 0, FREE_WALK, 0, 0},
+    /* The town and the hours: High Street at noon, while the sun goes
+     * down (both light sets blend), at night and in the rain. */
+    {"street", 2336, 864, 0, FREE_WALK, 12*60, 0}, {"sunset", 2336, 864, 0, FREE_WALK, 18*60+15, 0},
+    {"night", 2336, 864, 0, FREE_WALK, 22*60, 0}, {"mere-night", 864, 2016, 0, FREE_WALK, 23*60, 0},
+    {"home-night", 224, 905, 0, FREE_WALK, 21*60, 0}, {"rain", 2336, 864, 0, FREE_WALK, 13*60, HOOF_WEATHER_RAIN},
 };
 
 static void hud(const char *place)
@@ -79,6 +85,10 @@ void dc_hoof_tour(void)
     dc_log("TOUR start");
     for (unsigned n = 0; n < sizeof views / sizeof views[0]; ++n) {
         const View *v = &views[n];
+        hoof_life_tick = v->minute ? (unsigned)(v->minute - HOOF_LIFE_START_MIN) * HOOF_LIFE_TICKS_PER_MIN : 0;
+        hoof_life_day = 0;
+        while (v->weather && hoof_life_weather() != v->weather) ++hoof_life_day;
+        f3_field_stream(v->x, v->y, -1);
         for (unsigned t = 0; t < OLD_TICKS; ++t) {
             frame(v, 0, t, NULL);
             if (t == 8) dc_logf("TOUR ready old %s", v->name);

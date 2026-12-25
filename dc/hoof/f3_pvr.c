@@ -54,6 +54,9 @@ static uint16_t scratch[128 * 128 * 4 / 3 + 64] __attribute__((aligned(32)));
 static uint32_t level_a[64 * 64], level_b[32 * 32];
 
 F3PvrStats f3_pvr_stats;
+/* Redrawn while the PVR may still read them: the figures, and the windows
+ * when the evening starts or ends. */
+#define TWO_COPIES(id) ((id) == F3T_RES0 || (id) == F3T_RES1 || (id) == F3T_CROWD || (id) == F3T_GLASS)
 static float uv_du, uv_dv;     /* the water's drift this frame */
 
 /* ---- textures ---------------------------------------------------------------------------- */
@@ -106,6 +109,26 @@ static uint32_t mip_offset(uint32_t s)
     return off;
 }
 
+/* The offset colour of a texture: the light above 1.0 (that excess times
+ * the texture's mean colour). */
+static uint32_t off_tab[F3T_COUNT][3][256];
+static void offset_table(int t)
+{
+    for (int k = 0; k < 3; ++k) for (unsigned c = 0; c < 256; ++c) {
+        unsigned e = c > 128 ? c - 128 : 0, v = e * tex[t].mean[k] >> 7;
+        off_tab[t][k][c] = (v > 255 ? 255 : v) << (16 - 8 * k);
+    }
+}
+static void mean_colour(Tex *t, const uint32_t *rgba, uint32_t n)
+{
+    unsigned long sum[3] = {0, 0, 0}, cnt = 0;
+    for (uint32_t i = 0; i < n; ++i)
+        if (rgba[i] >> 24 >= 0x40) {
+            sum[0] += rgba[i] & 255u; sum[1] += (rgba[i] >> 8) & 255u; sum[2] += (rgba[i] >> 16) & 255u; ++cnt;
+        }
+    for (int k = 0; k < 3; ++k) t->mean[k] = (uint16_t)(cnt ? sum[k] / cnt : 255);
+}
+
 void f3b_upload(int id, unsigned w, unsigned h, const uint32_t *rgba)
 {
     Tex *t;
@@ -114,31 +137,31 @@ void f3b_upload(int id, unsigned w, unsigned h, const uint32_t *rgba)
     t = &tex[id];
     if (!t->w) {
         int alpha = 0, binary = 1;
-        unsigned long sum[3] = {0, 0, 0}, cnt = 0;
         for (i = 0; i < n; ++i) {
             unsigned a = rgba[i] >> 24;
             if (a < 0x80) alpha = 1;
             if (a && a < 0x80) binary = 0;
-            if (a >= 0x40) {
-                sum[0] += rgba[i] & 255u; sum[1] += (rgba[i] >> 8) & 255u; sum[2] += (rgba[i] >> 16) & 255u; ++cnt;
-            }
         }
-        for (i = 0; i < 3; ++i) t->mean[i] = (uint16_t)(cnt ? sum[i] / cnt : 255);
+        mean_colour(t, rgba, n);
         t->w = (uint16_t)w; t->h = (uint16_t)h;
         t->has_alpha = (uint8_t)alpha;
         /* The residents are redrawn often: two copies, binary alpha. */
         t->fmt = id == F3T_RES0 || id == F3T_RES1 || id == F3T_CROWD ? PVR_TXRFMT_ARGB1555
                : !alpha ? PVR_TXRFMT_RGB565 : binary ? PVR_TXRFMT_ARGB1555 : PVR_TXRFMT_ARGB4444;
-        t->mip = (uint8_t)(w == h && w >= 8 && w <= 64 && id != F3T_GLOW && id != F3T_BLOB && id != F3T_CROWD);
+        t->mip = (uint8_t)(w == h && w >= 8 && id != F3T_SIGN && id != F3T_GLOW && id != F3T_BLOB && id != F3T_CROWD);
         bytes = t->mip ? mip_offset(w) + n * 2 : n * 2;
         bytes = (bytes + 31u) & ~31u;
-        for (i = 0; i < (id == F3T_RES0 || id == F3T_RES1 || id == F3T_CROWD ? 2u : 1u); ++i) {
+        for (i = 0; i < (TWO_COPIES(id) ? 2u : 1u); ++i) {
             t->ptr[i] = pvr_mem_malloc(bytes);
             if (!t->ptr[i]) { dc_log("Hoof 3D: no video RAM for a field texture"); t->w = 0; return; }
         }
-        f3_pvr_stats.tex_bytes += bytes * (id == F3T_RES0 || id == F3T_RES1 || id == F3T_CROWD ? 2u : 1u);
+        f3_pvr_stats.tex_bytes += bytes * (TWO_COPIES(id) ? 2u : 1u);
     } else if (t->ptr[1]) {
         t->cur ^= 1;            /* the PVR may still draw the other copy */
+        if (id == F3T_GLASS && w == t->w && h == t->h) {   /* day panes or lit ones */
+            mean_colour(t, rgba, n);
+            offset_table(id);
+        }
     }
     if (w != t->w || h != t->h) return;
     bytes = t->mip ? mip_offset(w) + n * 2 : n * 2;
@@ -196,7 +219,6 @@ static void fog_init(void)
  * carries the light above 1.0 (that excess times the texture's mean). */
 static uint32_t base_tab[4][256];          /* a, r, g, b: shifted into place */
 static uint32_t raw_tab[3][256];           /* r, g, b of an untextured colour */
-static uint32_t off_tab[F3T_COUNT][3][256];
 static const uint32_t (*off_cur)[256];
 
 static void tables_init(void)
@@ -207,11 +229,8 @@ static void tables_init(void)
         base_tab[0][c] = a << 24;
         base_tab[1][c] = b << 16; base_tab[2][c] = b << 8; base_tab[3][c] = b;
         raw_tab[0][c] = c << 16; raw_tab[1][c] = c << 8; raw_tab[2][c] = c;
-        for (int t = 0; t < F3T_COUNT; ++t) for (int k = 0; k < 3; ++k) {
-            unsigned e = c > 128 ? c - 128 : 0, v = e * tex[t].mean[k] >> 7;
-            off_tab[t][k][c] = (v > 255 ? 255 : v) << (16 - 8 * k);
-        }
     }
+    for (int t = 0; t < F3T_COUNT; ++t) offset_table(t);
 }
 
 /* ---- init ------------------------------------------------------------------------------- */

@@ -335,6 +335,8 @@ dips and banks of the town, so no two games share the same ground. The plan:
 - **The PS1 GTE field is the default (Dec 24, owner's decision).** `-DHOOF_PS1_FIELD=soft` still
   builds the software field, and CI plays both. The 3D town gained baked light, building shadows,
   the hours, lit windows and lamps, rain and mist, and new textures; walks run at 29.7 to 30 fps.
+- **The same light, textures and hours on PS2 and Dreamcast (Dec 25).** In the shared field3d
+  world: see `FIELD_3D_OVERHAUL.md`, "Light, textures and hours (Dec 25)".
 
 ### 7.2 Livelier and less like a tile editor (owner, December 21)
 

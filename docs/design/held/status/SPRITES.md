@@ -237,3 +237,8 @@ targets, walker) is already a stable insertion sort.
   3D build makes the landform whole at the start), `sequel/ports/ps1/CMakeLists.txt` (`HOOF_PS1_FIELD` defaults
   to `gte3d`; `soft` is the fallback), `.github/workflows/ci.yml` (the `build-gte3d` disc is now `build-soft`; the
   GPU disc's pictures are compared with the software journey). The PS2 and Dreamcast textures are unchanged.
+* 2026-12-25 (Claude, Hoof PS2 and Dreamcast light and textures): shared files touched: `sequel/slice/field3d/`
+  (`f3_tex.c` every texture and the evening windows, `f3_field.c` `light()`, `daylight()`, the sky and the lamp
+  glow, `f3_town.inc` whole-sash windows), `ps2/src/hoof3d/h3_gif.c` (mip levels), `ps2/src/hoof3d/h3_ps2.c`
+  (1 MiB of texture memory), `dc/hoof/f3_pvr.c` (128x128 mipmaps, two window copies), `dc/hoof/tour.*` (six more
+  views), `ps2/tests/` (hours, weather, mip levels in the host GS).

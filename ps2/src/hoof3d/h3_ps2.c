@@ -5,8 +5,8 @@
  *   0x096000  frame buffer 1, CT16                 600 KiB  (gsKit)
  *   0x12c000  Z buffer, Z16, 640x480               600 KiB  (gsKit)
  *   next      HUD index texture T8 240x160 + CLUT   ~40 KiB  (game2d.c)
- *   next      field textures, CT32, one page each   ~240 KiB (h3_tex.c, 384 KiB reserved)
- *   free      about 1.9 MiB
+ *   next      field textures, CT32, one page each   ~850 KiB with mip levels (1 MiB reserved)
+ *   free      about 1.2 MiB
  * The frame packet is built in EE RAM (two buffers, so the GS can read one
  * while the next frame is written) and chained into gsKit's queue by a DMA
  * REF tag, ahead of the HUD sprites. */
@@ -18,7 +18,7 @@
 #include <gsInline.h>
 #include "h3_hook.h"
 
-enum { PACKET_QW = 96 * 1024, TEX_BYTES = 384 * 1024 };
+enum { PACKET_QW = 96 * 1024, TEX_BYTES = 1024 * 1024 };
 static H3Qword packets[2][PACKET_QW] __attribute__((aligned(64)));
 static unsigned current, last_used;
 

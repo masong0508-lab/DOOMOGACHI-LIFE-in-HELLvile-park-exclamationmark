@@ -3,22 +3,87 @@
  * (A+D register writes and REGLIST triangles, h3_gif.h). Textures sit in
  * GS memory from the block address given to h3_field_init, one whole
  * 8 KiB page or more each. */
+#include <math.h>
 #include "h3_field.h"
 
 static H3Packet *out;
 static uint64_t zbuf_value;
 static unsigned tex_tbp[F3T_COUNT], next_tbp;
 static uint16_t tex_w[F3T_COUNT], tex_h[F3T_COUNT];
+/* Mip levels (Dec 24): the ground, walls and leaves keep their half sizes
+ * down to 8x8, so far tiles blend instead of shimmering. The GS picks a
+ * level from log2(1/Q) + K; Q is 1/distance, so K is the texture's texels
+ * a unit against the lens (FOCAL 312), and half a level sharper than the
+ * exact match because the ground is seen at a slant. */
+static uint64_t tex_mip[F3T_COUNT][2], tex_lod[F3T_COUNT];
+static uint32_t mip_buf[64 * 64];
+static unsigned take(unsigned w, unsigned h)
+{
+    unsigned at = next_tbp;
+    next_tbp += (w*h*4 + 255) / 256;
+    return at;
+}
+/* Half a level: colour weighted by alpha, so clear texels do not darken
+ * the leaves' edges. Works in place (it reads ahead of what it writes). */
+static void halve(const uint32_t *src, uint32_t *dst, unsigned w)
+{
+    for (unsigned y = 0; y < w / 2; ++y) for (unsigned x = 0; x < w / 2; ++x) {
+        unsigned sum[3] = {0, 0, 0}, all = 0;
+        for (unsigned k = 0; k < 4; ++k) {
+            uint32_t c = src[(2*y + (k >> 1)) * w + 2*x + (k & 1)];
+            unsigned a = (c >> 24) + 1;
+            for (int i = 0; i < 3; ++i) sum[i] += (c >> (8*i) & 255) * a;
+            all += a;
+        }
+        dst[y * (w/2) + x] = sum[0] / all | sum[1] / all << 8 | sum[2] / all << 16 | (all - 4) / 4 << 24;
+    }
+}
+/* Texture units a repeat, as the field's materials use them; 0 = no levels. */
+static float mip_scale(int tex)
+{
+    switch (tex) {
+    case F3T_GRASS: return 56;
+    case F3T_PAVE: case F3T_GRAVEL: case F3T_SAND: case F3T_SOIL: return 64;
+    case F3T_WATER: return 48;
+    case F3T_PLASTER: case F3T_WOOD: return 32;
+    case F3T_ROOF: case F3T_STONE: return 27;
+    case F3T_LEAF: return 48;
+    case F3T_BARK: case F3T_GLASS: return 24;
+    default: return 0;
+    }
+}
 
 void f3b_upload(int tex, unsigned w, unsigned h, const uint32_t *rgba)
 {
     if (tex < 0 || tex >= F3T_COUNT) return;
     if (!tex_w[tex]) {
         tex_w[tex] = (uint16_t)w; tex_h[tex] = (uint16_t)h; tex_tbp[tex] = next_tbp;
-        unsigned blocks = (w*h*4 + 255) / 256;
-        next_tbp += (blocks + 31) & ~31u;
+        take(w, h);
+        tex_lod[tex] = (1u << 5) | (1u << 6);          /* bilinear */
+        float scale = mip_scale(tex);
+        if (scale > 0 && w == h) {
+            unsigned levels = 0;
+            for (unsigned l = w / 2; l >= 8 && levels < 6; l /= 2) {
+                uint64_t at = take(l, l) | (uint64_t)(l >= 64 ? l / 64 : 1) << 14;
+                tex_mip[tex][levels / 3] |= at << (20 * (levels % 3));
+                ++levels;
+            }
+            int k = (int)lrintf((log2f((float)w / scale / 312.0f) + 0.5f) * 16.0f);
+            /* Trilinear down, bilinear up. */
+            tex_lod[tex] = (uint64_t)levels << 2 | 1u << 5 | 5u << 6 | (uint64_t)((unsigned)k & 0xfffu) << 32;
+        }
+        next_tbp = (next_tbp + 31) & ~31u;
     }
     h3_upload(tex_tbp[tex], w, h, rgba);
+    if (tex_mip[tex][0]) {
+        const uint32_t *src = rgba;
+        unsigned n = 0;
+        for (unsigned l = w; l >= 16 && n < 6; l /= 2, ++n) {
+            halve(src, mip_buf, l);
+            src = mip_buf;
+            h3_upload((unsigned)(tex_mip[tex][n / 3] >> (20 * (n % 3))) & 0x3fffu, l / 2, l / 2, mip_buf);
+        }
+    }
 }
 
 void f3b_frame_begin(int top, int bottom)
@@ -36,7 +101,11 @@ void f3b_state(const F3State *s)
         while ((1u << tw) < w) ++tw;
         while ((1u << th) < h) ++th;
         h3_ad(out, H3_TEX0, h3_tex0(tex_tbp[s->tex], w >= 64 ? w / 64 : 1, tw, th, 1));
-        h3_ad(out, H3_TEX1, (s->flags & F3F_NEAREST) ? 0 : (1u << 5) | (1u << 6));
+        h3_ad(out, H3_TEX1, (s->flags & F3F_NEAREST) ? 0 : tex_lod[s->tex]);
+        if (tex_mip[s->tex][0]) {
+            h3_ad(out, H3_MIPTBP1, tex_mip[s->tex][0]);
+            h3_ad(out, H3_MIPTBP2, tex_mip[s->tex][1]);
+        }
         h3_ad(out, H3_CLAMP, (s->flags & F3F_CLAMP) ? 5 : 0);
         prim |= H3_TME;
     }

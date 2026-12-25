@@ -46,9 +46,9 @@ static uint8_t town_paint(char t)
 {
     switch (t) {
     case 'r': return RAMP(STONE,3);
-    case '=': case 'B': return RAMP(PEACH,6);
+    case '=': case 'B': return RAMP(BONE,6);
     case ':': return RAMP(STONE,5);
-    case ',': return RAMP(PEACH,5);
+    case ',': return RAMP(BONE,6);
     case '~': case 'w': return RAMP(PEACH,3);
     default: return RAMP(GRASS,5);
     }
@@ -241,7 +241,7 @@ static void town_terrain(void)
             while (end + 1 < span_c1 && end - col < 3 && lakeish(tile[row][end+1])) ++end;
             float x0 = col*CELL, x1 = (end+1)*CELL, y0 = row*CELL, y1 = (row+1)*CELL;
             town_object(O_GROUND, x0, y0, x1, y1, HOOF_LAKE_SURFACE);
-            material(F3T_WATER, M_WATER, RAMP(SKY,4), 48);
+            material(F3T_WATER, M_WATER, RAMP(SKY,5), 64);
             float up[3] = {0, 0, 1};
             P3 w[4] = {{x0,y0,HOOF_LAKE_SURFACE}, {x1,y0,HOOF_LAKE_SURFACE}, {x1,y1,HOOF_LAKE_SURFACE}, {x0,y1,HOOF_LAKE_SURFACE}};
             poly(w, 4, up, 1);
@@ -350,6 +350,13 @@ static void window_box(float x0, float x1, float y0, float y1, float z0, float z
 #define WALL_BOX(x0, x1, y0, y1, z0, z1, dir) box(x0, x1, y0, y1, z0, z1)
 #endif
 
+/* Glass with whole sashes across it (the texture's u runs 0 to `across`). */
+static void sash(P3 a, P3 b, P3 c, P3 d, int across, const float n[3])
+{
+    WV p = vert(a.x, a.y, a.z, 0, 1, n, 1), q = vert(b.x, b.y, b.z, (float)across, 1, n, 1);
+    WV r = vert(c.x, c.y, c.z, (float)across, 0, n, 1), s = vert(d.x, d.y, d.z, 0, 0, n, 1);
+    emit_tri(&p, &q, &r); emit_tri(&p, &r, &s);
+}
 static void kit_pane(float x0, float x1, float y, float z0, float z1, float dir, uint8_t trim)
 {
     float n[3] = {0, dir, 0}, fy = y + dir * 1.0f, gy = y + dir * 1.5f;
@@ -359,9 +366,7 @@ static void kit_pane(float x0, float x1, float y, float z0, float z1, float dir,
     poly(f, 4, n, 1);
     material(F3T_GLASS, M_OPAQUE, RAMP(BONE,7), 32);
     cur_emit = 1;
-    P3 g[4] = {{x0,gy,z0}, {x1,gy,z0}, {x1,gy,z1}, {x0,gy,z1}};
-    if (dir < 0) { P3 s = g[1]; g[1] = g[3]; g[3] = s; }
-    poly(g, 4, n, 1);
+    sash((P3){x0,gy,z0}, (P3){x1,gy,z0}, (P3){x1,gy,z1}, (P3){x0,gy,z1}, 1, n);
     cur_emit = 0;
     remember_glow((x0 + x1) / 2, y + 4 * dir, (z0 + z1) / 2, (x1 - x0) * 2.2f);
 }
@@ -370,9 +375,7 @@ static void kit_side_pane(float x, float y0, float y1, float z0, float z1, float
     material(F3T_GLASS, M_OPAQUE, RAMP(BONE,7), 32);
     cur_emit = 1;
     float n[3] = {out, 0, 0}, xx = x + out * 1.5f;
-    P3 g[4] = {{xx,y0,z0}, {xx,y1,z0}, {xx,y1,z1}, {xx,y0,z1}};
-    if (out < 0) { P3 s = g[1]; g[1] = g[3]; g[3] = s; }
-    poly(g, 4, n, 1);
+    sash((P3){xx,y0,z0}, (P3){xx,y1,z0}, (P3){xx,y1,z1}, (P3){xx,y0,z1}, 1, n);
     cur_emit = 0;
 }
 
@@ -511,10 +514,10 @@ static void kit3d(const HoofKit *k)
         /* Shopfront glass, a fascia board and a striped awning. */
         float n[3] = {0, dir, 0}, gy = street + dir * 1.5f;
         material(F3T_GLASS, M_OPAQUE, RAMP(BONE,7), 32);
-        cur_emit = 0.6f;
-        P3 g[4] = {{x0+10,gy,12}, {x1-10,gy,12}, {x1-10,gy,40}, {x0+10,gy,40}};
-        if (dir < 0) { P3 s = g[1]; g[1] = g[3]; g[3] = s; }
-        poly(g, 4, n, 1);
+        cur_emit = 1;
+        /* Whole bays, each a sash about as wide as it is high. */
+        int bays = (int)((x1 - x0 - 20) / 34.0f + 0.5f);
+        sash((P3){x0+10,gy,12}, (P3){x1-10,gy,12}, (P3){x1-10,gy,40}, (P3){x0+10,gy,40}, bays < 1 ? 1 : bays, n);
         cur_emit = 0;
         material(F3T_WOOD, M_OPAQUE, RAMP(WOOD,2), 32);
         WALL_BOX(x0 + 4, x1 - 4, dir > 0 ? street : street - 3, dir > 0 ? street + 3 : street, 44, 56, dir);

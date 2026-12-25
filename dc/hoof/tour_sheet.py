@@ -7,7 +7,8 @@ from pathlib import Path
 from PIL import Image
 
 VIEWS = ["home", "avenue", "bandstand", "market", "lab", "basin", "pond", "dusk",
-         "slalom", "fireflies", "starfall", "southpond"]
+         "slalom", "fireflies", "starfall", "southpond",
+         "street", "sunset", "night", "mere-night", "home-night", "rain"]
 
 
 def main(shots, log, sheet=None):
@@ -22,10 +23,10 @@ def main(shots, log, sheet=None):
         im.paste(Image.open(new).convert("RGB"), (640, 0))
         im.save(shots / f"pair-{name}.png")
         pairs.append(im)
-    grid = Image.new("RGB", (1280 * 2, 480 * 6))
+    grid = Image.new("RGB", (1280 * 2, 480 * ((len(pairs) + 1) // 2)))
     for i, im in enumerate(pairs):
         grid.paste(im, ((i % 2) * 1280, (i // 2) * 480))
-    grid = grid.resize((1280, 1440))
+    grid = grid.resize((1280, grid.height // 2))
     grid.save(sheet or shots / "sheet.png")
     worst = 0
     for line in Path(log).read_text(errors="replace").splitlines():

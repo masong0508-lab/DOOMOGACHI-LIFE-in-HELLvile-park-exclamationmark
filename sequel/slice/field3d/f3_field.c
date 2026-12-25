@@ -6,6 +6,7 @@
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <stddef.h>
 #include <string.h>
 #include "f3.h"
 #include "f3_tex.h"
@@ -179,23 +180,30 @@ static void material(int tex, int mode, uint8_t index, float scale)
     paint(index);
 }
 
-/* Sun from the south west (park_view lights the west walls); a cool sky
- * fill; dusk keeps a low pink sun and a violet sky. Values are GS colour
- * where 128 is the texel's own colour. */
+/* Sun from the south west (park_view lights the west walls), a cool sky
+ * fill and the lawn's warm bounce under it, so a shaded wall reads as
+ * shade; dusk keeps a low pink sun and a violet sky. Values are GS colour
+ * where 128 is the texel's own colour. An untextured solid takes 7/4 of
+ * it, as the building textures carry (f3_tex.c, grey()). */
 static void light(const float n[3], float ao, uint8_t out[2][4])
 {
     static const float sun[2][3] = {{-0.42f, 0.58f, 0.70f}, {-0.86f, 0.22f, 0.34f}};
-    static const float sun_rgb[2][3] = {{0.80f, 0.74f, 0.62f}, {0.74f, 0.46f, 0.40f}};
-    static const float sky_rgb[2][3] = {{0.56f, 0.62f, 0.70f}, {0.46f, 0.42f, 0.64f}};
+    static const float sun_rgb[2][3] = {{0.84f, 0.74f, 0.57f}, {0.84f, 0.45f, 0.32f}};
+    static const float sky_rgb[2][3] = {{0.44f, 0.51f, 0.65f}, {0.38f, 0.36f, 0.59f}};
+    static const float bounce[2][3] = {{0.16f, 0.17f, 0.10f}, {0.13f, 0.08f, 0.09f}};
     static const float glow[3] = {1.55f, 1.18f, 0.66f};
+    const float gain = 128.0f * 1.32f * (cur_tex == F3T_NONE && cur_mode == M_OPAQUE ? 1.75f : 1.0f);
     for (int d = 0; d < 2; ++d) {
         float lambert = n[0]*sun[d][0] + n[1]*sun[d][1] + n[2]*sun[d][2];
         if (lambert < 0) lambert = 0;
         float hemi = 0.72f + 0.28f * n[2];
         for (int k = 0; k < 3; ++k) {
-            float c = albedo[k] * (sky_rgb[d][k] * hemi * ao + sun_rgb[d][k] * lambert * (0.45f + 0.55f*ao));
+            float c = albedo[k] * (sky_rgb[d][k] * hemi * ao + sun_rgb[d][k] * lambert * (0.45f + 0.55f*ao)
+                                   + bounce[d][k] * (1 - n[2]) * ao);
             if (cur_emit > 0) c = d ? albedo[k] * 0.3f + glow[k] * cur_emit : c + albedo[k] * 0.15f * cur_emit;
-            int v = (int)(c * 128.0f * 1.32f + 0.5f);
+            int v = (int)(c * gain + 0.5f);
+            /* A lit pane: its evening picture at twice its brightness. */
+            if (cur_emit > 0 && d && cur_tex == F3T_GLASS) v = (int)(255 * (albedo[k] < 0.8f ? albedo[k] : 1.0f));
             out[d][k] = (uint8_t)(v > 255 ? 255 : v);
         }
         out[d][3] = (uint8_t)(cur_alpha * 128.0f);
@@ -488,9 +496,9 @@ static float stand(float x, float y)
 static uint8_t tile_paint(char t)
 {
     switch (t) {
-    case '=': case 'L': case 'H': case 'M': return RAMP(PEACH,6);
+    case '=': case 'L': case 'H': case 'M': return RAMP(BONE,6);
     case ':': return RAMP(STONE,5);
-    case ',': case 'E': case 'S': case 'O': return RAMP(WOOD,6);
+    case ',': case 'E': case 'S': case 'O': return RAMP(BONE,6);
     default: return RAMP(GRASS,5);
     }
 }
@@ -1254,7 +1262,7 @@ static void pond_floor(void)
         P3 f[4] = {{x0-400,y0-900,-260}, {x1+400,y0-900,-260}, {x1+400,y1+60,-260}, {x0-400,y1+60,-260}};
         poly(f, 4, up, 1);
         /* The water surface over the whole pond. */
-        material(F3T_WATER, M_WATER, RAMP(SKY,4), 48);
+        material(F3T_WATER, M_WATER, RAMP(SKY,5), 64);
         P3 w[4] = {{x0-4,y0-4,-4}, {x1+4,y0-4,-4}, {x1+4,y1+4,-4}, {x0-4,y1+4,-4}};
         poly(w, 4, up, 1);
         /* Reeds and lily pads on the shelf. */
@@ -1453,23 +1461,135 @@ static inline float depth_h(float x, float y)
     return cam_axis ? cam_y - y : (x - cam_x) * fwd_x + (y - cam_y) * fwd_y;
 }
 static F3Stats *stats;
-static const uint8_t fog_clear[2][3] = {{196, 214, 230}, {150, 112, 160}};
+static const uint8_t fog_clear[2][3] = {{178, 198, 206}, {150, 112, 160}};
 static const uint8_t fog_weather[3][2][3] = {
-    {{168, 178, 192}, {104, 96, 124}},     /* rain: grey */
-    {{214, 218, 222}, {132, 124, 146}},    /* mist: pale */
-    {{200, 216, 228}, {150, 112, 160}},    /* wind: clear and bright */
+    {{158, 168, 182}, {104, 96, 124}},     /* rain: grey */
+    {{206, 211, 216}, {132, 124, 146}},    /* mist: pale */
+    {{184, 204, 214}, {150, 112, 160}},    /* wind: clear and bright */
 };
-static uint8_t fog_rgb[2][3];
-static void fog_for_weather(void)
+/* The hours (Dec 24, after the PS1 field's p3_daylight): how much of each
+ * vertex's day and dusk light shows, a colour each, and the sky's top,
+ * middle and horizon. The town clock blends from key to key. */
+typedef struct { int16_t minute; uint16_t day[3], dusk[3]; uint8_t sky[3][3]; } Hour;
+#define SKY_NIGHT {{16, 20, 54}, {46, 46, 98}, {82, 84, 128}}
+#define SKY_DUSK {{58, 44, 104}, {200, 104, 132}, {226, 150, 132}}
+#define SKY_WARM {{92, 138, 200}, {214, 196, 188}, {246, 214, 176}}
+#define SKY_DAY {{70, 132, 208}, {138, 190, 238}, {200, 220, 232}}
+static const Hour hours[] = {
+    {0,    {0, 0, 0},       {126, 142, 236}, SKY_NIGHT},
+    {285,  {0, 0, 0},       {126, 142, 236}, SKY_NIGHT},
+    {330,  {0, 0, 0},       {256, 256, 256}, SKY_DUSK},
+    {390,  {0, 0, 0},       {256, 256, 256}, SKY_DUSK},
+    {460,  {272, 236, 190}, {0, 0, 0},       SKY_WARM},
+    {570,  {256, 256, 256}, {0, 0, 0},       SKY_DAY},
+    {960,  {256, 256, 256}, {0, 0, 0},       SKY_DAY},
+    {1065, {272, 230, 180}, {0, 0, 0},       SKY_WARM},
+    {1125, {0, 0, 0},       {256, 256, 256}, SKY_DUSK},
+    {1185, {0, 0, 0},       {256, 256, 256}, SKY_DUSK},
+    {1225, {0, 0, 0},       {126, 142, 236}, SKY_NIGHT},
+    {1440, {0, 0, 0},       {126, 142, 236}, SKY_NIGHT},
+};
+static int day_w[3] = {256, 256, 256}, dusk_w[3], hour_now = 720, sky_now[3][3];
+static uint8_t fog_rgb[3];
+/* Colour tables for the hour, a channel each: the world's day and dusk
+ * vertex colours, and the figures' (drawn half as dim, so faces stay
+ * readable at night). Lit glass keeps its light (tone_for). */
+static uint8_t tone_day[3][256], tone_dusk[3][256], tone_fig[3][256];
+enum { TONE_NONE, TONE_DAY, TONE_DUSK, TONE_BOTH };
+static int tone_world, tone_fig_on;
+/* The bucket's look-up, in one block for the vertex loop: the colour set
+ * to read, its table (none: as is) and at sunset the dusk set's table. */
+static struct { const uint8_t (*a)[256], (*b)[256]; int set; } tone_now;
+static int lerp_w(int a, int b, int t, int span) { return a + (b - a) * t / span; }
+/* Work the hour out for a view. dusk: the view's evening flag; a story
+ * call or a park game can hold it against the clock. */
+static void daylight(int dusk)
 {
-    int w = hoof_life_weather();
-    const uint8_t (*c)[3] = w == HOOF_WEATHER_CLEAR ? fog_clear : fog_weather[w - 1];
-    memcpy(fog_rgb, c, sizeof fog_rgb);
-    FOG_START = w == HOOF_WEATHER_FOG ? 90.0f : w == HOOF_WEATHER_RAIN ? 220.0f : 330.0f;
-    FOG_END = w == HOOF_WEATHER_FOG ? 620.0f : w == HOOF_WEATHER_RAIN ? 1150.0f : 1400.0f;
+    static int seen = -1;
+    int weather = hoof_life_weather(), real = hoof_life_light() >= HOOF_LIGHT_DUSK;
+    int m = dusk == real ? hoof_life_minute() : dusk ? 1150 : 720, key = m * 4 + weather;
+    FOG_START = weather == HOOF_WEATHER_FOG ? 90.0f : weather == HOOF_WEATHER_RAIN ? 220.0f : 330.0f;
+    FOG_END = weather == HOOF_WEATHER_FOG ? 620.0f : weather == HOOF_WEATHER_RAIN ? 1150.0f : 1400.0f;
+    if (key == seen) return;
+    seen = key; hour_now = m;
+    const Hour *b = hours + 1;
+    while (b->minute <= m && b < hours + sizeof hours / sizeof hours[0] - 1) ++b;
+    const Hour *a = b - 1;
+    int span = b->minute - a->minute, t = m - a->minute, plain_day = 1, plain_dusk = 1;
+    static const int16_t cloud[4][3] = {{256, 256, 256}, {200, 212, 228}, {228, 234, 242}, {256, 256, 256}};
+    const uint8_t (*fc)[3] = weather == HOOF_WEATHER_CLEAR ? fog_clear : fog_weather[weather - 1];
+    int fig[3];
+    for (int k = 0; k < 3; ++k) {
+        day_w[k] = lerp_w(a->day[k], b->day[k], t, span) * cloud[weather][k] >> 8;
+        dusk_w[k] = lerp_w(a->dusk[k], b->dusk[k], t, span) * cloud[weather][k] >> 8;
+        int f = (fc[0][k] * day_w[k] + fc[1][k] * dusk_w[k]) >> 8;
+        /* The weather's fog already carries the cloud's grey. */
+        f = f * 256 / cloud[weather][k];
+        for (int i = 0; i < 3; ++i) sky_now[i][k] = lerp_w(a->sky[i][k], b->sky[i][k], t, span);
+        /* On clear days the haze takes some of the horizon's own colour. */
+        if (cloud[weather][k] == 256) f = (f * 5 + sky_now[2][k] * 3) / 8;
+        fog_rgb[k] = (uint8_t)(f > 255 ? 255 : f);
+        plain_day &= day_w[k] == 256 && !dusk_w[k];
+        plain_dusk &= dusk_w[k] == 256 && !day_w[k];
+        fig[k] = 256 - (256 - (day_w[k] + dusk_w[k])) * 9 / 16;
+        if (fig[k] > 256) fig[k] = 256;
+    }
+    if (weather == HOOF_WEATHER_RAIN || weather == HOOF_WEATHER_FOG)
+        for (int i = 0; i < 3; ++i) {     /* cloud: the sky's own brightness, grey */
+            int l = (sky_now[i][0] * 3 + sky_now[i][1] * 4 + sky_now[i][2]) * (weather == HOOF_WEATHER_RAIN ? 7 : 8) >> 6;
+            static const int tint[3] = {-6, 0, 10};
+            for (int k = 0; k < 3; ++k) {
+                int c = (sky_now[i][k] + (l + tint[k]) * 5) / 6;
+                sky_now[i][k] = c < 0 ? 0 : c > 255 ? 255 : c;
+            }
+        }
+    int any_day = day_w[0] | day_w[1] | day_w[2], any_dusk = dusk_w[0] | dusk_w[1] | dusk_w[2];
+    tone_world = plain_day ? TONE_NONE : plain_dusk ? TONE_NONE : !any_dusk ? TONE_DAY : !any_day ? TONE_DUSK : TONE_BOTH;
+    tone_fig_on = fig[0] != 256 || fig[1] != 256 || fig[2] != 256;
+    for (int k = 0; k < 3; ++k) for (int c = 0; c < 256; ++c) {
+        int d = c * day_w[k] >> 8, e = c * dusk_w[k] >> 8;
+        tone_day[k][c] = (uint8_t)(d > 255 ? 255 : d);
+        tone_dusk[k][c] = (uint8_t)(e > 255 ? 255 : e);
+        tone_fig[k][c] = (uint8_t)(c * fig[k] >> 8);
+    }
 }
-const uint8_t *f3_fog_rgb(int dusk) { fog_for_weather(); return fog_rgb[dusk ? 1 : 0]; }
-void f3_fog_range(float *start, float *end) { fog_for_weather(); *start = FOG_START; *end = FOG_END; }
+/* The colour tables of a bucket: lights and the dark shadows go through. */
+static void tone_for(int mode, int tex)
+{
+    int fig = tex == F3T_RES0 || tex == F3T_RES1 || tex == F3T_CROWD;
+    tone_now.a = tone_now.b = 0;
+    tone_now.set = dusk_now;
+    if (mode == M_ADD) return;
+    if (fig || tex == F3T_GLASS) {
+        /* Lit from inside in the evening; the day picture until then. */
+        if (tone_fig_on && !(tex == F3T_GLASS && dusk_now)) tone_now.a = (const uint8_t (*)[256])tone_fig;
+        return;
+    }
+    if (tone_world == TONE_NONE) return;
+    tone_now.set = tone_world == TONE_DUSK;
+    tone_now.a = (const uint8_t (*)[256])(tone_world == TONE_DUSK ? tone_dusk : tone_day);
+    if (tone_world == TONE_BOTH) tone_now.b = (const uint8_t (*)[256])tone_dusk;
+}
+/* c: a vertex's two colour sets; out: r, g, b, a. */
+static inline void tone(const uint8_t c[2][4], uint8_t *restrict out)
+{
+    const uint8_t *p = c[tone_now.set];
+    const uint8_t (*a)[256] = tone_now.a;
+    if (!a) { memcpy(out, p, 4); return; }
+    int r = a[0][p[0]], g = a[1][p[1]], b = a[2][p[2]];
+    if (tone_now.b) {
+        /* The weights add up to about one: only the warm red and green can pass a byte. */
+        const uint8_t (*t)[256] = tone_now.b, *q = c[1];
+        r += t[0][q[0]]; g += t[1][q[1]]; b += t[2][q[2]];
+        if (r > 255) r = 255;
+        if (g > 255) g = 255;
+        if (b > 255) b = 255;
+    }
+    out[0] = (uint8_t)r; out[1] = (uint8_t)g; out[2] = (uint8_t)b; out[3] = p[3];
+}
+_Static_assert(offsetof(F3Vert, a) == offsetof(F3Vert, r) + 3, "r, g, b, a in a row");
+const uint8_t *f3_fog_rgb(int dusk) { daylight(dusk ? 1 : 0); return fog_rgb; }
+void f3_fog_range(float *start, float *end) { *start = FOG_START; *end = FOG_END; }
 
 typedef struct { float vx, vy, d, u, v; uint8_t c[4]; } CV;
 
@@ -1533,8 +1653,7 @@ static inline void project_w(const WV *w, float vx, float vy, float d, F3Vert *o
     o->y = HY + vy * fq;
     o->q = q;
     o->u = w->u; o->v = w->v;
-    const uint8_t *c = w->c[dusk_now];
-    o->r = c[0]; o->g = c[1]; o->b = c[2]; o->a = c[3];
+    tone(w->c, (uint8_t *)o + offsetof(F3Vert, r));
 #ifndef F3_LITE_VERTS
     o->s = w->u * q; o->t = w->v * q;
     float z = NEAR * 60000.0f * q;
@@ -1589,8 +1708,7 @@ static void draw_tri(const WV *w, int all_inside)
     for (int i = 0; i < 3; ++i) {
         c[i].vx = vx[i]; c[i].vy = vy[i]; c[i].d = d[i];
         c[i].u = w[i].u; c[i].v = w[i].v;
-        const uint8_t *wc = w[i].c[dusk_now];
-        c[i].c[0] = wc[0]; c[i].c[1] = wc[1]; c[i].c[2] = wc[2]; c[i].c[3] = wc[3];
+        tone(w[i].c, c[i].c);
     }
     for (int k = 0; k < 5 && inside; ++k) {
         int out = 0;
@@ -1677,6 +1795,8 @@ static void draw_pool(const Pool *pl, int mode_from, int mode_to)
     for (int b = mode_from * (F3T_COUNT + 1); b < (mode_to + 1) * (F3T_COUNT + 1); ++b) {
         unsigned s = pl->start[b], e = pl->start[b + 1];
         int open = 0;
+        if (s == e) continue;
+        tone_for(b / (F3T_COUNT + 1), b % (F3T_COUNT + 1));
         if (pl->runs) {
             const Runs *rn = pl->runs;
             unsigned i = s;
@@ -1796,6 +1916,21 @@ static const int tree_range = 560;
  * horizontal distance ahead of the lens; and nothing solid may stand
  * between the lens and the walker (from the lens to the walker's feet
  * or head), nor may the lens sit inside it. */
+/* Lamps taken out near the lens this frame: their glow and cone go too
+ * (the pool of light on the ground stays). */
+static const Object *lamp_off[24];
+static unsigned lamp_off_n;
+static void lamp_hidden(const Object *o)
+{
+    if (o->x1 < cam_x - 400 || o->x0 > cam_x + 400 || o->y1 < cam_y - 400 || o->y0 > cam_y + 400) return;
+    if (lamp_off_n < sizeof lamp_off / sizeof lamp_off[0]) lamp_off[lamp_off_n++] = o;
+}
+static int lamp_shows(float x, float y)
+{
+    for (unsigned i = 0; i < lamp_off_n; ++i)
+        if (x >= lamp_off[i]->x0 && x <= lamp_off[i]->x1 && y >= lamp_off[i]->y0 && y <= lamp_off[i]->y1) return 0;
+    return 1;
+}
 static void cull_orbit(void)
 {
     const float head[3] = {walker[0], walker[1], walker[2] + 28};
@@ -1832,12 +1967,14 @@ static void cull_orbit(void)
         if (!hide && o->kind == O_TREE_FAR && near_d > F3_LOD_TREE_FAR) hide = 1;
 #endif
         o->hidden = (uint8_t)hide;
+        if (hide && o->kind == O_LAMP) lamp_hidden(o);
         o->inside = !hide && box_min(o, edge_w[4]) > -FAR && box_inside(o);
     }
 }
 
 static void cull(int walker_x, int walker_y)
 {
+    lamp_off_n = 0;
     if (!cam_axis) { cull_orbit(); return; }
     for (unsigned i = 0; i < object_count; ++i) {
         Object *o = &objects[i];
@@ -1872,6 +2009,7 @@ static void cull(int walker_x, int walker_y)
         if (!hide && o->kind == O_TREE_FAR && near_d > F3_LOD_TREE_FAR) hide = 1;
 #endif
         o->hidden = (uint8_t)hide;
+        if (hide && o->kind == O_LAMP) lamp_hidden(o);
         /* A bounding box is strictly inside when even its nearest face
          * fits the frustum. Dynamic objects bypass this frame's bounds. */
         o->inside = !hide && far_d < FAR && box_inside(o);
@@ -1894,29 +2032,22 @@ static void sky_state(int prim, int tex, int mode, int flags)
 static void sky(const F3View *v, unsigned passes)
 {
     int dusk = v->dusk;
-    static const uint8_t top[2][3] = {{92, 150, 214}, {58, 44, 104}};
-    static const uint8_t mid[2][3] = {{150, 196, 236}, {200, 104, 132}};
-    const uint8_t *fog = fog_rgb[dusk];
+    const uint8_t *fog = fog_rgb;
     if (passes & F3_PASS_OPAQUE) {
         sky_state(F3_TRIS, F3T_NONE, F3M_SKY, F3F_GOURAUD);
         /* Pitch moves the horizon (horizon_y; HY on the chase camera). */
-        float h1 = horizon_y - 34, h2 = horizon_y + 2;
+        float h1 = horizon_y - 62, h2 = horizon_y - 26, h3 = horizon_y + 2;
         h1 = h1 < F3_VIEW_TOP ? F3_VIEW_TOP : h1 > F3_VIEW_BOTTOM ? F3_VIEW_BOTTOM : h1;
         h2 = h2 < h1 ? h1 : h2 > F3_VIEW_BOTTOM ? F3_VIEW_BOTTOM : h2;
-        float ys[4] = {F3_VIEW_TOP, h1, h2, F3_VIEW_BOTTOM};
-        /* Wet and misty days: an overcast sky in the fog's grey. */
-        int overcast = hoof_life_weather() == HOOF_WEATHER_RAIN || hoof_life_weather() == HOOF_WEATHER_FOG;
-        uint8_t grey_top[3], grey_mid[3];
+        h3 = h3 < h2 ? h2 : h3 > F3_VIEW_BOTTOM ? F3_VIEW_BOTTOM : h3;
+        float ys[5] = {F3_VIEW_TOP, h1, h2, h3, F3_VIEW_BOTTOM};
+        /* The horizon glows in the hour's colour, then sinks into the fog. */
+        uint8_t cols[5][3];
         for (int k = 0; k < 3; ++k) {
-            grey_top[k] = (uint8_t)((top[dusk][k] + 3 * fog[k]) / 4 - 18);
-            grey_mid[k] = (uint8_t)((mid[dusk][k] + 3 * fog[k]) / 4);
+            cols[0][k] = (uint8_t)sky_now[0][k]; cols[1][k] = (uint8_t)sky_now[1][k];
+            cols[2][k] = (uint8_t)((sky_now[2][k] * 3 + fog[k]) / 4); cols[3][k] = cols[4][k] = fog[k];
         }
-        /* Night (town.h's clock) deepens the evening sky to navy. */
-        static const uint8_t night_top[3] = {22, 26, 66}, night_mid[3] = {74, 60, 112};
-        int night = dusk && hoof_life_light() == HOOF_LIGHT_NIGHT;
-        const uint8_t *cols[4] = {overcast ? grey_top : night ? night_top : top[dusk],
-                                  overcast ? grey_mid : night ? night_mid : mid[dusk], fog, fog};
-        for (int band = 0; band < 3; ++band) {
+        for (int band = 0; band < 4; ++band) {
             if (ys[band + 1] <= ys[band]) continue;
             F3Vert a = {0, ys[band], 0, 0, 1, 0, cols[band][0], cols[band][1], cols[band][2], 128, 255, 0, 0};
             F3Vert b = a; b.x = F3_W;
@@ -1927,19 +2058,40 @@ static void sky(const F3View *v, unsigned passes)
         }
     }
     if (passes & F3_PASS_BLEND) {
-        /* Sun glow and drifting clouds, both scrolling with the camera. */
+        /* Stars, the sun or moon and drifting clouds, scrolling with the camera. */
         sky_state(F3_SPRITES, F3T_GLOW, F3M_SKY_ADD, F3F_CLAMP);
+        int dark = 256 - (sky_now[1][0] + sky_now[1][1]) * 256 / 220, dim = hoof_life_weather();
+        if (dark > 0 && dim != HOOF_WEATHER_RAIN && dim != HOOF_WEATHER_FOG)
+            for (int i = 0; i < 46; ++i) {
+                uint32_t h = (uint32_t)(i + 3) * 2654435761u;
+                float span = F3_CLOUD_PERIOD, x = (float)(h >> 8 & 1023u) - cam_x / 40.0f - view_turn;
+                x -= floorf(x / span) * span;
+                float y = F3_VIEW_TOP + (float)(h >> 19 & 127u) * (horizon_y - 40 - F3_VIEW_TOP) / 128.0f, r = 1.4f + (float)(h >> 29 & 3u) * 0.5f;
+                if (x > F3_W || y < F3_VIEW_TOP) continue;
+                int tw = ((v->clock + (h >> 12)) % 90u) < 8u ? 1 : 2, a = 255 * dark / 256 * tw / 2;
+                F3Vert s0 = {x - r, y - r, 0, 0, 1, 1, (uint8_t)a, (uint8_t)a, (uint8_t)a, 128, 255, 0, 0};
+                F3Vert s1 = s0; s1.x = x + r; s1.y = y + r; s1.s = 1; s1.t = 1;
+                sky_vert(&s0); sky_vert(&s1);
+            }
         /* view_turn: the yaw in screen pixels at the horizon (FOCAL a radian). */
         /* The sun follows the town clock (town.h) east to west, low at
          * morning and evening; at night a small pale moon; none overcast. */
-        int m = hoof_life_minute(), light = hoof_life_light(), weather = hoof_life_weather();
+        int m = hour_now, weather = hoof_life_weather();
         if (weather != HOOF_WEATHER_RAIN && weather != HOOF_WEATHER_FOG) {
-            int night = light == HOOF_LIGHT_NIGHT;
+            int night = m < 300 || m >= 1200;
             float t = m < 360 ? 0 : m > 1200 ? 840 : (float)(m - 360);
             float sx = (night ? 240 + (m % 720) * 0.3f : 600 - t * 0.62f) - cam_x / 28.0f - view_turn;
             float lift = 1.0f - (t - 420) * (t - 420) / (420.0f * 420.0f);
             float sy = night ? horizon_y - 80 : dusk ? horizon_y - 24 : horizon_y - 20 - 50 * lift, r = night ? 14 : dusk ? 44 : 27;
-            int cr = night ? 170 : dusk ? 255 : 200, cg = night ? 180 : dusk ? 150 : 190, cb = night ? 220 : dusk ? 90 : 150;
+            int cr = night ? 90 : 255, cg = night ? 100 : dusk ? 150 : 214, cb = night ? 140 : dusk ? 90 : 160;
+            /* A wide halo, then the disc over it. */
+            for (int pass = 0; pass < 2; ++pass) {
+                float hr = r * (pass ? 1.0f : 3.4f);
+                int f = pass ? 256 : night ? 90 : 84;
+                F3Vert h0 = {sx - hr, sy - hr, 0, 0, 1, 1, (uint8_t)(cr * f >> 8), (uint8_t)(cg * f >> 8), (uint8_t)(cb * f >> 8), 128, 255, 0, 0};
+                F3Vert h1 = h0; h1.x = sx + hr; h1.y = sy + hr; h1.s = 1; h1.t = 1;
+                sky_vert(&h0); sky_vert(&h1);
+            }
             F3Vert s0 = {sx - r, sy - r, 0, 0, 1, 1, (uint8_t)cr, (uint8_t)cg, (uint8_t)cb, 128, 255, 0, 0};
             F3Vert s1 = s0; s1.x = sx + r; s1.y = sy + r; s1.s = 1; s1.t = 1;
             sky_vert(&s0); sky_vert(&s1);
@@ -1951,7 +2103,10 @@ static void sky(const F3View *v, unsigned passes)
             if (x >= F3_W || x + w <= 0.0f) continue;
             float y = F3_VIEW_TOP + 6 + (i * 37 % 52) + (horizon_y - HY);
             if (y >= horizon_y) continue;
-            F3Vert a = {x, y, 0, 0, 1, 0, dusk ? 131 : 123, dusk ? 82 : 127, dusk ? 104 : 130, dusk ? 78 : 98, 255, 0, 0};
+            /* Clouds catch the hour's light: the sky's middle, half to white by day. */
+            int lit = (day_w[1] * 128 + dusk_w[1] * 26) >> 8, cc[3];
+            for (int k = 0; k < 3; ++k) { cc[k] = sky_now[1][k] / 2 + lit / 2; if (cc[k] > 134) cc[k] = 134; }
+            F3Vert a = {x, y, 0, 0, 1, 0, (uint8_t)cc[0], (uint8_t)cc[1], (uint8_t)cc[2], dusk ? 78 : 104, 255, 0, 0};
             F3Vert b = a; b.x = x + w; b.y = y + h; b.s = 1; b.t = 1;
             sky_vert(&a); sky_vert(&b);
         }
@@ -1963,9 +2118,10 @@ static void sky(const F3View *v, unsigned passes)
         float shift = cam_x / (layer ? 9.0f : 22.0f) + view_turn;
         uint8_t hc[3], lc[3];
         for (int k = 0; k < 3; ++k) {
-            int far_col = dusk ? (layer ? 96 : 120) : (layer ? 130 : 160);
-            hc[k] = (uint8_t)((fog[k] * (layer ? 3 : 5) + (k == 1 ? far_col + 20 : far_col) * (layer ? 5 : 3)) / 8);
-            lc[k] = (uint8_t)((fog[k] * 6 + hc[k] * 2) / 8);
+            static const uint8_t wood[2][2][3] = {{{140, 164, 158}, {104, 138, 118}}, {{120, 104, 140}, {82, 86, 104}}};
+            int far_col = (wood[0][layer][k] * day_w[k] + wood[1][layer][k] * dusk_w[k]) >> 8;
+            hc[k] = (uint8_t)((fog[k] * (layer ? 3 : 4) + (far_col > 255 ? 255 : far_col) * (layer ? 5 : 4)) / 8);
+            lc[k] = fog[k];   /* the foot sinks into the haze over the land */
         }
         float origin = -16 + shift;
         /* Whole waves per turn (n / FOCAL a pixel), so an orbit wraps seamlessly. */
@@ -1982,6 +2138,14 @@ static void sky(const F3View *v, unsigned passes)
             sky_vert(&a); sky_vert(&b); sky_vert(&c2);
             sky_vert(&a); sky_vert(&c2); sky_vert(&d);
             h0 = h1;
+        }
+        if (layer) {
+            /* Haze from the hills' foot down behind the land's far edge:
+             * the sun's halo must not show under them. */
+            F3Vert a = {0, horizon_y + 3, 0, 0, 1, 1, fog[0], fog[1], fog[2], 128, 255, 0, 0}, b = a, c = a, d = a;
+            b.x = c.x = F3_W; c.y = d.y = horizon_y + 40;
+            sky_vert(&a); sky_vert(&b); sky_vert(&c);
+            sky_vert(&a); sky_vert(&c); sky_vert(&d);
         }
     }
 }
@@ -2662,7 +2826,7 @@ static void town_life3d(const F3View *v)
             const HoofProp *p = hoof_town_prop(i);
             if (p->kind != HOOF_PROP_LAMP || depth_h(p->x, p->y) < NEAR || depth_h(p->x, p->y) > 900) continue;
             light_pool(p->x, p->y + 6, 44, 80);
-            billboard(F3T_GLOW, p->x, p->y + 1, 36, 20, 20, 1, 255, 190, 110, 80);
+            if (lamp_shows(p->x, p->y)) billboard(F3T_GLOW, p->x, p->y + 1, 36, 20, 20, 1, 255, 190, 110, 80);
         }
     /* Worn verges where the town's grass meets paving (the software
      * field's cells and shapes): soft earth decals across the cell edge. */
@@ -2742,6 +2906,7 @@ static void dusk_bloom(void)
     for (unsigned i = 0; i < glow_count; ++i) {
         float x = glow_at[i][0], y = glow_at[i][1], z = glow_at[i][2], s = glow_at[i][3];
         if (depth_h(x, y) < NEAR + 10 || depth_h(x, y) > 800) continue;
+        if (!lamp_shows(x, y)) continue;
         billboard(F3T_GLOW, x, y + 2, z - s / 2, s, s, 1, 255, 170, 90, 54);
     }
     cur_tex = F3T_NONE; cur_mode = M_ADD;
@@ -2749,7 +2914,7 @@ static void dusk_bloom(void)
         for (unsigned i = 0; i < hoof_park_lamp_count(south); ++i) {
             int x, y, bench;
             hoof_park_lamp(south, i, &x, &y, &bench);
-            if (depth_h(x, y) < NEAR + 10 || depth_h(x, y) > 700) continue;
+            if (depth_h(x, y) < NEAR + 10 || depth_h(x, y) > 700 || !lamp_shows(x, y)) continue;
             /* A soft cone from the lantern glass to the paving. */
             for (int k = 0; k < 6; ++k) {
                 float a0 = 6.2831853f * k / 6, a1 = 6.2831853f * (k + 1) / 6;
@@ -2772,7 +2937,7 @@ static void lamps_at_dusk(void)
             hoof_park_lamp(south, i, &x, &y, &bench);
             if (depth_h(x, y) < NEAR || depth_h(x, y) > 900) continue;
             light_pool(x, y, 44, 80);
-            billboard(F3T_GLOW, x, y + 1, 36, 20, 20, 1, 255, 190, 110, 80);
+            if (lamp_shows(x, y)) billboard(F3T_GLOW, x, y + 1, 36, 20, 20, 1, 255, 190, 110, 80);
         }
     int door = anchor[HOOF_PLACE_MARKET][0];
     float front = anchor[HOOF_PLACE_MARKET][1] - CELL/2;
@@ -2850,7 +3015,8 @@ void f3_field_prepare(const F3View *v, F3Stats *st)
     memset(stats, 0, sizeof *stats);
     frame_view = v;
     dusk_now = v->dusk ? 1 : 0;
-    fog_for_weather();
+    daylight(dusk_now);
+    f3_tex_evening(dusk_now);
     f3_field_stream(v->x, v->y, F3_STREAM_STEPS);
     camera(v);
     cull(v->x, v->y);
@@ -2884,7 +3050,7 @@ void f3_field_emit(unsigned passes)
 {
     const Pool *d = &dyn_sorted;
     sky(frame_view, passes);
-    if (passes & F3_PASS_OPAQUE) f3b_fog(fog_rgb[dusk_now]);
+    if (passes & F3_PASS_OPAQUE) f3b_fog(fog_rgb);
     if ((passes & F3_PASS_OPAQUE) && (passes & F3_PASS_CUTOUT)) {
         draw_pool(&world, M_OPAQUE, M_CUTOUT);
         draw_slots(M_OPAQUE, M_CUTOUT);
