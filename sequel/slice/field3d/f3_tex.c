@@ -139,11 +139,11 @@ static void water(int w)
      * crests cover more, so the floor shows between them. */
     for (int y = 0; y < w; ++y) for (int x = 0; x < w; ++x) {
         int bend = vnoise(x, y, w/2, w, 12) / 8 + vnoise(x, y, w/4, w, 34) / 12;
-        int r = (y + bend) % (w/8) * 128 / w, broken = vnoise(x, y, w/8, w, 13), low = vnoise(x, y, w/4, w, 35);
-        int crest = r == 7 ? 44 : r == 6 || r == 8 ? 16 : 0;
-        crest = broken > 120 ? crest * (broken - 120) / 90 : 0;
-        int v = 100 + low / 12 + crest;
-        buf[y*w+x] = pack(v * 13 / 16 + crest / 4, v + 4, v, 70 + low / 14 + crest / 2);
+        int r = (y + bend) % (w/4) * 64 / w, broken = vnoise(x, y, w/8, w, 13), low = vnoise(x, y, w/4, w, 35);
+        int crest = r == 7 || r == 8 ? 110 : r == 6 || r == 9 ? 50 : 0;
+        crest = broken > 124 ? crest * (broken > 174 ? 50 : broken - 124) / 50 : 0;
+        int v = 92 + low / 8 + crest;
+        buf[y*w+x] = pack(v * 13 / 16 + crest / 4, v + 4, v, 66 + low / 14 + crest / 2);
     }
 }
 static void plaster(int w)

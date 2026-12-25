@@ -44,7 +44,7 @@ static float mip_scale(int tex)
     switch (tex) {
     case F3T_GRASS: return 56;
     case F3T_PAVE: case F3T_GRAVEL: case F3T_SAND: case F3T_SOIL: return 64;
-    case F3T_WATER: return 48;
+    case F3T_WATER: return 128;   /* a level sharper: the crests are thin */
     case F3T_PLASTER: case F3T_WOOD: return 32;
     case F3T_ROOF: case F3T_STONE: return 27;
     case F3T_LEAF: return 48;

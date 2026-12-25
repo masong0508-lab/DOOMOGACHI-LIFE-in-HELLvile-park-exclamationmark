@@ -2086,8 +2086,8 @@ static void sky(const F3View *v, unsigned passes)
             int cr = night ? 90 : 255, cg = night ? 100 : dusk ? 150 : 214, cb = night ? 140 : dusk ? 90 : 160;
             /* A wide halo, then the disc over it. */
             for (int pass = 0; pass < 2; ++pass) {
-                float hr = r * (pass ? 1.0f : 3.4f);
-                int f = pass ? 256 : night ? 90 : 84;
+                float hr = r * (pass ? 1.0f : 2.3f);
+                int f = pass ? 256 : night ? 90 : 46;
                 F3Vert h0 = {sx - hr, sy - hr, 0, 0, 1, 1, (uint8_t)(cr * f >> 8), (uint8_t)(cg * f >> 8), (uint8_t)(cb * f >> 8), 128, 255, 0, 0};
                 F3Vert h1 = h0; h1.x = sx + hr; h1.y = sy + hr; h1.s = 1; h1.t = 1;
                 sky_vert(&h0); sky_vert(&h1);
