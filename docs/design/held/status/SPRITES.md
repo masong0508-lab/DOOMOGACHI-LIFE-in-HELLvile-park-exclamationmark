@@ -246,3 +246,7 @@ targets, walker) is already a stable insertion sort.
   `town.h` / `town.inc` (`HOOF_DESK_CHAPEL` to `HOOF_DESK_BOATS`), `slice.c` / `slice.h` (`hoof_desk_action`,
   `hoof_slice_help`), `home_day.h` (`HOOF_HOME_TOWN`), `game.c` (`desk_texts`, A opens desks in the 3D view),
   `sequel/ports/ps1/CMakeLists.txt` (studio, save and household code built `-Os`). No save change.
+* 2026-12-25 (Claude, Hoof GBA walking speed, OPEN_WORLD.md section 11): shared files touched: `sequel/slice/park_view.c`
+  (`fill_band` in ARM assembly, `terrain` in the IWRAM UI overlay with its rare parts in ROM, `ground_piece`, ground
+  cells by the lens's width; GBA only except the split of `terrain`), `sequel/slice/park_shadow.inc` (shadow patches
+  grouped by roof, every port). GBA IWRAM overlay slot 12,216 bytes: the main stack is 176 bytes over its limit.

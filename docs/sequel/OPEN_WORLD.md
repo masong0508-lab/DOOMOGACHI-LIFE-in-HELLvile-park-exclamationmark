@@ -513,5 +513,38 @@ change.
 
 Checks: the host tests walk from home to every desk, play each choice for both residents over twelve
 days, and open every page through the pad. The GBA journey walks to St Cuddles for a bowl and on to
-the ferry for a shift. **Open:** in the older `test_quiet_gba.py` journey the GBA market-to-lab walk
-draws 28.2 fps against its limit of 29. The build before this one reads the same.
+the ferry for a shift. The older `test_quiet_gba.py` journey failed its
+speed limit here (28.2 fps on the GBA market-to-lab walk, limit 29); section 11 fixes it.
+
+## 11. GBA walking speed (December 25, 2026)
+
+The park avenue was the slow place: 32 to 34 ms of work a frame, and two screen refreshes are 33.3 ms.
+The outer districts already held 30. The picture is the same: 3,266 frames of five walks, raised lens,
+were hashed on the old and the new cartridge and none differ. The low lens (3,266), a second landform
+(3,266) and a long wait into the evening clock (1,638) match too.
+
+- **Filling rows.** `fill_band` (`park_view.c`) puts a band's edges in order and drops a band off the
+  page once, not once a row. A frame fills about 900 rows of three words, so the set-up was the cost.
+- **Only what the lens sees.** Ground cells are taken from the lens's real width. The old test was
+  about two cells too wide on each side at 400 units.
+- **Ground in fast memory.** `terrain` runs from IWRAM. Its rare parts (water, tufts, kerbs, the avenue's
+  borders) stay in ROM (`PARK_COLD`). One row shares one projection (`ground_piece`). Path marks thinner
+  than a screen row are skipped.
+- **Shadows by roof.** A roof's box is tested before its patches (`cast_roofs`, every port).
+- **The survey rim** reads its ground heights once.
+
+| GBA walk, drawn fps (work ms) | before | after |
+| --- | --- | --- |
+| market to lab | 27.6 (32.5) | 29.9 (29.0) |
+| lab to market | 27.8 (32.0) | 30.0 (28.9) |
+| home to bandstand | 27.3 (33.7) | 30.0 (30.3) |
+| bandstand to lab | 28.1 (31.7) | 30.0 (28.5) |
+| home to the high street | 28.3 (31.6) | 30.0 (28.5) |
+| slowest leg of all, rain | 26.8 (34.0) | 30.0 (30.6) |
+
+Measured on libmgba: 25 legs in clear, rain, fog and wind, five more landforms, and the low lens. No leg
+is under 29.9. `test_quiet_gba.py` passes at its own limit of 29 (the walk reads 30.0).
+
+**Memory.** The IWRAM overlay slot grew from 10,292 to 12,216 bytes. The main stack has 6,320 bytes
+(the limit is 6,144; Hoof uses about 2,000), so the next hot function must replace one. EWRAM has
+29,444 bytes free. The PS1 disc still ends 81,184 bytes below the stack top.

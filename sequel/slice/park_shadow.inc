@@ -9,6 +9,11 @@ typedef struct {
 
 static CastPatch cast_patches[200];
 static unsigned cast_count;
+/* The patches of one roof lie together, so a frame tests a roof's box
+ * before its patches. */
+typedef struct { int16_t left, right, back, front; uint8_t first, end; } CastRoof;
+static CastRoof cast_roofs[40];
+static unsigned cast_roof_count;
 
 static uint8_t shadow_ink(char ground)
 {
@@ -72,14 +77,22 @@ static void cache_cast_strip(Point start, Point end, int dx, int dy)
 
 static void cache_roof(int left, int right, int back, int front, int dx, int dy)
 {
+    unsigned first = cast_count;
     cache_cast_strip((Point){left,front},(Point){right,front},dx,dy);
     cache_cast_strip((Point){right,front},(Point){right,back},dx,dy);
+    if (first == cast_count || cast_roof_count == sizeof cast_roofs / sizeof cast_roofs[0]) {
+        cast_count = first;
+        return;
+    }
+    CastRoof *roof = &cast_roofs[cast_roof_count++];
+    *roof = (CastRoof){(int16_t)left,(int16_t)(right+dx),(int16_t)back,(int16_t)(front+dy),
+                       (uint8_t)first,(uint8_t)cast_count};
 }
 
 static unsigned park_casts;   /* the park's own; the town's follow */
 static void prepare_cast_shadows(void)
 {
-    cast_count = 0;
+    cast_count = cast_roof_count = 0;
     for (int lab=0; lab<=1; ++lab) {
         int door = lab ? HOOF_PLACE_LAB : HOOF_PLACE_HOME;
         int front = anchor[door][1]-CELL/2+4;
@@ -101,22 +114,30 @@ static void prepare_cast_shadows(void)
     }
 }
 
+static void draw_cast_patch(const CastPatch *p, int reach)
+{
+    int far_depth = camera_y-p->back, near_depth = camera_y-p->front;
+    if (far_depth < NEAR_Z || near_depth > reach ||
+        p->right < camera_x-far_depth || p->left > camera_x+far_depth) return;
+    if (near_depth >= NEAR_Z) {
+        Point screen[8];
+        for (unsigned i=0; i<p->count; ++i) screen[i]=project(p->x[i],p->y[i],0);
+        polygon(screen,p->count,park_surface_ink(p->ink,camera_y-p->y[0]));
+    } else {
+        World v[8];
+        for (unsigned i=0; i<p->count; ++i) v[i]=(World){p->x[i],p->y[i],0};
+        world_polygon(v,p->count,p->ink);
+    }
+}
+
 static void draw_cast_shadows(void)
 {
-    for (unsigned j=0; j<cast_count; ++j) {
-        const CastPatch *p = &cast_patches[j];
-        int far_depth = camera_y-p->back, near_depth = camera_y-p->front;
-        if (far_depth < NEAR_Z || near_depth > (j < park_casts ? 550 : 420) ||
-            p->right < camera_x-far_depth || p->left > camera_x+far_depth) continue;
-        if (near_depth >= NEAR_Z) {
-            Point screen[8];
-            for (unsigned i=0; i<p->count; ++i) screen[i]=project(p->x[i],p->y[i],0);
-            polygon(screen,p->count,park_surface_ink(p->ink,camera_y-p->y[0]));
-        } else {
-            World v[8];
-            for (unsigned i=0; i<p->count; ++i) v[i]=(World){p->x[i],p->y[i],0};
-            world_polygon(v,p->count,p->ink);
-        }
+    for (unsigned r=0; r<cast_roof_count; ++r) {
+        const CastRoof *roof = &cast_roofs[r];
+        int depth = camera_y-roof->back, reach = roof->first < park_casts ? 550 : 420;
+        if (depth < NEAR_Z || camera_y-roof->front > reach ||
+            roof->right < camera_x-depth || roof->left > camera_x+depth) continue;
+        for (unsigned j=roof->first; j<roof->end; ++j) draw_cast_patch(&cast_patches[j],reach);
     }
 }
 

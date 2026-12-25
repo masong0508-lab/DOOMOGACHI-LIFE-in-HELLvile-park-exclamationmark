@@ -22,8 +22,11 @@
 /* The park and the HUD both draw direct to the Mode 4 page. Their hot
  * paths share a single overlay, selected once at the public view entry. */
 #define PARK_HOT IWRAM_UI_CODE
+/* What a hot function calls now and then: it stays in ROM. */
+#define PARK_COLD __attribute__((noinline, long_call))
 #else
 #define PARK_HOT
+#define PARK_COLD
 #endif
 
 #if defined(DOOMO_PLATFORM_PS2) && defined(DOOMO_HOOF_SLICE)
@@ -360,16 +363,91 @@ fill_span(volatile uint32_t *row, int x0, int x1, uint32_t ink)
     if (last) *end = (*end & ~last) | (ink & last);
 }
 
+static PARK_HOT void fill_band_pair(int y, int end, int ax, int bx, int da, int db, uint32_t ink);
+
+/* A solid band between two edges. A field frame fills about 900 rows of
+ * three words, so the cost is the row's set-up, not its stores: the edges
+ * are put in order and a band outside the page dropped once, and each row
+ * then takes one read-modify-write at either end (a solid ink shifted by
+ * whole bytes is its own mask) and a jump into a run of stores. Edges
+ * that cross inside the band (rounding at a vertex) keep the row-by-row
+ * order of fill_band_pair, which draws a solid ink the same. */
 static PARK_HOT void fill_band(int y, int end, int ax, int bx, int da, int db, uint32_t ink)
 {
-    volatile uint32_t *row = (volatile uint32_t *)gba_back + y * (WIDTH / 4);
-    for (; y < end; ++y) {
-        int x0 = max(0, min(ax, bx) >> 8), x1 = min(WIDTH, max(ax, bx) >> 8);
-        if (x1 > x0) fill_span(row, x0, x1, ink);
-        ax += da;
-        bx += db;
-        row += WIDTH / 4;
-    }
+    int n = end - y;
+    if (n <= 0) return;
+    if (ax > bx) { int t = ax; ax = bx; bx = t; t = da; da = db; db = t; }
+    int al = ax + (n - 1) * da, bl = bx + (n - 1) * db;
+    if (al > bl) { fill_band_pair(y,end,ax,bx,da,db,ink); return; }
+    if (max(bx, bl) < 256 || min(ax, al) >= WIDTH * 256) return;
+    uint8_t *row = (uint8_t *)gba_back + y * WIDTH;
+    int x0, x1, m, w;
+    uint8_t *p;
+    __asm__ volatile(
+        "1:\n\t"
+        "mov %[x0], %[ax], asr #8\n\t"
+        "bic %[x0], %[x0], %[x0], asr #31\n\t"
+        "mov %[x1], %[bx], asr #8\n\t"
+        "cmp %[x1], #240\n\t"
+        "movgt %[x1], #240\n\t"
+        "cmp %[x1], %[x0]\n\t"
+        "ble 9f\n\t"
+        "bic %[m], %[x0], #3\n\t"
+        "add %[p], %[row], %[m]\n\t"
+        "rsb %[m], %[m], %[x1]\n\t"             /* bytes from the first word to the right edge */
+        "ands %[x0], %[x0], #3\n\t"
+        "beq 3f\n\t"
+        "mov %[x0], %[x0], lsl #3\n\t"
+        "cmp %[m], #4\n\t"
+        "blt 7f\n\t"
+        "ldr %[w], [%[p]]\n\t"
+        "mvn %[x1], #0\n\t"
+        "bic %[w], %[w], %[x1], lsl %[x0]\n\t"
+        "orr %[w], %[w], %[ink], lsl %[x0]\n\t"
+        "str %[w], [%[p]], #4\n\t"
+        "sub %[m], %[m], #4\n\t"
+        "3:\n\t"
+        "subs %[m], %[m], #32\n\t"
+        "blt 5f\n\t"
+        "4:\n\t"
+        ".rept 8\n\tstr %[ink], [%[p]], #4\n\t.endr\n\t"
+        "subs %[m], %[m], #32\n\t"
+        "bge 4b\n\t"
+        "5:\n\t"                                /* m + 32 bytes left: 0 to 31 */
+        "mvn %[w], %[m], asr #2\n\t"            /* 7 - whole words */
+        "add pc, pc, %[w], lsl #2\n\t"
+        "nop\n\t"
+        ".rept 7\n\tstr %[ink], [%[p]], #4\n\t.endr\n\t"
+        "ands %[m], %[m], #3\n\t"
+        "beq 9f\n\t"
+        "mov %[m], %[m], lsl #3\n\t"
+        "ldr %[w], [%[p]]\n\t"
+        "mov %[w], %[w], lsr %[m]\n\t"
+        "mov %[w], %[w], lsl %[m]\n\t"
+        "rsb %[m], %[m], #32\n\t"
+        "orr %[w], %[w], %[ink], lsr %[m]\n\t"
+        "str %[w], [%[p]]\n\t"
+        "b 9f\n\t"
+        "7:\n\t"                                /* both ends in one word */
+        "mvn %[x1], #0\n\t"
+        "mov %[x1], %[x1], lsl %[x0]\n\t"
+        "mov %[m], %[m], lsl #3\n\t"
+        "mvn %[w], #0\n\t"
+        "bic %[x1], %[x1], %[w], lsl %[m]\n\t"
+        "ldr %[w], [%[p]]\n\t"
+        "bic %[w], %[w], %[x1]\n\t"
+        "and %[x1], %[x1], %[ink]\n\t"
+        "orr %[w], %[w], %[x1]\n\t"
+        "str %[w], [%[p]]\n\t"
+        "9:\n\t"
+        "add %[ax], %[ax], %[da]\n\t"
+        "add %[bx], %[bx], %[db]\n\t"
+        "add %[row], %[row], #240\n\t"
+        "subs %[n], %[n], #1\n\t"
+        "bne 1b\n\t"
+        : [row] "+r" (row), [n] "+r" (n), [ax] "+r" (ax), [bx] "+r" (bx),
+          [x0] "=&r" (x0), [x1] "=&r" (x1), [m] "=&r" (m), [w] "=&r" (w), [p] "=&r" (p)
+        : [da] "r" (da), [db] "r" (db), [ink] "r" (ink) : "cc", "memory");
 }
 
 /* A dithered band: ink is the even-row word and shifts one pixel a row.
@@ -650,6 +728,41 @@ static PARK_HOT void horizontal(int x0, int y0, int x1, int y1, int z, unsigned 
     surface_polygon(p, 4, lit(color,camera_y-y0));
     pair_ink = 0;
 }
+
+/* A piece of ground between two edges of one row of cells: north corner
+ * heights a and b, south corner heights c and d. The row lies in front of
+ * the near plane. */
+#ifdef DOOMO_PLATFORM_GBA
+/* A field row holds up to fifteen of these on the survey grade, so the row
+ * looks its two scales up once (ground_strip) and the pieces share them. */
+static IWRAM_DATA struct { int k0, k1, depth; } strip;
+static inline __attribute__((always_inline)) void ground_strip(int y0, int y1)
+{
+    strip.depth = camera_y - y0;
+    strip.k0 = scale[max(NEAR_Z, min(camera_y - y0, RECIP_SIZE - 1))];
+    strip.k1 = scale[max(NEAR_Z, min(camera_y - y1, RECIP_SIZE - 1))];
+}
+static PARK_HOT void ground_piece(int x0, int x1, int a, int b, int c, int d, unsigned color)
+{
+    int k0 = strip.k0, k1 = strip.k1, dx0 = x0 - camera_x, dx1 = x1 - camera_x;
+    int z = camera_z, h = horizon;
+    Point p[] = {
+        {LENS_X + ((dx0 * k0) >> 12), h + (((z - a) * k0) >> 12)},
+        {LENS_X + ((dx1 * k0) >> 12), h + (((z - b) * k0) >> 12)},
+        {LENS_X + ((dx1 * k1) >> 12), h + (((z - c) * k1) >> 12)},
+        {LENS_X + ((dx0 * k1) >> 12), h + (((z - d) * k1) >> 12)}
+    };
+    polygon(p, 4, lit(color, strip.depth));
+    pair_ink = 0;
+}
+#define ground_quad(x0, x1, y0, y1, a, b, c, d, color) ground_piece(x0, x1, a, b, c, d, color)
+#else
+static void ground_quad(int x0, int x1, int y0, int y1, int a, int b, int c, int d, unsigned color)
+{
+    if (a==b && a==c && a==d) horizontal(x0,y0,x1,y1,a,color);
+    else face((World){x0,y0,a},(World){x1,y0,b},(World){x1,y1,c},(World){x0,y1,d},color);
+}
+#endif
 
 /* South-facing rectangles project to rectangles for a north-up camera. */
 static PARK_HOT void facade(int x0, int x1, int y, int z0, int z1, unsigned color)
@@ -1163,7 +1276,7 @@ static void pond_strip(int col, int row)
     }
 }
 
-static void terrain_mark(int x, int y)
+static PARK_COLD void terrain_mark(int x, int y)
 {
     WINDOW_ORIGIN;
     int wx = x*CELL, wy = y*CELL;
@@ -1209,43 +1322,78 @@ static void lake_strip(int x, int end, int y, int near_y)
     }
 }
 
-static void terrain(int x, int end, int y, int near_y)
+/* Water in the park's ponds and in the Mere. */
+static PARK_COLD void terrain_water(int x, int end, int y, int near_y)
+{
+    if (y < (int)HOOF_SLICE_H && x < (int)HOOF_SLICE_W) pond_strip(x,y);
+    else lake_strip(x,end,y,near_y);
+}
+
+/* The near plane cuts a sloping cell: the ground heights along the cut. */
+static PARK_COLD void terrain_cut(int wx, int n, int *c, int *d)
+{
+    *c = hoof_slice_ground(wx+CELL,n);
+    *d = hoof_slice_ground(wx,n);
+}
+
+static PARK_COLD void terrain_tuft(int x, int y, int z)
+{
+    int wx = x*CELL, wy = y*CELL, depth = camera_y-wy;
+    Point p=project(wx+28,wy+12,z);
+    int w=max(2,(9*scale[depth])>>12);
+    if (p.y<TOP+2 || p.y>=BOTTOM) return;
+    uint8_t dark=park_surface_ink(COL(GRASS,3),depth);
+    uint8_t light=park_surface_ink(COL(GRASS,5),depth);
+    plat_rect(p.x-w,p.y,w+2,1,dark);
+    if (depth<330) {
+        Point blade[]={{p.x-w,p.y},{p.x-w-2,p.y-3},
+            {p.x,p.y-1},{p.x+w/2,p.y-5},{p.x+1,p.y+1}};
+        polygon(blade,5,light);
+        if ((x+3*y)%4==1) plat_rect(p.x+w/2-1,p.y-6,3,2,
+            park_surface_ink(COL(CANDY,6),depth));
+    }
+}
+
+/* Kerb stones where the carriageway meets the pavements. */
+static PARK_COLD void terrain_kerbs(int wx, int wx1, int wy, int n)
+{
+    horizontal(wx,wy,wx1,wy+5,2,COL(STONE,6));
+    horizontal(wx,wy+59,wx1,n,2,COL(STONE,6));
+    if (wy+59 < n) facade(wx,wx1,wy+59,0,2,COL(STONE,2));
+}
+
+/* The avenue's borders, broken where a path joins it from the north. */
+static PARK_COLD void terrain_avenue(int x, int end, int y, int a)
 {
     WINDOW_ORIGIN;
-    int wx = x*CELL, wy = y*CELL, n = wy + CELL;
-    char t = TILE(y,x);
-    if (t == '~') {
-        if (y < (int)HOOF_SLICE_H && x < (int)HOOF_SLICE_W) pond_strip(x,y);
-        else lake_strip(x,end,y,near_y);
-        return;
+    int wx = x*CELL, wx1 = (end+1)*CELL, wy = y*CELL, start = wx;
+    for (int i=x; i<=end; ++i) {
+        char approach = y-1 >= wr ? TILE(y-1,i) : '#';
+        if (approach == ':' || approach == '=') {
+            if (i*CELL > start) horizontal(start,wy+3,i*CELL,wy+8,a,COL(PEACH,4));
+            start = (i+1)*CELL;
+        }
     }
+    if (start < wx1) horizontal(start,wy+3,wx1,wy+8,a,COL(PEACH,4));
+    horizontal(wx,wy+31,wx1,wy+33,a,COL(PEACH,5));
+    horizontal(wx,wy+55,wx1,wy+59,a,COL(BONE,7));
+    horizontal(wx,wy+59,wx1,wy+64,a,COL(PEACH,4));
+}
+
+static PARK_HOT void terrain(int x, int end, int y, int near_y)
+{
+    WINDOW_ORIGIN;
+    int wx = x*CELL, wy = y*CELL, n = wy + CELL, depth = camera_y-wy;
+    char t = TILE(y,x);
+    if (t == '~') { terrain_water(x,end,y,near_y); return; }
     n = min(n,near_y);
     int a = HEIGHT(y,x), b = HEIGHT(y,x+1);
     int c = HEIGHT(y+1,x+1), d = HEIGHT(y+1,x);
-    if (n != wy + CELL && (a != d || b != c)) {
-        c = hoof_slice_ground(wx+CELL,n);
-        d = hoof_slice_ground(wx,n);
-    }
+    if (n != wy + CELL && (a != d || b != c)) terrain_cut(wx,n,&c,&d);
     uint8_t color = NEXT(y,x).paint;
     if (!color) {
         if (a == b && a == c && a == d) {
-            if (t == '.' && camera_y-wy < 460 && grass_tuft(x, y)) {
-                int depth=camera_y-wy;
-                Point p=project(wx+28,wy+12,a);
-                int w=max(2,(9*scale[depth])>>12);
-                if (p.y>=TOP+2 && p.y<BOTTOM) {
-                    uint8_t dark=park_surface_ink(COL(GRASS,3),depth);
-                    uint8_t light=park_surface_ink(COL(GRASS,5),depth);
-                    plat_rect(p.x-w,p.y,w+2,1,dark);
-                    if (depth<330) {
-                        Point blade[]={{p.x-w,p.y},{p.x-w-2,p.y-3},
-                            {p.x,p.y-1},{p.x+w/2,p.y-5},{p.x+1,p.y+1}};
-                        polygon(blade,5,light);
-                        if ((x+3*y)%4==1) plat_rect(p.x+w/2-1,p.y-6,3,2,
-                            park_surface_ink(COL(CANDY,6),depth));
-                    }
-                }
-            }
+            if (t == '.' && depth < 460 && grass_tuft(x, y)) terrain_tuft(x,y,a);
             return;
         }
         color = b < a || d < a ? COL(GRASS,3) : COL(GRASS,5);
@@ -1255,53 +1403,46 @@ static void terrain(int x, int end, int y, int near_y)
     /* The avenue can run across an entire district in one strip. A single
      * affine quad stretches the paving blocks past the walker. Use tile
      * seams near the camera, keeping the distant strip cheap. */
-    if (y==13 && color==COL(PEACH,6) && camera_y-wy<400 &&
+    if (y==13 && color==COL(PEACH,6) && depth<400 &&
         a==b && a==c && a==d && end>x) {
         for (int i=x;i<=end;++i)
             horizontal(i*CELL,wy,(i+1)*CELL,n,a,color);
     } else
 #endif
-    if (a==b && a==c && a==d)
-        horizontal(wx,wy,wx1,n,a,color);
-    else
-        face((World){wx,wy,a},(World){wx1,wy,b},(World){wx1,n,c},(World){wx,n,d},color);
+    {
+#ifdef DOOMO_PLATFORM_GBA
+        ground_strip(wy,n);
+#endif
+        ground_quad(wx,wx1,wy,n,a,b,c,d,color);
+    }
     /* The gravel loop and the narrow lanes are edged with stone setts.
      * Their side edges follow the four sampled elevations into the basin. */
-    if (y!=13 && (t==':' || t=='=') && camera_y-wy<335) {
+    if (y!=13 && (t==':' || t=='=') && depth<335) {
         uint8_t edge=t==':' ? COL(STONE,3) : COL(PEACH,4);
         if (x>wc && TILE(y,x-1)!=t)
-            face((World){wx,wy,a},(World){wx+5,wy,a+1},
-                 (World){wx+5,n,d+1},(World){wx,n,d},edge);
+            ground_quad(wx,wx+5,wy,n,a,a+1,d+1,d,edge);
         if (end+1<wc+WIN_W && TILE(y,end+1)!=t)
-            face((World){wx1-5,wy,b+1},(World){wx1,wy,b},
-                 (World){wx1,n,c},(World){wx1-5,n,c+1},edge);
+            ground_quad(wx1-5,wx1,wy,n,b+1,b,c,c+1,edge);
         if (y==8 && t==':')
             horizontal(wx,wy+56,wx1,wy+63,a,COL(STONE,4));
     }
-    if (t == 'r' && camera_y-wy < 470) {
-        /* Kerb stones where the carriageway meets the pavements. */
-        horizontal(wx,wy,wx1,wy+5,2,COL(STONE,6));
-        horizontal(wx,wy+59,wx1,n,2,COL(STONE,6));
-        if (wy+59 < n) facade(wx,wx1,wy+59,0,2,COL(STONE,2));
-    }
-    if (y == 13 && color == COL(PEACH,6)) {
-        int start = wx;
-        for (int i=x; i<=end; ++i) {
-            char approach = y-1 >= wr ? TILE(y-1,i) : '#';
-            if (approach == ':' || approach == '=') {
-                if (i*CELL > start) horizontal(start,wy+3,i*CELL,wy+8,a,COL(PEACH,4));
-                start = (i+1)*CELL;
-            }
-        }
-        if (start < wx1) horizontal(start,wy+3,wx1,wy+8,a,COL(PEACH,4));
-        horizontal(wx,wy+31,wx1,wy+33,a,COL(PEACH,5));
-        horizontal(wx,wy+55,wx1,wy+59,a,COL(BONE,7));
-        horizontal(wx,wy+59,wx1,wy+64,a,COL(PEACH,4));
-    }
+    if (t == 'r' && depth < 470) terrain_kerbs(wx,wx1,wy,n);
+    if (y == 13 && color == COL(PEACH,6)) terrain_avenue(x,end,y,a);
     /* Insets stay inside their tiles, so draw them over the complete strip. */
-    if (camera_y-wy <= 540 && n >= wy+39)
-        for (int i = x; i <= end; ++i)
-            terrain_mark(i, y);
+    if (depth > 540 || n < wy+39) return;
+    int k0 = 0, k1 = 1;
+    if ((color == COL(PEACH,6) && y != 13) || color == COL(STONE,5) || color == COL(WOOD,6)) {
+        /* A path cell's one mark is three units deep: far off, both of its
+         * edges fall on one screen row and there is nothing to draw. */
+        int north = depth - (color == COL(PEACH,6) ? 37 : 25);
+        k0 = scale[max(NEAR_Z,north)];
+        k1 = scale[max(NEAR_Z,north-3)];
+    }
+    for (int i = x; i <= end; ++i) {
+        int z = camera_z - NEXT(y,i).mark_height;
+        if (k0 && (z*k0) >> 12 == (z*k1) >> 12) continue;
+        terrain_mark(i, y);
+    }
 }
 
 #include "park_shadow.inc"
@@ -1940,11 +2081,18 @@ static void survey_basin(void)
     int y = anchor[HOOF_PLACE_EDGE][1];
     if (y-68 >= camera_y-NEAR_Z || y+58 < camera_y-FAR_Z ||
         x+102 < camera_x-(camera_y-y+68) || x-102 > camera_x+(camera_y-y+68)) return;
+    /* The rim's ground heights, read once: no landform touches the park. */
+    static int8_t rim_z[sizeof rim/sizeof rim[0]], rim_ready;
+    if (!rim_ready) {
+        rim_ready = 1;
+        for (unsigned i=0; i < sizeof rim/sizeof rim[0]; ++i)
+            rim_z[i] = (int8_t)hoof_slice_ground(x+rim[i][0],y+rim[i][1]);
+    }
     for (unsigned i=0; i+1 < sizeof rim/sizeof rim[0]; ++i) {
         if (i == 4 || i == 8) continue;
         int ax = x+rim[i][0], ay = y+rim[i][1];
         int bx = x+rim[i+1][0], by = y+rim[i+1][1];
-        int az = hoof_slice_ground(ax,ay), bz = hoof_slice_ground(bx,by);
+        int az = rim_z[i], bz = rim_z[i+1];
         World a = {ax,ay,az}, b = {bx,by,bz};
         World c = {x+rim[i+1][0]*9/10,y+rim[i+1][1]*9/10,bz+4};
         World d = {x+rim[i][0]*9/10,y+rim[i][1]*9/10,az+4};
@@ -2255,16 +2403,31 @@ void hoof_park_view(int x, int y, const DoomoImage *resident, int shelter_suppli
         figures[j]=f;
     }
     for (int row = first; row <= last; ++row) {
+#ifdef DOOMO_PLATFORM_GBA
+        /* The lens sees 120/136 of the depth either side (115/128 is a pixel
+         * wider): a cell of ground outside it draws nothing. */
+        int reach = ((camera_y-row*CELL)*115 >> 7) + 2;
+        int west = max(wc,(camera_x-reach) >> 6);
+        int east = min(wc+WIN_W-1,(camera_x+reach) >> 6);
+#else
         int spread = (camera_y-row*CELL)+CELL;
         int west = max(wc,(x-spread)/CELL);
         int east = min(wc+WIN_W-1,(x+spread)/CELL);
+#endif
         if (west > east) continue;
         for (int col = NEXT(row,west).surface+wc; col <= east;) {
             int end = min(east, NEXT(row,col).last_surface+wc);
             terrain(col, end, row, near_y);
             col = NEXT(row,end+1).surface+wc;
         }
-        if (town_hills && (row & 1) && row > wr) hill_blocks(row, west & ~1, east, near_y);
+        if (town_hills && (row & 1) && row > wr) {
+#ifdef DOOMO_PLATFORM_GBA
+            /* A hill face starts a row farther off, where the lens sees more. */
+            west = max(wc,(camera_x-reach-CELL) >> 6);
+            east = min(wc+WIN_W-1,(camera_x+reach+CELL) >> 6);
+#endif
+            hill_blocks(row, west & ~1, east, near_y);
+        }
     }
 #ifdef HOOF_PS2_NATIVE
     ps2_hoof_terrain_seal();
