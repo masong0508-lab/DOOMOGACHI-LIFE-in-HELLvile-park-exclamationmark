@@ -242,6 +242,36 @@ int plat_tile_rows(int y, int h, int x0, int tw, uint8_t ca, uint8_t cb)
     return 1;
 }
 
+int plat_word_rows(int x, int y, const uint8_t *head, const uint32_t *px, int rows)
+{
+    const uint8_t *p = (const uint8_t *)px;
+    int r, i;
+    if (!nat_fast2d) return 0;
+    for (r = 0; r < rows; r++)
+        for (i = 0; i < head[2 * r + 1] * 4; i++, p++)
+            if (*p) plat_rect(x + head[2 * r] * 4 + i, y + r, 1, 1, *p);
+    return 1;
+}
+
+int plat_mask_rows(int x, int y, const uint16_t *mask, int rows, uint8_t color)
+{
+    int r, i;
+    if (!nat_fast2d || x < 0 || x + 16 > nat_w || y < 0 || y + rows > nat_h) return 0;
+    for (r = 0; r < rows; r++)
+        for (i = 0; i < 16; i++)
+            if (mask[r] >> i & 1) plat_rect(x + i, y + r, 1, 1, color);
+    return 1;
+}
+
+int plat_row_copies(int y, int h, const uint32_t *line)
+{
+    int x, i;
+    if (!nat_fast2d) return 0;
+    for (i = y; i < y + h; i++)
+        for (x = 0; x < nat_w; x++) plat_rect(x, i, 1, 1, ((const uint8_t *)line)[x]);
+    return 1;
+}
+
 int plat_hshapes(const DoomoHShape *s, int n)
 {
     if (!nat_fast2d) return 0;

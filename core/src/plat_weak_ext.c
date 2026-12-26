@@ -109,6 +109,25 @@ WEAK int plat_tile_rows(int y, int h, int x0, int tw, uint8_t ca, uint8_t cb)
     return 0;
 }
 
+#if !defined(DOOMO_PLATFORM_PS1)
+WEAK int plat_word_rows(int x, int y, const uint8_t *head, const uint32_t *px, int rows)
+{
+    (void)x; (void)y; (void)head; (void)px; (void)rows;
+    return 0;
+}
+WEAK int plat_frame_age(void) { return 0; }
+WEAK int plat_mask_rows(int x, int y, const uint16_t *mask, int rows, uint8_t color)
+{
+    (void)x; (void)y; (void)mask; (void)rows; (void)color;
+    return 0;
+}
+WEAK int plat_row_copies(int y, int h, const uint32_t *line)
+{
+    (void)y; (void)h; (void)line;
+    return 0;
+}
+#endif
+
 #if !defined(DOOMO_PLATFORM_PS1)   /* (G2-CO) the PS1 never calls them: no resident bytes there */
 WEAK int plat_beam_rows(int ax, int ay, int tx, int ty, int hw0, int hw1, uint8_t color, int y0, int y1)
 {

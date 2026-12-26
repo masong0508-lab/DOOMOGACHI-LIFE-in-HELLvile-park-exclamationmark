@@ -328,6 +328,7 @@ typedef struct UiPromptStats {
 void ui_prompt_stats(UiPromptStats *out, int reset);
 /* Title plate (pill with outline) centred at cx. */
 void ui_title(int cx, int y, const char *s, int style);
+void ui_title_still(int cx, int y, const char *s, int style);   /* without its corner sparkles (a held card's); not on the PS1 */
 /* Pill-shaped button; selected ones bounce and glow. */
 void ui_button(int x, int y, int w, const char *label, int selected, int style);
 /* The same row greyed out: shown but not available yet (CL2). */

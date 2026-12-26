@@ -263,6 +263,57 @@ void et_blit2_test(void)
                 }
         n++;
     }
+    /* (the concerts at 30) a figure as words, a one-colour mask, and copied rows against their documented pixels */
+    for (i = 0; i < 361 && !bad; i++) {
+        static uint32_t words[16 * 15];
+        uint8_t head[32];
+        uint16_t mask[16];
+        uint32_t line[60];
+        int kind = i % 3, rows = 1 + (int)(next() % 16), y = (int)(next() % (uint32_t)(161 - rows)), r, j, o = 0, x, ok;
+        uint32_t color = 1 + next() % 255;
+        x = kind == 0 ? (int)(next() % 45) * 4 : (int)(next() % 225);
+        for (r = 0; r < rows; r++) {
+            int n = (int)(next() % 9);
+            head[2 * r] = (uint8_t)(next() % (uint32_t)(16 - n));
+            if (x + (head[2 * r] + n) * 4 > 240) head[2 * r] = 0;
+            if (x + n * 4 > 240) n = 0;
+            head[2 * r + 1] = (uint8_t)n;
+            for (j = 0; j < n; j++) {
+                uint32_t v = next(), k4 = next();
+                if (k4 & 1) v &= 0xFFFF00FFu;
+                if (k4 & 2) v &= 0x00FFFFFFu;
+                if (k4 & 4) v &= 0xFFFFFF00u;
+                if ((k4 & 0x70) == 0) v = 0;
+                words[o++] = v;
+            }
+            mask[r] = (uint16_t)(next() >> 8);
+            if (r % 5 == 4) mask[r] = r & 1 ? 0xFFFFu : 0;
+        }
+        for (j = 0; j < 60; j++) line[j] = next() | 0x01010101u;
+        gba_back = PAGE_A;
+        ok = kind == 0 ? plat_word_rows(x, y, head, words, rows) : kind == 1 ? plat_mask_rows(x, y, mask, rows, (uint8_t)color)
+                       : plat_row_copies(y, rows, line);
+        gba_back = PAGE_B;
+        for (r = 0, o = 0; r < rows; r++) {
+            int n = kind == 0 ? head[2 * r + 1] * 4 : kind == 1 ? 16 : 240, x0 = kind == 0 ? x + head[2 * r] * 4 : kind == 1 ? x : 0;
+            for (j = 0; j < n; j++) {
+                uint8_t p = kind == 0 ? ((const uint8_t *)words)[o++] : kind == 1 ? (uint8_t)((mask[r] >> j & 1) ? color : 0)
+                                   : ((const uint8_t *)line)[j];
+                volatile uint16_t *q = &PAGE_B[(y + r) * LINE + (x0 + j) / 2];
+                if (p) *q = (x0 + j) & 1 ? (uint16_t)((*q & 0x00FF) | p << 8) : (uint16_t)((*q & 0xFF00) | p);
+            }
+        }
+        /* the rows drawn; every 60th case the whole page (nothing written outside them) */
+        for (r = i % 60 ? y : 0; r < (i % 60 ? y + rows : 160) && !bad; r++)
+            for (j = 0; j < LINE; j++)
+                if (!ok || PAGE_A[r * LINE + j] != PAGE_B[r * LINE + j]) {
+                    gba_logf("ET blit2test FAIL rows case %d kind %d ok %d x %d y %d rows %d row %d hw %d: %x vs %x",
+                             i, kind, ok, x, y, rows, r, j, PAGE_A[r * LINE + j], PAGE_B[r * LINE + j]);
+                    bad = 1;
+                    break;
+                }
+        n++;
+    }
     /* the group's word-at-a-time checker against plat_checker_m4 (video.iwram.c) */
     for (i = 0; i < 3000 && !bad; i++) {
         int x = (int)(next() % 280) - 20, y = (int)(next() % 190) - 15, w = (int)(next() % 250) - 4;

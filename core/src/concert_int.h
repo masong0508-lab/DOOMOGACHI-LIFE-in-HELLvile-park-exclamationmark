@@ -236,7 +236,10 @@ typedef struct StageView {
     int lite;                 /* (G2-CO) CLITE_* trades of the GBA, 0 elsewhere */
     int choir_pct;            /* (G2-CO) the choir's singers at this % of their size (0 / 100: full; 240x160) */
     union ConcertPictures *pictures;  /* optional scene scratch for the current act */
+    struct ConcertSing *sing; /* (CLITE_SING) the lead's kept pictures (NULL: none) */
+    struct ConcertParts *parts; /* (CLITE_SING) the crowd's silhouettes and the confetti (NULL: none) */
     struct ConcertKeep *keep; /* (G2-CO, CLITE_HALF) the half-rate rows' state (NULL: none) */
+    int asks;                 /* "ENCORE!": (CLITE_SING) the lead waits in her kept pictures, mouth shut */
     int beam_dt;              /* (G2-CO) the beams are drawn at tick t - beam_dt (0: t) */
 } StageView;
 /* (G2-CO, CLITE_HALF) the top rows of the stage (the LED wall and its frame, the truss and its lamps, the beams
@@ -251,18 +254,48 @@ typedef struct ChoirMini {
     uint8_t w, h, pad[2];
     uint8_t pix[BODYSPR_W * BODYSPR_H];
 } ChoirMini;
+#define CHOIR_PACKED 255      /* ChoirMini.w: pix holds words, then two bytes a row (concert_gfx.c choir_packed) */
 #define CHOIR_MINI_N SONG_SINGERS
 /* (G2-CO) the owner's approved trades for the GBA (docs/GBA.md "G2-CO"; OWNER_DECISIONS 2026-11-13): the scene
  * sets them on the GBA only, so the PS1, the Dreamcast and the native goldens draw the full stage.
  *   CLITE_FLAMES  the flame wall in 6 wider flames of 4-row bars (9 flames of 2-row bars)
- *   CLITE_HALF    the LED wall, the lamps and the beams at 15 Hz, kept between their steps (StageView.keep) */
-enum { CLITE_FLAMES = 1, CLITE_HALF = 2, CLITE_LEAD = 4 };
+ *   CLITE_HALF    the LED wall, the lamps and the beams at 15 Hz, kept between their steps (StageView.keep)
+ *   CLITE_SING    the lead sings in five kept pictures (FIGURE_SING_*, portrait.h): her mouth, her tail's wag or her
+ *                 breath and her blink, each made once a show. The clock's own phases make up to 64 pictures of her,
+ *                 more than the portrait cache holds beside the band and the crowd: she was drawn again all the time */
+enum { CLITE_FLAMES = 1, CLITE_HALF = 2, CLITE_LEAD = 4, CLITE_SING = 8 };
 /* (CONCERT-30, CLITE_LEAD, exact) the solo's and the band's lead figure with its shadow as ONE image, made again only
  * when her picture (the image uid) changes: one blit instead of the shadow's silhouette pass plus the figure
  * (~3.2 ms of the GBA's band tick). It lives in the choir's mini buffers, which only a choir uses. */
 #define LEAD_BAKE_W (FIGURE_W + 1)
 #define LEAD_BAKE_H (FIGURE_H + 1)
 typedef struct LeadBake { uint32_t key; uint8_t w, h, pad[2]; uint8_t pix[LEAD_BAKE_W * LEAD_BAKE_H]; } LeadBake;
+/* (CLITE_SING) her kept pictures, each with its shadow: ConcertPictures.band.lead and four more in `more` (the
+ * platform's plat_scene_scratch room, or NULL: then the one is made again when the phase changes) */
+#define SING_MORE 4
+/* a kept picture, packed in LeadBake.pix (plat_ext.h plat_word_rows): two bytes a row, then the words; w is
+ * LEAD_PACKED then. A figure too wide for that stays the plain image. */
+#define LEAD_PACKED 255
+/* (CLITE_SING) the back rows' silhouettes as bit masks and the confetti's fixed numbers, made once a show */
+#define SIL_MAX 11
+#define CONFETTI_MAX 40
+#define DISCO_TILES 26
+typedef struct ConcertParts {
+    int16_t sil_id[SIL_MAX];                     /* the resident whose mask it is + 1, 0 none */
+    uint16_t sil[SIL_MAX][BODYSPR_H];
+    struct { uint8_t x, y, color, fall_ph; } conf[CONFETTI_MAX];   /* fall_ph: speed 0..2, bits 4-5 the turn */
+    uint32_t tile_step;                          /* the disco floor's colours: of this step + 1 */
+    uint8_t tile[2][DISCO_TILES];
+    uint8_t conf_w, conf_h, conf_ok;             /* what conf was made for */
+    int8_t sway[40];
+} ConcertParts;
+typedef struct ConcertSing {
+    LeadBake *more;
+    uint32_t gen;                                /* plat_scene_scratch's: a change means `more` was lost */
+    uint8_t key[1 + SING_MORE];                  /* 0 empty, or the picture's expression and phase */
+    uint8_t wags, last, next, ask;               /* 1 + figure_wags(); the slot shown last; the next victim; the
+                                                  * picture being made (it is asked for until it is done) */
+} ConcertSing;
 
 /* Only the GBA and its native pixel tests keep instrument images. The scene
  * scratch belongs to one act at a time, including on transitions from a choir. */
@@ -285,6 +318,9 @@ typedef union ConcertPictures {
     } band;
 } ConcertPictures;
 
+/* (CLITE_SING) one packed singer's share of the buffer in a choir of n (concert_gfx.c choir_packed) */
+static inline int choir_packed_bytes(int n) { return (int)(sizeof(ConcertPictures) / (unsigned)DOOMO_MAX(n, 1)) & ~3; }
+
 /* layout for this resolution */
 typedef struct StageLayout {
     int w, h, big;
@@ -299,6 +335,10 @@ void concert_draw_stage(const StageView *v, const StageLayout *L);
 /* (G2-CO) the key of the stage's still parts for v (theme and props' phase); 0 when they are drawn whole */
 int  concert_stage_key(const StageView *v, uint32_t *key);
 void concert_draw_performers(const StageView *v, const StageLayout *L);
+/* (CLITE_SING) one step of making her pictures ahead (behind the closed curtain); 1 when all of them are kept */
+int  concert_sing_prepare(const StageView *v);
+/* (CLITE_SING) one back-row silhouette ahead; 1 when all of them are kept (or cannot be) */
+int  concert_sil_prepare(const StageView *v);
 void concert_draw_crowd(const StageView *v, const StageLayout *L);
 void concert_draw_fx(const StageView *v, const StageLayout *L);
 void concert_draw_curtain(const StageView *v, const StageLayout *L);

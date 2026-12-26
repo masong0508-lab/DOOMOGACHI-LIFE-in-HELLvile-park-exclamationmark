@@ -1,0 +1,313 @@
+# concert_speed.txt - whole concerts at 30 fps (`make -C gba test-concert-speed`; docs/GBA.md "The concerts at 30"):
+# the setup's Start to the results card, with a player who cheers. Each window has its floor. Part 1: Rivet's band with
+# the Folk hills on Dreamland, the heaviest pair of the survey. Part 2: a choir and the waves there. Part 3: Nana alone.
+wait 40
+expect-log doomo: init
+sync on 61
+seed 1
+scene DREAM -2
+wait 20
+expect-scene DREAM
+press A
+wait 60
+expect-log unlock news: Dreamland
+
+# ---- band hills ----
+seed 1
+scene CONCERT -6013
+wait 20
+expect-scene CONCERT
+press DOWN
+press DOWN
+press RIGHT
+press RIGHT
+press RIGHT
+press RIGHT
+press RIGHT
+press RIGHT
+press RIGHT
+press RIGHT
+press RIGHT
+press DOWN
+press LEFT
+expect-text Dreamland
+press UP
+press UP
+press UP
+wait 4
+press A
+wait 60
+fps start
+wait 60
+expect-fps 29 band hills curtain
+wait 120
+expect-fps 29 band hills first lines
+wait 120
+expect-fps 29 band hills verse
+wait 120
+expect-fps 29 band hills chorus
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+expect-fps 29 band hills cheering
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+expect-fps 29 band hills to its encore
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+expect-fps 29 band hills encore
+
+# ---- choir waves ----
+seed 1
+scene CONCERT -7013
+wait 20
+expect-scene CONCERT
+press DOWN
+press DOWN
+press RIGHT
+press RIGHT
+press RIGHT
+press RIGHT
+press RIGHT
+press RIGHT
+press RIGHT
+press RIGHT
+press RIGHT
+press RIGHT
+press RIGHT
+press DOWN
+press LEFT
+expect-text Dreamland
+press UP
+press UP
+press UP
+wait 4
+press A
+wait 60
+fps start
+wait 60
+expect-fps 29 choir waves curtain
+wait 120
+expect-fps 29 choir waves first lines
+wait 120
+expect-fps 29 choir waves verse
+wait 120
+expect-fps 29 choir waves chorus
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+expect-fps 29 choir waves cheering
+
+# ---- solo ----
+seed 1
+scene CONCERT -2
+wait 20
+expect-scene CONCERT
+press DOWN
+press DOWN
+press RIGHT
+press RIGHT
+press RIGHT
+press RIGHT
+press RIGHT
+press RIGHT
+press RIGHT
+press RIGHT
+press RIGHT
+press DOWN
+press LEFT
+expect-text Dreamland
+press UP
+press UP
+press UP
+wait 4
+press A
+wait 60
+fps start
+wait 60
+expect-fps 29 solo curtain
+wait 120
+expect-fps 29 solo first lines
+wait 120
+expect-fps 29 solo verse
+wait 120
+expect-fps 29 solo chorus
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+press A
+wait 18
+expect-fps 29 solo cheering

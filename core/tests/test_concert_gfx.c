@@ -406,6 +406,54 @@ TEST(concert_choir_singers_drawn_smaller)
     portrait_cache_reset();
 }
 
+/* (CLITE_SING) the choir from its packed pictures is the choir drawn part by part: 3 to 25 voices, the four layouts,
+ * at the full size and smaller, singers bobbing, twice each (made, then kept); and the pictures really are packed */
+TEST(concert_choir_packed_equals_the_plain_drawing)
+{
+    static ConcertCast cast;
+    static ConcertPictures pictures;
+    static uint8_t ref[240 * 160];
+    StageView v;
+    StageLayout L;
+    int n, lay, k, i, bad = 0, packed = 0, all = 0;
+    town_new(TOWN_FREEPLAY, 777, TOWN_POP_PREMADE);
+    sim_init();
+    nat_w = 240; nat_h = 160;
+    portrait_cache_reset();
+    concert_layout(&L);
+    for (n = 3; n <= 25; n += n < 12 ? 3 : 6)
+        for (lay = 0; lay < 4; lay++) {
+            concert_cast_make(&cast, 3, CMODE_CHOIR, n, lay);
+            memset(&pictures, 0, sizeof(pictures));
+            for (k = 0; k < 12; k++) {
+                int pass;
+                memset(&v, 0, sizeof(v));
+                v.cast = &cast;
+                v.t = 400u + (uint32_t)(k * 5);
+                v.lights = 16;
+                v.beat = k & 7;
+                v.singing = 0x15A5A5Bu << (k & 3);
+                v.choir_pct = n > 12 ? 85 : k >= 8 ? 75 : 100;
+                v.pictures = &pictures;
+                for (pass = 0; pass < 2; pass++) {
+                    static ConcertPictures plain;
+                    nat_fast2d = pass;
+                    v.lite = pass ? CLITE_SING : 0;
+                    v.pictures = pass ? &pictures : &plain;
+                    memset(nat_fb, 7, sizeof(ref));
+                    concert_draw_performers(&v, &L);
+                    if (!pass) memcpy(ref, nat_fb, sizeof(ref));
+                }
+                if (memcmp(ref, nat_fb, sizeof(ref)) != 0) bad++;
+                for (i = 0; i < cast.n; i++) { all++; packed += ((const uint8_t *)&pictures)[i * choir_packed_bytes(cast.n) + 4] == CHOIR_PACKED; }
+            }
+        }
+    nat_fast2d = 0;
+    CHECK_MSG(bad == 0, "%d frames differ", bad);
+    CHECK_MSG(packed * 10 >= all * 8, "%d of %d singers packed", packed, all);
+    portrait_cache_reset();
+}
+
 /* (CONCERT-30, CLITE_LEAD) the lead's figure and its shadow as one image is the same frame as the two blits: over
  * the solo and the band, every genre's stage, her pictures changing with the tick (talk, breath, wag), a figure
  * made again when its picture changes, and the baked copy really is drawn (the buffer holds her key) */
@@ -817,4 +865,213 @@ TEST(concert_band_name_choice_reaches_the_playbill)
         if (!roll) memcpy(bill, nat_fb + 71 * nat_w, sizeof(bill));
         else CHECK(memcmp(bill, nat_fb + 71 * nat_w, sizeof(bill)) != 0);
     }
+}
+
+/* (the concerts at 30) the Dreamland cloud's masks are ui_fill_ellipse's pixels */
+extern const uint16_t concert_cloud_mask[2][2][12];
+TEST(concert_cloud_masks_equal_the_ellipses)
+{
+    int c, k, r, i, bad = 0;
+    nat_w = 240; nat_h = 160;
+    for (c = 0; c < 2; c++) {
+        memset(nat_fb, 0, 240 * 160);
+        if (c) ui_fill_ellipse(100 + 14 - 6, 50 + 5 + 2, 8, 4, 9);
+        else ui_fill_ellipse(100 + 14, 50 + 5, 12, 5, 9);
+        for (k = 0; k < 2; k++)
+            for (r = 0; r < 12; r++) {
+                uint32_t m = 0;
+                for (i = 0; i < 16; i++) if (nat_fb[(50 + r) * 240 + 100 + k * 16 + i]) m |= 1u << i;
+                if (m != concert_cloud_mask[c][k][r]) {
+                    printf("      cloud [%d][%d][%d] is 0x%04X\n", c, k, r, (unsigned)m);
+                    bad++;
+                }
+            }
+    }
+    CHECK(bad == 0);
+}
+
+/* (the concerts at 30) the faster forms of what the show draws are the same pixels: the disco floor as copied lines,
+ * the clouds and the back rows as masks, the confetti from its kept numbers; CLITE_SING's parts on and off, over every
+ * genre and stage and many ticks */
+TEST(concert_kept_parts_equal_the_plain_drawing)
+{
+    static ConcertCast cast;
+    static ConcertParts parts;
+    static uint8_t ref[240 * 160];
+    StageView v;
+    StageLayout L;
+    int k, i, st, bad = 0;
+    town_new(TOWN_FREEPLAY, 777, TOWN_POP_PREMADE);
+    sim_init();
+    nat_w = 240; nat_h = 160;
+    portrait_cache_reset();
+    concert_layout(&L);
+    concert_cast_make(&cast, 3, CMODE_SOLO, 1, 0);
+    memset(&parts, 0, sizeof(parts));
+    for (st = 0; st < STAGE_COUNT; st++)
+        for (k = 0; k < 60; k++) {
+            int pass;
+            memset(&v, 0, sizeof(v));
+            v.cast = &cast;
+            v.t = 300u + (uint32_t)k * 7u;
+            v.genre = k % MUSIC_COUNT;
+            v.stage = st;
+            v.lights = 16;
+            v.hype = 60;
+            v.beat = k & 7;
+            v.confetti = 3;
+            v.ncrowd = 15;
+            for (i = 0; i < 15; i++) v.crowd[i] = (int16_t)(20 + i * 5);
+            for (pass = 0; pass < 2; pass++) {
+                nat_fast2d = pass;
+                v.parts = pass ? &parts : NULL;
+                memset(nat_fb, 0, sizeof(ref));
+                concert_draw_stage(&v, &L);
+                concert_draw_fx(&v, &L);
+                concert_draw_crowd(&v, &L);
+                if (!pass) memcpy(ref, nat_fb, sizeof(ref));
+            }
+            if (memcmp(ref, nat_fb, sizeof(ref)) != 0) bad++;
+        }
+    nat_fast2d = 0;
+    CHECK_MSG(bad == 0, "%d frames differ", bad);
+    CHECK(parts.conf_ok && parts.sil_id[0]);
+    portrait_cache_reset();
+}
+
+/* (CLITE_SING) every phase of the lead ends up kept (with room for all of them), is the figure of that phase with its
+ * shadow, and no picture is made again after that */
+TEST(concert_lead_sings_in_kept_pictures)
+{
+    static ConcertCast cast;
+    static ConcertPictures pictures;
+    static ConcertSing sing;
+    static LeadBake more[SING_MORE];
+    static uint8_t got[240 * 160];
+    StageView v;
+    StageLayout L;
+    int id, k, bad = 0, packed = 0;
+    uint32_t tick = 1000;
+    town_new(TOWN_FREEPLAY, 777, TOWN_POP_PREMADE);
+    sim_init();
+    nat_w = 240; nat_h = 160;
+    concert_layout(&L);
+    for (id = 1; id < 40; id += 3) {
+        uint8_t keys[1 + SING_MORE];
+        portrait_cache_reset();
+        concert_cast_make(&cast, id, CMODE_SOLO, 1, 0);
+        memset(&pictures, 0, sizeof(pictures));
+        memset(&sing, 0, sizeof(sing));
+        sing.more = more;
+        memset(&v, 0, sizeof(v));
+        v.cast = &cast;
+        v.stage = STAGE_SUGAR_BOWL;
+        v.lite = CLITE_LEAD | CLITE_SING;
+        v.pictures = &pictures;
+        v.sing = &sing;
+        for (k = 0; k < 400 && !concert_sing_prepare(&v); k++) portrait_cache_clock(tick++, 4);
+        CHECK_MSG(concert_sing_prepare(&v), "resident %d: not all kept", id);
+        memcpy(keys, sing.key, sizeof(keys));
+        for (k = 0; k <= SING_MORE; k++) packed += (k ? more[k - 1].w : pictures.band.lead.w) == LEAD_PACKED;
+        for (k = 0; k < 110; k++) {
+            int ph, exact = 0, b;
+            const DoomoImage *img = NULL;
+            v.t = 440u + (uint32_t)k;
+            memset(nat_fb, 0, sizeof(got));
+            nat_fast2d = k & 1;                        /* the platform's rows and the core's own pixels */
+            concert_draw_performers(&v, &L);
+            nat_fast2d = 0;
+            memcpy(got, nat_fb, sizeof(got));
+            ph = k % 110 >= 106 ? FIGURE_SING_BLINK :
+                 (((v.t >> 2) & 1u) ? FIGURE_SING_TALK : 0) |
+                 (((v.t >> (figure_wags(town_res(id)) ? 3 : 5)) & 1u) ? FIGURE_SING_SLOW : 0);
+            for (b = 0; b < 400 && !exact; b++) {
+                img = figure_image_sing(town_res(id), town_res(id)->status, EXPR_TALK, ph, &exact);
+                portrait_cache_clock(tick++, 4);
+            }
+            CHECK(exact && img);
+            /* the same frame by hand: her picture where the kept one stands (the row of its first pixel says where) */
+            {
+                int x0 = 120 - FIGURE_W / 2, y0, x, y, ok = 0;
+                for (y0 = 0; y0 + FIGURE_H < 160 && !ok; y0++) {
+                    ok = 1;
+                    for (y = 0; y < FIGURE_H && ok; y++)
+                        for (x = 0; x < 34 && ok; x++) {     /* (left of the microphone stand) */
+                            uint8_t p = img->pix[y * FIGURE_W + x];
+                            uint8_t s = x && y ? img->pix[(y - 1) * FIGURE_W + x - 1] : 0;
+                            uint8_t want = p ? p : s ? PAL_BLACK : 0;
+                            if (got[(y0 + y) * 240 + x0 + x] != want) ok = 0;
+                        }
+                }
+                if (!ok) bad++;
+            }
+        }
+        CHECK(memcmp(keys, sing.key, sizeof(keys)) == 0);
+    }
+    CHECK_MSG(bad == 0, "%d ticks show another picture", bad);
+    CHECK(packed > 0);
+    portrait_cache_reset();
+}
+
+/* (the concerts at 30) the hills' table is ui_wave */
+extern const int8_t concert_hill[100];
+TEST(concert_hills_equal_ui_wave)
+{
+    int i, bad = 0;
+    for (i = 0; i < 100; i++)
+        if (concert_hill[i] != ui_wave(12 * i, 400, 4)) { printf("      hill[%d] is %d\n", i, ui_wave(12 * i, 400, 4)); bad++; }
+    CHECK(bad == 0);
+}
+
+/* (the concerts at 30) the pyro's and the speakers' discs are ui_fill_circle's pixels */
+extern const uint16_t concert_disc[8][15];
+TEST(concert_discs_equal_the_circles)
+{
+    int r, y, x, bad = 0;
+    nat_w = 240; nat_h = 160;
+    for (r = 1; r <= 7; r++) {
+        memset(nat_fb, 0, 240 * 160);
+        ui_fill_circle(107, 60, r, 9);
+        for (y = 0; y < 2 * r + 1; y++) {
+            uint32_t m = 0;
+            for (x = 0; x < 16; x++) if (nat_fb[(60 - r + y) * 240 + 100 + x]) m |= 1u << x;
+            if (m != concert_disc[r][y]) { printf("      disc[%d][%d] is 0x%04X\n", r, y, (unsigned)m); bad++; }
+        }
+    }
+    CHECK(bad == 0);
+}
+
+/* (the concerts at 30) the curtain's kept valance is its shapes' pixels, at every opening */
+TEST(concert_valance_equals_the_shapes)
+{
+    static uint8_t ref[240 * 160];
+    StageView v;
+    StageLayout L;
+    int cu, bad = 0, x, y;
+    nat_w = 240; nat_h = 160;
+    concert_layout(&L);
+    for (cu = 256; cu > 0; cu -= 37) {
+        memset(&v, 0, sizeof(v));
+        v.curtain = cu;
+        nat_fast2d = 0;
+        memset(nat_fb, 200, sizeof(ref));
+        concert_draw_curtain(&v, &L);
+        memcpy(ref, nat_fb, sizeof(ref));
+        nat_fast2d = 1;
+        memset(nat_fb, 200, sizeof(ref));
+        concert_draw_curtain(&v, &L);
+        if (memcmp(ref, nat_fb, sizeof(ref)) != 0) bad++;
+    }
+    nat_fast2d = 0;
+    if (bad) {                                      /* the table, for concert_gfx.c (nothing behind the valance) */
+        memset(nat_fb, 0, sizeof(ref));
+        v.curtain = 4;
+        concert_draw_curtain(&v, &L);
+        for (y = 0; y < 13; y++)
+            for (x = 60; x < 120; x += 4) {
+                const uint8_t *p = nat_fb + y * 240 + x;
+                printf("VAL 0x%02X%02X%02X%02X\n", p[3], p[2], p[1], p[0]);
+            }
+    }
+    CHECK(bad == 0);
 }

@@ -97,6 +97,7 @@ COMMON  := -std=c99 -O2 -g -Wall -Wextra -ffunction-sections -fdata-sections \
 DEFS    := -DDOOMO_PLATFORM_GBA=1
 ifeq ($(VARIANT),hoof)
 DEFS += -DDOOMO_HOOF_SLICE=1
+ASFLAGS_HOOF := -DDOOMO_HOOF_SLICE=1
 COMMON += -I$(ROOT)/sequel/slice
 endif
 ifeq ($(ENGINE_TEST),1)
@@ -141,7 +142,7 @@ GBA_CFLAGS  := $(ARCH) $(COMMON) $(DEFS) -Werror
 # Core code must also be warning-free (ARCHITECTURE.md), but a warning in
 # a module that is still landing must not stop the ROM from building.
 CORE_CFLAGS := $(ARCH) $(COMMON) $(DEFS)
-ASFLAGS     := $(ARCH) -g -x assembler-with-cpp
+ASFLAGS     := $(ARCH) -g -x assembler-with-cpp $(ASFLAGS_HOOF)
 
 # GCC 14.2 at -O2 exceeds the flash copy budget by four bytes and the
 # original game's IWRAM limit by 468 bytes. Optimise the two contributors
@@ -461,6 +462,7 @@ test:
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-optvol
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-exorcism
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-park-speed
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-concert-speed
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-flicker
 
 # The crowded towns replayed with every refresh recorded (--record-rgb): standing in the crowd
@@ -854,6 +856,13 @@ test-park-speed: harness
 	@mkdir -p $(SHOTS)/park_speed
 	$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/park_speed.txt \
 	    --shots $(SHOTS)/park_speed --quiet
+
+# Whole concerts, from Start to the encore, with their floors (docs/GBA.md "The concerts at 30"). About half a minute.
+test-concert-speed: harness
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0
+	@mkdir -p $(SHOTS)/concert_speed
+	$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/concert_speed.txt \
+	    --shots $(SHOTS)/concert_speed --quiet
 
 # --- G1: the speed tour (docs/GBA.md "Speed pass 4"): every target scene's
 # fps (expect-fps floors), screenshots and output-frame hashes, printed as a

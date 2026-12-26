@@ -172,6 +172,19 @@ static uint32_t read_pad(void)
 uint32_t gba_read_pad(void) { return read_pad(); }
 /* CR9: cycles of this frame's work so far (portrait.c portrait_pump) */
 uint32_t gba_work_now(void) { return gba_cycles() - work_c0 - settle_cyc; }
+/* plat_ext.h: 0.1 ms since the VBlank the screen's frame came up in (a scanline is 0.0734 ms) */
+int plat_frame_age(void)
+{
+#if defined(GBA_PSLICE_DET) && GBA_PSLICE_DET
+    return 0;                                   /* (the exact-comparison ROM's frames never depend on time) */
+#else
+    uint32_t vb, vc;
+    do { vb = gba_vblanks; vc = REG_VCOUNT; } while (vb != gba_vblanks);
+    vc = vc >= 160 ? vc - 160 : vc + 68;
+    vb = (vb - last_flip_vbl) * 228u + vc;
+    return vb > 1000u ? 734 : (int)(vb * 47u >> 6);
+#endif
+}
 
 /* ---------------------------------------------------------------------- */
 /* frame pacing */

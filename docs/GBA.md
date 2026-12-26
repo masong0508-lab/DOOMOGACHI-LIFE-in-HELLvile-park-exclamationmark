@@ -3677,6 +3677,48 @@ Pictures: 17,892 exact frames against the build before. 30 differ: 23 in the juk
 music's real time, and 7 fight frames where the governor changed detail a frame earlier or later. A check for a shown page that changes between two refreshes found no more cases than before (262, before 266;
 they are the loading cards and fades).
 
+### The concerts at 30 (2026-12-26)
+
+Every concert now holds 30 fps from the curtain to the results card: solo, band and choir (12 and 16 voices), all 16
+styles, all stages. Before, a band ran at 19 to 24.
+
+| Show (libmgba, drawn fps) | Before | After |
+|---|---:|---:|
+| Band, Sugar Bowl | 22.2 | 30.0 |
+| Band, Dreamland | 21.2 | 30.0 |
+| Band, Disco Inferno | 19.0 | 30.0 |
+| Choir of 12, the heaviest cheer | not measured | 29.4 |
+| Solo | 29.5 | 30.0 |
+| Results card | 17 | 30 |
+| Dream: the giant plush (shares the double-size loop) | 25.6 | 29.4 |
+
+A change of state (the curtain, "ENCORE!", the bow, the card) can still cost one or two late frames.
+
+What was slow, and what it is now:
+
+* **The lead was drawn again all the time.** Her talk, breath, wag, blink and aura made up to 64 pictures, more than
+  the portrait cache holds beside the band and the crowd. `CLITE_SING` keeps five (`figure_image_sing`), made behind
+  the closed curtain, packed as words with the shadow in them (`lead_pack`, `plat_word_rows`).
+* **The choir** is packed the same way, each singer with the songbook (`choir_packed`): 12 singers 3.8 -> 0.9 ms.
+* **The LED wall.** Clouds, discs and the valance are bit masks or word tables, waves and hills come from tables, and
+  the two halves of the kept wall are cut where the work is equal (`SPLIT_SHOW`).
+* **A late tick waits.** When the frame on the screen is already old (`plat_frame_age`), the next wall step starts one
+  tick later. The wall steps every third tick in the pyro, a cheer, the prompt and the bow (every fourth in a choir's
+  cheer).
+* **The back rows and the confetti** come from masks and numbers made once a show (`ConcertParts`).
+* **Inner loops** (`gba/src/blit2_rows.s`): four pixels a load for the double-size blit, also for silhouettes (every
+  `IMG_SHADOW`), word rows, mask rows and the beam's checker.
+
+Pixels that changed (GBA only, "SPEED DEFAULTS"): a lead with a tail or wings no longer breathes as well as wags, the aura
+steps slower, "ENCORE!" and "Thank you!" pop in letter by letter, the bow has one smile, the results title does not
+sparkle and its confetti stays inside the card, the bill leaves a little sooner, big pyro discs stop at radius 7. The
+rest is the same picture: `test_concert_gfx.c` compares every table and packed picture with the plain drawing, and
+the engine test compares the loops on the machine. 204 windows of other scenes are the same frame by frame.
+
+`make -C gba test-concert-speed` (part of `make -C gba test`) plays a band with its encore, a choir and a solo
+through with a floor of 29 fps in every window. Memory: main stack 6,192 bytes (limit 6,144), EWRAM 864 bytes free, the UI group is
+full. Hoof has no concerts: its build leaves the beam, word and mask loops out (`DOOMO_HOOF_SLICE`), main stack 6,336.
+
 ### The page under a speech box (2026-12-26)
 
 A citizen's answer after care, and the menus for adding a family member, redrew the whole page under the box on every

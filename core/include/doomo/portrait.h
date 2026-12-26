@@ -103,6 +103,13 @@ void bodyspr_lazy(int on);
  * again, already found in the cache this spell and still there, skips the look work. The same pictures. */
 void bodyspr_still(int on);
 const DoomoImage *figure_image(const DoomoLook *l, int status, int expr);
+/* The five pictures of a figure at the microphone (the concert's lead on the GBA, concert_int.h CLITE_SING), so
+ * that all of them can be made once and kept: bit 0 the mouth (with EXPR_TALK), bit 1 the slow move (a tail or wings
+ * wag; a body without them breathes; an aura steps), FIGURE_SING_BLINK the eyes shut. *exact: 1 when the picture
+ * returned is that one, 0 when it stands in while that one is drawn in slices (ask again). */
+enum { FIGURE_SING_TALK = 1, FIGURE_SING_SLOW = 2, FIGURE_SING_BLINK = 4, FIGURE_SING_N = 5 };
+const DoomoImage *figure_image_sing(const DoomoResident *r, int status, int expr, int phase, int *exact);
+int figure_wags(const DoomoResident *r);      /* has a tail or wings: the slow move is theirs */
 /* portrait_hold(1): until portrait_hold(0), a brand-new expression of a
  * look shown last tick is drawn as a sliced job over a few ticks while the
  * old image stays up, instead of a ~45 ms render at once (GBA title).

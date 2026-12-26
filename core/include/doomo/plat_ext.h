@@ -373,6 +373,19 @@ int plat_beam(int ax, int ay, int tx, int ty, int hw0, int hw1, uint8_t color);
  * screen width (the dream floor's rows). Returns 1 when the platform drew them (or the tick draws nothing), 0 to
  * have the core draw the rects. Weak default: 0. GBA: one row made in IWRAM, copied to every row (the UI group). */
 int plat_tile_rows(int y, int h, int x0, int tw, uint8_t ca, uint8_t cb);
+/* The rows [y, y + h) (on the screen) as copies of one line, a screen wide, every pixel opaque (nonzero): the
+ * concert's disco floor, which was one rect a tile. Returns 1 when drawn (or the tick draws nothing), 0 to have the
+ * core draw its rects. Weak default: 0. */
+int plat_row_copies(int y, int h, const uint32_t *line);
+/* The concert's figures in the form its platform draws fastest (each: 1 when drawn or the tick draws nothing, 0 to
+ * have the core draw the pixels; weak default 0). plat_word_rows: `rows` rows from (x, y); head holds two bytes a row,
+ * its first word (four pixels, from x) and its number of words, px those words, index 0 transparent.
+ * plat_mask_rows: a one-colour shape 16 pixels wide, bit i of mask[r] the pixel (x + i, y + r). */
+int plat_word_rows(int x, int y, const uint8_t *head, const uint32_t *px, int rows);
+int plat_mask_rows(int x, int y, const uint16_t *mask, int rows, uint8_t color);
+/* How long ago the frame on screen came up, in 0.1 ms (a frame has 334 of them): a scene may put off work that can
+ * wait a tick when its drawing is late. Weak default: 0, never late (tests and exact comparisons too). */
+int plat_frame_age(void);
 /* (G2-CO) The same beam, only the rows [y0, y1) of its bands (each band keeps the parity of its first row).
  * Returns 1 when the platform drew them, 0 to have the core draw them. Weak default: 0 (not on the PS1). */
 int plat_beam_rows(int ax, int ay, int tx, int ty, int hw0, int hw1, uint8_t color, int y0, int y1);

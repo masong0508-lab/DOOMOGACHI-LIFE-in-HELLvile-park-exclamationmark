@@ -1,5 +1,7 @@
 # BOREagotchi roadmap (what's left)
 
+**December 26 — GBA concerts at 30 fps.** Bands rose from 19-24 fps to 30, on every stage and in all 16 styles; choirs of 12 and 16 voices and the results card hold 30 too. The lead singer's pictures and the choir are made once and kept, and the big screen is drawn from tables. The giant plush dream rose from 25.6 to 29.4 fps on the way. A change of state (curtain, encore, bow) can still cost a frame or two. A new test plays whole shows with speed floors. Still short of 30 on the GBA: the heaviest fights, fish collection and the memory game. See `docs/GBA.md`, "The concerts at 30".
+
 **December 26 — GBA care replies and family menus at 30 fps.** A citizen's reply after care rose from 18.5 fps to 30. The two menus for adding a family member rose from 25 and 27 to 29-30. The page behind the box now stands still while it is up, as on the story map. The care and shop pop-ups were already at 30: an old test script had measured them wrongly. [Details](docs/GBA.md#the-page-under-a-speech-box-2026-12-26)
 
 **December 26 — Smoother GBA fights.** The moving Hell Breach views average 27.0 fps, up from 24.9, with the same pictures. A finished picture now waits for the screen on its own while the game works on the next one. Concerts and pop-ups gain a little too. Close to a wall the 3D view picks full detail more often. Still open: the heaviest views are at 23 to 26 fps. [Details](docs/GBA.md#the-page-handed-to-the-vblank-interrupt-2026-12-26)

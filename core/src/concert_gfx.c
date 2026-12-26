@@ -28,7 +28,7 @@ const char *const concert_stage_names[STAGE_COUNT] = {
  * a pass depend on the stage theme and a short animation phase only (concert_stage_key), and nothing still is
  * drawn after anything that moves and covers it, so still + live paints the same pixels as all of it
  * (test_concert_gfx.c concert_kept_stage_equals_the_full_stage). */
-enum { SP_STILL = 1, SP_LIVE = 2, SP_ALL = 3 };
+enum { SP_STILL = 1, SP_LIVE = 2, SP_ALL = 3, SP_NOTILES = 6 };   /* 6: live, but disco_floor() drew the tiles */
 #define STILL(m) ((m) & SP_STILL)
 #define LIVE(m)  ((m) & SP_LIVE)
 
@@ -227,6 +227,44 @@ void concert_confetti(int x0, int y0, int w, int h, uint32_t t, int n, int fall)
     }
 }
 
+#if !defined(DOOMO_PLATFORM_PS1)
+/* concert_confetti(0, 0, w, h, t, CONFETTI_MAX, 1) from the numbers that do not change with t (the same pixels: no
+ * hash and no division a piece). 0: not for these arguments. */
+static int confetti_kept(ConcertParts *K, int w, int h, uint32_t t)
+{
+    static const uint8_t cols[6] = { PAINT_BUBBLEGUM, PAINT_LEMON, PAINT_SKY, PAINT_MINT,
+                                     PAINT_LAVENDER, PAINT_TANGERINE };
+    static const uint8_t pw[4] = { 2, 3, 1, 2 }, ph[4] = { 2, 1, 2, 1 };
+    int i, sw;
+    uint32_t t3, tk[3];
+    if (!K || w <= 0 || h <= 0 || w > 255 || h > 255 || !STEP_T_OK(t)) return 0;
+    if (!K->conf_ok || K->conf_w != w || K->conf_h != h) {
+        for (i = 0; i < CONFETTI_MAX; i++) {
+            uint32_t r = hash2((uint32_t)i, 77u);
+            K->conf[i].x = (uint8_t)(r % (uint32_t)w);
+            K->conf[i].y = (uint8_t)((r >> 8) % (uint32_t)h);
+            K->conf[i].color = cols[(r >> 4) % 6u];
+            K->conf[i].fall_ph = (uint8_t)((r >> 20) % 3u | (r & 3u) << 4);
+        }
+        for (i = 0; i < 40; i++) K->sway[i] = (int8_t)ui_wave(i, 40, 3);
+        K->conf_w = (uint8_t)w;
+        K->conf_h = (uint8_t)h;
+        K->conf_ok = 1;
+    }
+    t3 = t / 3u;
+    for (i = 0; i < 3; i++) tk[i] = t * (uint32_t)(i + 1) % (uint32_t)h;
+    sw = (int)(t % 40u);
+    for (i = 0; i < CONFETTI_MAX; i++) {
+        uint32_t f = K->conf[i].fall_ph, y = K->conf[i].y + tk[f & 15u], p = (t3 + (f >> 4)) & 3u;
+        if (y >= (uint32_t)h) y -= (uint32_t)h;
+        plat_rect(K->conf[i].x + K->sway[sw], (int)y, pw[p], ph[p], PAL_PAINT(K->conf[i].color, 2 - (int)(p & 1u)));
+        sw += 7;
+        if (sw >= 40) sw -= 40;
+    }
+    return 1;
+}
+#endif
+
 /* ====================================================================== */
 /* layout                                                                   */
 void concert_layout(StageLayout *L)
@@ -352,8 +390,18 @@ static void wall_skull(const Wall *W, int cx, int cy, int s, uint8_t c, uint8_t 
     wall_rect(W, cx, cy + s / 2, 1, 2, dark);
 }
 
+const int8_t concert_hill[100] = {
+    0, 0, 1, 2, 2, 3, 3, 3, 3, 3, 3, 3, 3, 2, 1, 1, 0, -1, -1, -2, -3, -3, -4, -4, -4,
+    -4, -4, -4, -4, -3, -3, -2, -1, -1, 0, 1, 1, 2, 3, 3, 3, 3, 3, 3, 3, 3, 2, 2, 1, 0,
+    0, -1, -2, -3, -3, -4, -4, -4, -4, -4, -4, -4, -4, -3, -2, -2, -1, 0, 0, 1, 2, 2, 3, 3, 3,
+    4, 3, 3, 3, 2, 2, 1, 0, 0, -1, -2, -2, -3, -4, -4, -4, -4, -4, -4, -4, -4, -3, -3, -2, -1
+};
+
 /* part: 0 the whole show; (G2-CO, CLITE_HALF: the kept picture is built over two ticks) 1 its first half, 2 the
- * rest: the flames split by flame, any other show is drawn whole in part 1; the dim comes last */
+ * rest: the flames split by flame, the waves and the hills by column (the same pixels), any other show is drawn whole
+ * in part 1; the dim comes last. Part 2 has the beams and the truss to draw too: about a third of the flames and the
+ * waves, so both ticks cost the same */
+#define SPLIT_SHOW(s) ((s) == SHOW_FLAMES || (s) == SHOW_WAVES || (s) == SHOW_FIELDS)
 static void draw_show_part(const StageView *v, const Wall *W, int m, int part)
 {
     const ConcertGenre *g = &concert_genres[v->genre];
@@ -364,7 +412,7 @@ static void draw_show_part(const StageView *v, const Wall *W, int m, int part)
     int cx = W->x + W->w / 2, cy = W->y + W->h / 2;
     if (STILL(m)) plat_rect(W->x, W->y, W->w, W->h, bg);
     if (lit <= 0 || !LIVE(m)) return;
-    if (part == 2 && g->show != SHOW_FLAMES) return;
+    if (part == 2 && !SPLIT_SHOW(g->show)) return;
     switch (g->show) {
     case SHOW_HEARTS: {
         int s = W->h / 6 + (pulse > 2 ? 2 : 0);
@@ -450,16 +498,21 @@ static void draw_show_part(const StageView *v, const Wall *W, int m, int part)
          * waves stepped (no ui_wave call) */
         WaveStep ws[4];
         Run run[4];
-        int base[4], bot = W->y + W->h;
+        int8_t top10[4][10];                         /* the columns repeat every 120 / 12 = 10 */
+        int base[4], bot = W->y + W->h, j, i10 = 0;
         const uint8_t cl[4] = { c2, c1, c0, c0d };
         memset(run, 0, sizeof(run));
         for (k = 0; k < 4; k++) {
             base[k] = W->y + W->h * (k + 1) / 5;
             ws_init(&ws[k], t * 2 + k * 50, 120, 12);
+            for (j = 0; j < 10; j++) { top10[k][j] = (int8_t)ws_val(&ws[k], 3); ws_next(&ws[k]); }
         }
-        for (i = 0; i < W->w; i += 4) {
+        j = W->w / 6 * 4;                            /* the first column of part 2 (a multiple of 4) */
+        i10 = part == 2 ? j / 4 % 10 : 0;
+        for (i = part == 2 ? j : 0; i < (part == 1 ? j : W->w); i += 4) {
             int top[4], m = bot;
-            for (k = 0; k < 4; k++) { top[k] = base[k] + ws_val(&ws[k], 3); ws_next(&ws[k]); }
+            for (k = 0; k < 4; k++) top[k] = base[k] + top10[k][i10];
+            if (++i10 == 10) i10 = 0;
             for (k = 3; k >= 0; k--) {
                 run_col(W, &run[k], W->x + i, 4, top[k], m, cl[k]);
                 if (top[k] < m) m = top[k];
@@ -516,7 +569,7 @@ static void draw_show_part(const StageView *v, const Wall *W, int m, int part)
         /* (G2-CO, CLITE_FLAMES) fewer and wider flames of taller bars: 6 flames, a bar every 4 rows */
         int lite = (v->lite & CLITE_FLAMES) != 0, nf = lite ? 6 : 9, st = lite ? 4 : 2;
         int fw = W->w / nf, kw = fw / 2 + 1, t3 = t / 3, h3 = W->h / 3, h23 = W->h * 2 / 3;
-        for (i = part == 2 ? nf / 2 : 0; i < (part == 1 ? nf / 2 : nf); i++) {
+        for (i = part == 2 ? nf * 2 / 3 : 0; i < (part == 1 ? nf * 2 / 3 : nf); i++) {
             int fx = W->x + fw * i + fw / 2;
             int fh = h23 + (int)(hash2((uint32_t)t3, (uint32_t)i) % (uint32_t)h3) + pulse;
             int yy, hq, hr, dq, dr, f = 0, fr = 0, fq, frr, amp = 1, d10 = 0;
@@ -586,26 +639,27 @@ static void draw_show_part(const StageView *v, const Wall *W, int m, int part)
         /* three rolling hills of 3 px columns, the later ones over the earlier
          * ones: drawn like the waves (only what stays visible, neighbouring
          * columns merged, the hills stepped) */
-        WaveStep ws[3];
+        /* ui_wave(12 * i, 400, 4), the hills' outline every 3 px: 100 columns a turn, hill k 25 * k further on
+         * (concert_hills_equal_ui_wave) */
         Run run[3];
-        int base[3], bot = W->y + W->h, t10 = t / 10;
+        int base[3], bot = W->y + W->h, t10 = t / 10, at[3], j = part == 2 ? W->w / 6 * 3 : 0;   /* the first column */
         const uint8_t cl[3] = { PAL_RAMP(RAMP_GRASS, 5), PAL_RAMP(RAMP_GRASS, 4), PAL_RAMP(RAMP_GRASS, 3) };
         memset(run, 0, sizeof(run));
-        wall_circle(W, W->x + W->w / 5, W->y + W->h / 3, W->h / 6, PAL_PAINT(PAINT_LEMON, 2));
+        if (part != 2) wall_circle(W, W->x + W->w / 5, W->y + W->h / 3, W->h / 6, PAL_PAINT(PAINT_LEMON, 2));
         for (k = 0; k < 3; k++) {
             base[k] = W->y + W->h * (k + 2) / 6;
-            ws_init(&ws[k], k * 300, 400, 12);
+            at[k] = (k * 25 + j / 3) % 100;
         }
-        for (i = 0; i < W->w; i += 3) {
+        for (i = j; i < (part == 1 ? W->w / 6 * 3 : W->w); i += 3) {
             int top[3], m = bot;
-            for (k = 0; k < 3; k++) { top[k] = base[k] + ws_val(&ws[k], 4); ws_next(&ws[k]); }
+            for (k = 0; k < 3; k++) { top[k] = base[k] + concert_hill[at[k]]; if (++at[k] == 100) at[k] = 0; }
             for (k = 2; k >= 0; k--) {
                 run_col(W, &run[k], W->x + i, 3, top[k], m, cl[k]);
                 if (top[k] < m) m = top[k];
             }
         }
         for (k = 0; k < 3; k++) run_flush(W, &run[k]);
-        for (i = 0; i < 9; i++) {
+        for (i = 0; i < 9 && part != 1; i++) {
             int fx = W->x + 6 + i * (W->w - 12) / 8, fy = W->y + W->h - 5 - (i & 1) * 4;
             wall_rect(W, fx, fy - 1 + ((t10 + i) & 1), 3, 3, i & 1 ? c0 : c1);
         }
@@ -613,7 +667,7 @@ static void draw_show_part(const StageView *v, const Wall *W, int m, int part)
     default: break;
     }
     /* dim the wall while the lights come up */
-    if (lit < 16 && !(part == 1 && g->show == SHOW_FLAMES)) plat_shade_rect(W->x, W->y, W->w, W->h, 15 - (16 - lit) * 3 / 4);
+    if (lit < 16 && !(part == 1 && SPLIT_SHOW(g->show))) plat_shade_rect(W->x, W->y, W->w, W->h, 15 - (16 - lit) * 3 / 4);
     (void)c0d;
 }
 
@@ -655,6 +709,27 @@ static int box_meets(int ax0, int ay0, int ax1, int ay1, int bx0, int by0, int b
     return ax0 < bx1 && bx0 < ax1 && ay0 < by1 && by0 < ay1;
 }
 
+#if !defined(DOOMO_PLATFORM_PS1)
+/* A cloud's two ellipses as masks (plat_ext.h plat_mask_rows), its box at (x, y), only the screen rows [y0, y1):
+ * [colour][column of 16 pixels][row]. The test concert_cloud_masks_equal_the_ellipses prints and checks them. */
+const uint16_t concert_cloud_mask[2][2][12] = {
+    { { 0xF800, 0xFFC0, 0xFFF0, 0xFFF8, 0xFFFC, 0xFFFC, 0xFFFC, 0xFFF8, 0xFFF0, 0xFFC0, 0xF800, 0x0000 },
+      { 0x0003, 0x007F, 0x01FF, 0x03FF, 0x07FF, 0x07FF, 0x07FF, 0x03FF, 0x01FF, 0x007F, 0x0003, 0x0000 } },
+    { { 0x0000, 0x0000, 0x0000, 0x07C0, 0x7FFC, 0xFFFE, 0xFFFF, 0xFFFF, 0xFFFF, 0xFFFE, 0x7FFC, 0x07C0 },
+      { 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0000, 0x0001, 0x0001, 0x0001, 0x0000, 0x0000, 0x0000 } }
+};
+static int cloud_masks(int x, int y, int y0, int y1, const StagePal *p)
+{
+    int c, k, top = y0 > y ? y0 - y : 0, n = DOOMO_MIN(12, y1 - y) - top;
+    if (x < 0 || x + 32 > plat_screen_w() || n <= 0) return 0;
+    for (c = 0; c < 2; c++)
+        for (k = 0; k < 2; k++)
+            if (!plat_mask_rows(x + k * 16, y + top, concert_cloud_mask[c][k] + top, n, c ? p->prop0 : p->prop1))
+                return 0;                            /* (never after a first 1: it depends on the frame only) */
+    return 1;
+}
+#endif
+
 static int draw_clouds(const StageView *v, const StageLayout *L, const StagePal *p, int y0, int y1)
 {
     int i, hit = 0, sw = L->big ? 26 : 18, sh = L->big ? 26 : 18;
@@ -672,8 +747,14 @@ static int draw_clouds(const StageView *v, const StageLayout *L, const StagePal 
         int bx0 = cxx - 14, by0 = cyy - 5, bx1 = cxx + 13, by1 = cyy + 7;     /* both ellipses' box */
         if (cxx > L->wall_x - 8 && cxx < L->wall_x + L->wall_w + 8) continue;
         if (by0 < y1 && by1 > y0) {
-            ui_fill_ellipse(cxx, cyy, 12, 5, p->prop1);
-            ui_fill_ellipse(cxx - 6, cyy + 2, 8, 4, p->prop0);
+#if !defined(DOOMO_PLATFORM_PS1)
+            if (cloud_masks(bx0, by0, y0, y1, p)) { }
+            else
+#endif
+            {
+                ui_fill_ellipse(cxx, cyy, 12, 5, p->prop1);
+                ui_fill_ellipse(cxx - 6, cyy + 2, 8, 4, p->prop0);
+            }
         }
         if (box_meets(bx0, by0, bx1, by1, fx0, fy0, fx1, fy1) || box_meets(bx0, by0, bx1, by1, sl, sy0, sl + sw, sy1) ||
             box_meets(bx0, by0, bx1, by1, sr, sy0, sr + sw, sy1))
@@ -743,6 +824,32 @@ static int lines_out(const StageView *v)
     return show == SHOW_GRID || show == SHOW_BATS;
 }
 
+#if !defined(DOOMO_PLATFORM_PS1)
+/* ui_fill_circle(cx, cy, r, c) for r <= 7 as masks (plat_ext.h plat_mask_rows), 16 columns from cx - 7; row r is the
+ * middle (concert_discs_equal_the_circles) */
+const uint16_t concert_disc[8][15] = {
+    { 0x0000 },
+    { 0x0080, 0x01C0, 0x0080 },
+    { 0x01C0, 0x03E0, 0x03E0, 0x03E0, 0x01C0 },
+    { 0x01C0, 0x03E0, 0x07F0, 0x07F0, 0x07F0, 0x03E0, 0x01C0 },
+    { 0x01C0, 0x07F0, 0x07F0, 0x0FF8, 0x0FF8, 0x0FF8, 0x07F0, 0x07F0, 0x01C0 },
+    { 0x01C0, 0x07F0, 0x0FF8, 0x0FF8, 0x1FFC, 0x1FFC, 0x1FFC, 0x0FF8, 0x0FF8, 0x07F0, 0x01C0 },
+    { 0x01C0, 0x07F0, 0x0FF8, 0x1FFC, 0x1FFC, 0x3FFE, 0x3FFE, 0x3FFE, 0x1FFC, 0x1FFC, 0x0FF8, 0x07F0, 0x01C0 },
+    { 0x01C0, 0x0FF8, 0x1FFC, 0x3FFE, 0x3FFE, 0x3FFE, 0x7FFF, 0x7FFF, 0x7FFF, 0x3FFE, 0x3FFE, 0x3FFE, 0x1FFC, 0x0FF8, 0x01C0 }
+};
+static int circle_masked(int cx, int cy, int r, uint8_t c)
+{
+    return r >= 1 && r <= 7 && plat_mask_rows(cx - 7, cy - r, concert_disc[r], 2 * r + 1, c);
+}
+#endif
+static void fill_circle(int cx, int cy, int r, uint8_t c)
+{
+#if !defined(DOOMO_PLATFORM_PS1)
+    if (circle_masked(cx, cy, r, c)) return;
+#endif
+    ui_fill_circle(cx, cy, r, c);
+}
+
 static void draw_speakers(const StageView *v, const StageLayout *L, int m)
 {
     int i, k, sw = L->big ? 26 : 18, sh = L->big ? 26 : 18;
@@ -759,8 +866,8 @@ static void draw_speakers(const StageView *v, const StageLayout *L, int m)
             }
             /* the cones: still at rest (the still pass's view has no kick), drawn again bigger on a kick */
             if (!STILL(m) && v->kick <= 2) continue;
-            ui_fill_circle(x + sw / 2, y + sh / 2, r, PAL_RAMP(RAMP_STONE, 0));
-            ui_fill_circle(x + sw / 2, y + sh / 2, r / 2, PAL_RAMP(RAMP_STONE, 3));
+            fill_circle(x + sw / 2, y + sh / 2, r, PAL_RAMP(RAMP_STONE, 0));
+            fill_circle(x + sw / 2, y + sh / 2, r / 2, PAL_RAMP(RAMP_STONE, 3));
             plat_rect(x + sw / 2 - 1, y + sh / 2 - 1, 1, 1, PAL_RAMP(RAMP_STONE, 5));
         }
     }
@@ -816,6 +923,46 @@ static void draw_truss(const StageView *v, const StageLayout *L, int m)
     }
 }
 
+static uint8_t disco_tile(const StagePal *p, int x, int y, uint32_t step)
+{
+    uint32_t r = hash2((uint32_t)(x + y * 40), step);
+    return (r & 3) == 0 ? PAL_PAINT(PAINT_MAGENTA, 2) : (r & 3) == 1 ? PAL_PAINT(PAINT_CYAN, 2) :
+           (r & 3) == 2 ? PAL_PAINT(PAINT_LEMON, 2) : p->floor1;
+}
+
+#if !defined(DOOMO_PLATFORM_PS1)
+/* The disco floor's two rows of tiles, each one line copied down (plat_row_copies): the same pixels as the rects
+ * (between the tiles the floor's own colour shows). The rows it covers: disco_rows(). 0: draw the rects. */
+static int disco_floor(const StageView *v, const StageLayout *L, const StagePal *p)
+{
+    uint32_t line[240 / 4], step;
+    uint8_t own[2][DISCO_TILES], (*col)[DISCO_TILES] = v->parts ? v->parts->tile : own;
+    int x, y, n, cs = (L->stage_front - L->floor_y) / 2;
+    if (v->stage != STAGE_DISCO_INFERNO || L->w != 240 || cs < 2) return 0;
+    n = (L->w + cs - 1) / cs + 1;
+    if (n > DISCO_TILES) return 0;
+    step = v->t / (opt_get(OPT_REDUCE_FLASH) ? 48u : 8u);
+    if (!v->parts || v->parts->tile_step != step + 1u) {        /* the colours change every 8 ticks */
+        for (y = 0; y < 2; y++)
+            for (x = 0; x < n; x++) col[y][x] = disco_tile(p, x, y, step);
+        if (v->parts) v->parts->tile_step = step + 1u;
+    }
+    for (y = 0; y < 2; y++) {
+        uint8_t *q = (uint8_t *)line, *end = q + L->w;
+        const uint8_t *c = col[y];
+        int k = y ? 0 : -(cs / 2);                /* the first tile's left edge */
+        if (k < 0) { for (k += cs - 1; k > 0; k--) *q++ = *c; c++; if (q < end) *q++ = p->floor0; }
+        while (q < end) {
+            uint8_t cc = *c++;
+            for (k = DOOMO_MIN(cs - 1, (int)(end - q)); k > 0; k--) *q++ = cc;
+            if (q < end) *q++ = p->floor0;
+        }
+        if (!plat_row_copies(L->floor_y + y * cs + 1, cs - 1, line)) return 0;
+    }
+    return 1;
+}
+#endif
+
 static void draw_floor(const StageView *v, const StageLayout *L, const StagePal *p, int m)
 {
     int y, x, depth = L->stage_front - L->floor_y, i;
@@ -823,11 +970,14 @@ static void draw_floor(const StageView *v, const StageLayout *L, const StagePal 
     switch (v->stage) {
     case STAGE_DISCO_INFERNO: {
         int cs = depth / 2;
+        uint32_t step = v->t / (opt_get(OPT_REDUCE_FLASH) ? 48u : 8u);
+        if (m == SP_NOTILES) break;                  /* disco_floor() drew them */
+#if !defined(DOOMO_PLATFORM_PS1)
+        if (LIVE(m) && disco_floor(v, L, p)) break;
+#endif
         for (y = 0; y < 2 && LIVE(m); y++)
             for (x = 0; x * cs < L->w + cs; x++) {
-                uint32_t r = hash2((uint32_t)(x + y * 40), v->t / (opt_get(OPT_REDUCE_FLASH) ? 48u : 8u));
-                uint8_t c = (r & 3) == 0 ? PAL_PAINT(PAINT_MAGENTA, 2) : (r & 3) == 1 ? PAL_PAINT(PAINT_CYAN, 2) :
-                            (r & 3) == 2 ? PAL_PAINT(PAINT_LEMON, 2) : p->floor1;
+                uint8_t c = disco_tile(p, x, y, step);
                 plat_rect(x * cs + (y ? cs / 2 : 0) - cs / 2, L->floor_y + y * cs + 1, cs - 1, cs - 1, c);
             }
         break; }
@@ -1022,6 +1172,11 @@ static int keep_ok(const StageView *v, const StageLayout *L)
            concert_genres[v->genre].show != SHOW_NOTES;
 }
 
+/* plat_frame_age() at the end of the stage from which the next picture's first half waits a tick (0.1 ms) */
+#ifndef KEEP_LATE
+#define KEEP_LATE 92
+#endif
+
 /* half 1 or 2 of the kept picture of tick tb (v's other fields: this tick's) into the platform's buffer */
 static int keep_half(const StageView *v, const StageLayout *L, int half, uint32_t tb)
 {
@@ -1063,7 +1218,7 @@ static int keep_stage(const StageView *v, const StageLayout *L)
     StagePal p;
     PlatStageInfo info;
     uint32_t key;
-    int R = keep_rows(L);
+    int R = keep_rows(L), floor_m = SP_LIVE;
     if (K->half) {                                       /* the rest of the next picture: then it is shown */
         K->half = 0;
         K->have = (uint8_t)(plat_keep_rows(PLAT_KEEP_HELD, R) && keep_half(v, L, 2, K->tb));
@@ -1081,8 +1236,16 @@ static int keep_stage(const StageView *v, const StageLayout *L)
         K->have = 0;
         return 0;
     }
-    plat_stage_restore(0, R, L->w, L->h - R);
     stage_pal(v->stage, &p);
+    if (disco_floor(v, L, &p)) {                         /* the rows it covered need no still picture under them */
+        int cs = (L->stage_front - L->floor_y) / 2, y = L->floor_y + cs;
+        floor_m = SP_NOTILES;
+        plat_stage_restore(0, R, L->w, L->floor_y + 1 - R);
+        plat_stage_restore(0, y, L->w, 1);
+        plat_stage_restore(0, y + cs, L->w, L->h - y - cs);
+    } else {
+        plat_stage_restore(0, R, L->w, L->h - R);
+    }
     {
         /* the Dreamland's clouds below the kept rows, at the kept picture's time; a cloud on the frame or a speaker
          * box, and the grid's and the bats' lines, ask for the speakers whole (draw_speakers) */
@@ -1091,7 +1254,7 @@ static int keep_stage(const StageView *v, const StageLayout *L)
          * that row on (the kept rows there already hold these same beams, which draw the same pixels again) */
         int sh = L->big ? 26 : 18, top = whole ? L->floor_y - 2 * sh : L->floor_y - 2 * sh + sh / 2 - (sh / 3 + 1);
         draw_speakers(v, L, whole ? SP_ALL : SP_LIVE);
-        draw_floor(v, L, &p, SP_LIVE);
+        draw_floor(v, L, &p, floor_m);
         c = *v;
         c.beam_dt = (int)(v->t - K->tc);                 /* the beams go on below the kept ones */
         draw_beams(&c, L, top < R ? top : R, L->h);
@@ -1113,7 +1276,12 @@ void concert_draw_stage(const StageView *v, const StageLayout *L)
         if (keep && keep_stage(v, L)) {
             ConcertKeep *K = v->keep;
             /* both frames have the kept picture: begin the next one (tick t + 1's) */
-            if (K->puts >= 2 && keep_half(v, L, 1, v->t + 1u)) { K->tb = v->t + 1u; K->half = 1; K->have = 0; }
+            /* (a tick whose drawing is late puts it off: the wall and the beams step a tick later, no frame is lost) */
+            /* (the pyro, a cheer, the "ENCORE!" and the bow draw more than the song: the wall steps every third tick then) */
+            /* (a choir draws more again: every fourth tick in its cheers) */
+            int choir = v->cast->mode == CMODE_CHOIR;
+            int hold = v->pyro > 0 || v->cheer > 0 || v->asks || v->sec == SEC_END ? 3 + choir : 2;
+            if (K->puts >= hold && (plat_frame_age() < KEEP_LATE || K->puts >= 5) && keep_half(v, L, 1, v->t + 1u)) { K->tb = v->t + 1u; K->half = 1; K->have = 0; }
             return;
         }
         if (!plat_stage_begin(DOOMO_BACKDROP_CONCERT, key, concert_stage_still, &info)) {
@@ -1309,6 +1477,9 @@ static int bob_of(const StageView *v, int i, int amp)
 typedef struct ChoirDims {
     int sc, pct, sw, sh, cw, rh, bx, by, bw, bh, nx, ny, gr;
     uint8_t section_size[SECTION_COUNT], section_position[SONG_SINGERS], singing_sections;
+#if !defined(DOOMO_PLATFORM_PS1)
+    uint16_t glow[5];                 /* the light under a singer, ui_fill_ellipse(.., gr, 2, ..) as concert_disc's rows */
+#endif
 } ChoirDims;
 
 static int cpct(int n, const ChoirDims *d) { return d->pct == 100 ? n * d->sc : (n * d->sc * d->pct + 50) / 100; }
@@ -1323,6 +1494,15 @@ static void choir_dims(const StageView *v, const StageLayout *L, ChoirDims *d)
     d->rh = cpct(12, d);
     d->bx = cpct(3, d);  d->by = cpct(9, d);  d->bw = cpct(6, d);  d->bh = cpct(4, d);
     d->nx = cpct(4, d);  d->ny = cpct(26, d); d->gr = cpct(7, d);
+#if !defined(DOOMO_PLATFORM_PS1)
+    {
+        int dxs[3], i, ok = d->gr <= 7 && ui_ellipse_dx(d->gr, 2, dxs) && dxs[0] <= 7;
+        for (i = 0; i < 5; i++) {
+            int dx = ok ? dxs[i < 2 ? 2 - i : i - 2] : 0;
+            d->glow[i] = ok ? (uint16_t)(((1u << (2 * dx + 1)) - 1u) << (7 - dx)) : 0;
+        }
+    }
+#endif
     if (v->cast->layout == CHOIR_SECTIONS) {
         int i;
         memset(d->section_size, 0, sizeof(d->section_size));
@@ -1360,6 +1540,55 @@ static const DoomoImage *choir_mini(const StageView *v, int i, const DoomoImage 
     out->uid = 0;
     return out;
 }
+
+#if !defined(DOOMO_PLATFORM_PS1)
+/* (the concerts at 30, CLITE_SING) the singer of slot i at its size with its songbook, packed as words at its x & 3
+ * (plat_ext.h plat_word_rows) and drawn with its left edge at x and its feet at `feet`. 0: not drawn (the platform
+ * has no such loop, or the picture does not fit): draw the two parts plainly. The buffer is shared out evenly:
+ * a full-size singer needs up to 5 words a row, more than a ChoirMini holds, but there are 12 of them at most. */
+static int choir_packed(const StageView *v, int i, const DoomoImage *img, const ChoirDims *d, int x, int feet)
+{
+    const int room = choir_packed_bytes(v->cast->n) - (int)offsetof(ChoirMini, pix), cap = (room - 2 * BODYSPR_H) / 4;
+    ChoirMini *m;
+    uint32_t key = img->uid ? img->uid : (uint32_t)(uintptr_t)img->pix;
+    uint8_t *head;
+    uint8_t place = (uint8_t)(1 + (x & 3));
+    if (!(v->lite & CLITE_SING) || !v->pictures || i < 0 || i >= v->cast->n || cap <= 0 || d->sc != 1 || x < 0 ||
+        x + d->sw > 240 || img->w != BODYSPR_W || img->h != BODYSPR_H) return 0;
+    m = (ChoirMini *)(void *)((uint8_t *)v->pictures + i * choir_packed_bytes(v->cast->n));
+    head = (uint8_t *)m + offsetof(ChoirMini, pix) + room - 2 * BODYSPR_H;
+    if (m->key == key && m->pad[0] == place && m->pad[1] == CHOIR_PACKED) return 0;      /* it does not fit */
+    if (m->key != key || m->w != CHOIR_PACKED || m->h != d->sh || m->pad[0] != place || m->pad[1] != d->sw) {
+        uint32_t *out = (uint32_t *)(void *)((uint8_t *)m + offsetof(ChoirMini, pix));
+        int n = 0, px, y;
+        m->w = 0;
+        m->key = key;
+        m->pad[0] = place;
+        m->pad[1] = CHOIR_PACKED;
+        for (y = 0; y < d->sh; y++) {
+            const uint8_t *src = img->pix + ((2 * y + 1) * BODYSPR_H / (2 * d->sh)) * BODYSPR_W;
+            uint32_t row[(BODYSPR_W + 4) / 4 + 1] = { 0 };
+            uint8_t *r = (uint8_t *)row + (x & 3);
+            int a = 0, b = (d->sw + (x & 3) + 3) >> 2, k = y - (d->sh - d->by);
+            for (px = 0; px < d->sw; px++) r[px] = src[(2 * px + 1) * BODYSPR_W / (2 * d->sw)];
+            if (k >= 0 && k < d->bh)                         /* the songbook, as concert_draw_performers' rects */
+                for (px = 0; px < d->bw; px++)
+                    r[d->sw / 2 - d->bx + px] = k == 0 ? PAL_PAINT(PAINT_WHITE, 2) :
+                                                (i & 1) ? PAL_PAINT(PAINT_CHERRY, 1) : PAL_PAINT(PAINT_NAVY, 1);
+            while (a < b && !row[a]) a++;
+            while (b > a && !row[b - 1]) b--;
+            if (n + b - a > cap) return 0;
+            head[2 * y] = (uint8_t)a;
+            head[2 * y + 1] = (uint8_t)(b - a);
+            while (a < b) out[n++] = row[a++];
+        }
+        m->w = CHOIR_PACKED;
+        m->h = (uint8_t)d->sh;
+        m->pad[1] = (uint8_t)d->sw;
+    }
+    return plat_word_rows(x & ~3, feet - d->sh, head, (const uint32_t *)(const void *)m->pix, d->sh);
+}
+#endif
 
 /* choir formation: position of member i (feet y, centre x, scale) */
 static void choir_pos(const StageView *v, const StageLayout *L, const ChoirDims *d, int i, int *x, int *feet,
@@ -1439,8 +1668,8 @@ static void draw_risers(const StageView *v, const StageLayout *L, const ChoirDim
         return;
     }
     for (k = 2; k >= 1; k--) {
-        int w = (k == 2 ? 8 : 8) * cw + 8, y = L->floor_y + 6 - k * rh;
-        plat_rect(L->w / 2 - w / 2, y, w, L->floor_y + 6 - y, c);
+        int w = 8 * cw + 8, y = L->floor_y + 6 - k * rh;
+        plat_rect(L->w / 2 - w / 2, y, w, rh, c);           /* (the lower one's rows follow: each row once) */
         plat_rect(L->w / 2 - w / 2, y, w, 1, cl);
     }
 }
@@ -1449,12 +1678,20 @@ static void draw_risers(const StageView *v, const StageLayout *L, const ChoirDim
  * moved one right and one down, PAL_BLACK) under the figure, the same pixels the two blits leave. NULL: draw the
  * two blits (no buffer, or a figure of another size). */
 #if !defined(DOOMO_PLATFORM_PS1)          /* (the PS1 holds 30 as it is: no code resident there) */
-static const DoomoImage *lead_baked(const StageView *v, const DoomoImage *img, DoomoImage *out)
+static const DoomoImage *lead_out(const LeadBake *m, DoomoImage *out)
 {
-    LeadBake *m = v->pictures ? &v->pictures->band.lead : NULL;
+    out->w = m->w;
+    out->h = m->h;
+    out->pix = m->pix;
+    out->uid = 0;
+    return out;
+}
+
+static const DoomoImage *lead_bake(LeadBake *m, const DoomoImage *img, DoomoImage *out)
+{
     uint32_t key;
     int x, y, w, h;
-    if (!(v->lite & CLITE_LEAD) || !m || img->w > FIGURE_W || img->h > FIGURE_H || !img->pix) return NULL;
+    if (!m || img->w > FIGURE_W || img->h > FIGURE_H || !img->pix) return NULL;
     w = img->w;
     h = img->h;
     key = img->uid ? img->uid : (uint32_t)(uintptr_t)img->pix;
@@ -1471,11 +1708,141 @@ static const DoomoImage *lead_baked(const StageView *v, const DoomoImage *img, D
         m->w = (uint8_t)(w + 1);
         m->h = (uint8_t)(h + 1);
     }
-    out->w = m->w;
-    out->h = m->h;
-    out->pix = m->pix;
-    out->uid = 0;
-    return out;
+    return lead_out(m, out);
+}
+
+static const DoomoImage *lead_baked(const StageView *v, const DoomoImage *img, DoomoImage *out)
+{
+    return (v->lite & CLITE_LEAD) && v->pictures ? lead_bake(&v->pictures->band.lead, img, out) : NULL;
+}
+
+/* The figure with its shadow (lead_bake's pixels), packed for plat_word_rows: only the words from a row's first opaque
+ * pixel to its last, four pixels at a time (it was 28 ms of one GBA tick a pixel at a time). 0: not this size, or too
+ * wide to fit. */
+static int lead_pack(LeadBake *m, const DoomoImage *img)
+{
+    enum { WORDS = FIGURE_W / 4, CAP = (sizeof(m->pix) - 2 * LEAD_BAKE_H) / 4 };
+    uint8_t *head = m->pix + sizeof(m->pix) - 2 * LEAD_BAKE_H;
+    uint32_t *out = (uint32_t *)(void *)m->pix;
+    const uint32_t *s;
+    uint32_t above[WORDS + 1], black = PAL_BLACK * 0x01010101u;      /* above: the row above, 0xFF where opaque */
+    int n = 0, x, y;
+    if (img->w != FIGURE_W || img->h != FIGURE_H || !img->pix || (FIGURE_W & 3) ||
+        (((uintptr_t)img->pix | (uintptr_t)out) & 3u)) return 0;
+    s = (const uint32_t *)(const void *)img->pix;
+    memset(above, 0, sizeof(above));
+    for (y = 0; y < LEAD_BAKE_H; y++) {
+        uint32_t last = 0;
+        int first = -1, end = 0, at = n;
+        for (x = 0; x <= WORDS; x++) {
+            uint32_t p = 0, op = 0, sh = above[x] << 8 | last >> 24;
+            last = above[x];
+            if (x < WORDS && y < FIGURE_H && (p = *s++) != 0) {
+                op = ((((p & 0x7F7F7F7Fu) + 0x7F7F7F7Fu) | p) >> 7) & 0x01010101u;
+                op = (op << 8) - op;
+            }
+            above[x] = op;
+            p |= sh & ~op & black;
+            if (first < 0) {
+                if (!p) continue;
+                first = x;
+            }
+            if (n >= CAP) return 0;
+            out[n++] = p;
+            if (p) end = n;
+        }
+        n = first < 0 ? at : end;                    /* (no empty words behind the last pixel) */
+        head[2 * y] = (uint8_t)(first < 0 ? 0 : first);
+        head[2 * y + 1] = (uint8_t)(n - at);
+    }
+    m->w = LEAD_PACKED;
+    m->h = LEAD_BAKE_H;
+    return 1;
+}
+
+/* a kept picture at (x, y): packed or plain */
+static void lead_put(const LeadBake *m, int x, int y)
+{
+    DoomoImage out;
+    if (m->w == LEAD_PACKED) {
+        const uint8_t *head = m->pix + sizeof(m->pix) - 2 * LEAD_BAKE_H, *p = m->pix;
+        int r, i;
+        if (plat_word_rows(x, y, head, (const uint32_t *)(const void *)p, m->h)) return;
+        for (r = 0; r < m->h; r++)
+            for (i = 0; i < head[2 * r + 1] * 4; i++, p++)
+                if (*p) plat_rect(x + head[2 * r] * 4 + i, y + r, 1, 1, *p);
+        return;
+    }
+    plat_image(x, y, lead_out(m, &out), 1, 0, 0);
+}
+
+/* (CLITE_SING) the lead's picture of tick t with its shadow, from the kept ones. A missing one is asked for until it
+ * is done, one at a time, and the picture shown last stays up meanwhile. NULL: nothing kept yet (draw her as before) */
+static LeadBake *sing_slot(const StageView *v, int i) { return i ? &v->sing->more[i - 1] : &v->pictures->band.lead; }
+
+static const LeadBake *lead_sing(const StageView *v, const DoomoResident *r, int expr, int ph)
+{
+    ConcertSing *S = v->sing;
+    const DoomoImage *img;
+    DoomoImage out;
+    int i, n = S->more ? 1 + SING_MORE : 1, key, exact = 0;
+    key = 1 + ph + expr * 8;
+    for (i = 0; i < n; i++)
+        if (S->key[i] == key) { S->last = (uint8_t)i; return sing_slot(v, i); }
+    if (!S->ask || (S->ask - 1) / 8 != expr) S->ask = (uint8_t)key;
+    for (i = 0; i < n; i++)
+        if (S->key[i] == S->ask) S->ask = (uint8_t)key;          /* that one is there: now this tick's */
+    key = S->ask;
+    if (expr != EXPR_TALK) {
+        /* her smile for the bow, one picture: made in the time the frames leave, her shut mouth stands in */
+        for (i = 0; i < n; i++) if (S->key[i] == 1 + EXPR_TALK * 8) S->last = (uint8_t)i;
+        portrait_hold_patient(1);
+        portrait_hold(2);
+        img = figure_image_sing(r, r->status, expr, (key - 1) & 7, &exact);
+        portrait_hold(0);
+        portrait_hold_patient(0);
+        if (portrait_job_on()) exact = 0;
+    } else {
+        img = figure_image_sing(r, r->status, expr, (key - 1) & 7, &exact);
+    }
+    if (img && exact) {
+        for (i = 0; i < n && S->key[i]; i++) { }
+        if (i == n) { i = S->next < n ? S->next : 0; S->next = (uint8_t)(i + 1); }
+        sing_slot(v, i)->key = 0;
+        S->ask = 0;
+        if (lead_pack(sing_slot(v, i), img) || lead_bake(sing_slot(v, i), img, &out)) {
+            S->key[i] = (uint8_t)key;
+            S->last = (uint8_t)i;
+            return sing_slot(v, i);
+        }
+        S->key[i] = 0;
+    }
+    if (S->last < n && S->key[S->last]) return sing_slot(v, S->last);
+    return NULL;
+}
+
+static int sing_ok(const StageView *v) { return (v->lite & CLITE_SING) && v->sing && v->pictures; }
+
+static int sing_phase(const StageView *v, const DoomoResident *r, int expr)
+{
+    ConcertSing *S = v->sing;
+    if (!S->wags) S->wags = (uint8_t)(1 + figure_wags(r));
+    if (expr != EXPR_TALK) return 0;                                        /* (one smile, kept) */
+    if (v->t % 110u >= 106u) return FIGURE_SING_BLINK;                      /* (phase_of()'s clock, portrait.c) */
+    return (!v->asks && ((v->t >> 2) & 1u) ? FIGURE_SING_TALK : 0) |
+           (((v->t >> (S->wags == 2 ? 3 : 5)) & 1u) ? FIGURE_SING_SLOW : 0);
+}
+
+int concert_sing_prepare(const StageView *v)
+{
+    const DoomoResident *r = v->cast->ids[0] == CONCERT_NOBODY ? NULL : res_of(v->cast->ids[0]);
+    int ph, i;
+    if (!r || !sing_ok(v) || !v->sing->more) return 1;
+    for (ph = 0; ph < FIGURE_SING_N; ph++) {
+        for (i = 0; i <= SING_MORE && v->sing->key[i] != 1 + ph + EXPR_TALK * 8; i++) { }
+        if (i > SING_MORE) { lead_sing(v, r, EXPR_TALK, ph); return 0; }
+    }
+    return 1;
 }
 #endif
 
@@ -1492,23 +1859,36 @@ void concert_draw_performers(const StageView *v, const StageLayout *L)
         draw_risers(v, L, &d);
         /* back rows first: draw from the last member to the first */
         for (i = c->n - 1; i >= 0; i--) {
-            int x, f, sc, sing = (v->singing >> i) & 1;
+            int x, f, sc, sing = (v->singing >> i) & 1, booked = 0;
+            const DoomoImage *img = NULL;
             choir_pos(v, L, &d, i, &x, &f, &sc);
-            if (sing && v->lights > 4)
-                ui_fill_ellipse(x, f, d.gr, 2, PAL_PAINT(g->c1, 2));
+            if (sing && v->lights > 4) {
+#if !defined(DOOMO_PLATFORM_PS1)
+                if (!d.glow[2] || !plat_mask_rows(x - 7, f - 2, d.glow, 5, PAL_PAINT(g->c1, 2)))
+#endif
+                    ui_fill_ellipse(x, f, d.gr, 2, PAL_PAINT(g->c1, 2));
+            }
             f += sing ? bob_of(v, i, 3) : ui_wave((int)v->t + i * 13, 90, 1);
-            if (d.pct == 100) {
+#if !defined(DOOMO_PLATFORM_PS1)
+            if ((v->lite & CLITE_SING) && res_of(c->ids[i])) {
+                img = bodyspr_image(c->ids[i], 0, 0);
+                booked = img && choir_packed(v, i, img, &d, x - d.sw / 2, f);
+            }
+#endif
+            if (booked) {
+            } else if (d.pct == 100) {
                 chibi(c->ids[i], x, f, sc, 0, 0, 0);
             } else if (res_of(c->ids[i])) {
                 /* (G2-CO) the smaller singer: its chibi's kept copy at that size */
                 DoomoImage mi;
-                const DoomoImage *img = bodyspr_image(c->ids[i], 0, 0);
+                if (!img) img = bodyspr_image(c->ids[i], 0, 0);
                 if (img) img = choir_mini(v, i, img, &d, &mi);
                 if (img) plat_image(x - img->w / 2, f - img->h, img, 1, 0, 0);
             }
-            /* a little songbook */
-            plat_rect(x - d.bx, f - d.by, d.bw, d.bh, (i & 1) ? PAL_PAINT(PAINT_CHERRY, 1) : PAL_PAINT(PAINT_NAVY, 1));
-            plat_rect(x - d.bx, f - d.by, d.bw, 1, PAL_PAINT(PAINT_WHITE, 2));
+            if (!booked) {                               /* a little songbook */
+                plat_rect(x - d.bx, f - d.by, d.bw, d.bh, (i & 1) ? PAL_PAINT(PAINT_CHERRY, 1) : PAL_PAINT(PAINT_NAVY, 1));
+                plat_rect(x - d.bx, f - d.by, d.bw, 1, PAL_PAINT(PAINT_WHITE, 2));
+            }
             if (sing && ((v->t / 6 + (uint32_t)i) % 5) == 0)
                 concert_note_glyph(x + d.nx, f - d.ny - (int)(v->t % 6), PAL_PAINT(g->c1, 2));
         }
@@ -1559,11 +1939,24 @@ void concert_draw_performers(const StageView *v, const StageLayout *L)
     {
         const DoomoResident *r = res_of(lead);
         if (r) {
-            const DoomoImage *img = figure_image_res(r, r->status,
-                                                 v->sec == SEC_END ? EXPR_HAPPY : EXPR_TALK);
-            int b = bob_of(v, 0, 2), sx = cx;
+            const DoomoImage *img;
+            int b = bob_of(v, 0, 2), sx = cx, expr = v->sec == SEC_END ? EXPR_HAPPY : EXPR_TALK;
+#if !defined(DOOMO_PLATFORM_PS1)
+            const LeadBake *sg;
+            if (v->asks && sing_ok(v)) expr = EXPR_TALK;     /* (another face would push out the pictures of the encore) */
+            sg = sing_ok(v) ? lead_sing(v, r, expr, sing_phase(v, r, expr)) : NULL;
+            img = sg ? NULL : figure_image_res(r, r->status, expr);
+#else
+            img = figure_image_res(r, r->status, expr);
+#endif
             if (v->lights > 4)
                 ui_fill_ellipse(sx, feet, L->big ? 26 : 20, L->big ? 4 : 3, PAL_PAINT(g->c1, 2));
+#if !defined(DOOMO_PLATFORM_PS1)
+            if (sg) {
+                lead_put(sg, sx - FIGURE_W / 2, feet - FIGURE_H + b);
+                mic_stand(sx + 15, feet + 1, feet - FIGURE_H * 50 / 100 + b, steel);
+            }
+#endif
             if (img) {
 #if !defined(DOOMO_PLATFORM_PS1)
                 DoomoImage lb;
@@ -1580,6 +1973,47 @@ void concert_draw_performers(const StageView *v, const StageLayout *L)
         }
     }
 }
+
+#if !defined(DOOMO_PLATFORM_PS1)
+/* (CLITE_SING) crowd member i of the back rows: chibi(id, x, feet, 1, 3, IMG_SILHOUETTE, c) from a mask made once;
+ * 0: drawn the plain way (nothing kept, cut by the screen, or a platform without plat_mask_rows) */
+static int sil_made(ConcertParts *K, int i, int id)
+{
+    int r, b;
+    if (K->sil_id[i] != id + 1) {                    /* (nobody's look changes during a show: made once) */
+        const DoomoImage *img = res_of(id) ? bodyspr_image(id, 3, 0) : NULL;
+        if (!img || img->w != 16 || img->h != BODYSPR_H) return 0;
+        for (r = 0; r < BODYSPR_H; r++) {
+            uint32_t m = 0;
+            for (b = 0; b < 16; b++) if (img->pix[r * 16 + b]) m |= 1u << b;
+            K->sil[i][r] = (uint16_t)m;
+        }
+        K->sil_id[i] = (int16_t)(id + 1);
+    }
+    return 1;
+}
+
+int concert_sil_prepare(const StageView *v)
+{
+    int i, front = 6;
+    if (v->parts)
+        for (i = 0; i < v->ncrowd - front && i < SIL_MAX; i++) {
+            int id = v->crowd[front + i];
+            if (id < 0 || v->parts->sil_id[i] == id + 1) continue;
+            return !sil_made(v->parts, i, id);
+        }
+    return 1;
+}
+
+static int sil_kept(const StageView *v, int i, int id, int x, int feet, uint8_t c)
+{
+    ConcertParts *K = v->parts;
+    if (!K || i >= SIL_MAX || !sil_made(K, i, id)) return 0;
+    x -= 8;
+    if (x + 16 <= open_l || x >= open_r) return 1;
+    return plat_mask_rows(x, feet - BODYSPR_H, K->sil[i], BODYSPR_H, c);
+}
+#endif
 
 /* ====================================================================== */
 /* crowd                                                                    */
@@ -1623,6 +2057,10 @@ void concert_draw_crowd(const StageView *v, const StageLayout *L)
             case CROWD_SWAY: case CROWD_WAVE: x += fast ? ws_val(&sway, 3) : ui_wave((int)v->t + i * 9, 60, 3); break;
             default: b = ((v->beat + i) & 7) < 2 ? amp - 1 : 0; break;
             }
+#if !defined(DOOMO_PLATFORM_PS1)
+            if (id >= 0 && sil_kept(v, i, id, x, f - b, sil)) { }
+            else
+#endif
             if (id >= 0) chibi(id, x, f - b, 1, 3, IMG_SILHOUETTE, sil);
             else {
                 ui_fill_circle(x, f - 18 - b, 6, sil);
@@ -1669,8 +2107,8 @@ void concert_draw_crowd(const StageView *v, const StageLayout *L)
             uint8_t pc = PAL_RAMP(RAMP_PEACH, 5);
             plat_line(x - 9, f - 30 - b, x - 13, f - 46 - b, pc);
             plat_line(x + 9, f - 30 - b, x + 13, f - 46 - b, pc);
-            ui_fill_circle(x - 13, f - 47 - b, 2, pc);
-            ui_fill_circle(x + 13, f - 47 - b, 2, pc);
+            fill_circle(x - 13, f - 47 - b, 2, pc);
+            fill_circle(x + 13, f - 47 - b, 2, pc);
         }
         if (id >= 0) chibi(id, x, f - b, 2, 3, 0, 0);
         else {
@@ -1697,8 +2135,9 @@ void concert_draw_fx(const StageView *v, const StageLayout *L)
             int x = L->w * (2 * i + 1) / 8, k;
             for (k = 0; k < 6; k++) {
                 int r = 6 - k + (int)(hash2(v->t, (uint32_t)(i * 8 + k)) % 3u);
-                ui_fill_circle(x + ui_wave((int)v->t * 3 + k * 20 + i * 9, 20, 2),
-                               L->stage_front - k * h / 6, r, PAL_RAMP(RAMP_LAVA, 2 + k));
+                if (r > 7 && v->lite) r = 7;                     /* (the widest kept disc) */
+                fill_circle(x + ui_wave((int)v->t * 3 + k * 20 + i * 9, 20, 2),
+                            L->stage_front - k * h / 6, r, PAL_RAMP(RAMP_LAVA, 2 + k));
             }
             ui_sparkle(x, L->stage_front - h - 4, (int)(v->t + (uint32_t)i * 4) & 15, PAL_PAINT(PAINT_LEMON, 2));
         }
@@ -1710,9 +2149,43 @@ void concert_draw_fx(const StageView *v, const StageLayout *L)
             cspan(x - 18, x + 18, L->stage_front - 5 + (i & 1) * 2, 3, PAL_RAMP(RAMP_STONE, 6));
         }
     }
+#if !defined(DOOMO_PLATFORM_PS1)
+    if (v->confetti > 0 && !L->big && confetti_kept(v->parts, L->w, L->stage_front, v->t)) return;
+#endif
     if (v->confetti > 0)
         concert_confetti(0, 0, L->w, L->stage_front, v->t, L->big ? 60 : 40, 1);
 }
+
+#if !defined(DOOMO_PLATFORM_PS1)
+/* 60 pixels of the curtain's valance and its fringe, 13 rows: they repeat (concert_valance_equals_the_shapes) */
+const uint32_t concert_valance[13 * 15] = {
+    0x1D1D1D00, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D00, 0x1D1D1D1D, 0x1D1D1D1D,
+    0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D00, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D,
+    0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D,
+    0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D,
+    0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D,
+    0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D,
+    0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D,
+    0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D,
+    0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D,
+    0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D,
+    0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D,
+    0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D,
+    0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D,
+    0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D,
+    0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D,
+    0x1D1D1D00, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D00, 0x1D1D1D1D, 0x1D1D1D1D,
+    0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D00, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D0000,
+    0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x001D1D1D, 0x1D1D0000, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D,
+    0x001D1D1D, 0x1D1D0000, 0x1D1D1D1D, 0x1D1D1D1D, 0x1D1D1D1D, 0x001D1D1D, 0x00003333, 0x33331D1D,
+    0x1D1D1D1D, 0x1D1D3333, 0x3333001D, 0x00000000, 0x1D1D3333, 0x33331D1D, 0x1D1D1D1D, 0x00003333,
+    0x33330000, 0x1D1D1D1D, 0x1D1D3333, 0x33331D1D, 0x0000001D, 0x33003333, 0x33330033, 0x1D33331D,
+    0x33003333, 0x33330033, 0x00333300, 0x33003333, 0x33331D33, 0x0033331D, 0x33003333, 0x33330033,
+    0x00333300, 0x331D3333, 0x33330033, 0x00333300, 0x33000000, 0x00000033, 0x00333300, 0x33000000,
+    0x00000033, 0x00333300, 0x33000000, 0x00000033, 0x00333300, 0x33000000, 0x00000033, 0x00333300,
+    0x33000000, 0x00000033, 0x00333300
+};
+#endif
 
 /* (G2-CO land) the rows [y0, y1) of the curtain: y0 = 0 draws it all (the valance and its fringe, rows 0..12, come
  * with y0 = 0 only; the held intro repaints a strip further down) */
@@ -1738,6 +2211,14 @@ void concert_draw_curtain_rows(const StageView *v, const StageLayout *L, int y0,
     }
     if (y0 > 0) return;
     /* valance + gold fringe */
+#if !defined(DOOMO_PLATFORM_PS1)
+    if (L->w == 240) {                                /* (its 92 shapes as words, the same pixels) */
+        static const uint8_t head[2 * 13] = { 0, 15, 0, 15, 0, 15, 0, 15, 0, 15, 0, 15, 0, 15, 0, 15, 0, 15, 0, 15,
+                                              0, 15, 0, 15, 0, 15 };
+        for (x = 0; x < 240 && plat_word_rows(x, 0, head, concert_valance, 13); x += 60) { }
+        if (x >= 240) return;
+    }
+#endif
     for (x = 0; x < L->w; x += 20) ui_fill_ellipse(x + 10, 4, 11, 7, c1);
     for (x = 0; x < L->w; x += 3) plat_rect(x, 10 + ((x / 3) & 1), 2, 2, PAL_PAINT(PAINT_HONEY, 2));
 }
@@ -1763,9 +2244,10 @@ void concert_draw_lyric(const StageLayout *L, const char *line, int lit, int bal
     plat_rect(x + 6, y + 1, pw - 12, 1, ui_lighter(bg));
     x += 8;
     /* the unsung part in soft white, the sung part in lemon */
-    plat_text(x, y + 4, line, PAL_GRAY_L);
+    if (lit > len) lit = len;
+    if (lit < 0) lit = 0;
+    if (lit < len) plat_text(x + lit * FONT_ADVANCE, y + 4, line + lit, PAL_GRAY_L);
     if (lit > 0) {
-        if (lit > len) lit = len;
         memcpy(buf, line, (size_t)lit);
         buf[lit] = 0;
         plat_text(x, y + 4, buf, PAL_PAINT(PAINT_LEMON, 2));

@@ -1098,6 +1098,9 @@ uint32_t look_anim_mask_rid(const DoomoLook *l, int rid, int status, int expr)
  * cache key */
 static int hold_on;   /* portrait_hold() */
 static uint8_t hold_patient;   /* portrait_hold_patient() (CR9's creator): hold jobs without the SP2 deadline */
+#if !defined(DOOMO_PLATFORM_PS1)
+static uint8_t sing_on, sing_exact;   /* figure_image_sing(): the phase asked for + 1 (0: the clock's); and the answer */
+#endif
 
 static uint32_t phase_of(int kind, int rid, int expr, int status, const DoomoLook *l,
                          const DoomoDeep *d, uint32_t t, Phase *p)
@@ -1106,6 +1109,18 @@ static uint32_t phase_of(int kind, int rid, int expr, int status, const DoomoLoo
     int fxon = ((look_anim_mask(l, status, expr) | deep_anim_mask(d)) & LAM_FX) != 0;
     memset(p, 0, sizeof(*p));
     if (status == RES_EMPTY) return 0;
+#if !defined(DOOMO_PLATFORM_PS1)
+    if (sing_on && kind == CK_FIGURE) {
+        int slow = ((sing_on - 1) & FIGURE_SING_SLOW) != 0, tail = l->tail || l->wings;
+        p->blink = ((sing_on - 1) & FIGURE_SING_BLINK) != 0;
+        p->talk = expr == EXPR_TALK && ((sing_on - 1) & FIGURE_SING_TALK);
+        p->breath = tail ? 0 : slow;
+        p->wag = slow;
+        p->fx = fxon ? slow * 2 : 0;
+        ph = (uint32_t)(p->blink | (p->breath << 1) | (p->fx << 3) | (p->talk << 5));
+        return tail ? ph | (uint32_t)p->wag << 6 : ph;
+    }
+#endif
     /* portrait_hold() (title figures): one still pose per expression, so
      * nothing re-renders between expression changes */
     if (hold_on == 1 || hold_on == 2) return 0;     /* the "?" stays still */
@@ -1744,6 +1759,9 @@ static const DoomoImage *animated(uint32_t lh, int kind, int rid, const DoomoLoo
             job_start(kind, rid, k2, lh, l, d, st, expr, &q);
     }
     job_pump();
+#if !defined(DOOMO_PLATFORM_PS1)
+    if (sing_on) sing_exact = e->key == key && !e->busy;
+#endif
     return &e->img;
 }
 
@@ -1964,6 +1982,28 @@ const DoomoImage *figure_image_res(const DoomoResident *r, int status, int expr)
     return figure_image(&l, status, expr);
 #endif
 }
+
+#if !defined(DOOMO_PLATFORM_PS1)
+const DoomoImage *figure_image_sing(const DoomoResident *r, int status, int expr, int phase, int *exact)
+{
+    const DoomoImage *img;
+    sing_on = (uint8_t)(phase + 1);
+    sing_exact = 0;
+    img = figure_image_res(r, status, expr);
+    sing_on = 0;
+    if (exact) *exact = img && sing_exact;
+    return img;
+}
+
+int figure_wags(const DoomoResident *r)
+{
+    DoomoLook l;
+    if (!r) return 0;
+    res_get_look(r, &l);
+    sanitize(&l);
+    return l.tail || l.wings;
+}
+#endif
 
 PD_STATIC const DoomoImage *figure_image_d(const DoomoLook *l, const DoomoDeep *d, int status, int expr)
 {

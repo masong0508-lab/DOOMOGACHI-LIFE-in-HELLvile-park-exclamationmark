@@ -266,3 +266,8 @@ targets, walker) is already a stable insertion sort.
 * 2026-12-26 (Claude, GBA.md "The page under a speech box"): shared files: `scene.c` (`under_*`: a page opts in by name),
   `ui_dialog.c` (`ui_dialog_band_more`: change it with `dlg_draw`), `plat_ext.h` (`PlatBand` has six more fields, clear
   them), `fp_common.c`, `overworld.c`, `dream.c`; GBA `hold.c`. GBA EWRAM: 864 bytes free. PS1: 75,680 bytes left.
+* 2026-12-26 (Claude, GBA.md "The concerts at 30"): shared files: `concert_gfx.c`, `concert_scene.c`, `concert_int.h`,
+  `portrait.c` / `portrait.h` (`figure_image_sing`), `ui.c` / `ui.h` (`ui_title_still`), `plat_ext.h` (`plat_word_rows`,
+  `plat_mask_rows`, `plat_row_copies`, `plat_frame_age`; weak defaults return 0); GBA `blit2.c`, new `blit2_rows.s`,
+  `main.c`. The UI overlay group is full (11,236 bytes; growing it takes from the main stack, 48 bytes over its limit).
+  A new loop only the first game needs goes inside `#ifndef DOOMO_HOOF_SLICE`. Always build Hoof too.

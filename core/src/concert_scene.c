@@ -55,6 +55,8 @@ typedef struct ConcertState {
     uint32_t setup_sig;         /* (G2-CO) what the setup's backdrop shows (setup_draw's hold) */
 #if !defined(DOOMO_PLATFORM_PS1)
     ConcertPictures pictures;        /* choir minis or the lead and the band's instruments */
+    ConcertParts parts;              /* (CLITE_SING) the crowd's silhouettes, the confetti's numbers */
+    ConcertSing sing;                /* (CLITE_SING) the lead's kept pictures */
     ConcertKeep keep;                /* (G2-CO) the stage's rows kept at half rate (CLITE_HALF) */
     uint8_t pre;                     /* (G2-CO land, GBA) the closed curtain's next chibi to draw ahead */
 #endif
@@ -146,6 +148,8 @@ static void goto_state(int s)
 {
     C.state = s;
     C.st_t = 0;
+    C.v.asks = s == CS_ENCORE_ASK;
+    bodyspr_still(s >= CS_INTRO && s <= CS_BOW);     /* nobody's look changes during a show (portrait.h) */
     if (s == CS_PARADE) parade_refresh();
 }
 
@@ -210,7 +214,7 @@ static int fans_in_crowd(void)
 static int concert_lite(void)
 {
 #if defined(DOOMO_PLATFORM_GBA)
-    return CLITE_FLAMES | CLITE_HALF | CLITE_LEAD;
+    return CLITE_FLAMES | CLITE_HALF | CLITE_LEAD | CLITE_SING;
 #else
     return 0;
 #endif
@@ -323,6 +327,10 @@ static void stage_begin(void)
     C.pre = 0;
     memset(&C.keep, 0, sizeof(C.keep));
     memset(&C.pictures, 0, sizeof C.pictures);   /* a new act can use the other member of the union */
+    memset(&C.sing, 0, sizeof(C.sing));
+    memset(&C.parts, 0, sizeof(C.parts));
+    if (C.v.lite & CLITE_SING) C.v.parts = &C.parts;
+    if ((C.v.lite & CLITE_SING) && C.cast.mode != CMODE_CHOIR) C.v.sing = &C.sing;
     if (C.v.lite & CLITE_HALF) C.v.keep = &C.keep;     /* the show's stage, not the setup's (that one is held) */
 #endif
     C.v.cast = &C.cast;
@@ -370,6 +378,7 @@ static void concert_enter(int arg)
 
 static void concert_leave(void)
 {
+    bodyspr_still(0);
     if (!scene_scratch_mine(CONCERT_SCRATCH_TAG)) { song_stop(); concert_play_silence(); return; }
     if (C.studio) {
         /* back to the studio, which keeps the background music paused */
@@ -608,6 +617,7 @@ static void sync_view(int ev)
     if (v->confetti) v->confetti--;
     if (v->sec == SEC_CHORUS1 || v->sec == SEC_CHORUS2) v->confetti = 4;
     v->encore = C.state == CS_ENCORE;
+    v->asks = C.state == CS_ENCORE_ASK;
 }
 
 static void cheer(void)
@@ -1191,16 +1201,27 @@ static void stars_draw(int cx, int y, int n, int t)
     }
 }
 
+#if defined(DOOMO_PLATFORM_GBA)
+/* (the concerts at 30) the results stand on the closed curtain: once the card is open, the
+ * curtain and its dim stay on both pages (S2-1's modal hold) and only the card is drawn. The title's two corner
+ * sparkles stop then (they reach over the card's edge). */
+static int results_ok(void) { return C.state == CS_RESULTS && C.v.curtain >= 256 && ui_pop_scale(C.st_t) == 256; }
+#endif
+
 static void results_draw(const StageLayout *L)
 {
     int big = L->big, w = big ? 260 : 220, h = big ? 150 : 128, x = (L->w - w) / 2, y = big ? 30 : 12, i;
     int style = C.song.edgy ? WIN_HELL : WIN_CUTE;
     char buf[64];
     const UiStyle *st;
-    plat_shade_rect(0, 0, L->w, L->h, 8);
+    if (!ui_modal_in()) ui_dim_under_window_pop(x, y, w, h, C.st_t, 8);     /* (none of it under the window) */
     if (!ui_window_pop(x, y, w, h, style, C.st_t)) return;
     st = ui_style(style);
     doomo_snprintf(buf, sizeof(buf), "\"%s\"", C.song.title);
+#if defined(DOOMO_PLATFORM_GBA)
+    if (results_ok()) ui_title_still(L->w / 2, y - 6, buf, style);          /* its top stands on the kept page */
+    else
+#endif
     ui_title(L->w / 2, y - 6, buf, style);
     stars_draw(L->w / 2, y + 18, C.stars, C.st_t);
     {
@@ -1227,7 +1248,11 @@ static void results_draw(const StageLayout *L)
             ui_button(bx + (i & 1) * (bw + gap), by + (i >> 1) * 16, bw, lab, C.res_sel == i, style);
         }
     }
+#if defined(DOOMO_PLATFORM_GBA)
+    if (C.stars >= 4) concert_confetti(x + 4, y, w - 8, h - 4, C.t, 20, 1);  /* (its sway stays on the card) */
+#else
     if (C.stars >= 4) concert_confetti(x, y, w, h, C.t, 20, 1);
+#endif
 }
 
 static void parade_draw(void)
@@ -1297,11 +1322,24 @@ static int pre_item(int k, int *id, int *dir)
     return *id >= 0 && town_res(*id) != NULL;
 }
 
+/* (CLITE_SING) the room of the lead's other pictures, asked for on every drawn tick: another user of it, or a save,
+ * loses them, and they are made again */
+static void sing_room(void)
+{
+    uint32_t gen = 0;
+    LeadBake *m;
+    if (!C.v.sing) return;
+    m = (LeadBake *)plat_scene_scratch((uint32_t)(SING_MORE * sizeof(LeadBake)), &gen);
+    if (m != C.sing.more || gen != C.sing.gen) memset(C.sing.key + 1, 0, SING_MORE);
+    C.sing.more = m;
+    C.sing.gen = gen;
+}
+
 static void intro_prefetch(void)
 {
     const ConcertCast *c = &C.cast;
     int k, id, dir;
-    if (c->mode != CMODE_CHOIR && c->n > 0) {
+    if (c->mode != CMODE_CHOIR && c->n > 0 && !C.sing.key[0]) {
         const DoomoResident *r = town_res(c->ids[0]);
         if (r) {
             const DoomoImage *img;
@@ -1311,12 +1349,15 @@ static void intro_prefetch(void)
             portrait_hold(0);
             portrait_hold_patient(0);
             if (!img || portrait_job_on()) { portrait_pump(18); return; }
+            concert_sing_prepare(&C.v);              /* that picture is her first (mouth shut): kept */
         }
     }
     for (k = 0; k < C.pre; k++)
         if (pre_item(k, &id, &dir)) bodyspr_image(id, dir, 0);       /* (cached: a look-up) */
     for (; k < PRE_N; k++)
         if (pre_item(k, &id, &dir)) { bodyspr_image(id, dir, 0); k++; break; }
+    if (k == PRE_N && C.pre == PRE_N && concert_sil_prepare(&C.v) && C.v.sing)
+        concert_sing_prepare(&C.v);              /* then the back rows' masks and her other pictures */
     C.pre = (uint8_t)k;
 }
 
@@ -1345,13 +1386,39 @@ static void intro_closed(const StageLayout *L)
 }
 #endif
 
+/* ui_text_big centred on cx, a letter at a time from tick t0 on. The first drawing of a big word was a 40-50 ms tick on
+ * the GBA (one shape of the whole word); a letter is 3-6 ms, and later drawings come from the shape cache either way. */
+static void big_word(int cx, int y, const char *s, int scale, uint8_t color, uint8_t outline, int t)
+{
+#if defined(DOOMO_PLATFORM_GBA)
+    int i, x;
+    char one[2] = { 0, 0 };
+    s = lang_tr(s);
+    x = cx - ui_text_big_width(s, scale) / 2;
+    for (i = 0; s[i] && i * 2 <= t; i++, x += FONT_ADVANCE * scale)
+        if (s[i] != ' ') { one[0] = s[i]; ui_text_big(x, y, one, scale, color, outline); }
+#else
+    (void)t;
+    ui_text_big(cx - ui_text_big_width(s, scale) / 2, y, s, scale, color, outline);
+#endif
+}
+
 static void stage_draw(void)
 {
     StageLayout L;
     concert_layout(&L);
     C.v.t = C.t;
 #if defined(DOOMO_PLATFORM_GBA)
+    if (!plat_draw_skipped()) sing_room();
     if (intro_held()) { intro_closed(&L); return; }
+    if (C.state == CS_RESULTS) {
+        int big = L.big, w = big ? 260 : 220, h = big ? 150 : 128;          /* (results_draw's card) */
+        if (ui_modal_hold(&C.res_sel, results_ok(), (L.w - w) / 2, big ? 30 : 12, w, h)) {
+            results_draw(&L);
+            ui_modal_hold_end();
+            return;
+        }
+    }
     if (C.v.curtain < 256)                 /* (G2-CO land) a closed curtain covers every pixel of the stage */
 #endif
     {
@@ -1361,15 +1428,19 @@ static void stage_draw(void)
         concert_draw_crowd(&C.v, &L);
     }
     concert_draw_curtain(&C.v, &L);
+    #if defined(DOOMO_PLATFORM_GBA)
+    if (C.state == CS_INTRO && C.v.curtain > 224) draw_bill(&L, 1);     /* (over the moving stage only for a moment) */
+#else
     if (C.state == CS_INTRO && C.v.curtain > 128) draw_bill(&L, 1);
+#endif
     if (C.state == CS_SHOW || C.state == CS_ENCORE) {
         draw_karaoke(&L);
         draw_hud(&L);
     }
     if (C.state == CS_ENCORE_ASK) {
         int y = L.h / 3;
-        ui_text_big(L.w / 2 - ui_text_big_width("ENCORE!", 3) / 2, y + ui_wave((int)C.t, 16, 3), "ENCORE!", 3,
-                    PAL_PAINT(PAINT_LEMON, 2), PAL_PAINT(PAINT_CHERRY, 0));
+        big_word(L.w / 2, y + ui_wave((int)C.t, 16, 3), "ENCORE!", 3,
+                 PAL_PAINT(PAINT_LEMON, 2), PAL_PAINT(PAINT_CHERRY, 0), C.st_t);
         ui_text_outline(L.w / 2 - ui_text_width("The crowd wants more!") / 2, y + 30, "The crowd wants more!",
                         PAL_WHITE, PAL_PAINT(PAINT_CHERRY, 0));
         ui_hint(STR_ICON_A " Encore!  " STR_ICON_B " Take a bow", WIN_CUTE);
@@ -1381,10 +1452,12 @@ static void stage_draw(void)
             ui_heart(hx, hy, 3, PAL_PAINT(k & 1 ? PAINT_BUBBLEGUM : PAINT_ROSE, 1));
         }
         if (C.st_t > 10 && C.st_t < 60)
-            ui_text_big(L.w / 2 - ui_text_big_width("Thank you!", 2) / 2, L.h / 3, "Thank you!", 2,
-                        PAL_WHITE, PAL_PAINT(PAINT_CHERRY, 0));
+            big_word(L.w / 2, L.h / 3, "Thank you!", 2, PAL_WHITE, PAL_PAINT(PAINT_CHERRY, 0), C.st_t - 11);
     }
     if (C.state == CS_RESULTS) results_draw(&L);
+#if defined(DOOMO_PLATFORM_GBA)
+    if (C.state == CS_RESULTS) ui_modal_full(&C.res_sel, results_ok());
+#endif
 }
 
 static void concert_draw(void)
@@ -1392,7 +1465,7 @@ static void concert_draw(void)
     if (!scene_scratch_mine(CONCERT_SCRATCH_TAG)) { plat_clear(PAL_BLACK); return; }
     plat_ui_loops();                   /* SP6: a plain bitmap frame: the platform's faster 2D loops */
 #if defined(DOOMO_PLATFORM_GBA)
-    if (C.state != CS_SETUP && C.state != CS_LINEUP && !intro_held()) ui_modal_hold(&SCENE_CONCERT, 0, 0, 0, 0, 0);   /* (G2-CO) a hold ends */
+    if (C.state != CS_SETUP && C.state != CS_LINEUP && C.state != CS_RESULTS && !intro_held()) ui_modal_hold(&SCENE_CONCERT, 0, 0, 0, 0, 0);   /* (G2-CO) a hold ends */
 #else
     if (C.state != CS_SETUP && C.state != CS_LINEUP) ui_modal_hold(&SCENE_CONCERT, 0, 0, 0, 0, 0);   /* (G2-CO) the setup's hold ends */
 #endif

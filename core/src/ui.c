@@ -1372,7 +1372,7 @@ void ui_portrait_shadow(int x, int y, const DoomoImage *img, int scale)
     ui_drop_shadow_under(x + 2, y + 2, w, h, 4, x, y, w, h, 4);
 }
 
-void ui_title(int cx, int y, const char *s, int style)
+static void title_draw(int cx, int y, const char *s, int style, int sparkle)
 {
     if (plat_draw_skipped()) return;
     const UiStyle *st = ui_style(style);
@@ -1381,9 +1381,15 @@ void ui_title(int cx, int y, const char *s, int style)
     ui_pill_shadow(x + 1, y + 2, w, 13, x, y, w, 13);
     ui_pill(x, y, w, 13, st->title_bg, st->outline, ui_lighter(st->title_bg));
     ui_text_shadow(x + 9, y + 3, s, st->title, st->outline);
+    if (!sparkle) return;
     ui_sparkle(x + 3, y + 1, (t / 3) & 15, PAL_WHITE);
     ui_sparkle(x + w - 3, y + 11, (t / 3 + 8) & 15, PAL_WHITE);
 }
+
+void ui_title(int cx, int y, const char *s, int style) { title_draw(cx, y, s, style, 1); }
+#if !defined(DOOMO_PLATFORM_PS1)
+void ui_title_still(int cx, int y, const char *s, int style) { title_draw(cx, y, s, style, 0); }
+#endif
 
 /* ====================================================================== */
 /* C3: the prompt bar's pill and ui_hint. The bar's text is built in ui_prompt.c

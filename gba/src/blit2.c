@@ -51,47 +51,54 @@ static inline __attribute__((always_inline)) void put2(volatile uint16_t *a, vol
     }
 }
 
-BLIT2_ARM void vid_blit2_row(volatile uint16_t *r0, int two, const uint8_t *s, int w, int xh, int q0, int q1,
-                             int odd, uint32_t sil)
+/* (the concerts at 30) whole words of a row with both dest rows on the screen: blit2_rows.s */
+void vid_blit2_even(volatile uint16_t *a, const uint32_t *s, int words) __attribute__((target("arm")));
+uint32_t vid_blit2_odd(volatile uint16_t *a, const uint32_t *s, int words, uint32_t carry) __attribute__((target("arm")));
+
+/* (compiled for size: whole words go to the loops above, the rest are a row's edges. A silhouette (every IMG_SHADOW)
+ * is recoloured four pixels at a time into a few words on the stack first) */
+BLIT2_ARM_S void vid_blit2_row(volatile uint16_t *r0, int two, const uint8_t *s, int w, int xh, int q0, int q1,
+                               int odd, uint32_t sil)
 {
-    volatile uint16_t *a = r0 + q0, *b = r0 + LINE + q0;
-    int n = q1 - q0;
-    if (!odd) {
-        const uint8_t *src = s + (q0 - xh);
-        if (!sil && two) {
-            for (; n > 0; n--, a++, b++) {
-                uint32_t v = *src++;
-                if (v) { v |= v << 8; *a = (uint16_t)v; *b = (uint16_t)v; }
+    volatile uint16_t *a = r0 + q0;
+    int n = q1 - q0, j = q0 - xh - odd;              /* source pixel in the low byte of the first halfword */
+    uint32_t lo = odd && j >= 0 && j < w ? s[j] : 0u, sil4 = sil * 0x01010101u;
+    if (sil && lo) lo = sil;
+    while (n > 0) {
+        const uint8_t *src = s + j + odd;            /* the next pixel to read */
+        uint32_t hi;
+        int k = (w - j - odd) >> 2;                  /* whole words left in the source row and in the halfwords */
+        if (k > n >> 2) k = n >> 2;
+        if (k > 0 && two && !((uint32_t)src & 3u)) {
+            const uint32_t *p = (const uint32_t *)(const void *)src;
+            uint32_t buf[8];
+            if (sil) {
+                int i;
+                if (k > 8) k = 8;
+                for (i = k; i-- > 0; ) {
+                    uint32_t v = p[i], m = (((v & 0x7F7F7F7Fu) + 0x7F7F7F7Fu) | v) & 0x80808080u;
+                    buf[i] = (m | (m - (m >> 7))) & sil4;    /* 0xFF where the pixel is not 0 */
+                }
+                p = buf;
             }
-            return;
+            if (odd) lo = vid_blit2_odd(a, p, k, lo);
+            else vid_blit2_even(a, p, k);
+            k <<= 2;
+            a += k; n -= k; j += k;
+            continue;
         }
-        for (; n > 0; n--, a++, b++) {
-            uint32_t v = *src++;
-            if (!v) continue;
-            if (sil) v = sil;
-            v |= v << 8;
-            *a = (uint16_t)v;
-            if (two) *b = (uint16_t)v;
-        }
-        return;
-    }
-    {
-        int j = q0 - xh - 1;                         /* source pixel in the low byte of the first halfword */
-        uint32_t lo = j >= 0 && j < w ? s[j] : 0u;
-        for (; n > 0; n--, a++, b++, j++) {
-            uint32_t hi = j + 1 < w ? s[j + 1] : 0u, l = lo, h = hi;
-            lo = hi;
-            if (!(l | h)) continue;
-            if (sil) { if (l) l = sil; if (h) h = sil; }
-            if (l && h && two) { uint32_t v = l | h << 8; *a = (uint16_t)v; *b = (uint16_t)v; continue; }
-            put2(a, b, two, l, h);
-        }
+        hi = j + odd < w ? *src : 0u;
+        if (sil && hi) hi = sil;
+        if (!odd) lo = hi;
+        put2(a, a + LINE, two, lo, hi);
+        if (odd) lo = hi;
+        a++; j++; n--;
     }
 }
 
 /* Draw img at scale 2, no flip, at (x, y) into the back page; sil != 0: every opaque pixel is that colour.
  * All in the group (ARM): the clipping, the row walk and the rows. */
-BLIT2_ARM void vid_blit2_arm(int x, int y, const DoomoImage *img, uint32_t sil)
+BLIT2_ARM_S void vid_blit2_arm(int x, int y, const DoomoImage *img, uint32_t sil)
 {
     const int w = img->w, h = img->h;
     int x0 = x, x1 = x + 2 * w, sy, odd = x & 1, xh, q0, q1;
@@ -130,6 +137,9 @@ static inline __attribute__((always_inline)) void put_pair(volatile uint16_t *p,
     else if (v & 0xFFu) *p = (uint16_t)((*p & 0xFF00u) | v);
     else *p = (uint16_t)((*p & 0x00FFu) | (v & 0xFF00u));
 }
+
+/* (a row's first and last halfword: one copy of put_pair for both, for the group's room) */
+BLIT2_ARM_S __attribute__((noinline)) void vid_edge_pair(volatile uint16_t *p, uint32_t v) { put_pair(p, v); }
 
 #define FULL4(v) (!(((v) - 0x01010101u) & ~(v) & 0x80808080u))     /* no zero byte: four opaque pixels */
 
@@ -226,7 +236,7 @@ BLIT2_ARM void vid_blitn_arm(int x, int y, const DoomoImage *img, int scale, int
                 }
             }
         }
-        if (lead) put_pair(p, l[0]);
+        if (lead) vid_edge_pair(p, l[0]);
         for (i = 0; i < nops; i++) {
             int s0 = op_s[i], c = op_n[i];
             if (c) {
@@ -240,7 +250,7 @@ BLIT2_ARM void vid_blitn_arm(int x, int y, const DoomoImage *img, int scale, int
                 put_pair((volatile uint16_t *)(pw + s0) + 1, u >> 16);
             }
         }
-        if (lead + 2 * mw < n) put_pair(p + n - 1, l[n - 1]);
+        if (lead + 2 * mw < n) vid_edge_pair(p + n - 1, l[n - 1]);
     }
 }
 
@@ -311,26 +321,32 @@ BLIT2_ARM void vid_checker_ui(int x, int y, int w, int h, uint32_t color)
     checker_body(x, y, w, h, color);
 }
 
+#ifndef DOOMO_HOOF_SLICE          /* (no concerts there: the beams, the words and the masks leave the group's room to it) */
 /* (SP6) plat_beam (plat_ext.h): the concert's light beam, every 3-row band in one ARM call instead of one
  * plat_checker call (and its THUMB set-up) per band: f steps by q (+1 when the remainder r carries over dy), the
  * centre and half width are the core's ax + dx * f / 256 and hw0 + dhw * f / 256, a band starts one pixel later
  * when (x0 + y) is odd, exactly concert_gfx.c's beam() + cspan(). (S2-4d landing: each band is an ARM-to-ARM call of
  * vid_checker_ui instead of a second inlined copy of the checker loop: ~560 B of the group for one call a band, so
  * the fair's ldm / stm checker and the dreams' loops both fit the slot.) */
-BLIT2_ARM void vid_beam_ui(int ax, int ay, int ty, int dx, int hw0, int dhw, int dy, int q, int r, uint32_t color,
+void vid_checker_rows(uint8_t *row, int x0, int x1, int rows, uint32_t color) __attribute__((target("arm")));
+
+BLIT2_ARM_S void vid_beam_ui(int ax, int ay, int ty, int dx, int hw0, int dhw, int dy, int q, int r, uint32_t color,
                             int ylo, int yhi)
 {
     int y, f = 0, rem = 0;
     for (y = ay; y < ty; y += 3) {
-        int cx = ax + dx * f / 256, hw = hw0 + dhw * f / 256, x0 = cx - hw, x1 = cx + hw + 1;
-        if ((x0 + y) & 1) x0++;
-        if (x1 > x0) {
+        if (y + 3 > ylo && y < yhi) {
+            int cx = ax + dx * f / 256, hw = hw0 + dhw * f / 256, x0 = cx - hw, x1 = cx + hw + 1;
+            if ((x0 + y) & 1) x0++;
             /* (G2-CO) only the band's rows in [ylo, yhi). The checker's parity is the band's first row's (concert_gfx.c
              * beam()): a cut that starts on the band's odd row draws that row alone one pixel in; the rows after it
              * start on an even row again, so one call keeps the parity. */
             int lo = y < ylo ? ylo : y, hi = y + 3 > yhi ? yhi : y + 3;
             if (lo < hi && ((lo - y) & 1)) { vid_checker_ui(x0 + 1, lo, x1 - x0 - 1, 1, color); lo++; }
-            if (lo < hi) vid_checker_ui(x0, lo, x1 - x0, hi - lo, color);
+            if (lo >= hi) { }
+            else if (x0 >= 0 && x1 <= SCREEN_W && x1 - x0 <= 33)        /* (the beams stay on the screen's rows) */
+                vid_checker_rows((uint8_t *)gba_back + lo * SCREEN_W, x0, x1, hi - lo, color);
+            else vid_checker_ui(x0, lo, x1 - x0, hi - lo, color);
         }
         f += q;
         rem += r;
@@ -345,7 +361,7 @@ int plat_beam_rows(int ax, int ay, int tx, int ty, int hw0, int hw1, uint8_t col
     if (gba_nodraw || iwram_ovl_current() != OVL_UI) return 0;   /* the core draws the bands (plat_checker) */
     if (dy <= 0) return 1;
     q = 768 / dy;
-    vid_beam_ui(ax, ay, ty, tx - ax, hw0, hw1 - hw0, dy, q, 768 - q * dy, color, y0 < 0 ? 0 : y0,
+    vid_beam_ui(ax, ay, ty, tx - ax, hw0, hw1 - hw0, dy, q, 768 - q * dy, color ? color : 1u, y0 < 0 ? 0 : y0,
                 y1 > SCREEN_H ? SCREEN_H : y1);
     return 1;
 }
@@ -353,6 +369,41 @@ int plat_beam_rows(int ax, int ay, int tx, int ty, int hw0, int hw1, uint8_t col
 int plat_beam(int ax, int ay, int tx, int ty, int hw0, int hw1, uint8_t color)
 {
     return plat_beam_rows(ax, ay, tx, ty, hw0, hw1, color, 0, SCREEN_H);
+}
+
+/* plat_word_rows, plat_mask_rows (plat_ext.h): blit2_rows.s */
+void vid_wordrows(uint32_t *page, const uint8_t *head, const uint32_t *px, int rows) __attribute__((target("arm")));
+void vid_maskrows(uint32_t *page, const uint16_t *mask, int rows, int shift, uint32_t color4) __attribute__((target("arm")));
+
+int plat_word_rows(int x, int y, const uint8_t *head, const uint32_t *px, int rows)
+{
+    if (gba_nodraw == 1) return 1;
+    if (gba_nodraw || iwram_ovl_current() != OVL_UI || (x & 3) || x < 0 || y < 0 || rows <= 0 || y + rows > SCREEN_H)
+        return 0;
+    vid_wordrows((uint32_t *)(void *)((uint8_t *)gba_back + y * SCREEN_W + x), head, px, rows);
+    return 1;
+}
+
+int plat_mask_rows(int x, int y, const uint16_t *mask, int rows, uint8_t color)
+{
+    if (gba_nodraw == 1) return 1;
+    if (gba_nodraw || iwram_ovl_current() != OVL_UI || x < 0 || x + 16 > SCREEN_W || y < 0 || rows <= 0 ||
+        y + rows > SCREEN_H)
+        return 0;
+    vid_maskrows((uint32_t *)(void *)((uint8_t *)gba_back + y * SCREEN_W + (x & ~3)), mask, rows, x & 3,
+                 color * 0x01010101u);
+    return 1;
+}
+#endif
+
+/* plat_row_copies (plat_ext.h): one DMA a row on a plain page. */
+int plat_row_copies(int y, int h, const uint32_t *line)
+{
+    int i, y1 = y + h;
+    if (gba_nodraw == 1) return 1;
+    if (gba_nodraw || y < 0 || y1 > SCREEN_H) return 0;
+    for (i = y; i < y1; i++) dma3_copy32((uint8_t *)gba_back + i * SCREEN_W, line, SCREEN_W / 4);
+    return 1;
 }
 
 /* (S2-4d) plat_tile_rows (plat_ext.h): the dream floor's rows. The row's 240 pixels are made once on the stack
