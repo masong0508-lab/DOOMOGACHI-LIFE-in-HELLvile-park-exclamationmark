@@ -563,7 +563,9 @@ void fc_bubble(int x, int y, int w, const char *s, int tx, int ty, int chars)
     ui_text_wrap_n(x + 5, y + 4, w - 10, s, st->text, chars);
 }
 
-void fc_grade_stamp(int cx, int cy, int grade, int t)
+/* The word on its ring. PERFECT's star goes with it; its two sparkles are fc_grade_sparkle, so that a screen which keeps
+ * its picture (cook_scene.c) need not draw the ring again for them. */
+void fc_grade_ring(int cx, int cy, int grade, int t)
 {
     static const uint8_t col[5] = { 0, PAL_RAMP(RAMP_STONE, 1), PAL_PAINT(PAINT_SKY, 1),
                                     PAL_PAINT(PAINT_MINT, 0), PAL_PAINT(PAINT_CHERRY, 1) };
@@ -579,9 +581,11 @@ void fc_grade_stamp(int cx, int cy, int grade, int t)
     ui_fill_ellipse(cx, cy, r, 9 * scale / 2 + 2, PAL_WHITE);
     ui_fill_ellipse(cx, cy, r - 2, 9 * scale / 2, ui_lighter(ui_lighter(c)));
     ui_text_big(cx - w / 2, cy - 4 * scale, s, scale, c, PAL_WHITE);
-    if (grade == GRADE_PERFECT) {
-        ui_sparkle(cx - r, cy - 6, (t / 2) & 15, PAL_UI_GOLD);
-        ui_sparkle(cx + r, cy + 4, (t / 2 + 7) & 15, PAL_UI_GOLD);
-        ui_star(cx, cy - 9 * scale / 2 - 6, 4, PAL_UI_GOLD);
-    }
+    if (grade == GRADE_PERFECT) ui_star(cx, cy - 9 * scale / 2 - 6, 4, PAL_UI_GOLD);
+}
+/* PERFECT's sparkle on the ring's left (side 0) or right end */
+void fc_grade_sparkle(int cx, int cy, int t, int side)
+{
+    int r = ui_text_big_width(cook_grade_names[GRADE_PERFECT], fc_big() ? 3 : 2) / 2 + 8;
+    ui_sparkle(side ? cx + r : cx - r, side ? cy + 4 : cy - 6, (t / 2 + (side ? 7 : 0)) & 15, PAL_UI_GOLD);
 }

@@ -282,7 +282,8 @@ void fc_pill(int x, int y, int w, int h, uint8_t fill);
 void fc_bubble(int x, int y, int w, const char *s, int tx, int ty, int chars);
 void fc_shadow(int cx, int cy, int rx);
 /* Grade stamp (PERFECT! ...) centred at cx, cy; t = ticks since shown. */
-void fc_grade_stamp(int cx, int cy, int grade, int t);
+void fc_grade_ring(int cx, int cy, int grade, int t);
+void fc_grade_sparkle(int cx, int cy, int t, int side);
 
 /* ---- fish drawing (fish_gfx.c) -------------------------------------------- */
 enum { FDRAW_FLIP = 1, FDRAW_FIGHT = 2, FDRAW_SILHOUETTE = 4, FDRAW_HAPPY = 8,

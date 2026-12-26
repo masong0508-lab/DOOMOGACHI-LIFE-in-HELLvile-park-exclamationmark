@@ -99,7 +99,7 @@ shot cook_fry
 wait 100
 fps start
 wait 90
-expect-fps 19 cook: result card
+expect-fps 28 cook: result card
 shot cook_result
 seed 1
 scene COOKING 352

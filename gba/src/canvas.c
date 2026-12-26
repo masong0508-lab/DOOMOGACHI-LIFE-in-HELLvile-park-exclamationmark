@@ -381,6 +381,18 @@ void plat_checker_slow(int x, int y, int w, int h, uint8_t color)
     if (y0 < 0) y0 = 0;
     if (x1 > SCREEN_W) x1 = SCREEN_W;
     if (y1 > SCREEN_H) y1 = SCREEN_H;
+    if (gba_nodraw == GBA_NODRAW_CLIP) {             /* inside plat_clip: a window's seams, a row each */
+        int c;
+        for (c = 0; c < stage_nclips; c++) {
+            const int16_t *b = stage_clips[c];
+            int a = DOOMO_MAX(x0, b[0]), e = DOOMO_MIN(x1, b[2]), yy = DOOMO_MAX(y0, b[1]), ye = DOOMO_MIN(y1, b[3]);
+            for (; yy < ye; yy++) {
+                k = a + (((a + yy) & 1) != par);
+                if (k < e) plat_checker_m4(k, yy, e - k, 1, color);
+            }
+        }
+        return;
+    }
     if (x0 >= x1 || y0 >= y1) return;
     k = vid_route(x0, y0, x1, y1);
     if (k == 2) cv_checker(x0, y0, x1, y1, par, color ? color : PAL_BLACK);

@@ -183,6 +183,8 @@ void hold_flipped(int page);              /* video_flip: page shown, -1 tiles */
 /* ---- stage.c (SP7): the kept backdrop's pages ----------------------------- */
 void stage_flipped(int page);             /* video_flip: page shown, -1 tiles / not flipped */
 void stage_note(int x0, int y0, int x1, int y1);   /* drawn after plat_stage_end */
+extern const int16_t (*stage_clips)[4];            /* the boxes in force inside plat_clip / plat_clip_list ... */
+extern int16_t stage_nclips;                       /* ... and how many (stage.c) */
 extern int16_t stage_box[5];                       /* (G2-EX) the clip box inside plat_clip (stage.c) */
 int  hold_page(void);                     /* page held as the backdrop, -1 none */
 void hold_band_release(void);            /* SP5: a world frame: the band's borrowed cache bytes go back (hold.c) */

@@ -252,11 +252,23 @@ typedef struct {
     char    name[4][DOOMO_NAME_LEN + 14];
 } NameCache;
 static NameCache *exo_nc;
+/* the cast out's confetti lies on the kept frame (backdrop.h, StageLitter); the PS1 draws every frame in full */
+#if defined(DOOMO_PLATFORM_PS1)
+#define EXO_LITTER 0
+#else
+#define EXO_LITTER 1
+static StageLitter *exo_litter;
+#endif
 static const DoomoImage *ly_host_img, *ly_fuzz_img;   /* the layers' figures of this frame (fetched in the first pass) */
 static void *exo_scratch_claim(void)
 {
     uint32_t off = (stage_mem_bytes() + 3u) & ~3u, off2 = (off + (uint32_t)sizeof(NameCache) + 3u) & ~3u;
-    uint8_t *p = (uint8_t *)scene_scratch(EXO_SCRATCH_TAG, off2 + exo_aura_bytes());
+    uint32_t off3 = (off2 + exo_aura_bytes() + 3u) & ~3u;
+    uint8_t *p = (uint8_t *)scene_scratch(EXO_SCRATCH_TAG, off3 + (EXO_LITTER ? 2u * (uint32_t)sizeof(StageLitter) : 0u));
+#if EXO_LITTER
+    exo_litter = p ? (StageLitter *)(void *)(p + off3) : NULL;
+    if (exo_litter) exo_litter[0].serial = exo_litter[1].serial = 0;
+#endif
     exo_nc = p ? (NameCache *)(void *)(p + off) : NULL;
     if (exo_nc) exo_nc->ok = 0;
     exo_aura_bind(p ? p + off2 : NULL);           /* (G2-EX) after the name cache */
@@ -765,7 +777,7 @@ static void exo_update(void)
  * images, once, in the old order), pass 2 draws the layers the stage asks for (all of them when
  * the platform keeps no backdrop: the old picture, call for call). A layer's box holds every
  * pixel it draws, shading and shadows included; its key changes whenever its pixels do. */
-enum { LY_HOST = EXO_PARTS, LY_CANDLES, LY_FUZZ, LY_DEMON, LY_U0 };
+enum { LY_AURA = EXO_PARTS, LY_HOST, LY_CANDLES, LY_FUZZ, LY_DEMON, LY_U0 };
 static int lpass;                               /* 1: declare, 2: draw */
 static int ly_fetch;                            /* this pass fetches the portrait images */
 /* (ly_host_img, ly_fuzz_img: the host's and Fuzz's pictures of this frame, above exo_enter) */
@@ -806,19 +818,26 @@ static int LX(int clip, int id, int x, int y, int w, int h, uint32_t key)
 #define LC(...) LX(1, __VA_ARGS__)
 #define CLIPPED(id, call)                                                   \
     do {                                                                    \
-        int cn_ = stage_clip_n(id), ck_;                                    \
+        int cn_ = stage_clip_open(id), ck_;                                 \
         if (cn_ <= 0) {                                                     \
             call;                                                           \
         } else {                                                            \
             for (ck_ = 0; ck_ < cn_; ck_++) {                               \
-                int16_t cr_[4];                                             \
-                stage_clip_get(id, ck_, cr_);                               \
-                plat_clip(cr_[0], cr_[1], cr_[2], cr_[3]);                  \
+                stage_clip_pass(ck_, cn_);                                  \
                 call;                                                       \
             }                                                               \
-            plat_clip_end();                                                \
+            stage_clip_close();                                             \
         }                                                                   \
     } while (0)
+
+/* pass 1: layer id paints the window or button at x, y, w, h over whatever is under it but for its round corners
+ * (radius 4 or less) */
+static void solid(int id, int x, int y, int w, int h)
+{
+    if (lpass != 1) return;
+    stage_solid(id, x, y + 4, w, h - 8);
+    stage_solid(id, x + 4, y, w - 8, h);
+}
 
 /* the host's frame at (cx, cy) (exo_host_frame), its outer w / h in *w, *h */
 static void host_layer(int cx, int cy, int scale, int expr, uint32_t t, int *w, int *h)
@@ -844,12 +863,16 @@ static void host_layer(int cx, int cy, int scale, int expr, uint32_t t, int *w, 
         dy = (int)((hsh >> 8) % (uint32_t)(sh + 1)) - sh / 2;
     }
     if (X.dread > 3) pulse = ui_wave((int)t, 24, 2) + 3;   /* the aura (0: none) */
-    k = hk_img(hk(hk(0x405Bu, (uint32_t)(cx & 1023) | (uint32_t)(cy & 1023) << 10 | (uint32_t)scale << 20),
-                  (uint32_t)(dx + 64) | (uint32_t)(dy + 64) << 8 | (uint32_t)pulse << 16 |
-                  (uint32_t)((X.dread > 10) | (X.dread < 6) << 1 | (X.dread < 11) << 2) << 20), img);
-    /* aura radii up to w / 2 + 7, h / 2 + 6; the shadow 3 px down-right */
-    if (LX(img && scale == 1, LY_HOST, cx + dx - fw / 2 - 8, cy + dy - fh / 2 - 7, fw + 17, fh + 15, k))
-        CLIPPED(LY_HOST, exo_host_frame(cx, cy, img, scale, sh, X.dread, t, w, h));
+    k = hk(hk(0x405Bu, (uint32_t)(cx & 1023) | (uint32_t)(cy & 1023) << 10 | (uint32_t)scale << 20),
+           (uint32_t)(dx + 64) | (uint32_t)(dy + 64) << 8 | (uint32_t)((X.dread > 10) | (X.dread < 6) << 1 | (X.dread < 11) << 2) << 20);
+    /* the aura (radii up to w / 2 + 7, h / 2 + 6) breathes around a frame that stands still over it */
+    if (LX(1, LY_AURA, cx + dx - fw / 2 - 8, cy + dy - fh / 2 - 7, pulse ? fw + 17 : 0, pulse ? fh + 15 : 0,
+           hk(hk(k, (uint32_t)pulse), (uint32_t)fw | (uint32_t)fh << 16)))
+        CLIPPED(LY_AURA, exo_host_frame(cx, cy, img, scale, sh, X.dread, t, w, h, HOST_AURA));
+    /* the frame; its shadow 3 px down-right */
+    if (LX(img && scale == 1, LY_HOST, cx + dx - fw / 2, cy + dy - fh / 2, fw + 3, fh + 3, hk_img(k, img)))
+        CLIPPED(LY_HOST, exo_host_frame(cx, cy, img, scale, sh, X.dread, t, w, h, HOST_FRAME));
+    if (img && scale == 1) solid(LY_HOST, cx - fw / 2 + dx, cy - fh / 2 + dy, fw, fh);
     *w = fw;
     *h = fh;
 }
@@ -900,14 +923,16 @@ static void demon_layer(int x, int y, uint32_t t, int flash, int scale)
 /* exo_bubble's box: the bubble, its outline and the tail from (tx, ty) */
 static void bubble_layer(int id, int x, int y, int w, const char *text, int tx, int ty, int creepy)
 {
-    int lines = ui_text_wrap(0, 0, w - 8, text, 0, 0), bh = lines * FONT_LINE + 6;
-    int bx = DOOMO_CLAMP(x, 2, W() - w - 2);
-    int x0 = DOOMO_MIN(bx - 1, tx - 1), y0 = DOOMO_MIN(y - 1, ty - 1);
-    int x1 = DOOMO_MAX(bx + w + 1, tx + 2), y1 = DOOMO_MAX(y + bh + 1, ty + 2);
-    if (L(id, x0, y0, x1 - x0, y1 - y0,
+    int bh, bx = DOOMO_CLAMP(x, 2, W() - w - 2), x0, y0, x1, y1;
+    if (lpass == 2 && !stage_draw(id)) return;
+    bh = ui_text_wrap(0, 0, w - 8, text, 0, 0) * FONT_LINE + 6;
+    x0 = DOOMO_MIN(bx - 1, tx - 1); y0 = DOOMO_MIN(y - 1, ty - 1);
+    x1 = DOOMO_MAX(bx + w + 1, tx + 2); y1 = DOOMO_MAX(y + bh + 1, ty + 2);
+    if (LC(id, x0, y0, x1 - x0, y1 - y0,
           hk_str(hk(0xB0B1u, (uint32_t)(x & 1023) | (uint32_t)(y & 1023) << 10 | (uint32_t)(w & 255) << 20 |
                              (uint32_t)creepy << 30), text) ^ ((uint32_t)(tx & 1023) | (uint32_t)(ty & 1023) << 10)))
-        exo_bubble(x, y, w, text, tx, ty, creepy);
+        CLIPPED(id, exo_bubble(x, y, w, text, tx, ty, creepy, bh, stage_clip_wants(bx - 1, y - 1, bx + w + 1, y + bh + 1)));
+    solid(id, bx - 1, y - 1, w + 2, bh + 2);
 }
 
 /* the lane in three parts (SP7 layers that do not overlap): LANE_RIBBON the ribbon, its beat
@@ -1089,31 +1114,35 @@ static void name_geom(int *px, int *py, int *pw, int *ph, int *hx, int *hy)
     *hy = *py + *ph + (big ? 46 : 36);
 }
 
-static void draw_name_ui(uint32_t t)
+/* the names and clues, worked out once per host and clue count */
+static void name_cache(void)
+{
+    int i;
+    if (!exo_nc || (exo_nc->ok && exo_nc->ref == host_ref() && exo_nc->clues == X.clues)) return;
+    for (i = 0; i < 4; i++) {
+        const char *n = exorcism_name_text(host_ref(), i, exo_nc->name[i], (int)sizeof(exo_nc->name[i]));
+        if (n != exo_nc->name[i]) doomo_snprintf(exo_nc->name[i], sizeof(exo_nc->name[i]), "%s", n ? n : "");
+        if (i < X.clues) exorcism_clue(host_ref(), i, exo_nc->clue[i], (int)sizeof(exo_nc->clue[i]));
+        else exo_nc->clue[i][0] = 0;
+    }
+    exo_nc->ref = host_ref();
+    exo_nc->clues = (int8_t)X.clues;
+    exo_nc->ok = 1;
+}
+
+/* the clue window; only the lines that some piece of it reaches */
+static void draw_clues(void)
 {
     int big = BIG(), i, px, py, pw, ph, hx, hy;
-    int gx, bw, bh = big ? 22 : 18, by;
     char buf[80];
     name_geom(&px, &py, &pw, &ph, &hx, &hy);
-    gx = hx + (big ? 44 : 34);
-    bw = (W() - gx - (big ? 12 : 6) - 4) / 2;
-    by = hy - (big ? 26 : 20);
-    if (exo_nc && (!exo_nc->ok || exo_nc->ref != host_ref() || exo_nc->clues != X.clues)) {
-        for (i = 0; i < 4; i++) {
-            const char *n = exorcism_name_text(host_ref(), i, exo_nc->name[i], (int)sizeof(exo_nc->name[i]));
-            if (n != exo_nc->name[i]) doomo_snprintf(exo_nc->name[i], sizeof(exo_nc->name[i]), "%s", n ? n : "");
-            if (i < X.clues) exorcism_clue(host_ref(), i, exo_nc->clue[i], (int)sizeof(exo_nc->clue[i]));
-            else exo_nc->clue[i][0] = 0;
-        }
-        exo_nc->ref = host_ref();
-        exo_nc->clues = (int8_t)X.clues;
-        exo_nc->ok = 1;
-    }
     ui_window(px, py, pw, ph, WIN_DARK);
-    ui_text(px + 6, py + 4, skin() == EXS_NAME_TOMATO ? STR_ICON_PENTA " Hand him a memory" :   /* S3 */
-                            STR_ICON_PENTA " Clues about the demon", PAL_UI_GOLD);
+    if (stage_clip_wants(px, py + 2, px + pw, py + 16))
+        ui_text(px + 6, py + 4, skin() == EXS_NAME_TOMATO ? STR_ICON_PENTA " Hand him a memory" :   /* S3 */
+                                STR_ICON_PENTA " Clues about the demon", PAL_UI_GOLD);
     for (i = 0; i < 4; i++) {
         int cy = py + 15 + i * (big ? 12 : 10);
+        if (!stage_clip_wants(px, cy - 1, px + pw, cy + 10)) continue;
         if (i < X.clues) {
             char line[64];
             int k, maxc = (pw - 12) / FONT_ADVANCE;
@@ -1127,34 +1156,81 @@ static void draw_name_ui(uint32_t t)
             ui_text(px + 6, cy, "??? (pray better for more clues)", PAL_GRAY);
         }
     }
-    for (i = 0; i < 4; i++) {
-        int bx = gx + (i & 1) * (bw + 4), yy = by + (i >> 1) * (bh + 5);
-        char nb[DOOMO_NAME_LEN + 14];
-        const char *n = exo_nc && exo_nc->ok ? exo_nc->name[i]
-                                             : exorcism_name_text(host_ref(), i, nb, sizeof(nb));   /* S3 */
-        int sel = X.sel == i, shown = X.picked >= 0, lift = sel && !shown ? 1 + (int)((t / 8) & 1) : 0;
-        uint8_t fill = sel ? PAL_UI_PURPLE : PAL_RAMP(RAMP_VAPE, 2);
-        if (shown && i == X.correct) fill = PAL_UI_MINT_D;
-        else if (i == X.near) fill = PAL_GRAY;                             /* S3: worn, not named */
-        else if (shown && sel) fill = PAL_UI_RED;
-        if (skin() == EXS_NAME_TOMATO) {                  /* --- S3: a tomato, one memory each --- */
-            int tr = bh / 2 + 1, tx = bx + tr + 2, ty = yy + bh / 2 - lift;
-            uint8_t tc = fill == PAL_UI_MINT_D ? PAL_UI_MINT_D : fill == PAL_UI_RED ? PAL_GRAY : PAL_RAMP(RAMP_BLOOD, 4);
-            ui_fill_circle(tx, ty, tr + 1, PAL_RAMP(RAMP_BLOOD, 1));
-            ui_fill_circle(tx, ty, tr, tc);
-            plat_rect(tx - 2, ty - tr - 1, 5, 2, PAL_RAMP(RAMP_GRASS, 3));
-            plat_rect(tx - 1, ty - 2, 3, 3, PAL_WHITE);                      /* the eye */
-            plat_rect(tx, ty - 1, 1, 1, PAL_BLACK);
-            ui_text(tx + tr + 3, ty - 4, n && n[0] ? n : "???", sel ? PAL_UI_GOLD : PAL_WHITE);
-        } else {                                          /* --- end S3 --- */
+}
+
+/* name i's button at (bx, yy) (a tomato for S3), or its cursor */
+enum { NAME_BUTTON = 1, NAME_CURSOR = 2 };
+static int name_lift(int i, uint32_t t) { return X.sel == i && X.picked < 0 ? 1 + (int)((t / 8) & 1) : 0; }
+static void name_at(int i, int *bx, int *yy, int *bw, int *bh)
+{
+    int px, py, pw, ph, hx, hy, big = BIG(), gx;
+    name_geom(&px, &py, &pw, &ph, &hx, &hy);
+    gx = hx + (big ? 44 : 34);
+    *bh = big ? 22 : 18;
+    *bw = (W() - gx - (big ? 12 : 6) - 4) / 2;
+    *bx = gx + (i & 1) * (*bw + 4);
+    *yy = hy - (big ? 26 : 20) + (i >> 1) * (*bh + 5);
+}
+static void draw_name_button(int i, uint32_t t, int part)
+{
+    int bx, yy, bw, bh, sel = X.sel == i, shown = X.picked >= 0, lift = name_lift(i, t);
+    char nb[DOOMO_NAME_LEN + 14];
+    const char *n;
+    uint8_t fill = sel ? PAL_UI_PURPLE : PAL_RAMP(RAMP_VAPE, 2);
+    name_at(i, &bx, &yy, &bw, &bh);
+    if (part & NAME_BUTTON) {
+    n = exo_nc && exo_nc->ok ? exo_nc->name[i] : exorcism_name_text(host_ref(), i, nb, sizeof(nb));   /* S3 */
+    if (shown && i == X.correct) fill = PAL_UI_MINT_D;
+    else if (i == X.near) fill = PAL_GRAY;                             /* S3: worn, not named */
+    else if (shown && sel) fill = PAL_UI_RED;
+    if (skin() == EXS_NAME_TOMATO) {                  /* --- S3: a tomato, one memory each --- */
+        int tr = bh / 2 + 1, tx = bx + tr + 2, ty = yy + bh / 2 - lift;
+        uint8_t tc = fill == PAL_UI_MINT_D ? PAL_UI_MINT_D : fill == PAL_UI_RED ? PAL_GRAY : PAL_RAMP(RAMP_BLOOD, 4);
+        ui_fill_circle(tx, ty, tr + 1, PAL_RAMP(RAMP_BLOOD, 1));
+        ui_fill_circle(tx, ty, tr, tc);
+        plat_rect(tx - 2, ty - tr - 1, 5, 2, PAL_RAMP(RAMP_GRASS, 3));
+        plat_rect(tx - 1, ty - 2, 3, 3, PAL_WHITE);                      /* the eye */
+        plat_rect(tx, ty - 1, 1, 1, PAL_BLACK);
+        ui_text(tx + tr + 3, ty - 4, n && n[0] ? n : "???", sel ? PAL_UI_GOLD : PAL_WHITE);
+    } else {                                          /* --- end S3 --- */
         plat_shade_rect(bx + 2, yy + 3, bw, bh, 10);
         ui_round_rect(bx, yy - lift, bw, bh, 6, ui_darker(fill));
         ui_round_rect(bx + 1, yy + 1 - lift, bw - 2, bh - 2, 5, fill);
         plat_rect(bx + 6, yy + 2 - lift, bw - 12, 1, ui_lighter(fill));
         ui_text_center(bx + bw / 2, yy + bh / 2 - 4 - lift, n && n[0] ? n : "???", PAL_WHITE);
-        }
-        if (sel && !shown) ui_cursor(bx - 4, yy + bh / 2 - 4);
     }
+    }
+    if ((part & NAME_CURSOR) && sel && !shown) ui_cursor(bx - 4, yy + bh / 2 - 4);
+}
+
+/* The clue window, its glint, the four names and the cursor, each a clippable layer: a mote that drifts by, the
+ * demon's bob and the cursor's then redraw only the bits they touch. */
+static void name_layers(int u, uint32_t t)
+{
+    int px, py, pw, ph, hx, hy, i, g, bx, yy, bw, bh;
+    uint32_t k = hk(hk(0x4A3Eu, (uint32_t)X.clues | (uint32_t)skin() << 4), (uint32_t)host_ref());
+    name_geom(&px, &py, &pw, &ph, &hx, &hy);
+    name_cache();
+    if (LC(u, px, py, pw + 2, ph + 3, k)) CLIPPED(u, draw_clues());
+    solid(u, px, py, pw, ph);
+    /* the glint is drawn by the window: its layer only says which bit of it changed */
+    g = ui_window_glint(px, py, pw, ph);
+    (void)LC(u + 1, px + 4 + g, py + 2, g >= 0 ? 5 : 0, g >= 0 ? 3 : 0, 0x611u);
+    for (i = 0; i < 4; i++) {
+        int lift = name_lift(i, t), tw = 0;
+        name_at(i, &bx, &yy, &bw, &bh);
+        if (skin() == EXS_NAME_TOMATO) tw = W() - bx - bw;          /* (a memory may be longer than a button) */
+        if (LC(u + 2 + i, bx, yy - 5, bw + 2 + tw, bh + 9,
+               hk(hk(k, (uint32_t)(X.sel == i) | (uint32_t)(X.picked >= 0) << 1 | (uint32_t)(i == X.near) << 2 |
+                        (uint32_t)(X.picked >= 0 && i == X.correct) << 3 | (uint32_t)lift << 4), (uint32_t)i)))
+            CLIPPED(u + 2 + i, draw_name_button(i, t, NAME_BUTTON));
+        if (skin() != EXS_NAME_TOMATO && lpass == 1) stage_solid(u + 2 + i, bx, yy - lift + 6, bw, bh - 12);
+    }
+    name_at(X.sel, &bx, &yy, &bw, &bh);
+    if (LC(u + 6, bx - 9, yy + bh / 2 - 6, X.picked < 0 ? 18 : 0, X.picked < 0 ? 14 : 0,
+           hk(0xC0u + (uint32_t)opt_get(OPT_CURSOR), (uint32_t)(ui_wave((int)t, 20, 2) + 2) |
+              (uint32_t)(opt_get(OPT_CURSOR) == 3 ? (t / 6) % 3 : 0) << 4)))
+        CLIPPED(u + 6, draw_name_button(X.sel, t, NAME_CURSOR));
 }
 
 /* The verdict screen in four layers (G2-EX), in the order the one layer drew them: the dim of the whole
@@ -1186,6 +1262,11 @@ static void verdict_caption(int cx, int cy, int size)
                     PAL_WHITE, PAL_RAMP(RAMP_VAPE, 0));
 }
 
+#if EXO_LITTER
+#define LITTER(x, y, w, h) (!exo_litter || stage_litter_add(exo_litter, x, y, w, h))
+#else
+#define LITTER(x, y, w, h) 1
+#endif
 static void draw_confetti(uint32_t t)
 {
     int i;
@@ -1194,8 +1275,11 @@ static void draw_confetti(uint32_t t)
         int x = (int)(h % (uint32_t)W()) + ui_wave((int)t + i * 7, 40, 4);
         int y = (int)(((h >> 8) % 60) + t * (1 + (h >> 20) % 3)) % (H() + 20) - 10;
         static const uint8_t cols[5] = { PAL_UI_PINK, PAL_UI_MINT, PAL_UI_GOLD, PAL_UI_PURPLE, PAL_WHITE };
-        if (i % 6 == 0) ui_heart(x, y, 2, PAL_PAINT(PAINT_BUBBLEGUM, 1));
-        else plat_rect(x, y, 2 + (i & 1), 2, cols[i % 5]);
+        if (i % 6 == 0) {
+            if (LITTER(x - 2, y - 2, 6, 5)) ui_heart(x, y, 2, PAL_PAINT(PAINT_BUBBLEGUM, 1));
+        } else if (LITTER(x, y, 2 + (i & 1), 2)) {
+            plat_rect(x, y, 2 + (i & 1), 2, cols[i % 5]);
+        }
     }
 }
 
@@ -1369,23 +1453,15 @@ static void exo_layers(uint32_t t)
         host_layer(hx, hy, 1, EXPR_POSSESSED, t, &hw, &hh);
         demon_layer(hx + hw / 2 - 2, hy - hh / 2 + 4 + ui_wave((int)t, 30, 3), t,
                     X.picked >= 0 && X.name_ok ? X.st_t - X.picked : 0, 1);
-        /* the clue window and the four names under it (their shadows reach 3 px below the
-         * second row: draw_name_ui), as one layer */
-        if (L(LY_U0, DOOMO_MIN(px - 3, hx), py - 3, w - DOOMO_MIN(px - 3, hx),
-              hy - (big ? 26 : 20) + 2 * (big ? 22 : 18) + 14 - (py - 3),
-              hk(hk(hk(0x4A3Eu, (uint32_t)X.sel | (uint32_t)(X.picked >= 0) << 4 | (uint32_t)(X.near + 1) << 5 |
-                                (uint32_t)(X.correct + 1) << 10 | (uint32_t)X.clues << 15 | (uint32_t)skin() << 20),
-                    (uint32_t)(ui_window_glint(px, py, pw, ph) + 1) | (uint32_t)((t / 8) & 1) << 12),
-                 (uint32_t)(ui_wave((int)t, 20, 2) + 2) ^ (uint32_t)host_ref() << 8)))
-            draw_name_ui(t);
+        name_layers(LY_U0, t);
         if (X.taunt_t > 0)
-            bubble_layer(LY_U0 + 1, hx + hw / 2 + 6, h - (big ? 34 : 26), big ? 150 : 130, X.taunt,
+            bubble_layer(LY_U0 + 7, hx + hw / 2 + 6, h - (big ? 34 : 26), big ? 150 : 130, X.taunt,
                          hx + hw / 2, hy - hh / 2 + 10, 1);
         else if (X.picked < 0)
-            bubble_layer(LY_U0 + 1, hx + hw / 2 + 6, h - (big ? 34 : 26), big ? 150 : 130,
+            bubble_layer(LY_U0 + 7, hx + hw / 2 + 6, h - (big ? 34 : 26), big ? 150 : 130,
                          "You'll NEVER guess my true name!", hx + hw / 2, hy - hh / 2 + 10, 1);
         else
-            L(LY_U0 + 1, 0, 0, 0, 0, 0);
+            L(LY_U0 + 7, 0, 0, 0, 0, 0);
         break;
     }
     case ST_VERDICT: {
@@ -1407,7 +1483,7 @@ static void exo_layers(uint32_t t)
         break;
     }
     case ST_RESULT: {
-        /* (G2-EX) in layers, in the order the one layer drew them: the cloud and the confetti (a cast out) or
+        /* (G2-EX) in layers, in the order the one layer drew them: the cloud (a cast out) or
          * the demon (a failure), the title, the line under it, the strip with the figures, the hint and, last,
          * the failure's slow fade to black (a clippable layer: only what changed under it is dimmed again) */
         int hy = fy - (big ? 40 : 30), ty = big ? 8 : 4, ly2 = big ? 30 : 22, sy = h - (big ? 34 : 26), tw, lw;
@@ -1415,22 +1491,22 @@ static void exo_layers(uint32_t t)
         int tries = X.practice ? 3 : exorcism_tries_left(X.host);
         int fade_on = !X.success && X.st_t > 110, fade = fade_on ? DOOMO_MIN(14, (X.st_t - 110) / 4) : 0;   /* (level 0 is black) */
         int hint = X.st_t > 30 && !(!X.success && !X.practice && town_res(X.host)->status == RES_SOUL_LOST);
+        /* (pass 2 only makes the texts of the layers it draws) */
+        int line = lpass == 1 || stage_draw(LY_U0 + 2), figs = lpass == 1 || stage_draw(LY_U0 + 3);
         char s[64];
+        b[0] = s[0] = 0;
         host_layer(w / 2, hy, 1, expr, t, &hw, &hh);
         candles_layer(w / 2, hy + hh / 2 + 4, tries, 3, t, big);
         if (X.success) fuzz_layer(fuzz_x, fuzz_foot, t, EXPR_HAPPY);
         if (X.success) {
-            if (L(LY_U0, 0, 0, w, h, t)) {                      /* the cloud and the confetti: everything moves */
-                if (X.st_t < 24) {
-                    const DoomoImage *p = sprite_image(SPR_PUFF, X.st_t / 6);
-                    if (p) plat_image(w / 2 + hw / 2 - p->w / 2, hy - hh / 2 - p->h / 2, p, 2, 0, 0);
-                }
-                draw_confetti(t);
-            }
-            doomo_snprintf(b, sizeof(b), "%s fled from %s!", demon_name(), host_name());
+            const DoomoImage *p = X.st_t < 24 ? sprite_image(SPR_PUFF, X.st_t / 6) : NULL;      /* the cloud */
+            int cx = w / 2 + hw / 2 - (p ? p->w / 2 : 0), cy = hy - hh / 2 - (p ? p->h / 2 : 0);
+            if (L(LY_U0, cx, cy, p ? p->w * 2 : 0, p ? p->h * 2 : 0, hk_img(0x9FFu, p)) && p) plat_image(cx, cy, p, 2, 0, 0);
+            if (line) doomo_snprintf(b, sizeof(b), "%s fled from %s!", demon_name(), host_name());
         } else {
             demon_layer(w / 2 + hw / 2 + 6, hy - hh / 2 + ui_wave((int)t, 20, 3), t, 0, 1);
-            if (X.practice) doomo_snprintf(b, sizeof(b), "Just practice! Try again anytime.");
+            if (!line) {}
+            else if (X.practice) doomo_snprintf(b, sizeof(b), "Just practice! Try again anytime.");
             else if (tries > 0) doomo_snprintf(b, sizeof(b), "%d %s left before the soul is lost.",
                                                tries, tries == 1 ? "try" : "tries");
             else doomo_snprintf(b, sizeof(b), "The last candle goes out...");
@@ -1446,9 +1522,9 @@ static void exo_layers(uint32_t t)
         if (LC(LY_U0 + 2, w / 2 - lw / 2 - 3, ly2 - 3, lw + 6, 16, hk_str(hk(0x11E5u, (uint32_t)X.success), b)))
             CLIPPED(LY_U0 + 2, ui_text_outline(w / 2 - lw / 2, ly2, b, PAL_WHITE,
                                                X.success ? PAL_RAMP(RAMP_PASTEL_PINK, 1) : PAL_BLACK));
-        doomo_snprintf(s, sizeof(s), "Prayer %d%%  Water %d%%  Name %s  Chance %d%%",
+        if (figs && big) doomo_snprintf(s, sizeof(s), "Prayer %d%%  Water %d%%  Name %s  Chance %d%%",
                        X.rhythm, X.water, X.name_ok ? STR_ICON_CHECK : STR_ICON_X, X.chance);
-        if (!big) doomo_snprintf(s, sizeof(s), "Pray %d%% Water %d%% Name %s",
+        else if (figs) doomo_snprintf(s, sizeof(s), "Pray %d%% Water %d%% Name %s",
                                  X.rhythm, X.water, X.name_ok ? STR_ICON_CHECK : STR_ICON_X);
         if (LC(LY_U0 + 3, 0, sy, w, 11, hk_str(0x57A1u, s))) {
             CLIPPED(LY_U0 + 3, (plat_shade_rect(0, sy, w, 11, 9), ui_text_center(w / 2, h - (big ? 32 : 24), s, PAL_WHITE)));
@@ -1459,6 +1535,7 @@ static void exo_layers(uint32_t t)
             ui_hint(STR_ICON_A " Done", X.success ? WIN_CUTE : WIN_HELL);
         if (LC(LY_U0 + 5, 0, 0, fade_on ? w : 0, fade_on ? h : 0, hk(0xFADEu, (uint32_t)fade)) && fade_on)
             CLIPPED(LY_U0 + 5, plat_shade_rect(0, 0, w, h, fade));
+        if (X.success && lpass == 2) draw_confetti(t);          /* over everything: no layer is redrawn for it */
         break;
     }
     case ST_LOST: {
@@ -1506,6 +1583,9 @@ static void exo_draw(void)
         exo_layers(t);
         return;
     }
+#if EXO_LITTER
+    if (exo_litter) stage_litter_undo(exo_litter);
+#endif
     lpass = 1;                                     /* boxes and keys; the portraits are fetched */
     ly_fetch = 1;
     for (p = 0; p < EXO_PARTS; p++) {

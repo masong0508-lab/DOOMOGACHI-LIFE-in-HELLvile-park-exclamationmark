@@ -293,11 +293,13 @@ void plat_shade_rect(int x, int y, int w, int h, int level)
     if (y1 > SCREEN_H) y1 = SCREEN_H;
     if (x >= x1 || y >= y1) return;
     if (gba_nodraw == GBA_NODRAW_CLIP) {        /* (G2-EX) inside plat_clip: only the box's part of it */
-        if (x < stage_box[0]) x = stage_box[0];
-        if (y < stage_box[1]) y = stage_box[1];
-        if (x1 > stage_box[2]) x1 = stage_box[2];
-        if (y1 > stage_box[3]) y1 = stage_box[3];
-        if (x >= x1 || y >= y1) return;
+        int c;
+        for (c = 0; c < stage_nclips; c++) {
+            const int16_t *b = stage_clips[c];
+            int a = DOOMO_MAX(x, b[0]), e = DOOMO_MIN(x1, b[2]), yy = DOOMO_MAX(y, b[1]), ye = DOOMO_MIN(y1, b[3]);
+            if (a < e && yy < ye) vid_shade(a, yy, e, ye, doomo_colormap[level]);
+        }
+        return;
     } else if (gba_nodraw) {
         int k;
         pn_op = PN_OP_SHADE;                    /* G7: not a panel's body */
@@ -325,12 +327,22 @@ static int text_route(int x, int y, const char *s, int pad)
     return k;
 }
 
+/* A line of text (its outline too) against clip box b: 0 clear of it, 1 all inside (the fast loops draw it), 2 cut */
+static int clip_text_test(const int16_t *b, int x, int y, const char *s)
+{
+    int n = 0;
+    if (y - 1 >= b[3] || x - 1 >= b[2]) return 0;      /* (text runs right and down) */
+    while (s[n]) if (s[n++] == '\n') return 2;
+    if (y + 11 <= b[1] || x + n * FONT_ADVANCE + 2 <= b[0]) return 0;
+    return x - 1 >= b[0] && y - 1 >= b[1] && y + 11 <= b[3] && x + n * FONT_ADVANCE + 2 <= b[2] ? 1 : 2;
+}
+
 /* (G2-EX) text inside the plat_clip box, the pixels vid_text / vid_text_dil draw (the same glyph rows, plus
  * the dilated outline's 7 x 11 for ol != 0) that lie in the box, one by one; a glyph clear of the box
  * draws nothing */
-static void clip_text(int x, int y, const char *s, uint32_t color, int ol)
+static void clip_text(const int16_t *b, int x, int y, const char *s, uint32_t color, int ol)
 {
-    int cx = x, cy = y, bx0 = stage_box[0], by0 = stage_box[1], bx1 = stage_box[2], by1 = stage_box[3];
+    int cx = x, cy = y, bx0 = b[0], by0 = b[1], bx1 = b[2], by1 = b[3];
     for (; *s; s++) {
         unsigned ch = (unsigned char)*s;
         if (ch == '\n') { cx = x; cy += FONT_LINE; continue; }
@@ -358,7 +370,15 @@ void plat_text(int x, int y, const char *s, uint8_t color)
     if (gba_text_armed && s) gba_text_probe(s);   /* harness expect-text */
     if (gba_nodraw == 1 || !s) return;
     if (!color) color = PAL_BLACK;
-    if (gba_nodraw == GBA_NODRAW_CLIP) { clip_text(x, y, s, color, 0); return; }
+    if (gba_nodraw == GBA_NODRAW_CLIP) {
+        int c;
+        for (c = 0; c < stage_nclips; c++) {
+            int in = clip_text_test(stage_clips[c], x, y, s);
+            if (in == 1) { vid_text(x, y, s, color); break; }      /* (the boxes are disjoint: no other has any of it) */
+            if (in) clip_text(stage_clips[c], x, y, s, color, 0);
+        }
+        return;
+    }
     if (gba_nodraw && !pn_clear_rows(y, SCREEN_H)) {    /* (G7: text runs down from y) */
         int k = text_route(x, y, s, 0);
         if (k == 2) cv_text(x, y, s, color, 0);
@@ -402,8 +422,14 @@ void plat_text_outline(int x, int y, const char *s, uint8_t color, uint8_t outli
     if (!color) color = PAL_BLACK;
     if (!outline) outline = PAL_BLACK;
     if (gba_nodraw == GBA_NODRAW_CLIP) {        /* (G2-EX) the outline, then the text, inside the box */
-        clip_text(x, y, s, outline, 1);
-        clip_text(x, y, s, color, 0);
+        int c;
+        for (c = 0; c < stage_nclips; c++) {
+            int in = clip_text_test(stage_clips[c], x, y, s);
+            if (in == 1) { vid_text_dil(x, y, s, outline); vid_text(x, y, s, color); break; }
+            if (!in) continue;
+            clip_text(stage_clips[c], x, y, s, outline, 1);
+            clip_text(stage_clips[c], x, y, s, color, 0);
+        }
         return;
     }
     if (gba_nodraw && !pn_clear_rows(y - 2, SCREEN_H)) {
@@ -449,11 +475,11 @@ void plat_line(int x0, int y0, int x1, int y1, uint8_t color)
 /* (G2-EX) vid_blit of the part of an image (scale 1, no flip) inside the plat_clip box: the whole rows
  * that show as one cropped image when the box covers the image's columns, else each row's visible
  * columns as a one-row image */
-static void clip_blit(int x, int y, const DoomoImage *img, int flags, uint32_t color)
+static void clip_blit(const int16_t *b, int x, int y, const DoomoImage *img, int flags, uint32_t color)
 {
-    int w = img->w, h = img->h, rx0 = stage_box[0] > x ? stage_box[0] - x : 0;
-    int rx1 = stage_box[2] < x + w ? stage_box[2] - x : w, ry0 = stage_box[1] > y ? stage_box[1] - y : 0;
-    int ry1 = stage_box[3] < y + h ? stage_box[3] - y : h;
+    int w = img->w, h = img->h, rx0 = b[0] > x ? b[0] - x : 0;
+    int rx1 = b[2] < x + w ? b[2] - x : w, ry0 = b[1] > y ? b[1] - y : 0;
+    int ry1 = b[3] < y + h ? b[3] - y : h;
     DoomoImage sub;
     if (rx0 >= rx1 || ry0 >= ry1) return;
     sub.uid = 0;
@@ -626,8 +652,11 @@ void plat_image(int x, int y, const DoomoImage *img, int scale, int flags,
     if (scale > 4) scale = 4;
     if (!color) color = PAL_BLACK;
     if (gba_nodraw == GBA_NODRAW_CLIP) {        /* (G2-EX) inside plat_clip (scale 1, no flip) */
-        if (flags & IMG_SHADOW) clip_blit(x + 1, y + 1, img, IMG_SILHOUETTE, PAL_BLACK);
-        clip_blit(x, y, img, flags & IMG_SILHOUETTE, color);
+        int c;
+        for (c = 0; c < stage_nclips; c++) {
+            if (flags & IMG_SHADOW) clip_blit(stage_clips[c], x + 1, y + 1, img, IMG_SILHOUETTE, PAL_BLACK);
+            clip_blit(stage_clips[c], x, y, img, flags & IMG_SILHOUETTE, color);
+        }
         return;
     }
     if (gba_nodraw && !pn_clear_rows(y, y + img->h * scale + 1)) {

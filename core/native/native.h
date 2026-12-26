@@ -117,6 +117,7 @@ int  nat_cook_pose_unlisted(int *asked);  /* (S2-4c, tests) poses drawn that the
 /* (G2-EX) plat_clip: the box in force, and the 2D calls made inside it that a platform's clip does not
  * honour (text, lines, checkers, clears, scaled or flipped images; tests check it stays 0) */
 extern int nat_clip_on, nat_clipbox[4], nat_clip_viol;
+int nat_in_clip(int x, int y);
 
 /* PNG writer: 8bpp indexed image -> indexed PNG with the master palette,
  * optionally zoomed by an integer factor. Returns 1 on success. */

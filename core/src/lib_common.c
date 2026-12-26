@@ -9,6 +9,8 @@
  * possessed or departed Quillby changes the mood accordingly.
  */
 #include "lib_int.h"
+#include "doomo/backdrop.h"
+#include "doomo/plat_ext.h"
 
 DOOMO_STATIC_ASSERT(THING_IMPLING == 3, lib_seen_ids_assume_impling_is_3);
 DOOMO_STATIC_ASSERT(LIB_UL_SEEN(THING_LORD_VAPULA) == LIB_UL_JUKEBOX - 1, lib_seen_fit);
@@ -909,7 +911,7 @@ static inline uint32_t umod_small(uint32_t x, uint32_t d)
 }
 
 /* A small shelf of tiny book spines (decor). */
-static void draw_mini_shelf(int x, int y, int w, uint32_t seed)
+static void mini_shelf_paint(int x, int y, int w, uint32_t seed)
 {
     int cx = x + 2;
     plat_rect(x, y + 12, w, 3, PAL_RAMP(RAMP_WOOD, 4));
@@ -933,12 +935,11 @@ static void draw_mini_shelf(int x, int y, int w, uint32_t seed)
     }
 }
 
-static void draw_book(int x, int y, int bw, int bh, int w, int selected, int open)
+static void book_paint(int x, int y, int bw, int bh, int w, int open, int full, int sway)
 {
     const LibWingInfo *wi = book(w);
     uint8_t c0, c1, c2;
     char g[2];
-    int pct = w < LIB_WING_COUNT ? lob.pct[w] : 0;
     if (open) {
         c0 = PAL_PAINT(wi->paint, 0); c1 = PAL_PAINT(wi->paint, 1); c2 = PAL_PAINT(wi->paint, 2);
     } else {
@@ -970,8 +971,7 @@ static void draw_book(int x, int y, int bw, int bh, int w, int selected, int ope
     /* bookmark ribbon (gold when the wing is complete) */
     {
         int rx = x + bw - 6, ry = y + bh - 2;
-        uint8_t rc = pct >= 100 ? PAL_UI_GOLD : PAL_PAINT(PAINT_CHERRY, 1);
-        int sway = selected ? ui_wave(lob.t, 24, 1) : 0;
+        uint8_t rc = full ? PAL_UI_GOLD : PAL_PAINT(PAINT_CHERRY, 1);
         plat_rect(rx + sway, ry, 3, 6, rc);
         plat_rect(rx + sway, ry + 6, 1, 1, rc);
         plat_rect(rx + 2 + sway, ry + 6, 1, 1, rc);
@@ -981,9 +981,62 @@ static void draw_book(int x, int y, int bw, int bh, int w, int selected, int ope
         plat_rect(x - 1, y + bh / 2 - 6, bw + 2, 2, PAL_RAMP(RAMP_STEEL, 4));
         plat_rect(x - 1, y + bh / 2 + 6, bw + 2, 2, PAL_RAMP(RAMP_STEEL, 4));
         lib_padlock(x + bw / 2 - 3, y + bh / 2 + 3, PAL_UI_GOLD);
-    } else if (pct >= 100) {
+    } else if (full) {
         ui_star(x + bw - 3, y + 2, 4, PAL_UI_GOLD);
     }
+}
+
+/* The books and the little shelves as stamps (backdrop.h DOOMO_BACKDROP_LIBRARY): the GBA drew them from ~250 small
+ * rects a frame. Key: 0..1 a shelf, else LK_BOOK | the book | open, complete, the ribbon's sway (+ 1). */
+enum { LK_BOOK = 0x80, LK_OPEN = 8, LK_FULL = 16, LK_SWAY = 5 };
+#if !defined(DOOMO_PLATFORM_PS1)
+static const uint8_t shelf_seed[2] = { 11, 77 };
+static uint32_t book_key(int w, int open, int full, int sway)
+{
+    return LK_BOOK | (uint32_t)w | (open ? LK_OPEN : 0) | (full ? LK_FULL : 0) | (uint32_t)(sway + 1) << LK_SWAY;
+}
+static int lib_stamp_keys(uint32_t *out, int cap)
+{
+    int w, f, sway, n = 0;
+    for (w = 0; w < 2; w++, n++) if (n < cap) out[n] = (uint32_t)w;
+    for (w = 0; w < LIB_BOOKS; w++)
+        for (f = 0; f < 4; f++)
+            for (sway = -1; sway <= 1; sway++, n++) if (n < cap) out[n] = book_key(w, f & 1, f & 2, sway);
+    return n;
+}
+enum { SMALL_BW = 22, SMALL_BH = 34 };                 /* a book on a screen that is not lib_big() */
+static void lib_stamp_draw(uint32_t key)
+{
+    if (!(key & LK_BOOK)) mini_shelf_paint(40, 40, plat_screen_w() / 2 - 38, shelf_seed[key & 1]);
+    else book_paint(40, 40, SMALL_BW, SMALL_BH, (int)(key & 7), (key & LK_OPEN) != 0, (key & LK_FULL) != 0,
+                    (int)(key >> LK_SWAY & 3) - 1);
+}
+static int lib_stamp_part(uint32_t key, int16_t out[2])
+{
+    (void)key;
+    out[0] = out[1] = 40;
+    return BACKDROP_STAMP;
+}
+const DoomoBackdrop lib_stamp_family = { DOOMO_BACKDROP_LIBRARY, lib_stamp_draw, lib_stamp_keys, lib_stamp_part };
+#endif
+
+static void draw_mini_shelf(int x, int y, int w, uint32_t seed)
+{
+#if !defined(DOOMO_PLATFORM_PS1)
+    int i;
+    for (i = 0; i < 2; i++)
+        if (seed == shelf_seed[i] && w == 240 / 2 - 38 && plat_stage_stamp(DOOMO_BACKDROP_LIBRARY, (uint32_t)i, x, y)) return;
+#endif
+    mini_shelf_paint(x, y, w, seed);
+}
+
+static void draw_book(int x, int y, int bw, int bh, int w, int selected, int open)
+{
+    int full = w < LIB_WING_COUNT && lob.pct[w] >= 100, sway = selected ? ui_wave(lob.t, 24, 1) : 0;
+#if !defined(DOOMO_PLATFORM_PS1)
+    if (bw == SMALL_BW && plat_stage_stamp(DOOMO_BACKDROP_LIBRARY, book_key(w, open, full, sway), x, y)) return;
+#endif
+    book_paint(x, y, bw, bh, w, open, full, sway);
 }
 
 static void draw_books(int sw, int shelf_y, int bw, int bh)

@@ -275,3 +275,9 @@ targets, walker) is already a stable insertion sort.
   16 bits now, the struct stays 60 bytes; the still fast path also runs while a portrait is being drawn),
   `look_pool.c` (`found[]`: any new code that writes the pool must call `found_forget`), `backdrop.h` / `backdrop.c`
   (`DOOMO_BACKDROP_FISH`), `mg.c`, `mg_draw.c`, `fishcook.c` / `fishcook_int.h` (`fc_pill_in`, `fc_money_pill_in`).
+* 2026-12-26 (Claude, GBA.md "Library, cooking result and exorcism at 30"): shared files: `backdrop.h` / `backdrop.c`
+  (`stage_solid`, `stage_clip_open`, `StageLitter`, `DOOMO_BACKDROP_LIBRARY`; the stage's memory grew by about 150 bytes),
+  `plat_ext.h` (`plat_clip_list`, `plat_page_box`; weak defaults return 0, so other ports draw as before), native
+  `plat_native.c` / `stage_native.c`, GBA `stage.c`, `video.c`, `canvas.c` (`stage_clips[]`: loop over it, not over
+  `stage_box`), `lib_common.c`, `cook_scene.c`, `fishcook.c` (`fc_grade_ring`, `fc_grade_sparkle`), `exorcism_*.c`.
+  GBA EWRAM: 808 bytes free. PS1: 75,360 bytes left.

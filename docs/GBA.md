@@ -4873,3 +4873,38 @@ arena) and still keep more than 6 KB free.
   region's address and alignment beside a 12 KB claim, a stable generation, a new one after the autopilot's /
   raycaster claim and after a save's stream, refusal of a block bigger than the arena. It fails on the old code (the
   weak default returns no scratch).
+
+### Library, cooking result and exorcism at 30 (2026-12-26)
+
+| Screen (libmgba, drawn fps; work per frame) | Before | After |
+|---|---:|---:|
+| Library, moving along the shelf | 23.9 (38.8 ms) | 29.6 (29.5 ms) |
+| Library, the lobby at rest | 28.0 (33.8 ms) | 29.7 (27.6 ms) |
+| Cooking, the result card | 25.1 (35.6 ms) | 30.0 (30.9 ms, never over 32.1) |
+| Exorcism, the true name (two seeds) | 26.2 / 26.5 (34.8 ms) | 29.7 / 30.0 (25 ms) |
+| Exorcism, a cast out's result | 20.0 (39.3 ms) | 29.0 (22.5 ms) |
+
+The other exorcism phases read the same or a little better; prayer stays the slowest (29.0 to 29.5 fps, 30.8 ms).
+A cast out still drops a few frames in its first second, while the church changes colour (up to 43 ms), and the tick a
+phase starts is still slow (up to 58 ms in the verdict's window).
+
+What changed:
+
+* **Library.** The eight books and the two little shelves are stamps from the ROM (`DOOMO_BACKDROP_LIBRARY`, 98 small
+  pictures). They were about 250 small rectangles a frame. The same pixels.
+* **Cooking result.** The turning rays reach three rows under the PERFECT ring, so the ring was drawn again on every
+  frame, and the speech bubble that touched it too. The ring is a stamp now (`KV_GRADE`, the English word; a translated
+  word is drawn as before), its two sparkles are layers of their own, and the ring's box ends where the bubble starts.
+* **The kept stage** (`backdrop.h`) learned three things, for every scene that uses it:
+  * `stage_solid`: a layer says which box it paints opaque. What a layer below it changes under that box is not
+    redrawn. A mote behind a window costs nothing.
+  * `stage_clip_open` / `plat_clip_list`: a layer that is cut to several pieces is drawn once through all of them, not
+    once a piece. A piece used to cost 1 to 2 ms whatever its size, because the drawing code ran again for each.
+  * `StageLitter`: small things strewn over the finished frame (confetti). The pixels under them are kept and put back,
+    so no layer is redrawn for them.
+* **Exorcism.** The aura is a layer apart from the host's frame. The clue window, its glint, each name, the cursor and
+  the speech bubble are clippable layers. The confetti falls over the text now, not behind it (on every console).
+
+`plat_checker` and text honour `plat_clip` faster and exactly; `make -C gba test` runs `test-library-cook-speed`, and the
+floors in `exorcism_fps.txt` went up (true name 22 -> 28, cast out 17 -> 27, prayer 25 -> 27).
+EWRAM: 808 bytes free (16 fewer). Main stack: 6,192 bytes, as before.

@@ -324,6 +324,9 @@ counter 29.2 -> 29.5, serving 29.3 -> 29.8. The native stage on / off tests of b
 
 ### What is still missing, and what it would take
 
+(2026-12-26: the true name and the cast out below are done; see `docs/GBA.md` "Library, cooking result and exorcism at
+30". The aura, the names and the bubble are layers of their own, pieces are drawn in one pass, the confetti is litter.)
+
 - **Prayer, 27.5 fps (33.1 ms; 19 of 111 frames at 50 ms).** The lane is redrawn on every tick by design (the
   prompts move): 6 ms, plus the stage's work 4 ms and the aura's rebuild on pulse changes. 30 would take the lane
   split into a kept ribbon and a few moving prompts, each with its own boxes (the stage keeps one box per layer, so

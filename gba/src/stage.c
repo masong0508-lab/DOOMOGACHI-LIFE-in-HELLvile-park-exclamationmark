@@ -216,16 +216,26 @@ int plat_stage_stamp(int id, uint32_t key, int x, int y)
  * canvas.c, video.c) and is cut to this box, which lives in stage_box (nothing is tracked before
  * plat_stage_end). The box is already inside the screen. */
 void plat_rect_m4(int x, int y, int w, int h, uint8_t color) IWRAM_CALL;
+/* the boxes in force: stage_box alone (plat_clip) or a layer's pieces (plat_clip_list), disjoint */
+const int16_t (*stage_clips)[4];
+int16_t stage_nclips;
 /* plat_rect inside plat_clip: plat_rect's gba_nodraw != 0 path (video_loops.s) jumps here with the call's
  * own arguments. ARM in the room group, which plat_clip loads (so it is in the slot for the whole clip) */
 STAGE_ARM void stage_clip_rect(int x, int y, int w, int h, uint8_t color)
 {
-    int x1 = x + w, y1 = y + h;
-    if (x < stage_box[0]) x = stage_box[0];
-    if (y < stage_box[1]) y = stage_box[1];
-    if (x1 > stage_box[2]) x1 = stage_box[2];
-    if (y1 > stage_box[3]) y1 = stage_box[3];
-    if (x < x1 && y < y1) plat_rect_m4(x, y, x1 - x, y1 - y, color);
+    int xe = x + w, ye = y + h, n = stage_nclips;
+    const int16_t (*b)[4] = stage_clips;
+    for (; n > 0; n--, b++) {
+        int x0 = (*b)[0], y0, x1 = (*b)[2], y1;
+        if (x0 >= xe || x1 <= x) continue;
+        y0 = (*b)[1]; y1 = (*b)[3];
+        if (y0 >= ye || y1 <= y) continue;
+        if (x0 < x) x0 = x;
+        if (y0 < y) y0 = y;
+        if (x1 > xe) x1 = xe;
+        if (y1 > ye) y1 = ye;
+        plat_rect_m4(x0, y0, x1 - x0, y1 - y0, color);
+    }
 }
 
 void plat_clip(int x0, int y0, int x1, int y1)
@@ -238,11 +248,38 @@ void plat_clip(int x0, int y0, int x1, int y1)
     stage_box[3] = (int16_t)(y1 > SCREEN_H ? SCREEN_H : y1);
     if (gba_nodraw != GBA_NODRAW_CLIP) stage_box[4] = (int16_t)gba_nodraw;    /* (a layer's next piece resets the box) */
     gba_nodraw = GBA_NODRAW_CLIP;
+    stage_clips = (const int16_t (*)[4])(const void *)stage_box;
+    stage_nclips = 1;
+}
+
+int plat_clip_list(const int16_t (*r)[4], int n)
+{
+    if (!frame_stage || gba_nodraw == 1) return 1;       /* (as plat_clip: nothing to cut) */
+    plat_clip(0, 0, SCREEN_W, SCREEN_H);
+    stage_clips = r;                                     /* (the stage's pieces lie inside the screen) */
+    stage_nclips = (int16_t)n;
+    return 1;
 }
 
 void plat_clip_end(void)
 {
     if (gba_nodraw == GBA_NODRAW_CLIP) gba_nodraw = stage_box[4];
+}
+
+/* a few pixels of the page out and back (backdrop.h: the litter's boxes, 2 or 3 pixels wide) */
+int plat_page_box(int x, int y, int w, int h, uint8_t *pix, int put)
+{
+    volatile uint16_t *d = (volatile uint16_t *)gba_back + y * (SCREEN_W / 2);
+    int i;
+    if (!frame_stage || gba_nodraw == 1) return 0;
+    for (; h > 0; h--, d += SCREEN_W / 2)
+        for (i = x; i < x + w; i++) {
+            volatile uint16_t *p = d + (i >> 1);
+            if (!put) *pix++ = (uint8_t)(i & 1 ? *p >> 8 : *p);
+            else if (i & 1) *p = (uint16_t)((*p & 0x00FF) | *pix++ << 8);
+            else *p = (uint16_t)((*p & 0xFF00) | *pix++);
+        }
+    return 1;
 }
 
 void plat_stage_end(void)

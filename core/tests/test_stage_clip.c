@@ -41,6 +41,7 @@ static void call(int kind, int x, int y, int w, int h, const DoomoImage *img, in
     case 2: plat_image(x, y, img, 1, 0, 0); break;
     case 3: plat_image(x, y, img, 1, IMG_SHADOW, 0); break;
     case 5: plat_text(x, y, "Holy water\nPray 90%", (uint8_t)c); break;
+    case 7: plat_checker(x, y, w, h, (uint8_t)c); break;
     case 6: plat_text_outline(x, y, "Name: Nox", (uint8_t)c, (uint8_t)(c ^ 0x55)); break;
     default: plat_image(x, y, img, 1, IMG_SILHOUETTE, (uint8_t)c); break;
     }
@@ -58,7 +59,7 @@ TEST(clip_draws_exactly_the_unclipped_pixels_inside_the_box)
     for (i = 0; i < (int)sizeof(pix); i++) pix[i] = (uint8_t)(rnd(3) ? 1 + rnd(200) : 0);   /* holes */
     img.w = 20; img.h = 14; img.pix = pix; img.uid = doomo_image_new_uid();
     for (n = 0; n < 400 && !bad; n++) {
-        int kind = rnd(7), x = rnd(260) - 20, y = rnd(180) - 20, w = 1 + rnd(50), h = 1 + rnd(40);
+        int kind = rnd(8), x = rnd(260) - 20, y = rnd(180) - 20, w = 1 + rnd(50), h = 1 + rnd(40);
         int bx = rnd(240), by = rnd(160), bw = 1 + rnd(120), bh = 1 + rnd(90), c = 1 + rnd(200);
         int x0 = bx, y0 = by, x1 = DOOMO_MIN(bx + bw, nat_w), y1 = DOOMO_MIN(by + bh, nat_h);
         noise();

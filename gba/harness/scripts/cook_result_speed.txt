@@ -1,0 +1,29 @@
+# The cooking result card at 30 (docs/GBA.md "Library, cooking result and exorcism at 30"): the turning rays reached
+# under the PERFECT ring and had it and the speech bubble redrawn on every frame.
+wait 40
+expect-log doomo: init
+sync on 61
+
+seed 1
+scene COOKING 864
+wait 92
+fps start
+wait 130
+expect-fps 28 cook: chop
+expect-gap 34
+shot cook_chop
+wait 50
+fps start
+wait 130
+expect-fps 28 cook: stir
+shot cook_stir
+wait 90
+fps start
+wait 130
+expect-fps 28 cook: fry
+expect-gap 34
+shot cook_fry
+wait 100
+fps start
+wait 90
+expect-fps 28 cook: result card

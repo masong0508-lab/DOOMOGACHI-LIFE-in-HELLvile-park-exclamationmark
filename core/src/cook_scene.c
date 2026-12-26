@@ -625,7 +625,8 @@ static void cook_update(void)
  * (the picture holds it); test_cook_kept plays every screen with the stage on and off and
  * compares every frame. */
 enum { KS_COOKING = 1, KS_RESULT, KS_COUNTER, KS_BOOK };
-enum { KV_COUNTER = 0, KV_BOOK = 1, KV_BOOK_NIGHT = 2 };   /* the pictures: the counter at counter_y(), the book */
+enum { KV_COUNTER = 0, KV_BOOK = 1, KV_BOOK_NIGHT = 2,     /* the pictures: the counter at counter_y(), the book */
+       KV_GRADE = 8 };                                     /* + a grade: the result's ring, a stamp */
 
 /* the book's Granny: where and how big */
 static void book_granny(int *gx, int *gy, int *s)
@@ -1500,10 +1501,21 @@ static void draw_cooking(void)
 }
 
 
+/* The ring of the grade: a stamp where the platform keeps one (kitchen_pic), once it has popped to its size and while the
+ * word is the one in the stamp. */
+static void grade_ring(int cx, int cy, int grade, int t)
+{
+#if COOK_KEPT
+    const char *s = cook_grade_names[DOOMO_CLAMP(grade, 0, 4)];
+    if (t > 1 && !fc_big() && lang_tr(s) == s && plat_stage_stamp(DOOMO_BACKDROP_KITCHEN, KV_GRADE + (uint32_t)grade, cx, cy)) return;
+#endif
+    fc_grade_ring(cx, cy, grade, t);
+}
+
 static void draw_result(void)
 {
     enum { LR_WINDOW, LR_GRANNY, LR_LOGO, LR_TITLE, LR_MONEY, LR_PLATE, LR_STAMP, LR_TEXT, LR_BUBBLE, LR_FX = LR_BUBBLE + 2,
-           LR_BUTTONS, LR_HINT };
+           LR_BUTTONS, LR_HINT, LR_SPARK_L = LR_HINT + 1, LR_SPARK_R };
     int t = K.t, w = W(), h = H(), big = fc_big(), cx = w * 64 / 100, cy = h * 47 / 100;
     int it = cook_result_item(K.recipe, K.grade), b[4] = { 0, 0, 0, 0 };
     char buf[48];
@@ -1540,13 +1552,26 @@ static void draw_result(void)
     if (t > 14) {
         int sy = cy - (big ? 54 : 40), sc = big ? 3 : 2;
         int r = ui_text_big_width(cook_grade_names[DOOMO_CLAMP(K.grade, 0, 4)], sc) / 2 + 8;
-        uint32_t key = (uint32_t)DOOMO_MIN(t - 14, 12) | (uint32_t)K.grade << 4;
-        if (K.grade == GRADE_PERFECT)
-            key |= (uint32_t)ui_sparkle_size(((t - 14) / 2) & 15) << 8 | (uint32_t)ui_sparkle_size(((t - 14) / 2 + 7) & 15) << 12;
-        /* the ring (r + 2 wide, 9 sc / 2 + 4 tall), PERFECT's star above and sparkles beside it */
-        b[0] = cx - r - (K.grade == GRADE_PERFECT ? 6 : 3); b[2] = 2 * (cx - b[0]) + 1;
+        /* the ring (r + 2 wide, 9 sc / 2 + 4 tall) and PERFECT's star above; its sparkles are layers of their own.
+         * The turning rays reach under the ring's foot, so it is drawn every frame: from its stamp once it has popped.
+         * The ring ends where the speech bubble starts, which then stays as it is. */
+        b[0] = cx - r - 2; b[2] = 2 * r + 5;
         b[1] = sy - 9 * sc / 2 - (K.grade == GRADE_PERFECT ? 11 : 4); b[3] = sy + 9 * sc / 2 + 7 - b[1];
-        if (L(LR_STAMP, b, key)) fc_grade_stamp(cx, sy, K.grade, t - 14);
+        if (L(LR_STAMP, b, (uint32_t)DOOMO_MIN(t - 14, 12) | (uint32_t)K.grade << 4)) grade_ring(cx, sy, K.grade, t - 14);
+        if (K.grade == GRADE_PERFECT)
+            for (k = 0; k < 2; k++) {
+                int x = k ? cx + r : cx - r, y = k ? sy + 4 : sy - 6, x0 = DOOMO_MAX(x - 3, cx - r - 2);
+                b[0] = x0; b[1] = y - 3; b[2] = x + 4 - x0; b[3] = 7;
+                if (L(LR_SPARK_L + k, b, (uint32_t)ui_sparkle_size(((t - 14) / 2 + (k ? 7 : 0)) & 15))) {
+#if COOK_KEPT
+                    if (!k && K.lpass) plat_clip(b[0], b[1], b[0] + b[2], b[1] + b[3]);     /* (off the kept bubble) */
+#endif
+                    fc_grade_sparkle(cx, sy, t - 14, k);
+#if COOK_KEPT
+                    if (!k && K.lpass) plat_clip_end();
+#endif
+                }
+            }
     }
     doomo_snprintf(buf, sizeof(buf), "+%d %s", K.portions, doomo_items[it].name);
     {
@@ -1726,6 +1751,13 @@ static void draw_counter(void)
  * screens) */
 static void kitchen_pic(uint32_t key)
 {
+    if (key > KV_GRADE) {               /* always the English word: grade_ring asks for no other */
+        uint8_t lang = doomo_town.opt[OPT_LANGUAGE];
+        doomo_town.opt[OPT_LANGUAGE] = LANG_EN;
+        fc_grade_ring(plat_screen_w() / 2, plat_screen_h() / 2, (int)(key - KV_GRADE), 100);
+        doomo_town.opt[OPT_LANGUAGE] = lang;
+        return;
+    }
     kitchen_back_still();
     if (key == KV_BOOK || key == KV_BOOK_NIGHT) {
         /* the book's: the window too (the cover hides its moving parts but the twinkle), the
@@ -1743,10 +1775,20 @@ static void kitchen_pic(uint32_t key)
 
 static int kitchen_pic_keys(uint32_t *out, int cap)
 {
-    if (cap >= 3) { out[0] = KV_COUNTER; out[1] = KV_BOOK; out[2] = KV_BOOK_NIGHT; }
-    return 3;
+    int g;
+    if (cap < 7) return 7;
+    out[0] = KV_COUNTER; out[1] = KV_BOOK; out[2] = KV_BOOK_NIGHT;
+    for (g = GRADE_BURNT; g <= GRADE_PERFECT; g++) out[2 + g] = (uint32_t)(KV_GRADE + g);
+    return 7;
 }
-const DoomoBackdrop cook_backdrop_family = { .id = DOOMO_BACKDROP_KITCHEN, .draw = kitchen_pic, .keys = kitchen_pic_keys };
+static int kitchen_pic_part(uint32_t key, int16_t out[2])
+{
+    out[0] = (int16_t)(plat_screen_w() / 2);
+    out[1] = (int16_t)(plat_screen_h() / 2);
+    return key > KV_GRADE ? BACKDROP_STAMP : BACKDROP_WHOLE;
+}
+const DoomoBackdrop cook_backdrop_family = { .id = DOOMO_BACKDROP_KITCHEN, .draw = kitchen_pic, .keys = kitchen_pic_keys,
+                                             .part = kitchen_pic_part };
 
 /* a screen drawn as layers over its kept picture: 1 when done that way */
 static int kept_draw(void (*screen)(void), int scr, uint32_t pic)

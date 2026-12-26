@@ -22,7 +22,8 @@ enum { DOOMO_BACKDROP_EXO_CHURCH = 1,
        DOOMO_BACKDROP_MG_STAMP = 3,        /* (S2-4b) the Fun Fair's stamps: small pictures of its actors */
        DOOMO_BACKDROP_KITCHEN = 4,         /* (S2-4c) the kitchen's wall, jars and counter (cook_scene.c) */
        DOOMO_BACKDROP_CONCERT = 5,         /* (G2-CO) the concert stage's still parts (concert_gfx.c) */
-       DOOMO_BACKDROP_FISH = 6 };          /* the Fishdex's small fish, stamps (fish_gfx.c) */
+       DOOMO_BACKDROP_FISH = 6,            /* the Fishdex's small fish, stamps (fish_gfx.c) */
+       DOOMO_BACKDROP_LIBRARY = 7 };       /* the library lobby's books and little shelves, stamps (lib_common.c) */
 
 /* (S2-4b) what a key's picture holds (DoomoBackdrop.part; NULL: every key is BACKDROP_WHOLE):
  *   BACKDROP_WHOLE  the whole screen
@@ -77,6 +78,33 @@ void stage_end(void);
 void stage_layer_clip(int i, int x, int y, int w, int h, uint32_t key);
 int  stage_clip_n(int i);
 void stage_clip_get(int i, int k, int16_t r[4]);
+/* The same with as few draws as the platform allows (one, where it has plat_clip_list):
+ *     n = stage_clip_open(i);                        0: draw it once, as usual
+ *     if (n == 0) draw(); else { for (k < n) { stage_clip_pass(k, n); draw(); } stage_clip_close(); }
+ * Inside draw(), stage_clip_wants(x0, y0, x1, y1) is 0 when no piece in force touches the box (skip what lies there). */
+int  stage_clip_open(int i);
+void stage_clip_pass(int k, int n);
+void stage_clip_close(void);
+int  stage_clip_wants(int x0, int y0, int x1, int y1);
+/* Layer i paints every pixel of this box opaque (call it after declaring the layer; a few boxes a frame, more are
+ * ignored). While layer i stays as it is, what a clippable layer below it changes under the box is not dirty: a mote
+ * that floats behind a window no longer redraws the window. The box must follow from the layer's box and key. */
+void stage_solid(int i, int x, int y, int w, int h);
+/* Small things strewn over a finished frame (confetti). They are drawn after every layer and before stage_end, each
+ * with stage_litter_add(l, x, y, w, h) called first with the box it draws in: the pixels under it are kept, and
+ * stage_litter_undo(l), called between stage_begin and stage_resolve, puts back those of the frame this buffer holds.
+ * So they cost no layer a redraw. The caller owns the StageLitter (zeroed; zero it again on a scene enter). Without a
+ * platform that keeps the backdrop, or without plat_page_box, both do nothing and a full frame is drawn as usual. */
+#define LITTER_BOXES 40
+#define LITTER_PIX   520
+typedef struct StageLitter {
+    uint32_t serial;                  /* the frame it lies on (0: none) */
+    int16_t n, used;
+    struct { int16_t x, y; uint8_t w, h; } b[LITTER_BOXES];
+    uint8_t pix[LITTER_PIX];
+} StageLitter;
+void stage_litter_undo(StageLitter l[2]);
+int  stage_litter_add(StageLitter l[2], int x, int y, int w, int h);       /* 0: no room: do not draw it */
 /* The stage's memory, stage_mem_bytes() long (~1.1 KB): the caller binds a block it owns (the
  * exorcism binds its scene scratch, and binds it again when another scene took the scratch);
  * binding forgets every record. Unbound (NULL), stage_begin always returns 0. */

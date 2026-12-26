@@ -194,7 +194,7 @@ static int clip(int *x, int *y, int *w, int *h)
 /* nat_px inside the plat_clip box (the lines, text, checkers and images below) */
 static void nat_cpx(int x, int y, uint8_t c)
 {
-    if (nat_clip_on && (x < nat_clipbox[0] || x >= nat_clipbox[2] || y < nat_clipbox[1] || y >= nat_clipbox[3])) return;
+    if (nat_clip_on && !nat_in_clip(x, y)) return;
     nat_px(x, y, c);
 }
 
@@ -204,7 +204,11 @@ void plat_rect(int x, int y, int w, int h, uint8_t color)
     int j, op = w > 0 && h > 0;
     if (op) nat_panel_op(NP_RECT, x, y, x + w, y + h);
     if (clip(&x, &y, &w, &h))
-        for (j = 0; j < h; j++) memset(&nat_fb[(y + j) * nat_w + x], color, (size_t)w);
+        for (j = 0; j < h; j++) {
+            int i;
+            if (!nat_clip_on) memset(&nat_fb[(y + j) * nat_w + x], color, (size_t)w);
+            else for (i = 0; i < w; i++) nat_cpx(x + i, y + j, color);
+        }
     if (op) nat_panel_op_end();
 }
 
@@ -217,7 +221,7 @@ static void nat_shade_px(int x, int y, int w, int h, int level)
     if (!clip(&x, &y, &w, &h)) return;
     for (j = 0; j < h; j++) {
         uint8_t *p = &nat_fb[(y + j) * nat_w + x];
-        for (i = 0; i < w; i++) p[i] = map[p[i]];
+        for (i = 0; i < w; i++) if (!nat_clip_on || nat_in_clip(x + i, y + j)) p[i] = map[p[i]];
     }
 }
 
@@ -289,7 +293,6 @@ void plat_checker(int x, int y, int w, int h, uint8_t color)
 {
     nat_calls[NC_CHECKER]++;
     int i, j;
-    nat_clip_viol += nat_clip_on;
     nat_panel_op(NP_OTHER, x, y, x + w, y + h);
     for (j = 0; j < h; j++)
         for (i = j & 1; i < w; i += 2) nat_cpx(x + i, y + j, color);
@@ -377,8 +380,7 @@ void plat_image(int x, int y, const DoomoImage *img, int scale, int flags,
                         for (a = 0; a < scale; a++) {
                             int qx = px + a, qy = py + b;
                             if ((unsigned)qx < (unsigned)nat_w && (unsigned)qy < (unsigned)nat_h &&
-                                (!nat_clip_on || (qx >= nat_clipbox[0] && qx < nat_clipbox[2] &&
-                                                  qy >= nat_clipbox[1] && qy < nat_clipbox[3])))
+                                (!nat_clip_on || nat_in_clip(qx, qy)))
                                 nat_fb[qy * nat_w + qx] = doomo_colormap[5][nat_fb[qy * nat_w + qx]];
                         }
                 }

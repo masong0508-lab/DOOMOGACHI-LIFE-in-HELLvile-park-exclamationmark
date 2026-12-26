@@ -49,14 +49,15 @@ const DoomoImage *exo_fuzz_image(int expr);
 void exo_fuzz_draw(int cx, int foot_y, uint32_t t, const DoomoImage *img);
 /* The host's framed portrait centred at (cx, cy); shake 0..6 px;
  * `img` may be NULL (empty "?" frame). Returns the frame's outer w/h. */
+enum { HOST_AURA = 1, HOST_FRAME = 2 };               /* the parts of the host's picture */
 void exo_host_frame(int cx, int cy, const DoomoImage *img, int scale, int shake,
-                    int dread, uint32_t t, int *out_w, int *out_h);
+                    int dread, uint32_t t, int *out_w, int *out_h, int part);
 /* A row of `total` candles, `lit` of them burning, centred at (cx, y). */
 void exo_candles(int cx, int y, int lit, int total, uint32_t t, int big);
 /* The darting vape demon at (x, y) (centre); flash = hit flash ticks. */
 void exo_demon(int x, int y, uint32_t t, int flash, int scale);
 /* Speech bubble with a tail pointing at (tx, ty). */
-void exo_bubble(int x, int y, int w, const char *text, int tx, int ty, int creepy);
+void exo_bubble(int x, int y, int w, const char *text, int tx, int ty, int creepy, int body_h, int body);   /* body_h: 6 + its lines * FONT_LINE */
 /* Lerped colour for this dread level (cached). */
 uint8_t exo_col(int which, int dread);
 enum { EC_WALL_HI, EC_WALL_LO, EC_STRIPE, EC_STONE_HI, EC_STONE, EC_STONE_LO,

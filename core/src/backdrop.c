@@ -36,7 +36,8 @@ extern const DoomoBackdrop mg_stamp_family;              /* (S2-4b) mg.c: the fa
 extern const DoomoBackdrop cook_backdrop_family;         /* (S2-4c) cook_scene.c: the kitchen */
 extern const DoomoBackdrop concert_backdrop_family;      /* (G2-CO) concert_gfx.c: the concert stage */
 extern const DoomoBackdrop fish_stamp_family;            /* fish_gfx.c: the Fishdex's fish */
-int backdrop_family_count(void) { return 6; }
+extern const DoomoBackdrop lib_stamp_family;             /* lib_common.c: the lobby's books */
+int backdrop_family_count(void) { return 7; }
 #else
 int backdrop_family_count(void) { return 1; }            /* (the PS1 never bakes) */
 #endif
@@ -49,6 +50,7 @@ const DoomoBackdrop *backdrop_family(int i)
     if (i == 3) return &cook_backdrop_family;
     if (i == 4) return &concert_backdrop_family;
     if (i == 5) return &fish_stamp_family;
+    if (i == 6) return &lib_stamp_family;
 #endif
     return i == 0 ? &exo_church_family : NULL;
 }
@@ -70,6 +72,7 @@ WEAK void plat_stage_restore_list(const int16_t *xywh, int n, int dx, int dy)
 #endif
 WEAK void plat_clip(int x0, int y0, int x1, int y1) { (void)x0; (void)y0; (void)x1; (void)y1; }
 WEAK void plat_clip_end(void) {}
+WEAK int plat_clip_list(const int16_t (*r)[4], int n) { (void)r; (void)n; return 0; }
 
 /* ---- the stage ------------------------------------------------------------------------ */
 typedef struct { int16_t x0, y0, x1, y1; uint32_t key; } SLayer;     /* box: [x0, x1) x [y0, y1) */
@@ -83,14 +86,19 @@ typedef struct {
 
 #define DIRTY_MAX 40
 #define PIECE_MAX 48
+#define SOLID_MAX 14
 typedef struct {
     SRec rec[2];                  /* the last two frames drawn with the stage   */
     SRec cur;                     /* this frame                                 */
     PlatStageInfo info;
     int16_t d[DIRTY_MAX][4];      /* boxes put back                             */
     int16_t pc[PIECE_MAX][4];     /* the disjoint pieces the dirty set is cut into (what was restored) */
+    struct { int16_t b[4], layer; } solid[SOLID_MAX];     /* the opaque boxes of this frame's layers (stage_solid) */
+    int nsolid;
+    StageLitter *litter;          /* this frame's (stage_litter_add) */
     uint32_t clip_mask;           /* the layers to draw that are drawn through pieces (in the bound memory: no .bss) */
     int nd, npc;
+    int16_t run_a, run_b;         /* the pieces the layer being drawn is cut to now: pc[run_a .. run_b) (stage_clip_open) */
 } SMem;
 /* the bound memory (the caller's: the exorcism's scene scratch) and the per-frame state */
 static SMem *M;
@@ -130,6 +138,9 @@ int stage_begin(int id, uint32_t key, void (*draw)(uint32_t key))
     SS.cur.clip = 0;
     SS.clip_mask = 0;
     SS.npc = 0;
+    SS.nsolid = 0;
+    SS.run_a = SS.run_b = 0;
+    SS.litter = NULL;
     SS.cur.bid = (int16_t)id;
     SS.cur.bkey = key;
     SS.cur.serial = 0;
@@ -166,6 +177,15 @@ static void layer_set(int i, int x, int y, int w, int h, uint32_t key, int clip)
 
 void stage_layer(int i, int x, int y, int w, int h, uint32_t key) { layer_set(i, x, y, w, h, key, 0); }
 void stage_layer_clip(int i, int x, int y, int w, int h, uint32_t key) { layer_set(i, x, y, w, h, key, 1); }
+
+void stage_solid(int i, int x, int y, int w, int h)
+{
+    int16_t *b;
+    if (!S.on || SS.nsolid >= SOLID_MAX || w <= 0 || h <= 0) return;
+    SS.solid[SS.nsolid].layer = (int16_t)i;
+    b = SS.solid[SS.nsolid++].b;
+    b[0] = (int16_t)x; b[1] = (int16_t)y; b[2] = (int16_t)(x + w); b[3] = (int16_t)(y + h);
+}
 
 static int empty(const SLayer *l) { return l->x0 >= l->x1 || l->y0 >= l->y1; }
 
@@ -255,6 +275,45 @@ static int build_pieces(int32_t *area)
     return np;
 }
 
+static int same_layer(const SLayer *a, const SLayer *b)
+{
+    return a->key == b->key && a->x0 == b->x0 && a->y0 == b->y0 && a->x1 == b->x1 && a->y1 == b->y1;
+}
+
+/* the dirty box of the changed clippable layer i, without what lies under a solid box of a layer above it that did not
+ * change (cut where the rest is still a box); 1 if something was cut off. A trimmed layer is not marked as drawn: if any
+ * of it is left, it lies on the dirty set and is drawn through the pieces like an unchanged clippable layer. */
+static int add_trimmed(int i, const SLayer *l)
+{
+    int k, x0 = l->x0, y0 = l->y0, x1 = l->x1, y1 = l->y1, cut = 0;
+    for (k = 0; k < SS.nsolid && x0 < x1 && y0 < y1; k++) {
+        const int16_t *b = SS.solid[k].b;
+        if (SS.solid[k].layer <= i || !hits(x0, y0, x1, y1, b)) continue;
+        if (b[0] <= x0 && b[2] >= x1) {
+            if (b[1] <= y0) { y0 = b[3]; cut = 1; }
+            else if (b[3] >= y1) { y1 = b[1]; cut = 1; }
+        } else if (b[1] <= y0 && b[3] >= y1) {
+            if (b[0] <= x0) { x0 = b[2]; cut = 1; }
+            else if (b[2] >= x1) { x1 = b[0]; cut = 1; }
+        }
+    }
+    /* a ring around a solid box that hides at least half of it (the host's aura): four strips */
+    for (k = 0; k < SS.nsolid && x0 < x1 && y0 < y1; k++) {
+        const int16_t *b = SS.solid[k].b;
+        int bx0, by0, bx1, by1;
+        if (SS.solid[k].layer <= i || !hits(x0, y0, x1, y1, b)) continue;
+        bx0 = DOOMO_MAX(b[0], x0); by0 = DOOMO_MAX(b[1], y0); bx1 = DOOMO_MIN(b[2], x1); by1 = DOOMO_MIN(b[3], y1);
+        if ((int32_t)(bx1 - bx0) * (by1 - by0) * 2 < (int32_t)(x1 - x0) * (y1 - y0)) continue;
+        add_dirty(x0, y0, x1, by0);
+        add_dirty(x0, by1, x1, y1);
+        add_dirty(x0, by0, bx0, by1);
+        add_dirty(bx1, by0, x1, by1);
+        return 1;
+    }
+    add_dirty(x0, y0, x1, y1);
+    return cut;
+}
+
 static const SRec *held_record(void)
 {
     int i;
@@ -295,12 +354,22 @@ void stage_resolve(void)
     n = DOOMO_MAX(SS.cur.n, old->n);
     S.draw_mask = 0;
     SS.clip_mask = 0;
+    for (i = np = 0; i < SS.nsolid; i++) {           /* only the layers that did not change hide anything (add_trimmed) */
+        int s = SS.solid[i].layer;
+        if (s < old->n && s < SS.cur.n && same_layer(&old->l[s], &SS.cur.l[s])) SS.solid[np++] = SS.solid[i];
+    }
+    SS.nsolid = np;
     add_dirty(SS.info.dx0, SS.info.dy0, SS.info.dx1, SS.info.dy1);
     for (i = 0; i < n; i++) {
         static const SLayer none = { 0, 0, 0, 0, 0 };
         const SLayer *a = i < old->n ? &old->l[i] : &none, *b = i < SS.cur.n ? &SS.cur.l[i] : &none;
-        if (a->key == b->key && a->x0 == b->x0 && a->y0 == b->y0 && a->x1 == b->x1 && a->y1 == b->y1)
+        if (same_layer(a, b)) continue;
+        if (SS.nsolid && i < SS.cur.n && ((SS.cur.clip >> i) & 1u)) {
+            int cut = !empty(a) && add_trimmed(i, a);
+            if (!empty(b)) cut |= add_trimmed(i, b);
+            if (!cut) S.draw_mask |= 1u << i;
             continue;
+        }
         if (i < SS.cur.n) S.draw_mask |= 1u << i;
         if (!empty(a)) add_dirty(a->x0, a->y0, a->x1, a->y1);
         if (!empty(b)) add_dirty(b->x0, b->y0, b->x1, b->y1);
@@ -380,6 +449,94 @@ void stage_clip_get(int i, int k, int16_t r[4])
         r[2] = (int16_t)DOOMO_MIN(p[2], b->x1); r[3] = (int16_t)DOOMO_MIN(p[3], b->y1);
         return;
     }
+}
+
+/* ---- litter (backdrop.h) ---------------------------------------------------------------- */
+WEAK int plat_page_box(int x, int y, int w, int h, uint8_t *pix, int put)
+{
+    (void)x; (void)y; (void)w; (void)h; (void)pix; (void)put;
+    return 0;
+}
+
+void stage_litter_undo(StageLitter l[2])
+{
+    int i, k, at;
+    if (!S.on || !SS.info.held) return;
+    for (i = 0; i < 2; i++) {
+        if (l[i].serial != SS.info.held) continue;
+        for (k = l[i].n - 1, at = l[i].used; k >= 0; k--) {                /* (backwards: two may overlap) */
+            at -= l[i].b[k].w * l[i].b[k].h;
+            plat_page_box(l[i].b[k].x, l[i].b[k].y, l[i].b[k].w, l[i].b[k].h, l[i].pix + at, 1);
+        }
+    }
+}
+
+int stage_litter_add(StageLitter l[2], int x, int y, int w, int h)
+{
+    StageLitter *c;
+    int x1 = DOOMO_MIN(x + w, plat_screen_w()), y1 = DOOMO_MIN(y + h, plat_screen_h());
+    if (!S.on) return 1;                       /* (a full frame is drawn every time) */
+    x = DOOMO_MAX(x, 0); y = DOOMO_MAX(y, 0);
+    if (x >= x1 || y >= y1) return 0;
+    w = x1 - x; h = y1 - y;
+    c = SS.litter;
+    if (!c) {
+        c = SS.litter = l[0].serial <= l[1].serial ? &l[0] : &l[1];        /* the older */
+        c->serial = SS.cur.serial;
+        c->n = c->used = 0;
+    }
+    if (c->n >= LITTER_BOXES || c->used + w * h > LITTER_PIX) return 0;
+    if (!plat_page_box(x, y, w, h, c->pix + c->used, 0)) return 0;
+    c->b[c->n].x = (int16_t)x; c->b[c->n].y = (int16_t)y;
+    c->b[c->n].w = (uint8_t)w; c->b[c->n].h = (uint8_t)h;
+    c->n++;
+    c->used = (int16_t)(c->used + w * h);
+    return 1;
+}
+
+/* the pieces of layer i go to the front of the list (they are disjoint: their order says nothing) */
+int stage_clip_open(int i)
+{
+    const SLayer *b;
+    int k, n = stage_clip_n(i), at = 0;
+    if (n <= 0) return 0;
+    b = &SS.cur.l[i];
+    for (k = 0; k < SS.npc; k++) {
+        if (!hits(b->x0, b->y0, b->x1, b->y1, SS.pc[k])) continue;
+        if (k != at) {
+            int16_t t[4];
+            memcpy(t, SS.pc[at], sizeof(t));
+            memcpy(SS.pc[at], SS.pc[k], sizeof(t));
+            memcpy(SS.pc[k], t, sizeof(t));
+        }
+        at++;
+    }
+    SS.run_a = 0;
+    SS.run_b = (int16_t)at;
+    return plat_clip_list((const int16_t (*)[4])SS.pc, at) ? 1 : at;
+}
+
+void stage_clip_pass(int k, int n)
+{
+    if (n == 1 && SS.run_b > 1) return;              /* (one pass through the whole list) */
+    SS.run_a = (int16_t)k;
+    SS.run_b = (int16_t)(k + 1);
+    plat_clip(SS.pc[k][0], SS.pc[k][1], SS.pc[k][2], SS.pc[k][3]);
+}
+
+void stage_clip_close(void)
+{
+    if (M) SS.run_a = SS.run_b = 0;
+    plat_clip_end();
+}
+
+int stage_clip_wants(int x0, int y0, int x1, int y1)
+{
+    int k;
+    if (!S.on || SS.run_a >= SS.run_b) return 1;
+    for (k = SS.run_a; k < SS.run_b; k++)
+        if (hits(x0, y0, x1, y1, SS.pc[k])) return 1;
+    return 0;
 }
 
 void stage_end(void)

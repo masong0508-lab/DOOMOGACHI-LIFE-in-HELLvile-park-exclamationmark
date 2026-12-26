@@ -20,7 +20,7 @@ scene EXORCISM -1
 wait 40
 fps start
 wait 90
-expect-fps 27 exorcism intro (dialogue)
+expect-fps 28 exorcism intro (dialogue)
 shot exo_intro
 vhash-seq 20 exorcism intro
 press A
@@ -48,7 +48,7 @@ press A
 wait 50
 fps start
 wait 120
-expect-fps 25 exorcism prayer
+expect-fps 27 exorcism prayer
 shot exo_prayer
 vhash-seq 20 exorcism prayer
 wait 220
@@ -93,7 +93,7 @@ press B
 wait 20
 fps start
 wait 60
-expect-fps 22 exorcism true name
+expect-fps 28 exorcism true name
 shot exo_name
 vhash-seq 10 exorcism true name
 press A
@@ -199,7 +199,7 @@ fps exorcism verdict (seed 2)
 wait 20
 fps start
 wait 90
-expect-fps 17 exorcism result (cast out)
+expect-fps 27 exorcism result (cast out)
 shot exo_result_cast_out
 vhash-seq 20 exorcism result (cast out)
 press A

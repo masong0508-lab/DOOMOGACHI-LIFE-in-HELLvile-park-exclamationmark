@@ -649,7 +649,7 @@ void exo_shade_hole(int x, int y, int w, int h, int level, int hx0, int hy0, int
 }
 
 void exo_host_frame(int cx, int cy, const DoomoImage *img, int scale, int shake,
-                    int dread, uint32_t t, int *out_w, int *out_h)
+                    int dread, uint32_t t, int *out_w, int *out_h, int part)
 {
     int iw = (img ? img->w : PORTRAIT_W) * scale, ih = (img ? img->h : PORTRAIT_H) * scale;
     int w = iw + 10, h = ih + 10, x, y, dx = 0, dy = 0;
@@ -662,7 +662,7 @@ void exo_host_frame(int cx, int cy, const DoomoImage *img, int scale, int shake,
     y = cy - h / 2 + dy;
     /* a breathing purple aura when the demon stirs (under the frame: its middle is the
      * frame's, whose outer round rect fills every row of [y + 4, y + h - 4) edge to edge) */
-    if (dread > 3) {
+    if (dread > 3 && (part & HOST_AURA)) {
         int pulse = ui_wave((int)t, 24, 2);
 #if HOST_HOLES
         /* (G2-EX) the list of rects it draws, made once for a frame size, pulse and colour (the aura is 8 or so
@@ -699,6 +699,9 @@ void exo_host_frame(int cx, int cy, const DoomoImage *img, int scale, int shake,
     }
 #if HOST_HOLES
 aura_done:
+#endif
+    if (!(part & HOST_FRAME)) return;
+#if HOST_HOLES
     /* the drop shadow (x + 3, y + 3, w, h): only the band the frame does not paint over (the
      * right 7 columns and the bottom 7 rows of it hold every pixel its round corners leave) */
     plat_shade_rect(x + w - 4, y + 3, 7, h, 10);
@@ -774,9 +777,9 @@ void exo_demon(int x, int y, uint32_t t, int flash, int scale)
 }
 
 /* ---------------------------------------------------------------------- */
-void exo_bubble(int x, int y, int w, const char *text, int tx, int ty, int creepy)
+void exo_bubble(int x, int y, int w, const char *text, int tx, int ty, int creepy, int body_h, int body)
 {
-    int lines = ui_text_wrap(0, 0, w - 8, text, 0, 0), h = lines * FONT_LINE + 6, i;
+    int h = body_h, i;
     uint8_t fill = creepy ? PAL_RAMP(RAMP_VAPE, 1) : PAL_WHITE;
     uint8_t edge = creepy ? PAL_UI_RED : PAL_UI_PINK_D;
     int bx = DOOMO_CLAMP(x, 2, plat_screen_w() - w - 2);
@@ -789,6 +792,7 @@ void exo_bubble(int x, int y, int w, const char *text, int tx, int ty, int creep
         int px = tx + (bx + w / 2 - tx) * i / 6, py = ty + (y + h - ty) * i / 6;
         plat_rect(px, py, 1, 1, fill);
     }
+    if (!body) return;                              /* (a clipped piece that only holds some of the tail) */
     ui_round_rect(bx - 1, y - 1, w + 2, h + 2, 4, edge);
     ui_round_rect(bx, y, w, h, 3, fill);
     ui_text_wrap(bx + 4, y + 3, w - 8, text, creepy ? PAL_UI_RED : PAL_RAMP(RAMP_PASTEL_PINK, 0), 1);

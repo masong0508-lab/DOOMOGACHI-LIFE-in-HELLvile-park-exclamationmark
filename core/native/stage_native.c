@@ -47,9 +47,30 @@ static int16_t trk[4];
 
 /* (G2-EX) plat_clip: every rect, shade and (scale 1, unflipped) image in plat_native.c honours the box */
 int nat_clip_on, nat_clipbox[4], nat_clip_viol;
+/* the boxes in force: nat_clips[0..nat_nclips); nat_clipbox holds them all (their bounding box) */
+int nat_nclips, nat_clips[64][4];
+int nat_in_clip(int x, int y)
+{
+    int k;
+    for (k = 0; k < nat_nclips; k++)
+        if (x >= nat_clips[k][0] && x < nat_clips[k][2] && y >= nat_clips[k][1] && y < nat_clips[k][3]) return 1;
+    return 0;
+}
+int plat_clip_list(const int16_t (*r)[4], int n)
+{
+    int k, i;
+    if (n > 64) return 0;
+    for (k = 0; k < n; k++) for (i = 0; i < 4; i++) nat_clips[k][i] = r[k][i];
+    nat_nclips = n;
+    nat_clipbox[0] = 0; nat_clipbox[1] = 0; nat_clipbox[2] = nat_w; nat_clipbox[3] = nat_h;
+    nat_clip_on = 1;
+    return 1;
+}
 void plat_clip(int x0, int y0, int x1, int y1)
 {
     nat_clipbox[0] = x0; nat_clipbox[1] = y0; nat_clipbox[2] = x1; nat_clipbox[3] = y1;
+    for (nat_nclips = 0; nat_nclips < 4; nat_nclips++) nat_clips[0][nat_nclips] = nat_clipbox[nat_nclips];
+    nat_nclips = 1;
     nat_clip_on = 1;
 }
 void plat_clip_end(void) { nat_clip_on = 0; }
@@ -180,6 +201,16 @@ void plat_stage_end(void)
     tracking = 1;
     trk[0] = trk[1] = 0x7FFF;
     trk[2] = trk[3] = -0x7FFF;
+}
+
+int plat_page_box(int x, int y, int w, int h, uint8_t *pix, int put)
+{
+    int j;
+    if (!frame_stage) return 0;
+    for (j = 0; j < h; j++, pix += w)
+        if (put) memcpy(&nat_fb[(y + j) * nat_w + x], pix, (size_t)w);
+        else memcpy(pix, &nat_fb[(y + j) * nat_w + x], (size_t)w);
+    return 1;
 }
 
 /* nat_panel_op: every 2D call's box (exclusive, unclipped) */
