@@ -9,12 +9,21 @@
  * flap, blinking, bubbles, flames, sparkles). */
 #include "fishcook_int.h"
 #include "doomo/playas.h"
+#include "doomo/backdrop.h"
+#include "doomo/plat_ext.h"
 
 static uint8_t g_sil;               /* silhouette colour, 0 = normal      */
 static int     g_dir;               /* +1 faces right, -1 left            */
 static int     g_cx;                /* mirror axis                        */
 static int     g_lod;               /* 1 = small: fewer spans (grids, lists) */
 static uint8_t g_icon;              /* FDRAW_ICON: nothing outside the body  */
+
+/* The small fish as stamps (backdrop.h DOOMO_BACKDROP_FISH; the Fishdex draws eighteen a frame): what fish_draw
+ * paints is split into the STILL part (the fish in its pose: a few poses a species, a stamp each) and the LIVE part
+ * (what moves on its own clock over it: flames, smoke, bubbles, glow, halo, wings, whiskers, the chain). */
+enum { FP_STILL = 1, FP_LIVE = 2, FP_ALL = 3 };
+#define FF_LIVE (FF_WHISKERS | FF_HALO | FF_WINGS | FF_FLAMES | FF_VAPE | FF_BUBBLE | FF_CHAIN | FF_GLOW)
+static uint8_t g_part = FP_ALL;
 
 static uint8_t C(uint8_t c) { return g_sil ? g_sil : c; }
 static uint8_t dk(uint8_t c) { return ui_darker(c); }
@@ -324,6 +333,8 @@ static void extras(const FishInfo *f, int bdx, int cy, int rx, int ry, int r, in
     int k;
     if (g_sil) return;
     if (g_icon) e &= (uint16_t)~(FF_VAPE | FF_BUBBLE | FF_CHAIN | FF_GLOW);
+    if (!(g_part & FP_LIVE)) e &= (uint16_t)~FF_LIVE;
+    if (!(g_part & FP_STILL)) e &= FF_LIVE | FF_CROWN;
     if ((e & FF_BLUSH) && !g_lod) {
         int x = fx_(headx - 1), y = cy + ry / 5 + 2;
         plat_checker(x - DOOMO_MAX(1, r / 9), y, DOOMO_MAX(2, r / 5), 2, PAL_PAINT(PAINT_ROSE, 2));
@@ -347,15 +358,17 @@ static void extras(const FishInfo *f, int bdx, int cy, int rx, int ry, int r, in
     }
     if (e & FF_CROWN) {
         int x = fx_(bdx + rx / 6), w = DOOMO_MAX(4, r / 3), y = cy - ry - 3;
-        plat_rect(x - w, y, 2 * w + 1, 3, PAL_UI_GOLD);
-        plat_rect(x - w, y + 2, 2 * w + 1, 1, dk(PAL_UI_GOLD));
-        for (k = -1; k <= 1; k++) {
-            int px = x + k * w, ph = 3 + (k == 0) * 2;
-            plat_rect(px - 1, y - ph, 3, ph, PAL_UI_GOLD);
-            plat_rect(px, y - ph - 1, 1, 1, lt(PAL_UI_GOLD));
+        if (g_part & FP_STILL) {
+            plat_rect(x - w, y, 2 * w + 1, 3, PAL_UI_GOLD);
+            plat_rect(x - w, y + 2, 2 * w + 1, 1, dk(PAL_UI_GOLD));
+            for (k = -1; k <= 1; k++) {
+                int px = x + k * w, ph = 3 + (k == 0) * 2;
+                plat_rect(px - 1, y - ph, 3, ph, PAL_UI_GOLD);
+                plat_rect(px, y - ph - 1, 1, 1, lt(PAL_UI_GOLD));
+            }
+            plat_rect(x - 1, y, 2, 2, PAL_PAINT(PAINT_CHERRY, 1));
         }
-        plat_rect(x - 1, y, 2, 2, PAL_PAINT(PAINT_CHERRY, 1));
-        ui_sparkle(x + w, y - 4, (t / 3) & 15, PAL_WHITE);
+        if (g_part & FP_LIVE) ui_sparkle(x + w, y - 4, (t / 3) & 15, PAL_WHITE);
     }
     if (e & FF_HALO) {
         int y = cy - ry - 4 - ui_wave(t, 50, 1);
@@ -483,6 +496,10 @@ static void draw_eel(const FishInfo *f, int cx, int cy, int r, int t, int fight)
     int amp = DOOMO_MAX(1, r / 8) + fight * 2, rad0 = DOOMO_MAX(2, r / 4);
     int hx = 0, hy = 0;
     (void)cx;
+    if (!(g_part & FP_STILL)) {                          /* (the glow alone: the head is segment 0) */
+        hx = r;
+        goto glow;
+    }
     for (i = n - 1; i >= 0; i--) {                       /* outline pass */
         int dx = r - i * seg, y = cy + ui_wave(t * sp + i * 70, 120, amp);
         int rad = DOOMO_MAX(1, rad0 - i * rad0 / (n + 2));
@@ -515,19 +532,18 @@ static void draw_eel(const FishInfo *f, int cx, int cy, int r, int t, int fight)
     mouth(f, hx + rad0 + 1, hy + rad0 / 2, r / 2, t, fight);
     if (f->extras & FF_BLUSH && !g_sil)
         plat_checker(fx_(hx) - 1, hy + rad0 / 2, 3, 2, PAL_PAINT(PAINT_ROSE, 2));
-    if (f->extras & FF_GLOW && !g_sil && !g_icon) {
+glow:
+    if (f->extras & FF_GLOW && !g_sil && !g_icon && (g_part & FP_LIVE)) {
         ui_sparkle(fx_(hx - r), cy - r / 3, (t / 2) & 15, lt(f->fin));
         ui_sparkle(fx_(hx - r / 2), cy + r / 3, (t / 2 + 7) & 15, PAL_RAMP(RAMP_LAVA, 7));
     }
 }
 
 /* ====================================================================== */
-void fish_draw(int sp, int cx, int cy, int r, int t, int flags, uint8_t sil)
+static void fish_paint(int sp, int cx, int cy, int r, int t, int flags, uint8_t sil)
 {
-    const FishInfo *f;
+    const FishInfo *f = &fish_info[sp];
     int rx, ry, bdx, tl, wag, fight = (flags & FDRAW_FIGHT) != 0, flap, spd;
-    if (sp < 0 || sp >= FISH_COUNT || r < 3 || plat_draw_skipped()) return;
-    f = &fish_info[sp];
     g_sil = (flags & FDRAW_SILHOUETTE) ? (sil ? sil : PAL_RAMP(RAMP_STONE, 1)) : 0;
     g_dir = (flags & FDRAW_FLIP) ? -1 : 1;
     g_cx = cx;
@@ -536,10 +552,10 @@ void fish_draw(int sp, int cx, int cy, int r, int t, int flags, uint8_t sil)
     if (g_icon && f->shape == FSH_LONG) r = DOOMO_MAX(3, r * 3 / 4);   /* eels: fit the box */
     spd = fight ? 4 : (f->style == FSTY_SLEEPY ? 1 : 2);
     switch (f->shape) {
-    case FSH_BOOT: draw_boot(f, cx, cy, r, t); g_sil = 0; return;
-    case FSH_CAN: draw_can(f, cx, cy, r, t); g_sil = 0; return;
+    case FSH_BOOT: if (g_part & FP_STILL) draw_boot(f, cx, cy, r, t); g_sil = 0; return;
+    case FSH_CAN: if (g_part & FP_STILL) draw_can(f, cx, cy, r, t); g_sil = 0; return;
     case FSH_SOCK:
-        draw_sock(f, cx, cy, r, t);
+        if (g_part & FP_STILL) draw_sock(f, cx, cy, r, t);
         if (!g_sil) extras(f, 0, cy - r + 1, DOOMO_MAX(2, r / 4), 2, r, t, 0);
         g_sil = 0;
         return;
@@ -560,38 +576,127 @@ void fish_draw(int sp, int cx, int cy, int r, int t, int flags, uint8_t sil)
     if (f->shape == FSH_ROUND || f->shape == FSH_FLAT) bdx = r / 6;
     tl = DOOMO_MAX(2, r - (r - rx) / 3 - rx + rx / 3);
     tl = DOOMO_MAX(tl, r / 3);
-    wag = ui_wave(t * spd + sp * 13, 40, DOOMO_MAX(1, ry / 3) + fight);
-    flap = ui_wave(t * spd + 10, 30, 1);
-    /* fins behind the body */
-    dorsal(f, bdx - rx / 4, cy - ry + 1, DOOMO_MAX(2, rx / 3),
-           f->shape == FSH_FLAT ? ry * 2 / 3 : DOOMO_MAX(2, ry / 2), flap);
-    if (f->shape == FSH_FLAT) {                        /* angelfish keel fin */
-        int k, h = ry / 2;
-        for (k = 0; k <= h; k++) {
-            int hw = DOOMO_MAX(1, rx / 3 * (h - k) / (h + 1));
-            span(bdx - rx / 4 - hw - k / 2, bdx - rx / 4 + hw - k / 2, cy + ry - 1 + k, C(k == h ? dk(f->fin) : f->fin));
+    if (g_part & FP_STILL) {
+        wag = ui_wave(t * spd + sp * 13, 40, DOOMO_MAX(1, ry / 3) + fight);
+        flap = ui_wave(t * spd + 10, 30, 1);
+        /* fins behind the body */
+        dorsal(f, bdx - rx / 4, cy - ry + 1, DOOMO_MAX(2, rx / 3),
+               f->shape == FSH_FLAT ? ry * 2 / 3 : DOOMO_MAX(2, ry / 2), flap);
+        if (f->shape == FSH_FLAT) {                        /* angelfish keel fin */
+            int k, h = ry / 2;
+            for (k = 0; k <= h; k++) {
+                int hw = DOOMO_MAX(1, rx / 3 * (h - k) / (h + 1));
+                span(bdx - rx / 4 - hw - k / 2, bdx - rx / 4 + hw - k / 2, cy + ry - 1 + k, C(k == h ? dk(f->fin) : f->fin));
+            }
         }
-    }
-    tail(f, bdx - rx + 1, cy, tl, DOOMO_MAX(1, ry / 4), DOOMO_MAX(2, ry * 3 / 4 + 1), wag,
-         f->shape == FSH_PIKE || f->shape == FSH_OVAL);
-    body(f, bdx, cy, rx, ry);
-    pattern(f, bdx, cy, rx, ry, t);
-    if (!g_sil && !g_lod && rx >= 6) {                 /* pectoral fin */
-        int px = bdx - rx / 8, py = cy + ry / 5, k, n = DOOMO_MAX(2, rx / 4);
-        for (k = 0; k < n; k++) {                      /* a little wing    */
-            int hw = (n - k + 1) / 2, y = py + k / 2 + (flap > 0 ? k / 3 : 0);
-            span(px - k - hw, px - k + hw, y, dk(f->fin));
-            if (hw > 1) span(px - k - hw + 1, px - k + hw - 1, y - 1 + (k == 0), f->fin);
+        tail(f, bdx - rx + 1, cy, tl, DOOMO_MAX(1, ry / 4), DOOMO_MAX(2, ry * 3 / 4 + 1), wag,
+             f->shape == FSH_PIKE || f->shape == FSH_OVAL);
+        body(f, bdx, cy, rx, ry);
+        pattern(f, bdx, cy, rx, ry, t);
+        if (!g_sil && !g_lod && rx >= 6) {                 /* pectoral fin */
+            int px = bdx - rx / 8, py = cy + ry / 5, k, n = DOOMO_MAX(2, rx / 4);
+            for (k = 0; k < n; k++) {                      /* a little wing    */
+                int hw = (n - k + 1) / 2, y = py + k / 2 + (flap > 0 ? k / 3 : 0);
+                span(px - k - hw, px - k + hw, y, dk(f->fin));
+                if (hw > 1) span(px - k - hw + 1, px - k + hw - 1, y - 1 + (k == 0), f->fin);
+            }
+            span(px - 1, px, py - 1, lt(f->fin));
         }
-        span(px - 1, px, py - 1, lt(f->fin));
+        eye(f, bdx + rx * 5 / 9, cy - ry / 4, DOOMO_MAX(2, r / 6), t, (flags & FDRAW_HAPPY) != 0);
+        mouth(f, bdx + rx - 1, cy + ry / 4 + (f->shape == FSH_BIG), r, t, fight);
     }
-    eye(f, bdx + rx * 5 / 9, cy - ry / 4, DOOMO_MAX(2, r / 6), t, (flags & FDRAW_HAPPY) != 0);
-    mouth(f, bdx + rx - 1, cy + ry / 4 + (f->shape == FSH_BIG), r, t, fight);
     extras(f, bdx, cy, rx, ry, r, t, bdx + rx * 5 / 9);
-    if (f->shape == FSH_BIG && !g_sil) {               /* jowls */
+    if (f->shape == FSH_BIG && !g_sil) {               /* jowls (over the chain: in both parts) */
         plat_rect(fx_(bdx + rx - 2), cy + ry / 2, 2, 1, dk(f->body));
     }
     g_sil = 0;
+}
+
+#if !defined(DOOMO_PLATFORM_PS1)
+/* ---- the stamps ------------------------------------------------------------------------------------------------
+ * One size (the Fishdex's on a 240-wide screen), facing right, the plain fish and the Fishdex's silhouette. The key
+ * names the pose: species | FK_* below; two ticks with one key paint the same still part (core/tests/
+ * test_fishcook.c compares every species over every tick of its loops with the plain drawing). */
+enum { FISH_STAMP_R = 11, FK_SIL = 1 << 5, FK_BLINK = 1 << 6, FK_POSE = 8 /* shift: the rest */ };
+#define FISH_STAMP_SIL PAL_RAMP(RAMP_MINT, 3)
+
+static uint32_t fish_key(int sp, int t)
+{
+    const FishInfo *f = &fish_info[sp];
+    int spd = f->style == FSTY_SLEEPY ? 1 : 2, pose;
+    uint32_t key = (uint32_t)sp;
+    if ((t + f->body * 7) % 110 < 4) key |= FK_BLINK;                        /* eye() */
+    switch (f->shape) {
+    case FSH_BOOT: pose = (t / 6) % 4; break;                                /* the drip */
+    case FSH_CAN: pose = ui_wave(t, 30, 1) + 1; break;                       /* the bean */
+    case FSH_SOCK: pose = 0; break;
+    case FSH_LONG: pose = t % 60; break;                                     /* a whole swim */
+    default:
+        pose = (ui_wave(t * spd + sp * 13, 40, f->shape == FSH_ROUND || f->shape == FSH_FLAT ? 2 : 1) + 2) | (ui_wave(t * spd + 10, 30, 1) + 1) << 4;
+        if (f->extras & FF_SCREAM) pose |= ((t / 3) & 1) << 6;
+        if (f->pattern == FPAT_CRACKS) pose |= ((t / 6) & 1) << 7;           /* pattern() */
+        break;
+    }
+    return key | (uint32_t)pose << FK_POSE;
+}
+
+/* every key: a silhouette a species and the poses its loops reach (the wag, the flap, the scream and the cracks repeat every
+ * 60 ticks, or 120 asleep; the blink every 110) */
+enum { FISH_LOOP = 1320 };
+static int fish_stamp_keys(uint32_t *out, int cap)
+{
+    int sp, t, k, n = 0, n0;
+    for (sp = 0; sp < FISH_COUNT; sp++) {
+        n0 = n;
+        if (n < cap) out[n] = (uint32_t)(sp | FK_SIL);
+        n++;
+        for (t = 0; t < FISH_LOOP; t++) {
+            uint32_t key = fish_key(sp, t);
+            for (k = n0; k < n && k < cap && out[k] != key; k++) {}
+            if (k < n) continue;
+            if (n < cap) out[n] = key;
+            n++;
+        }
+    }
+    return n;
+}
+static void fish_stamp_draw(uint32_t key)
+{
+    int sp = (int)(key & 31u), t = 0, x = plat_screen_w() / 2, y = plat_screen_h() / 2;
+    if (sp >= FISH_COUNT) return;
+    if (key & FK_SIL) { fish_paint(sp, x, y, FISH_STAMP_R, 0, FDRAW_SILHOUETTE, FISH_STAMP_SIL); return; }
+    while (t < FISH_LOOP && fish_key(sp, t) != key) t++;
+    g_part = FP_STILL;
+    fish_paint(sp, x, y, FISH_STAMP_R, t, 0, 0);
+    g_part = FP_ALL;
+}
+static int fish_stamp_part(uint32_t key, int16_t out[2])
+{
+    (void)key;
+    out[0] = (int16_t)(plat_screen_w() / 2);
+    out[1] = (int16_t)(plat_screen_h() / 2);
+    return BACKDROP_STAMP;
+}
+const DoomoBackdrop fish_stamp_family = { DOOMO_BACKDROP_FISH, fish_stamp_draw, fish_stamp_keys, fish_stamp_part };
+#endif
+
+void fish_draw(int sp, int cx, int cy, int r, int t, int flags, uint8_t sil)
+{
+    if (sp < 0 || sp >= FISH_COUNT || r < 3 || plat_draw_skipped()) return;
+#if !defined(DOOMO_PLATFORM_PS1)
+    if (r == FISH_STAMP_R && t >= 0) {
+        if (!flags && plat_stage_stamp(DOOMO_BACKDROP_FISH, fish_key(sp, t), cx, cy)) {
+            if (!(fish_info[sp].extras & (FF_LIVE | FF_CROWN))) return;
+            g_part = FP_LIVE;
+            fish_paint(sp, cx, cy, r, t, 0, 0);
+            g_part = FP_ALL;
+            return;
+        }
+        if (flags == FDRAW_SILHOUETTE && sil == FISH_STAMP_SIL && !t &&
+            plat_stage_stamp(DOOMO_BACKDROP_FISH, (uint32_t)(sp | FK_SIL), cx, cy)) return;
+    }
+#endif
+    fish_paint(sp, cx, cy, r, t, flags, sil);
 }
 
 int fish_draw_radius(int sp, int size, int rmax)
@@ -620,22 +725,76 @@ void lake_layout(LakeView *v)
     v->t = scene_ticks();
 }
 
-static void bands(int y0, int y1, const uint8_t *cols, int n, int w)
+void lake_cover(LakeView *v, int x, int y, int w, int h)
+{
+    v->cx = (int16_t)x;
+    v->cy = (int16_t)y;
+    v->cw = (int16_t)w;
+    v->ch = (int16_t)h;
+}
+
+void lake_dim(LakeView *v, int level) { v->cm = level < 0 ? NULL : doomo_colormap[level]; }
+
+/* is the whole box behind the covering window's body (all of its rect but its r = 4 corners)? */
+int lake_behind(const LakeView *v, int x, int y, int w, int h)
+{
+    int l = x - v->cx, t = y - v->cy, r = v->cw - l - w, b = v->ch - t - h;
+    if (l < 0 || t < 0 || r < 0 || b < 0) return 0;
+    return (l >= 4 && r >= 4) || (t >= 4 && b >= 4);
+}
+
+/* the lake's shapes: not drawn when they are wholly behind the covering window, and in the dimmed colours of v->cm */
+static inline uint8_t lk_c(const LakeView *v, uint8_t c) { return v->cm ? v->cm[c] : c; }
+static inline void lk_rect(const LakeView *v, int x, int y, int w, int h, uint8_t c)
+{
+    if (!lake_hid(v, x, y, w, h)) plat_rect(x, y, w, h, lk_c(v, c));
+}
+static void lk_checker(const LakeView *v, int x, int y, int w, int h, uint8_t c)
+{
+    if (!lake_hid(v, x, y, w, h)) plat_checker(x, y, w, h, lk_c(v, c));
+}
+static void lk_ellipse(const LakeView *v, int x, int y, int rx, int ry, uint8_t c)
+{
+    if (!lake_hid(v, x - rx - 1, y - ry - 1, 2 * rx + 3, 2 * ry + 3)) ui_fill_ellipse(x, y, rx, ry, lk_c(v, c));
+}
+static void lk_circle(const LakeView *v, int x, int y, int r, uint8_t c)
+{
+    if (!lake_hid(v, x - r - 1, y - r - 1, 2 * r + 3, 2 * r + 3)) ui_fill_circle(x, y, r, lk_c(v, c));
+}
+
+static void lk_sparkle(const LakeView *v, int x, int y, int phase, uint8_t c)
+{
+    if (lake_hid(v, x - 3, y - 3, 7, 7)) return;
+    ui_sparkle(x, y, phase, lk_c(v, c));
+    if (v->cm && ui_sparkle_size(phase) >= 2) plat_rect(x, y, 1, 1, v->cm[PAL_WHITE]);      /* its heart is white */
+}
+
+static void bands(const LakeView *v, int y0, int y1, const uint8_t *cols, int n, int w)
 {
     int i;
     for (i = 0; i < n; i++) {
         int a = y0 + (y1 - y0) * i / n, b = y0 + (y1 - y0) * (i + 1) / n;
-        plat_rect(0, a, w, b - a, cols[i]);
-        if (i > 0) plat_checker(0, a, w, 1, cols[i - 1]);
+        if (lake_hid(v, v->cx, a, v->cw, b - a)) {            /* only its two ends show */
+            int e = v->cx + v->cw;
+            lk_rect(v, 0, a, v->cx, b - a, cols[i]);
+            lk_rect(v, e, a, w - e, b - a, cols[i]);
+            if (i > 0) {
+                lk_checker(v, 0, a, v->cx, 1, cols[i - 1]);
+                lk_checker(v, e, a, w - e, 1, cols[i - 1]);
+            }
+            continue;
+        }
+        lk_rect(v, 0, a, w, b - a, cols[i]);
+        if (i > 0) lk_checker(v, 0, a, w, 1, cols[i - 1]);
     }
 }
 
-static void cloud(int cx, int cy, int s, uint8_t c, uint8_t d)
+static void cloud(const LakeView *v, int cx, int cy, int s, uint8_t c, uint8_t d)
 {
-    ui_fill_ellipse(cx, cy + 1, s * 2, s - 1, d);
-    ui_fill_ellipse(cx - s, cy, s, s - 2, c);
-    ui_fill_circle(cx, cy - 2, s - 1, c);
-    ui_fill_ellipse(cx + s, cy, s, s - 3, c);
+    lk_ellipse(v, cx, cy + 1, s * 2, s - 1, d);
+    lk_ellipse(v, cx - s, cy, s, s - 2, c);
+    lk_circle(v, cx, cy - 2, s - 1, c);
+    lk_ellipse(v, cx + s, cy, s, s - 3, c);
 }
 
 void lake_draw_sky(const LakeView *v)
@@ -648,26 +807,26 @@ void lake_draw_sky(const LakeView *v)
                                       PAL_RAMP(RAMP_VAPE, 1), PAL_RAMP(RAMP_VAPE, 1), PAL_RAMP(RAMP_VAPE, 2) };
     int w = v->w, hz = v->horizon, t = (int)v->t, i;
     if (plat_draw_skipped()) return;
-    bands(0, hz, v->night ? night : v->twilight ? dusk : day, 6, w);
+    bands(v, 0, hz, v->night ? night : v->twilight ? dusk : day, 6, w);
     if (v->night) {
         static const int8_t st[12][2] = { {5,8},{18,20},{30,5},{44,28},{55,12},{63,38},{72,4},
                                           {81,22},{88,10},{93,33},{12,40},{38,46} };
         for (i = 0; i < 12; i++) {
             int x = st[i][0] * w / 100, y = st[i][1] * hz / 60;
             int ph = (t / 3 + i * 5) & 15;
-            if (i & 1) ui_sparkle(x, y, ph, PAL_WHITE);
-            else plat_rect(x, y, 1, 1, ph < 8 ? PAL_WHITE : PAL_RAMP(RAMP_SKY, 5));
+            if (i & 1) lk_sparkle(v, x, y, ph, PAL_WHITE);
+            else lk_rect(v, x, y, 1, 1, ph < 8 ? PAL_WHITE : PAL_RAMP(RAMP_SKY, 5));
         }
         /* a crescent moon */
-        ui_fill_circle(w * 78 / 100, hz / 3, 9, PAL_RAMP(RAMP_CANDY, 7));
-        ui_fill_circle(w * 78 / 100 + 4, hz / 3 - 3, 8, PAL_RAMP(RAMP_SKY, 0));
-    } else {
+        lk_circle(v, w * 78 / 100, hz / 3, 9, PAL_RAMP(RAMP_CANDY, 7));
+        lk_circle(v, w * 78 / 100 + 4, hz / 3 - 3, 8, PAL_RAMP(RAMP_SKY, 0));
+    } else if (!lake_hid(v, w * 80 / 100 - 17, (v->twilight ? hz - 6 : hz / 3 + 4) - 17, 35, 35)) {
         int sx = w * 80 / 100, sy = v->twilight ? hz - 6 : hz / 3 + 4;
         int r = v->twilight ? 12 : 10;
-        ui_fill_circle(sx, sy, r + 5, v->twilight ? PAL_RAMP(RAMP_LAVA, 5) : PAL_RAMP(RAMP_CANDY, 7));
-        ui_fill_circle(sx, sy, r + 2, v->twilight ? PAL_RAMP(RAMP_LAVA, 6) : PAL_WHITE);
-        ui_fill_circle(sx, sy, r, v->twilight ? PAL_RAMP(RAMP_LAVA, 7) : PAL_RAMP(RAMP_CANDY, 6));
-        ui_fill_circle(sx - 3, sy - 3, r / 3, PAL_WHITE);
+        lk_circle(v, sx, sy, r + 5, v->twilight ? PAL_RAMP(RAMP_LAVA, 5) : PAL_RAMP(RAMP_CANDY, 7));
+        lk_circle(v, sx, sy, r + 2, v->twilight ? PAL_RAMP(RAMP_LAVA, 6) : PAL_WHITE);
+        lk_circle(v, sx, sy, r, v->twilight ? PAL_RAMP(RAMP_LAVA, 7) : PAL_RAMP(RAMP_CANDY, 6));
+        lk_circle(v, sx - 3, sy - 3, r / 3, PAL_WHITE);
     }
     /* clouds drift */
     for (i = 0; i < 3; i++) {
@@ -675,21 +834,23 @@ void lake_draw_sky(const LakeView *v)
         int y = hz / 4 + i * hz / 5;
         uint8_t c = v->night ? PAL_RAMP(RAMP_VAPE, 2) : v->twilight ? PAL_RAMP(RAMP_PASTEL_PINK, 6) : PAL_WHITE;
         uint8_t d = v->night ? PAL_RAMP(RAMP_VAPE, 1) : v->twilight ? PAL_RAMP(RAMP_VAPE, 4) : PAL_RAMP(RAMP_SKY, 6);
-        cloud(x, y, 5 + (i & 1) * 2, c, d);
+        if (!lake_hid(v, x - 16, y - 10, 33, 20)) cloud(v, x, y, 5 + (i & 1) * 2, c, d);
     }
     /* far shore: Hillvile's candy hills on the left ... */
     {
         uint8_t hill = v->night ? PAL_RAMP(RAMP_MINT, 1) : PAL_RAMP(RAMP_MINT, 5);
         uint8_t hill2 = v->night ? PAL_RAMP(RAMP_MINT, 0) : PAL_RAMP(RAMP_MINT, 4);
-        ui_fill_ellipse(w * 10 / 100, hz, w * 18 / 100, 12, hill2);
-        ui_fill_ellipse(w * 32 / 100, hz + 1, w * 16 / 100, 9, hill);
+        lk_ellipse(v, w * 10 / 100, hz, w * 18 / 100, 12, hill2);
+        if (!lake_hid(v, w * 32 / 100 - w * 16 / 100 - 1, hz - 9, w * 16 / 100 * 2 + 3, 20))
+            lk_ellipse(v, w * 32 / 100, hz + 1, w * 16 / 100, 9, hill);
+        if (!lake_hid(v, w * 8 / 100 - 4, hz - 12, w * 22 / 100 + 10, 11))
         for (i = 0; i < 3; i++) {                           /* cottages */
             int x = w * (8 + i * 11) / 100, y = hz - 9 + (i == 1) * 3;
-            plat_rect(x - 3, y, 7, 5, v->night ? PAL_RAMP(RAMP_PEACH, 2) : PAL_RAMP(RAMP_PEACH, 7));
-            plat_rect(x - 4, y - 1, 9, 1, PAL_PAINT(PAINT_BUBBLEGUM, v->night ? 0 : 1));
-            plat_rect(x - 3, y - 2, 7, 1, PAL_PAINT(PAINT_BUBBLEGUM, v->night ? 0 : 1));
-            plat_rect(x - 1, y - 3, 3, 1, PAL_PAINT(PAINT_BUBBLEGUM, v->night ? 0 : 1));
-            plat_rect(x, y + 2, 1, 1, v->night ? PAL_UI_GOLD : PAL_PAINT(PAINT_SKY, 1));
+            lk_rect(v, x - 3, y, 7, 5, v->night ? PAL_RAMP(RAMP_PEACH, 2) : PAL_RAMP(RAMP_PEACH, 7));
+            lk_rect(v, x - 4, y - 1, 9, 1, PAL_PAINT(PAINT_BUBBLEGUM, v->night ? 0 : 1));
+            lk_rect(v, x - 3, y - 2, 7, 1, PAL_PAINT(PAINT_BUBBLEGUM, v->night ? 0 : 1));
+            lk_rect(v, x - 1, y - 3, 3, 1, PAL_PAINT(PAINT_BUBBLEGUM, v->night ? 0 : 1));
+            lk_rect(v, x, y + 2, 1, 1, v->night ? PAL_UI_GOLD : PAL_PAINT(PAINT_SKY, 1));
         }
     }
     /* ... and Hellvile's crooked spires on the right, with a smoking volcano */
@@ -697,21 +858,24 @@ void lake_draw_sky(const LakeView *v)
         uint8_t sp = v->night ? PAL_RAMP(RAMP_STONE, 0) : PAL_RAMP(RAMP_VAPE, 1);
         int bx = w * 58 / 100, k;
         static const int8_t hs[7] = { 10, 18, 8, 24, 12, 16, 9 };
+        if (!lake_hid(v, bx - 3, hz - 24, w * 30 / 100 + 8, 26))
         for (i = 0; i < 7; i++) {
             int x = bx + i * w * 5 / 100, h = hs[i];
-            plat_rect(x - 3, hz - h / 3, 7, h / 3 + 1, sp);            /* stepped spire */
-            plat_rect(x - 2, hz - h * 2 / 3, 5, h / 3 + 1, sp);
-            plat_rect(x - 1, hz - h + 2, 3, h / 3, sp);
-            plat_rect(x, hz - h, 1, 2, sp);
-            if (((t / 20 + i) & 3) != 0) plat_rect(x, hz - h / 2, 1, 1, PAL_RAMP(RAMP_LAVA, 6));
+            lk_rect(v, x - 3, hz - h / 3, 7, h / 3 + 1, sp);            /* stepped spire */
+            lk_rect(v, x - 2, hz - h * 2 / 3, 5, h / 3 + 1, sp);
+            lk_rect(v, x - 1, hz - h + 2, 3, h / 3, sp);
+            lk_rect(v, x, hz - h, 1, 2, sp);
+            if (((t / 20 + i) & 3) != 0) lk_rect(v, x, hz - h / 2, 1, 1, PAL_RAMP(RAMP_LAVA, 6));
         }
         {
             int vx = w * 93 / 100;
-            for (k = 0; k < 14; k += 2) plat_rect(vx - 2 - k, hz - 14 + k, 5 + 2 * k, 2, sp);
-            plat_rect(vx - 2, hz - 14, 5, 1, PAL_RAMP(RAMP_LAVA, 5));
+            for (k = 0; k < 14; k += 2)
+                if (!lake_hid(v, vx - 2 - k, hz - 14 + k, 5 + 2 * k, 2)) lk_rect(v, vx - 2 - k, hz - 14 + k, 5 + 2 * k, 2, sp);
+            lk_rect(v, vx - 2, hz - 14, 5, 1, PAL_RAMP(RAMP_LAVA, 5));
             for (k = 0; k < 3; k++) {
                 int p = (t / 2 + k * 15) % 45;
-                ui_fill_circle(vx + p / 6 - 2, hz - 16 - p / 3, 1 + p / 15,
+                if (lake_hid(v, vx + p / 6 - 7, hz - 21 - p / 3, 11, 11)) continue;
+                lk_circle(v, vx + p / 6 - 2, hz - 16 - p / 3, 1 + p / 15,
                                v->night ? PAL_RAMP(RAMP_STONE, 1) : PAL_RAMP(RAMP_STONE, 4));
             }
         }
@@ -733,22 +897,29 @@ void lake_draw_water(const LakeView *v)
     int w = v->w, h = v->h, hz = v->horizon, t = (int)v->t, i;
     uint8_t shine = v->night ? PAL_RAMP(RAMP_LAVA, 5) : PAL_RAMP(RAMP_CANDY, 7);
     if (plat_draw_skipped()) return;
-    bands(hz, h, cols, 5, w);
-    plat_rect(0, hz, w, 1, v->night ? PAL_RAMP(RAMP_LAVA, 3) : PAL_WHITE);
+    bands(v, hz, h, cols, 5, w);
+    lk_rect(v, 0, hz, w, 1, v->night ? PAL_RAMP(RAMP_LAVA, 3) : PAL_WHITE);
     /* shimmer: dashes that drift, longer and sparser near the viewer */
     for (i = 0; i < 9; i++) {
         int y = hz + 3 + i * i * (h - hz - 6) / 81;
         int len = 3 + i, gap = 22 + i * 7, x;
         int off = (t * (1 + (i & 1)) / 3 + i * 17) % gap;
-        for (x = -gap + off; x < w; x += gap)
-            plat_rect(x + (i * 13) % 7, y, len, 1, ((x / gap + i) & 1) ? shine : ui_lighter(cols[DOOMO_MIN(4, i / 2)]));
+        int in = (i * 13) % 7;
+        for (x = -gap + off; x < w; x += gap) {
+            if (lake_hid(v, x + in, y, len, 1)) {            /* and on to the last one behind the window */
+                x += (v->cx + v->cw - 4 - len - in - x) / gap * gap;
+                continue;
+            }
+            lk_rect(v, x + in, y, len, 1, ((x / gap + i) & 1) ? shine : ui_lighter(cols[DOOMO_MIN(4, i / 2)]));
+        }
     }
     /* sun / moon glitter column */
     {
         int sx = w * 80 / 100, k;
+        if (!lake_hid(v, sx - 8, hz + 2, 16, 21))
         for (k = 0; k < 6; k++) {
             int y = hz + 2 + k * 4, ww = 6 - k / 2 + ui_wave(t + k * 9, 30, 2);
-            plat_rect(sx - ww / 2, y, ww, 1, v->night ? PAL_RAMP(RAMP_CANDY, 6) : PAL_WHITE);
+            lk_rect(v, sx - ww / 2, y, ww, 1, v->night ? PAL_RAMP(RAMP_CANDY, 6) : PAL_WHITE);
         }
     }
     /* the lake bubbles (it's toasty) */
@@ -756,18 +927,20 @@ void lake_draw_water(const LakeView *v)
         int per = 70 + i * 13, p = (t + i * 31) % per;
         int x = (i * 61 + 37) % (w - 40) + 30, y = hz + 8 + (i * 23) % (h - hz - 20);
         if (x < v->pier_x1 + 6 && y > v->pier_y - 4) continue;
-        if (p < 24) ui_fill_circle(x, y, 1 + p / 8, ui_lighter(cols[2]));
-        else if (p < 34) ring(x, y, 3 + (p - 24) / 2, 1 + (p - 24) / 5, ui_lighter(cols[1]));
+        if (lake_hid(v, x - 9, y - 6, 19, 13)) continue;
+        if (p < 24) lk_circle(v, x, y, 1 + p / 8, ui_lighter(cols[2]));
+        else if (p < 34) ring(x, y, 3 + (p - 24) / 2, 1 + (p - 24) / 5, lk_c(v, ui_lighter(cols[1])));
     }
     /* lava lily pads */
     for (i = 0; i < 2; i++) {
         int x = w * (55 + i * 30) / 100, y = hz + (h - hz) * (2 + i * 4) / 10 + ui_wave(t + i * 40, 90, 1);
         int r = 5 + i * 3;
-        ui_fill_ellipse(x, y + 1, r + 1, r / 3 + 1, PAL_RAMP(RAMP_GRASS, v->night ? 0 : 2));
-        ui_fill_ellipse(x, y, r, r / 3, PAL_RAMP(RAMP_GRASS, v->night ? 1 : 4));
-        plat_rect(x, y - r / 3, 2, r / 3 + 1, cols[1]);                     /* notch */
-        ui_fill_circle(x - r / 3, y - 1, 1 + i, PAL_PAINT(PAINT_BUBBLEGUM, 2));
-        plat_rect(x - r / 3, y - 2, 1, 1, PAL_WHITE);
+        if (lake_hid(v, x - r - 2, y - r, 2 * r + 5, 2 * r)) continue;
+        lk_ellipse(v, x, y + 1, r + 1, r / 3 + 1, PAL_RAMP(RAMP_GRASS, v->night ? 0 : 2));
+        lk_ellipse(v, x, y, r, r / 3, PAL_RAMP(RAMP_GRASS, v->night ? 1 : 4));
+        lk_rect(v, x, y - r / 3, 2, r / 3 + 1, cols[1]);                     /* notch */
+        lk_circle(v, x - r / 3, y - 1, 1 + i, PAL_PAINT(PAINT_BUBBLEGUM, 2));
+        lk_rect(v, x - r / 3, y - 2, 1, 1, PAL_WHITE);
     }
 }
 
@@ -779,24 +952,24 @@ void lake_draw_pier(const LakeView *v)
     if (plat_draw_skipped()) return;
     /* posts + their ripples */
     for (k = 6; k < x1; k += 22) {
-        plat_rect(k, y + 6, 5, h - y - 6, post);
-        plat_rect(k, y + 6, 1, h - y - 6, face);
-        ring(k + 2, y + 18 + ui_wave(t + k, 60, 1), 6, 2, ui_lighter(PAL_RAMP(RAMP_PASTEL_PINK, 5)));
+        lk_rect(v, k, y + 6, 5, h - y - 6, post);
+        lk_rect(v, k, y + 6, 1, h - y - 6, face);
+        if (!lake_hid(v, k - 5, y + 14, 15, 9)) ring(k + 2, y + 18 + ui_wave(t + k, 60, 1), 6, 2, lk_c(v, ui_lighter(PAL_RAMP(RAMP_PASTEL_PINK, 5))));
     }
-    plat_rect(0, y - 1, x1 + 1, 1, ink);
-    plat_rect(0, y, x1, 4, top);
-    plat_rect(0, y, x1, 1, ui_lighter(top));
-    for (k = 9; k < x1; k += 12) plat_rect(k, y, 1, 4, face);
-    plat_rect(0, y + 4, x1, 3, face);
-    plat_rect(0, y + 7, x1 + 1, 1, ink);
-    plat_rect(x1, y - 1, 1, 9, ink);
+    lk_rect(v, 0, y - 1, x1 + 1, 1, ink);
+    lk_rect(v, 0, y, x1, 4, top);
+    lk_rect(v, 0, y, x1, 1, ui_lighter(top));
+    for (k = 9; k < x1; k += 12) lk_rect(v, k, y, 1, 4, face);
+    lk_rect(v, 0, y + 4, x1, 3, face);
+    lk_rect(v, 0, y + 7, x1 + 1, 1, ink);
+    lk_rect(v, x1, y - 1, 1, 9, ink);
     /* a heart lantern at the end of the pier */
-    {
+    if (!lake_hid(v, x1 - 13, y - 27, 16, 27)) {
         int lx = x1 - 4, ly = y - 26, glow = (t / 8) & 1;
-        plat_rect(lx, ly, 2, 26, post);
-        plat_rect(lx - 4, ly, 8, 1, post);
-        ui_heart(lx - 3, ly + 6 + ui_wave(t, 60, 1), 3, glow ? PAL_PAINT(PAINT_CHERRY, 2) : PAL_PAINT(PAINT_CHERRY, 1));
-        if (v->night || v->twilight) ui_sparkle(lx - 3, ly + 5, (t / 3) & 15, PAL_UI_GOLD);
+        lk_rect(v, lx, ly, 2, 26, post);
+        lk_rect(v, lx - 4, ly, 8, 1, post);
+        ui_heart(lx - 3, ly + 6 + ui_wave(t, 60, 1), 3, lk_c(v, glow ? PAL_PAINT(PAINT_CHERRY, 2) : PAL_PAINT(PAINT_CHERRY, 1)));
+        if (v->night || v->twilight) lk_sparkle(v, lx - 3, ly + 5, (t / 3) & 15, PAL_UI_GOLD);
     }
 }
 
@@ -819,7 +992,18 @@ void lake_draw_angler(const LakeView *v, int x, int y, int pose, int bend, int r
     case 2: tx = hx + 30; ty = hy - 20; break;                  /* flung     */
     default: tx = hx + 26; ty = hy - 30 + bend; break;
     }
-    if (!plat_draw_skipped()) {
+    if (!plat_draw_skipped() && !lake_hid(v, x - 2, y - 8, 66, 66)) {
+        if (v->cm) {                                     /* dimmed: what sticks out of the window, dot by dot */
+            int i, j;
+            for (i = 0; i < img->w; i++) {
+                if (lake_hid(v, x + 2 * i, y + bob, 2, 2 * img->h)) continue;
+                for (j = 0; j < img->h; j++) {
+                    uint8_t c = img->pix[j * img->w + i];
+                    if (c) lk_rect(v, x + 2 * i, y + bob + 2 * j, 2, 2, c);
+                }
+            }
+            goto drawn;                                  /* the rest is behind it (fish_scene.c checks that) */
+        }
         fc_shadow(x + 16, y + 48, 12);
         plat_image(x, y + bob, img, 2, 0, 0);
         /* the rod: a bent pole, 2 px thick at the grip */
@@ -833,6 +1017,7 @@ void lake_draw_angler(const LakeView *v, int x, int y, int pose, int bend, int r
         ui_fill_circle(hx, hy, 2, PAL_RAMP(RAMP_STONE, 4));          /* reel   */
         plat_rect(hx - 1, hy - 1, 1, 1, PAL_WHITE);
     }
+drawn:
     if (tipx) *tipx = tx;
     if (tipy) *tipy = ty + bend / 2;
 }

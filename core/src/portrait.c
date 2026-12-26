@@ -2052,12 +2052,20 @@ static inline int gene_same(const uint8_t *a, const uint8_t *b)
 typedef struct BodyLH {
     uint8_t  gene[48];
     uint32_t h;
-    int32_t  id;
+    int16_t  id;
+    uint8_t  ei2;                   /* the entry before `ei`: the same body asked for in two steps every tick (Memory
+                                     * Match's pairs) finds both */
+    uint8_t  spare8;
     uint8_t  species, ok;
     uint8_t  ei;                    /* B: the cache entry this body was last found in; a hint, checked on every use */
     uint8_t  seen;                  /* S2-7: the low byte of the tick it was last used (in the struct's padding) */
 } BodyLH;
 static BodyLH blh[BLH_N];
+DOOMO_STATIC_ASSERT(sizeof(BodyLH) == 60, body_memo_stays_small);
+static void blh_note(BodyLH *m, int ei)
+{
+    if (m->ei != ei) { m->ei2 = m->ei; m->ei = (uint8_t)ei; }
+}
 /* Dec 20: 256 hints, not 64: the parade's ~46 residents collided in 64 (ids up to 1000) and fell to the linear
  * scan, 0.2 ms a frame on the GBA. Dec 22: each 256 ids also step the hint 64 entries on. With the bare low byte,
  * an id and the one 256 apart shared a hint: a Hillvile citizen and the Hellvile citizen 500 higher (the credits
@@ -2213,18 +2221,26 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
     cache_init();
     dir &= 3;
     frame &= 3;
-    if (body_still && !job.on && resident_id >= 0 && resident_id <= DOOMO_PLAYER_ID) {
+    if (body_still && (!job.on || job.kind != CK_BODY) && resident_id >= 0 && resident_id <= DOOMO_PLAYER_ID) {
         /* the still town's repeat ask: the same side effects as the hit below (memo slot used this tick, the
          * entry's stamp and tick, the cache memo, the batch pin) */
         int bi = blh_hint[blh_hint_of(resident_id)];
-        if (bi < BLH_N && blh[bi].ok == 2 && blh[bi].id == resident_id && blh[bi].ei < PC_BLOCKS) {
-            e = &ent[blh[bi].ei];
+        int ei = 0, two;
+        for (two = 0; two < 2 && bi < BLH_N && blh[bi].ok == 2 && blh[bi].id == resident_id; two++) {
+            const CacheEnt *first = &ent[blh[bi].ei < PC_BLOCKS ? blh[bi].ei : 0];
+            ei = two ? blh[bi].ei2 : blh[bi].ei;
+            if (ei >= PC_BLOCKS) continue;
+            e = &ent[ei];
+            /* `ei` was found with this spell's look; the older hint must be of that very look and status */
+            if (two && (first->kind != CK_BODY || first->rid != resident_id || first->look != e->look ||
+                        ((first->key ^ e->key) >> 12) != 0)) break;
             if (e->kind == CK_BODY && !e->busy && e->rid == resident_id &&
                 (e->key & 0xFFFu) == ((uint32_t)dir | ((uint32_t)frame << 2))) {
+                job_reap();                          /* (a portrait's job: the one thing the long way does to it) */
                 blh[bi].seen = (uint8_t)now();
                 e->stamp = ++cache_stamp;
                 e->tick = now();
-                memo[memo_slot(CK_BODY, resident_id, e->look)] = blh[bi].ei;
+                memo[memo_slot(CK_BODY, resident_id, e->look)] = (uint8_t)ei;
                 return body_result(e);
             }
         }
@@ -2257,7 +2273,7 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
                 bi = BLH_N;
             }
             m->ok = 0;
-            m->ei = 0;
+            m->ei = m->ei2 = 0;
         }
         m->seen = tk;
         blh_hint[hi] = (uint8_t)bi;
@@ -2335,7 +2351,7 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
     }
     e = cache_find(CK_BODY, resident_id, key, lh, 0xFFFFFFFFu);
     if (e) {
-        m->ei = (uint8_t)(e - ent);
+        blh_note(m, (int)(e - ent));
         if (body_still && m != &spare && resident_id <= DOOMO_PLAYER_ID) m->ok = 2;
         return body_result(e);
     }
@@ -2353,7 +2369,7 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
             e = cache_alloc(CK_BODY, resident_id, key, lh, BODYSPR_W, BODYSPR_H, 0);
             if (e && gba_body_pose_decode(pose, (uint8_t *)e->img.pix)) {
                 e->body_pose = hint;
-                m->ei = (uint8_t)(e - ent);
+                blh_note(m, (int)(e - ent));
                 return body_result(e);
             }
             if (e) cache_drop((int)(e - ent));
@@ -2388,7 +2404,7 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
                         uint8_t left = src[a], right = src[b];
                         dst[a] = right; dst[b] = left;
                     }
-                m->ei = (uint8_t)(e - ent);
+                blh_note(m, (int)(e - ent));
                 return body_result(e);
             }
         }
@@ -2426,7 +2442,7 @@ const DoomoImage *bodyspr_image(int resident_id, int dir, int frame)
                 /* S2-7: this tick's share of slices now; a platform with room for all of them shows it at once */
                 job_pump();
                 e = cache_find(CK_BODY, resident_id, key, lh, 0xFFFFFFFFu);
-                if (e) { m->ei = (uint8_t)(e - ent); return body_result(e); }
+                if (e) { blh_note(m, (int)(e - ent)); return body_result(e); }
             }
             if (st) {
                 st = cache_get(CK_BODY, resident_id, key, lh, smask | 3u, 1);

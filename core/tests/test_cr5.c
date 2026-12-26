@@ -349,3 +349,46 @@ TEST(cr5_a_damaged_pool_keeps_nicknames_and_gene_bits)
     }
     look_pool_reset();
 }
+
+/* look_pool.c remembers where the last few runs were (and that some ids have none): whatever is put, changed, dropped,
+ * loaded or cleared in between, a find gives the bytes that were put last. */
+TEST(look_pool_finds_follow_every_write)
+{
+    static uint8_t want[40][12], saved[LOOK_POOL_CAP];
+    int have[40], i, step, k, len;
+    uint32_t n, r = 12345;
+    memset(have, 0, sizeof have);
+    look_pool_load(NULL, 0);
+    for (step = 0; step < 4000; step++) {
+        r = r * 1103515245u + 12345u;
+        i = (int)(r >> 16) % 40;
+        switch ((r >> 8) % 6) {
+        case 0: case 1:
+            len = 2 + (int)(r >> 24) % 10;
+            for (k = 0; k < len; k++) want[i][k] = (uint8_t)(r >> (k % 24));
+            if (look_pool_put(i * 23, RUN_DEEP, want[i], len)) have[i] = len;
+            else have[i] = look_pool_find(i * 23, RUN_DEEP, &len) ? len : 0;      /* full (small pools): unchanged */
+            if (have[i]) memcpy(want[i], look_pool_find(i * 23, RUN_DEEP, NULL), (size_t)have[i]);
+            break;
+        case 2: look_pool_drop(i * 23); have[i] = 0; break;
+        case 3:
+            if (step % 50 == 0) {
+                const uint8_t *raw = look_pool_raw(&n);
+                memcpy(saved, raw, n);
+                look_pool_load(NULL, 0);
+                CHECK(look_pool_find(i * 23, RUN_DEEP, NULL) == NULL);
+                CHECK(look_pool_load(saved, n));
+            }
+            break;
+        default: break;
+        }
+        for (k = 0; k < 3; k++) {
+            const uint8_t *p;
+            i = (int)((r >> (k * 7)) % 40u);
+            p = look_pool_find(i * 23, RUN_DEEP, &len);
+            CHECK_MSG((p != NULL) == (have[i] != 0) && (!p || (len == have[i] && !memcmp(p, want[i], (size_t)len))),
+                      "step %d: id %d", step, i * 23);
+        }
+    }
+    look_pool_load(NULL, 0);
+}

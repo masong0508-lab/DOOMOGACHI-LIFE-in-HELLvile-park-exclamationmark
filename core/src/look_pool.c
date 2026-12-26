@@ -25,15 +25,38 @@ const uint8_t doomo_df_flags[DF_COUNT] = {
     [DF_LEGWEAR] = DFF_CHIBI,
 };
 
+#if !defined(DOOMO_PLATFORM_PS1)
+/* Where the last few ids were found (or not): a full pool takes the GBA 1.4 ms to walk, and a portrait on screen asks
+ * for its run two or three times a frame. Every write to the pool forgets it. */
+#define FOUND_N 8
+static struct { uint16_t id1, at; } found[FOUND_N];    /* id + 1 (0: empty); the record's place, 0xFFFF: no record */
+static void found_forget(void) { memset(found, 0, sizeof found); }
+#else
+#define found_forget() ((void)0)                       /* (384 B: the walk is short) */
+#endif
+
 static int rec_find(int id, int kind, int *at)
 {
-    int p = 0;
+    int p = 0, hit = 0;
+#if !defined(DOOMO_PLATFORM_PS1)
+    int memo = kind == RUN_DEEP && id >= 0 && id <= 1023;
+    if (memo && found[id % FOUND_N].id1 == id + 1) {
+        *at = found[id % FOUND_N].at;
+        return *at != 0xFFFF;
+    }
+#endif
     while (p + 4 <= used) {
         int rid = pool[p] | (pool[p + 1] << 8), len = pool[p + 3];
-        if (rid == id && pool[p + 2] == kind) { *at = p; return 1; }
+        if (rid == id && pool[p + 2] == kind) { *at = p; hit = 1; break; }
         p += 4 + len;
     }
-    return 0;
+#if !defined(DOOMO_PLATFORM_PS1)
+    if (memo) {
+        found[id % FOUND_N].id1 = (uint16_t)(id + 1);
+        found[id % FOUND_N].at = (uint16_t)(hit ? p : 0xFFFF);
+    }
+#endif
+    return hit;
 }
 
 const uint8_t *look_pool_find(int id, int kind, int *len)
@@ -48,6 +71,7 @@ const uint8_t *look_pool_find(int id, int kind, int *len)
 static void rec_cut(int at)
 {
     int n = 4 + pool[at + 3];
+    found_forget();
     memmove(pool + at, pool + at + n, (size_t)(used - at - n));
     used = (uint16_t)(used - n);
 }
@@ -60,6 +84,7 @@ int look_pool_put(int id, int kind, const uint8_t *data, int len)
     if (len && used - had + 4 + len > LOOK_POOL_CAP) return 0;        /* full: the old run stays */
     if (had) rec_cut(at);
     if (!len) return 1;
+    found_forget();
     pool[used] = (uint8_t)id; pool[used + 1] = (uint8_t)(id >> 8);
     pool[used + 2] = (uint8_t)kind; pool[used + 3] = (uint8_t)len;
     memcpy(pool + used + 4, data, (size_t)len);
@@ -88,6 +113,7 @@ const uint8_t *look_pool_raw(uint32_t *len)
 int look_pool_load(const uint8_t *src, uint32_t len)
 {
     uint32_t p;
+    found_forget();
     used = 0;
     if (len > LOOK_POOL_CAP) return 0;
     for (p = 0; p < len; p += 4u + src[p + 3])

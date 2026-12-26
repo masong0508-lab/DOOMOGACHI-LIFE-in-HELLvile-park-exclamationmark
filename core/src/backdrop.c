@@ -35,7 +35,8 @@ extern const DoomoBackdrop mg_backdrop_family;           /* (S2-4) mg.c: the fai
 extern const DoomoBackdrop mg_stamp_family;              /* (S2-4b) mg.c: the fair's stamps */
 extern const DoomoBackdrop cook_backdrop_family;         /* (S2-4c) cook_scene.c: the kitchen */
 extern const DoomoBackdrop concert_backdrop_family;      /* (G2-CO) concert_gfx.c: the concert stage */
-int backdrop_family_count(void) { return 5; }
+extern const DoomoBackdrop fish_stamp_family;            /* fish_gfx.c: the Fishdex's fish */
+int backdrop_family_count(void) { return 6; }
 #else
 int backdrop_family_count(void) { return 1; }            /* (the PS1 never bakes) */
 #endif
@@ -47,6 +48,7 @@ const DoomoBackdrop *backdrop_family(int i)
     if (i == 2) return &mg_stamp_family;
     if (i == 3) return &cook_backdrop_family;
     if (i == 4) return &concert_backdrop_family;
+    if (i == 5) return &fish_stamp_family;
 #endif
     return i == 0 ? &exo_church_family : NULL;
 }

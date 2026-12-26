@@ -36,7 +36,7 @@ shot fish_reel
 wait 120
 fps start
 wait 90
-fps fish: catch card
+expect-fps 28 fish: catch card
 shot fish_catch_card
 seed 1
 scene FISHING 128
@@ -47,7 +47,7 @@ press A
 wait 20
 fps start
 wait 90
-fps fish: fishdex
+expect-fps 28 fish: fishdex
 shot fish_fishdex
 press B
 wait 4

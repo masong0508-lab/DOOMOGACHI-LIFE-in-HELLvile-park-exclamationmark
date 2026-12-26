@@ -243,6 +243,7 @@ void mg_scene_enter(const MgGame *g, int arg)
 
 void mg_scene_leave(void)
 {
+    bodyspr_still(0);                                   /* (Memory's chibis: mg_memory.c) */
     if (scene_scratch_mine(MG_SCRATCH_TAG)) mg_fx_clear();
     audio_music(prev_song);
 }

@@ -17,9 +17,11 @@
 
 #define MAXC 20
 enum { CS_DOWN, CS_FLIP_UP, CS_UP, CS_FLIP_DOWN, CS_MATCHED };
-enum { F_CUPCAKE = -1, F_DONUT = -2, F_COOKIE = -3, F_CANDY = -4, F_STAR = -5, F_HEART = -6,
-       F_BAGEL = -7, F_IMP = -8, F_WRAITH = -9, F_FUZZ = -10 };
+/* -1 - face is the treat (mg.h TREAT_*): the bagel comes before the heart */
+enum { F_CUPCAKE = -1, F_DONUT = -2, F_COOKIE = -3, F_CANDY = -4, F_STAR = -5, F_BAGEL = -6,
+       F_HEART = -7, F_IMP = -8, F_WRAITH = -9, F_FUZZ = -10 };
 #define FALLBACKS 10
+DOOMO_STATIC_ASSERT(-1 - F_BAGEL == TREAT_BAGEL && -1 - F_HEART == TREAT_HEART, memory_faces_follow_the_treats);
 
 typedef struct MCard {
     int16_t face;
@@ -30,6 +32,7 @@ typedef struct Memory {
     MCard c[MAXC];
     uint8_t n, cols, rows, cur, first, second, wait, misses, pairs_left, bite_t, bite_card;
     uint8_t shuffle_a, shuffle_b, shuffle_t;
+    uint8_t rest, turning;          /* ticks the cursor has stayed; the card (+ 1) whose portrait is being drawn */
     int16_t px[MAXC], py[MAXC];     /* (S2-4b) the cards' centres, made once (card_x / card_y divide) */
 } Memory;
 MG_ARENA_FITS(Memory);
@@ -98,6 +101,7 @@ static void mm_start(void)
     S->pairs_left = (uint8_t)pairs;
     S->first = S->second = 0xFF;
     S->cur = 0;
+    bodyspr_still(1);                                /* nobody's look changes at the table (mg_scene_leave: 0) */
     geo_fill();
 }
 
@@ -114,10 +118,46 @@ static void geo_fill(void)
 static int card_x(int i) { return S->px[i]; }
 static int card_y(int i) { return S->py[i]; }
 
+/* The pictures of a populated island are drawn in slices ahead of their turn (the GBA took 50 to 70 ms for a
+ * portrait on the tick it showed). There is one drawing slot, so in this order: the portrait of the card turned
+ * over last (its deadline is 12 ticks; the turn and the pop take 13), then the two chibi steps of a pair while
+ * its cards are still up, then, with nothing else to come, the portrait under a cursor that rests. A picture not
+ * ready yet shows a few ticks late; never a wrong one. */
+enum { CURSOR_REST = 6 };
+static int face_expr(int face) { return is_biter(face) ? EXPR_ANGRY : EXPR_HAPPY; }
+/* a found face's chibi, or one of its other step / NULL while it is drawn in slices (within four ticks) */
+static const DoomoImage *chibi(int face, int step)
+{
+    const DoomoImage *img;
+    bodyspr_lazy(3);
+    img = bodyspr_image(face, 0, step);
+    bodyspr_lazy(0);
+    return img;
+}
+static void draw_ahead(void)
+{
+    const MCard *cur = &S->c[S->cur];
+    if (S->turning) {
+        /* asked for urgently until it is there, and only for this card: the same request for a card whose portrait
+         * is ready would take the drawing slot away from it */
+        int face = S->c[S->turning - 1].face;
+        if (face < 0 || portrait_image_focused(face, face_expr(face))) S->turning = 0;
+        return;
+    }
+    if (S->second != 0xFF) {
+        int face = S->c[S->first].face;
+        if (face == S->c[S->second].face && face >= 0) (void)chibi(face, S->wait >> 3 & 1);
+        return;
+    }
+    if (S->rest < 255) S->rest++;
+    if (S->rest == CURSOR_REST && cur->st == CS_DOWN && cur->face >= 0) portrait_prefetch(cur->face, face_expr(cur->face));
+}
+
 static void flip_up(int i)
 {
     S->c[i].st = CS_FLIP_UP;
     S->c[i].t = 0;
+    S->turning = (uint8_t)(i + 1);
     audio_sfx(SFX_CURSOR);
 }
 
@@ -183,7 +223,7 @@ static void resolve(void)
 
 static void mm_update(void)
 {
-    int i, c = S->cols, n = S->n;
+    int i, c = S->cols, n = S->n, cur = S->cur;
     if (S->bite_t) S->bite_t--;
     if (S->shuffle_t) S->shuffle_t--;
     if (mg_pressed(BTN_LEFT)) S->cur = (uint8_t)((S->cur % c) ? S->cur - 1 : S->cur + c - 1);
@@ -195,6 +235,8 @@ static void mm_update(void)
         if (S->first == 0xFF) { S->first = S->cur; flip_up(S->cur); }
         else { S->second = S->cur; flip_up(S->cur); S->wait = 34; }
     }
+    if (S->cur != cur) S->rest = 0;
+    draw_ahead();
     if (S->wait && --S->wait == 0) resolve();
     for (i = 0; i < n; i++) {
         MCard *m = &S->c[i];
@@ -205,6 +247,8 @@ static void mm_update(void)
 }
 
 /* ---- drawing ------------------------------------------------------------------ */
+enum { MS_HEART = 0 << 12, MS_FACE = 1 << 12 };      /* the stamps (below) */
+enum { MB_FOUND = 4 };                               /* kept picture key: tier | this: every card a found pair's plate */
 static void fallback_face(int face, int x, int y, int r, int t)
 {
     switch (face) {
@@ -213,6 +257,21 @@ static void fallback_face(int face, int x, int y, int r, int t)
     case F_FUZZ: mg_fuzz(x, y - 2, r - 1, t, 0); break;
     default: mg_treat(-1 - face, x, y, r, 256, 256, t); break;
     }
+}
+
+/* a face a found pair shows: as a stamp where stamps are kept (treats and the wraith are a dozen shapes each; imps
+ * and Father Fuzz are stamps already). The stamp of a face at tick t is the one of t % its period. */
+enum { FACE_R = 8 };                                 /* matched() below: every card size of the 240-wide screen */
+static const uint8_t face_period[FALLBACKS] = {      /* by treat, F_CUPCAKE first; 0: not a stamp */
+    1, 1, 1, 12, 32, 24, 1, 0, 240, 0
+};
+#define MS_FACE_KEY(face, t) ((uint32_t)(MS_FACE | (-1 - (face)) << 8 | (t) % face_period[-1 - (face)]))
+static void found_face(int face, int x, int y, int r, int t)
+{
+#if !defined(DOOMO_PLATFORM_PS1)
+    if (r == FACE_R && face_period[-1 - face] && mg_stamp(MS_FACE_KEY(face, t), x, y)) return;
+#endif
+    fallback_face(face, x, y, r, t);
 }
 
 /* the back of a card; `heart` 0 leaves the cute tiers' bobbing heart off (the kept table has the rest) */
@@ -251,7 +310,7 @@ static void lifted(int i, int t)
     card_face_bg(x, y, w, h, is_biter(m->face));
     if (pop < 240) return;
     if (m->face >= 0) {
-        const DoomoImage *img = portrait_image(m->face, is_biter(m->face) ? EXPR_ANGRY : EXPR_HAPPY);
+        const DoomoImage *img = portrait_image_ui(m->face, face_expr(m->face));
         if (img) {
             DoomoImage c = mg_crop(img, 2, rows);
             plat_image(x - PORTRAIT_W / 2, y - h / 2 + 3, &c, 1, 0, 0);
@@ -268,29 +327,54 @@ static void lifted(int i, int t)
     }
 }
 
-static void matched(int i, int x, int y, int w, int h, int t)
+/* a found pair's little stage */
+static void plate_draw(int x, int y, int w, int h)
 {
-    const MCard *m = &S->c[i];
-    int hop = m->t < 20 ? -ui_wave(m->t * 2, 20, 3) : ((t / 12 + i) % 6 == 0 ? -2 : 0);
     ui_round_rect(x - w / 2, y - h / 2, w, h, 4, PAL_PAINT(PAINT_MINT, 0));
     ui_round_rect(x - w / 2 + 1, y - h / 2 + 1, w - 2, h - 2, 3, mg.hell ? PAL_RAMP(RAMP_BLOOD, 4) : PAL_PAINT(PAINT_MINT, 2));
     ui_fill_ellipse(x, y + h / 2 - 5, w / 3, 2, mg.hell ? PAL_RAMP(RAMP_BLOOD, 2) : PAL_PAINT(PAINT_MINT, 1));
+}
+
+/* the plate's spans in the table of found pairs, listed for a card centred at (0, 0) (mg.h UNDO): one list a frame
+ * serves every matched card */
+enum { PLATE_SPANS = 12 };
+typedef struct Plates { MgBox box[PLATE_SPANS]; int n; } Plates;
+static void plates_list(Plates *pl, int w, int h)
+{
+    mg_undo_rec(pl->box, PLATE_SPANS);
+    mg_undo(-w / 2, -h / 2, -w / 2 + w, -h / 2 + h);
+    ui_round_rect(-w / 2, -h / 2, w, h, 4, PAL_PAINT(PAINT_MINT, 0));
+    mg_undo_end();
+    pl->n = mg_undo_rec_end();
+}
+
+static void matched(int i, int x, int y, int w, int h, int t, const Plates *pl)
+{
+    const MCard *m = &S->c[i];
+    int hop = m->t < 20 ? -ui_wave(m->t * 2, 20, 3) : ((t / 12 + i) % 6 == 0 ? -2 : 0);
+    if (mg_kept() && pl->n > 0) {
+        mg_kept_src(mg.tier | MB_FOUND);
+        mg_kept_puts(pl->box, pl->n, x, y);
+        mg_kept_src(mg.tier);
+    } else plate_draw(x, y, w, h);
     if (m->face >= 0) {
-        const DoomoImage *img = bodyspr_image(m->face, 0, (t / 10 + i) & 1);
+        const DoomoImage *img = chibi(m->face, (t / 10 + i) & 1);
         int sc = h >= 52 ? 2 : 1;                    /* big cards: a big chibi */
         if (img) plat_image(x - img->w * sc / 2, y + h / 2 - 4 - img->h * sc + hop, img, sc, 0, 0);
     } else {
-        fallback_face(m->face, x, y + hop, mg_big() ? 9 : 8, t);
+        found_face(m->face, x, y + hop, mg_big() ? 9 : FACE_R, t);
     }
-    if (((t + i * 13) % 50) < 16) ui_sparkle(x + w / 2 - 4, y - h / 2 + 4, ((t + i * 13) % 50), PAL_WHITE);
+    if (((t + i * 13) % 50) < 16) mg_sparkle(x + w / 2 - 4, y - h / 2 + 4, ((t + i * 13) % 50), PAL_WHITE);
 }
 
 /* ---- (S2-4b) the kept playfield (mg.h): the room, the velvet table with its fringe and every card face down
  * (the cute tiers' hearts and the Hellfire stars: the stars are in it, the hearts bob and are stamps), one
  * picture a tier. A card that is not face down at home is covered by the velvet again first; a sparkle that
  * floats over a face-down card is covered by the card again (its round rect's own spans, inside the sparkle's
- * box); the rest of the frame is drawn as ever. */
-enum { MS_HEART = 0 << 12 };
+ * box); the rest of the frame is drawn as ever.
+ * A second picture a tier (key bit MB_FOUND) has every card's place taken by a found pair's plate: a matched card
+ * copies its plate from there instead of drawing it (three shapes a card, sixteen cards at the end of a round). */
+
 #if !defined(DOOMO_PLATFORM_PS1)
 static uint32_t mm_kept_key(void) { return mg.tier; }
 #endif
@@ -298,8 +382,12 @@ static uint32_t mm_kept_key(void) { return mg.tier; }
 static int mm_kept_keys(uint32_t *out, int cap, int hell)
 {
     int i, n = 0;
-    for (i = 0; i < MG_TIERS; i++)
-        if ((i == MG_TIER_HELLFIRE) == (hell != 0)) { if (n < cap) out[n] = (uint32_t)i; n++; }
+    for (i = 0; i < MG_TIERS * 2; i++) {
+        int tier = i % MG_TIERS;
+        if ((tier == MG_TIER_HELLFIRE) != (hell != 0)) continue;
+        if (n < cap) out[n] = (uint32_t)(tier | (i >= MG_TIERS ? MB_FOUND : 0));
+        n++;
+    }
     return n;
 }
 #endif
@@ -310,15 +398,19 @@ static int mm_kept_part(uint32_t key, int16_t rows[2]) { (void)key; (void)rows; 
 #if !defined(DOOMO_PLATFORM_PS1)
 static void mm_stamp(uint32_t key, int cx, int cy)
 {
-    (void)key;
-    ui_heart(cx, cy, 4, PAL_PAINT(PAINT_BUBBLEGUM, 1));
+    if (key & MS_FACE) fallback_face(-1 - (int)(key >> 8 & 15u), cx, cy, FACE_R, (int)(key & 255u));
+    else ui_heart(cx, cy, 4, PAL_PAINT(PAINT_BUBBLEGUM, 1));
 }
 #endif
 #if !defined(DOOMO_PLATFORM_PS1)
 static int mm_stamp_keys(uint32_t *out, int cap)
 {
+    int i, t, n = 1;
     if (cap > 0) out[0] = MS_HEART;
-    return 1;
+    for (i = 0; i < FALLBACKS; i++)
+        for (t = 0; t < face_period[i]; t++, n++)
+            if (n < cap) out[n] = MS_FACE_KEY(-1 - i, t);
+    return n;
 }
 #endif
 
@@ -360,15 +452,20 @@ static void table_draw(int ox, int oy)
 static void mm_draw(void)
 {
     int W = mg_w(), H = mg_h(), t = mg.play_t + mg.t, i, cw, ch, w, h, ox = mg.ox, oy = mg.oy, kept = mg_kept();
+    Plates plates;
+    plates.n = 0;
     if (mg_kept_mode == MGK_BAKE) {                   /* the table of tier mg_bake_key, every card down */
         uint8_t n0 = S->n, c0 = S->cols, r0 = S->rows;
-        S->cols = tier_cols[mg_bake_key];
-        S->rows = tier_rows[mg_bake_key];
+        S->cols = tier_cols[mg_bake_key & 3u];
+        S->rows = tier_rows[mg_bake_key & 3u];
         S->n = (uint8_t)(S->cols * S->rows);
         cw = cell_w(); ch = cell_h();
         geo_fill();
         table_draw(0, 0);
-        for (i = 0; i < S->n; i++) card_back_draw(card_x(i), card_y(i), cw - 4, ch - 4, 0, i, 0);
+        for (i = 0; i < S->n; i++) {
+            if (mg_bake_key & MB_FOUND) plate_draw(card_x(i), card_y(i), cw - 4, ch - 4);
+            else card_back_draw(card_x(i), card_y(i), cw - 4, ch - 4, 0, i, 0);
+        }
         S->n = n0; S->cols = c0; S->rows = r0;
         return;
     }
@@ -379,7 +476,8 @@ static void mm_draw(void)
     else {
         uint8_t velvet = mg.hell ? PAL_RAMP(RAMP_BLOOD, 1) : PAL_PAINT(PAINT_VAPE_PURPLE, 0);
         for (i = 0; i < S->n; i++)
-            if (!home_down(i)) plat_rect(card_x(i) - w / 2, card_y(i) - h / 2, w, h, velvet);
+            if (!home_down(i) && S->c[i].st != CS_MATCHED)      /* (a plate covers the back: the same round rect) */
+                plat_rect(card_x(i) - w / 2, card_y(i) - h / 2, w, h, velvet);
     }
     for (i = 0; i < 10; i++) {                   /* floating moth-dust and stars */
         uint32_t hs = doomo_hash32((uint32_t)i * 6151u + 1u);
@@ -423,7 +521,8 @@ static void mm_draw(void)
             else card_back(x, y, DOOMO_MAX(sq, 2), h, t, i);
             break;
         case CS_MATCHED:
-            matched(i, x, y, w, h, t);
+            if (kept && !plates.n) plates_list(&plates, w, h);
+            matched(i, x, y, w, h, t, &plates);
             break;
         default:
             break;

@@ -492,15 +492,29 @@ static void draw_line(int x0, int y0, int x1, int y1, int sag, uint8_t c)
     }
 }
 
+/* Where plat_shade_rect is a look in doomo_colormap (the GBA's 8-bit screen; the consoles with a GPU blend), the lake
+ * around the popped catch card or tackle box is drawn in the dimmed colours at once: the dim pass cost the GBA 5 ms a
+ * frame around the card, 13 ms around the box. Under the card on a small screen only the top three rows of the HUD's
+ * pills would show: they are not drawn (4 ms). */
+#if defined(DOOMO_PLATFORM_PS1) || defined(DOOMO_PLATFORM_DC) || defined(DOOMO_PLATFORM_PS2) || defined(DOOMO_PLATFORM_SATURN)
+#define LAKE_DIMS 0
+#else
+#define LAKE_DIMS 1
+#endif
+#define CARD_DIM 9
+#define MENU_DIM 10
+#define DIMMED(c) (V.cm ? V.cm[c] : (c))
+
 static void hud(void)
 {
     char buf[32], tm[12];
     int w = V.w;
+    if (V.cm && F.st == FS_CARD) return;
     town_time_str(tm, sizeof(tm));
     doomo_snprintf(buf, sizeof(buf), "Lake of Fire  %s", tm);
-    fc_pill(3, 3, ui_text_width(buf) + 12, 12, V.night ? PAL_RAMP(RAMP_VAPE, 4) : PAL_RAMP(RAMP_PASTEL_PINK, 6));
-    ui_text(9, 5, buf, V.night ? PAL_WHITE : PAL_RAMP(RAMP_WOOD, 1));
-    fc_money_pill(w - 3, 3);
+    fc_pill_in(3, 3, ui_text_width(buf) + 12, 12, V.night ? PAL_RAMP(RAMP_VAPE, 4) : PAL_RAMP(RAMP_PASTEL_PINK, 6), V.cm);
+    ui_text(9, 5, buf, V.night ? DIMMED(PAL_WHITE) : DIMMED(PAL_RAMP(RAMP_WOOD, 1)));
+    fc_money_pill_in(w - 3, 3, V.cm);
     if (F.st == FS_IDLE || F.st == FS_CHARGE) {
         const FishBait *b = &fish_baits[fc.bait];
         if (fc.bait == BAIT_NONE) doomo_snprintf(buf, sizeof(buf), STR_ICON_ARROW_L "Bait: none" STR_ICON_ARROW_R);
@@ -579,21 +593,45 @@ static void shade_around(int x, int y, int w, int h, int level)
     plat_shade_rect(x + w - r, y + h - r, r, r, level);
 }
 
+typedef struct Box { int x, y, w, h; } Box;
+static Box card_box(void)
+{
+    Box b;
+    b.w = DOOMO_MIN(V.w - 12, fc_big() ? 280 : 228);
+    b.h = fc_big() ? 176 : 132;
+    b.x = (V.w - b.w) / 2;
+    b.y = fc_big() ? 22 : 6;
+    return b;
+}
+static Box menu_box(void)
+{
+    Box b;
+    b.w = fc_big() ? 200 : 168;
+    b.h = 4 * 16 + 30;
+    b.x = (V.w - b.w) / 2;
+    b.y = (V.h - b.h) / 2;
+    return b;
+}
+
 static void draw_card(void)
 {
     const FishInfo *f = &fish_info[F.sp];
-    int w = DOOMO_MIN(V.w - 12, fc_big() ? 280 : 228), h = fc_big() ? 176 : 132;
-    int x = (V.w - w) / 2, y = fc_big() ? 22 : 6, t = F.t;
+    Box b = card_box();
+    int x = b.x, y = b.y, w = b.w, h = b.h, t = F.t;
     int pw = fc_big() ? 120 : 92, ph = fc_big() ? 96 : 62, px = x + 8, py = y + 22;
     int rx = px + pw + 8, ry = py, r, k;
     char buf[40];
     static const char *const opts[3] = { "Keep", "Sell", "Release" };
-    if (ui_pop_scale(t) == 256 && t >= 0 && w >= 24 && h >= 20) shade_around(x, y, w, h, 9);
-    else plat_shade_rect(0, 0, V.w, V.h, 9);
+    if (V.cm) (void)0;                                       /* the lake is dimmed already */
+    else if (ui_pop_scale(t) == 256 && t >= 0 && w >= 24 && h >= 20) shade_around(x, y, w, h, CARD_DIM);
+    else plat_shade_rect(0, 0, V.w, V.h, CARD_DIM);
     if (!ui_window_pop(x, y, w, h, f->hell ? WIN_DARK : WIN_CREAM, t)) return;
     ui_title(x + w / 2, y - 4, f->name, f->hell ? WIN_HELL : WIN_CUTE);
     /* the photo: lake gradient, the fish wiggling, sparkles */
-    ui_round_rect(px - 1, py - 1, pw + 2, ph + 2, 4, PAL_RAMP(RAMP_STONE, 1));
+    ui_round_rect_rows(px - 1, py - 1, pw + 2, ph + 2, 4, PAL_RAMP(RAMP_STONE, 1), 0, 1);
+    ui_round_rect_rows(px - 1, py - 1, pw + 2, ph + 2, 4, PAL_RAMP(RAMP_STONE, 1), ph + 1, ph + 2);
+    plat_rect(px - 1, py + 3, 1, ph - 6, PAL_RAMP(RAMP_STONE, 1));
+    plat_rect(px + pw, py + 3, 1, ph - 6, PAL_RAMP(RAMP_STONE, 1));
     for (k = 0; k < 4; k++) {
         uint8_t c = f->hell ? PAL_RAMP(RAMP_LAVA, 6 - k) : PAL_RAMP(RAMP_SKY, 7 - k);
         plat_rect(px, py + ph * k / 4, pw, ph / 4 + 1, c);
@@ -641,10 +679,12 @@ static void draw_card(void)
 static void draw_menu(void)
 {
     static const char *const items[4] = { "Fishdex", "Cooler", "Rod", "Leave the lake" };
-    int w = fc_big() ? 200 : 168, h = 4 * 16 + 30, x = (V.w - w) / 2, y = (V.h - h) / 2, i;
+    Box b = menu_box();
+    int x = b.x, y = b.y, w = b.w, h = b.h, i;
     char buf[40];
-    if (ui_pop_scale(F.t) == 256 && F.t >= 0 && w >= 24 && h >= 20) shade_around(x, y, w, h, 10);
-    else plat_shade_rect(0, 0, V.w, V.h, 10);
+    if (V.cm) (void)0;                                       /* the lake is dimmed already */
+    else if (ui_pop_scale(F.t) == 256 && F.t >= 0 && w >= 24 && h >= 20) shade_around(x, y, w, h, MENU_DIM);
+    else plat_shade_rect(0, 0, V.w, V.h, MENU_DIM);
     if (!ui_window_pop(x, y, w, h, WIN_MINT, F.t)) return;
     ui_title(x + w / 2, y - 5, "Tackle Box", WIN_MINT);
     for (i = 0; i < 4; i++) {
@@ -779,6 +819,14 @@ static void fish_draw_scene(void)
     if (F.st == FS_COOLER) { draw_cooler(); fc_fx_draw(0, 0); return; }
     if (F.shake) { ox = ui_wave(t * 9, 6, 2); oy = ui_wave(t * 7, 5, 1); }
     (void)ox; (void)oy;
+    lake_cover(&V, 0, 0, 0, 0);
+    lake_dim(&V, -1);
+    if ((F.st == FS_CARD || F.st == FS_MENU) && ui_pop_scale(t) == 256 && t >= 0) {
+        Box b = F.st == FS_CARD ? card_box() : menu_box();
+        lake_cover(&V, b.x, b.y, b.w, b.h);
+        if (LAKE_DIMS && lake_hid(&V, ax + 4, ay - 6, 60, 60) && (F.st == FS_CARD ? b.y < 12 : !fc_fx_live()))
+            lake_dim(&V, F.st == FS_CARD ? CARD_DIM : MENU_DIM);
+    }
     lake_draw_sky(&V);
     lake_draw_water(&V);
     /* the fish shadow circling under the surface */
@@ -842,17 +890,17 @@ static void fish_draw_scene(void)
     default: break;
     }
     /* a bucket by your feet with a tail poking out when the cooler has fish */
-    {
+    if (!lake_hid(&V, ax - 8, V.pier_y - 12, 12, 14)) {
         int bx = ax - 4, by = V.pier_y - 9;
         if (fish_cooler_total() > 0) {
-            for (k = 0; k < 3; k++) plat_rect(bx + 2 - k, by - 3 + k, 1 + 2 * k, 1, PAL_PAINT(PAINT_TANGERINE, 1));
+            for (k = 0; k < 3; k++) plat_rect(bx + 2 - k, by - 3 + k, 1 + 2 * k, 1, DIMMED(PAL_PAINT(PAINT_TANGERINE, 1)));
         }
-        ui_round_rect(bx - 4, by - 1, 12, 10, 2, PAL_RAMP(RAMP_STEEL, 2));
-        plat_rect(bx - 3, by, 10, 7, PAL_RAMP(RAMP_STEEL, 4));
-        plat_rect(bx - 3, by, 10, 1, PAL_RAMP(RAMP_STEEL, 6));
-        plat_rect(bx - 3, by + 3, 10, 1, PAL_PAINT(PAINT_SKY, 1));
+        ui_round_rect(bx - 4, by - 1, 12, 10, 2, DIMMED(PAL_RAMP(RAMP_STEEL, 2)));
+        plat_rect(bx - 3, by, 10, 7, DIMMED(PAL_RAMP(RAMP_STEEL, 4)));
+        plat_rect(bx - 3, by, 10, 1, DIMMED(PAL_RAMP(RAMP_STEEL, 6)));
+        plat_rect(bx - 3, by + 3, 10, 1, DIMMED(PAL_PAINT(PAINT_SKY, 1)));
     }
-    fc_fx_draw(0, 0);
+    if (F.st != FS_CARD) fc_fx_draw(0, 0);               /* (the card's are drawn over it, all of them) */
     hud();
     switch (F.st) {
     case FS_IDLE:

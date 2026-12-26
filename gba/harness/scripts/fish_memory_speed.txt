@@ -1,0 +1,98 @@
+# fish_memory_speed.txt - the fishing screens and Memory Match at 30 fps (`make -C gba test-fish-memory-speed`;
+# docs/GBA.md "Fishing and Memory Match at 30"). Each window has its floor. Part 1: the Fishdex, the tackle box over the
+# lake by day and at night, a catch card while it is read. Part 2: whole rounds of Memory with an island of
+# residents (their portraits and little bodies are drawn while the round runs), then the results.
+wait 40
+expect-log doomo: init
+sync on 61
+seed 1
+scene TITLE
+wait 2
+
+# ---- fishing ----
+seed 1
+scene FISHING 1568
+wait 10
+expect-scene FISHING
+wait 282
+fps start
+wait 22
+expect-fps 29 fish: catch card
+shot fish_card
+seed 1
+scene FISHING 128
+wait 10
+press START
+wait 16
+press A
+wait 20
+fps start
+wait 90
+expect-fps 29 fish: fishdex
+shot fish_fishdex
+seed 1
+scene FISHING 0
+wait 30
+press START
+wait 20
+fps start
+wait 60
+expect-fps 29 fish: tackle box day
+shot fish_box_day
+seed 1
+scene FISHING 64
+wait 30
+press START
+wait 20
+fps start
+wait 60
+expect-fps 29 fish: tackle box night
+shot fish_box_night
+
+# ---- memory match, a populated island ----
+seed 1
+town-fill 7
+scene TITLE
+wait 2
+seed 1
+push MG_MEMORY 49
+wait 60
+expect-scene MG_MEMORY
+fps start
+wait 72
+expect-fps 28 memory: sweet 1
+fps start
+wait 72
+expect-fps 28 memory: sweet 2
+fps start
+wait 72
+expect-fps 28 memory: sweet 3
+fps start
+wait 72
+expect-fps 28 memory: sweet 4
+fps start
+wait 72
+expect-fps 28 memory: sweet 5
+shot memory_sweet
+scene TITLE
+wait 2
+seed 1
+push MG_MEMORY 51
+wait 60
+expect-scene MG_MEMORY
+fps start
+wait 90
+expect-fps 28 memory: hellfire 1
+fps start
+wait 90
+expect-fps 28 memory: hellfire 2
+fps start
+wait 90
+expect-fps 28 memory: hellfire 3
+fps start
+wait 90
+expect-fps 28 memory: hellfire 4
+fps start
+wait 90
+expect-fps 28 memory: hellfire 5
+shot memory_hellfire

@@ -3,6 +3,8 @@
  * grading, ingredients, customers, unlocks, and both scenes played by
  * their bots from start to finish. */
 #include "test.h"
+#include "doomo/backdrop.h"
+#include "doomo/plat_ext.h"
 #include "../src/fishcook_int.h"
 
 static uint8_t fc_image[160 * 1024];
@@ -694,4 +696,84 @@ TEST(fishcook_state_lives_in_scene_scratch)
     CHECK_EQ(cook_scene_state(), 0);                /* CS_BOOK                */
     scene_set(&SCENE_FISHING, 0);
     scene_pop();
+}
+
+/* The Fishdex's stamps (fish_gfx.c, backdrop.h DOOMO_BACKDROP_FISH): a fish drawn as its pose's stamp with the live
+ * part over it is the fish drawn plain, for every species at every tick of its loops; every stamp asked for is in the
+ * list the GBA build bakes. */
+TEST(fish_stamps_equal_the_plain_drawing)
+{
+    static uint8_t plain[64 * 64];
+    static uint32_t baked[2048], asked[2048];
+    const DoomoBackdrop *f = NULL;
+    int i, k, sp, t, y, nb, na, before;
+    for (i = 0; i < backdrop_family_count(); i++)
+        if (backdrop_family(i)->id == DOOMO_BACKDROP_FISH) f = backdrop_family(i);
+    CHECK(f != NULL);
+    nat_w = 240;
+    nat_h = 160;
+    nat_stage_reset();
+    for (sp = 0; sp < FISH_COUNT; sp++)
+        for (t = -1; t < 1320; t++) {             /* -1: the silhouette */
+            int fl = t < 0 ? FDRAW_SILHOUETTE : 0, bad = 0;
+            uint8_t sil = t < 0 ? PAL_RAMP(RAMP_MINT, 3) : 0;
+            plat_rect(88, 40, 64, 64, PAL_WHITE);
+            nat_stage_on = 0;
+            fish_draw(sp, 120, 72, 11, DOOMO_MAX(t, 0), fl, sil);
+            for (y = 0; y < 64; y++) memcpy(plain + y * 64, &nat_fb[(40 + y) * nat_w + 88], 64);
+            plat_rect(88, 40, 64, 64, PAL_WHITE);
+            nat_stage_on = 1;
+            before = nat_stage_stamps();
+            fish_draw(sp, 120, 72, 11, DOOMO_MAX(t, 0), fl, sil);
+            nat_stage_on = 0;
+            CHECK_EQ(nat_stage_stamps(), before + 1);
+            for (y = 0; y < 64; y++) bad += memcmp(plain + y * 64, &nat_fb[(40 + y) * nat_w + 88], 64) != 0;
+            CHECK_MSG(!bad, "species %d (%s) tick %d: %d rows differ from the plain drawing", sp, fish_info[sp].name, t, bad);
+        }
+    nb = f->keys(baked, 2048);
+    na = nat_stage_pics(asked, 2048);
+    CHECK(nb > 0 && nb <= 2048 && na == nb);
+    for (i = 0; i < na; i++) {
+        for (k = 0; k < nb && baked[k] != (asked[i] & 0xFFFFFFu); k++) {}
+        CHECK_MSG(k < nb, "stamp 0x%x is not baked", (unsigned)asked[i]);
+    }
+    printf("      %d fish stamps\n", nb);
+    nat_stage_reset();
+}
+
+/* The lake under the popped catch card and the tackle box (lake_cover, lake_dim): what the window hides left out and
+ * the rest drawn in the dimmed colours is the lake drawn whole, dimmed by plat_shade_rect and covered; at every hour. */
+TEST(fish_lake_under_a_window_is_the_dimmed_lake)
+{
+    static uint8_t whole[240 * 160];
+    static const int16_t box[2][5] = { { 6, 6, 228, 132, 9 }, { 36, 33, 168, 94, 10 } };
+    static const uint8_t hours[3] = { 8, 18, 23 };
+    int h, b, t, x, y, pass, bad, tx, ty;
+    LakeView v;
+    nat_w = 240;
+    nat_h = 160;
+    town_new(TOWN_FREEPLAY, 7, TOWN_POP_EMPTY);
+    for (h = 0; h < 3; h++)
+        for (b = 0; b < 2; b++)
+            for (t = 0; t < 1200; t += 7) {
+                const int16_t *w = box[b];
+                memset(&v, 0, sizeof v);
+                doomo_town.minute = (uint16_t)(hours[h] * 60);
+                lake_layout(&v);
+                v.t = (uint32_t)t;
+                for (pass = 0; pass < 2; pass++) {
+                    memset(nat_fb, 0, 240 * 160);
+                    if (pass) { lake_cover(&v, w[0], w[1], w[2], w[3]); lake_dim(&v, w[4]); }
+                    lake_draw_sky(&v);
+                    lake_draw_water(&v);
+                    lake_draw_pier(&v);
+                    lake_draw_angler(&v, v.pier_x1 - 40, v.pier_y - 47, b ? 0 : 4, 0, 0, &tx, &ty);
+                    if (!pass) plat_shade_rect(0, 0, 240, 160, w[4]);
+                    ui_round_rect(w[0], w[1], w[2], w[3], 4, PAL_WHITE);
+                    if (!pass) memcpy(whole, nat_fb, sizeof whole);
+                }
+                for (bad = 0, y = 0; y < 160; y++)
+                    for (x = 0; x < 240; x++) bad += whole[y * 240 + x] != nat_fb[y * 240 + x];
+                CHECK_MSG(!bad, "hour %d box %d tick %d: %d pixels differ", hours[h], b, t, bad);
+            }
 }

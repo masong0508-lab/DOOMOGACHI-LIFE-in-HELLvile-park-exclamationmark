@@ -239,7 +239,7 @@ spent updating a progress card while simulation pauses.
 | Creating a new island and entering the hub | 16.1 | Separate island generation from the first interactive hub frame. |
 | Care reaction | 17.4 | Trace the reaction and its transition separately from the steady care screen. |
 | Exorcism result | 19.8 | Measure the result card independently of the prayer and verdict. |
-| Fishdex | 20.0 | Compare the book's idle page and page changes. |
+| Fishdex | 20.0 (30.0 since 2026-12-26) | Compare the book's idle page and page changes. |
 
 Each of the 24 first- and third-person movement windows passed its existing
 regression floor. Seven reached 22 drawn fps and none reached 29.5. The
@@ -3676,6 +3676,44 @@ itself is part of their cost.
 Pictures: 17,892 exact frames against the build before. 30 differ: 23 in the jukebox's level meter, which follows the
 music's real time, and 7 fight frames where the governor changed detail a frame earlier or later. A check for a shown page that changes between two refreshes found no more cases than before (262, before 266;
 they are the loading cards and fades).
+
+### Fishing and Memory Match at 30 (2026-12-26)
+
+The Fishdex, the catch card, the tackle box over the lake, and a whole round of Memory Match now hold 30 fps.
+
+| Screen (libmgba, drawn fps; work per frame) | Before | After |
+|---|---:|---:|
+| Fishdex | 20.0 (47.5 ms) | 30.0 (21 ms) |
+| Tackle box over the lake, day / night | 20.0 (39 ms) | 30.0 (24 ms) |
+| Catch card, a middling fish | 20.0 (47 ms) | 30.0 (27 ms) |
+| Catch card, the heaviest fish (all 30 tried, day and night) | not measured | 30.0 (32 ms) |
+| Memory, late in a round, nobody on the island | 20.7 (up to 44 ms) | 30.0 (up to 30 ms) |
+| Memory, a populated island, last window | 20.7 (up to 158 ms) | 28.4 (one 92 ms frame as the round ends) |
+
+On a populated island a round still loses about one frame in a hundred, when a new portrait is drawn as two cards turn.
+The tick a catch card opens, and the half second in which the results card opens, are still slower.
+
+What changed:
+
+* **Fishdex fish are baked** (`DOOMO_BACKDROP_FISH`, 593 small pictures): the still part of a pose comes from the ROM,
+  the moving extras (flames, bubble, halo, wings, whiskers) are drawn over it. The same pixels.
+* **The lake under a window.** What the catch card or the tackle box hides is not drawn (`lake_cover`), and the rim
+  that shows is drawn in the dimmed colours at once (`lake_dim`) instead of dimming it afterwards: that pass alone cost
+  5 and 13 ms. The same pixels, but for the top three rows of the HUD's pills, which peeked out above the card.
+* **Memory's found pairs** are on a second baked table (`MB_FOUND`), their little faces are baked too.
+* **Memory draws ahead.** One picture at a time, in this order: the portrait of the card being turned, the two steps of
+  a pair's little body while its cards are still up, the portrait under a cursor that rests. A picture that is not
+  ready shows a few ticks late.
+* **Finding a look** (`look_pool.c`): the last eight answers are remembered (64 bytes); a full pool took 1.4 ms to
+  walk. **Finding a body** (`portrait.c`): each resident remembers two pictures, not one, so a figure shown in two steps
+  at once no longer misses. Both help every screen with a crowd.
+
+A bug fixed on the way: on an empty island Memory's heart card bit the player and the hell bagel did not. They had
+swapped numbers.
+
+Tests: `fish_stamps_equal_the_plain_drawing`, `fish_lake_under_a_window_is_the_dimmed_lake`,
+`look_pool_finds_follow_every_write`. `make -C gba test-fish-memory-speed` (part of `make -C gba test`) has a floor in every
+window. EWRAM: 824 bytes free; the main stack is unchanged.
 
 ### The concerts at 30 (2026-12-26)
 

@@ -271,3 +271,7 @@ targets, walker) is already a stable insertion sort.
   `plat_mask_rows`, `plat_row_copies`, `plat_frame_age`; weak defaults return 0); GBA `blit2.c`, new `blit2_rows.s`,
   `main.c`. The UI overlay group is full (11,236 bytes; growing it takes from the main stack, 48 bytes over its limit).
   A new loop only the first game needs goes inside `#ifndef DOOMO_HOOF_SLICE`. Always build Hoof too.
+* 2026-12-26 (Claude, GBA.md "Fishing and Memory Match at 30"): shared files: `portrait.c` (`BodyLH.ei2`; its `id` is
+  16 bits now, the struct stays 60 bytes; the still fast path also runs while a portrait is being drawn),
+  `look_pool.c` (`found[]`: any new code that writes the pool must call `found_forget`), `backdrop.h` / `backdrop.c`
+  (`DOOMO_BACKDROP_FISH`), `mg.c`, `mg_draw.c`, `fishcook.c` / `fishcook_int.h` (`fc_pill_in`, `fc_money_pill_in`).

@@ -478,9 +478,10 @@ static const uint8_t spark_cols[4] = { PAL_WHITE, PAL_RAMP(RAMP_LAVA, 5), PAL_PA
 static const struct { uint8_t rx, ry, moods, golds; } imp_sizes[] = {   /* moods / golds: bit masks of what is baked */
     { 10, 10, 1 << IMP_GRIN | 1 << IMP_SNEAKY, 3 },      /* Whack's critters                 */
     { 7, 6, 1 << IMP_GRIN | 1 << IMP_SNEAKY, 3 },        /* Whack's sign, the Gallery's cards */
+    { 8, 7, 1 << IMP_GRIN, 1 },                          /* Memory's found pairs */
 };
 #define IMP_SIZES ((int)(sizeof(imp_sizes) / sizeof(imp_sizes[0])))
-static const uint8_t fuzz_sizes[] = { 8 };               /* Whack's Father Fuzz */
+static const uint8_t fuzz_sizes[] = { 8, 7 };            /* Whack's Father Fuzz, Memory's found pairs */
 #define FUZZ_SIZES ((int)sizeof(fuzz_sizes))
 static void fuzz_body(int cx, int cy, int r, int ouch, int blink);
 

@@ -273,7 +273,9 @@ int  fc_h(void);
 int  fc_big(void);                         /* 320x240-class screen         */
 void fc_text(int x, int y, const char *s, uint8_t c);      /* outlined     */
 void fc_textc(int cx, int y, const char *s, uint8_t c);
+void fc_pill_in(int x, int y, int w, int h, uint8_t fill, const uint8_t *cm);     /* in the colours of a colormap row (NULL: plain) */
 void fc_money_pill(int right_x, int y);
+void fc_money_pill_in(int right_x, int y, const uint8_t *cm);
 void fc_stars(int x, int y, int n, int max, int t);       /* rarity       */
 void fc_pill(int x, int y, int w, int h, uint8_t fill);
 /* A speech bubble with a tail pointing to (tx, ty); wraps text. */
@@ -294,7 +296,19 @@ typedef struct LakeView {
     int w, h, horizon, pier_y, pier_x1;  /* layout                        */
     int night, twilight;
     uint32_t t;
+    int16_t cx, cy, cw, ch;              /* a window drawn over the lake after it (0: none): see lake_cover */
+    const uint8_t *cm;                   /* a doomo_colormap row: the sky, water and pier in its colours (NULL: their
+                                          * own), the picture a plat_shade_rect of that level over them would make */
 } LakeView;
+/* The window at (x, y, w, h), fully popped, will be drawn over the lake: what lies wholly behind its body is left
+ * out. The same picture; w = 0 clears it. */
+void lake_cover(LakeView *v, int x, int y, int w, int h);
+void lake_dim(LakeView *v, int level);    /* -1: the lake's own colours again */
+int  lake_behind(const LakeView *v, int x, int y, int w, int h);
+static inline int lake_hid(const LakeView *v, int x, int y, int w, int h)      /* is this whole box behind it? */
+{
+    return v->cw && lake_behind(v, x, y, w, h);
+}
 void lake_layout(LakeView *v);
 void lake_draw_sky(const LakeView *v);
 void lake_draw_water(const LakeView *v);

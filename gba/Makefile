@@ -463,6 +463,7 @@ test:
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-exorcism
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-park-speed
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-concert-speed
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-fish-memory-speed
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile test-flicker
 
 # The crowded towns replayed with every refresh recorded (--record-rgb): standing in the crowd
@@ -863,6 +864,14 @@ test-concert-speed: harness
 	@mkdir -p $(SHOTS)/concert_speed
 	$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/concert_speed.txt \
 	    --shots $(SHOTS)/concert_speed --quiet
+
+# The Fishdex, the tackle box, a catch card and whole Memory rounds, with their floors (docs/GBA.md "Fishing and
+# Memory Match at 30"). About ten seconds.
+test-fish-memory-speed: harness
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0
+	@mkdir -p $(SHOTS)/fish_memory_speed
+	$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/fish_memory_speed.txt \
+	    --shots $(SHOTS)/fish_memory_speed --quiet
 
 # --- G1: the speed tour (docs/GBA.md "Speed pass 4"): every target scene's
 # fps (expect-fps floors), screenshots and output-frame hashes, printed as a

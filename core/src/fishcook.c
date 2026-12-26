@@ -502,22 +502,26 @@ void fc_textc(int cx, int y, const char *s, uint8_t c)
     fc_text(cx - ui_text_width(s) / 2, y, s, c);
 }
 
-void fc_pill(int x, int y, int w, int h, uint8_t fill)
+#define CM(c) (cm ? cm[c] : (c))
+void fc_pill_in(int x, int y, int w, int h, uint8_t fill, const uint8_t *cm)
 {
     int r = h / 2;
-    ui_round_rect(x, y, w, h, r, ui_darker(ui_darker(fill)));
-    ui_round_rect(x + 1, y + 1, w - 2, h - 2, r - 1, fill);
-    plat_rect(x + r, y + 1, w - 2 * r, 1, ui_lighter(fill));
+    uint8_t dk = ui_darker(ui_darker(fill)), lt = ui_lighter(fill);
+    ui_round_rect(x, y, w, h, r, CM(dk));
+    ui_round_rect(x + 1, y + 1, w - 2, h - 2, r - 1, CM(fill));
+    plat_rect(x + r, y + 1, w - 2 * r, 1, CM(lt));
 }
+void fc_pill(int x, int y, int w, int h, uint8_t fill) { fc_pill_in(x, y, w, h, fill, NULL); }
 
-void fc_money_pill(int right_x, int y)
+void fc_money_pill(int right_x, int y) { fc_money_pill_in(right_x, y, NULL); }
+void fc_money_pill_in(int right_x, int y, const uint8_t *cm)
 {
     char buf[16];
     int w;
     doomo_snprintf(buf, sizeof(buf), STR_ICON_COIN "%u", (unsigned)doomo_town.money);
     w = ui_text_width(buf) + 10;
-    fc_pill(right_x - w, y, w, 12, PAL_RAMP(RAMP_CANDY, 6));
-    ui_text(right_x - w + 5, y + 2, buf, PAL_RAMP(RAMP_WOOD, 1));
+    fc_pill_in(right_x - w, y, w, 12, PAL_RAMP(RAMP_CANDY, 6), cm);
+    ui_text(right_x - w + 5, y + 2, buf, CM(PAL_RAMP(RAMP_WOOD, 1)));
 }
 
 void fc_stars(int x, int y, int n, int max, int t)
