@@ -70,6 +70,9 @@ void doomo_frame(uint32_t buttons)
     tips_input();                       /* CL4: a tip card takes the presses while it is up */
     audio_tick();
     scene_update();
+#if defined(DOOMO_PLATFORM_GBA)
+    plat_draw_begin();                  /* the last picture may still wait for its VBlank */
+#endif
     scene_draw();
     tips_draw();
     if (!tip_active()) ui_toast_draw(); /* toasts wait behind a tip card */

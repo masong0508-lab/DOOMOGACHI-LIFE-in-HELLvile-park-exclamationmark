@@ -99,6 +99,7 @@ int plat_stage_begin(int id, uint32_t key, void (*draw)(uint32_t key), PlatStage
     (void)draw;
     frame_stage = 0;
     if (!info || gba_nodraw == 1) return 0;              /* a skipped tick */
+    gba_flip_settle();
     if (gba_nodraw == GBA_NODRAW_FIRST) gba_nodraw = 0;  /* (G5) the first call: Mode 4 */
     if (gba_nodraw != 0 && gba_nodraw != GBA_NODRAW_PANEL) return 0;   /* a tile frame */
     if (hold_building() || hold_page() >= 0) return 0;   /* held / built frames: not ours */

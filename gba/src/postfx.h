@@ -27,6 +27,13 @@
 void postfx_pre_flip(void);
 int postfx_vblank_lines(void);      /* 4 lines for registers/OAM, 8 with palette */
 void postfx_vblank(int tiles);       /* tiles: Mode 0 (G5): blend BG0 too */
+/* A frame the VBlank IRQ presents (main.c video_flip): its BG2 transform and
+ * blend, computed by the main thread; postfx_write puts them on screen. */
+typedef struct FlipRegs { uint32_t x, y; uint16_t pa, bldcnt, bldy; } FlipRegs;
+const uint32_t *postfx_hand_over(FlipRegs *f);   /* the 128 palette words to copy, or NULL */
+void postfx_write(const FlipRegs *f);
+int  ld_idle(void);                 /* loadfade.c: no loading fade, card or watch */
+int  obj_idle(void);                /* obj.c: obj_vblank() has nothing to copy */
 void ld_flip(int *bldcnt, int *bldy);  /* SP5 G-LD (loadfade.c): a loading fade's level on a flip */
 int  ld_flipped(int page);              /* S2-10 (loadfade.c): a busy card since the last flip: 1 copied back, 2 on `page` */
 int  ld_card_on(int page);              /* (S2-4d landing) a busy card on `page` since the last flip */

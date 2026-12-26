@@ -171,6 +171,7 @@ static uint32_t town_crc(void)
  * the hold by moving hold_at to the next stop */
 void gba_harness_hold(void)
 {
+    if (gba_mailbox.hold_at == gba_frames || gba_mailbox.cmd) gba_flip_settle();
     while (gba_mailbox.hold_at == gba_frames) {
         if (gba_mailbox.cmd) gba_harness_cmd();
     }

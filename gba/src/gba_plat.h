@@ -13,7 +13,7 @@
 
 /* ---- main / timing (main.c) ------------------------------------------- */
 extern volatile uint32_t gba_vblanks;      /* incremented by the VBlank IRQ */
-extern void (*volatile gba_vbl_hook)(void);   /* SP5: called by the VBlank IRQ while set (loadfade.c) */
+extern void (*volatile gba_vbl_hook)(void);   /* SP5: called by the VBlank IRQ while set (loadfade.c; main.c flip_irq) */
 extern volatile uint32_t gba_key_latch;    /* LS-IN: every key seen held at any VBlank since read_pad last ran */
 extern uint32_t gba_frames;                /* doomo_frame() calls          */
 extern uint32_t gba_work_last;   /* V10: cycles the last drawn frame took */
@@ -80,7 +80,8 @@ static inline uint32_t gba_cycles(void) {
     return ((uint32_t)hi << 16) | lo;
 }
 void gba_pslice_frame_end(uint32_t work);   /* pslice.c (SP2) */
-void gba_pslice_idle(uint32_t target_vblank);
+void gba_pslice_idle(uint32_t target_vblank, int lines_before);
+uint32_t gba_work_now(void);             /* main.c: cycles of this tick's work so far, without the waits */
 void gba_log(const char *msg);
 void gba_logf(const char *fmt, ...);   /* tiny printf: %d %u %x %s %c   */
 
@@ -90,6 +91,8 @@ extern uint16_t *gba_back;
 void video_init(void);
 void video_load_palette(void);
 void video_flip(void);                   /* wait for vblank pacing + flip */
+void gba_flip_settle(void);              /* the page handed to the VBlank IRQ is on screen: before the first drawing */
+void gba_flip_race(int rows);            /* ... or only its top `rows` rows are free to draw into */
 
 /* ---- the arena (bigbuf.c; G0, task #77) --------------------------------- */
 /* ONE EWRAM block holds, in turn or side by side, what used to be three:

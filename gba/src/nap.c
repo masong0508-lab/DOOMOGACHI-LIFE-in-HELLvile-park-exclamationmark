@@ -36,6 +36,7 @@ int plat_pocket_nap(void)
     int i;
     if (gba_nodraw == 1) return 0;              /* a catch-up tick: the pet asks again */
     gba_log("GBA: pocket nap");
+    gba_flip_settle();                          /* (with interrupts on: the VBlank presents it) */
     REG_IME = 0;
     dispcnt = REG_DISPCNT;
     ie = REG_IE;

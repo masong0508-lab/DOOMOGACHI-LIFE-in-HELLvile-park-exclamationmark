@@ -167,7 +167,6 @@ typedef struct RRect { int16_t x0, y0, x1, y1; } RRect;
 #define RB_RECTS 24
 #define RB_OBJS  (HOME_OBJ_MAX + 1)
 enum { OK_NONE, OK_WALL, OK_FLOOR, OK_GHOST, OK_SKIP, OK_FRONT };
-uint32_t gba_work_now(void);           /* main.c: cycles of this tick's work so far */
 /* (S2-11) build_shell's steps, one per table (BT_SPEC: both sides' ranges) */
 enum { BT_STRIPS, BT_PHASE, BT_FEAT, BT_SPEC, BT_PAT, BT_COUNT };
 
@@ -2637,6 +2636,7 @@ void plat_room(const DoomoRoomView *v)
     if (!v) return;
     view_hold_drop();                       /* (S2-2) its roof tables share the page gaps */
     if (gba_nodraw == GBA_NODRAW_CANVAS) cv_need_m4();   /* G5: the house draws into a page */
+    if (gba_nodraw != 1) gba_flip_settle();
     if (gba_nodraw == GBA_NODRAW_FIRST) gba_nodraw = 0;
     if (gba_nodraw == 1) {                  /* a catch-up tick: nothing drawn */
         rb_last_frame = gba_frames;

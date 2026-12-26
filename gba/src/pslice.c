@@ -34,7 +34,6 @@ extern int portrait_idle_next(void) __attribute__((weak));
 extern void portrait_idle_run(void) __attribute__((weak));
 extern int weld_idle_next(void) __attribute__((weak));      /* (S2-9) core/src/weld_slice.c */
 extern void weld_idle_run(uint32_t until) __attribute__((weak));
-extern uint32_t gba_work_now(void);                         /* main.c */
 
 #define FRAME_CYC   280896u                 /* one video frame */
 #define LINE_CYC    1232u
@@ -124,7 +123,8 @@ void gba_pslice_frame_end(uint32_t work)
     base_last = work > s ? work - s : 0;
 }
 
-/* cycles until gba_vblanks reaches `target` (0 if it has) */
+/* cycles until `idle_early` scanlines before gba_vblanks reaches `target` (0 if that is past) */
+static uint8_t idle_early;
 static uint32_t cycles_until(uint32_t target)
 {
     uint32_t v, vc, v2, lines;
@@ -133,14 +133,16 @@ static uint32_t cycles_until(uint32_t target)
     if (vc >= 160 && vc < 228) lines = 228 - vc + 160;
     else lines = 160 - (vc < 160 ? vc : 160);
     lines += (target - v - 1) * 228u;
-    return lines * LINE_CYC;
+    return lines > idle_early ? (lines - idle_early) * LINE_CYC : 0;
 }
 
-/* video_flip, before it waits for vblank `target`: run slices while the next one fits */
-void gba_pslice_idle(uint32_t target)
+/* the frame loop, before it waits for vblank `target` (or `early` scanlines less: the beam's race, main.c): run
+ * slices while the next one fits */
+void gba_pslice_idle(uint32_t target, int early)
 {
     int n;
     if (GBA_PSLICE_DET) return;
+    idle_early = (uint8_t)early;
     in_idle = 1;
     if (portrait_idle_next && portrait_idle_run)
         for (n = 0; n < 24; n++) {

@@ -68,6 +68,7 @@ typedef struct ViewQuality {
     uint8_t overruns;
 } ViewQuality;
 static ViewQuality view_quality[2] = { { .backoff = 16 }, { .detail = 1, .backoff = 16 } };
+static uint32_t up3x2_cost;       /* cycles r3d_up3x2 took last: the same in every view */
 static const DoomoMapDef *gov_mapdef; /* reset old scene timing on map changes */
 
 /* Keep the approved Bone map materials, lighting and view horizons. */
@@ -148,9 +149,12 @@ void r3d_gov_flip(int frame, uint32_t took, uint32_t work)
         q->overruns = 0;
         if (q->wait) { q->wait--; return; }
         {
-            uint32_t full = q->cost[0] ? q->cost[0] : q->cost[5] * 2u;
-            uint32_t extra = full > q->cost[5] ? full - q->cost[5] : 0;
-            if (work + extra + VBL_CYC / 4u <= limit * VBL_CYC)
+            /* Not seen yet: full casts 1.5 times the rays of high and fills 2.25 times its pixels, but does not
+             * enlarge them (11 ms). In front of a wall it is the cheaper one, 15 ms against 21. */
+            uint32_t drawn = q->cost[5] > up3x2_cost ? q->cost[5] - up3x2_cost : 0;
+            uint32_t full = q->cost[0] ? q->cost[0] : drawn * 2u;
+            uint32_t other = work > q->cost[5] ? work - q->cost[5] : 0;
+            if (other + full + VBL_CYC / 4u <= limit * VBL_CYC)
                 q->detail = 0;
             else q->wait = 16;
         }
@@ -554,7 +558,7 @@ static void draw_sprites(const DoomoView3D *v, int fill, const uint16_t *bins, u
     }
     /* Identical depth and submission-index ordering, including clip
      * cursor traversal and translucency. */
-    r3d_sprite_order(order, sprite_projection, n);
+    r3d_sprite_order(order, sprite_projection, r3f.halfw << 12, n);
     for (i = 0; i < n; i++) {
         int idx = order[i];
         const DoomoBillboard *b = &v->sprites[idx];
@@ -1116,7 +1120,7 @@ void plat_view3d(const DoomoView3D *v)
     /* r3d.iwram.c + r3d_loops.s live in the IWRAM overlay slot (G4) */
     iwram_ovl_use(OVL_3D);
     gba_big_claim(GBA_BIG_BY_R3D);
-    t0 = gba_cycles();
+    t0 = gba_work_now();
     m = v->map;
     bone = bone_readability_map(m->def);
     street = night_street(m->def);
@@ -1281,8 +1285,9 @@ void plat_view3d(const DoomoView3D *v)
     FL.far = (detail == 1 && (street || (bone && opt_get(OPT_3D_FAST) == OPT3D_BALANCED))
               ? 768u : 1400u) << 8;
     setup_ray_start(&start);
+    gba_flip_race(vy + vh);                   /* the view's rows: the page may still be on screen (main.c) */
     draw_columns(&start, detail);
-    t1 = gba_cycles();
+    t1 = gba_work_now();
     t2 = t1;
     r3d_stats.occluded_sprites = 0;
     if (v->collect_sprites || (r3f.indoors && v->sprites && v->sprite_count > 0)) {
@@ -1316,12 +1321,15 @@ void plat_view3d(const DoomoView3D *v)
         if (strength > 3) strength = 3;
         plat_post_blend(colors[v->tint], strength);
     }
+    gba_flip_settle();                        /* the doubled view and the HUD need the whole page */
     if (detail == 5) {
+        uint32_t u0 = gba_work_now();
         r3d_up3x2(r3f.dst);
+        up3x2_cost = gba_work_now() - u0;
     } else if (detail == 1) {
         r3d_up2(r3f.dst, vw >> 1, vh);
     }
-    t3 = gba_cycles();
+    t3 = gba_work_now();
 
     q->cost[detail] = t3 - t0 - collect_cycles;      /* renderer cost, excluding core actor work */
     r3d_stats.cycles_cols = t1 - t0;

@@ -169,21 +169,22 @@ int postfx_vblank_lines(void)
     return pf.pending != pf.live ? 8 : 4;
 }
 
-void postfx_vblank(int tiles)
+/* This frame's registers. ld_flip runs here: at the flip, or for a
+ * frame handed to the VBlank IRQ only when no loading fade is up. */
+static void flip_registers(FlipRegs *f, int tiles)
 {
     int bldcnt = 0, bldy = 0;
+    f->pa = 0x100;
+    f->x = f->y = 0;
     /* BG2 affine: q = c + (p - d - c) / s, PA = PD = 65536 / s */
     if (pf.set & (PF_OFFSET | PF_SCALE)) {
         int s = (pf.set & PF_SCALE) ? pf.s : 256;
         int32_t pa = (int32_t)(65536 / s);
         int dx = (pf.set & PF_OFFSET) ? pf.dx : 0, dy = (pf.set & PF_OFFSET) ? pf.dy : 0;
         int cx = (pf.set & PF_SCALE) ? pf.cx : 0, cy = (pf.set & PF_SCALE) ? pf.cy : 0;
-        REG_BG2PA = (uint16_t)pa; REG_BG2PB = 0; REG_BG2PC = 0; REG_BG2PD = (uint16_t)pa;
-        REG_BG2X = (uint32_t)((int32_t)cx * 256 - (int32_t)(dx + cx) * pa);
-        REG_BG2Y = (uint32_t)((int32_t)cy * 256 - (int32_t)(dy + cy) * pa);
-    } else {
-        REG_BG2PA = 0x100; REG_BG2PB = 0; REG_BG2PC = 0; REG_BG2PD = 0x100;
-        REG_BG2X = 0; REG_BG2Y = 0;
+        f->pa = (uint16_t)pa;
+        f->x = (uint32_t)((int32_t)cx * 256 - (int32_t)(dx + cx) * pa);
+        f->y = (uint32_t)((int32_t)cy * 256 - (int32_t)(dy + cy) * pa);
     }
     /* blend: BLDY for white / black, the palette for any other colour */
     if (pf.set & PF_BLEND) {
@@ -195,8 +196,31 @@ void postfx_vblank(int tiles)
         }
     }
     ld_flip(&bldcnt, &bldy);                    /* SP5 G-LD: a loading fade lifts (loadfade.c) */
-    REG_BLDCNT = (uint16_t)bldcnt;
-    REG_BLDY = (uint16_t)bldy;
+    f->bldcnt = (uint16_t)bldcnt;
+    f->bldy = (uint16_t)bldy;
+}
+
+void postfx_write(const FlipRegs *f)
+{
+    REG_BG2PA = f->pa; REG_BG2PB = 0; REG_BG2PC = 0; REG_BG2PD = f->pa;
+    REG_BG2X = f->x; REG_BG2Y = f->y;
+    REG_BLDCNT = f->bldcnt;
+    REG_BLDY = f->bldy;
+}
+
+/* the next frame starts clean */
+static void flip_done(void)
+{
+    pf.live = pf.pending;
+    pf.set = 0;
+    pf.bx0 = pf.by0 = pf.bx1 = pf.by1 = 0;
+}
+
+void postfx_vblank(int tiles)
+{
+    FlipRegs f;
+    flip_registers(&f, tiles);
+    postfx_write(&f);
     if (pf.pending != pf.live) {
         if (pf.pending) {
             dma3_copy32((void *)BG_PALETTE, pending_palette, 128);
@@ -204,12 +228,21 @@ void postfx_vblank(int tiles)
         } else {
             video_load_palette();
         }
-        pf.live = pf.pending;
     }
     obj_vblank();
-    /* the next frame starts clean */
-    pf.set = 0;
-    pf.bx0 = pf.by0 = pf.bx1 = pf.by1 = 0;
+    flip_done();
+}
+
+/* The same frame for the VBlank IRQ (main.c, Mode 4 without OBJs): its
+ * registers and, when the colours change, the palette to copy (0: none). */
+const uint32_t *postfx_hand_over(FlipRegs *f)
+{
+    const uint32_t *pal = NULL;
+    flip_registers(f, 0);
+    if (pf.pending != pf.live)
+        pal = pf.pending ? (const uint32_t *)(const void *)pending_palette : (const uint32_t *)(const void *)doomo_palette;
+    flip_done();
+    return pal;
 }
 
 /* ---- OBJ VRAM: r3d's texture cache or obj.c's squash tiles (C7.4) ---- */

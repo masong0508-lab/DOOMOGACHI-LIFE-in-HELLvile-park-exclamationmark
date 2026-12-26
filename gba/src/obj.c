@@ -548,9 +548,16 @@ uint32_t obj_bb_reserved(void)
     return m;
 }
 
+static uint8_t was_shown;
+
+/* after obj_pre_flip: neither this frame nor the last one shows an OBJ */
+int obj_idle(void)
+{
+    return !any_shown && !was_shown && !bb_n && !bb_n_last;
+}
+
 void obj_vblank(void)
 {
-    static uint8_t was_shown;
     if (any_shown || was_shown) dma3_copy32((void *)MEM_OAM, shadow, (uint32_t)shadow_n * 2u);
     was_shown = any_shown;
     /* G6: the billboards' entries (OAM keeps them until the next flip) */

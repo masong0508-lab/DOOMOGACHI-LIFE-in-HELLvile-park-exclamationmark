@@ -259,3 +259,7 @@ targets, walker) is already a stable insertion sort.
   BEFORE `scene_push(&SCENE_COMBAT)`: it now arms the next entry), `actor.c` (`actor_bulk` round a level's setup only),
   `combat.c`, `map.c`, `family.c` (`life_kids_count`), `story_side.c`, `concert_gfx.c`, `concert_scene.c`,
   `plat_ext.h` (`plat_rows_down`, weak default 0), GBA `keep.c`.
+* 2026-12-26 (Claude, GBA.md "The page handed to the VBlank interrupt"): shared files: `game.c` and `plat_ext.h`
+  (`plat_draw_begin`, GBA only), `combat.c` (`combat_bb_collect`, GBA only), `actor.c` (`actors_tick` walks a pointer);
+  GBA: `main.c`, `postfx.c`, `loadfade.c`, `hold.c`, `r3d.c`, `r3d_bounds.h`, `pslice.c`. New GBA code that writes to a
+  page outside `scene_draw`, or takes `gba_vbl_hook`, must call `gba_flip_settle()` first. GBA EWRAM: 936 bytes free.

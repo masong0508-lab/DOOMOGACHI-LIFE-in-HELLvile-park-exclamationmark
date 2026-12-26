@@ -1,5 +1,7 @@
 # Stream COMBAT: status
 
+On December 26 the moving GBA views average 27.0 drawn FPS in Balanced, up from 24.9 on the same day's build. The lowest are third-person Sewers, Cloud Nine and Graveyard. The live view no longer sorts billboards before the raycaster does. [How](../../../GBA.md#the-page-handed-to-the-vblank-interrupt-2026-12-26)
+
 On December 2 the 24 moving GBA views averaged 24.4 drawn FPS in Balanced. Third-person Graveyard is still the slowest at 18.5 FPS, followed by Sewers at 18.9. The moving census now guards both routes as well as the existing detail and simulation-speed floors. [Per-camera results](../../../GBA.md#december-2-moving-combat-and-studio-follow-up)
 
 Kept by the stream's lead (rules: ../PARALLEL_WAVES.md section 5). Update it with every landing.

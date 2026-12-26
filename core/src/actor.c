@@ -1376,6 +1376,9 @@ static void demon_status_tick(int idx)
         actor_fx(SPR_SPARKLE, a->x, a->y, a->z + INT2FIX(a->height * 3 / 4), 3);
 }
 
+#if defined(DOOMO_PLATFORM_GBA)
+__attribute__((noinline))      /* its frame would slow the walk over the props in actors_tick */
+#endif
 static void demon_think(int idx)
 {
     DoomoActor *a = &doomo_actors[idx];
@@ -2172,12 +2175,12 @@ int actor_kill_group_alive(int arg)
 /* ---- per-tick update ------------------------------------------------------------------- */
 void actors_tick(void)
 {
+    DoomoActor *a;
     int i;
     while (actor_end && !(doomo_actors[actor_end - 1].flags & AF_USED)) actor_end--;
     /* Reload the bound after each update. A projectile or demon spawned
      * into a later slot still gets its turn in this same tick. */
-    for (i = 0; i < actor_end; i++) {
-        DoomoActor *a = &doomo_actors[i];
+    for (i = 0, a = doomo_actors; i < actor_end; i++, a++) {
         if (!(a->flags & AF_USED)) continue;
         if (IS_DEMON(a->type)) demon_think(i);
         else if (a->type == AK_PROJECTILE) projectile_tick(i);

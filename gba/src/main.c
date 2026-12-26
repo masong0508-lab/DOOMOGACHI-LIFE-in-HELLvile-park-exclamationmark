@@ -36,8 +36,9 @@ int gba_nodraw;
  * ticks with it, so scripts are independent of the render frame rate. */
 __attribute__((section(".mailbox"), used)) volatile GbaMailbox gba_mailbox;
 
-static uint32_t last_flip_vbl;
+static volatile uint32_t last_flip_vbl;
 static uint32_t work_c0;            /* gba_cycles() at plat_begin_frame */
+static uint32_t settle_cyc;         /* of these, spent waiting for the last frame's page (gba_flip_settle) */
 static int      skipped_in_row;
 /* (SP8) catch-up ticks allowed in a row: 2 after a frame with a 3D view
  * (the shooter keeps 30 logic ticks/s), 1 otherwise (>= 15 fps, as before) */
@@ -170,7 +171,7 @@ static uint32_t read_pad(void)
 }
 uint32_t gba_read_pad(void) { return read_pad(); }
 /* CR9: cycles of this frame's work so far (portrait.c portrait_pump) */
-uint32_t gba_work_now(void) { return gba_cycles() - work_c0; }
+uint32_t gba_work_now(void) { return gba_cycles() - work_c0 - settle_cyc; }
 
 /* ---------------------------------------------------------------------- */
 /* frame pacing */
@@ -181,6 +182,7 @@ void plat_begin_frame(void)
      * (1: >= 15 fps; SP8: 2 after a 3D frame, >= 10 fps). */
     uint32_t due = (gba_vblanks - logic_base_vbl) >> 1;
     work_c0 = gba_cycles();
+    settle_cyc = 0;
     if (due > gba_frames + 6) {
         /* way behind (loading, saving): forget the debt */
         logic_base_vbl = gba_vblanks - gba_frames * 2;
@@ -233,14 +235,13 @@ void plat_end_frame(void)
     gba_mailbox.ticks = gba_frames;
     if (gba_nodraw == GBA_NODRAW_CANVAS && cv.overflow) cv_drop();   /* G5 */
     if (gba_nodraw != 1) {
-        uint32_t w = gba_cycles() - work_c0;
+        uint32_t w = gba_work_now();
         gba_work_last = w;
         gba_pslice_frame_end(w);                /* SP2: the next tick's room for portrait slices */
         gba_mailbox.work_sum += w;
         gba_mailbox.work_n++;
         if (w > gba_mailbox.work_max) gba_mailbox.work_max = w;
         video_flip();
-        gba_mailbox.drawn++;
     }
 }
 
@@ -258,10 +259,129 @@ static int lines_to_flip(void)
 }
 #endif
 
+/* ---- the page handed to the VBlank IRQ ---------------------------------------------------------------------
+ * A finished frame used to hold the main thread until its VBlank, 5 ms on average in a 35 ms scene, and only then
+ * did the next tick begin. A Mode 4 frame with no OBJs, no tile maps and no loading fade needs only a few registers
+ * (and sometimes the palette) in that VBlank. So the IRQ presents it, and the next tick's logic runs meanwhile.
+ *
+ * The page the next frame draws into is still on screen until then: gba_flip_settle() waits for it. It runs right
+ * before the drawing (game.c doomo_frame through plat_draw_begin), at the first 2D or 3D call in case an update
+ * draws, before a loading watch, the pocket nap and the harness's hold. All page bookkeeping (panels, held
+ * frames, gba_back) is done at the hand-over: it describes the pages, not the screen.
+ * The IRQ copies with the CPU only: the main thread may be in the middle of a DMA 3 set-up. It is called through
+ * gba_vbl_hook, the loading fade's: a frame is handed over only while no fade is up, and plat_loading() / plat_busy()
+ * settle the frame before they take the hook. */
+#if !defined(ENGINE_TEST) && !defined(DOOMO_HOOF_SLICE)
+#define FLIP_BY_IRQ 1
+EWRAM_BSS static struct {
+    FlipRegs regs;
+    const uint32_t *pal;            /* 128 words, or NULL */
+    uint32_t due;                   /* gba_vblanks it may be shown at */
+    uint16_t dispcnt, lines;        /* scanlines the copy needs */
+} handed;
+
+static volatile uint8_t flip_waits;  /* 1 until the IRQ has presented the frame */
+static volatile uint8_t flip_raced;  /* 1: the shown page is being drawn into below the beam: no later blank will do */
+static uint8_t after_small_view;     /* the frame handed over last held a 3D view drawn small (gba_flip_race) */
+
+/* in the VBlank IRQ, after the mixing (up to ~14 lines) */
+static void flip_irq(void)
+{
+    uint32_t vc = REG_VCOUNT;
+    if ((int32_t)(gba_vblanks - handed.due) < 0) return;
+    if (!flip_raced && (vc < 160 || vc + handed.lines > 227)) return;     /* the IRQ came late in the blank: the next one */
+    REG_DISPCNT = handed.dispcnt;
+    postfx_write(&handed.regs);
+    if (handed.pal) {
+        const uint32_t *p = handed.pal;
+        vu32 *bg = (vu32 *)BG_PALETTE, *obj = (vu32 *)OBJ_PALETTE;
+        int i;
+        for (i = 0; i < 128; i++) { uint32_t w = p[i]; bg[i] = w; obj[i] = w; }
+    }
+    last_flip_vbl = gba_vblanks;
+    gba_mailbox.drawn++;
+    gba_vbl_hook = NULL;
+    flip_waits = 0;
+}
+
+/* after cv_pre_flip and postfx_pre_flip: 1 when the IRQ will present this frame */
+static int hand_over(uint32_t need)
+{
+    int page = gba_back == (uint16_t *)VRAM_PAGE1;
+    uint32_t v = gba_vblanks;
+    if (cv.mode != CV_OFF || (REG_DISPCNT & 7u) != 4u || hold_building() || !ld_idle() || !obj_idle()) return 0;
+    handed.lines = (uint16_t)postfx_vblank_lines();
+    if ((int32_t)(last_flip_vbl + need - v) <= 0) {
+        uint32_t vc = REG_VCOUNT;
+        if (vc >= 160 && vc + handed.lines <= 227) return 0;    /* due, and this blank still has room: now */
+    }
+    handed.pal = postfx_hand_over(&handed.regs);
+    handed.dispcnt = (uint16_t)(DCNT_MODE4 | DCNT_BG2 | DCNT_OBJ | DCNT_OBJ_1D | (page ? DCNT_PAGE : 0));
+    handed.due = last_flip_vbl + need;
+    if ((int32_t)(handed.due - v) <= 0) handed.due = v + 1;
+    flip_raced = 0;
+    flip_waits = 1;
+    gba_vbl_hook = flip_irq;
+    cv_shown_m4(page);
+    pn_flipped(page);
+    hold_flipped(page);
+    stage_flipped(page);
+    gba_back = page ? (uint16_t *)VRAM_PAGE0 : (uint16_t *)VRAM_PAGE1;
+    obj_bb_buffer(NULL);
+    return 1;
+}
+#endif
+
+void gba_flip_settle(void)
+{
+#ifdef FLIP_BY_IRQ
+    uint32_t c0;
+    if (!flip_waits) return;
+    c0 = gba_cycles();
+    if (!flip_raced) gba_pslice_idle(handed.due, 0);     /* SP2: portrait slices in what is left of the wait */
+    while (flip_waits) vblank_intr_wait();
+    settle_cyc += gba_cycles() - c0;
+#endif
+}
+
+/* The caller is about to write rows [0, rows) of the page that is still on screen (r3d.c: a view drawn small in the
+ * top corner, doubled at the end). On the last refresh before its flip the beam does not come back to a row it has
+ * passed: from scanline `rows` on they are free, up to 5.9 ms before the VBlank for 80 rows. Anything below them
+ * needs gba_flip_settle() first. */
+void gba_flip_race(int rows)
+{
+#ifdef FLIP_BY_IRQ
+    uint32_t c0;
+    if (!flip_waits) return;
+    if (rows >= SCREEN_H) { gba_flip_settle(); return; }
+    c0 = gba_cycles();
+    gba_pslice_idle(handed.due, SCREEN_H - rows);
+    while (flip_waits) {
+        uint32_t vc;
+        if ((int32_t)(handed.due - gba_vblanks) > 1) { vblank_intr_wait(); continue; }
+        vc = REG_VCOUNT;
+        if (vc >= (uint32_t)rows && vc < 160) { flip_raced = 1; break; }
+    }
+    settle_cyc += gba_cycles() - c0;
+#else
+    (void)rows;
+#endif
+}
+
+/* plat_ext.h: the core is about to draw. After a small 3D view the next frame most likely starts with one: then the
+ * first drawing call waits itself, plat_view3d only for the beam. */
+void plat_draw_begin(void)
+{
+#ifdef FLIP_BY_IRQ
+    if (gba_nodraw != 1 && !after_small_view) gba_flip_settle();
+#endif
+}
+
 void video_flip(void)
 {
     int waited = 0, tiles, page = -1;
     uint16_t bb_oam[OBJ_BB_ENT_N * 4] __attribute__((aligned(4)));  /* G6: obj.c */
+    gba_flip_settle();                      /* (a tick that drew nothing) */
     obj_bb_buffer(bb_oam);
     cv_pre_flip();              /* G5: finish a tile frame (or convert it) */
     postfx_pre_flip();          /* S1: squash OBJ checks + OAM (postfx.h) */
@@ -298,9 +418,15 @@ void video_flip(void)
 #if defined(ENGINE_TEST)
         need = 2u;
 #endif
+#ifdef FLIP_BY_IRQ
+        after_small_view = gba_view3d_frame > 1;
+#endif
         gba_view3d_frame = 0;
+#ifdef FLIP_BY_IRQ
+        if (hand_over(need)) return;
+#endif
 #ifndef DOOMO_HOOF_SLICE
-        gba_pslice_idle(last_flip_vbl + need);  /* SP2: portrait slices in the wait (pslice.c) */
+        gba_pslice_idle(last_flip_vbl + need, 0);  /* SP2: portrait slices in the wait (pslice.c) */
 #else
         flip_target = last_flip_vbl + need;
         hoof_game_idle(lines_to_flip);          /* Hoof: a new landform's rows in the wait */
@@ -356,6 +482,7 @@ void video_flip(void)
     }
     obj_bb_buffer(NULL);
     last_flip_vbl = gba_vblanks;
+    gba_mailbox.drawn++;
 }
 
 /* ---------------------------------------------------------------------- */

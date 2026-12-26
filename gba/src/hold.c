@@ -91,6 +91,7 @@ int plat_build_frame(int op)
         return 1;
     case 2:                                            /* PLAT_BUILD_SHOWN */
         if (!(building & 1) || gba_nodraw == 1 || last_page < 0) return 0;
+        gba_flip_settle();
         gba_back = (uint16_t *)(last_page ? VRAM_PAGE1 : VRAM_PAGE0);
         pn_suspend(1);
         on_shown = 1;
@@ -114,6 +115,7 @@ static int hold_settle(void)
 {
     volatile uint16_t *src, *dst;
     if (gba_nodraw == 1 || last_page < 0) return 0;
+    gba_flip_settle();                                 /* the page copied over may still be on screen (main.c) */
     if (ld_card_on(last_page)) return 0;               /* (S2-4d landing) a save's card is on it: settle next frame */
     src = last_page ? VRAM_PAGE1 : VRAM_PAGE0;
     dst = last_page ? VRAM_PAGE0 : VRAM_PAGE1;
@@ -260,6 +262,7 @@ int plat_hold_band(int op, const PlatBand *b)
         y = DOOMO_CLAMP(b->y_want, 0, SCREEN_H - 1);
         while (y < b->y_need && band_bytes(y, cx0, cy0, cx1, cy1) > cap) y++;
         if (y > b->y_need || band_bytes(y, cx0, cy0, cx1, cy1) > cap) return -1;
+        gba_flip_settle();
         if (gba_nodraw == GBA_NODRAW_FIRST) gba_nodraw = 0;      /* (nothing was drawn: a Mode 4 frame) */
         gba_big_claim(GBA_BIG_BY_OW);
         band_mem = gba_arena + used;
@@ -275,6 +278,7 @@ int plat_hold_band(int op, const PlatBand *b)
     }
     if (op == PLAT_BAND_RESTORE) {
         if (!band_ok || band_epoch != gba_big_epoch || held_page < 0 || !band_frame_ok()) return 0;
+        gba_flip_settle();
         if (gba_nodraw == GBA_NODRAW_FIRST) gba_nodraw = 0;      /* a held frame is a Mode 4 frame */
         band_copy(1);
         return 1;

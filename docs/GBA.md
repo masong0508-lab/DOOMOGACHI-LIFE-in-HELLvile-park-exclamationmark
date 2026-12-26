@@ -3651,6 +3651,32 @@ edge the detector took that for a blink. `tools/flicker_check.py` now looks
 at a wider window for such edge squares, with test cases for the bob and for
 a sprite that vanishes beside one (still a failure).
 
+### The page handed to the VBlank interrupt (2026-12-26)
+
+A finished frame used to hold the whole game until its VBlank. In a fight that needs 35 ms a frame, about 5 ms of
+that was waiting. Now a finished Mode 4 page goes to the VBlank interrupt (`main.c` `hand_over`, `flip_irq`), which
+shows it, and the next tick's logic runs meanwhile.
+
+* **Which frames.** Mode 4, no OBJs, no tile maps, no loading fade, no page being built over several ticks. All others
+  flip as before. A frame that is late, but still inside a blank with room, also flips at once as before.
+* **`gba_flip_settle()`** waits until the page is off the screen. Anything that writes to a page, or takes
+  `gba_vbl_hook`, must call it first. `plat_draw_begin` (game.c, before `scene_draw`) does it for normal drawing. The
+  first-draw paths in canvas, stage, room, hold, viewhold and r3d do it too, and so do loading cards and the nap.
+* **`gba_flip_race(rows)`.** A 3D view drawn small starts sooner: once the beam has passed its rows on the last
+  refresh, they are free. The enlarging and the HUD still wait for the flip.
+* **Less work in a fight.** The live view culls its billboards in slot order (`combat_bb_collect`). The raycaster
+  sorts what is left by depth, so the nearest-first sort was done for nothing. More than 118 still take the old path.
+* **Sharper choice of detail.** The governor guessed that full detail costs twice high when it had not seen it. In
+  front of a wall full takes 15 ms and high 21, because enlarging alone takes 11. It now measures the enlarging.
+
+Results (libmgba, Balanced): the moving player views average 27.0 drawn fps, from 24.9. Over 382 speed windows, 46 are
+faster by half a frame or more; five are lower by 0.5 to 1.0 fps, one or two frames in short windows. The autopilot fights are still 12 to 29 fps: the bot
+itself is part of their cost.
+
+Pictures: 17,892 exact frames against the build before. 30 differ: 23 in the jukebox's level meter, which follows the
+music's real time, and 7 fight frames where the governor changed detail a frame earlier or later. A check for a shown page that changes between two refreshes found no more cases than before (262, before 266;
+they are the loading cards and fades).
+
 ### Park hitches: fights, talks and the curtain (2026-12-25)
 
 The three slow moments left after the park pass. Same pictures (checked

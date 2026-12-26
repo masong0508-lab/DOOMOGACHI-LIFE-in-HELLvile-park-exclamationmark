@@ -36,6 +36,7 @@
  * RAM: 20 bytes (S2-10: +8). */
 #include "gba_plat.h"
 #include "canvas_int.h"
+#include "postfx.h"
 #include "video_int.h"
 #include "doomo/plat_ext.h"
 #include "doomo/palette.h"
@@ -104,8 +105,15 @@ static void ld_vblank(void)
     }
 }
 
+/* no watch, no darkness left and no card since the last flip: the VBlank IRQ may present the frame itself (main.c) */
+int ld_idle(void)
+{
+    return !gba_vbl_hook && !ld_level && !ld_card && !ld_card_page;
+}
+
 static void arm(int kind)
 {
+    gba_flip_settle();                           /* the picture the wait covers is on screen first */
     if (gba_mailbox.draw_all) return;            /* the harness hashes every frame (vhash-seq): never touch them */
     if (gba_vbl_hook == ld_vblank && ld_kind && !kind) return;   /* a scene change inside a save keeps its card */
     gba_vbl_hook = 0;

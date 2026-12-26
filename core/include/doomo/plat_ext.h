@@ -388,6 +388,11 @@ int plat_beam_rows(int ax, int ay, int tx, int ty, int hw0, int hw1, uint8_t col
  * A skipped tick (plat_draw_skipped) does nothing and returns 0. Weak default: 0 (not on the PS1). */
 enum { PLAT_KEEP_DROP = 0, PLAT_KEEP_DRAW = 1, PLAT_KEEP_END = 2, PLAT_KEEP_PUT = 3, PLAT_KEEP_HELD = 4 };
 int plat_keep_rows(int op, int rows);
+#if defined(DOOMO_PLATFORM_GBA)
+/* doomo_frame() calls it between the update and the drawing: the GBA's last picture may still wait for its VBlank,
+ * and the page this frame draws into is on screen until then. */
+void plat_draw_begin(void);
+#endif
 /* The frame's row y, columns [x, x + w), copied over the rows below it, down to row y + h - 1 (inside the screen;
  * the row above y + 1 is drawn already). Returns 1 when done (w = 0: when it could), 0 when the platform cannot
  * (the weak default, or a frame that is not a plain bitmap): the caller draws every row itself. */

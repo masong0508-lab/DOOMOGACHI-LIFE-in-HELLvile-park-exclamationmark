@@ -2136,6 +2136,36 @@ static int combat_bb_sort_visible(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_
     return cnt;
 }
 #if defined(DOOMO_PLATFORM_GBA)
+/* The live view's cull without the order: the raycaster sorts by its own depth, and only what the walls leave.
+ * The tests and the keys are combat_bb_sort_filtered's. Slot order; the count may pass the billboard cap. */
+#if defined(__arm__)
+__attribute__((target("arm"), noinline))
+#endif
+static int combat_bb_collect(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_t *order, uint32_t *key,
+                             fix16 opaque_depth, unsigned *culled, int limit)
+{
+    const DoomoActor *a = doomo_actors, *end = a + limit;
+    int cnt = 0;
+    for (; a < end; a++) {
+        fix16 rx, ry, depth;
+        uint64_t s;
+        if (!(a->flags & AF_USED)) continue;
+        rx = a->x - ex;
+        if ((uint32_t)rx + (uint32_t)BB_CULL_R > 2u * (uint32_t)BB_CULL_R) continue;
+        ry = a->y - ey;
+        if ((uint32_t)ry + (uint32_t)BB_CULL_R > 2u * (uint32_t)BB_CULL_R) continue;
+        depth = FIXMUL(rx, fx) + FIXMUL(ry, fy);
+        if (depth < INT2FIX(3)) continue;
+        if (depth > opaque_depth) { (*culled)++; continue; }
+        if (IS_DEMON(a->type) && a->state == AST_DORMANT) continue;
+        s = bb_sq(rx, ry);
+        if (s >= BB_CULL_S) continue;
+        key[cnt] = (uint32_t)(s >> BB_KEY_SHIFT);
+        order[cnt++] = (int16_t)(a - doomo_actors);
+    }
+    return cnt;
+}
+
 int combat_bb_sort(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_t *order, uint32_t *key)
 {
     return combat_bb_sort_filtered(ex, ey, fx, fy, order, key, INT32_MAX, NULL, ACTOR_MAX);
@@ -2166,17 +2196,8 @@ static void combat_view_sprites(DoomoView3D *v)
     unsigned culled = 0;
     int bone = combat_s.map_id == MAPID_BONE_CATHEDRAL || combat_s.map_id == MAPID_BONE_CAPITAL;
     int limit = actor_slot_limit();
-    if (opaque_depth < INT32_MAX && limit > BB_MAX - 2) {
-        int i, used = 0;
-        /* Preserve the original nearest-first cap in a crowded scene. */
-        for (i = 0; i < limit; i++)
-            if ((doomo_actors[i].flags & AF_USED) && ++used > BB_MAX - 2) {
-                opaque_depth = INT32_MAX;
-                break;
-            }
-    }
 #endif
-    /* billboards: nearest first, capped */
+    /* billboards: nearest first, capped (the GBA's live view: slot order) */
     {
         static int16_t order[ACTOR_MAX];
 #if defined(DOOMO_PLATFORM_PS1)
@@ -2208,7 +2229,15 @@ static void combat_view_sprites(DoomoView3D *v)
 #else
         static uint32_t key[ACTOR_MAX];
 #if defined(DOOMO_PLATFORM_GBA)
-        int cnt = combat_bb_sort_filtered(ex, ey, fx_cos(v->angle), fx_sin(v->angle), order, key, opaque_depth, &culled, limit), k;
+        const fix16 fx = fx_cos(v->angle), fy = fx_sin(v->angle);
+        int cnt = BB_MAX, k;
+        if (opaque_depth < INT32_MAX)
+            cnt = combat_bb_collect(ex, ey, fx, fy, order, key, opaque_depth, &culled, limit);
+        if (cnt > BB_MAX - 2) {
+            /* Too many, or no wall depth: nearest first, then the cap. */
+            culled = 0;
+            cnt = combat_bb_sort_filtered(ex, ey, fx, fy, order, key, INT32_MAX, &culled, limit);
+        }
 #else
         int cnt = combat_bb_sort_visible(ex, ey, fx_cos(v->angle), fx_sin(v->angle),
                                          order, key, actor_slot_limit(), 1), k;

@@ -191,6 +191,7 @@ int plat_view_hold(int op, uint32_t key)
         if (gba_nodraw) {                      /* G5: like plat_view3d, the frame becomes a Mode 4 frame */
             cv_need_m4();
             if (gba_nodraw == 1) return 1;
+            gba_flip_settle();
             if (gba_nodraw == GBA_NODRAW_FIRST) gba_nodraw = 0;
         }
         if (hold_building()) return 0;

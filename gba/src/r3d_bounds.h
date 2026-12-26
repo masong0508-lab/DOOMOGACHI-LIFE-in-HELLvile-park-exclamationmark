@@ -46,29 +46,36 @@ static inline void r3d_clip_take(const R3DClip *clips, uint8_t *count,
 }
 
 /* Use the existing two-word projection records. Preserve far-to-near
- * order (the clip cursor retires farther checkpoints), with original
- * slot index as the exact tie-breaker. No new arena storage. */
+ * order (the clip cursor retires farther checkpoints). At one depth the
+ * smaller sideways offset is the nearer actor and goes first, as when the
+ * list came sorted by distance; then the slot. No new arena storage. */
 typedef struct R3DSpriteProjection { int32_t depth, center; } R3DSpriteProjection;
 
-static inline int r3d_sprite_before(const R3DSpriteProjection *p, int a, int b)
+static inline int r3d_sprite_before(const R3DSpriteProjection *p, int32_t middle, int a, int b)
 {
-    return p[a].depth > p[b].depth || (p[a].depth == p[b].depth && a < b);
+    int32_t x, y;
+    if (p[a].depth != p[b].depth) return p[a].depth > p[b].depth;
+    x = p[a].center - middle; y = p[b].center - middle;
+    if (x < 0) x = -x;
+    if (y < 0) y = -y;
+    return x != y ? x < y : a < b;
 }
 
-static inline void r3d_sprite_order(uint8_t *order, const R3DSpriteProjection *p, int n)
+/* `middle`: the view's centre in the records' 20.12 pixels */
+static inline void r3d_sprite_order(uint8_t *order, const R3DSpriteProjection *p, int32_t middle, int n)
 {
     int i;
     for (i = 1; i < n; ++i) {
         int idx = order[i], at = i;
         /* Fast append/adjacent insertion for the nearly sorted list;
          * binary insertion avoids repeated depth reads for long runs. */
-        if (r3d_sprite_before(p, order[i - 1], idx)) continue;
-        if (i == 1 || r3d_sprite_before(p, order[i - 2], idx)) at = i - 1;
+        if (r3d_sprite_before(p, middle, order[i - 1], idx)) continue;
+        if (i == 1 || r3d_sprite_before(p, middle, order[i - 2], idx)) at = i - 1;
         else {
             int lo = 0, hi = i - 1;
             while (lo < hi) {
                 int mid = lo + (hi - lo) / 2;
-                if (r3d_sprite_before(p, order[mid], idx)) lo = mid + 1;
+                if (r3d_sprite_before(p, middle, order[mid], idx)) lo = mid + 1;
                 else hi = mid;
             }
             at = lo;
@@ -136,11 +143,12 @@ static inline unsigned r3d_wall_bounds(const uint8_t *counts, const R3DClip clip
     int first;
     memset(bins, 0, WALL_BIN_N * sizeof(*bins));
     for (first = 0; first < ncol; first += 1 << WALL_BIN_SHIFT) {
+        const R3DClip *ray;
         int c, stop = first + (1 << WALL_BIN_SHIFT);
         unsigned depth = 0;
         if (stop > ncol) stop = ncol;
-        for (c = first; c < stop; ++c) {
-            unsigned closed = r3d_closed_depth(clips[c], counts[c]);
+        for (c = first, ray = clips[first]; c < stop; ++c, ray += R3D_MAXCP) {
+            unsigned closed = r3d_closed_depth(ray, counts[c]);
             if (closed == UINT16_MAX) { depth = UINT16_MAX; break; }
             if (closed > depth) depth = closed;
         }
