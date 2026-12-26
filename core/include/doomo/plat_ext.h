@@ -218,7 +218,10 @@ void *plat_scene_scratch(uint32_t bytes, uint32_t *gen);
  *                      cache, which rebuilds). Always 0
  * The core holds only while nothing in the picture would change (docs/GBA.md); everything else is the core's. */
 enum { PLAT_BAND_DROP = 0, PLAT_BAND_SAVE = 1, PLAT_BAND_RESTORE = 2 };
-typedef struct { int16_t y_need, y_want, cx0, cy0, cx1, cy1; } PlatBand;
+/* Two more parts may be left out (0s: none; 2026-12-26, a tall list of answers above the box):
+ *   [ex0, ex1) x [ey0, ey1)  a second opaque rect, in rows that the core does not touch
+ *   lx, ly                   above row ly the overlay draws nothing left of column lx */
+typedef struct PlatBand { int16_t y_need, y_want, cx0, cy0, cx1, cy1, ex0, ey0, ex1, ey1, lx, ly; } PlatBand;
 int  plat_hold_band(int op, const PlatBand *band);
 
 /* ---- a short fade over a loading freeze (SP5, G-LD; docs/GBA.md "LD", docs/PS1.md "Loading fades") ---------

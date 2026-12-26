@@ -1,5 +1,7 @@
 # BOREagotchi roadmap (what's left)
 
+**December 26 — GBA care replies and family menus at 30 fps.** A citizen's reply after care rose from 18.5 fps to 30. The two menus for adding a family member rose from 25 and 27 to 29-30. The page behind the box now stands still while it is up, as on the story map. The care and shop pop-ups were already at 30: an old test script had measured them wrongly. [Details](docs/GBA.md#the-page-under-a-speech-box-2026-12-26)
+
 **December 26 — Smoother GBA fights.** The moving Hell Breach views average 27.0 fps, up from 24.9, with the same pictures. A finished picture now waits for the screen on its own while the game works on the next one. Concerts and pop-ups gain a little too. Close to a wall the 3D view picks full detail more often. Still open: the heaviest views are at 23 to 26 fps. [Details](docs/GBA.md#the-page-handed-to-the-vblank-interrupt-2026-12-26)
 
 **December 25 — Shorter hitches in the GBA park and concert.** A street fight starts in 0.27 s, not 0.40: the map was set up twice. A talk opens in 65 ms, not 83. The concert's curtain opens at 26 fps, not 21. The pictures are the same. The fight and talk fixes are shared by every port. Still short of 30: the curtain's opening. Details: `docs/GBA.md`, "Park hitches".

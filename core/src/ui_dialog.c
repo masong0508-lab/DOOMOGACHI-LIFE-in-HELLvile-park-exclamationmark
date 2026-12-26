@@ -38,6 +38,7 @@
  * starts with a talk bob of the portrait; possessed speakers twitch.
  */
 #include "ui_internal.h"
+#include "doomo/plat_ext.h"
 #include "doomo/tween.h"
 #include "doomo/beat.h"
 #include "doomo/camfx.h"
@@ -898,6 +899,35 @@ int ui_dialog_band(int *y_need, int *cx0, int *cy0, int *cx1, int *cy1)
     *cy1 = b.y - 2 + b.h - 5;
     return *cy1 > *cy0;
 }
+
+#if !defined(DOOMO_PLATFORM_PS1)
+/* The same for a tall list of answers, once it has popped: its solid body and the empty area left of it (scene.c;
+ * plat_ext.h PlatBand). 0s when there is no such part */
+void ui_dialog_band_more(PlatBand *o)
+{
+    const DlgEntry *e;
+    DlgBox b;
+    int i, ow = 0, cw, ch, cx, cy, len;
+    o->ex0 = o->ey0 = o->ex1 = o->ey1 = o->lx = o->ly = 0;
+    if (!d_open || dq_n == 0 || dq[0].kind != DK_CHOICE) return;
+    e = &dq[0];
+    dlg_box(e, &b);
+    len = page_len(e, &b);
+    if (d_shown / 2 < len || e->text[d_page + len] != 0 || (line_punch(e) && d_hold) || d_line_t - len / 2 < 12) return;
+    for (i = 0; i < e->nopts; i++) ow = DOOMO_MAX(ow, font_text_width(opt_text(e, i)));
+    cw = ow + 28;                                       /* dlg_draw()'s window */
+    ch = e->nopts * UI_LIST_ROW_H + 10;
+    cx = b.x + b.w - cw - 2;
+    cy = b.y - ch - 4;
+    if (cy < 2) cy = 2;
+    o->ex0 = (int16_t)(cx + 6);
+    o->ex1 = (int16_t)(cx + cw - 6);
+    o->ey0 = (int16_t)(cy + 6);
+    o->ey1 = (int16_t)(DOOMO_MIN(cy + ch, b.y - 4) - 6);
+    o->lx = (int16_t)DOOMO_MAX(cx - 6, 0);
+    o->ly = (int16_t)DOOMO_MAX(b.y - (has_portrait(e->speaker) ? 52 : 6), 0);
+}
+#endif
 
 /* ---- S1 hooks for hosts and tests ------------------------------------------- */
 int ui_dialog_insert(int *age)

@@ -5,6 +5,7 @@
  * never also activates something on it. Overlay scenes (modals) draw the
  * scenes below them first.
  */
+#include <string.h>
 #include "doomo/scene.h"
 #include "doomo/ui.h"
 #include "doomo/scenes.h"
@@ -14,6 +15,9 @@
 #include "doomo/options_store.h"
 #include "doomo/town.h"
 #include "doomo/story.h"
+#include "doomo/portrait.h"
+#include "doomo/tips.h"
+#include "fp_int.h"
 
 typedef struct {
     const DoomoScene *s;
@@ -111,12 +115,114 @@ static void log_scene(const char *what, const DoomoScene *s)
     plat_log(buf);
 }
 
+/* ---- the page under a dialogue box (docs/GBA.md "The page under a speech box") --------------------------------
+ * SP5's held dialogue backdrop (overworld.c dh_*, plat_hold_band) for the menu pages: while a dialogue box is up,
+ * the page under it does not update, and only its idle motion (cursor, tab bob, portrait, backdrop drift) would
+ * move. It is drawn in full once for each line, with the box in place. Then both pages keep it, each frame puts
+ * back the band the box draws in, and only the box is drawn. Anything else that moves draws in full. */
+#if defined(DOOMO_PLATFORM_PS1)
+#define under_reset() ((void)0)
+#else
+static uint8_t un_st;                /* 0 off, 1 the band was kept on the frame just drawn, 2 held */
+static int16_t un_top;               /* the band's top row as kept */
+static uint16_t un_line;             /* the dialogue line it was kept for */
+static uint8_t un_job;               /* a face was still being drawn then: once more when it is done */
+static uint32_t un_money;            /* the purse on it */
+static PlatBand un_band;
+static uint32_t un_frame;            /* doomo_frame_count() of the last draw */
+#if defined(DOOMO_PLATFORM_GBA)
+static uint8_t un_on = 1;
+#else
+static uint8_t un_on;
+#endif
+
+int scene_under_hold_enable(int on)
+{
+    int was = un_on;
+    if (on >= 0) un_on = (uint8_t)(on != 0);
+    return was;
+}
+
+/* the stack changed, which released the platform's hold itself */
+static void under_reset(void)
+{
+    if (un_st) plat_hold_band(PLAT_BAND_DROP, NULL);
+    un_st = 0;
+}
+
+static void under_off(void)
+{
+    if (un_st == 2) plat_hold_frame(0);
+    under_reset();
+}
+
+static int under_still(PlatBand *b)
+{
+    UiDialogTop top;
+    int y, x0, y0, x1, y1;
+    const DoomoScene *s;
+    if (!un_on || depth < 2 || stack[depth - 1].s != &SCENE_DIALOG) return 0;
+    s = stack[depth - 2].s;
+    if (s != &SCENE_RESIDENT && s != &SCENE_FAMILY) return 0;
+    if (!ui_dialog_active() || ui_toast_pending() || tip_active() || fp_money_flashing()) return 0;
+    if (!ui_dialog_band(&y, &x0, &y0, &x1, &y1) || !ui_dialog_top(&top)) return 0;
+    b->y_need = (int16_t)y;
+    b->y_want = (int16_t)y;
+    b->cx0 = (int16_t)x0;
+    b->cy0 = (int16_t)y0;
+    b->cx1 = (int16_t)x1;
+    b->cy1 = (int16_t)y1;
+    ui_dialog_band_more(b);
+    if (un_st && top.serial != un_line) return 0;           /* a line's callback may have changed the page */
+    if (un_st && ((un_job && !portrait_job_on()) || doomo_town.money != un_money)) return 0;
+    un_line = top.serial;
+    return 1;
+}
+
+/* before the page is drawn. 1: it is on screen already, draw only the box */
+static int under_held(void)
+{
+    PlatBand b;
+    uint32_t f = doomo_frame_count();
+    int ok;
+    if (un_st && un_frame + 1 != f) under_off();
+    un_frame = f;
+    if (!un_st) return 0;
+    if (plat_draw_skipped()) return 1;
+    ok = under_still(&b) && b.y_need >= un_top && memcmp(&b.cx0, &un_band.cx0, sizeof(b) - 2 * sizeof(b.cx0)) == 0;
+    if (ok) ok = un_st == 1 ? plat_hold_frame(2) : plat_hold_frame(4);
+    if (ok && plat_hold_band(PLAT_BAND_RESTORE, &un_band)) {
+        un_st = 2;
+        return 1;
+    }
+    under_off();
+    return 0;
+}
+
+/* after the page, before the box */
+static void under_keep(void)
+{
+    PlatBand b;
+    int top;
+    if (un_st || plat_draw_skipped() || !under_still(&b)) return;
+    if (!fp_pictures_ready()) return;
+    top = plat_hold_band(PLAT_BAND_SAVE, &b);
+    if (top < 0) return;
+    un_st = 1;
+    un_money = doomo_town.money;
+    un_job = (uint8_t)(portrait_job_on() != 0);
+    un_top = (int16_t)top;
+    un_band = b;
+}
+#endif
+
 void scene_set(const DoomoScene *s, int arg)
 {
     opt_config_flush();                       /* settings changed on the scene being left: written once */
     plat_hold_frame(0);                       /* U4: any scene_set releases a held frame */
     plat_loading();                           /* SP5 G-LD: the next frame may be late */
     ui_modal_reset();                         /* S2-1 */
+    under_reset();
     while (depth > 0) {
         const DoomoScene *top = stack[--depth].s;
         call_leave(top);
@@ -137,6 +243,7 @@ void scene_push(const DoomoScene *s, int arg)
     plat_hold_frame(0);                       /* a held frame (pause, island menu) ends when the stack changes */
     plat_loading();                           /* SP5 G-LD */
     ui_modal_reset();                         /* S2-1 */
+    under_reset();
     if (depth >= SCENE_STACK_MAX) {
         plat_log("scene: stack full, replacing top");
         call_leave(stack[depth - 1].s);
@@ -161,6 +268,7 @@ void scene_pop(void)
     plat_hold_frame(0);                       /* ... and so does a pop: the scene below resumes on dirty pages */
     plat_loading();                           /* SP5 G-LD */
     ui_modal_reset();                         /* S2-1 */
+    under_reset();
     depth--;
     if (!s->overlay) ui_toast_scene_change(0);   /* CL1: back to the screen below: the popped one's hints go */
     log_scene("scene: pop ", s);
@@ -262,8 +370,14 @@ void scene_draw(void)
 #endif
         first--;
     }
+#if !defined(DOOMO_PLATFORM_PS1)
+    if (under_held()) first = real - 1;
+#endif
     for (i = first; i < real; i++) {
         if (!stack[i].s->draw) continue;
+#if !defined(DOOMO_PLATFORM_PS1)
+        if (i == real - 1 && i > first) under_keep();
+#endif
         depth = i + 1;
         {
             int t = plat_scene_code(stack[i].s);

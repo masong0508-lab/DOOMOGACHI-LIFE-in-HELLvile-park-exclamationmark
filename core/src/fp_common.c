@@ -535,6 +535,13 @@ int fp_money_flash(void)
     return (((uint16_t)(t - money_flash_t) >> 2) & 1) ? money_flash_on + 2 : money_flash_on;
 }
 
+/* 1 while a purse on screen is flashing (only asks: does not count as a look) */
+int fp_money_flashing(void)
+{
+    uint16_t t = (uint16_t)fp_t();
+    return money_flash_on && (uint16_t)(t - money_flash_t) < MONEY_FLASH && (uint16_t)(t - money_seen_t) <= MONEY_GAP;
+}
+
 int fp_hud(int style)
 {
     const UiStyle *st = ui_style(style);
@@ -764,9 +771,14 @@ static int memo_ok(uint32_t key, uint32_t hash, int cost)
     return 1;
 }
 
+/* no face or figure was drawn as a placeholder this tick (a page may be kept as it is) */
+static uint32_t ph_frame = 0xFFFFFFFFu;
+int fp_pictures_ready(void) { return ph_frame != doomo_frame_count(); }
+
 static void placeholder(int cx, int cy, int r, uint8_t fur)
 {
     int t = fp_t(), b = ui_wave(t + cx * 7, 30, 1);
+    ph_frame = doomo_frame_count();
     fp_ball(cx, cy + b, r, fur);
     plat_rect(cx - r / 3 - 1, cy + b - 1, 1, 2, PAL_RAMP(RAMP_STONE, 0));
     plat_rect(cx + r / 3, cy + b - 1, 1, 2, PAL_RAMP(RAMP_STONE, 0));

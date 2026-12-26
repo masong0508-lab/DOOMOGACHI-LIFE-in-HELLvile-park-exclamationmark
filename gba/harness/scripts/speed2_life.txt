@@ -24,6 +24,9 @@ fps life: new island -> hub (the load)
 shot life_hub
 
 # ---- the family dashboard and the add-member wizard ----------------------------------
+# Adding a member needs Chapter 1 done. Without it A opens a "not yet" dialogue that stays open under every later
+# scene, and no popup may hold its background then (2026-12-26: the popups measured 15 fps for that reason alone).
+story-welcome-home
 press START
 wait 10
 press DOWN
@@ -43,7 +46,7 @@ press A
 wait 10
 fps start
 wait 60
-fps life: add member: kind
+expect-fps 28 life: add member: kind
 shot life_add_kind
 press A
 wait 60
@@ -62,7 +65,7 @@ press A
 wait 10
 fps start
 wait 60
-fps life: add member: role
+expect-fps 28 life: add member: role
 shot life_add_role
 press A
 wait 40
@@ -227,7 +230,7 @@ press A
 wait 10
 fps start
 wait 60
-fps life: care reaction
+expect-fps 28 life: care reaction
 shot life_care_reaction
 press A
 wait 10

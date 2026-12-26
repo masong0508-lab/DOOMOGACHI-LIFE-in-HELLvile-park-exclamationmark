@@ -263,3 +263,6 @@ targets, walker) is already a stable insertion sort.
   (`plat_draw_begin`, GBA only), `combat.c` (`combat_bb_collect`, GBA only), `actor.c` (`actors_tick` walks a pointer);
   GBA: `main.c`, `postfx.c`, `loadfade.c`, `hold.c`, `r3d.c`, `r3d_bounds.h`, `pslice.c`. New GBA code that writes to a
   page outside `scene_draw`, or takes `gba_vbl_hook`, must call `gba_flip_settle()` first. GBA EWRAM: 936 bytes free.
+* 2026-12-26 (Claude, GBA.md "The page under a speech box"): shared files: `scene.c` (`under_*`: a page opts in by name),
+  `ui_dialog.c` (`ui_dialog_band_more`: change it with `dlg_draw`), `plat_ext.h` (`PlatBand` has six more fields, clear
+  them), `fp_common.c`, `overworld.c`, `dream.c`; GBA `hold.c`. GBA EWRAM: 864 bytes free. PS1: 75,680 bytes left.

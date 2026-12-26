@@ -150,6 +150,7 @@ int plat_hold_frame(int on)
 DOOMO_STATIC_ASSERT(STRIP_ROWS_A * SCREEN_W <= 2560 && (PLAT_STRIP_MAX_H - STRIP_ROWS_A) * SCREEN_W <= 2560,
                     strip_fits_the_gaps);
 static int16_t strip_y = -1, strip_h;          /* (int16: a band can start below row 127) */
+static uint8_t band_ok, band_gaps;             /* the dialogue band below: kept; and partly in the gaps */
 
 int plat_strip(int op, int y, int h)
 {
@@ -165,6 +166,7 @@ int plat_strip(int op, int y, int h)
     if (op == PLAT_STRIP_SAVE) {
         view_hold_drop();                              /* (S2-2) the held 3D view's rows share the gaps */
         r3d_cmrow[0] = 0;                              /* the raycaster's rows are gone */
+        if (band_gaps) band_ok = 0;                    /* and so is a dialogue band that reached into them */
         dma3_copy32(STRIP_GAP_A, row, (uint32_t)(a * SCREEN_W / 4));
         if (h > a) dma3_copy32(STRIP_GAP_B, row + a * SCREEN_W, (uint32_t)((h - a) * SCREEN_W / 4));
         strip_y = (int16_t)y;
@@ -186,11 +188,10 @@ int plat_strip(int op, int y, int h)
  * so the cache is borrowed and invalidated when the band goes (it rebuilds on the next world frame, a few ms).
  * Any change of the arena's owner or scratch claim (a save's stream, another region's user: gba_big_epoch) loses
  * the copy, and RESTORE then says 0. No new RAM but these 14 bytes of state.
- * What: rows [y, 160) of the page being drawn, without the core rect the dialogue covers with its opaque body on
- * every frame (narrowed to whole words), as full-row runs (one DMA each) and the two strips beside the core.
+ * What: rows [y, 160) of the page being drawn, without the rects the dialogue covers with its opaque body on
+ * every frame (narrowed to whole words), as full-row runs (one DMA each) and the parts beside those rects.
  * Only a Mode 4 frame is read or written (never a tile frame, a skipped tick, a frame built over several ticks or
  * one the harness reads text from). */
-static uint8_t  band_ok;
 static uint8_t  band_y;                    /* first row kept */
 static uint8_t  band_cy0, band_cy1;        /* the core's rows, clipped to [band_y, 160) */
 static uint8_t  band_cx0, band_cx1;        /* the core's columns, whole words */
@@ -203,38 +204,58 @@ static int band_frame_ok(void)
     return 1;
 }
 
-/* bytes the band takes from row y */
-static uint32_t band_bytes(int y, int cx0, int cy0, int cx1, int cy1)
+/* Three pieces of memory hold the copy, filled in this order: the arena's free part, then (only when that is too
+ * small: a menu page over the hub, whose scratch is 11 KB) the two VRAM gaps of plat_strip above. */
+static uint32_t band_cap;                  /* bytes of the arena part */
+static uint8_t  band_segs;                 /* how many of the three pieces the copy may use: 1 or 3 */
+
+static uint8_t  band_e[4];                 /* the second opaque rect x0 y0 x1 y1 (whole words) */
+static uint8_t  band_lx, band_ly;          /* above row ly nothing left of column lx is kept */
+
+static uint32_t *band_words(int dir, uint32_t *m, int y, int x0, int x1)
 {
-    int c0 = DOOMO_MAX(cy0, y), c1 = DOOMO_MAX(cy1, c0);
-    return (uint32_t)(SCREEN_H - y) * SCREEN_W - (uint32_t)(c1 - c0) * (uint32_t)(cx1 - cx0);
+    uint32_t *pg = (uint32_t *)(void *)((uint8_t *)gba_back + y * SCREEN_W);
+    int k;
+    for (k = x0 / 4; k < x1 / 4; k++, m++) { if (dir) pg[k] = *m; else *m = pg[k]; }
+    return m;
 }
 
-/* copy the band between the page being drawn and band_mem (dir 0: page -> mem, 1: mem -> page) */
-static void band_copy(int dir)
+/* walk the band's rows from row y (dir -1: only see whether it fits, 0: page -> memory, 1: memory -> page) */
+static int band_copy(int dir, int y, int cx0, int cy0, int cx1, int cy1)
 {
-    uint8_t *page = (uint8_t *)gba_back, *mem = band_mem;
-    int y = band_y, n;
-    n = (band_cy0 - y) * SCREEN_W;                    /* full rows above the core */
-    if (n > 0) {
-        if (dir) dma3_copy32(page + y * SCREEN_W, mem, (uint32_t)n / 4u);
-        else dma3_copy32(mem, page + y * SCREEN_W, (uint32_t)n / 4u);
-        mem += n;
+    uint8_t *mem = band_mem;
+    uint32_t left = band_cap;
+    int seg = 0;
+    while (y < SCREEN_H) {
+        int x0 = y < band_ly ? band_lx : 0, h0 = SCREEN_W, h1 = SCREEN_W, n = 1;    /* kept: [x0, h0) and [h1, 240) */
+        uint32_t row;
+        if (y >= cy0 && y < cy1) { h0 = cx0; h1 = cx1; }
+        else if (y >= band_e[1] && y < band_e[3]) { h0 = band_e[0]; h1 = band_e[2]; }
+        if (h0 < x0) h0 = x0;
+        if (h1 < h0) h1 = h0;
+        row = (uint32_t)(h0 - x0 + SCREEN_W - h1);
+        while (left < row) {                          /* the next piece */
+            if (++seg >= band_segs) return 0;
+            mem = seg == 1 ? STRIP_GAP_A : STRIP_GAP_B;
+            left = 2560;
+        }
+        if (row == SCREEN_W) {                        /* full rows: as many as fit, one DMA */
+            int end = y < cy0 ? cy0 : SCREEN_H, fit = (int)(left / SCREEN_W);
+            if (y < band_e[1] && band_e[1] < end) end = band_e[1];
+            n = DOOMO_MIN(end - y, fit);
+            row = (uint32_t)n * SCREEN_W;
+            if (dir >= 0) {
+                uint32_t *pg = (uint32_t *)(void *)((uint8_t *)gba_back + y * SCREEN_W);
+                uint32_t *m = (uint32_t *)(void *)mem;
+                if (dir) dma3_copy32(pg, m, row / 4u); else dma3_copy32(m, pg, row / 4u);
+            }
+        } else if (dir >= 0)                          /* the parts beside the hole */
+            (void)band_words(dir, band_words(dir, (uint32_t *)(void *)mem, y, x0, h0), y, h1, SCREEN_W);
+        mem += row;
+        left -= row;
+        y += n;
     }
-    for (y = band_cy0; y < band_cy1; y++) {           /* the strips beside it */
-        uint32_t *row = (uint32_t *)(void *)(page + y * SCREEN_W), *m = (uint32_t *)(void *)mem;
-        int k;
-        for (k = 0; k < band_cx0 / 4; k++) { if (dir) row[k] = m[k]; else m[k] = row[k]; }
-        m += band_cx0 / 4;
-        for (k = band_cx1 / 4; k < SCREEN_W / 4; k++, m++) { if (dir) row[k] = *m; else *m = row[k]; }
-        mem = (uint8_t *)m;
-    }
-    y = DOOMO_MAX(band_cy1, band_y);
-    n = (SCREEN_H - y) * SCREEN_W;                    /* full rows below it */
-    if (n > 0) {
-        if (dir) dma3_copy32(page + y * SCREEN_W, mem, (uint32_t)n / 4u);
-        else dma3_copy32(mem, page + y * SCREEN_W, (uint32_t)n / 4u);
-    }
+    return 1;
 }
 
 /* plat_overworld (a world frame) and DROP: the borrowed cache bytes are garbage (once the arena changed hands
@@ -249,29 +270,47 @@ void hold_band_release(void)
 int plat_hold_band(int op, const PlatBand *b)
 {
     if (op == PLAT_BAND_SAVE) {
-        uint32_t used = (scene_scratch_used() + 7u) & ~7u, cap;
+        uint32_t used = (scene_scratch_used() + 7u) & ~7u;
         int y, cx0, cx1, cy0, cy1;
         hold_band_release();
         if (!b || !band_frame_ok() || used >= (uint32_t)GBA_ARENA_BB) return -1;
-        cap = (uint32_t)GBA_ARENA_BB - used;
+        band_cap = (uint32_t)GBA_ARENA_BB - used;
+        band_mem = gba_arena + used;
         cx0 = (DOOMO_CLAMP(b->cx0, 0, SCREEN_W) + 3) & ~3;
         cx1 = DOOMO_CLAMP(b->cx1, 0, SCREEN_W) & ~3;
         cy0 = DOOMO_CLAMP(b->cy0, 0, SCREEN_H);
         cy1 = DOOMO_CLAMP(b->cy1, 0, SCREEN_H);
         if (cx1 <= cx0 || cy1 <= cy0) { cx0 = cx1 = 0; cy0 = cy1 = SCREEN_H; }
+        band_e[0] = (uint8_t)((DOOMO_CLAMP(b->ex0, 0, SCREEN_W) + 3) & ~3);
+        band_e[1] = (uint8_t)DOOMO_CLAMP(b->ey0, 0, SCREEN_H);
+        band_e[2] = (uint8_t)(DOOMO_CLAMP(b->ex1, 0, SCREEN_W) & ~3);
+        band_e[3] = (uint8_t)DOOMO_CLAMP(b->ey1, 0, SCREEN_H);
+        if (band_e[2] <= band_e[0] || band_e[3] <= band_e[1]) memset(band_e, 0, sizeof(band_e));
+        band_lx = (uint8_t)(DOOMO_CLAMP(b->lx, 0, SCREEN_W) & ~3);
+        band_ly = (uint8_t)DOOMO_CLAMP(b->ly, 0, SCREEN_H);
         y = DOOMO_CLAMP(b->y_want, 0, SCREEN_H - 1);
-        while (y < b->y_need && band_bytes(y, cx0, cy0, cx1, cy1) > cap) y++;
-        if (y > b->y_need || band_bytes(y, cx0, cy0, cx1, cy1) > cap) return -1;
+        band_segs = 1;
+        while (y < b->y_need && !band_copy(-1, y, cx0, cy0, cx1, cy1)) y++;
+        if (y > b->y_need) return -1;
+        if (!band_copy(-1, y, cx0, cy0, cx1, cy1)) {
+            band_segs = 3;
+            if (!band_copy(-1, y, cx0, cy0, cx1, cy1)) return -1;
+        }
         gba_flip_settle();
         if (gba_nodraw == GBA_NODRAW_FIRST) gba_nodraw = 0;      /* (nothing was drawn: a Mode 4 frame) */
         gba_big_claim(GBA_BIG_BY_OW);
-        band_mem = gba_arena + used;
         band_y = (uint8_t)y;
         band_cy0 = (uint8_t)DOOMO_MAX(cy0, y);
         band_cy1 = (uint8_t)DOOMO_MAX(cy1, band_cy0);
         band_cx0 = (uint8_t)cx0;
         band_cx1 = (uint8_t)cx1;
-        band_copy(0);
+        band_gaps = band_segs == 3;
+        if (band_gaps) {                                         /* the gaps' other users start over (plat_strip) */
+            view_hold_drop();
+            r3d_cmrow[0] = 0;
+            strip_y = -1;
+        }
+        (void)band_copy(0, y, band_cx0, band_cy0, band_cx1, band_cy1);
         band_ok = 1;
         band_epoch = gba_big_epoch;
         return y;
@@ -280,7 +319,7 @@ int plat_hold_band(int op, const PlatBand *b)
         if (!band_ok || band_epoch != gba_big_epoch || held_page < 0 || !band_frame_ok()) return 0;
         gba_flip_settle();
         if (gba_nodraw == GBA_NODRAW_FIRST) gba_nodraw = 0;      /* a held frame is a Mode 4 frame */
-        band_copy(1);
+        (void)band_copy(1, band_y, band_cx0, band_cy0, band_cx1, band_cy1);
         return 1;
     }
     hold_band_release();

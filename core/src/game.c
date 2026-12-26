@@ -5,6 +5,7 @@
  *              plat_end_frame(); }
  */
 #include "doomo/doomo.h"
+#include "doomo/plat_ext.h"
 #include "doomo/options_store.h"
 #include "doomo/tips.h"
 

@@ -1436,6 +1436,7 @@ static int dh_still(PlatBand *b)
     if (!ui_dialog_active() || scene_drawn_above() != &SCENE_DIALOG || ui_toast_pending()) return 0;
     if (!camfx_idle() || (!ow.visit && !ow_spawn_idle())) return 0;
     if (!ui_dialog_band(&y, &x0, &y0, &x1, &y1)) return 0;
+    memset(b, 0, sizeof(*b));
     b->y_need = (int16_t)y;
     b->y_want = (int16_t)DOOMO_MAX(0, y - 12);     /* room for a 3-option choice window */
     b->cx0 = (int16_t)x0;

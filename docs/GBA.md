@@ -3677,6 +3677,35 @@ Pictures: 17,892 exact frames against the build before. 30 differ: 23 in the juk
 music's real time, and 7 fight frames where the governor changed detail a frame earlier or later. A check for a shown page that changes between two refreshes found no more cases than before (262, before 266;
 they are the loading cards and fades).
 
+### The page under a speech box (2026-12-26)
+
+A citizen's answer after care, and the menus for adding a family member, redrew the whole page under the box on every
+frame. The box itself is cheap. Now the page is drawn once for each line, and then only the box is drawn (`scene.c`
+`under_*`). It is the story map's held dialogue (section D) for the citizen page and the family page.
+
+| Screen (libmgba) | Before | After |
+|---|---|---|
+| Care reaction | 18.5 fps | 30.3 |
+| Add a member: who | 25.3 fps | 30.0 |
+| Add a member: what are they to you | 27.0 fps | 29.3 |
+
+* **What stands still.** The page's cursor, the tab's bob, its big portrait, the drifting dots and any hearts in the
+  air pause while a box is up. The face in the box still moves. Same rule as the story map.
+* **When it is drawn again.** A new line, a toast, a tip, a changed purse, a face that has just finished drawing.
+* **Memory.** The rows under the box need a clean copy. Over the hub only 13 KB of the arena is free, so
+  `plat_hold_band` now spills into the two VRAM page gaps. It does so only when the arena alone is too small, so the
+  story map and the dreams work exactly as before. `PlatBand` can also leave out a tall answer list's solid body and
+  the empty area left of it (`ui_dialog_band_more`).
+* **Other consoles.** Off. Not compiled on the PS1.
+
+Checks: `dialog_hold_menu_pages` plays both pages with and without the hold, at 240x160 and 320x240. The faces are left
+out, because they breathe on a clock of their own. 18,392 exact frames of other scenes match the build before.
+
+**A wrong measurement, corrected.** The care and shop pop-ups were listed at 15 to 17 fps. They run at 30. Adding a
+member is locked until Chapter 1 ends, so the speed tour (`speed2_life.txt`) opened a "not yet" box there. That box
+stayed open under every later scene and stopped the pop-ups from holding their page. The tour now finishes Chapter 1
+first. Three new floors of 28 fps guard the screens above.
+
 ### Park hitches: fights, talks and the curtain (2026-12-25)
 
 The three slow moments left after the park pass. Same pictures (checked

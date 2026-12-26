@@ -26,6 +26,9 @@ int  scene_depth(void);
 int  scene_recover_to_hub(void);
 void scene_update(void);                        /* called by doomo_frame  */
 void scene_draw(void);
+/* The menu page under a dialogue box stands still between lines (scene.c, GBA only by default). on < 0: only ask.
+ * Returns the state before. Not on the PS1. */
+int  scene_under_hold_enable(int on);
 /* Ticks since the top scene was entered. */
 uint32_t scene_ticks(void);
 /* SP5: inside scene_draw(), the scene right above the one drawing (an overlay that draws after it), NULL when it

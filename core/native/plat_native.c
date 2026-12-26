@@ -116,12 +116,27 @@ static uint8_t band_fb[NAT_MAX_W * NAT_MAX_H];
 static int band_ok, band_y, band_w, band_h;
 int nat_band_off;
 uint32_t nat_band_saves, nat_band_restores;
+/* only what the overlay did not promise away (plat_ext.h): a broken promise leaves stale pixels, and the tests see it */
+static PlatBand band_b;
+static void band_put(void)
+{
+    int x, y;
+    for (y = band_y; y < nat_h; y++)
+        for (x = 0; x < nat_w; x++) {
+            if (y < band_b.ly && x < band_b.lx) continue;
+            if (x >= band_b.cx0 && x < band_b.cx1 && y >= band_b.cy0 && y < band_b.cy1) continue;
+            if (x >= band_b.ex0 && x < band_b.ex1 && y >= band_b.ey0 && y < band_b.ey1) continue;
+            nat_fb[y * nat_w + x] = band_fb[(y - band_y) * nat_w + x];
+        }
+}
+
 int plat_hold_band(int op, const PlatBand *b)
 {
     if (op == PLAT_BAND_SAVE) {
         band_ok = 0;
         if (!b || nat_band_off) return -1;
         band_y = DOOMO_CLAMP(b->y_want, 0, nat_h - 1);
+        band_b = *b;
         band_w = nat_w;
         band_h = nat_h;
         memcpy(band_fb, nat_fb + band_y * nat_w, (size_t)((nat_h - band_y) * nat_w));
@@ -131,7 +146,7 @@ int plat_hold_band(int op, const PlatBand *b)
     }
     if (op == PLAT_BAND_RESTORE) {
         if (!band_ok || nat_band_off || band_w != nat_w || band_h != nat_h || !held) return 0;
-        memcpy(nat_fb + band_y * nat_w, band_fb, (size_t)((nat_h - band_y) * nat_w));
+        band_put();
         nat_band_restores++;
         return 1;
     }

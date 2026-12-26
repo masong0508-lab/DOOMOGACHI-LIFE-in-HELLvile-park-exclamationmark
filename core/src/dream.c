@@ -494,8 +494,8 @@ static void choice_band(PlatBand *b)
 {
     int y, bw, gap;
     choice_geom(&y, &bw, &gap);
+    memset(b, 0, sizeof(*b));                       /* no core: the whole rows */
     b->y_need = b->y_want = (int16_t)(y + 37);
-    b->cx0 = b->cy0 = b->cx1 = b->cy1 = 0;          /* no core: the whole rows */
 }
 
 /* the card's buttons and the line under them (all inside the band) */
