@@ -15,6 +15,24 @@ wait 20
 expect-scene NEW_ISLAND
 press LEFT
 wait 16
+# A new player has not finished Chapter 1: Empty Island is locked and says why.
+press START
+wait 40
+expect-scene DIALOG
+expect-text Finish Chapter 1:
+shot 00_locked
+press A
+wait 60
+press A
+wait 60
+press A
+wait 60
+press A
+wait 60
+expect-scene NEW_ISLAND
+# After Chapter 1 the same card opens.
+story-welcome-home
+wait 2
 press START
 wait 16
 expect-scene TEXT_ENTRY
