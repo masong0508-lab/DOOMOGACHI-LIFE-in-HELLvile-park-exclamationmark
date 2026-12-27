@@ -204,10 +204,13 @@ GBA_OBJS  := $(call gba_obj,$(GBA_SRCS) $(ET_SRCS)) \
              $(patsubst $(GBA)/%.s,$(OBJ)/gba/%.o,$(GBA_ASMS)) \
              $(OBJ)/gen/gba_tables.o
 CORE_OBJS := $(call core_obj,$(CORE_SRCS))
+# the overworld's pixel loops the house draws with too: a second copy of
+# the two objects, renamed, in the house's IWRAM group (gba.ld .ovl_room)
+ROOM_PIX  := $(OBJ)/gba/src/ow_pix_room.o $(OBJ)/gba/src/ow_sprite_room.o
 
 # gba objects first: the engine test's weak fallbacks (enginetest/) must win
 # over the core's weak stubs, and the core's strong definitions win over both.
-ALL_OBJS  := $(GBA_OBJS) $(CORE_OBJS)
+ALL_OBJS  := $(GBA_OBJS) $(ROOM_PIX) $(CORE_OBJS)
 ifneq ($(filter game game-det mature,$(VARIANT)),)
 ALL_OBJS += $(OBJ)/gen/sky_strips.o
 $(OBJ)/gba/src/r3d_loops.o: ASFLAGS += -DR3D_STRIP_SKY
@@ -262,6 +265,14 @@ $(OBJ)/gba/%.iwram.o: $(GBA)/%.iwram.c
 	@mkdir -p $(dir $@)
 	$(CC) $(GBA_CFLAGS) -marm -c $< -o $@
 
+ROOM_PIX_COPY = $(OBJCOPY) --rename-section .iwram_ow=.iwram_room --redefine-sym ow_out=ow_out_room \
+                --redefine-sym ow_flip_row=ow_flip_row_room --redefine-sym ow_spr_rows=ow_spr_rows_room \
+                --redefine-sym ow_sprite=ow_sprite_room $< $@
+$(OBJ)/gba/src/ow_pix_room.o: $(OBJ)/gba/src/ow_pix.o
+	$(ROOM_PIX_COPY)
+$(OBJ)/gba/src/ow_sprite_room.o: $(OBJ)/gba/src/ow_sprite.iwram.o
+	$(ROOM_PIX_COPY)
+
 $(OBJ)/gba/%.o: $(GBA)/%.c
 	@mkdir -p $(dir $@)
 	$(CC) $(GBA_CFLAGS) -mthumb -c $< -o $@
@@ -302,14 +313,15 @@ $(SPRITE_SHADES_TOOL): $(GBA)/tools/sprite_shades.c $(GBA)/src/sprite_shades_for
 		$(GBA)/tools/sprite_shades.c $(DOOMO_CORE)/gen/art_data.c -o $@
 $(SPRITE_SHADES_BIN): $(SPRITE_SHADES_TOOL)
 	@mkdir -p $(dir $@)
-	$< $@.tmp
-	mv $@.tmp $@
+	$< $@.$$PPID.tmp
+	mv $@.$$PPID.tmp $@
 $(OBJ)/gba/src/sprite_shades.o: GBA_CFLAGS += -DGBA_SPRITE_SHADES=1
 $(OBJ)/gba/src/sprite_shades.o: $(GBA)/Makefile
 $(OBJ)/gba/src/sprite_shades_blob.o: ASFLAGS += '-DGBA_SPRITE_SHADES_BIN="$(SPRITE_SHADES_BIN)"'
 $(OBJ)/gba/src/sprite_shades_blob.o: $(SPRITE_SHADES_BIN)
 endif
 
+# (Every bake writes $@.$$PPID.tmp: several make processes, e.g. test targets run side by side, bake at once.)
 # ---- SP7: the baked backdrops (docs/EXORCISM_SPEED.md, src/stage.c) ----------------------
 # The native runner (built from the core in build/native, host gcc) draws every key of every
 # backdrop family with the core's own code at 240x160 into build/gen/backdrops.bin, which
@@ -321,8 +333,8 @@ backdrops-runner:
 	@$(MAKE) --no-print-directory -C $(DOOMO_CORE) runner BUILD=$(NATIVE_BUILD) CC=$(HOSTCC)
 $(BACKDROPS): backdrops-runner
 	@mkdir -p $(dir $@)
-	@$(NATIVE_BUILD)/runner --quiet --w 240 --h 160 --bake-backdrops $@.tmp
-	@if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv $@.tmp $@; echo "backdrops: $@"; fi
+	@$(NATIVE_BUILD)/runner --quiet --w 240 --h 160 --bake-backdrops $@.$$PPID.tmp
+	@if cmp -s $@.$$PPID.tmp $@; then rm -f $@.$$PPID.tmp; else mv $@.$$PPID.tmp $@; echo "backdrops: $@"; fi
 # Talk: the compiled word network + grammar (core/tools/talkc.py, the file the native runner
 # reads) linked into the ROM by src/talk_blob.s; plat_talk_gba.c reads it in place.
 TALKBIN := $(BUILD)/gen/TALK_en.BIN
@@ -345,8 +357,8 @@ $(OBJ)/gba/src/backdrop_blob.o: $(GBA)/src/backdrop_blob.s $(BACKDROPS)
 POSES := $(BUILD)/gen/poses.bin
 $(POSES): backdrops-runner
 	@mkdir -p $(dir $@)
-	@$(NATIVE_BUILD)/runner --quiet --w 240 --h 160 --bake-poses $@.tmp
-	@if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv $@.tmp $@; echo "poses: $@"; fi
+	@$(NATIVE_BUILD)/runner --quiet --w 240 --h 160 --bake-poses $@.$$PPID.tmp
+	@if cmp -s $@.$$PPID.tmp $@; then rm -f $@.$$PPID.tmp; else mv $@.$$PPID.tmp $@; echo "poses: $@"; fi
 $(OBJ)/gba/src/cookpose_blob.o: $(GBA)/src/cookpose_blob.s $(POSES)
 	@mkdir -p $(dir $@)
 	$(CC) $(ASFLAGS) '-DGBA_POSES_BIN="$(POSES)"' -c $< -o $@
@@ -354,8 +366,8 @@ $(OBJ)/gba/src/cookpose_blob.o: $(GBA)/src/cookpose_blob.s $(POSES)
 WEAPON_POSES := $(OBJ)/gen/weapon_poses.bin
 $(WEAPON_POSES): backdrops-runner
 	@mkdir -p $(dir $@)
-	@$(NATIVE_BUILD)/runner --quiet --bake-weapon-poses $@.tmp
-	@if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv $@.tmp $@; fi
+	@$(NATIVE_BUILD)/runner --quiet --bake-weapon-poses $@.$$PPID.tmp
+	@if cmp -s $@.$$PPID.tmp $@; then rm -f $@.$$PPID.tmp; else mv $@.$$PPID.tmp $@; fi
 $(OBJ)/gba/src/weapon_pose_blob.o: $(GBA)/src/weapon_pose_blob.s $(WEAPON_POSES)
 	@mkdir -p $(dir $@)
 	$(CC) $(ASFLAGS) '-DGBA_WEAPON_POSES_BIN="$(WEAPON_POSES)"' -c $< -o $@
@@ -370,8 +382,8 @@ ifneq ($(filter game game-det mature hoof,$(VARIANT)),)
 BODY_POSES := $(OBJ)/gen/body_poses.bin
 $(BODY_POSES): backdrops-runner $(GBA)/src/body_poses_format.h
 	@mkdir -p $(dir $@)
-	@$(NATIVE_BUILD)/runner --quiet --bake-body-poses $@.tmp
-	@if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv $@.tmp $@; fi
+	@$(NATIVE_BUILD)/runner --quiet --bake-body-poses $@.$$PPID.tmp
+	@if cmp -s $@.$$PPID.tmp $@; then rm -f $@.$$PPID.tmp; else mv $@.$$PPID.tmp $@; fi
 $(OBJ)/gba/src/body_poses_blob.o: ASFLAGS += '-DGBA_BODY_POSES_BIN="$(BODY_POSES)"'
 $(OBJ)/gba/src/body_poses_blob.o: $(BODY_POSES)
 endif
@@ -390,8 +402,8 @@ $(BODY_POSE_SHADES_TOOL): $(GBA)/tools/body_pose_shades.c $(GBA)/src/body_pose_s
 		$(GBA)/tools/body_pose_shades.c $(DOOMO_CORE)/gen/art_data.c -o $@
 $(BODY_POSE_SHADES): $(BODY_POSE_SHADES_TOOL) $(BODY_POSES)
 	@mkdir -p $(dir $@)
-	$(BODY_POSE_SHADES_TOOL) $(BODY_POSES) $@.tmp
-	@if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv $@.tmp $@; fi
+	$(BODY_POSE_SHADES_TOOL) $(BODY_POSES) $@.$$PPID.tmp
+	@if cmp -s $@.$$PPID.tmp $@; then rm -f $@.$$PPID.tmp; else mv $@.$$PPID.tmp $@; fi
 $(OBJ)/gba/src/body_pose_shades_blob.o: ASFLAGS += '-DGBA_BODY_POSE_SHADES_BIN="$(BODY_POSE_SHADES)"'
 $(OBJ)/gba/src/body_pose_shades_blob.o: $(BODY_POSE_SHADES)
 endif
@@ -399,8 +411,8 @@ endif
 PUFFS := $(BUILD)/gen/puffs.bin
 $(PUFFS): backdrops-runner
 	@mkdir -p $(dir $@)
-	@$(NATIVE_BUILD)/runner --quiet --w 240 --h 160 --bake-puffs $@.tmp
-	@if cmp -s $@.tmp $@; then rm -f $@.tmp; else mv $@.tmp $@; echo "puffs: $@"; fi
+	@$(NATIVE_BUILD)/runner --quiet --w 240 --h 160 --bake-puffs $@.$$PPID.tmp
+	@if cmp -s $@.$$PPID.tmp $@; then rm -f $@.$$PPID.tmp; else mv $@.$$PPID.tmp $@; echo "puffs: $@"; fi
 $(OBJ)/gba/src/puff_blob.o: $(GBA)/src/puff_blob.s $(PUFFS)
 	@mkdir -p $(dir $@)
 	$(CC) $(ASFLAGS) '-DGBA_PUFFS_BIN="$(PUFFS)"' -c $< -o $@
@@ -425,8 +437,8 @@ $(OBJ)/gen/gba_tables.o: $(GEN_TABLES)
 # animation frames and Bone art actually linked into this cartridge.
 $(OBJ)/gen/sky_strips.s: $(GBA)/tools/project_skies.py $(OBJ)/core/gen/art_data.o $(OBJ)/gba/src/r3d.o
 	@mkdir -p $(dir $@)
-	$(PYTHON) $< $(OBJCOPY) $(word 2,$^) $(word 3,$^) $@.tmp
-	@mv $@.tmp $@
+	$(PYTHON) $< $(OBJCOPY) $(word 2,$^) $(word 3,$^) $@.$$PPID.tmp
+	@mv $@.$$PPID.tmp $@
 
 $(OBJ)/gen/sky_strips.o: $(OBJ)/gen/sky_strips.s
 	$(CC) $(ASFLAGS) -c $< -o $@

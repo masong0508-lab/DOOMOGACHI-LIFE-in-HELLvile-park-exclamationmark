@@ -591,6 +591,7 @@ static unsigned wall_depth_bounds(uint16_t bins[WALL_BIN_N])
     return r3d_wall_bounds(r3d_nclips, (const R3DClip (*)[R3D_MAXCP])r3d_clips, r3f.ncol, bins);
 }
 
+IWRAM_3D_CODE
 static int behind_wall(const uint16_t bins[WALL_BIN_N], int32_t x0, int32_t x1, unsigned depth)
 {
     return r3d_wall_span_hidden(bins, r3d_nclips, r3d_clips, r3f.ncol, x0, x1, depth);
@@ -601,7 +602,7 @@ static int behind_wall(const uint16_t bins[WALL_BIN_N], int32_t x0, int32_t x1, 
  * same projection and tests as draw_sprites with the widest picture the actor may have, so an actor dropped here
  * is one that draws nothing; the core need not choose its picture. */
 static const uint16_t *collect_bins;
-__attribute__((target("arm"), noinline))
+IWRAM_3D_CODE
 int gba_view3d_hidden(fix16 x, fix16 y, int half)
 {
     int32_t dx = x - r3f.ex, dy = y - r3f.ey, depth, k8, width, center;

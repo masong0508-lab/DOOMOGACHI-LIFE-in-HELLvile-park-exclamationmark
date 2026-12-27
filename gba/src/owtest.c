@@ -17,6 +17,7 @@
  */
 #include "gba_plat.h"
 #include "ow_int.h"
+#include "iwram_ovl.h"
 #include "doomo/palette.h"
 
 #define LINE 120
@@ -156,6 +157,7 @@ uint32_t ow_sprite_selftest(uint32_t arg)
     uint32_t i, bad = 0, first_bad = 0xFFFFFFFFu;
     OwFrame saved = owf;
     gba_big_claim(GBA_BIG_BY_OW);
+    iwram_ovl_use(OVL_OW);
     rnd_s = 0x6A09E667u + set * 0x9E3779B9u;
     for (i = 0; i < n; i++) {
         int w = 1 + (int)rnd(48), h = 1 + (int)rnd(48), s, k, x0, y0, flags = 0, lvl;

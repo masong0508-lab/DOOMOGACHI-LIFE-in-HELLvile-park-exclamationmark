@@ -2140,7 +2140,7 @@ static int combat_bb_sort_visible(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_
  * The tests and the keys are combat_bb_sort_filtered's. Slot order; the count may pass the billboard cap. */
 extern int gba_view3d_hidden(fix16 x, fix16 y, int half);     /* gba/src/r3d.c */
 #if defined(__arm__)
-__attribute__((target("arm"), noinline))
+__attribute__((section(".iwram_3x"), target("arm"), long_call, noinline))   /* gba/src/iwram_ovl.h IWRAM_3D_CODE */
 #endif
 static int combat_bb_collect(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_t *order, uint32_t *key,
                              fix16 opaque_depth, unsigned *culled, int limit)

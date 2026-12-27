@@ -590,3 +590,32 @@ TEST(levels_arena_modes_run)
     opt_set(OPT_MONSTER_MODE, 0);
     scene_set(&SCENE_TITLE, 0);
 }
+
+/* A monster standing still remembers the floor under it (actor.c demon_rests). In this build each shortcut is
+ * checked against the full demon_think on the spot; the autopilot plays every map to meet them all. */
+extern unsigned actor_rest_hits, actor_rest_bad;
+TEST(levels_monsters_at_rest_think_the_same)
+{
+    int lv, t, met = 0;
+    opt_set(OPT_DIFFICULTY, DIFF_PLUSHIE);
+    opt_set(OPT_CHEAT_GOD_MODE, 1);
+    actor_rest_bad = 0;
+    for (lv = 0; lv < LV_COUNT; lv++) {
+        combat_start(lv_info[lv].map);
+        combat_refill_ammo(100);
+        lv_runtime_begin(lv);
+        combat_autopilot(1);
+        actor_rest_hits = 0;
+        for (t = 0; t < 2400; t++) {
+            input_update(0);
+            lv_runtime_pre();
+            combat_tick();
+            lv_runtime_post();
+        }
+        met += actor_rest_hits > 2400;
+        CHECK_MSG(!actor_rest_bad, "level %d: %u rests differ", lv, actor_rest_bad);
+    }
+    CHECK_MSG(met >= 10, "only %d maps had monsters at rest", met);
+    combat_autopilot(0);
+    opt_set(OPT_CHEAT_GOD_MODE, 0);
+}

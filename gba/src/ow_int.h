@@ -64,11 +64,12 @@ static inline unsigned ow_scaled_sample(unsigned at, unsigned src, unsigned dst)
            (unsigned)(((uint64_t)at * src) / dst);
 }
 
-/* copy src rows (stride sstride) to screen x [x0, x1), rows [y0, y1) */
+/* OVL_OW must be loaded for ow_blit, ow_out, ow_tile16 and ow_sprite.
+ * copy src rows (stride sstride) to screen x [x0, x1), rows [y0, y1) */
 void ow_blit(int x0, int x1, int y0, int y1, const uint8_t *src, int sstride) IWRAM_CALL;
 /* ground rows of one cell row from lit tiles (see ow.iwram.c) */
 void ow_ground(const uint8_t *const *tiles, int ntiles, int o, int y0, int y1, int r0) IWRAM_CALL;
-void ow_out(uint16_t *dst, const uint8_t *src, int n);   /* ow_loops.s */
+void ow_out(uint16_t *dst, const uint8_t *src, int n);   /* ow_pix.s */
 void ow_tile16(uint16_t *dst, const uint8_t *src, int rows);   /* ow_loops.s */
 /* Build a 16x16 top tile from a non-null 64x64 texture, sampling at
  * (4*x+1,4*y+1) and applying cm then the current ordered night/tint maps.
@@ -87,8 +88,8 @@ void ow_front(int px, int sy0, int h, int y0, int y1, const uint8_t *tp, uint8_t
               const uint8_t *cm) IWRAM_CALL;
 /* darken screen x [x0, x1), rows [y0, y1) through cm */
 void ow_shade(int x0, int x1, int y0, int y1, const uint8_t *cm) IWRAM_CALL;
-/* (G2) a sprite's rows for ow_spr_rows (ow_loops.s; the offsets are
- * .equ'd there and asserted in ow.iwram.c) */
+/* (G2) a sprite's rows for ow_spr_rows (ow_pix.s; the offsets are
+ * .equ'd there and asserted in ow_sprite.iwram.c) */
 typedef struct OwSprJob {
     uint16_t *dst;                 /* +0  the first row's first pixel pair */
     const uint8_t *src;            /* +4  its first texel                  */
@@ -100,7 +101,7 @@ typedef struct OwSprJob {
     uint32_t head;                 /* +88 low 0xFF: drop first texel; bit 8: src starts at next texel */
     uint32_t tail;                 /* +92 the mask of each row's last quad */
 } OwSprJob;
-/* (V4b) only ow.iwram.c (ARM, IWRAM) calls ow_spr_rows and ow_flip_row, IWRAM to IWRAM: a plain bl
+/* (V4b) only ow_sprite.iwram.c (ARM, IWRAM) calls ow_spr_rows and ow_flip_row, IWRAM to IWRAM: a plain bl
  * (4 B a call), not the long_call sequence the ROM callers need (16 B a call with its literal) */
 void ow_spr_rows(OwSprJob *j);
 /* OVL_OW mapped row bounds: q is indexed by absolute screen y/x phase.
@@ -117,7 +118,7 @@ typedef struct OwSpanJob {
 } OwSpanJob;
 void ow_span_rows(OwSpanJob *j);
 void ow_raw_span_rows(OwSpanJob *j);
-/* (V4b) d[k] = s[-k], k < n (n even, > 0), d word aligned, s any alignment: a mirrored row (ow_loops.s) */
+/* (V4b) d[k] = s[-k], k < n (n even, > 0), d word aligned, s any alignment: a mirrored row (ow_pix.s) */
 void ow_flip_row(uint8_t *d, const uint8_t *s, int n);
 /* (G2) set up owf's pixel classes from owf.night / owf.tint_level and
  * point owf.luts at L, emptied (overworld.c; plat_overworld per frame,
@@ -137,6 +138,10 @@ void owf_sprite_luts(const uint8_t *cm, const uint8_t **lc) IWRAM_CALL;
  * then the night / view tint dither, clipped to the viewport */
 void ow_sprite(const DoomoImage *img, int x0, int y0, int s, int flags,
                const uint8_t *cm) IWRAM_CALL;
+/* the house's copies of ow_out and ow_sprite (gba/Makefile ROOM_PIX): OVL_ROOM must be loaded */
+void ow_out_room(uint16_t *dst, const uint8_t *src, int n);
+void ow_sprite_room(const DoomoImage *img, int x0, int y0, int s, int flags,
+                    const uint8_t *cm) IWRAM_CALL;
 /* OVL_OW must be loaded. Exact 1x, unflipped identity-colour sprite with
  * full-screen clipping. Row metadata: [first,last), last bit 7 opaque. */
 void ow_sprite_spans(const DoomoImage *img, int x, int y, const uint8_t *bounds) IWRAM_CALL;

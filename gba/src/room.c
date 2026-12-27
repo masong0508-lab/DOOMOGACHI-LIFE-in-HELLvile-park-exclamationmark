@@ -374,7 +374,7 @@ ROOM_ARM static void row_copy(int y, int x0, int x1, const uint8_t *src)
             REG_DMA3DAD = (uint32_t)(uintptr_t)(row + (x0 >> 1));
             REG_DMA3CNT = (uint32_t)(n >> 1) | DMA_16 | DMA_ENABLE;
         } else {
-            ow_out(row + (x0 >> 1), src, n);
+            ow_out_room(row + (x0 >> 1), src, n);
         }
     }
     if ((x1 - x0) & 1) arm_px(x1 - 1, y, src[n]);
@@ -1907,7 +1907,7 @@ ROOM_ARM static void runs_plain(const DoomoFurnIso *im, int px, int py, int r0, 
             if (b - a >= 2) {
                 int n = (b - a) & ~1;
                 if (!((uintptr_t)src & 1)) dma16(row + (a >> 1), src, n >> 1);
-                else ow_out(row + (a >> 1), src, n);
+                else ow_out_room(row + (a >> 1), src, n);
                 src += n; a += n;
             }
             if (a < b) arm_px(a, py + r, *src);
@@ -2190,7 +2190,7 @@ HOT static void draw_item(const RG *g, const RItem *it, int cx0, int cy0, int cx
     if (it->kind == RK_ACTOR) {
         const DoomoRoomActor *a = &g->v->actors[it->src];
         /* (H2) under a view tint through the tint map (room_ref's sprite_fx) */
-        ow_sprite(a->img, it->px, it->py, 1, it->flip ? BB_FLIPX : 0, g->tint ? doomo_tintmap[g->tint] : doomo_colormap[15]);
+        ow_sprite_room(a->img, it->px, it->py, 1, it->flip ? BB_FLIPX : 0, g->tint ? doomo_tintmap[g->tint] : doomo_colormap[15]);
         return;
     }
     if (it->iso == ISO_NONE) { draw_box_item(g, it, cx0, cy0, cx1, cy1); return; }

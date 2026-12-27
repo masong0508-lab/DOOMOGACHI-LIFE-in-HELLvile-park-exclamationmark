@@ -3866,6 +3866,48 @@ Tried and dropped: a table of each sprite column's solid rows. It gained nothing
 Next: the fights are still 15 to 25 fps in most rooms. What is left there is the column pass (about 12 ms a frame), the fight
 logic (8 to 11 ms a tick with the autopilot, 4 to 5 without its path search) and the HUD (5 ms).
 
+### Faster fights, second round (2026-12-27)
+
+Measured the same way, against the first round (`06d283f8`). Not measured on a real GBA.
+
+| Windows | Before | After | Under 29 fps |
+|---|---|---|---|
+| Walking views, 24 (`test-3d-census`) | 28.3 fps | **28.7 fps** | 12 -> 11 |
+| Fighting views, 24 (`test-3d-fighting`) | 29.2 fps | **29.4 fps** | 8 -> 6 |
+| A player's routes through the levels (`test-breach-player`) | 27.9 fps | **28.6 fps** | 4 -> 3 |
+| The autopilot's real fights, 21 | 20.9 fps | **22.0 fps** | |
+
+The slowest player views now: Sewers third person 26.1, Graveyard third person 26.9, Sewers first person 27.1, Cloud Nine
+third person 27.3.
+
+What changed:
+
+* **More fight code in fast memory.** The overworld's sprite code (`ow_sprite`, `ow_pix.s`, `row_out`, `ow_blit`) moved from the
+  resident part of IWRAM into the overworld's overlay group. The slot grew from 11,240 to 13,284 bytes. The 3D group now also
+  holds `combat_bb_collect`, `gba_view3d_hidden`, `update_directions` and the weapon's row loop. Mark such code
+  `IWRAM_3D_CODE`; it may only run after `iwram_ovl_use(OVL_3D)`.
+* **The dream house has its own copy.** The house draws with the same sprite code. `ow_out_room` and `ow_sprite_room` are the same
+  objects with the section and names changed by objcopy (`ROOM_PIX` in the Makefile), so there is one source.
+* **Monsters at rest.** A monster that has not noticed anyone, on a floor that does not move, thinks the same thing every tick.
+  `demon_rests` (`actor.c`) remembers that and skips the repeat. It wakes when the monster is hurt or moved, when a floor
+  changes (`actor_floors_changed`, called by `MAP_CELLS_CHANGED`) or when bodies change size. It is only on the GBA.
+  A `DOOMO_HITCHECK` build runs the full thinking beside each skip and compares. Tests:
+  `levels_monsters_at_rest_think_the_same`, `combat_monster_at_rest_follows_its_floor`.
+
+The picture: 15,844 frames were compared with the build before. On three routes all 11,106 are identical. On the fourth, 115 of
+4,738 differ in Balanced, where the resolution also switches at other moments. With the resolution frozen at 160x108 none differ. Frozen at 120x80, 300 differ, only in the face's
+blink and a text box's glint: both follow the clock, and the levels load a frame or two sooner.
+
+Memory: 3,600 bytes of EWRAM free (768 went to the resting monsters). Main stack 6,408 bytes. The 3D group has 100 bytes left and
+the overworld group none.
+
+Test repairs: `test-ow-tile-lighting` and `test-r3d-faces` had been failing since the changes of December 25 and 27. They set up
+the tile cache and the ray walk by hand, in the old layout. Neither was run then. Both now use the new layout and pass, and
+`test-ow-sprite-pixels` loads the overworld group first. Bakes no longer share one temporary file, so GBA test targets can run side by
+side. `make -C gba test` does not include the first two; run them after touching `lit_cached` or `r3d_column_asm`.
+
+Next: the slow player views miss by 1 to 5 ms a frame, nearly all of it in drawing walls and floors.
+
 ### Combat detail (SP8; G7's "3D: Faster / Better")
 
 > **Historical implementation notes:** the G-C1 governor description and

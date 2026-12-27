@@ -2161,3 +2161,52 @@ TEST(combat_baked_digits_are_the_font)
             CHECK(memcmp(px, baked[set][d], sizeof px) == 0);
         }
 }
+
+/* A monster at rest skips the search for its floor (actor.c demon_rests) until the map or its spot changes. */
+extern unsigned actor_rest_hits, actor_rest_bad;
+void actor_floors_changed(void);         /* map.h MAP_CELLS_CHANGED calls it in the core of this build */
+TEST(combat_monster_at_rest_follows_its_floor)
+{
+    int slot, i;
+    DoomoActor *a;
+    unsigned hits;
+    open_combat_floor();
+    opt_set(OPT_CHEAT_GOD_MODE, 1);
+    slot = actor_spawn_demon(THING_BONE_JESTER, INT2FIX(20 * 64 + 32), INT2FIX(20 * 64 + 32), 0, THF_DORMANT, 0);
+    CHECK(slot >= 0);
+    if (slot < 0) return;
+    a = &doomo_actors[slot];
+    a->state = AST_DORMANT;
+    a->z = 0;
+    actor_rest_bad = 0;
+    for (i = 0; i < 4; i++) actors_tick();
+    hits = actor_rest_hits;
+    for (i = 0; i < 4; i++) actors_tick();
+    CHECK_EQ(actor_rest_hits, hits + 4);
+    /* the floor rises under it, then drops away */
+    doomo_map.cells[20 * doomo_map.w + 20].floor_h = 2;
+    actor_floors_changed();
+    actors_tick();
+    CHECK_EQ(a->z, INT2FIX(2 * DOOMO_HEIGHT_STEP));
+    actors_tick();
+    doomo_map.cells[20 * doomo_map.w + 20].floor_h = 0;
+    actor_floors_changed();
+    actors_tick();
+    CHECK(a->z < INT2FIX(2 * DOOMO_HEIGHT_STEP));
+    for (i = 0; i < 60; i++) actors_tick();
+    CHECK_EQ(a->z, 0);
+    /* moved from outside: found again where it is now */
+    doomo_map.cells[20 * doomo_map.w + 22].floor_h = 1;
+    actor_floors_changed();
+    actors_tick(); actors_tick();
+    a->x += INT2FIX(128);
+    actors_tick();
+    CHECK_EQ(a->z, INT2FIX(DOOMO_HEIGHT_STEP));
+    /* the same spot after many map changes: the version number has come round */
+    a->x -= INT2FIX(128);
+    a->z = 0;
+    for (i = 0; i < 200; i++) { actor_floors_changed(); if (i % 63 == 0) actors_tick(); }
+    CHECK_EQ(a->z, 0);
+    CHECK_EQ(actor_rest_bad, 0);
+    opt_set(OPT_CHEAT_GOD_MODE, 0);
+}

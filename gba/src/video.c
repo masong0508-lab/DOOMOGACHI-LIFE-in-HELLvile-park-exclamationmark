@@ -590,13 +590,42 @@ static void shift_weapon(const WeaponRows *w, uint8_t *shifted)
     }
 }
 
+/* (dst is volatile: GCC must not turn an edge pixel into a byte store, which VRAM writes to both halves.)
+ * Rows [first, last) of an indexed pose at screen column x, dst the first one's screen row; shifted: the runs'
+ * copy for an odd x, NULL = straight from the pose */
+IWRAM_3D_CODE
+static void weapon_rows(volatile uint16_t *dst, const WeaponRows *w, int first, int last, int x, const uint8_t *shifted)
+{
+    const WeaponRun *r = &w->runs[w->row[first]];
+    const uint8_t *line = w->pixels + first * WELD_VIEW_W, *at = &w->row[first + 1];
+    int rows = last - first;
+    do {
+        const WeaponRun *end = &w->runs[*at++];
+        for (; r < end; r++) {
+            const uint8_t *src = shifted ? shifted + r->shifted : line + r->left;
+            int left = x + r->left, right = x + r->end;
+            if (left & 1) {
+                dst[left >> 1] = (uint16_t)((dst[left >> 1] & 255) | (*src++ << 8));
+                left++;
+            }
+            if (right & 1) {
+                right--;
+                dst[right >> 1] = (uint16_t)((dst[right >> 1] & 0xff00) | src[right - left]);
+            }
+            if (left < right) dma3_copy16((uint16_t *)dst + (left >> 1), src, (uint32_t)(right - left) >> 1);
+        }
+        dst += SCREEN_W / 2;
+        line += WELD_VIEW_W;
+    } while (--rows);
+}
+
 void gba_blit_weapon(int x, int y, const DoomoImage *img, int prepare_only)
 {
     static WeaponRows poses[2];
     static uint8_t shifted[WEAPON_SHIFT_BYTES] ALIGN4, next;
     static const WeaponRows *shifted_pose;
     WeaponRows *w;
-    int slot, row, first, last;
+    int slot, first, last;
 
     if (gba_nodraw || x < 0 || x + img->w > SCREEN_W || img->w != WELD_VIEW_W ||
         img->h > WELD_VIEW_H || ((uintptr_t)img->pix & 1)) goto generic;
@@ -619,25 +648,9 @@ void gba_blit_weapon(int x, int y, const DoomoImage *img, int prepare_only)
     }
     first = DOOMO_MAX(-y, 0);
     last = DOOMO_MIN(SCREEN_H - y, img->h);
-    for (row = first; row < last; row++) {
-        uint16_t *dst = gba_back + (y + row) * (SCREEN_W / 2);
-        const uint8_t *line = img->pix + row * WELD_VIEW_W;
-        int i;
-        for (i = w->row[row]; i < w->row[row + 1]; i++) {
-            const WeaponRun *r = &w->runs[i];
-            const uint8_t *src = (x & 1) ? shifted + r->shifted : line + r->left;
-            int left = x + r->left, right = x + r->end;
-            if (left & 1) {
-                dst[left / 2] = (uint16_t)((dst[left / 2] & 255) | (*src++ << 8));
-                left++;
-            }
-            if (right & 1) {
-                right--;
-                dst[right / 2] = (uint16_t)((dst[right / 2] & 0xff00) | src[right - left]);
-            }
-            if (left < right) dma3_copy16(dst + left / 2, src, (right - left) / 2);
-        }
-    }
+    if (first >= last) return;
+    iwram_ovl_use(OVL_3D);               /* already in: the view under the weapon has just been drawn */
+    weapon_rows(gba_back + (y + first) * (SCREEN_W / 2), w, first, last, x, (x & 1) ? shifted : NULL);
     return;
 generic:
     if (!prepare_only) plat_image(x, y, img, 1, 0, 0);

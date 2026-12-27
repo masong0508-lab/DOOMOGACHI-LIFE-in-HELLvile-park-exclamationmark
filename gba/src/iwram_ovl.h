@@ -46,6 +46,9 @@ int iwram_ovl_current(void);
 uint32_t iwram_ovl_loads(void);
 uint8_t *iwram_ovl_2d_tail(uint32_t *bytes);
 
+/* A single ARM function of the 3D group outside r3d.iwram.c: only run while a 3D view draws
+ * (combat.c's combat_bb_collect names the section itself). */
+#define IWRAM_3D_CODE __attribute__((section(".iwram_3x"), target("arm"), long_call, noinline))
 /* A single ARM function of the 2D group (like IWRAM_CODE for resident
  * code). Callers must have called iwram_ovl_use(OVL_2D). */
 #define IWRAM_2D_CODE __attribute__((section(".iwram_2d"), target("arm"), long_call, noinline))

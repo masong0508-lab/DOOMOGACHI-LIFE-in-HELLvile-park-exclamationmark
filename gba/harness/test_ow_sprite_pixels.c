@@ -67,6 +67,7 @@ typedef struct Game {
     uint32_t sprite, fractional, video_blit, sprite_spans, sprite_spans_lit, sprite_mirrored, mirror_lookup;
     uint32_t mapped_rows, mapped_rows_end, raw_rows, raw_rows_end;
     uint32_t overlay_use, overlay_current, overlay_loads, overlay_tail;
+    unsigned sprite_group, loaded_group;  /* ow_sprite's group (0: it stays in IWRAM), the one in now */
     uint32_t overlay_start, overlay_end, overlay_lma[6], overlay_size[6];
     uint32_t frame_luts, frame_luts_keep, frame_luts_end, owf, back, nodraw;
     uint32_t luts_store, night_map_override;
@@ -246,6 +247,8 @@ static Game load_game(const char *rom, const char *nm, const char *name)
         g.span_group = span_overlay(nm, g.sprite_spans, "ow_sprite_spans");
         if (g.sprite_spans_lit && span_overlay(nm, g.sprite_spans_lit, "ow_sprite_spans_lit") != g.span_group)
             fatal("raw and mapped sprite helpers use different overlays", nm);
+        if (g.sprite >= symbol(nm, "__iwram_ovl_start") && g.sprite < symbol(nm, "__iwram_ovl_end"))
+            g.sprite_group = span_overlay(nm, g.sprite, "ow_sprite");
         g.overlay_current = symbol(nm, "iwram_ovl_current");
         g.overlay_loads = symbol(nm, "iwram_ovl_loads");
         g.overlay_tail = symbol(nm, "iwram_ovl_2d_tail");
@@ -469,6 +472,7 @@ static void load_overlay(Game *g, unsigned group)
             g->core->busRead32(g->core, g->bounds) < 1712u)
             fatal("2D overlay lost its required scratch tail", g->name);
     }
+    g->loaded_group = group;
     ++overlay_checks;
 }
 
@@ -745,9 +749,12 @@ static int draw_layer(Game *g, const Case *q, const uint8_t *source, const uint8
                           img, 1, 0, 0, 1)) return 0;
             ++direct_calls;
         }
-    } else if (!arm_call(g, g->sprite, 0, img, (uint32_t)q->x, (uint32_t)q->y,
-                         (uint32_t)q->scale, (uint32_t)q->flags,
-                         q->custom ? g->custom_map : g->maps + (uint32_t)q->light * 256u, 1)) return 0;
+    } else {
+        if (g->sprite_group && g->loaded_group != g->sprite_group) load_overlay(g, g->sprite_group);
+        if (!arm_call(g, g->sprite, 0, img, (uint32_t)q->x, (uint32_t)q->y,
+                      (uint32_t)q->scale, (uint32_t)q->flags,
+                      q->custom ? g->custom_map : g->maps + (uint32_t)q->light * 256u, 1)) return 0;
+    }
     if (!same_bytes(g, src_guard, guarded_source, allocation) ||
         !same_bytes(g, img - GUARD, guarded_image, sizeof guarded_image)) {
         fprintf(stderr, "%s: source/image contents or guards changed\n", g->name);

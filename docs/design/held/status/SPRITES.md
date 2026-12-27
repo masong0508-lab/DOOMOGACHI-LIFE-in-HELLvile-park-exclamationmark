@@ -285,3 +285,8 @@ targets, walker) is already a stable insertion sort.
   map cell looks; it does nothing off the GBA), `map.c`, `levels_buffet.c`, `levels_mapx.c`, `levels_mech_env.c`, `combat.c`,
   `combat_int.h` (`ACTOR_HALF_WIDTH`: raise it with a wider enemy picture, the test says so), `combat_hud.c` (`num_big`),
   `portrait.h` / `portrait.c` (`PORTRAIT_HOLD_FIGHT`). GBA EWRAM: 4,368 bytes free. PS1: 75,360 bytes left.
+* 2026-12-27 (Claude, GBA.md "Faster fights, second round"): shared files: `actor.c` (`demon_rests`: code that changes what an idle
+  monster would do must wake it, see `actor_floors_changed`), `map.h`, `combat.c` (`combat_bb_collect` sits in the GBA's 3D code
+  group), GBA `gba.ld`, `iwram_ovl.h` (`IWRAM_3D_CODE`), `ow_sprite.iwram.c` and `ow_pix.s` (new, out of `ow.iwram.c` and
+  `ow_loops.s`; call them only with the overworld group loaded, the dream house uses `ow_sprite_room` / `ow_out_room`), `Makefile`.
+  GBA EWRAM: 3,600 bytes free. PS1: 75,360 bytes left.

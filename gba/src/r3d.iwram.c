@@ -423,7 +423,7 @@ static EWRAM_BSS struct {
     int32_t fx, fy, proj, ncol;
 } direction_key;
 
-static ROM_COLD void update_directions(void)
+static void update_directions(void)
 {
     int c;
     for (c = 0; c < r3f.ncol; ++c) {

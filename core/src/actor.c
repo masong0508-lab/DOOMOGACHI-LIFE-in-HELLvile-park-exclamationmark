@@ -41,6 +41,27 @@ static unsigned solid_rebuild_count;
 unsigned actor_solid_rebuilds(void) { return solid_rebuild_count; }
 #endif
 
+/* A walker standing still on a floor that cannot move (idle, dormant or dead) finds the same floor every tick.
+ * rest_at[] remembers the whole-unit spot it was found at (13 bits each) under the map version (6 bits, never 0),
+ * rest_floor[] that floor: demon_rests() skips the search while both still hold. */
+static uint32_t rest_at[ACTOR_MAX];
+static int16_t rest_floor[ACTOR_MAX];
+static uint8_t rest_version = 1;
+#ifdef DOOMO_HITCHECK
+unsigned actor_rest_hits, actor_rest_bad;    /* shortcuts taken; the ones demon_think disagreed with */
+static void demon_think(int idx);
+#endif
+
+/* map.h MAP_CELLS_CHANGED: a live cell's floor, wall or flags may be different now */
+void actor_floors_changed(void)
+{
+    if (++rest_version < 64) return;
+    rest_version = 1;
+    memset(rest_at, 0, sizeof(rest_at));
+}
+
+#define REST_KEY(px, py) ((uint32_t)(px) | (uint32_t)(py) << 13 | (uint32_t)rest_version << 26)
+
 static void solid_refresh(unsigned i)
 {
     const DoomoActor *a = &doomo_actors[i];
@@ -54,6 +75,7 @@ static void solid_refresh(unsigned i)
 void actor_solid_bounds_changed(const DoomoActor *a)
 {
     /* External boss moves and radius changes identify their live slot. */
+    rest_at[a - doomo_actors] = 0;
     solid_refresh((unsigned)(a - doomo_actors));
 }
 
@@ -579,6 +601,7 @@ void actors_clear(void)
 #endif
 #if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
     solid_dirty = 1;
+    memset(rest_at, 0, sizeof(rest_at));
 #endif
 }
 
@@ -695,6 +718,9 @@ int actor_spawn_demon(int type, fix16 x, fix16 y, int appear, int tflags, int ar
     i = actor_alloc(0);
     if (i < 0) return -1;
     di = DEMON(type);
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+    rest_at[i] = 0;
+#endif
     a = &doomo_actors[i];
     a->type = (uint8_t)type;
     a->x = x; a->y = y;
@@ -1376,6 +1402,67 @@ static void demon_status_tick(int idx)
         actor_fx(SPR_SPARKLE, a->x, a->y, a->z + INT2FIX(a->height * 3 / 4), 3);
 }
 
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+/* demon_think has just put this walker, not moving, on floor fl: remember the spot, unless part of what it
+ * stands on is a lift, or the middle is lava (which burns on a clock). */
+static void demon_settle(int idx, const DoomoActor *a, const DoomoCell *mid, int px, int py, int radius, int fl)
+{
+    const DoomoMap *map = &doomo_map;
+    int cx, cy, x0 = DOOMO_MAX(px - radius, 0) / CELLU, y0 = DOOMO_MAX(py - radius, 0) / CELLU;
+    int x1 = DOOMO_MIN((px + radius) / CELLU, map->w - 1), y1 = DOOMO_MIN((py + radius) / CELLU, map->h - 1);
+    if (a->type == THING_LORD_VAPULA || (mid->flags & (CELL_LAVA | CELL_LIFT)) ||
+        (unsigned)px >= 1u << 13 || (unsigned)py >= 1u << 13) return;
+    for (cy = y0; cy <= y1; cy++)
+        for (cx = x0; cx <= x1; cx++)
+            if (map->cells[cy * map->w + cx].flags & CELL_LIFT) return;
+    rest_floor[idx] = (int16_t)fl;
+    rest_at[idx] = REST_KEY(px, py);
+}
+
+/* demon_think for a settled walker: the same clocks, and the same look around when idle */
+static inline void demon_rest_tick(int idx, DoomoActor *a)
+{
+    int think = ((a->anim + idx) & 3) == 0;
+    a->anim++;
+    if (ai_flash[idx]) ai_flash[idx]--;
+    a->timer++;
+    if (a->state != AST_IDLE) return;
+    if (a->cooldown) a->cooldown--;
+    if (think && looks_for_player(idx)) demon_wake(idx);
+}
+
+/* 1 = the walker was at rest and has had its tick, 0 = it must think in full */
+static int demon_rests(int idx, DoomoActor *a)
+{
+    int state = a->state;
+    if (state != AST_IDLE && state != AST_DORMANT && state != AST_DEAD) return 0;
+    if (rest_at[idx] != REST_KEY(FIX2INT(a->x), FIX2INT(a->y)) || a->z != INT2FIX(rest_floor[idx]) ||
+        (a->vx | a->vy | a->vz) || a->status_fx) return 0;
+#ifdef DOOMO_HITCHECK
+    {
+        /* the tests' build thinks in full as well, and keeps the shortcut's result only if it is the same */
+        const DoomoActor was = *a;
+        const DoomoRng dice = doomo_rng;
+        const uint8_t flash = ai_flash[idx];
+        DoomoActor full;
+        DoomoRng full_dice;
+        uint8_t full_flash;
+        demon_think(idx);
+        full = *a; full_dice = doomo_rng; full_flash = ai_flash[idx];
+        *a = was; doomo_rng = dice; ai_flash[idx] = flash;
+        demon_rest_tick(idx, a);
+        actor_rest_hits++;
+        if (memcmp(&full, a, sizeof(full)) || memcmp(&full_dice, &doomo_rng, sizeof(full_dice)) ||
+            full_flash != ai_flash[idx]) actor_rest_bad++;
+        return 1;
+    }
+#else
+    demon_rest_tick(idx, a);
+    return 1;
+#endif
+}
+#endif
+
 #if defined(DOOMO_PLATFORM_GBA)
 __attribute__((noinline))      /* its frame would slow the walk over the props in actors_tick */
 #endif
@@ -1424,6 +1511,10 @@ static void demon_think(int idx)
         } else {
             a->z = INT2FIX(fl);
             a->vz = 0;
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+            if (!(a->vx | a->vy) && (a->state == AST_IDLE || a->state == AST_DORMANT || a->state == AST_DEAD))
+                demon_settle(idx, a, cell, px, py, radius, fl);
+#endif
         }
         z = FIX2INT(a->z);
         if (a->state < AST_DYING && (cell->flags & CELL_LAVA) &&
@@ -2182,8 +2273,12 @@ void actors_tick(void)
      * into a later slot still gets its turn in this same tick. */
     for (i = 0, a = doomo_actors; i < actor_end; i++, a++) {
         if (!(a->flags & AF_USED)) continue;
-        if (IS_DEMON(a->type)) demon_think(i);
-        else if (a->type == AK_PROJECTILE) projectile_tick(i);
+        if (IS_DEMON(a->type)) {
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+            if (demon_rests(i, a)) continue;
+#endif
+            demon_think(i);
+        } else if (a->type == AK_PROJECTILE) projectile_tick(i);
         else if (a->type == AK_EFFECT) effect_tick(i);
         else if (a->type == AK_GIB) gib_tick(i);
         else a->anim++;
