@@ -28,7 +28,7 @@
 #define CM (TEX + 4096u)
 #define ROWS (CM + 4096u)
 #define CTX 0x02000040u
-#define CTX_WORDS 47u
+#define CTX_WORDS 48u
 #define RETURN_PC 0x03007b00u
 #define STACK RETURN_PC
 #define STACK_LOW (STACK - 5632u)
@@ -362,6 +362,19 @@ static unsigned timing_class(const Fixture *f)
  * word, including the resumed DDA and sprite checkpoint. */
 #define COLUMN_MAP 0x02001000u
 #define COLUMN_CLIPS 0x02001200u
+/* The walk compares look numbers (r3d_int.h, R3DWalk): one byte a cell, here
+ * COLUMN_LOOK + i for cell i. The height limits stay 0, so no cell counts as
+ * hidden behind the near ground and each boundary is visited. */
+#define COLUMN_LOOKS 0x02001100u
+#define COLUMN_LOOK 5u
+#define COLUMN_LIMITS 0x02001300u
+#define COLUMN_LIMIT_COUNT 200u
+#define COLUMN_TALLEST 0x7fffu   /* the map's tallest top: something may still rise behind any edge */
+static void column_looks(struct mCore *c, unsigned cells)
+{
+    for (unsigned i = 0; i < 16u; ++i) c->busWrite8(c, COLUMN_LOOKS + i, i < cells ? COLUMN_LOOK + i : 0xd7);
+    for (unsigned i = 0; i < COLUMN_LIMIT_COUNT; ++i) c->busWrite8(c, COLUMN_LIMITS + i, 0);
+}
 typedef struct ColumnSymbols {
     uint32_t column, flat, rowk, planes, average, frame, colang;
 } ColumnSymbols;
@@ -431,25 +444,26 @@ static uint64_t column_fixture(Game *g, const ColumnSymbols *syms, unsigned t)
     state[side] = distance; state[1u - side] = 0x40000000u;
     state[2u + side] = 65536u; state[3u - side] = 0x40000000u;
     state[4u + side] = 2u;
-    state[7] = state[8] = 8u; state[9] = COLUMN_MAP;
-    state[10] = cells[0]; state[11] = cells[1]; state[12] = 3u << 16;
+    state[7] = state[8] = 1u; state[9] = COLUMN_LOOKS;
+    state[10] = COLUMN_LOOK; state[11] = COLUMN_MAP; state[12] = 3u << 16;
+    state[47] = COLUMN_LIMITS + 72u;
     state[17u + side] = 65536u; state[19] = state[20] = 1u;
     state[21] = (uint32_t)(old_h * 128); state[22] = 16u * 128u;
     state[23] = 1u; state[24] = 255u; state[25] = 8u; state[26] = 1u;
     state[27] = (uint32_t)top; state[28] = (uint32_t)bottom;
     state[31] = PAGE + page * 0xa000u + 10u; state[32] = ROWS; state[33] = COLUMN_CLIPS;
     state[34] = (uint32_t)eye; state[35] = (uint32_t)(hor * 4096 + 2048);
-    state[36] = proj; state[37] = 0x80000000u; state[40] = (uint32_t)hor;
+    state[36] = proj; state[37] = COLUMN_TALLEST; state[40] = (uint32_t)hor;
     state[41] = UINT32_MAX / proj; state[42] = (uint32_t)(eye * 4096);
     state[45] = 8u; state[46] = (t >> 2) & 1u;
     memcpy(want_state, state, sizeof state);
     unsigned steps = bot == top ? 1u : 2u;
     want_state[side] += steps * 65536u; want_state[4u + side] -= steps;
-    want_state[6] = steps * 8u; want_state[16] = side;
+    want_state[6] = steps; want_state[16] = side;
     if (steps == 2u) {
         want_state[13] = distance + 65536u; want_state[14] = cells[4]; want_state[15] = cells[5];
     }
-    want_state[10] = cells[2]; want_state[11] = cells[3];
+    want_state[10] = COLUMN_LOOK + steps;       /* the cell the walk stopped at */
     want_state[21] = (uint32_t)(new_h * 128); want_state[22] = 32u * 128u;
     want_state[28] = (uint32_t)bot; want_state[30] = bot != bottom;
     want_state[43] = d16;
@@ -465,6 +479,7 @@ static uint64_t column_fixture(Game *g, const ColumnSymbols *syms, unsigned t)
     }
     for (unsigned i = 0; i < CTX_WORDS; ++i) c->busWrite32(c, CTX + i * 4u, state[i]);
     for (unsigned i = 0; i < 6u; ++i) c->busWrite32(c, COLUMN_MAP + i * 4u, cells[i]);
+    column_looks(c, 3u);
     for (unsigned i = 0; i < 14u; ++i) c->busWrite32(c, COLUMN_CLIPS + i * 4u, 0xa5a5a5a5u);
     for (unsigned i = 0; i < 64u; ++i) c->busWrite16(c, g->texpix + i * 2u, counter(i));
     if (!call5(g, syms->column, 0, CTX, 0, 0, 0, 0)) return 0;
@@ -548,25 +563,26 @@ static uint64_t indoor_light_fixture(Game *g, const ColumnSymbols *syms, unsigne
     state[side] = distance; state[1u - side] = 0x40000000u;
     state[2u + side] = 65536u; state[3u - side] = 0x40000000u;
     state[4u + side] = 2u;
-    state[7] = state[8] = 8u; state[9] = COLUMN_MAP;
-    state[10] = cells[0]; state[11] = cells[1]; state[12] = 3u << 16;
+    state[7] = state[8] = 1u; state[9] = COLUMN_LOOKS;
+    state[10] = COLUMN_LOOK; state[11] = COLUMN_MAP; state[12] = 3u << 16;
+    state[47] = COLUMN_LIMITS + 72u;
     state[17u + side] = 65536u; state[19] = state[20] = 1u;
     state[21] = (uint32_t)floor; state[22] = (uint32_t)ceil;
     state[23] = 1u; state[24] = 2u; state[25] = light;
     state[27] = (uint32_t)top; state[28] = (uint32_t)bottom;
     state[31] = PAGE + page * 0xa000u + 10u; state[32] = ROWS; state[33] = COLUMN_CLIPS;
     state[34] = (uint32_t)eye; state[35] = (uint32_t)(hor * 4096 + 2048);
-    state[36] = proj; state[37] = 0x80000000u; state[40] = (uint32_t)hor;
+    state[36] = proj; state[37] = COLUMN_TALLEST; state[40] = (uint32_t)hor;
     state[41] = UINT32_MAX / proj; state[42] = (uint32_t)(eye * 4096);
     state[45] = ambient; state[46] = (t >> 2) & 1u;
     memcpy(want_state, state, sizeof state);
     unsigned steps = tp >= bot ? 1u : 2u;
     want_state[side] += steps * 65536u; want_state[4u + side] -= steps;
-    want_state[6] = steps * 8u; want_state[16] = side;
+    want_state[6] = steps; want_state[16] = side;
     if (steps == 2u) {
         want_state[13] = distance + 65536u; want_state[14] = cells[4]; want_state[15] = cells[5];
     }
-    want_state[10] = cells[2]; want_state[11] = cells[3];
+    want_state[10] = COLUMN_LOOK + steps;       /* the cell the walk stopped at */
     want_state[21] = (uint32_t)nf; want_state[22] = (uint32_t)nc;
     want_state[23] = ft; want_state[24] = ct; want_state[25] = incoming;
     want_state[27] = (uint32_t)tp; want_state[28] = (uint32_t)bot;
@@ -575,6 +591,7 @@ static uint64_t indoor_light_fixture(Game *g, const ColumnSymbols *syms, unsigne
         for (unsigned i = 0; i < W * H; i += 4) c->busWrite32(c, PAGE + p * 0xa000u + i, 0xa5a5a5a5u);
     for (unsigned i = 0; i < CTX_WORDS; ++i) c->busWrite32(c, CTX + i * 4u, state[i]);
     for (unsigned i = 0; i < 6u; ++i) c->busWrite32(c, COLUMN_MAP + i * 4u, cells[i]);
+    column_looks(c, 3u);
     for (unsigned i = 0; i < 14u; ++i) c->busWrite32(c, COLUMN_CLIPS + i * 4u, 0xa5a5a5a5u);
     for (unsigned i = 0; i < 64u; ++i) c->busWrite16(c, g->texpix + i * 2u, counter(i));
     if (!call5(g, syms->column, 0, CTX, 0, 0, 0, 0)) return 0;
@@ -670,18 +687,19 @@ static uint64_t terminal_fixture(Game *g, const ColumnSymbols *syms, unsigned t)
     state[side] = distance; state[1u - side] = 0x40000000u;
     state[2u + side] = 65536u; state[3u - side] = 0x40000000u;
     state[4u + side] = edge ? 0u : 1u;
-    state[7] = state[8] = 8u; state[9] = COLUMN_MAP;
-    state[10] = cells[0]; state[11] = cells[1]; state[12] = 3u << 16;
+    state[7] = state[8] = 1u; state[9] = COLUMN_LOOKS;
+    state[10] = COLUMN_LOOK; state[11] = COLUMN_MAP; state[12] = 3u << 16;
+    state[47] = COLUMN_LIMITS + 72u;
     state[17u + side] = 65536u; state[19] = state[20] = 1u;
     state[21] = (uint32_t)floor; state[22] = (uint32_t)ceiling;
     state[23] = 1u; state[24] = sky ? 255u : 2u; state[25] = 8u; state[26] = sky;
     state[27] = (uint32_t)top; state[28] = (uint32_t)bottom; state[30] = ncp;
     state[31] = PAGE + page * 0xa000u + 10u; state[32] = ROWS; state[33] = COLUMN_CLIPS;
     state[34] = eye; state[35] = (uint32_t)(hor * 4096 + 2048); state[36] = proj;
-    state[37] = 0x80000000u; state[40] = (uint32_t)hor;
+    state[37] = COLUMN_TALLEST; state[40] = (uint32_t)hor;
     state[41] = UINT32_MAX / proj; state[42] = eye * 4096u; state[45] = 8u; state[46] = pair;
     memcpy(want_state, state, sizeof state);
-    if (!edge) { want_state[side] += 65536u; want_state[4u + side] = 0; want_state[6] = 8u; }
+    if (!edge) { want_state[side] += 65536u; want_state[4u + side] = 0; want_state[6] = 1u; want_state[10] = COLUMN_LOOK + 1u; }
     want_state[16] = side; want_state[27] = want_state[28] = (uint32_t)bot;
     want_state[30] = ncp < 14u ? ncp + 1u : 14u; want_state[43] = d16;
     for (unsigned i = 0; i < 14u; ++i) {
@@ -701,6 +719,7 @@ static uint64_t terminal_fixture(Game *g, const ColumnSymbols *syms, unsigned t)
     }
     for (unsigned i = 0; i < CTX_WORDS; ++i) c->busWrite32(c, CTX + i * 4u, state[i]);
     for (unsigned i = 0; i < 4u; ++i) c->busWrite32(c, COLUMN_MAP + i * 4u, cells[i]);
+    column_looks(c, 2u);
     for (unsigned i = 0; i < 64u; ++i) c->busWrite16(c, g->texpix + i * 2u, counter(i));
     /* Use the sky's constant top cap for all rows: no projected-sky table
      * or texture resolver is part of this terminal-checkpoint fixture.

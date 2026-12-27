@@ -160,6 +160,8 @@ static int call(Game *g, uint32_t address, int thumb, uint32_t a, uint32_t b, ui
 
 #define TEX 0x06010000u
 #define CM 0x06014000u
+/* offsetof(OwLit, frame_tex): overworld.c asserts the same number. */
+#define LC_FRAME_TEX 40u
 static const unsigned char bayer[16] = {0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5};
 static void setup(Game *g, const char *nm, unsigned night, unsigned tint, unsigned mode)
 {
@@ -169,7 +171,7 @@ static void setup(Game *g, const char *nm, unsigned night, unsigned tint, unsign
     unsigned i;
     if (!f || !lc || !cms) { fprintf(stderr,"missing builder symbols\n"); exit(2); }
     call(g,g->invalidate,1,0,0,0,0);
-    c->busWrite32(c,lc+20+4,missing_tex ? 0 : TEX);
+    c->busWrite32(c,lc+LC_FRAME_TEX+4,missing_tex ? 0 : TEX);
     c->busWrite32(c,cms,CM);
     c->busWrite32(c,f+28,night);
     c->busWrite32(c,f+32,tint);

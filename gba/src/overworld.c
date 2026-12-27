@@ -25,6 +25,7 @@
  * in ARM (ow_spr_rows, ow_loops.s). Exact to the G1 baseline: speed tour
  * vhash-seq parity, make -C gba test-ow (owtest.c).
  */
+#include <stddef.h>
 #include "gba_plat.h"
 #include "ow_int.h"
 #include "canvas_int.h"
@@ -87,6 +88,7 @@ typedef struct OwLit {
      * yet this frame (LV7: no separate flag array, so the 7 new textures cost no RAM) */
     const uint8_t *frame_tex[TEX_COUNT];
 } OwLit;
+_Static_assert(offsetof(OwLit, frame_tex) == 40, "harness/test_ow_tile_lighting.c writes frame_tex[1] here (LC_FRAME_TEX)");
 static OwLit lc;
 
 const uint8_t ow_bayer[16] __attribute__((aligned(4))) = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
