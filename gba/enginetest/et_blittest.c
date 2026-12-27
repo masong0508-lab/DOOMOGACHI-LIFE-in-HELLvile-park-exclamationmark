@@ -587,6 +587,7 @@ static int et_dda_walk_test(void)
 {
     int r3d_column_asm(ColState *) __attribute__((long_call));
     uint32_t cells[8 * 8 * 2];
+    uint8_t look[8 * 8];
     unsigned k;
     for (k = 0; k < 96; ++k) {
         ColState s;
@@ -603,6 +604,7 @@ static int et_dda_walk_test(void)
             cells[i * 2] = 0x00010200u;
             cells[i * 2 + 1] = 0x00000c00u | (i << 18) |
                                (sentinel ? 0x10000u : 0u);
+            look[i] = (uint8_t)(sentinel ? 200 : 7);
         }
         x = 1 + (k / 4) % 6; y = 1 + (k / 8) % 6;
         s.wk.ddx = 0x10000u + ((k / 4) % 4) * 0x8000u;
@@ -611,10 +613,10 @@ static int et_dda_walk_test(void)
         s.wk.sdy = (k % 3 == 0) ? s.wk.sdx : s.wk.ddy / 2;
         s.wk.cx = sx > 0 ? 7 - (int)x : (int)x;
         s.wk.cy = sy > 0 ? 7 - (int)y : (int)y;
-        s.wk.idx8 = (int)(y * 8 + x) * 8;
-        s.wk.ix8 = sx * 8; s.wk.iy8 = sy * 64;
-        s.wk.cells = cells;
-        s.wk.c0 = 0x00010200u; s.wk.c1 = 0x00000c00u;
+        s.wk.idx = (int)(y * 8 + x);
+        s.wk.ix = sx; s.wk.iy = sy * 8;
+        s.wk.cells = (const DoomoCell *)(const void *)cells;
+        s.wk.look = look; s.wk.cls = 7;
         s.wk.maxd = mode == 0 ? 0u : (mode == 1 ? 0x18000u : 0x280000u);
         want = s.wk;
         for (;;) {
@@ -623,11 +625,11 @@ static int et_dda_walk_test(void)
             if (side) {
                 d = want.sdy;
                 if (want.cy == 0) outside = 1;
-                else { --want.cy; want.idx8 += want.iy8; want.sdy += want.ddy; }
+                else { --want.cy; want.idx += want.iy; want.sdy += want.ddy; }
             } else {
                 d = want.sdx;
                 if (want.cx == 0) outside = 1;
-                else { --want.cx; want.idx8 += want.ix8; want.sdx += want.ddx; }
+                else { --want.cx; want.idx += want.ix; want.sdx += want.ddx; }
             }
             if (outside) {
                 /* The all-identical map uses maxd=0; all other rays meet
@@ -636,17 +638,17 @@ static int et_dda_walk_test(void)
                 result = 2;
                 break;
             }
-            a = cells[want.idx8 / 4]; b = cells[want.idx8 / 4 + 1];
-            if (a == want.c0 && ((b ^ want.c1) & 0x3ffffu) == 0) continue;
+            a = cells[want.idx * 2]; b = cells[want.idx * 2 + 1];
+            if (look[want.idx] == want.cls) continue;
             if (d >= want.maxd) { result = 2; break; }
-            want.d = d; want.w0 = a; want.w1 = b; want.side = side;
+            want.cls = look[want.idx]; want.d = d; want.w0 = a; want.w1 = b; want.side = side;
             result = 3;
             break;
         }
         got = r3d_column_asm(&s);
         if (got != result || s.wk.sdx != want.sdx || s.wk.sdy != want.sdy ||
-            s.wk.cx != want.cx || s.wk.cy != want.cy || s.wk.idx8 != want.idx8 ||
-            s.wk.d != want.d || s.wk.w0 != want.w0 || s.wk.w1 != want.w1 ||
+            s.wk.cx != want.cx || s.wk.cy != want.cy || s.wk.idx != want.idx ||
+            s.wk.cls != want.cls || s.wk.d != want.d || s.wk.w0 != want.w0 || s.wk.w1 != want.w1 ||
             s.wk.side != want.side) {
             gba_logf("ET dda walk FAIL case %u result %d want %d", k, got, result);
             return 0;

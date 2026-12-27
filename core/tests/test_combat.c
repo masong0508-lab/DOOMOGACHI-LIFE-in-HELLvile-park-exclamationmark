@@ -2090,3 +2090,74 @@ TEST(x5_billboard_sort_matches_the_fx_dist_sort)
     }
     memcpy(doomo_actors, saved, sizeof(saved));
 }
+
+/* The GBA asks the raycaster whether an actor is hidden before it has its picture (combat_bb_collect): the widths it
+ * asks with must hold every picture, or a monster would blink out at the edge of the view. */
+TEST(combat_actor_half_width_holds_every_picture)
+{
+    int type, state, t, seen = 0;
+    open_combat_floor();
+    for (type = 1; type < THING_COUNT; type++) {
+        int slot, half = 0, big = 0, flags, scale, zoff;
+        DoomoActor keep;
+        slot = combat_spawn(type, 11, 10, 0);
+        if (slot < 0) continue;
+        keep = doomo_actors[slot];
+        for (state = AST_IDLE; state <= AST_PHASE; state++) {
+            for (t = 0; t < 64; t++) {
+                DoomoActor *a = &doomo_actors[slot];
+                const DoomoImage *img;
+                *a = keep;
+                if (IS_DEMON(type)) { a->state = (uint8_t)state; a->timer = (uint16_t)t; }
+                a->anim = (uint16_t)(t * 4);
+                img = actor_image(a, &flags, &scale, &zoff);
+                if (!img) continue;
+                half = DOOMO_MAX(half, (img->w * scale + 511) / 512);
+                big = DOOMO_MAX(big, (img->w * 2000 + 511) / 512);
+            }
+            if (!IS_DEMON(type)) break;
+        }
+        doomo_actors[slot] = keep;
+        doomo_actors[slot].flags = 0;
+        seen += half > 0;
+        CHECK(half <= ACTOR_HALF_WIDTH(type));
+        if (IS_DEMON(type)) CHECK(big <= ACTOR_HALF_ENLARGED);
+    }
+    CHECK(seen > 25);
+    for (t = 1; t < SPR_COUNT; t++) {                        /* effects and gibs: any sprite, scale 300 at most */
+        int f;
+        if (t == SPR_LORD_VAPULA) continue;
+        for (f = 0; f < sprite_frames(t); f++) CHECK(sprite_image(t, f)->w * 300 / 512 <= ACTOR_HALF_WIDTH(AK_EFFECT));
+    }
+    for (t = 0; t < ART_COUNT; t++) CHECK(actor_art_image(t, 0)->w * 300 / 512 <= ACTOR_HALF_WIDTH(AK_EFFECT));
+}
+
+/* The GBA's HUD puts baked digits down instead of drawing them from the font (combat_hud.c num_big): in each of its
+ * colour sets they must be the pixels ui_text_big draws. */
+#include "../gen/bone_digits.inc"
+TEST(combat_baked_digits_are_the_font)
+{
+    static const uint8_t baked[4][10][12 * 20] = {
+        BONE_DIGITS(PAL_WHITE, PAL_RAMP(RAMP_BONE, 7), PAL_RAMP(RAMP_BLOOD, 0)),
+        BONE_DIGITS(PAL_RAMP(RAMP_LAVA, 7), PAL_RAMP(RAMP_LAVA, 6), PAL_RAMP(RAMP_BLOOD, 0)),
+        BONE_DIGITS(PAL_WHITE, PAL_WHITE, PAL_RAMP(RAMP_PASTEL_PINK, 0)),
+        BONE_DIGITS(PAL_PAINT(PAINT_CHERRY, 2), PAL_PAINT(PAINT_CHERRY, 1), PAL_RAMP(RAMP_PASTEL_PINK, 0)),
+    };
+    static const uint8_t ink[4][2] = {
+        { PAL_RAMP(RAMP_BONE, 7), PAL_RAMP(RAMP_BLOOD, 0) },
+        { PAL_RAMP(RAMP_LAVA, 6), PAL_RAMP(RAMP_BLOOD, 0) },
+        { PAL_WHITE, PAL_RAMP(RAMP_PASTEL_PINK, 0) },
+        { PAL_PAINT(PAINT_CHERRY, 1), PAL_RAMP(RAMP_PASTEL_PINK, 0) },
+    };
+    int set, d;
+    for (set = 0; set < 4; set++)
+        for (d = 0; d < 10; d++) {
+            uint8_t px[12 * 20];
+            char s[2] = { (char)('0' + d), 0 };
+            memset(px, 0, sizeof px);
+            ui_raster_target(px, 0, 0, 12, 20);
+            ui_text_big(1, 1, s, 2, ink[set][0], ink[set][1]);
+            ui_raster_target_off();
+            CHECK(memcmp(px, baked[set][d], sizeof px) == 0);
+        }
+}

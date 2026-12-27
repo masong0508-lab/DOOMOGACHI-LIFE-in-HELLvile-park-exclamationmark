@@ -65,7 +65,7 @@ typedef struct ViewQuality {
     uint32_t cost[6];              /* CPU cycles per quality tier */
     uint8_t detail;               /* 0 full, 1 half, 2/3/4 retired, 5 high */
     uint8_t wait, backoff;
-    uint8_t overruns;
+    uint8_t overruns;             /* high tier: +2 a missed frame, -1 a good one */
 } ViewQuality;
 static ViewQuality view_quality[2] = { { .backoff = 16 }, { .detail = 1, .backoff = 16 } };
 static uint32_t up3x2_cost;       /* cycles r3d_up3x2 took last: the same in every view */
@@ -138,15 +138,18 @@ void r3d_gov_flip(int frame, uint32_t took, uint32_t work)
         return;
     }
     if (frame == 6) {
+        /* Two misses in a row step down, and so do three with one good frame between them: a view that costs 37 ms
+         * misses every other frame, and would stay here at 25 fps if one good frame cleared the count. */
         if (took > limit) {
-            if (++q->overruns >= 2u) {
+            q->overruns += 2;
+            if (q->overruns >= 4u) {
                 q->detail = 1;
                 q->wait = 32;
                 q->overruns = 0;
             }
             return;
         }
-        q->overruns = 0;
+        if (q->overruns) q->overruns--;
         if (q->wait) { q->wait--; return; }
         {
             /* Not seen yet: full casts 1.5 times the rays of high and fills 2.25 times its pixels, but does not
@@ -404,16 +407,147 @@ DOOMO_STATIC_ASSERT(offsetof(ColState, rdx) == 68 && offsetof(ColState, fz4) == 
                     offsetof(ColState, col) == 124 && offsetof(ColState, cps) == 132 &&
                     offsetof(ColState, ez4) == 136 && offsetof(ColState, early_top4) == 148 &&
                     offsetof(ColState, ex) == 152 && offsetof(ColState, ez) == 168 &&
-                    offsetof(ColState, d16) == 172, colstate_layout);
+                    offsetof(ColState, d16) == 172 && offsetof(ColState, limit) == 188 &&
+                    offsetof(R3DWalk, look) == 36 && offsetof(R3DWalk, maxd) == 48, colstate_layout);
 DOOMO_STATIC_ASSERT(offsetof(R3DFlat, avg) == 56, flat_layout);
 DOOMO_STATIC_ASSERT(offsetof(ColState, amb) == 180, colstate_amb);
 DOOMO_STATIC_ASSERT(offsetof(ColState, face_style) == 184, colstate_face_style);
 DOOMO_STATIC_ASSERT(sizeof(R3DClip) == 4, clip_layout);
 DOOMO_STATIC_ASSERT(sizeof(DoomoCell) == 8, cell_is_8_bytes);
 
+/* ---- look numbers (r3d_int.h) ------------------------------------------- */
+/* What the column pass can tell of a cell, in two words: the cell's first word, and of the second the ceiling,
+ * the light and the door / lift flags, with a roofed cell's roof in the top byte. */
+typedef struct LookSig { uint32_t a, b; } LookSig;
+#define LOOK_MAX    255                   /* numbers 0..254: R3D_LOOK_NONE is the last byte */
+#define LOOK_RECTS  8
+#define LOOK_ALL    255
+static uint8_t look_rects;
+static int still_valid;                   /* the kept picture of a still view (draw_columns) */
+static struct { uint8_t x0, y0, x1, y1; } look_rect[LOOK_RECTS];
+
+/* the map's door and lift cells, for the still view (draw_columns); one too many: no still view on this map */
+enum { DYN_CELLS = 256 };
+static uint16_t dyn_cell[DYN_CELLS];
+static uint16_t dyn_cells;
+
+static void dyn_add(int idx)
+{
+    int i;
+    for (i = 0; i < dyn_cells && i < DYN_CELLS; i++) if (dyn_cell[i] == idx) return;
+    if (dyn_cells < DYN_CELLS) dyn_cell[dyn_cells] = (uint16_t)idx;
+    if (dyn_cells <= DYN_CELLS) dyn_cells++;
+}
+
+/* map.h MAP_CELLS_CHANGED: the live cells of this rectangle may look different now (x1 < x0: the whole map) */
+void gba_map_changed(int x0, int y0, int x1, int y1)
+{
+    still_valid = 0;
+    if (look_rects == LOOK_ALL) return;
+    if (x1 < x0 || look_rects == LOOK_RECTS) { look_rects = LOOK_ALL; return; }
+    look_rect[look_rects].x0 = (uint8_t)DOOMO_MAX(x0, 0);
+    look_rect[look_rects].y0 = (uint8_t)DOOMO_MAX(y0, 0);
+    look_rect[look_rects].x1 = (uint8_t)x1;
+    look_rect[look_rects].y1 = (uint8_t)y1;
+    look_rects++;
+}
+
+/* a roofed open cell next to blocks with an explicit top (a doorway in a house) has its roof at the tallest */
+__attribute__((target("arm")))
+static int cell_roof(const DoomoCell *c, int x, int y)
+{
+    int w = r3f.mw, roof = 127;
+    if (x > 0 && c[-1].wall && c[-1].ceil_h > c[-1].floor_h) roof = c[-1].ceil_h;
+    if (x < w - 1 && c[1].wall && c[1].ceil_h > c[1].floor_h && (roof == 127 || c[1].ceil_h > roof)) roof = c[1].ceil_h;
+    if (y > 0 && c[-w].wall && c[-w].ceil_h > c[-w].floor_h && (roof == 127 || c[-w].ceil_h > roof)) roof = c[-w].ceil_h;
+    if (y < r3f.mh - 1 && c[w].wall && c[w].ceil_h > c[w].floor_h && (roof == 127 || c[w].ceil_h > roof)) roof = c[w].ceil_h;
+    return roof;
+}
+
+int r3d_cell_roof(int idx) { return cell_roof(&r3f.cells[idx], idx % r3f.mw, idx / r3f.mw); }
+
+/* the height the numbers are sorted by: the tallest thing the cell shows under the sky, 127 = not sorted */
+static int look_height(LookSig s)
+{
+    int fh = (int8_t)(s.a >> 24), ch = (int8_t)(s.b & 0xFF);
+    if (s.b & (uint32_t)(CELL_DOOR | CELL_LIFT) << 16) return 127;
+    if (s.a & 0xFF) return ch > fh ? ch : 127;
+    return (s.a >> 16 & 0xFF) == DOOMO_TEX_SKY ? fh : 127;
+}
+
+/* number every cell of the map, once a map */
+__attribute__((target("arm"), noinline))
+static void setup_looks(void)
+{
+    /* the clip checkpoints hold data only while a view is drawn */
+    LookSig *sig = (LookSig *)(void *)r3d_clips;
+    uint8_t *hash = (uint8_t *)(sig + LOOK_MAX), *to = hash + 512, *out = r3d_look;
+    int16_t first[256];
+    const DoomoCell *c = r3f.cells;
+    int i, k, x, y, n = 0, cells = r3f.mw * r3f.mh, look = R3D_LOOK_NONE;
+    LookSig last = { 0, 0 };
+    dyn_cells = 0;
+    memset(hash, 0, 512);
+    for (y = 0; y < r3f.mh; y++)
+        for (x = 0; x < r3f.mw; x++, c++) {
+            LookSig s = { ((const uint32_t *)c)[0], (((const uint32_t *)c)[1] & 0x3FFFFu) | 127u << 24 };
+            if (!c->wall && c->ceil_tex != DOOMO_TEX_SKY)
+                s.b = (s.b & 0x3FFFFu) | (uint32_t)(cell_roof(c, x, y) & 0xFF) << 24;
+            if (s.a != last.a || s.b != last.b || out == r3d_look) {
+                uint32_t h = s.a ^ s.b * 0x9E3779B1u;
+                h ^= h >> 16;
+                h ^= h >> 8;
+                for (h &= 511; hash[h]; h = (h + 1) & 511) {
+                    const LookSig *o = &sig[hash[h] - 1];
+                    if (o->a == s.a && o->b == s.b) break;
+                }
+                if (hash[h]) look = hash[h] - 1;
+                else if (n == LOOK_MAX) look = R3D_LOOK_NONE;
+                else {
+                    sig[n] = s;
+                    look = n++;
+                    hash[h] = (uint8_t)n;
+                }
+                last = s;
+            }
+            if (c->flags & (CELL_DOOR | CELL_LIFT)) dyn_add((int)(out - r3d_look));
+            *out++ = (uint8_t)look;
+        }
+    memset(first, 0, sizeof first);
+    for (i = 0; i < n; i++) first[look_height(sig[i]) + 128]++;
+    for (i = 0, k = 0; i < 256; i++) {
+        int count = first[i];
+        first[i] = (int16_t)k;
+        k += count;
+        if (i >= 56) r3d_look_limit[i - 128] = (uint8_t)(i == 56 ? 0 : k);
+    }
+    for (i = 0; i < n; i++) {
+        k = first[look_height(sig[i]) + 128]++;
+        to[i] = (uint8_t)k;
+        r3d_look_roof[k] = (int8_t)(sig[i].b >> 24);
+    }
+    for (i = 0, out = r3d_look; i < cells; i++, out++)
+        if (*out != R3D_LOOK_NONE) *out = to[*out];
+    look_rects = 0;
+}
+
+/* Cells that changed lose their number: always a boundary, always right, only not fast. No GBA level changes its
+ * live cells often today; the first that does (a tide, a carried lantern) can number them again here. */
+static void update_looks(void)
+{
+    int r, x, y;
+    for (r = 0; r < look_rects; r++)
+        for (y = look_rect[r].y0; y <= look_rect[r].y1 && y < r3f.mh; y++)
+            for (x = look_rect[r].x0; x <= look_rect[r].x1 && x < r3f.mw; x++) {
+                r3d_look[y * r3f.mw + x] = R3D_LOOK_NONE;
+                if (r3f.cells[y * r3f.mw + x].flags & (CELL_DOOR | CELL_LIFT)) dyn_add(y * r3f.mw + x);
+            }
+    look_rects = 0;
+}
+
 static void setup_map(const DoomoMap *m)
 {
-    int i, n = m->w * m->h, x, y;
+    int i, n = m->w * m->h;
     int32_t top = -32768;
     for (i = 0; i < n; i++) {
         const DoomoCell *c = &m->cells[i];
@@ -422,27 +556,7 @@ static void setup_map(const DoomoMap *m)
         if (b > top) top = b;
         if ((c->flags & CELL_LIFT) && (int8_t)c->tag > top) top = (int8_t)c->tag;
     }
-    /* roofs: a roofed open cell next to blocks with an explicit top
-     * (a doorway in a house) has its roof at the tallest of them */
-    for (y = 0; y < m->h; y++) {
-        for (x = 0; x < m->w; x++) {
-            const DoomoCell *c = &m->cells[y * m->w + x];
-            int k, roof = 127;
-            static const int8_t nb[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
-            if (!c->wall && c->ceil_tex != DOOMO_TEX_SKY) {
-                for (k = 0; k < 4; k++) {
-                    int nx = x + nb[k][0], ny = y + nb[k][1];
-                    const DoomoCell *o;
-                    if (nx < 0 || ny < 0 || nx >= m->w || ny >= m->h) continue;
-                    o = &m->cells[ny * m->w + nx];
-                    if (o->wall && o->ceil_h > o->floor_h &&
-                        (roof == 127 || o->ceil_h > roof))
-                        roof = o->ceil_h;
-                }
-            }
-            r3d_roof[y * m->w + x] = (int8_t)roof;
-        }
-    }
+    setup_looks();
     /* walls without an explicit top are 256 units above the floor they
      * are seen from (reference semantics) */
     r3f.maxtop4 = (top * 8 + 256 + 32) << 4;
@@ -480,6 +594,25 @@ static unsigned wall_depth_bounds(uint16_t bins[WALL_BIN_N])
 static int behind_wall(const uint16_t bins[WALL_BIN_N], int32_t x0, int32_t x1, unsigned depth)
 {
     return r3d_wall_span_hidden(bins, r3d_nclips, r3d_clips, r3f.ncol, x0, x1, depth);
+}
+
+/* The core's collection pass (combat.c combat_bb_collect), between the walls and the sprites: 1 when nothing up to
+ * `half` world units to either side of (x, y) can be seen: wholly past the view's sides, or behind the walls. The
+ * same projection and tests as draw_sprites with the widest picture the actor may have, so an actor dropped here
+ * is one that draws nothing; the core need not choose its picture. */
+static const uint16_t *collect_bins;
+__attribute__((target("arm"), noinline))
+int gba_view3d_hidden(fix16 x, fix16 y, int half)
+{
+    int32_t dx = x - r3f.ex, dy = y - r3f.ey, depth, k8, width, center;
+    if (!collect_bins) return 0;
+    depth = R3D_PROJ_DOT16(dx, r3f.fx, dy, r3f.fy);
+    if (depth < (4 << 16)) return 0;
+    k8 = r3d_k8((uint32_t)depth);
+    width = R3D_PROJ_MUL12((half + 1) << 17, k8);
+    center = (r3f.halfw << 12) + R3D_PROJ_MUL12(R3D_PROJ_DOT16(dx, r3f.rx, dy, r3f.ry), k8);
+    if (center + (width >> 1) <= 0 || center - (width >> 1) >= (r3f.vw << 12)) return 1;
+    return behind_wall(collect_bins, center - (width >> 1), center - (width >> 1) + width, (uint32_t)depth >> 13);
 }
 
 /* Set up the texture rows once per billboard in ROM. The clipped
@@ -681,10 +814,12 @@ static void draw_sprites(const DoomoView3D *v, int fill, const uint16_t *bins, u
 }
 
 /* ------------------------------------------------------------------------- */
-DOOMO_STATIC_ASSERT(R3D_MAXCOLS * R3D_MAXCP * sizeof(R3DClip) <= GBA_BIG_ROOF - GBA_BIG_CLIPS,
+DOOMO_STATIC_ASSERT(R3D_MAXCOLS * R3D_MAXCP * sizeof(R3DClip) <= GBA_BIG_LOOK - GBA_BIG_CLIPS,
                     clips_fit);
-DOOMO_STATIC_ASSERT(DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H <= GBA_BIG_CMT - GBA_BIG_ROOF, roof_fits);
-DOOMO_STATIC_ASSERT(GBA_BIG_SPR + R3D_MAXSPR * sizeof(SpriteProjection) <= GBA_BIG_R3D && GBA_BIG_SPR % 4 == 0, sprorder_fits);
+DOOMO_STATIC_ASSERT(DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H <= GBA_BIG_SPR - GBA_BIG_LOOK, looks_fit);
+DOOMO_STATIC_ASSERT(GBA_BIG_ROOF + 256 <= GBA_BIG_LIMIT && GBA_BIG_LIMIT + 200 <= GBA_BIG_R3D, look_tables_fit);
+DOOMO_STATIC_ASSERT(LOOK_MAX == R3D_LOOK_NONE && LOOK_MAX * sizeof(LookSig) + 512 + 256 <= GBA_BIG_LOOK - GBA_BIG_CLIPS, look_work_fits);
+DOOMO_STATIC_ASSERT(GBA_BIG_SPR + R3D_MAXSPR * sizeof(SpriteProjection) <= GBA_BIG_ROOF && GBA_BIG_SPR % 4 == 0, sprorder_fits);
 
 /* the shared buffer was used by the overworld or the save code: rebuild
  * what lives there */
@@ -693,7 +828,6 @@ extern const uint16_t gba_sky_strips[][SKY_W * R3D_SKY_ROWS], gba_bone_sky_strip
 const uint16_t *r3d_projected_sky;
 #endif
 
-static int still_valid;
 
 void r3d_invalidate(void)
 {
@@ -857,9 +991,10 @@ static void vtex_update(uint16_t current_time)
 
 /* Retain only world pixels for a stationary half-resolution view. The
  * renderer still collects and draws the current sprites, shadows and HUD.
- * DDA steps are monotone on both axes. The camera cell and every ray's
- * final cell bound all live cells the previous world pass could read. */
-enum { STILL_CELLS = 512, STILL_MOVERS = 48 };
+ * DDA steps are monotone on both axes, so the camera cell and every ray's
+ * final cell bound the doors and lifts the world pass could read; any other
+ * change to a live cell drops the picture (gba_map_changed). */
+enum { STILL_MOVERS = 48 };
 typedef struct StillPose {
     const DoomoMap *map;
     const DoomoMapDef *def;
@@ -867,23 +1002,10 @@ typedef struct StillPose {
     uint32_t palette;
 } StillPose;
 static StillPose last_pose;
-/* Large outdoor rectangles often contain long runs of identical cells.
- * Keep complete bytes, including flags and tags, in the same 4 KiB as
- * the raw snapshot. Each run ends within its row. */
-typedef struct CellWords { uint32_t lo, hi; } CellWords;
-typedef struct StillRun {
-    CellWords words;
-    unsigned count;
-} StillRun;
 static struct {
-    union {
-        DoomoCell cells[STILL_CELLS] __attribute__((aligned(4)));
-        StillRun runs[STILL_CELLS * sizeof(DoomoCell) / sizeof(StillRun)];
-    } map;
-    int run_count;
     uint8_t retry;
     struct { uint8_t x, y; int16_t floor, ceil; } mover[STILL_MOVERS];
-    int x, y, w, h, movers;
+    int movers;
     const uint8_t *tex[R3D_MAXTEX], *sky;
     uint16_t texels[R3D_MAXTEX], cp_over;
     uint8_t clips[STILL_W / 2];
@@ -895,22 +1017,11 @@ void r3d_drop_columns(void)
     still_valid = 0;
 }
 
-/* DoomoMap.cells is word-aligned (asserted above) and cells are 8 bytes.
- * Copy into words without aliasing the live DoomoCell through an integer
- * pointer. The ARM compiler can load both words directly. */
-DOOMO_STATIC_ASSERT(sizeof(CellWords) == sizeof(DoomoCell), still_cell_width);
-static inline CellWords still_words(const DoomoCell *cell)
-{
-    CellWords words;
-    memcpy(&words, __builtin_assume_aligned(cell, 4), sizeof(words));
-    return words;
-}
-
-static int still_capture_map(const RayStart *start)
+static int still_capture_movers(const RayStart *start)
 {
     const DoomoMap *m = r3f.map;
     int x0 = start->px >> 16, x1 = x0, y0 = start->py >> 16, y1 = y0;
-    int col, x, y, compressed;
+    int col, x, y, i;
     for (col = 0; col < r3f.ncol; ++col) {
         int idx = r3d_ray_end[col];
         if ((unsigned)idx >= (unsigned)(m->w * m->h)) return 0;
@@ -921,70 +1032,28 @@ static int still_capture_map(const RayStart *start)
         if (x > x1) x1 = x;
         if (y > y1) y1 = y;
     }
-    still.x = x0;
-    still.y = y0;
-    still.w = x1 - x0 + 1;
-    still.h = y1 - y0 + 1;
-    compressed = still.w * still.h > STILL_CELLS;
-    still.run_count = 0;
     still.movers = 0;
-    for (y = y0; y <= y1; ++y) {
-        const DoomoCell *row = &m->cells[y * m->w + x0];
-        if (!compressed)
-            memcpy(&still.map.cells[(y - y0) * still.w], row, still.w * sizeof(*row));
-        for (x = x0; x <= x1; ++x) {
-            if (compressed) {
-                CellWords cell = still_words(&row[x - x0]);
-                StillRun *end = still.map.runs + still.run_count;
-                if (x != x0 && end[-1].words.lo == cell.lo && end[-1].words.hi == cell.hi) {
-                    ++end[-1].count;
-                } else {
-                    if (still.run_count == (int)(sizeof(still.map.runs) / sizeof(StillRun))) {
-                        /* A dense rectangle need not retry compression on every draw. */
-                        still.retry = 8;
-                        return 0;
-                    }
-                    end->words = cell;
-                    end->count = 1;
-                    ++still.run_count;
-                }
-            }
-            if (row[x - x0].flags & (CELL_DOOR | CELL_LIFT)) {
-                int i = still.movers;
-                if (i == STILL_MOVERS) return 0;
-                still.mover[i].x = (uint8_t)x;
-                still.mover[i].y = (uint8_t)y;
-                still.mover[i].floor = (int16_t)map_floor_z(m, x, y);
-                still.mover[i].ceil = (int16_t)map_ceil_z(m, x, y);
-                ++still.movers;
-            }
-        }
+    if (dyn_cells > DYN_CELLS) return 0;
+    for (i = 0; i < dyn_cells; ++i) {
+        y = dyn_cell[i] / m->w;
+        x = dyn_cell[i] - y * m->w;
+        if (x < x0 || x > x1 || y < y0 || y > y1) continue;
+        if (still.movers == STILL_MOVERS) return 0;
+        still.mover[still.movers].x = (uint8_t)x;
+        still.mover[still.movers].y = (uint8_t)y;
+        still.mover[still.movers].floor = (int16_t)map_floor_z(m, x, y);
+        still.mover[still.movers].ceil = (int16_t)map_ceil_z(m, x, y);
+        ++still.movers;
     }
     return 1;
 }
 
-static int still_map_matches(void)
+/* A mover's effective heights: they change by several world units before
+ * its raw cell's eight-unit height step does. */
+static int still_movers_match(void)
 {
     const DoomoMap *m = r3f.map;
-    int i, run = 0;
-    for (i = 0; i < still.h; ++i) {
-        const DoomoCell *row = &m->cells[(still.y + i) * m->w + still.x];
-        if (!still.run_count) {
-            if (memcmp(&still.map.cells[i * still.w], row, still.w * sizeof(*row))) return 0;
-        } else {
-            const DoomoCell *end = row + still.w;
-            while (row < end) {
-                const StillRun *expected = &still.map.runs[run++];
-                unsigned j;
-                for (j = 0; j < expected->count; ++j) {
-                    CellWords cell = still_words(row++);
-                    if (cell.lo != expected->words.lo || cell.hi != expected->words.hi) return 0;
-                }
-            }
-        }
-    }
-    /* A mover can change by several world units before its raw cell's
-     * eight-unit height step changes. Compare its effective heights too. */
+    int i;
     for (i = 0; i < still.movers; ++i) {
         int x = still.mover[i].x, y = still.mover[i].y;
         if (still.mover[i].floor != map_floor_z(m, x, y) ||
@@ -1044,10 +1113,10 @@ static void draw_columns(const RayStart *start, int detail)
     StillPose pose = { r3f.map, r3f.map->def, r3f.ex, r3f.ey, r3f.ez,
                        r3f.skyang, r3f.hor, r3f.proj, (int32_t)r3f.maxd,
                        r3f.amb, (int32_t)FL.far, r3f.pair_wall, r3f.mw, r3f.mh, cm_sig };
-    int hold = start->idx8 >= 0 && detail == 1 && r3f.vw == STILL_W && r3f.vh == STILL_H &&
+    int hold = start->idx >= 0 && detail == 1 && r3f.vw == STILL_W && r3f.vh == STILL_H &&
                memcmp(&last_pose, &pose, sizeof(pose)) == 0;
     last_pose = pose;
-    if (hold && still_valid && still_textures(0) && still_map_matches()) {
+    if (hold && still_valid && still_textures(0) && still_movers_match()) {
         still_image(0);
         memcpy(r3d_nclips, still.clips, sizeof(still.clips));
         memcpy(r3d_texpix, still.texels, sizeof(still.texels));
@@ -1058,7 +1127,7 @@ static void draw_columns(const RayStart *start, int detail)
     r3d_columns(start);
     if (!hold) { still.retry = 0; return; }
     if (still.retry) { --still.retry; return; }
-    if (still_textures(1) && still_capture_map(start)) {
+    if (still_textures(1) && still_capture_movers(start)) {
         still_image(1);
         memset(etex_src, 0, sizeof(etex_src));
         memcpy(still.clips, r3d_nclips, sizeof(still.clips));
@@ -1074,16 +1143,12 @@ static void setup_ray_start(RayStart *start)
 {
     int cx = r3f.ex >> 22, cy = r3f.ey >> 22;
     const DoomoCell *cell;
-    const uint32_t *words;
-    uint32_t w0, w1;
-    start->idx8 = -1;
+    start->idx = -1;
     if ((unsigned)cx >= (unsigned)r3f.mw || (unsigned)cy >= (unsigned)r3f.mh) return;
     start->px = r3f.ex >> 6;
     start->py = r3f.ey >> 6;
-    start->idx8 = (cy * r3f.mw + cx) * sizeof(*cell);
+    start->idx = cy * r3f.mw + cx;
     cell = &r3f.cells[cy * r3f.mw + cx];
-    words = (const uint32_t *)cell;
-    w0 = words[0]; w1 = words[1];
     if (cell->flags & (CELL_DOOR | CELL_LIFT)) {
         start->floor = map_floor_z(r3f.map, cx, cy) * 16;
         start->ceil = map_ceil_z(r3f.map, cx, cy) * 16;
@@ -1095,8 +1160,7 @@ static void setup_ray_start(RayStart *start)
     start->ceil_tex = cell->ceil_tex;
     start->light = cell->light ? cell->light : r3f.amb;
     start->sky = cell->ceil_tex == DOOMO_TEX_SKY;
-    start->c0 = (cell->wall || (cell->flags & (CELL_DOOR | CELL_LIFT))) ? UINT32_MAX : w0;
-    start->c1 = w1;
+    start->cls = (cell->wall || (cell->flags & (CELL_DOOR | CELL_LIFT))) ? 256u : r3d_look[start->idx];
 }
 
 void plat_view3d(const DoomoView3D *v)
@@ -1253,8 +1317,10 @@ void plat_view3d(const DoomoView3D *v)
         }
         r3f.maxd = vd << 16;
     }
-    if (m->def != cache_mapdef || m->w != cache_mw || m->h != cache_mh || frame_no == 0)
+    if (m->def != cache_mapdef || m->w != cache_mw || m->h != cache_mh || frame_no == 0 || look_rects == LOOK_ALL)
         setup_map(m);
+    else if (look_rects)
+        update_looks();
     if (m->ambient != cache_amb || m->def != cache_fade_mapdef)
         setup_fade(m->ambient, m->def);
 
@@ -1301,7 +1367,9 @@ void plat_view3d(const DoomoView3D *v)
         fix16 limit = (fix16)(limit8 << 13) + INT2FIX(1);
         uint32_t start = gba_cycles();
         resolved = *v;
+        collect_bins = opaque_bins;
         r3d_stats.occluded_sprites = (uint16_t)v->collect_sprites(&resolved, limit);
+        collect_bins = NULL;
         collect_cycles = gba_cycles() - start;
         v = &resolved;
     }

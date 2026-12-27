@@ -1124,6 +1124,18 @@ static uint32_t phase_of(int kind, int rid, int expr, int status, const DoomoLoo
     /* portrait_hold() (title figures): one still pose per expression, so
      * nothing re-renders between expression changes */
     if (hold_on == 1 || hold_on == 2) return 0;     /* the "?" stays still */
+#if defined(DOOMO_PLATFORM_GBA)
+    /* PORTRAIT_HOLD_FIGHT (the combat HUD's face): under fire the face flips between expressions, and each one's
+     * breathing, twitch, blink and effect frames together were more pictures than the pool holds, so a face was
+     * always being drawn (2-3 ms of every fight frame). Here a passing expression is one picture, a lasting one
+     * (neutral, sad) keeps its effect frames, or else its blink: they all stay cached. */
+    if (hold_on == PORTRAIT_HOLD_FIGHT) {
+        if (expr != EXPR_NEUTRAL && expr != EXPR_SAD) return 0;
+        if (fxon) p->fx = (int)((t >> PC_FXSHIFT) & 3u);
+        else p->blink = ((t + off) % 110u) >= 106u;
+        return (uint32_t)(p->blink | (p->fx << 3));
+    }
+#endif
     p->blink = ((t + off) % 110u) >= 106u;
     p->breath = (int)(((t + off) >> 5) & 1u);
     p->twitch = ((t + off * 3u) % 270u) >= 262u;

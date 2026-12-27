@@ -5,7 +5,7 @@
  * EWRAM is 256 KB and the core's own state (doomo_town ~110 KB,
  * doomo_map 32 KB, ...) takes most of it. Until G0 (task #77) the scene
  * scratch (12 KB), gba_big (17 KB: the overworld's lit-tile cache, the
- * raycaster's clip checkpoints / roof table / sprite order, the house, the
+ * raycaster's clip checkpoints / look table / sprite order, the house, the
  * save window) and the billboard list (2.4 KB) were three blocks, 32,096 B.
  * They are never all full at once: combat holds the weapon views (12 KB of
  * scratch) and the raycaster's 11.8 KB, the story overworld its 6.5 KB of
@@ -52,7 +52,7 @@ DOOMO_STATIC_ASSERT(GBA_ARENA_SIZE - DOOMO_SCENE_SCRATCH >= DOOMO_SAVE_STREAM_MI
 /* ... and a 1 KB window beside the free-play island's 11.3 KB (its
  * autosave) */
 DOOMO_STATIC_ASSERT(GBA_ARENA_SIZE - 11312u >= DOOMO_SAVE_STREAM_MIN + 1024u, island_save_window);
-/* (H10) the autopilot's BFS stays inside the clip checkpoints: the roof
+/* (H10) the autopilot's BFS stays inside the clip checkpoints: the look
  * table is a cache that must survive it. combat_bot.c asserts that its
  * byte states and the ring queue add up to 5,632 B; GBA_BIG_BOT is
  * pinned to the same size so neither side can change alone. */
@@ -60,7 +60,7 @@ DOOMO_STATIC_ASSERT(GBA_BIG_BOT == 5632, bot_work_is_5632);
 /* (CR5a) the island hub's lists (fp_island.h FP_ISLAND_SCRATCH_GBA) fit above the largest scratch claim */
 DOOMO_STATIC_ASSERT(FP_ISLAND_SCRATCH_GBA % 8 == 0 && DOOMO_SCENE_SCRATCH + FP_ISLAND_SCRATCH_GBA <= GBA_ARENA_SIZE,
                     island_lists_beside_any_claim);
-DOOMO_STATIC_ASSERT(GBA_BIG_CLIPS + GBA_BIG_BOT <= GBA_BIG_ROOF && (GBA_ARENA_BB - GBA_BIG_R3D + GBA_BIG_CLIPS) % 4 == 0,
+DOOMO_STATIC_ASSERT(GBA_BIG_CLIPS + GBA_BIG_BOT <= GBA_BIG_LOOK && (GBA_ARENA_BB - GBA_BIG_R3D + GBA_BIG_CLIPS) % 4 == 0,
                     bot_in_clips);
 
 static int big_owner = GBA_BIG_FREE;
@@ -81,7 +81,7 @@ void gba_big_claim(int who)
     gba_big_epoch++;
     big_gen = gen;
     if (who == GBA_BIG_BY_OW) ow_invalidate();         /* tags were overwritten */
-    else if (who == GBA_BIG_BY_R3D) r3d_invalidate();  /* roof table too       */
+    else if (who == GBA_BIG_BY_R3D) r3d_invalidate();  /* look table too       */
     big_owner = who;                                   /* (the house: a canary) */
 }
 

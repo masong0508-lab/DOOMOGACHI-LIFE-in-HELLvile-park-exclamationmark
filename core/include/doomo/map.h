@@ -106,6 +106,14 @@ enum { MAPID_HAHALAND,          /* cutesy HaHaland + Hillvile side of park  */
 extern const DoomoMapDef *const doomo_maps[MAPID_COUNT];
 
 void map_load(int map_id);
+/* After writing live cells (wall, textures, heights, light) other than through map_load / map_tick: the cells of
+ * the rectangle that may have changed, x1 < x0 for the whole map. The GBA's raycaster keeps a number per cell. */
+#if defined(DOOMO_PLATFORM_GBA)
+void gba_map_changed(int x0, int y0, int x1, int y1);
+#define MAP_CELLS_CHANGED(x0, y0, x1, y1) gba_map_changed((x0), (y0), (x1), (y1))
+#else
+#define MAP_CELLS_CHANGED(x0, y0, x1, y1) ((void)0)
+#endif
 static inline const DoomoCell *map_cell(const DoomoMap *m, int cx, int cy) {
     return &m->cells[cy * m->w + cx];
 }

@@ -21,6 +21,7 @@ static void buffet_host(void *ctx, int op, int a, int b)
         for (y = z->y0; y <= z->y1; y++)
             for (x = z->x0; x <= z->x1; x++)
                 vm->map->cells[y * vm->map->w + x].light = (uint8_t)b;
+        MAP_CELLS_CHANGED(z->x0, z->y0, z->x1, z->y1);
     } else if (op == LVO_BARK || op == LVO_CAPTION) {
         /* One-line combat toasts fit the handheld. Lamp identity is fixed
          * by the map, but the player can visit the lamps in any order. */

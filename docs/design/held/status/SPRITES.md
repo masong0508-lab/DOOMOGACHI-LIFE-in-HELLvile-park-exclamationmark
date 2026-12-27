@@ -281,3 +281,7 @@ targets, walker) is already a stable insertion sort.
   `plat_native.c` / `stage_native.c`, GBA `stage.c`, `video.c`, `canvas.c` (`stage_clips[]`: loop over it, not over
   `stage_box`), `lib_common.c`, `cook_scene.c`, `fishcook.c` (`fc_grade_ring`, `fc_grade_sparkle`), `exorcism_*.c`.
   GBA EWRAM: 808 bytes free. PS1: 75,360 bytes left.
+* 2026-12-27 (Claude, GBA.md "Faster fights"): shared files: `map.h` (`MAP_CELLS_CHANGED`: call it after changing how a live
+  map cell looks; it does nothing off the GBA), `map.c`, `levels_buffet.c`, `levels_mapx.c`, `levels_mech_env.c`, `combat.c`,
+  `combat_int.h` (`ACTOR_HALF_WIDTH`: raise it with a wider enemy picture, the test says so), `combat_hud.c` (`num_big`),
+  `portrait.h` / `portrait.c` (`PORTRAIT_HOLD_FIGHT`). GBA EWRAM: 4,368 bytes free. PS1: 75,360 bytes left.

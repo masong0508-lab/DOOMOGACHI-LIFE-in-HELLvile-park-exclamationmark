@@ -103,9 +103,12 @@ static void panel(int x, int y, int w, int h, const HudPal *p)
 #if defined(DOOMO_PLATFORM_GBA)
 #include "../gen/bone_digits.inc"
 enum { BONE_DIGIT_W = 12, BONE_DIGIT_H = 20 };
-static const uint8_t bone_digits[2][10][BONE_DIGIT_W * BONE_DIGIT_H] = {
+/* hud_pal's text and accent on the hell HUD, then on the pink one (test on the ROM: the same pixels as ui_text_big) */
+static const uint8_t bone_digits[4][10][BONE_DIGIT_W * BONE_DIGIT_H] = {
     BONE_DIGITS(PAL_WHITE, PAL_RAMP(RAMP_BONE, 7), PAL_RAMP(RAMP_BLOOD, 0)),
     BONE_DIGITS(PAL_RAMP(RAMP_LAVA, 7), PAL_RAMP(RAMP_LAVA, 6), PAL_RAMP(RAMP_BLOOD, 0)),
+    BONE_DIGITS(PAL_WHITE, PAL_WHITE, PAL_RAMP(RAMP_PASTEL_PINK, 0)),
+    BONE_DIGITS(PAL_PAINT(PAINT_CHERRY, 2), PAL_PAINT(PAINT_CHERRY, 1), PAL_RAMP(RAMP_PASTEL_PINK, 0)),
 };
 #undef BONE_DIGITS
 
@@ -120,16 +123,15 @@ static void num_big(int x, int y, int value, uint8_t col, uint8_t out)
     char buf[8];
     doomo_snprintf(buf, sizeof(buf), "%d", value);
 #if defined(DOOMO_PLATFORM_GBA)
-    /* All levels using the hell palette render these same lit glyphs.
-     * A changed health badge can reuse their baked edges on the hit frame. */
-    if (out == PAL_RAMP(RAMP_BLOOD, 0) &&
-        (col == PAL_RAMP(RAMP_BONE, 7) || col == PAL_RAMP(RAMP_LAVA, 6)) &&
-        value >= 0 && value <= 999 && lang_tr(buf) == buf) {
+    /* A changed health or ammo badge reuses the baked glyphs on the frame of the hit or the shot: drawn from the font,
+     * the number alone took ~10 ms. */
+    int set = out == PAL_RAMP(RAMP_BLOOD, 0) ? (col == PAL_RAMP(RAMP_BONE, 7) ? 0 : col == PAL_RAMP(RAMP_LAVA, 6) ? 1 : -1) :
+              out == PAL_RAMP(RAMP_PASTEL_PINK, 0) ? (col == PAL_WHITE ? 2 : col == PAL_PAINT(PAINT_CHERRY, 1) ? 3 : -1) : -1;
+    if (set >= 0 && value >= 0 && value <= 999 && lang_tr(buf) == buf) {
         DoomoImage glyph = { BONE_DIGIT_W, BONE_DIGIT_H, 0, 0 };
         const char *digit;
-        int low = col == PAL_RAMP(RAMP_LAVA, 6);
         for (digit = buf; *digit; digit++, x += BONE_DIGIT_W) {
-            glyph.pix = bone_digits[low][*digit - '0'];
+            glyph.pix = bone_digits[set][*digit - '0'];
             /* The third digit reaches the pill's upper-right corner.
              * Images add no body to a retained panel. Register only the
              * opaque glyph pixels outside the rounded fill. */
@@ -212,7 +214,7 @@ static const DoomoImage *face_crop(int top, int rows)
 #if defined(DOOMO_PLATFORM_GBA)
     /* Even a cache miss with no stand-in must use the sliced path.
      * A whole HUD portrait can otherwise stall a busy 3D frame. */
-    portrait_hold(3);
+    portrait_hold(PORTRAIT_HOLD_FIGHT);
 #else
     static int8_t shown = -1;
     static uint8_t hold;
@@ -642,7 +644,7 @@ static void ammo_panel(int right, int y, const HudPal *p)
 {
     const DoomoWeapon *w = combat_weapon();
     const DoomoImage *icon = weld_icon_image(w);
-    char buf[24], label_buf[24];
+    char label_buf[24];
     const char *label = ammo_label(label_buf, sizeof(label_buf));
     int slot = doomo_player.weapon_slot;
     int label_width = ui_text_width(label);
@@ -675,12 +677,10 @@ static void ammo_panel(int right, int y, const HudPal *p)
             ui_text_outline(x + 30, y + 4, quick ? "FIRE!" : "RELOAD",
                             quick ? PAL_UI_MINT : p->accent2, p->text_out);
         } else {
-            doomo_snprintf(buf, sizeof(buf), "%d", mag);
-            ui_text_big(x + 30, y + 3, buf, 2, col, p->text_out);
+            num_big(x + 30, y + 3, mag, col, p->text_out);
         }
     } else {
-        doomo_snprintf(buf, sizeof(buf), "%d", combat_ammo(combat_ws.ammo_type));
-        ui_text_big(x + 30, y + 3, buf, 2, p->text, p->text_out);
+        num_big(x + 30, y + 3, combat_ammo(combat_ws.ammo_type), p->text, p->text_out);
     }
     plat_text(x + 30, y + 20, label, p->dim);
     if (UI_PANELS) plat_panel_end();

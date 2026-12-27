@@ -3815,6 +3815,57 @@ talks and a fight's start, none different).
 Still short: the curtain's opening is not 30. The first frame of the
 opening is 88 ms and pressing Start is 97 ms.
 
+### Faster fights (2026-12-27)
+
+Measured in libmgba on the default Balanced option, before (`16361dd3`) and after. Not measured on a real GBA.
+
+| Windows | Before | After | Under 29 fps |
+|---|---|---|---|
+| Walking views, 24 (`test-3d-census`) | 27.2 fps | **28.3 fps** | 17 -> 12 |
+| Fighting views, 24 (`test-3d-fighting`) | 27.6 fps | **29.2 fps** | 15 -> 8 |
+| The autopilot's real fights, 21 (`breach_*.txt`) | 18.5 fps | **20.9 fps** | |
+
+The autopilot plays, shoots and is hit, so its windows are the heaviest. Its own path search is in the numbers: about 4 to 6 ms a tick, which a player does not pay.
+
+| Level | Start room | Middle | Late |
+|---|---|---|---|
+| Cathedral | 15.2 -> **18.3** | 15.6 -> **18.2** | 29.0 -> **29.2** |
+| Cloud Nine | 11.8 -> **14.7** | 25.8 -> **27.1** | 17.5 -> **22.2** |
+| Factory | 16.8 -> **18.4** | 13.1 -> **15.1** | 17.2 -> **19.8** |
+| Graveyard | 16.3 -> **18.7** | 18.4 -> **20.0** | 18.5 -> **21.9** |
+| Sewers | 13.2 -> **16.4** | 16.2 -> **17.8** | 21.9 -> **23.3** |
+| Underbelly | 17.1 -> **19.9** | 18.0 -> **21.2** | 20.7 -> **22.5** |
+| Vape Cellar | 21.8 -> **24.7** | 26.2 -> **28.1** | 17.6 -> **21.0** |
+
+What changed:
+
+* **Look numbers (`r3d_look`).** At level load every map cell gets one byte. Two cells with the same byte look the same to the
+  column pass, so the ray walk compares one byte instead of two words. The numbers are sorted by height. Behind a wall
+  the walk skips everything too low to show with one compare a cell. Building the table takes 23 to 53 ms, once a level.
+* **`MAP_CELLS_CHANGED` (`map.h`).** Any code that changes how a live map cell looks must call it, or the GBA draws the old
+  cell. Doors and lifts need nothing: the renderer reads their heights live.
+* **The still view keeps no copy of the map.** It drops its picture when `MAP_CELLS_CHANGED` says so and compares only the
+  doors and lifts in view. Before, a big area did not fit the copy and each retry cost 16 ms. This freed 3.6 KB of EWRAM.
+* **The HUD's big numbers.** Health and ammo use baked digits in all four colour sets. Drawn from the font, the ammo number took
+  about 10 ms on every shot. Test: `combat_baked_digits_are_the_font`.
+* **The HUD face.** In a fight it holds one still picture per passing expression (`PORTRAIT_HOLD_FIGHT`). It still blinks. It no
+  longer breathes or twitches.
+* **Hidden enemies.** `combat_bb_collect` asks the renderer first (`gba_view3d_hidden`) and does not choose a picture for an enemy
+  behind a wall or past the screen's edge. Test: `combat_actor_half_width_holds_every_picture`.
+* **The governor.** The 160x108 tier steps down after three missed frames with a good one between them. Before, a view that
+  missed every other frame stayed at 25 fps.
+
+The picture: 11,106 of 11,106 frames are identical to the old renderer in Smooth. In Balanced, with the governor frozen at
+120x80 and then at 160x108, 4,738 frames each differ only in the face's blink and the loading bar's glint. Both follow the load
+time.
+
+Memory: 4,368 bytes of EWRAM free (it was 768). Main stack 6,188 bytes. The IWRAM overlay's 3D group is full (11,240 bytes).
+
+Tried and dropped: a table of each sprite column's solid rows. It gained nothing.
+
+Next: the fights are still 15 to 25 fps in most rooms. What is left there is the column pass (about 12 ms a frame), the fight
+logic (8 to 11 ms a tick with the autopilot, 4 to 5 without its path search) and the HUD (5 ms).
+
 ### Combat detail (SP8; G7's "3D: Faster / Better")
 
 > **Historical implementation notes:** the G-C1 governor description and

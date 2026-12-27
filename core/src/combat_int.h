@@ -279,6 +279,11 @@ int  combat_gore_style(void);                    /* WSTYLE_* for the current kil
 int  combat_gore_mixed(void);                    /* 1 = cute fx AND gore together */
 int  actor_demon_frame(const DoomoActor *a);
 const DoomoImage *actor_image(const DoomoActor *a, int *flags, int *scale, int *zoff);
+/* No picture of an actor (a projectile aside) reaches further than this to either side of it, in world units.
+ * ACTOR_HALF_ENLARGED: a level's boss or a mayhem size, which lv_runtime_view draws up to scale 2000.
+ * (test_combat.c checks every sprite against both.) */
+#define ACTOR_HALF_WIDTH(type) ((int)(type) == (int)THING_LORD_VAPULA ? 80 : 48)
+#define ACTOR_HALF_ENLARGED    340
 
 /* ---- player hooks (combat.c) ---- */
 int  combat_feel(void);          /* 0 classic, 1 punchy, 2 brutal (0 off PS1) */

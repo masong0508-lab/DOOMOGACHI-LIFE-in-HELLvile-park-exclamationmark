@@ -239,11 +239,15 @@ r3d_flat_loop:
 @ handles each boundary, until the column is finished or something needs
 @ the C reference (boundary() in r3d.iwram.c, which handles door / lift
 @ cells and roofed cells seen from under the sky).
-@ Walk: step the ray until the next cell's raw 8 bytes differ from the
-@ region's (wall / textures / floor_h, ceil_h / light / door-lift flags),
-@ the ray leaves the map, or reaches the max distance. R3DWalk layout
-@ (r3d_int.h): 0 sdx, 4 sdy, 8 ddx, 12 ddy, 16 cx, 20 cy, 24 idx8, 28 ix8,
-@ 32 iy8, 36 cells, 40 c0, 44 c1, 48 maxd; out: 52 d, 56 w0, 60 w1, 64 side.
+@ Walk: step the ray until the next cell's look number (r3d.c setup_looks:
+@ one byte a cell; the same number = the same region) differs from the
+@ region's, the ray leaves the map, or reaches the max distance. R3DWalk
+@ layout (r3d_int.h): 0 sdx, 4 sdy, 8 ddx, 12 ddy, 16 cx, 20 cy, 24 idx,
+@ 28 ix, 32 iy, 36 look, 40 cls, 44 cells, 48 maxd; out: 52 d, 56 w0,
+@ 60 w1, 64 side.
+@ Under the sky, once a column is closed up to the horizon, only something
+@ taller than the line of sight over that edge can show. Look numbers are
+@ sorted by height: .Lba_behind crosses the rest with one compare a cell.
 @ Boundary (res 0 = the next cell differs, res 1 = the ray left the map):
 @   open next cell : close the floor run and/or the ceiling run when their
 @                    properties change, riser, upper face, take it over
@@ -254,14 +258,15 @@ r3d_flat_loop:
 @ Returns 1 = column finished, 2 = max distance reached (the caller runs
 @ the floor / ceiling to the horizon), 3 / 4 = boundary with res 0 / 1
 @ not handled here (the caller runs the C boundary(), then calls again).
-@ Stack frame: [sp] old ytop, [sp+4] old ybot, [sp+8] maxd, [sp+12] s,
-@ [sp+16] alignment.
+@ Stack frame: [sp] old ytop, [sp+4] old ybot, [sp+8] alignment.
     .equ CS_D,      52
     .equ CS_W0,     56
     .equ CS_W1,     60
     .equ CS_SIDE,   64
-    .equ CS_C0,     40
-    .equ CS_C1,     44
+    .equ CS_IDX,    24
+    .equ CS_CLS,    40
+    .equ CS_CELLS,  44
+    .equ CS_MAXD,   48
     .equ CS_RDX,    68
     .equ CS_RDY,    72
     .equ CS_STX,    76
@@ -292,6 +297,7 @@ r3d_flat_loop:
     .equ CS_K8,     176
     .equ CS_AMB,    180
     .equ CS_FACE_STYLE, 184
+    .equ CS_LIMIT,  188
     .equ WK_DDX,    8
     .equ WK_DDY,    12
     .equ FL_P,      0
@@ -328,29 +334,24 @@ r3d_flat_loop:
     .type   r3d_column_asm, %function
 r3d_column_asm:
     stmfd   sp!, {r4-r11, lr}
-    sub     sp, sp, #20
-    str     r0, [sp, #12]
-    ldr     r12, [r0, #48]
-    str     r12, [sp, #8]               @ maxd
+    sub     sp, sp, #12
     mov     r11, r0
 
     @ ======== walk (r11 = s) ========
 .Lc_walk_s:
-    ldmia   r11, {r0-r11}               @ sdx sdy ddx ddy cx cy idx8 ix8 iy8 cells c0 c1
-    mov     r11, r11, lsl #14
-    add     r6, r9, r6                  @ carry the cell pointer through the walk
-.Lw_loop:
+    ldmia   r11, {r0-r10}               @ sdx sdy ddx ddy cx cy idx ix iy look cls
+    add     r6, r9, r6                  @ carry the look pointer through the walk
+    cmp     r10, #255                   @ no number: every next cell is a boundary
+    moveq   r10, #256
     cmp     r0, r1
     bhs     .Lw_y
     @ ---- x step
 .Lw_x:
     subs    r4, r4, #1
     bmi     .Lw_out_x
-    add     r6, r6, r7
     add     r0, r0, r2
-    ldmia   r6, {r12, lr}
-    cmp     r12, r10
-    teqeq   r11, lr, lsl #14            @ ceil_h, light, door / lift flags
+    ldrb    lr, [r6, r7]!
+    cmp     lr, r10
     @ On an unchanged cell, decide the next axis here rather than
     @ taking a branch back to the common dispatch and another to Y.
     bne     .Lw_x_diff
@@ -359,11 +360,9 @@ r3d_column_asm:
 .Lw_y:
     subs    r5, r5, #1
     bmi     .Lw_out_y
-    add     r6, r6, r8
     add     r1, r1, r3
-    ldmia   r6, {r12, lr}
-    cmp     r12, r10
-    teqeq   r11, lr, lsl #14            @ ceil_h, light, door / lift flags
+    ldrb    lr, [r6, r8]!
+    cmp     lr, r10
     bne     .Lw_y_diff
     cmp     r0, r1
     bhs     .Lw_y
@@ -376,18 +375,18 @@ r3d_column_asm:
     sub     r10, r1, r3
     mov     r7, #1
 .Lw_diff:
-    @ The walk no longer needs either step size. Restore the maximum
-    @ and the state pointer together. Far and visible boundaries both
-    @ publish the same final walk, but only visible hits update side.
+    @ Far and visible boundaries both publish the same final walk.
     sub     r6, r6, r9
-    add     r11, sp, #8
-    ldmia   r11, {r8, r11}
     stmia   r11, {r0-r6}
+.Lw_hit:                                @ r6 idx, r7 side, r10 d, lr look number
+    ldr     r8, [r11, #CS_MAXD]
     cmp     r10, r8
     bhs     .Lw_far
     str     r7, [r11, #CS_SIDE]
-    mov     r4, r12
-    mov     r5, lr
+    str     lr, [r11, #CS_CLS]          @ the next cell is the region from now on
+    ldr     r12, [r11, #CS_CELLS]
+    add     r12, r12, r6, lsl #3
+    ldmia   r12, {r4, r5}
     mov     r9, #0
 
     @ ======== boundary: r11 = s, r4 / r5 = next cell, r9 = res ========
@@ -534,8 +533,6 @@ r3d_column_asm:
     @ r7 is dead at the checkpoint; the next walk reloads r0-r11.
     add     r12, r11, #CS_CZ4
     stmia   r12, {r0-r3, r7}
-    add     r12, r11, #CS_C0
-    stmia   r12, {r4, r5}
     b       .Lba_checkpoint
 
 .Lba_both_planes:
@@ -641,8 +638,6 @@ r3d_column_asm:
     ldr     r2, [r11, #CS_YTOP]
     CPSTORE
 .Lba_sky_sector:
-    add     r12, r11, #CS_C0
-    stmia   r12, {r4, r5}
     mov     r0, r4, asr #24             @ incoming floor (r6 may hold its row edge)
     mov     r0, r0, lsl #7
     mov     r1, r5, lsl #24
@@ -715,8 +710,6 @@ ba_solid:                              @ (named for the profiler)
     ands    r0, r0, #0xFF
     ldreq   r0, [r11, #CS_AMB]
     str     r0, [r11, #CS_LIGHT]
-    str     r4, [r11, #CS_C0]           @ identical blocks behind walk fast
-    str     r5, [r11, #CS_C1]
     b       .Lba_checkpoint
 
 .Lba_edge_sky:
@@ -762,14 +755,110 @@ ba_checkpoint:                              @ (named for the profiler)
     cmp     r0, #0
     beq     .Lc_walk_s
 .Lba_sky_end_test:
-    ldr     r0, [r11, #CS_ETOP]
-    cmp     r0, #0x80000000
-    beq     .Lc_walk_s
-    sub     r0, r8, r0
-    ldr     r12, [r11, #CS_HOR12R]
-    mla     r0, r10, r0, r12
-    cmp     r3, r0, asr #12             @ ybot > rowof(early_top4): go on
-    bgt     .Lc_walk_s
+    ldr     r12, [r11, #CS_HOR]
+    subs    r12, r12, r3                @ rows between the edge and the horizon
+    bmi     .Lc_walk_s                  @ floors at any distance can still show
+    @ ======== behind: closed up to the horizon or above it ========
+    @ A height h beyond this distance d shows only if it passes the line
+    @ of sight over the edge: h > ez + rows * d / proj (less a sixteenth,
+    @ for the reciprocals' rounding). Nothing as low as the region shows
+    @ either: the edge is at or above that height's row here, and a height
+    @ above the eye only sinks towards the horizon.
+    ldr     r0, [r11, #CS_D16]
+    ldr     r1, [r11, #CS_INVPROJ]
+    umull   r2, r1, r0, r1              @ world units a row, 16.16
+    mul     r0, r12, r1
+    mov     r0, r0, lsr #12
+    sub     r0, r0, r0, lsr #4
+    add     r0, r0, r8                  @ the line of sight, 1/16 units
+    ldr     r1, [r11, #CS_FZ4]
+    cmp     r0, r1
+    movlt   r0, r1
+    ldr     r1, [r11, #CS_ETOP]
+    cmp     r1, r0
+    ble     .Lba_done                   @ nothing on the map is taller
+    mov     r0, r0, asr #7
+    cmp     r0, #126
+    movgt   r0, #126
+    cmn     r0, #72
+    mvnlt   r0, #71                     @ (-72: no limit)
+    ldr     r12, [r11, #CS_LIMIT]
+    ldrb    r12, [r12, r0]              @ look numbers below this cannot show
+    ldmia   r11, {r0-r9}
+    add     r6, r9, r6
+    mov     r10, r6
+    cmp     r0, r1
+    bhs     .Lh_y
+.Lh_x:
+    subs    r4, r4, #1
+    bmi     .Lh_out_x
+    add     r0, r0, r2
+    ldrb    lr, [r6, r7]!
+    cmp     lr, r12
+    bhs     .Lh_x_stop
+    cmp     r0, r1
+    blo     .Lh_x
+.Lh_y:
+    subs    r5, r5, #1
+    bmi     .Lh_out_y
+    add     r1, r1, r3
+    ldrb    lr, [r6, r8]!
+    cmp     lr, r12
+    bhs     .Lh_y_stop
+    cmp     r0, r1
+    bhs     .Lh_y
+    b       .Lh_x
+.Lh_out_x:
+    mov     r12, r6
+    mov     r8, r0
+    mov     r4, #0
+    mov     r7, #0
+    b       .Lh_out
+.Lh_out_y:
+    mov     r12, r6
+    mov     r8, r1
+    mov     r5, #0
+    mov     r7, #1
+.Lh_out:
+    mvn     lr, #0                      @ the map's edge
+    b       .Lh_stop
+.Lh_x_stop:
+    sub     r12, r6, r7
+    sub     r8, r0, r2
+    mov     r7, #0
+    b       .Lh_stop
+.Lh_y_stop:
+    sub     r12, r6, r8
+    sub     r8, r1, r3
+    mov     r7, #1
+.Lh_stop:
+    @ r12 = the last cell crossed, r8 = d. That cell is the region now.
+    sub     r6, r6, r9
+    stmia   r11, {r0-r6}
+    cmp     r12, r10
+    mov     r10, r8
+    beq     1f
+    sub     r12, r12, r9
+    ldr     r0, [r11, #CS_CELLS]
+    add     r0, r0, r12, lsl #3
+    ldmia   r0, {r1, r2}
+    ands    r3, r1, #0xFF               @ a block: walked over its roof
+    movne   r0, r2, lsl #24
+    movne   r0, r0, asr #17
+    moveq   r0, r1, asr #24
+    moveq   r0, r0, lsl #7
+    str     r0, [r11, #CS_FZ4]
+    mov     r0, r1, lsr #8
+    ands    r0, r0, #0xFF
+    moveq   r0, r3
+    str     r0, [r11, #CS_FTEX]
+    mov     r0, r2, lsr #8
+    ands    r0, r0, #0xFF
+    ldreq   r0, [r11, #CS_AMB]
+    str     r0, [r11, #CS_LIGHT]
+1:  cmp     lr, #0
+    bpl     .Lw_hit
+    b       .Lw_edge
 .Lba_done:
     mov     r0, #1
     b       .Lc_exit
@@ -779,7 +868,7 @@ ba_checkpoint:                              @ (named for the profiler)
     stmia   r0, {r4, r5}
     add     r0, r9, #3                  @ 3 / 4: the C boundary, res 0 / 1
 .Lc_exit:
-    add     sp, sp, #20
+    add     sp, sp, #12
     ldmfd   sp!, {r4-r11, lr}
     bx      lr
 
@@ -795,9 +884,9 @@ ba_checkpoint:                              @ (named for the profiler)
     mov     r7, #1
 .Lw_out:
     sub     r6, r6, r9
-    add     r11, sp, #8
-    ldmia   r11, {r8, r11}
     stmia   r11, {r0-r6}
+.Lw_edge:
+    ldr     r8, [r11, #CS_MAXD]
     cmp     r10, r8
     bhs     .Lw_far
     str     r7, [r11, #CS_SIDE]

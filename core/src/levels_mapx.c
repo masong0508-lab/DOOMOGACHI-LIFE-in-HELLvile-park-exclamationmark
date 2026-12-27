@@ -95,6 +95,7 @@ static int swap_xor(DoomoMap *m, const DoomoMapExt *x, const DoomoSwapSet *s)
         for (k = 0; k < (int)sizeof(DoomoCell); k++) c[k] ^= o->x[k];
         n++;
     }
+    MAP_CELLS_CHANGED(0, 0, -1, -1);
     return n;
 }
 

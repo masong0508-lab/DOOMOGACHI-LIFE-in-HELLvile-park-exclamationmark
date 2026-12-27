@@ -152,7 +152,7 @@ R3DFlat FL;
 /* rows [y0, y1) of a horizontal surface at height z4 (1/16 units).
  * rdx/rdy: the column's ray (FL.u0/v0/fade/far are preset per frame,
  * FL.cm per column). */
-static void flat(uint16_t *col, int32_t rdx, int32_t rdy,
+static void __attribute__((noinline, optimize("Os"))) flat(uint16_t *col, int32_t rdx, int32_t rdy,
                  int32_t z4, int tex, int light, int y0, int y1)
 {
     R3DFlat *const fl = &FL;
@@ -290,8 +290,7 @@ static ROM_COLD int solid_boundary(ColState *s, int res, uint32_t w0, uint32_t w
             s->fz4 = top4;
             s->ftex = ((w0 >> 8) & 0xFF) ? (int)((w0 >> 8) & 0xFF) : wtex;
             s->light = nl ? nl : s->amb;
-            s->wk.c0 = w0;                   /* identical blocks walk fast */
-            s->wk.c1 = w1 & ~CW1_DYN;
+            if (w1 & CW1_DYN) s->wk.cls = 256;      /* identical blocks walk fast */
         }
     } else {
         /* under a roof: a wall up to the ceiling closes the column */
@@ -306,7 +305,7 @@ static ROM_COLD int solid_boundary(ColState *s, int res, uint32_t w0, uint32_t w
 /* Adjacent rays often cross the same door. Heights can change between
  * frames, but all columns of this pass see the same map state. */
 static struct {
-    int idx8, floor4, ceil4;
+    int idx, floor4, ceil4;
 } mover_height;
 
 /* One boundary where the next cell differs from the region (res 0) or
@@ -314,7 +313,7 @@ static struct {
  * the reference for r3d_column_asm() and also handles what the
  * assembly leaves out (door / lift cells, roofed cells seen from under
  * the sky). Semantics: core/native/README.md (plat_view3d). */
-static int __attribute__((noinline)) boundary(ColState *s, int res)
+static int __attribute__((noinline, optimize("Os"))) boundary(ColState *s, int res)
 {
     const uint32_t d16 = s->wk.d << 6;
     const int32_t k8 = r3d_k8(d16);
@@ -324,7 +323,6 @@ static int __attribute__((noinline)) boundary(ColState *s, int res)
     int done = 0;
     if (res == 0) { w0 = s->wk.w0; w1 = s->wk.w1; }
     else { w0 = 1; w1 = 0; }                          /* outside: solid */
-    s->wk.c1 = w1;
     if (!(w0 & 0xFF)) {
         /* ---- open cell ---- */
         int32_t nfz4, ncz4;
@@ -332,23 +330,22 @@ static int __attribute__((noinline)) boundary(ColState *s, int res)
         int nl = (w1 >> 8) & 0xFF, nsky = nctex == DOOMO_TEX_SKY;
         if (!nl) nl = s->amb;
         if (w1 & CW1_DYN) {
-            if (mover_height.idx8 != s->wk.idx8) {
+            if (mover_height.idx != s->wk.idx) {
                 int mx = s->stx > 0 ? r3f.mw - 1 - s->wk.cx : s->wk.cx;
                 int my = s->sty > 0 ? r3f.mh - 1 - s->wk.cy : s->wk.cy;
-                const DoomoCell *cl = (const DoomoCell *)((const uint8_t *)s->wk.cells + s->wk.idx8);
+                const DoomoCell *cl = &s->wk.cells[s->wk.idx];
                 mover_height.floor4 = (w1 & (CELL_LIFT << 16)) ?
                     r3d_cell_floor(mx, my, cl) * 16 : (int32_t)cl->floor_h * 128;
                 mover_height.ceil4 = (w1 & (CELL_DOOR << 16)) ?
                     r3d_cell_ceil(mx, my, cl) * 16 : (int32_t)cl->ceil_h * 128;
-                mover_height.idx8 = s->wk.idx8;
+                mover_height.idx = s->wk.idx;
             }
             nfz4 = mover_height.floor4;
             ncz4 = mover_height.ceil4;
-            s->wk.c0 = 0xFFFFFFFFu;
+            s->wk.cls = 256;
         } else {
             nfz4 = ((int32_t)w0 >> 24) << 7;
             ncz4 = (int32_t)(int8_t)(w1 & 0xFF) << 7;
-            s->wk.c0 = w0;
         }
         if (nfz4 != s->fz4 || nftex != s->ftex || nl != s->light)
             close_floor(s, rowof(s->fz4, k8));
@@ -368,7 +365,8 @@ static int __attribute__((noinline)) boundary(ColState *s, int res)
                  * roof, the lintel (or door) below. The roof is the
                  * tallest explicit top of its solid neighbours, else as
                  * tall as a default wall under the sky (floor + 256). */
-                int roof = r3d_roof[s->wk.idx8 >> 3];
+                int look = s->wk.look[s->wk.idx];
+                int roof = look != R3D_LOOK_NONE ? r3d_look_roof[look] : r3d_cell_roof(s->wk.idx);
                 int32_t top4 = roof != 127 ? (int32_t)roof << 7 : s->fz4 + (256 << 4);
                 if (top4 < ncz4) top4 = ncz4;
                 sky_to(s, rowof(top4, k8));
@@ -465,10 +463,10 @@ static void column(int c, const RayStart *start, ColState *s)
     else { s->stx = 1; s->wk.sdx = mul16u(0x10000u - ((uint32_t)px & 0xFFFF), s->wk.ddx); s->wk.cx = w - 1 - mx; }
     if (rdy < 0) { s->sty = -1; s->wk.sdy = mul16u((uint32_t)py & 0xFFFF, s->wk.ddy); s->wk.cy = my; }
     else { s->sty = 1; s->wk.sdy = mul16u(0x10000u - ((uint32_t)py & 0xFFFF), s->wk.ddy); s->wk.cy = h - 1 - my; }
-    s->wk.idx8 = start->idx8;
-    s->wk.ix8 = s->stx * 8;
-    s->wk.iy8 = s->sty * w * 8;
-    s->wk.c0 = start->c0; s->wk.c1 = start->c1;
+    s->wk.idx = start->idx;
+    s->wk.ix = s->stx;
+    s->wk.iy = s->sty * w;
+    s->wk.cls = start->cls;
     s->fz4 = start->floor; s->cz4 = start->ceil;
     s->ftex = start->floor_tex; s->ctex = start->ceil_tex;
     s->light = start->light; s->sky = start->sky;
@@ -488,7 +486,7 @@ static void column(int c, const RayStart *start, ColState *s)
     /* whatever is still open shows the sky, or dark fog indoors */
     ray_end(s->col, c, s->ytop, s->ybot, s->cm, s->sky);
     r3d_nclips[c] = (uint8_t)s->ncp;
-    r3d_ray_end[c] = (int16_t)(s->wk.idx8 >> 3);
+    r3d_ray_end[c] = (int16_t)s->wk.idx;
 }
 
 void r3d_columns(const RayStart *start)
@@ -500,9 +498,9 @@ void r3d_columns(const RayStart *start)
     ColState state;
     ColState *const s = &state;
     int c, n = f->ncol;
-    mover_height.idx8 = -1;
+    mover_height.idx = -1;
     f->dbg_steps = f->dbg_facepx = f->dbg_skypx = f->dbg_flatpx = 0;
-    if (start->idx8 < 0) {
+    if (start->idx < 0) {
         for (c = 0; c < n; c++) {
             fill_col(f->dst + c, 0, f->vh, r3d_cmrow[15][1]);
             r3d_nclips[c] = 0;
@@ -526,7 +524,9 @@ void r3d_columns(const RayStart *start)
     s->ez = f->ez;
     s->amb = f->amb;
     s->face_style = (unsigned)(world_key_strength(f->amb) << 8) | f->pair_wall;
-    s->wk.cells = (const uint32_t *)f->cells;
+    s->wk.cells = f->cells;
+    s->wk.look = r3d_look;
+    s->limit = r3d_look_limit;
     s->wk.maxd = f->maxd;
     FL.u0 = (uint32_t)f->ex << 10;
     FL.v0 = (uint32_t)f->ey << 10;

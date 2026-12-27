@@ -143,6 +143,7 @@ void map_load_def(const DoomoMapDef *d)
     nmovers = 0;
     last_hit = 0;
     last_miss = -1;
+    MAP_CELLS_CHANGED(0, 0, -1, -1);
     if (!d) return;
     doomo_map.def = d;
     doomo_map.w = d->w > DOOMO_MAP_MAX_W ? DOOMO_MAP_MAX_W : d->w;
@@ -307,6 +308,7 @@ void map_load(int map_id)
         load_fallback();
         cur_map_id = map_id >= 0 && map_id < MAPID_COUNT ? map_id : -1;
     }
+    MAP_CELLS_CHANGED(0, 0, -1, -1);
 }
 
 int map_current_id(void) { return doomo_map.def ? cur_map_id : -1; }

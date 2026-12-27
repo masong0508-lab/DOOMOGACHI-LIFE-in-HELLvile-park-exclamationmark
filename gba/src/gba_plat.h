@@ -125,12 +125,13 @@ void gba_flip_race(int rows);            /* ... or only its top `rows` rows are 
 extern uint8_t gba_arena[];
 /* a platform owner's region: the `bytes` right below the billboards */
 #define GBA_BIG(bytes) (gba_arena + GBA_ARENA_BB - (bytes))
-#define GBA_BIG_R3D    11840            /* the raycaster's region:        */
+#define GBA_BIG_R3D    12296            /* the raycaster's region:        */
 #define GBA_BIG_CLIPS  0                /*   clip checkpoints     6,720 B */
 #define GBA_BIG_BOT    5632             /*   (in an update: the autopilot's BFS, H10) */
-#define GBA_BIG_ROOF   6720             /*   roof table           4,096 B */
-#define GBA_BIG_CMT    10816            /*   (end of the roof table)      */
+#define GBA_BIG_LOOK   6720             /*   look number per cell 4,096 B */
 #define GBA_BIG_SPR    10816            /*   sprite order         1,024 B */
+#define GBA_BIG_ROOF   11840            /*   roof height per look   256 B */
+#define GBA_BIG_LIMIT  12096            /*   looks up to a height   200 B */
 #define GBA_BIG_OW     17152            /* the overworld's lit tiles (32 x 2 x 268) */
 #define GBA_BIG_ROOM   17200            /* the house: RBig + harness RTest (H8: +328, the lamp pools) */
 /* the hot regions' bases as plain symbols (bigbuf.c), so the renderers'
@@ -145,7 +146,7 @@ void gba_big_claim(int who);
  * and tests): GBA_BIG_BOT bytes at the bottom of the raycaster's clip
  * checkpoints, which hold data only inside plat_view3d() (a draw); the BFS
  * runs in an update. gba_bot_claim() claims the region as the raycaster
- * (its roof table stays valid; any other owner rebuilds its cache). A
+ * (its look table stays valid; any other owner rebuilds its cache). A
  * symbol of its own like gba_r3d, so the BFS addresses it as it did its
  * statics. 5,632 B borrowed with no new EWRAM allocation. */
 extern uint8_t gba_bot_work[];          /* == gba_r3d + GBA_BIG_CLIPS */

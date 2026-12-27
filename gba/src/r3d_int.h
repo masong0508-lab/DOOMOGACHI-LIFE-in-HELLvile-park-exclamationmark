@@ -141,9 +141,10 @@ void r3d_flat_loop(R3DFlat *f);
 typedef struct R3DWalk {
     uint32_t sdx, sdy, ddx, ddy;   /* 16.16 cells                         */
     int32_t  cx, cy;               /* steps left before leaving the map   */
-    int32_t  idx8, ix8, iy8;       /* byte offsets: current cell, x, y    */
-    const uint32_t *cells;
-    uint32_t c0, c1;               /* raw words of the current region     */
+    int32_t  idx, ix, iy;          /* cell numbers: current, x, y step    */
+    const uint8_t *look;           /* r3d_look                            */
+    uint32_t cls;                  /* the region's look number, 256 none  */
+    const DoomoCell *cells;
     uint32_t maxd;
     uint32_t d, w0, w1;            /* out: boundary distance, next cell   */
     int32_t  side;                 /* out: 0 = x step, 1 = y step         */
@@ -173,6 +174,7 @@ typedef struct ColState {
     uint32_t d16, k8;               /* 172: scratch                        */
     int32_t amb;                    /* 180: light for cells with light 0   */
     uint32_t face_style;            /* 184: bit 0 split ray, bits 8.. key strength */
+    const uint8_t *limit;           /* 188: r3d_look_limit                 */
 } ColState;
 /* one column boundary in ARM assembly (everything but door / lift cells
  * and roofed cells seen from under the sky, which boundary() in C does).
@@ -190,14 +192,23 @@ void r3d_copy_sky(uint16_t *dst, int rows, const uint16_t *src);
 #endif
 void r3d_draw_sky(uint16_t *p, int c, int y0, int y1);
 
-/* roof height (x 8 units) of each open roofed cell seen from the sky
- * (max explicit top of its solid neighbours), 127 = none (r3d.c) */
-#define r3d_roof ((int8_t *)(gba_r3d + GBA_BIG_ROOF))
+/* Look numbers (r3d.c setup_looks), one byte a cell: two cells with the same number are the same to the column
+ * pass (textures, heights, light, door / lift flags, and the roof below). Numbers rise with the height of what
+ * the cell shows under the sky: r3d_look_limit[h] (h: -71..126, in height steps; [-72] is 0) is the first number
+ * that is taller than h. Doors, lifts, roofed cells and blocks with no top of their own come last: never below a
+ * limit. R3D_LOOK_NONE: no number (too many, or a cell that changed): always a boundary. */
+#define R3D_LOOK_NONE 255
+#define r3d_look (gba_r3d + GBA_BIG_LOOK)
+#define r3d_look_limit (gba_r3d + GBA_BIG_LIMIT + 72)
+/* roof height (x 8 units) of an open roofed cell of this look seen from the sky (max explicit top of its solid
+ * neighbours), 127 = none */
+#define r3d_look_roof ((int8_t *)(gba_r3d + GBA_BIG_ROOF))
+int r3d_cell_roof(int idx) ROM_CALL;
 
 /* ARM / IWRAM entry points (r3d.iwram.c) */
 typedef struct RayStart {
-    int32_t px, py, idx8;
-    uint32_t c0, c1;
+    int32_t px, py, idx;
+    uint32_t cls;
     int32_t floor, ceil, floor_tex, ceil_tex, light, sky;
 } RayStart;
 

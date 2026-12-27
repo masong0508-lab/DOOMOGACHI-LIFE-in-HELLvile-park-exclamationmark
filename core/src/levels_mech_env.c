@@ -124,6 +124,7 @@ static int sync_rect(LvEnv *e, int x0, int y0, int x1, int y1)
     if (y1 >= e->map->h) y1 = e->map->h - 1;
     for (cy = y0; cy <= y1; cy++)
         for (cx = x0; cx <= x1; cx++) n += cell_sync(e, cx, cy);
+    if (n) MAP_CELLS_CHANGED(x0, y0, x1, y1);
     return n;
 }
 

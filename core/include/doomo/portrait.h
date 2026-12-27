@@ -121,7 +121,10 @@ int figure_wags(const DoomoResident *r);      /* has a tail or wings: the slow m
  * image cached stands in behind that image (as by default on the GBA and the
  * PS1), and content with nothing cached is drawn by a job finished within 4
  * ticks while portrait_image / figure_image return NULL (the dialogue's
- * first face: an empty frame instead of a 45-80 ms render in one tick). */
+ * first face: an empty frame instead of a 45-80 ms render in one tick).
+ * PORTRAIT_HOLD_FIGHT: as 3, with fewer pictures on the GBA (portrait.c
+ * phase_of): the combat HUD's face, all of whose pictures stay cached. */
+#define PORTRAIT_HOLD_FIGHT 6
 void portrait_hold(int on);
 /* SP2 x CR9: while on, a portrait_hold(1 / 2) job is not due after 4 ticks (forced slices): it runs in the
  * platform's room, the idle time after frames and portrait_pump() (the creator: the figure catches up when the

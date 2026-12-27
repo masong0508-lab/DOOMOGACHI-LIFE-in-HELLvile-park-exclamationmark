@@ -1,5 +1,7 @@
 # Stream COMBAT: status
 
+On December 27 the 24 moving GBA views average 28.3 drawn FPS in Balanced and the 24 fighting views 29.2. The autopilot's real fights average 20.9, up from 18.5; the slowest are Cloud Nine's start room (14.7) and the Factory's middle (15.1). Code that changes how a live map cell looks must call `MAP_CELLS_CHANGED` (`map.h`). See `docs/GBA.md`, "Faster fights (2026-12-27)".
+
 On December 26 the moving GBA views average 27.0 drawn FPS in Balanced, up from 24.9 on the same day's build. The lowest are third-person Sewers, Cloud Nine and Graveyard. The live view no longer sorts billboards before the raycaster does. [How](../../../GBA.md#the-page-handed-to-the-vblank-interrupt-2026-12-26)
 
 On December 2 the 24 moving GBA views averaged 24.4 drawn FPS in Balanced. Third-person Graveyard is still the slowest at 18.5 FPS, followed by Sewers at 18.9. The moving census now guards both routes as well as the existing detail and simulation-speed floors. [Per-camera results](../../../GBA.md#december-2-moving-combat-and-studio-follow-up)

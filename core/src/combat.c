@@ -2138,6 +2138,7 @@ static int combat_bb_sort_visible(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_
 #if defined(DOOMO_PLATFORM_GBA)
 /* The live view's cull without the order: the raycaster sorts by its own depth, and only what the walls leave.
  * The tests and the keys are combat_bb_sort_filtered's. Slot order; the count may pass the billboard cap. */
+extern int gba_view3d_hidden(fix16 x, fix16 y, int half);     /* gba/src/r3d.c */
 #if defined(__arm__)
 __attribute__((target("arm"), noinline))
 #endif
@@ -2160,6 +2161,14 @@ static int combat_bb_collect(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_t *or
         if (IS_DEMON(a->type) && a->state == AST_DORMANT) continue;
         s = bb_sq(rx, ry);
         if (s >= BB_CULL_S) continue;
+        /* Most of a map's actors stand behind a wall or beside the view: they need no picture. (A projectile may
+         * grow past the bound, and there are few.) */
+        if (a->type != AK_PROJECTILE &&
+            gba_view3d_hidden(a->x, a->y, (a->flags & AF_BOSS) || lv_size_cls(a - doomo_actors) ? ACTOR_HALF_ENLARGED :
+                                          ACTOR_HALF_WIDTH(a->type))) {
+            (*culled)++;
+            continue;
+        }
         key[cnt] = (uint32_t)(s >> BB_KEY_SHIFT);
         order[cnt++] = (int16_t)(a - doomo_actors);
     }
