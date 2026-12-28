@@ -12,7 +12,7 @@
  * (SP8, G-C1) After a 3D frame two catch-up ticks may run in a row, so the
  * shooter's logic keeps its 30 ticks/s even when a frame takes 4-5
  * vblanks (the display then drops to 10 fps at worst, which the
- * resolution governor in r3d.c avoids by switching to half resolution).
+ * governor in r3d.c avoids by going back to the sharp level).
  */
 #include <stdarg.h>
 #include "gba_plat.h"
@@ -295,7 +295,7 @@ EWRAM_BSS static struct {
 
 static volatile uint8_t flip_waits;  /* 1 until the IRQ has presented the frame */
 static volatile uint8_t flip_raced;  /* 1: the shown page is being drawn into below the beam: no later blank will do */
-static uint8_t after_small_view;     /* the frame handed over last held a 3D view drawn small (gba_flip_race) */
+static uint8_t after_view;           /* the frame handed over last held a 3D view (plat_draw_begin) */
 
 /* in the VBlank IRQ, after the mixing (up to ~14 lines) */
 static void flip_irq(void)
@@ -357,8 +357,8 @@ void gba_flip_settle(void)
 #endif
 }
 
-/* The caller is about to write rows [0, rows) of the page that is still on screen (r3d.c: a view drawn small in the
- * top corner, doubled at the end). On the last refresh before its flip the beam does not come back to a row it has
+/* The caller is about to write rows [0, rows) of the page that is still on screen (r3d.c: a view that ends above
+ * the bottom edge). On the last refresh before its flip the beam does not come back to a row it has
  * passed: from scanline `rows` on they are free, up to 5.9 ms before the VBlank for 80 rows. Anything below them
  * needs gba_flip_settle() first. */
 void gba_flip_race(int rows)
@@ -381,12 +381,12 @@ void gba_flip_race(int rows)
 #endif
 }
 
-/* plat_ext.h: the core is about to draw. After a small 3D view the next frame most likely starts with one: then the
- * first drawing call waits itself, plat_view3d only for the beam. */
+/* plat_ext.h: the core is about to draw. After a 3D view the next frame most likely starts with one: then the
+ * first drawing call waits itself, and plat_view3d only once its set-up is done. */
 void plat_draw_begin(void)
 {
 #ifdef FLIP_BY_IRQ
-    if (gba_nodraw != 1 && !after_small_view) gba_flip_settle();
+    if (gba_nodraw != 1 && !after_view) gba_flip_settle();
 #endif
 }
 
@@ -432,7 +432,7 @@ void video_flip(void)
         need = 2u;
 #endif
 #ifdef FLIP_BY_IRQ
-        after_small_view = gba_view3d_frame > 1;
+        after_view = gba_view3d_frame != 0;
 #endif
         gba_view3d_frame = 0;
 #ifdef FLIP_BY_IRQ

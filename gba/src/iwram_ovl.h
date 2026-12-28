@@ -44,6 +44,7 @@ int iwram_ovl_current(void);
  * slot past the 2D group (iwram_ovl_2d_tail) are scratch while the 2D
  * group is in, and are lost on the next load (G6: ow_obj.c). */
 uint32_t iwram_ovl_loads(void);
+void iwram_ovl_3d_restore(void *at, uint32_t bytes);   /* part of the loaded 3D group again, from its ROM copy */
 uint8_t *iwram_ovl_2d_tail(uint32_t *bytes);
 
 /* A single ARM function of the 3D group outside r3d.iwram.c: only run while a 3D view draws

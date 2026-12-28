@@ -2,8 +2,8 @@
 """Report actual GBA 3D window tiers alongside screenshot pixel patterns.
 
 Report only: no ROM runtime costs or third-party dependencies. Independent
-wall/sprite samples can create finer horizontal edges even in half-size
-views. Screenshot alignment is NOT evidence of the internal resolution.
+wall/sprite samples can create finer horizontal edges than the rays.
+Screenshot alignment is NOT evidence of the level.
 The runtime census log is authoritative for the measured window.
 """
 import argparse
@@ -77,7 +77,7 @@ def count_uniform_blocks(path):
     if (w, h) != (240, 160):
         raise ValueError("expected native 240x160 screenshot")
     total = uniform = 0
-    # Exclude the full-resolution bottom HUD for a fair 3D view comparison.
+    # Exclude the bottom HUD for a fair 3D view comparison.
     for y in range(0, 108, 4):
         for x in range(0, 240, 4):
             color = rows[y][x * bpp:x * bpp + 3]
@@ -88,18 +88,15 @@ def count_uniform_blocks(path):
     return uniform, total
 
 
-# Source view has two identical pixels per ray column. The upscalers
-# produce aligned 2, 3, 4, 5, 6 or 8 pixel ray runs in the final 240x160
-# screenshot. Study colour-change *boundaries*, not average colour or
-# texture uniformity; repeated wall patterns can fool block counts.
+# Study colour-change *boundaries*, not average colour or texture
+# uniformity; repeated wall patterns can fool block counts. A sharp ray is
+# four pixels wide with a wall sample every two; an enlarged picture (which
+# the renderer no longer has) would align to 3 or 4 pixels.
 # Only the central game view is sampled (not the unscaled HUD at the bottom).
 _RAY_TIERS = (
-    (8, "60x40 quarter"),
-    (6, "80x54 emergency"),
-    (5, "96x64 middle"),
-    (4, "120x80 half"),
-    (3, "160x108 high"),
-    (2, "240x160 full"),
+    (4, "enlarged or untextured"),
+    (3, "enlarged"),
+    (2, "240x160"),
 )
 
 
@@ -123,9 +120,7 @@ def ray_tier(path):
                     aligned[width] += 1
     if changes < 64:
         return "indeterminate", 0.0, changes
-    # Larger multiples also align at smaller divisors: inspect widest
-    # qualifying ray pitch first so an 8-pixel fallback is not mistaken
-    # for a 4-pixel image.
+    # Larger multiples also align at smaller divisors: widest pitch first.
     for width, name in _RAY_TIERS:
         ratio = aligned[width] / changes
         if ratio >= 0.82:
@@ -144,7 +139,7 @@ def runtime_tiers(log):
             continue
         level, camera, values = match.groups()
         tiers = values.split()
-        allowed = {"60x40", "80x54", "96x64", "120x80", "160x108", "240x160"}
+        allowed = {"sharp", "full"}
         if tiers and all(tier in allowed for tier in tiers):
             observed[level + "_" + camera] = ", ".join(dict.fromkeys(tiers))
     return observed

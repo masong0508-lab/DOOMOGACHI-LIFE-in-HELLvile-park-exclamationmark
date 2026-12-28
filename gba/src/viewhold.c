@@ -7,7 +7,7 @@
  * it back on the next frames instead of the raycaster; the core draws the HUD and the card over it as before.
  *
  * Room without new RAM: the raycaster draws 2-pixel columns (r3d.c: 120 rays, planes and sprites in the same
- * pairs, the half-resolution view doubled by r3d_up2), so every halfword of the view holds one pixel twice and
+ * pairs, a sharp ray two such pairs), so every halfword of the view holds one pixel twice and
  * the picture is 120 x 160 bytes at most. KEEP checks that it is (any halfword with two different bytes: no
  * copy) and packs one byte per halfword into VRAM that a frame without a 3D view does not use:
  *   - OBJ VRAM (16 KB at 0x06014000): the raycaster's texture cache while a view runs (r3d.c vtex), owner

@@ -591,6 +591,9 @@ static void am_draw(void)
     }
     combat_build_view(&v);
     lv_runtime_view(&v);
+#if defined(DOOMO_PLATFORM_GBA)
+    if ((am.state == AMS_FIGHT || am.state == AMS_BREAK) && !lv_runtime_letterbox()) combat_hud_cover(&v);
+#endif
     if (am.berserk_t && v.tint_level < 3) { v.tint = TINT_RED; v.tint_level = (uint8_t)(2 + ((am.t >> 2) & 1)); }
     if (am.fury_t && v.tint_level < 2) { v.tint = TINT_GOLD; v.tint_level = 2; }
     /* S2-2: the world waits under the mode's first card, the pause menu, the shop and the results */

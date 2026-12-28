@@ -37,16 +37,19 @@ R3DStats r3d_stats;
 uint32_t r3d_dbg[4];
 extern const uint8_t gba_missing_tex[64 * 64];
 
-/* (G7) the frame's 3D view: 0 none, 1 full resolution, 2 half,
- * 3/4/5 retired, 6 high.
+/* (G7) the frame's 3D view: 0 none, 1 full, 2 sharp
+ * (the number of the level + 1).
  * The HUD always remains full-size.
  * (SP8, from G9) gba_view3d_pace is the pace video_flip
  * holds (vblanks a 3D frame, low 3 bits) and its count of frames that beat
  * it (the rest). Two bytes where G7's int was: no EWRAM. */
 uint8_t gba_view3d_frame, gba_view3d_pace;
 /* Sticky boot-to-exit test evidence: bit 0 full viewport seen, bit 1
- * a full viewport violated the 120x80 floor; bits 2/3/4 record observed
- * half/high/full tiers for each benchmark window. Sampled by the emulator. */
+ * a full viewport not painted at 240x160; bits 2/3/4 record observed
+ * sharp/other/full levels for each benchmark window. Sampled by the emulator.
+ * Bit 7, set by the emulator (test-hud-cover): paint what the fight display
+ * promised to hide in the colour that nothing draws (0), so that it can see
+ * whether any of it shows. */
 volatile uint8_t gba_r3d_floor_status;
 
 /* ---- (SP8, G-C1) the resolution governor -------------------------------
@@ -54,21 +57,18 @@ volatile uint8_t gba_r3d_floor_status;
  * invaded map's sprite governor (overworld.c V10): it picks the resolution
  * of the NEXT 3D view from how many vblanks the last ones took; nothing in
  * the game ever sees it.
- *   Smooth    half resolution always (G7's "Faster").
- *   Balanced  targets 30 fps (2 vblanks): starts at half, permits high
- *             or full only when measured headroom warrants it. No lower
- *             full-screen tier exists. Partial views use full or half.
- *             Upscaling uses the existing Mode 4 page.
- *   Max       full/high/half resolution with its original 15 fps budget.
- *   High      160x108 (80 rays), promoted only when estimated work fits. */
+ * Both levels paint every pixel of 240x160 (r3d_quality.h); nothing is ever
+ * enlarged, whatever the load (OWNER_DECISIONS 2026-12-28).
+ *   Smooth    always the sharp level.
+ *   Balanced  targets 30 fps (2 vblanks): starts at sharp, goes to full
+ *             where measured headroom allows it.
+ *   Max       the same with a budget of 15 fps. */
 typedef struct ViewQuality {
-    uint32_t cost[6];              /* CPU cycles per quality tier */
-    uint8_t detail;               /* 0 full, 1 half, 2/3/4 retired, 5 high */
+    uint32_t cost[2];             /* CPU cycles per quality tier */
+    uint8_t detail;               /* 0 full, 1 sharp */
     uint8_t wait, backoff;
-    uint8_t overruns;             /* high tier: +2 a missed frame, -1 a good one */
 } ViewQuality;
 static ViewQuality view_quality[2] = { { .backoff = 16 }, { .detail = 1, .backoff = 16 } };
-static uint32_t up3x2_cost;       /* cycles r3d_up3x2 took last: the same in every view */
 static const DoomoMapDef *gov_mapdef; /* reset old scene timing on map changes */
 
 /* Keep the approved Bone map materials, lighting and view horizons. */
@@ -122,14 +122,6 @@ void r3d_gov_flip(int frame, uint32_t took, uint32_t work)
     if (frame == 1) {
         if (took > limit) {
             q->detail = 1;
-            if (r3f.vw == 240 && r3f.vh == 160 && q->cost[0]) {
-                uint32_t high = q->cost[5] ? q->cost[5] :
-                                q->cost[0] * 3u / 5u + VBL_CYC / 4u;
-                uint32_t other = work > q->cost[0] ? work - q->cost[0] : 0;
-                if (other + high + VBL_CYC / 4u <= limit * VBL_CYC)
-                    q->detail = 5;
-            }
-            q->overruns = 0;
             q->wait = q->backoff;
             q->backoff = (uint8_t)(q->backoff >= 120 ? 240 : q->backoff * 2);
         } else {
@@ -137,64 +129,26 @@ void r3d_gov_flip(int frame, uint32_t took, uint32_t work)
         }
         return;
     }
-    if (frame == 6) {
-        /* Two misses in a row step down, and so do three with one good frame between them: a view that costs 37 ms
-         * misses every other frame, and would stay here at 25 fps if one good frame cleared the count. */
-        if (took > limit) {
-            q->overruns += 2;
-            if (q->overruns >= 4u) {
-                q->detail = 1;
-                q->wait = 32;
-                q->overruns = 0;
-            }
-            return;
-        }
-        if (q->overruns) q->overruns--;
-        if (q->wait) { q->wait--; return; }
-        {
-            /* Not seen yet: full casts 1.5 times the rays of high and fills 2.25 times its pixels, but does not
-             * enlarge them (11 ms). In front of a wall it is the cheaper one, 15 ms against 21. */
-            uint32_t drawn = q->cost[5] > up3x2_cost ? q->cost[5] - up3x2_cost : 0;
-            uint32_t full = q->cost[0] ? q->cost[0] : drawn * 2u;
-            uint32_t other = work > q->cost[5] ? work - q->cost[5] : 0;
-            if (other + full + VBL_CYC / 4u <= limit * VBL_CYC)
-                q->detail = 0;
-            else q->wait = 16;
-        }
-        return;
-    }
-    /* Half is the floor even when CPU work misses the 30 Hz budget.
+    /* Sharp is the floor even when CPU work misses the 30 Hz budget.
      * A missed frame postpones promotions; it cannot lower detail. */
-    if (frame != 2) { q->detail = 1; return; }
     if (m == OPT3D_BALANCED && took > limit) {
         q->detail = 1;
         q->wait = 16;
-        q->overruns = 0;
         return;
     }
     if (q->wait) { q->wait--; return; }
     {
-        /* Full resolution costs what the last full view measured (or an
-         * estimate from half when the full view has not been seen). */
-        uint32_t full = q->cost[0] ? q->cost[0] : q->cost[1] * 3u;
+        /* Full costs what the last full view measured, or twice a sharp one
+         * when none has been seen: twice the rays, the same rows. */
+        uint32_t full = q->cost[0] ? q->cost[0] : q->cost[1] * 2u;
         uint32_t est = work + (full > q->cost[1] ? full - q->cost[1] : 0);
         if (est + VBL_CYC / 4u <= limit * VBL_CYC) q->detail = 0;
-        else if (r3f.vw == 120 && r3f.vh == 80) {
-            uint32_t high = q->cost[5] ? q->cost[5] : q->cost[1] * 9u / 5u;
-            uint32_t extra = high > q->cost[1] ? high - q->cost[1] : 0;
-            if (work + extra + VBL_CYC / 4u <= limit * VBL_CYC)
-                q->detail = 5;
-            else q->wait = 16;
-        } else q->wait = 8;
+        else q->wait = 8;
     }
 }
 /* (S2-2, viewhold.c) the rect the last drawn view covered, and the frame (gba_frames) it was drawn in */
 int16_t r3d_last_x, r3d_last_y, r3d_last_w, r3d_last_h;
 uint32_t r3d_last_frame;
-/* video_loops.s: the half-resolution view at base (vh2 rows of hw
- * halfwords) doubled in place to 2 hw x 2 vh2 */
-void r3d_up2(uint16_t *base, int hw, int vh2) IWRAM_CALL;
-void r3d_up3x2(uint16_t *base); /* 160x108 -> 240x160 */
 
 static int cache_vw = -1, cache_vh = -1;
 static int cache_amb = -1;
@@ -229,7 +183,6 @@ static int iatan16(int32_t t)
  * IDs, so their flat-only materials can borrow three local slots. */
 enum { BONE_VAULT = DOOMO_TEXBANK_FIRST, BONE_SLAB, BONE_FLAGSTONE };
 DOOMO_STATIC_ASSERT(BONE_FLAGSTONE < R3D_MAXTEX, bone_plane_ids_fit);
-uint8_t r3d_plane_ids[R3D_MAXTEX];
 
 static const uint8_t *view_texture_pixels(int id)
 {
@@ -288,7 +241,10 @@ int r3d_cell_ceil(int cx, int cy, const DoomoCell *c)
 /* ------------------------------------------------------------------------- */
 static int cache_fov = -1;
 
-static void setup_viewport(int vw, int vh, int fov)
+/* sharp: a ray for every four pixels instead of every two. Two neighbouring
+ * rays of the full view become the one between them; everything measured in
+ * pixels (the focal length, the rows' distances) stays the full view's. */
+static void setup_viewport(int vw, int vh, int fov, int sharp)
 {
     /* OPT_FOV 0/1/2: tan(fov/2) = 0.55 / 0.66 / 0.79 (same as the native
      * reference renderer) */
@@ -323,9 +279,17 @@ static void setup_viewport(int vw, int vh, int fov)
     }
     r3f.vw = vw;
     r3f.vh = vh;
-    r3f.ncol = ncol;
     r3f.halfw = ncol;
-    for (m = 1; m <= 4; m++) {
+    r3f.sharp = sharp;
+    if (sharp) {
+        ncol >>= 1;
+        for (c = 0; c < ncol; c++) {
+            r3d_colt[c] = (r3d_colt[2 * c] + r3d_colt[2 * c + 1]) >> 1;
+            r3d_colang[c] = (int16_t)((r3d_colang[2 * c] + r3d_colang[2 * c + 1]) >> 1);
+        }
+    }
+    r3f.ncol = ncol;
+    for (m = 1; m <= 8; m++) {
         r3d_rowk[-m] = r3d_rowk[0];
         r3d_rowk[R3D_KROWS - 1 + m] = r3d_rowk[R3D_KROWS - 1];
     }
@@ -395,23 +359,36 @@ static void setup_colormaps(void)
             }
             r3d_cmrow[i] = dst;
         }
+        for (i = -16; i <= 0; i++) r3d_cmrow[i] = r3d_cmrow[1];     /* no plane is darker than level 1 */
         cm_sig = sig;
     }
 }
 
+/* no plane has a record yet (r3d_px.s fills them as the rays meet them) */
+static void clear_planes(int vh)
+{
+    const volatile uint32_t none = 0;
+    dma3_fill32(R3D_PLANE_TABLE, &none, R3D_PLANE_STEPS);
+    r3d_plane = (R3DPlanes){ R3D_PLANE_VRAM, R3D_PLANE_VRAM + R3D_PLANE_VRAM_N * R3D_PLANE_BYTES,
+                             R3D_PLANE_EWRAM, R3D_PLANE_EWRAM + R3D_PLANE_EWRAM_N * R3D_PLANE_BYTES,
+                             &r3d_plane.moving, 0, vh, 0 };
+}
+DOOMO_STATIC_ASSERT(R3D_PLANE_VRAM_N * R3D_PLANE_BYTES <= 1024, planes_fit_gap);
+DOOMO_STATIC_ASSERT(R3D_PLANE_STEPS * 4 + R3D_PLANE_EWRAM_N * R3D_PLANE_BYTES <= R3D_MAXCOLS / 2 * R3D_MAXCP * 4, planes_fit);
+DOOMO_STATIC_ASSERT(offsetof(R3DPlanes, entry) == 16 && offsetof(R3DPlanes, vh) == 24, planes_layout);
+
 DOOMO_STATIC_ASSERT((offsetof(DoomoMap, cells) & 3) == 0, cells_word_aligned);
 /* layouts shared with r3d_loops.s */
 DOOMO_STATIC_ASSERT(offsetof(R3DWalk, side) == 64, walk_layout);
-DOOMO_STATIC_ASSERT(offsetof(ColState, rdx) == 68 && offsetof(ColState, fz4) == 84 &&
-                    offsetof(ColState, ftex) == 92 && offsetof(ColState, ytop) == 108 &&
-                    offsetof(ColState, col) == 124 && offsetof(ColState, cps) == 132 &&
-                    offsetof(ColState, ez4) == 136 && offsetof(ColState, early_top4) == 148 &&
-                    offsetof(ColState, ex) == 152 && offsetof(ColState, ez) == 168 &&
-                    offsetof(ColState, d16) == 172 && offsetof(ColState, limit) == 188 &&
-                    offsetof(R3DWalk, look) == 36 && offsetof(R3DWalk, maxd) == 48, colstate_layout);
-DOOMO_STATIC_ASSERT(offsetof(R3DFlat, avg) == 56, flat_layout);
-DOOMO_STATIC_ASSERT(offsetof(ColState, amb) == 180, colstate_amb);
-DOOMO_STATIC_ASSERT(offsetof(ColState, face_style) == 184, colstate_face_style);
+DOOMO_STATIC_ASSERT(offsetof(ColState, u0) == 68 && offsetof(ColState, fz4) == 96 &&
+                    offsetof(ColState, sec) == 124 && offsetof(ColState, cp) == 140 &&
+                    offsetof(ColState, d16) == 148 && offsetof(ColState, cm) == 160 &&
+                    offsetof(ColState, col) == 172 && offsetof(ColState, early_top4) == 184 &&
+                    offsetof(ColState, d) == 200 && offsetof(ColState, planes) == 204 &&
+                    offsetof(ColState, cover0) == 208, colstate_layout);
+DOOMO_STATIC_ASSERT(offsetof(R3DTexTables, count) == 256 && offsetof(R3DTexTables, avg) == 384 &&
+                    offsetof(R3DTexTables, plane) == 448, tex_tables_layout);
+DOOMO_STATIC_ASSERT(offsetof(R3DFlat, avg) == 20 && offsetof(R3DFlat, latx) == 24, flat_layout);
 DOOMO_STATIC_ASSERT(sizeof(R3DClip) == 4, clip_layout);
 DOOMO_STATIC_ASSERT(sizeof(DoomoCell) == 8, cell_is_8_bytes);
 
@@ -423,26 +400,11 @@ typedef struct LookSig { uint32_t a, b; } LookSig;
 #define LOOK_RECTS  8
 #define LOOK_ALL    255
 static uint8_t look_rects;
-static int still_valid;                   /* the kept picture of a still view (draw_columns) */
 static struct { uint8_t x0, y0, x1, y1; } look_rect[LOOK_RECTS];
-
-/* the map's door and lift cells, for the still view (draw_columns); one too many: no still view on this map */
-enum { DYN_CELLS = 256 };
-static uint16_t dyn_cell[DYN_CELLS];
-static uint16_t dyn_cells;
-
-static void dyn_add(int idx)
-{
-    int i;
-    for (i = 0; i < dyn_cells && i < DYN_CELLS; i++) if (dyn_cell[i] == idx) return;
-    if (dyn_cells < DYN_CELLS) dyn_cell[dyn_cells] = (uint16_t)idx;
-    if (dyn_cells <= DYN_CELLS) dyn_cells++;
-}
 
 /* map.h MAP_CELLS_CHANGED: the live cells of this rectangle may look different now (x1 < x0: the whole map) */
 void gba_map_changed(int x0, int y0, int x1, int y1)
 {
-    still_valid = 0;
     if (look_rects == LOOK_ALL) return;
     if (x1 < x0 || look_rects == LOOK_RECTS) { look_rects = LOOK_ALL; return; }
     look_rect[look_rects].x0 = (uint8_t)DOOMO_MAX(x0, 0);
@@ -486,7 +448,6 @@ static void setup_looks(void)
     const DoomoCell *c = r3f.cells;
     int i, k, x, y, n = 0, cells = r3f.mw * r3f.mh, look = R3D_LOOK_NONE;
     LookSig last = { 0, 0 };
-    dyn_cells = 0;
     memset(hash, 0, 512);
     for (y = 0; y < r3f.mh; y++)
         for (x = 0; x < r3f.mw; x++, c++) {
@@ -510,7 +471,6 @@ static void setup_looks(void)
                 }
                 last = s;
             }
-            if (c->flags & (CELL_DOOR | CELL_LIFT)) dyn_add((int)(out - r3d_look));
             *out++ = (uint8_t)look;
         }
     memset(first, 0, sizeof first);
@@ -538,10 +498,8 @@ static void update_looks(void)
     int r, x, y;
     for (r = 0; r < look_rects; r++)
         for (y = look_rect[r].y0; y <= look_rect[r].y1 && y < r3f.mh; y++)
-            for (x = look_rect[r].x0; x <= look_rect[r].x1 && x < r3f.mw; x++) {
+            for (x = look_rect[r].x0; x <= look_rect[r].x1 && x < r3f.mw; x++)
                 r3d_look[y * r3f.mw + x] = R3D_LOOK_NONE;
-                if (r3f.cells[y * r3f.mw + x].flags & (CELL_DOOR | CELL_LIFT)) dyn_add(y * r3f.mw + x);
-            }
     look_rects = 0;
 }
 
@@ -594,7 +552,8 @@ static unsigned wall_depth_bounds(uint16_t bins[WALL_BIN_N])
 IWRAM_3D_CODE
 static int behind_wall(const uint16_t bins[WALL_BIN_N], int32_t x0, int32_t x1, unsigned depth)
 {
-    return r3d_wall_span_hidden(bins, r3d_nclips, r3d_clips, r3f.ncol, x0, x1, depth);
+    int s = r3f.sharp;                          /* (its rays are twice as wide) */
+    return r3d_wall_span_hidden(bins, r3d_nclips, r3d_clips, r3f.ncol, x0 >> s, (x1 + s) >> s, depth);
 }
 
 /* The core's collection pass (combat.c combat_bb_collect), between the walls and the sprites: 1 when nothing up to
@@ -770,7 +729,7 @@ static void draw_sprites(const DoomoView3D *v, int fill, const uint16_t *bins, u
                   (idx == v->player_sprite && depth < (40 << 16));
         /* Keep the outline of small and mid-size combat sprites precise
          * even when Smooth turns their shadows off. Large sprites use runs. */
-        s.pairs = r3f.pair_wall && !s.trans &&
+        s.pairs = r3f.pair_wall && !r3f.sharp && !s.trans &&
                   (b->flags & BB_DETAIL ? s.step16 >= 0x8000u :
                    (b->flags & BB_SHADOW) && s.step16 >= 0x10000u);
         /* Paired sprites derive the first texel from the left lane in
@@ -825,14 +784,13 @@ DOOMO_STATIC_ASSERT(GBA_BIG_SPR + R3D_MAXSPR * sizeof(SpriteProjection) <= GBA_B
 /* the shared buffer was used by the overworld or the save code: rebuild
  * what lives there */
 #ifdef R3D_STRIP_SKY
-extern const uint16_t gba_sky_strips[][SKY_W * R3D_SKY_ROWS], gba_bone_sky_strip[];
-const uint16_t *r3d_projected_sky;
+extern const uint8_t gba_sky_strips[][SKY_W * R3D_SKY_ROWS], gba_bone_sky_strip[];
+const uint8_t *r3d_projected_sky;
 #endif
 
 
 void r3d_invalidate(void)
 {
-    still_valid = 0;
     cache_mapdef = 0;
     frame_no = 0;
     cm_sig = 0;          /* (HART) the house's roof tables borrow the VRAM gaps */
@@ -840,7 +798,6 @@ void r3d_invalidate(void)
 
 void r3d_init(void)
 {
-    still_valid = 0;
     memset(&r3f, 0, sizeof(r3f));
     memset(&r3d_stats, 0, sizeof(r3d_stats));
 }
@@ -865,13 +822,7 @@ static const uint8_t *vtex_src[VTEX_SLOTS];
  * VRAM slots and their ordering unchanged. */
 #define ETEX_SLOTS 2
 #define ETEX_MIN_PIXELS 1024
-/* A retained world image and the secondary texture copies never coexist. */
-enum { STILL_W = 120, STILL_H = 80 };
-static EWRAM_BSS union {
-    uint8_t textures[ETEX_SLOTS][VTEX_SIZE];
-    uint16_t image[STILL_H][STILL_W / 2];
-} tex_store __attribute__((aligned(4)));
-#define etex_pixels tex_store.textures
+static EWRAM_BSS uint8_t etex_pixels[ETEX_SLOTS][VTEX_SIZE] __attribute__((aligned(4)));
 static const uint8_t *etex_src[ETEX_SLOTS];
 static uint8_t etex_last[ETEX_SLOTS];
 
@@ -985,157 +936,23 @@ static void vtex_update(uint16_t current_time)
     /* Both caches now see the same animation phase as lazy lookups.
      * The primary scan already saw every 1,024-pixel candidate. If
      * all of them landed in VRAM, no EWRAM nomination can carry over. */
-    if (secondary && !still_valid) etex_update();
+    if (secondary) etex_update();
     else etex_last[0] = etex_last[1] = 0;
     memset(r3d_texpix, 0, sizeof(r3d_texpix));
 }
 
-/* Retain only world pixels for a stationary half-resolution view. The
- * renderer still collects and draws the current sprites, shadows and HUD.
- * DDA steps are monotone on both axes, so the camera cell and every ray's
- * final cell bound the doors and lifts the world pass could read; any other
- * change to a live cell drops the picture (gba_map_changed). */
-enum { STILL_MOVERS = 48 };
-typedef struct StillPose {
-    const DoomoMap *map;
-    const DoomoMapDef *def;
-    int32_t x, y, z, angle, horizon, proj, maxd, amb, far, pair, width, height;
-    uint32_t palette;
-} StillPose;
-static StillPose last_pose;
-static struct {
-    uint8_t retry;
-    struct { uint8_t x, y; int16_t floor, ceil; } mover[STILL_MOVERS];
-    int movers;
-    const uint8_t *tex[R3D_MAXTEX], *sky;
-    uint16_t texels[R3D_MAXTEX], cp_over;
-    uint8_t clips[STILL_W / 2];
-} still;
-
-/* The bot can borrow the clip lists between any two draws. */
-void r3d_drop_columns(void)
+static __attribute__((noinline)) void mark_cover(void)
 {
-    still_valid = 0;
-}
-
-static int still_capture_movers(const RayStart *start)
-{
-    const DoomoMap *m = r3f.map;
-    int x0 = start->px >> 16, x1 = x0, y0 = start->py >> 16, y1 = y0;
-    int col, x, y, i;
-    for (col = 0; col < r3f.ncol; ++col) {
-        int idx = r3d_ray_end[col];
-        if ((unsigned)idx >= (unsigned)(m->w * m->h)) return 0;
-        y = idx / m->w;
-        x = idx - y * m->w;
-        if (x < x0) x0 = x;
-        if (y < y0) y0 = y;
-        if (x > x1) x1 = x;
-        if (y > y1) y1 = y;
-    }
-    still.movers = 0;
-    if (dyn_cells > DYN_CELLS) return 0;
-    for (i = 0; i < dyn_cells; ++i) {
-        y = dyn_cell[i] / m->w;
-        x = dyn_cell[i] - y * m->w;
-        if (x < x0 || x > x1 || y < y0 || y > y1) continue;
-        if (still.movers == STILL_MOVERS) return 0;
-        still.mover[still.movers].x = (uint8_t)x;
-        still.mover[still.movers].y = (uint8_t)y;
-        still.mover[still.movers].floor = (int16_t)map_floor_z(m, x, y);
-        still.mover[still.movers].ceil = (int16_t)map_ceil_z(m, x, y);
-        ++still.movers;
-    }
-    return 1;
-}
-
-/* A mover's effective heights: they change by several world units before
- * its raw cell's eight-unit height step does. */
-static int still_movers_match(void)
-{
-    const DoomoMap *m = r3f.map;
-    int i;
-    for (i = 0; i < still.movers; ++i) {
-        int x = still.mover[i].x, y = still.mover[i].y;
-        if (still.mover[i].floor != map_floor_z(m, x, y) ||
-            still.mover[i].ceil != map_ceil_z(m, x, y)) return 0;
-    }
-    return 1;
-}
-
-/* Check the immutable source bytes actually copied into each slot,
- * not the address of its shared VRAM/EWRAM destination. Both caches
- * resolve the same view time as a fresh lazy lookup. */
-static const uint8_t *still_texture_source(int id)
-{
-    const uint8_t *pixels = r3d_texc[id];
-    int slot;
-    if (!pixels) return view_texture_pixels(id);
-    for (slot = 0; slot < VTEX_SLOTS; ++slot)
-        if (pixels == VTEX_BASE + slot * VTEX_SIZE) return vtex_src[slot];
-    for (slot = 0; slot < ETEX_SLOTS; ++slot)
-        if (pixels == etex_pixels[slot]) return etex_src[slot];
-    return pixels;
-}
-
-static int still_textures(int record)
-{
-    int i;
-    /* A ROM pointer identifies immutable image bytes, including the
-     * current frame of each animation. RAM / cartridge scratch can mutate
-     * in place and must take the normal ray pass. */
-    if ((uintptr_t)r3f.sky < 0x08000000u || (uintptr_t)r3f.sky >= 0x0a000000u) return 0;
-    if (record) still.sky = r3f.sky;
-    else if (still.sky != r3f.sky) return 0;
-    for (i = 0; i < R3D_MAXTEX; ++i) {
-        if (record ? r3d_texpix[i] : still.texels[i]) {
-            const uint8_t *src = still_texture_source(i);
-            if ((uintptr_t)src < 0x08000000u || (uintptr_t)src >= 0x0a000000u) return 0;
-            if (record) still.tex[i] = src;
-            else if (still.tex[i] != src) return 0;
+    const unsigned page = r3f.dst < (uint16_t *)0x0600A000 ? 32u : 64u;     /* bits 5/6: the page has marks */
+    int c, y;
+    gba_r3d_floor_status &= (uint8_t)~page;
+    if (!r3f.cover) return;
+    gba_r3d_floor_status |= (uint8_t)page;
+    for (c = 0; c < SCREEN_W / 4; c++)
+        for (y = r3f.cover[c][0]; y < r3f.cover[c][1]; y++) {
+            uint16_t *p = r3f.dst + y * (SCREEN_W / 2) + c * 2;
+            p[0] = p[1] = 0;
         }
-    }
-    return 1;
-}
-
-static void still_image(int record)
-{
-    uint16_t *v = r3f.dst;
-    int row;
-    for (row = 0; row < STILL_H; ++row, v += SCREEN_W / 2) {
-        uint16_t *saved = tex_store.image[row];
-        if (record) dma3_copy32(saved, v, STILL_W / 4);
-        else dma3_copy32(v, saved, STILL_W / 4);
-    }
-}
-
-static void draw_columns(const RayStart *start, int detail)
-{
-    StillPose pose = { r3f.map, r3f.map->def, r3f.ex, r3f.ey, r3f.ez,
-                       r3f.skyang, r3f.hor, r3f.proj, (int32_t)r3f.maxd,
-                       r3f.amb, (int32_t)FL.far, r3f.pair_wall, r3f.mw, r3f.mh, cm_sig };
-    int hold = start->idx >= 0 && detail == 1 && r3f.vw == STILL_W && r3f.vh == STILL_H &&
-               memcmp(&last_pose, &pose, sizeof(pose)) == 0;
-    last_pose = pose;
-    if (hold && still_valid && still_textures(0) && still_movers_match()) {
-        still_image(0);
-        memcpy(r3d_nclips, still.clips, sizeof(still.clips));
-        memcpy(r3d_texpix, still.texels, sizeof(still.texels));
-        r3f.cp_over = still.cp_over;
-        return;
-    }
-    still_valid = 0;
-    r3d_columns(start);
-    if (!hold) { still.retry = 0; return; }
-    if (still.retry) { --still.retry; return; }
-    if (still_textures(1) && still_capture_movers(start)) {
-        still_image(1);
-        memset(etex_src, 0, sizeof(etex_src));
-        memcpy(still.clips, r3d_nclips, sizeof(still.clips));
-        memcpy(still.texels, r3d_texpix, sizeof(still.texels));
-        still.cp_over = r3f.cp_over;
-        still_valid = 1;
-    }
 }
 
 /* Resolve the shared starting sector once in ROM. Door and lift cells
@@ -1152,16 +969,31 @@ static void setup_ray_start(RayStart *start)
     cell = &r3f.cells[cy * r3f.mw + cx];
     if (cell->flags & (CELL_DOOR | CELL_LIFT)) {
         start->floor = map_floor_z(r3f.map, cx, cy) * 16;
-        start->ceil = map_ceil_z(r3f.map, cx, cy) * 16;
+        start->sec.cz4 = map_ceil_z(r3f.map, cx, cy) * 16;
     } else {
         start->floor = cell->floor_h * 128;
-        start->ceil = cell->ceil_h * 128;
+        start->sec.cz4 = cell->ceil_h * 128;
     }
-    start->floor_tex = cell->floor_tex;
-    start->ceil_tex = cell->ceil_tex;
-    start->light = cell->light ? cell->light : r3f.amb;
+    start->sec.ftex = cell->floor_tex;
+    start->sec.ctex = cell->ceil_tex;
+    start->sec.light = cell->light ? cell->light : r3f.amb;
     start->sky = cell->ceil_tex == DOOMO_TEX_SKY;
     start->cls = (cell->wall || (cell->flags & (CELL_DOOR | CELL_LIFT))) ? 256u : r3d_look[start->idx];
+}
+
+/* The overlay arrives with the sharp pixel kernel (r3d_px.s). Swap the full
+ * one in for a full view, and the sharp one back from the group's ROM copy. */
+extern uint8_t r3d_px[], r3d_px_end[];
+extern const uint8_t r3d_px_full[], r3d_px_full_size[];
+static void use_kernel(int full)
+{
+    static uint8_t loaded;                    /* 1: the full kernel is in */
+    static uint32_t load;
+    if (load != iwram_ovl_loads()) { load = iwram_ovl_loads(); loaded = 0; }
+    if (full == loaded) return;
+    loaded = (uint8_t)full;
+    if (full) dma3_copy32(r3d_px, r3d_px_full, ((uint32_t)(uintptr_t)r3d_px_full_size + 3) / 4);
+    else iwram_ovl_3d_restore(r3d_px, (uint32_t)(r3d_px_end - r3d_px));
 }
 
 void plat_view3d(const DoomoView3D *v)
@@ -1217,31 +1049,29 @@ void plat_view3d(const DoomoView3D *v)
     if (vx + vw > SCREEN_W) vw = SCREEN_W - vx;
     if (vy + vh > SCREEN_H) vh = SCREEN_H - vy;
     if (vw < 8 || vh < 8) return;
+    r3f.cover = vx == 0 && vy == 0 && vw == SCREEN_W && vh == SCREEN_H ? v->cover : NULL;
     view_hold_drop();                         /* (S2-2) VRAM the copy lives in is the raycaster's again */
     r3d_last_x = (int16_t)vx; r3d_last_y = (int16_t)vy; r3d_last_w = (int16_t)vw; r3d_last_h = (int16_t)vh;
     r3d_last_frame = gba_frames;
-    /* Choose only supported visual tiers; the whole-screen floor is
-     * 120x80, and the UI stays at its original resolution. */
     {
         int full = vx == 0 && vy == 0 && vw == SCREEN_W && vh == SCREEN_H;
 #if !defined(ENGINE_TEST)
         int mode = opt_get(OPT_3D_FAST);
-        int half = !(vx & 3) && !(vw & 3) && !(vh & 1) && vw >= 32 && vh >= 32;
-        detail = r3d_quality_tier(q->detail, mode == OPT3D_BALANCED,
-                                  mode == OPT3D_SMOOTH, full, half);
-        if (detail == 5) { vw = 160; vh = 108; }
-        else if (detail == 1) { vw >>= 1; vh >>= 1; }
+        int half = !(vx & 3) && !(vw & 3) && vw >= 32 && vh >= 32;
+        detail = r3d_quality_tier(q->detail, mode == OPT3D_SMOOTH, half);
 #endif
-        if (full) gba_r3d_floor_status |= (uint8_t)r3d_quality_observation(vw, vh);
+        if (full) gba_r3d_floor_status |= (uint8_t)r3d_quality_observation(vw >> (detail + 1), vh);
     }
     gba_view3d_frame = (uint8_t)(detail + 1);
-    /* A promotion to full resolution must not collapse two wall
-     * samples into one. Preserve both texels at every Balanced and
-     * Max tier, and keep Smooth's original low-cost sampling. */
-    r3f.pair_wall = bone || detail == 5 || opt_get(OPT_3D_FAST) != OPT3D_SMOOTH;
+    r3f.pair_wall = 1;                        /* two wall texels to a ray, whatever its width */
     {
         int fov = opt_get(OPT_FOV);
-        if (vw != cache_vw || vh != cache_vh || fov != cache_fov) setup_viewport(vw, vh, fov);
+        if (vw != cache_vw || vh != cache_vh || fov != cache_fov || detail != r3f.sharp)
+            setup_viewport(vw, vh, fov, detail);
+    }
+    use_kernel(detail == 0);
+    if (detail) clear_planes(vh);
+    {
     }
     r3f.dst = gba_back + vy * (SCREEN_W / 2) + (vx >> 1);
 
@@ -1332,7 +1162,7 @@ void plat_view3d(const DoomoView3D *v)
     r3f.sky = bone && m->sky == SKY_HELL ? bone_sky_pixels : sky_pixels(m->sky, v->time);
 #ifdef R3D_STRIP_SKY
     r3d_projected_sky = NULL;
-    if (vh == 80 && r3f.sky) {
+    if (vh == SCREEN_H && r3f.sky) {
         if (r3f.sky == bone_sky_pixels) r3d_projected_sky = gba_bone_sky_strip;
         else {
             /* sky_pixels returns the start of a compiled 256 x 96 frame. */
@@ -1346,14 +1176,14 @@ void plat_view3d(const DoomoView3D *v)
     r3f.frame = ++frame_no;
     r3f.cp_over = 0;
 
-    /* On half resolution, distant paving collapses to a few rows.
-     * Use its average colour beyond twelve cells to avoid shimmer.
-     * The ray and sprite horizons are unchanged. */
+    /* A sharp ray is four pixels wide: distant paving is a few rows of
+     * noise there. Use its average colour beyond twelve cells. The ray
+     * and sprite horizons are unchanged. */
     FL.far = (detail == 1 && (street || (bone && opt_get(OPT_3D_FAST) == OPT3D_BALANCED))
               ? 768u : 1400u) << 8;
     setup_ray_start(&start);
     gba_flip_race(vy + vh);                   /* the view's rows: the page may still be on screen (main.c) */
-    draw_columns(&start, detail);
+    r3d_columns(&start);
     t1 = gba_work_now();
     t2 = t1;
     r3d_stats.occluded_sprites = 0;
@@ -1375,6 +1205,7 @@ void plat_view3d(const DoomoView3D *v)
         v = &resolved;
     }
     draw_sprites(v, bone || street, opaque_bins, far);
+    if (gba_r3d_floor_status & 128u) mark_cover();
     if (v->tint > TINT_NONE && v->tint < TINT_COUNT && v->tint_level > 0) {
         /* Unlike the old 4x4 per-pixel ordered dither, a subtle palette
          * lerp never paints isolated red/purple dots over stonework when
@@ -1390,14 +1221,7 @@ void plat_view3d(const DoomoView3D *v)
         if (strength > 3) strength = 3;
         plat_post_blend(colors[v->tint], strength);
     }
-    gba_flip_settle();                        /* the doubled view and the HUD need the whole page */
-    if (detail == 5) {
-        uint32_t u0 = gba_work_now();
-        r3d_up3x2(r3f.dst);
-        up3x2_cost = gba_work_now() - u0;
-    } else if (detail == 1) {
-        r3d_up2(r3f.dst, vw >> 1, vh);
-    }
+    gba_flip_settle();                        /* the HUD needs the whole page */
     t3 = gba_work_now();
 
     q->cost[detail] = t3 - t0 - collect_cycles;      /* renderer cost, excluding core actor work */

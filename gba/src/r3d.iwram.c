@@ -30,13 +30,12 @@
 #include "doomo/palette.h"
 
 R3DFrame r3f;
-const uint8_t *r3d_cmrow[16];
-int32_t  r3d_rowk_buf[R3D_KROWS + 8];
+const uint8_t *r3d_cmrow_buf[32];
+int32_t  r3d_rowk_buf[R3D_KROWS + 16];
 uint8_t  r3d_fade[R3D_FADE_N];
 EWRAM_BSS int32_t r3d_colt[R3D_MAXCOLS];
 EWRAM_BSS int16_t r3d_colang[R3D_MAXCOLS];
-const uint8_t *r3d_texc[R3D_MAXTEX];
-uint16_t r3d_texpix[R3D_MAXTEX];
+R3DTexTables r3d_tex;
 
 int64_t r3d_smull(int32_t a, int32_t b)
 {
@@ -53,10 +52,6 @@ int32_t r3d_dot16(int32_t ax, int32_t bx, int32_t ay, int32_t by)
     int64_t sum = (int64_t)ax * bx + (int64_t)ay * by;
     return (int32_t)(sum >> 16);
 }
-uint8_t  r3d_avgc[R3D_MAXTEX];
-
-/* End cell of each ray bounds the part of the live map used by a still view. */
-EWRAM_BSS int16_t r3d_ray_end[R3D_MAXCOLS];
 
 uint8_t  r3d_nclips[R3D_MAXCOLS];
 
@@ -81,7 +76,7 @@ static inline int rowof(int32_t z4, int32_t k8)
 static void fill_col(uint16_t *p, int y0, int y1, uint32_t c)
 {
     if (y1 <= y0) return;
-    r3d_fill_loop(p + y0 * LINE, y1 - y0, c | (c << 8), LINE * 2);
+    r3d_fill_loop(p + y0 * LINE, y1 - y0, c * 0x01010101u);
 }
 
 /* sky background: rows [y0, y1) of column c. As in the reference
@@ -104,7 +99,7 @@ void r3d_draw_sky(uint16_t *p, int c, int y0, int y1)
     if (r < ya) {
         int n = (ya < y1 ? ya : y1) - r;
         uint32_t c0 = col[0];
-        r3d_fill_loop(p, n, c0 | (c0 << 8), LINE * 2);
+        r3d_fill_loop(p, n, c0 * 0x01010101u);
         p += n * LINE;
         r += n;
     }
@@ -126,7 +121,7 @@ void r3d_draw_sky(uint16_t *p, int c, int y0, int y1)
     }
     if (r < y1) {
         uint32_t c0 = col[95 << 8];
-        r3d_fill_loop(p, y1 - r, c0 | (c0 << 8), LINE * 2);
+        r3d_fill_loop(p, y1 - r, c0 * 0x01010101u);
     }
 }
 
@@ -138,53 +133,15 @@ static void ray_end(uint16_t *p, int c, int y0, int y1, R3DRows cm, int sky)
     else {
         uint32_t k = PAL_RAMP(RAMP_STONE, 0);
         k = cm[15][k];
-        r3d_fill_loop(p + y0 * LINE, y1 - y0, k | (k << 8), LINE * 2);
+        r3d_fill_loop(p + y0 * LINE, y1 - y0, k * 0x01010101u);
     }
 }
 
 /* ------------------------------------------------------------------------ */
 /* floors and ceilings: cast down the column                                 */
 
-/* per-column template for r3d_flat_loop(): frame / column constants are
- * filled once per column, flat() only sets what changes per run */
 R3DFlat FL;
-
-/* rows [y0, y1) of a horizontal surface at height z4 (1/16 units).
- * rdx/rdy: the column's ray (FL.u0/v0/fade/far are preset per frame,
- * FL.cm per column). */
-static void __attribute__((noinline, optimize("Os"))) flat(uint16_t *col, int32_t rdx, int32_t rdy,
-                 int32_t z4, int tex, int light, int y0, int y1)
-{
-    R3DFlat *const fl = &FL;
-    int32_t hd4 = r3f.ez4 - z4;
-    int m0;
-    uint32_t a;
-    if (y1 <= y0 || hd4 == 0) return;
-    r3f.dbg_flatpx += (uint32_t)(y1 - y0);
-    if (hd4 > 0) {                              /* floor: below the eye */
-        m0 = y0 - r3f.hor;
-        fl->kdir = 4;
-    } else {                                    /* ceiling: above the eye */
-        m0 = r3f.hor - 1 - y0;
-        fl->kdir = -4;
-        hd4 = -hd4;
-    }
-    if (hd4 > 0x3FFF) hd4 = 0x3FFF;             /* 1024 units: no overflow */
-    if ((unsigned)m0 >= R3D_KROWS) m0 = m0 < 0 ? 0 : R3D_KROWS - 1;
-    fl->p = col + y0 * LINE;
-    fl->n = y1 - y0;
-    fl->kp = &r3d_rowk[m0];
-    fl->A = (rdx * hd4) >> 10;                  /* |rdx| < 2^17, hd4 < 2^14 */
-    fl->B = (rdy * hd4) >> 10;
-    tex = r3d_plane_ids[tex & (R3D_MAXTEX - 1)];
-    r3d_texpix[tex] += (uint16_t)(y1 - y0);
-    fl->tex = tex_get(tex);
-    fl->L = light;
-    fl->hd = (hd4 >> 4) + 1;
-    a = r3d_avgc[tex];
-    fl->avg = a ? a : r3d_texavg(tex);
-    r3d_flat_loop(fl);
-}
+R3DPlanes r3d_plane;
 
 /* ------------------------------------------------------------------------ */
 /* the column pass                                                           */
@@ -236,16 +193,16 @@ static inline void close_floor(ColState *s, int yf)
 {
     if (s->fz4 < r3f.ez4 && yf < s->ybot) {
         int tp = yf > s->ytop ? yf : s->ytop;
-        flat(s->col, s->rdx, s->rdy, s->fz4, s->ftex, s->light, tp, s->ybot);
+        r3d_boundary_flat(s->fz4, s->sec.ftex, s->sec.light, tp, s->ybot, s);
         s->ybot = tp;
     }
 }
 
 static inline void close_ceil(ColState *s, int yc)
 {
-    if (s->cz4 > r3f.ez4 && yc > s->ytop) {
+    if (s->sec.cz4 > r3f.ez4 && yc > s->ytop) {
         int bt = yc < s->ybot ? yc : s->ybot;
-        flat(s->col, s->rdx, s->rdy, s->cz4, s->ctex, s->light, s->ytop, bt);
+        r3d_boundary_flat(s->sec.cz4, s->sec.ctex, s->sec.light, s->ytop, bt, s);
         s->ytop = bt;
     }
 }
@@ -270,7 +227,7 @@ static ROM_COLD int solid_boundary(ColState *s, int res, uint32_t w0, uint32_t w
     int fh = (int8_t)(w0 >> 24), ch = (int8_t)(w1 & 0xFF);
     int32_t top4;
     close_floor(s, rowof(s->fz4, k8));
-    if (s->sky) {
+    if (s->wk.sky) {
         /* under the sky: as tall as its ceil_h, else 256 units */
         top4 = (res == 0 && ch > fh) ? (int32_t)ch << 7 : s->fz4 + (256 << 4);
         if (top4 > s->fz4) {
@@ -288,13 +245,13 @@ static ROM_COLD int solid_boundary(ColState *s, int res, uint32_t w0, uint32_t w
             /* walk across its roof */
             int nl = (w1 >> 8) & 0xFF;
             s->fz4 = top4;
-            s->ftex = ((w0 >> 8) & 0xFF) ? (int)((w0 >> 8) & 0xFF) : wtex;
-            s->light = nl ? nl : s->amb;
+            s->sec.ftex = ((w0 >> 8) & 0xFF) ? (int)((w0 >> 8) & 0xFF) : wtex;
+            s->sec.light = nl ? nl : s->amb;
             if (w1 & CW1_DYN) s->wk.cls = 256;      /* identical blocks walk fast */
         }
     } else {
         /* under a roof: a wall up to the ceiling closes the column */
-        close_ceil(s, rowof(s->cz4, k8));
+        close_ceil(s, rowof(s->sec.cz4, k8));
         if (s->ytop < s->ybot) face(s, s->ytop, s->ybot, wtex, lit, d16);
         s->ytop = s->ybot;
         done = 1;
@@ -308,6 +265,16 @@ static struct {
     int idx, floor4, ceil4;
 } mover_height;
 
+static ROM_COLD void mover_look_up(const ColState *s, uint32_t w1)
+{
+    int mx = s->stx > 0 ? r3f.mw - 1 - s->wk.cx : s->wk.cx;
+    int my = s->sty > 0 ? r3f.mh - 1 - s->wk.cy : s->wk.cy;
+    const DoomoCell *cl = &s->wk.cells[s->wk.idx];
+    mover_height.floor4 = (w1 & (CELL_LIFT << 16)) ? r3d_cell_floor(mx, my, cl) * 16 : (int32_t)cl->floor_h * 128;
+    mover_height.ceil4 = (w1 & (CELL_DOOR << 16)) ? r3d_cell_ceil(mx, my, cl) * 16 : (int32_t)cl->ceil_h * 128;
+    mover_height.idx = s->wk.idx;
+}
+
 /* One boundary where the next cell differs from the region (res 0) or
  * the map ends (res 1). Returns 1 when the column is finished. This is
  * the reference for r3d_column_asm() and also handles what the
@@ -315,10 +282,10 @@ static struct {
  * the sky). Semantics: core/native/README.md (plat_view3d). */
 static int __attribute__((noinline, optimize("Os"))) boundary(ColState *s, int res)
 {
-    const uint32_t d16 = s->wk.d << 6;
+    const uint32_t d16 = s->d << 6;
     const int32_t k8 = r3d_k8(d16);
     const int otop = s->ytop, obot = s->ybot;
-    const int lit = s->light - s->wk.side;      /* walls: y-sides darker */
+    const int lit = s->sec.light - s->wk.side;      /* walls: y-sides darker */
     uint32_t w0, w1;
     int done = 0;
     if (res == 0) { w0 = s->wk.w0; w1 = s->wk.w1; }
@@ -330,16 +297,7 @@ static int __attribute__((noinline, optimize("Os"))) boundary(ColState *s, int r
         int nl = (w1 >> 8) & 0xFF, nsky = nctex == DOOMO_TEX_SKY;
         if (!nl) nl = s->amb;
         if (w1 & CW1_DYN) {
-            if (mover_height.idx != s->wk.idx) {
-                int mx = s->stx > 0 ? r3f.mw - 1 - s->wk.cx : s->wk.cx;
-                int my = s->sty > 0 ? r3f.mh - 1 - s->wk.cy : s->wk.cy;
-                const DoomoCell *cl = &s->wk.cells[s->wk.idx];
-                mover_height.floor4 = (w1 & (CELL_LIFT << 16)) ?
-                    r3d_cell_floor(mx, my, cl) * 16 : (int32_t)cl->floor_h * 128;
-                mover_height.ceil4 = (w1 & (CELL_DOOR << 16)) ?
-                    r3d_cell_ceil(mx, my, cl) * 16 : (int32_t)cl->ceil_h * 128;
-                mover_height.idx = s->wk.idx;
-            }
+            if (mover_height.idx != s->wk.idx) mover_look_up(s, w1);
             nfz4 = mover_height.floor4;
             ncz4 = mover_height.ceil4;
             s->wk.cls = 256;
@@ -347,10 +305,10 @@ static int __attribute__((noinline, optimize("Os"))) boundary(ColState *s, int r
             nfz4 = ((int32_t)w0 >> 24) << 7;
             ncz4 = (int32_t)(int8_t)(w1 & 0xFF) << 7;
         }
-        if (nfz4 != s->fz4 || nftex != s->ftex || nl != s->light)
+        if (nfz4 != s->fz4 || nftex != s->sec.ftex || nl != s->sec.light)
             close_floor(s, rowof(s->fz4, k8));
-        if (!s->sky && (nsky || ncz4 != s->cz4 || nctex != s->ctex || nl != s->light))
-            close_ceil(s, rowof(s->cz4, k8));
+        if (!s->wk.sky && (nsky || ncz4 != s->sec.cz4 || nctex != s->sec.ctex || nl != s->sec.light))
+            close_ceil(s, rowof(s->sec.cz4, k8));
         /* lower step face: the next floor is higher (one level darker) */
         if (nfz4 > s->fz4 && s->ytop < s->ybot) {
             int yr = rowof(nfz4, k8), yf = rowof(s->fz4, k8);
@@ -360,7 +318,7 @@ static int __attribute__((noinline, optimize("Os"))) boundary(ColState *s, int r
             if (y0 < s->ybot) s->ybot = y0;
         }
         if (s->ytop < s->ybot) {
-            if (s->sky && !nsky) {
+            if (s->wk.sky && !nsky) {
                 /* a roofed cell seen from under the sky: sky above its
                  * roof, the lintel (or door) below. The roof is the
                  * tallest explicit top of its solid neighbours, else as
@@ -375,7 +333,7 @@ static int __attribute__((noinline, optimize("Os"))) boundary(ColState *s, int r
                     int y1 = yu < s->ybot ? yu : s->ybot;
                     if (s->ytop < y1) { face(s, s->ytop, y1, nctex, lit - 1, d16); s->ytop = y1; }
                 }
-            } else if (ncz4 < s->cz4 && !s->sky && !nsky) {
+            } else if (ncz4 < s->sec.cz4 && !s->wk.sky && !nsky) {
                 /* upper step face: the next ceiling is lower */
                 int yu = rowof(ncz4, k8);
                 int y1 = yu < s->ybot ? yu : s->ybot;
@@ -385,18 +343,18 @@ static int __attribute__((noinline, optimize("Os"))) boundary(ColState *s, int r
                 }
             }
         }
-        s->fz4 = nfz4; s->cz4 = ncz4;
-        s->ftex = nftex; s->ctex = nctex; s->light = nl;
+        s->fz4 = nfz4; s->sec.cz4 = ncz4;
+        s->sec.ftex = nftex; s->sec.ctex = nctex; s->sec.light = nl;
         /* a roofed region stays roofed until a sky cell is entered */
-        s->sky = nsky;
+        s->wk.sky = nsky;
     } else {
         done = solid_boundary(s, res, w0, w1, d16, k8, lit);
     }
     if (s->ytop != otop || s->ybot != obot) {
         uint32_t d8 = d16 >> 13;
         R3DClip *k;
-        if (s->ncp < R3D_MAXCP) k = &s->cps[s->ncp++];
-        else { k = &s->cps[R3D_MAXCP - 1]; r3f.cp_over++; }
+        if (s->cp < s->cpend) k = s->cp++;
+        else { k = s->cpend - 1; r3f.cp_over++; }
         k->d8 = (uint16_t)(d8 > 65535 ? 65535 : d8);
         k->top = (uint8_t)(s->ytop > 255 ? 255 : (s->ytop < 0 ? 0 : s->ytop));
         k->bot = (uint8_t)(s->ybot > 255 ? 255 : (s->ybot < 0 ? 0 : s->ybot));
@@ -404,7 +362,7 @@ static int __attribute__((noinline, optimize("Os"))) boundary(ColState *s, int r
     if (done || s->ytop >= s->ybot) return 1;
     /* early out under the sky: the open rows are all above anything
      * that can still come (the map's tallest top) */
-    if (s->sky && s->early_top4 != (int32_t)0x80000000 && s->ybot <= rowof(s->early_top4, k8))
+    if (s->wk.sky && s->early_top4 != (int32_t)0x80000000 && s->ybot <= rowof(s->early_top4, k8))
         return 1;
     return 0;
 }
@@ -438,38 +396,37 @@ static void update_directions(void)
     direction_key.ncol = r3f.ncol;
 }
 
-static void column(int c, const RayStart *start, ColState *s)
+static inline void column(int c, const RayStart *start, const RayDirection *dir, ColState *s)
 {
     R3DFrame *const f = &r3f;
-    const RayDirection *d = &directions[c];
-    const int32_t px = start->px, py = start->py;
-    const int w = f->mw, h = f->mh;
-    int mx = px >> 16, my = py >> 16;
-    int32_t rdx, rdy;
+    const RayDirection d = *dir;
+    const uint32_t fx = (uint32_t)start->px & 0xFFFF, fy = (uint32_t)start->py & 0xFFFF;
+    const int w = f->mw;
+    R3DClip *cps = r3d_clips[c];
 
     s->c = c;
-    s->col = f->dst + c;
     s->ytop = 0;
     s->ybot = f->vh;
-    s->ncp = 0;
-    s->cps = r3d_clips[c];
-    rdx = d->x;
-    rdy = d->y;
-    s->rdx = rdx;
-    s->rdy = rdy;
-    s->wk.ddx = d->ddx;
-    s->wk.ddy = d->ddy;
-    if (rdx < 0) { s->stx = -1; s->wk.sdx = mul16u((uint32_t)px & 0xFFFF, s->wk.ddx); s->wk.cx = mx; }
-    else { s->stx = 1; s->wk.sdx = mul16u(0x10000u - ((uint32_t)px & 0xFFFF), s->wk.ddx); s->wk.cx = w - 1 - mx; }
-    if (rdy < 0) { s->sty = -1; s->wk.sdy = mul16u((uint32_t)py & 0xFFFF, s->wk.ddy); s->wk.cy = my; }
-    else { s->sty = 1; s->wk.sdy = mul16u(0x10000u - ((uint32_t)py & 0xFFFF), s->wk.ddy); s->wk.cy = h - 1 - my; }
+    if (f->cover) {
+        const uint8_t *k = f->cover[c >> (1 - f->sharp)];
+        s->cover0 = k[0];
+        s->cover1 = k[1];
+    }
+    s->cp = cps;
+    s->cpend = cps + R3D_MAXCP;
+    s->rdx = d.x;
+    s->rdy = d.y;
+    s->wk.ddx = d.ddx;
+    s->wk.ddy = d.ddy;
+    if (d.x < 0) { s->stx = s->wk.ix = -1; s->wk.sdx = mul16u(fx, d.ddx); s->wk.cx = start->px >> 16; }
+    else { s->stx = s->wk.ix = 1; s->wk.sdx = mul16u(0x10000u - fx, d.ddx); s->wk.cx = w - 1 - (start->px >> 16); }
+    if (d.y < 0) { s->sty = -1; s->wk.iy = -w; s->wk.sdy = mul16u(fy, d.ddy); s->wk.cy = start->py >> 16; }
+    else { s->sty = 1; s->wk.iy = w; s->wk.sdy = mul16u(0x10000u - fy, d.ddy); s->wk.cy = f->mh - 1 - (start->py >> 16); }
     s->wk.idx = start->idx;
-    s->wk.ix = s->stx;
-    s->wk.iy = s->sty * w;
     s->wk.cls = start->cls;
-    s->fz4 = start->floor; s->cz4 = start->ceil;
-    s->ftex = start->floor_tex; s->ctex = start->ceil_tex;
-    s->light = start->light; s->sky = start->sky;
+    s->fz4 = start->floor;
+    s->sec = start->sec;
+    s->wk.sky = start->sky;
 
     for (;;) {
         int r = r3d_column_asm(s);
@@ -477,16 +434,57 @@ static void column(int c, const RayStart *start, ColState *s)
         if (r == 2) {
             /* far end: floor and ceiling run to the horizon */
             close_floor(s, f->hor);
-            if (!s->sky) close_ceil(s, f->hor);
+            if (!s->wk.sky) close_ceil(s, f->hor);
             break;
         }
         f->dbg_steps++;
         if (boundary(s, r - 3)) break;
     }
     /* whatever is still open shows the sky, or dark fog indoors */
-    ray_end(s->col, c, s->ytop, s->ybot, s->cm, s->sky);
-    r3d_nclips[c] = (uint8_t)s->ncp;
-    r3d_ray_end[c] = (int16_t)s->wk.idx;
+    if (s->ytop < s->ybot) ray_end(s->col, c, s->ytop, s->ybot, s->cm, s->wk.sky);
+    r3d_nclips[c] = (uint8_t)(s->cp - cps);
+}
+
+/* the eye is off the map: fog */
+static ROM_COLD void outside(void)
+{
+    int c;
+    for (c = 0; c < r3f.ncol; c++) {
+        fill_col(r3f.dst + (c << r3f.sharp), 0, r3f.vh, r3d_cmrow[15][1]);
+        r3d_nclips[c] = 0;
+    }
+}
+
+/* What every ray of the frame shares: once a frame, so it can run from ROM. */
+static ROM_COLD void frame_constants(ColState *s)
+{
+    R3DFrame *const f = &r3f;
+    /* per-frame constants of the column state (read-only in the pass) */
+    s->ez4 = f->ez4;
+    s->hor12r = f->hor12 + 0x800;
+    s->proj = f->proj;
+    s->early_top4 = f->maxtop4 > f->ez4 ? f->maxtop4 : (int32_t)0x80000000;
+    s->ex = f->ex;
+    s->ey = f->ey;
+    s->hor = f->hor;
+    s->invproj = f->invproj;
+    s->ez = f->ez;
+    s->amb = f->amb;
+    s->face_style = (unsigned)(world_key_strength(f->amb) << 8) | f->pair_wall | (unsigned)f->sharp << 1;
+    s->wk.cells = f->cells;
+    s->wk.look = r3d_look;
+    s->limit = r3d_look_limit;
+    s->wk.maxd = f->maxd;
+    s->u0 = (uint32_t)f->ex << 10;
+    s->v0 = (uint32_t)f->ey << 10;
+    s->rows = r3d_cmrow;
+    s->recip = gba_recip8;
+    s->cover0 = s->cover1 = 255;
+    s->planes = (uint32_t *)R3D_PLANE_TABLE + 128;
+    FL.fade = r3d_fade;
+    FL.latx = f->rxpp >> 16;
+    FL.laty = f->rypp >> 16;
+    s->cm = FL.cm = r3d_cmrow;
 }
 
 void r3d_columns(const RayStart *start)
@@ -501,10 +499,7 @@ void r3d_columns(const RayStart *start)
     mover_height.idx = -1;
     f->dbg_steps = f->dbg_facepx = f->dbg_skypx = f->dbg_flatpx = 0;
     if (start->idx < 0) {
-        for (c = 0; c < n; c++) {
-            fill_col(f->dst + c, 0, f->vh, r3d_cmrow[15][1]);
-            r3d_nclips[c] = 0;
-        }
+        outside();
         return;
     }
     /* rx/ry are the perpendicular of fx/fy. Both viewport code paths
@@ -512,35 +507,21 @@ void r3d_columns(const RayStart *start)
     if (direction_key.fx != f->fx || direction_key.fy != f->fy ||
         direction_key.proj != f->proj || direction_key.ncol != n)
         update_directions();
-    /* per-frame constants of the column state (read-only in the pass) */
-    s->ez4 = f->ez4;
-    s->hor12r = f->hor12 + 0x800;
-    s->proj = f->proj;
-    s->early_top4 = f->maxtop4 > f->ez4 ? f->maxtop4 : (int32_t)0x80000000;
-    s->ex = f->ex;
-    s->ey = f->ey;
-    s->hor = f->hor;
-    s->invproj = f->invproj;
-    s->ez = f->ez;
-    s->amb = f->amb;
-    s->face_style = (unsigned)(world_key_strength(f->amb) << 8) | f->pair_wall;
-    s->wk.cells = f->cells;
-    s->wk.look = r3d_look;
-    s->limit = r3d_look_limit;
-    s->wk.maxd = f->maxd;
-    FL.u0 = (uint32_t)f->ex << 10;
-    FL.v0 = (uint32_t)f->ey << 10;
-    FL.fade = r3d_fade;
-    s->cm = FL.cm = r3d_cmrow;
-    for (c = 0; c < n; c++) column(c, start, s);
+    frame_constants(s);
+    s->col = f->dst;
+    for (c = 0; c < n; c++) {
+        column(c, start, &directions[c], s);
+        s->col += 1 << f->sharp;
+    }
 }
 
 /* ------------------------------------------------------------------------ */
 /* sprites                                                                    */
 
 /* Resolve two sprite samples per geometry ray. They share the wall
- * checkpoint, but each lane has its own silhouette and transparency. */
-static void __attribute__((optimize("Os"), noinline)) draw_sprite_pairs(const R3DSprite *s, int r0, int r1, int32_t vr0)
+ * checkpoint, but each lane has its own silhouette and transparency.
+ * Full views only, so the set-up stays in ROM. */
+static ROM_COLD void draw_sprite_pairs(const R3DSprite *s, int r0, int r1, int32_t vr0)
 {
     const DoomoImage *img = s->img;
     const int iw = img->w;
@@ -548,7 +529,7 @@ static void __attribute__((optimize("Os"), noinline)) draw_sprite_pairs(const R3
     const uint32_t depth8 = (uint32_t)s->depth16 >> 13;
     const int32_t x0 = s->x0_12, x1 = x0 + s->w12;
     int c = DOOMO_MAX(0, (x0 + 0x7FF) >> 13);
-    int end = DOOMO_MIN(r3f.ncol, (x1 + 0x17FF) >> 13);
+    int end = DOOMO_MIN(r3f.halfw, (x1 + 0x17FF) >> 13);
     int32_t left = (c << 13) + 0x800;
     uint32_t step = s->step16;
     uint32_t u = r3d_sprite_u16(left - x0, step);
@@ -573,7 +554,7 @@ static void __attribute__((optimize("Os"), noinline)) draw_sprite_pairs(const R3
             if (u0 >= 0)
                 r3d_sprite_loop((uint16_t *)dst, to - from, img->pix + u0, v, step, cm, SCREEN_W, iw);
         } else if (u0 >= 0 && u1 >= 0) {
-            r3d_sprite_pair_loop((uint16_t *)dst, to - from, img->pix + u0, v, step, cm, iw, u1 - u0);
+            r3d_sprite_two((uint16_t *)dst, to - from, img->pix + u0, v, step, cm, iw, u1 - u0);
         } else {
             for (; from < to; from++, dst += SCREEN_W / 2, v += step) {
                 const uint8_t *row = img->pix + (v >> 16) * iw;
@@ -607,7 +588,7 @@ void r3d_render_sprite(const R3DSprite *s, int r0, int r1, int32_t vr0)
     int cend = (x1 >> 13) + (((uint32_t)x1 & 0x1FFFu) > 0x1000u);
     int c;
     if (c0 < 0) c0 = 0;
-    if (cend > f->ncol) cend = f->ncol;
+    if (cend > f->halfw) cend = f->halfw;
     if (cend < 0) cend = 0;
 
     /* drop shadow: a darkened ellipse on the floor under the feet */
@@ -619,7 +600,7 @@ void r3d_render_sprite(const R3DSprite *s, int r0, int r1, int32_t vr0)
         const uint8_t *dk = r3d_cmrow[8];
         int cs = (cx12 - hw12 - 0x1000 + 0x1FFF) >> 13, ce = (cx12 + hw12 - 0x1000) >> 13;
         if (cs < 0) cs = 0;
-        if (ce >= f->ncol) ce = f->ncol - 1;
+        if (ce >= f->halfw) ce = f->halfw - 1;
         if (hw12 > 0 && !r3d_shadow_offscreen(sy, hh, f->vh)) {
             /* The old ellipse used r=floor(256*abs(dx)/hw12), then
              * q=256-floor(r*r/256), and chose four bands by q>192,
@@ -670,20 +651,37 @@ void r3d_render_sprite(const R3DSprite *s, int r0, int r1, int32_t vr0)
         uint32_t u16 = s->u16_start;
         const uint32_t du16 = dv << 1;
         const uint8_t *cm = r3d_cmrow[s->level];
+        const int wide = f->sharp && !s->trans;
         for (c = c0; c < cend; c++, u16 += du16) {
-            int u, top, bot, ya, yb;
+            int u, top, bot, ya, yb, two = wide & ~c & (c + 1 < cend);
             uint32_t v;
             uint16_t *p;
             r3d_clip_at(c, d8, &top, &bot);
             ya = r0 > top ? r0 : top;
             yb = r1 < bot ? r1 : bot;
-            if (ya >= yb) continue;
+            if (ya >= yb) {
+                /* the other column of this ray has the same rows */
+                if (two) { c++; u16 += du16; }
+                continue;
+            }
             /* Only resolve a texel coordinate for columns that can
              * actually draw. The UV accumulator still advances for
              * every column, including occluded ones. */
             u = (int32_t)u16 >> 16;
             if (u >= iw) u = iw - 1;
             if (u < 0) u = 0;
+            if (two) {
+                int u1;
+                c++;
+                u16 += du16;
+                u1 = (int32_t)u16 >> 16;
+                if (u1 >= iw) u1 = iw - 1;
+                if (u1 < 0) u1 = 0;
+                if (s->flags & BB_FLIPX) { u = iw - 1 - u; u1 = iw - 1 - u1; }
+                r3d_sprite_two(f->dst + ya * LINE + c - 1, yb - ya, pix + u,
+                                (uint32_t)(vr0 + (ya - r0) * (int32_t)dv), dv, cm, iw, u1 - u);
+                continue;
+            }
             if (s->flags & BB_FLIPX) u = iw - 1 - u;
             if (s->trans) {
                 /* Screen-locked half coverage. Flipping the pattern on

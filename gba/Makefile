@@ -768,17 +768,17 @@ test-ow-tile-lighting: $(OW_TILE_LIGHT_TEST)
 	$(OW_TILE_LIGHT_TEST) "$(OW_TILE_LIGHT_BASE)" "$(OW_TILE_LIGHT_BASE_NM)" \
 	    $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm
 
-# Actual ARM floor/ceiling spans, including signed coefficients and wrapped
-# texture coordinates. A same-ROM run checks pixels/ABI; the optional
-# baseline mode also measures, but never substitutes for ordinary play FPS.
+# Actual ARM floors and ceilings of both pixel kernels, whole frames of runs,
+# and how far a sample may lie from the exact perspective. A same-ROM run
+# checks pixels/ABI; a baseline ROM adds cycles, never a substitute for play FPS.
 R3D_FLAT_BASE ?= $(BUILD)/doomogachi.gba
 R3D_FLAT_BASE_NM ?= $(basename $(R3D_FLAT_BASE)).nm
 R3D_FLAT_TEST_FLAGS ?=
 R3D_FLAT_TEST := $(BUILD)/test_r3d_flat
 .PHONY: test-r3d-flat
-$(R3D_FLAT_TEST): $(GBA)/harness/test_r3d_flat.c
+$(R3D_FLAT_TEST): $(GBA)/harness/test_r3d_flat.c $(GBA)/harness/test_r3d.h
 	@mkdir -p $(dir $@)
-	$(HOSTCC) -std=gnu99 -O2 -Wall -Wextra -Werror -o $@ $< -lmgba
+	$(HOSTCC) -std=gnu99 -O2 -Wall -Wextra -Werror -o $@ $< -lmgba -lm
 
 test-r3d-flat: $(R3D_FLAT_TEST)
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0 HOOF_SLICE=0 \
@@ -787,14 +787,14 @@ test-r3d-flat: $(R3D_FLAT_TEST)
 	$(R3D_FLAT_TEST) "$(R3D_FLAT_BASE)" "$(R3D_FLAT_BASE_NM)" \
 	    $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm $(R3D_FLAT_TEST_FLAGS)
 
-# Actual ARM wall spans: independent shared/split-lane texels on both
+# Actual ARM wall spans, rays and sprite pairs of both pixel kernels, on both
 # framebuffer pages, including magnification boundaries and ABI guards.
 R3D_FACES_BASE ?= $(BUILD)/doomogachi.gba
 R3D_FACES_BASE_NM ?= $(basename $(R3D_FACES_BASE)).nm
 R3D_FACES_TEST_FLAGS ?=
 R3D_FACES_TEST := $(BUILD)/test_r3d_faces
 .PHONY: test-r3d-faces
-$(R3D_FACES_TEST): $(GBA)/harness/test_r3d_faces.c
+$(R3D_FACES_TEST): $(GBA)/harness/test_r3d_faces.c $(GBA)/harness/test_r3d.h
 	@mkdir -p $(dir $@)
 	$(HOSTCC) -std=gnu99 -O2 -Wall -Wextra -Werror -o $@ $< -lmgba
 
@@ -841,7 +841,7 @@ test-tips: harness
 # --- end CL4 ---
 
 # --- SP8: Options "Combat detail" in the Vape Cellar (the row, the 30 Hz
-# game speed in every mode, Smooth's doubled half-resolution view, fps
+# game speed in every mode, Smooth's undoubled view, fps
 # floors), docs/GBA.md "Combat detail" ---
 test-3d: harness
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0
@@ -1303,7 +1303,7 @@ test-3d-census: harness
 	    --nm $(BUILD)/doomogachi.nm --shots $(SHOTS)/3d_census --worklog --require-3d-floor --quiet > $(GBA3D_CENSUS_LOG) 2>&1 || { tail -n 65 $(GBA3D_CENSUS_LOG); exit 1; }
 	@$(PYTHON) $(ROOT)/tools/gba3d_census.py $(GBA3D_CENSUS_LOG) --csv $(BUILD)/gba3d_census.csv --require-worklog
 	@grep '^harness: render tiers census ' $(GBA3D_CENSUS_LOG)
-	@grep '^harness: full-screen 3D floor ' $(GBA3D_CENSUS_LOG)
+	@grep '^harness: full-screen 3D views all 240x160' $(GBA3D_CENSUS_LOG)
 
 .PHONY: test-3d-fighting
 test-3d-fighting: harness
@@ -1313,20 +1313,12 @@ test-3d-fighting: harness
 	    --nm $(BUILD)/doomogachi.nm --require-3d-floor --quiet > $(BUILD)/gba3d_fighting.log 2>&1 || { tail -n 30 $(BUILD)/gba3d_fighting.log; exit 1; }
 	@grep '^harness: fps fighting ' $(BUILD)/gba3d_fighting.log
 
-# Actual ARM half-resolution expansion. Both source lanes and all VRAM
-# outside the viewport are checked against an independent scalar oracle.
-R3D_UPSCALE_BASE ?= $(BUILD)/doomogachi.gba
-R3D_UPSCALE_BASE_NM ?= $(basename $(R3D_UPSCALE_BASE)).nm
-R3D_UPSCALE_TEST_FLAGS ?=
-R3D_UPSCALE_TEST := $(BUILD)/test_r3d_upscale
-.PHONY: test-r3d-upscale
-$(R3D_UPSCALE_TEST): $(GBA)/harness/test_r3d_upscale.c
-	@mkdir -p $(dir $@)
-	$(HOSTCC) -std=gnu99 -O2 -Wall -Wextra -Werror -o $@ $< -lmgba
-
-test-r3d-upscale: $(R3D_UPSCALE_TEST)
-	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0 HOOF_SLICE=0 \
-	    MATURE_PACK= PSLICE_DET=0 ROM=$(BUILD)/doomogachi.gba
+# The pixels the fight view leaves out under the display's panels: painted in
+# an unused colour, none may ever show (both cameras, every Breach and arena).
+.PHONY: test-hud-cover
+test-hud-cover: harness
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0
 	$(NM_SYMS)
-	$(R3D_UPSCALE_TEST) "$(R3D_UPSCALE_BASE)" "$(R3D_UPSCALE_BASE_NM)" \
-	    $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm $(R3D_UPSCALE_TEST_FLAGS)
+	@$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/3d_fighting.txt --no-fps-gates \
+	    --nm $(BUILD)/doomogachi.nm --check-cover --quiet > $(BUILD)/hud_cover.log 2>&1 || { tail -n 12 $(BUILD)/hud_cover.log; exit 1; }
+	@grep '^harness: hidden pixels' $(BUILD)/hud_cover.log

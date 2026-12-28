@@ -114,7 +114,7 @@ SECTIONS
             *r3d.iwram.o(.text .text.* .rodata .rodata.*)
             /* IWRAM_3D_CODE: what other files run inside a 3D view (dropped where nothing calls it) */
             *(.iwram_3x .iwram_3x.*)
-            /* KEEP (SP8): the engine-test ROM never calls r3d_up2 but
+            /* KEEP (SP8): the engine-test ROM never calls some of it but
              * keeps it, so its 3D group (the largest, the slot) is the
              * game ROM's and the 2D group's ow_obj.c tail below fits */
             KEEP(*(.iwram_3d .iwram_3d.*))
@@ -241,6 +241,8 @@ ASSERT((__iwram_ovl_3d_size == 0 || ADDR(.ovl_3d) == __iwram_ovl_start) &&
        (__iwram_ovl_2d_size == 0 || ADDR(.ovl_2d) == __iwram_ovl_start) &&
        ADDR(.ovl_ui) == __iwram_ovl_start && ADDR(.ovl_ow) == __iwram_ovl_start,
        "IWRAM overlay: groups disagree on DMA destination")
+ASSERT(r3d_px_full_size <= r3d_px_end - r3d_px,
+       "IWRAM overlay: the full level's pixel kernel outgrew the sharp one's place (r3d_px.s)")
 /* the slot holds the largest group (the stack check above sees it) */
 ASSERT(__iwram_ovl_end - __iwram_ovl_start >= __iwram_ovl_3d_size &&
        __iwram_ovl_end - __iwram_ovl_start >= __iwram_ovl_2d_size &&

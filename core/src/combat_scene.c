@@ -418,6 +418,9 @@ static void combat_draw(void)
     }
     combat_build_view(&v);
     combat_view_detail(&v);
+#if defined(DOOMO_PLATFORM_GBA)
+    if (cs_state == CS_PLAY) combat_hud_cover(&v);
+#endif
     /* S2-2: still under cards and menus (the control card's dim folded into the held view) */
     shaded = combat_view_draw(&v, cs_state != CS_PLAY, combat_stats()->ticks, cs_state == CS_CARD ? 4 : -1) == 2;
     if (cs_state != CS_CARD) combat_draw_hud();   /* C10: the control card owns the screen */

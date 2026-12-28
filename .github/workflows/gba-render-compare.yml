@@ -59,10 +59,9 @@ jobs:
       - name: Compare actual ARM pixels and calling conventions
         run: |
           set -euo pipefail
-          make -C candidate/gba test-r3d-faces test-r3d-flat test-r3d-upscale \
+          make -C candidate/gba test-r3d-faces test-r3d-flat \
             R3D_FACES_BASE="$GITHUB_WORKSPACE/baseline/gba/build/doomogachi.gba" \
             R3D_FLAT_BASE="$GITHUB_WORKSPACE/baseline/gba/build/doomogachi.gba" \
-            R3D_UPSCALE_BASE="$GITHUB_WORKSPACE/baseline/gba/build/doomogachi.gba" \
             2>&1 | tee evidence/arm-oracles.log
       - name: Check engine DDA coverage and both memory ledgers
         run: |

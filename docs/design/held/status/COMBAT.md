@@ -1,5 +1,7 @@
 # Stream COMBAT: status
 
+On December 28 the GBA's 3D view went to 240x160 at every level, with nothing enlarged (owner: no pixelation). Moving views 27.3 fps, fighting views 27.8, a player's routes 27.8: 1 to 1.5 fps under the day before. Do not buy speed with resolution. **If you move or reshape a fight panel, run `make -C gba test-hud-cover`.** Next: the Sewers (21 to 26 fps), then the Graveyard and the arena in third person. See `docs/GBA.md`, "Sharp fights (2026-12-28)".
+
 Later on December 27, a second round: moving views 28.7, fighting views 29.4, a player's routes 28.6, the autopilot's real fights 22.0. More fight code runs from IWRAM (`IWRAM_3D_CODE`) and resting monsters skip their repeated thinking (`demon_rests` in `actor.c`). **If you change `demon_think`, run the core tests**: they compare the skip with the full thinking. See `docs/GBA.md`, "Faster fights, second round".
 
 On December 27 the 24 moving GBA views average 28.3 drawn FPS in Balanced and the 24 fighting views 29.2. The autopilot's real fights average 20.9, up from 18.5; the slowest are Cloud Nine's start room (14.7) and the Factory's middle (15.1). Code that changes how a live map cell looks must call `MAP_CELLS_CHANGED` (`map.h`). See `docs/GBA.md`, "Faster fights (2026-12-27)".

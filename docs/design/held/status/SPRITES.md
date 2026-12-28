@@ -290,3 +290,7 @@ targets, walker) is already a stable insertion sort.
   group), GBA `gba.ld`, `iwram_ovl.h` (`IWRAM_3D_CODE`), `ow_sprite.iwram.c` and `ow_pix.s` (new, out of `ow.iwram.c` and
   `ow_loops.s`; call them only with the overworld group loaded, the dream house uses `ow_sprite_room` / `ow_out_room`), `Makefile`.
   GBA EWRAM: 3,600 bytes free. PS1: 75,360 bytes left.
+* 2026-12-28 (Claude, GBA.md "Sharp fights"): shared files: `platform.h` (`DoomoView3D.cover`, optional: other ports may ignore it),
+  `town.h` (comment), `combat_hud.c` (`combat_hud_cover`; the three fight panels stand on the GBA screen's bottom edge), `combat_scene.c`,
+  `arena.c`, `arena_modes.c`, `levels.c`, `levels_play.c`, GBA `r3d*`, `r3d_px.s` (new), `video_loops.s` (enlargers gone), `gba.ld`,
+  `iwram_ovl.c`, `Makefile`, both CI workflows. GBA EWRAM: 6,544 bytes free. PS1: 75,360 bytes left.

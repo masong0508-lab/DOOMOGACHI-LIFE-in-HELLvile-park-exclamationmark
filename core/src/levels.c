@@ -829,10 +829,16 @@ void lv_runtime_view(DoomoView3D *v)
 #endif
 }
 
+/* a boss's intro card is up: lv_runtime_hud() draws no fight display */
+int lv_runtime_letterbox(void)
+{
+    return lv_run.intro_t > 10 && lv_run.intro_boss != LB_NONE;
+}
+
 void lv_runtime_hud(void)
 {
     int saved = combat_s.boss, bar = lv_run.bar, i, hide = 0;
-    if (lv_run.intro_t > 10 && lv_run.intro_boss != LB_NONE) {
+    if (lv_runtime_letterbox()) {
         /* the letterboxed intro card is a cinematic moment: no HUD under it */
         lvd_boss_intro(lv_run.intro_boss, 80 - lv_run.intro_t);
         return;

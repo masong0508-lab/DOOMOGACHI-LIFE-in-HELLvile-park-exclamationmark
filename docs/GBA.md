@@ -1666,8 +1666,7 @@ orbiting preview every frame (15-19 fps).
 The core's `combat_view_draw(v, still, salt, shade)` (`core/src/combat_int.h`) hashes the view (camera, viewport,
 tint, texture clock, every billboard's position, image and flags) with the world's tick count and asks for a put
 whenever the scene says the world stands still; the HUD and the card are drawn over it on every frame as before.
-`gba/src/viewhold.c`: the raycaster draws 2-pixel columns (its planes and sprites too, and `r3d_up2` doubles the
-half-resolution view), so every halfword of the view holds one pixel twice: KEEP checks that (or keeps nothing) and
+`gba/src/viewhold.c`: the raycaster paints in pixel pairs (its planes and sprites too), so every halfword of the view holds one pixel twice: KEEP checks that (or keeps nothing) and
 packs one byte per halfword, 120 x 160 B, into VRAM a frame without a 3D view does not use: OBJ VRAM (the
 raycaster's texture cache, claimed as `OBJV_HOLD` so the raycaster refills it and `obj.c` keeps its OBJs off) and the
 two Mode 4 page gaps (the colormap rows, rebuilt). Any `plat_view3d`, `plat_overworld`, `plat_room` or
@@ -3908,12 +3907,55 @@ side. `make -C gba test` does not include the first two; run them after touching
 
 Next: the slow player views miss by 1 to 5 ms a frame, nearly all of it in drawing walls and floors.
 
+### Sharp fights (2026-12-28)
+
+The owner asked for faster walls and floors, and then: "I need the screen Fidelity so it doesn't look like pixelation". So the time
+the new wall and floor loops save went into the picture. **The 3D view is painted at 240x160 at every level. Nothing is enlarged.**
+Before, Balanced and Smooth mostly drew 120x80 or 160x108 and blew it up.
+
+There are two levels (`r3d_quality.h`):
+
+| level | rays | what one ray paints |
+|---|---|---|
+| sharp (Smooth, and Balanced under load) | 60 | four pixels: two wall samples a row, a floor sample for each 2x2 pixels, two sprite samples |
+| full | 120 | two pixels, a sample on every row |
+
+| mean drawn fps, emulator | before | now |
+|---|---|---|
+| 24 walking views (`test-3d-census`) | 28.7 | 27.3 |
+| 24 fighting views (`test-3d-fighting`) | 29.4 | 27.8 |
+| a player's four routes (`test-breach-player`) | 28.6 | 27.8 |
+
+**It is 1 to 1.5 fps slower on average**, for a picture with up to four times the pixels. The game itself keeps its 30 ticks a second.
+The slowest are the Sewers in third person (21.2 walking, 21.9 fighting) and in first person (22.7 walking). Not measured on real hardware.
+
+* **Pixel loops (`r3d_px.s`).** Both levels have the same set of loops at the same place in the IWRAM 3D group. The sharp set is linked
+  there. The full set sits in the ROM and is copied over it when the level changes (`use_kernel`, `r3d.c`). The linker checks the size.
+* **Floors.** Each floor height has a small record for every eight rows: the distance and the light. It is worked out once a frame and
+  shared by all rays (`R3D_PLANE_TABLE`). A sharp floor sample lies 0.65 pixels from the exact perspective on average, 1.42 at worst.
+  The texture step comes from those distances. Taken from two texture positions it turned around when a step passed half a texture.
+* **Slivers.** A strip of floor or ceiling under three rows that goes on at the same height in the next cell is not drawn on its own.
+* **Behind the fight display.** The view leaves out what the face, health and ammo panels hide (`DoomoView3D.cover`,
+  `combat_hud_cover`). For that the three panels stand on the bottom edge of the GBA screen, 2 to 4 pixels lower than before.
+  **If you move or reshape a fight panel, run `make -C gba test-hud-cover`**: it paints the hidden pixels in a colour nothing uses
+  and fails when one shows.
+* **Gone:** the enlargers (`r3d_up2` and the others), the 160x108 level, the still-picture path that redrew single columns, and
+  `test-r3d-upscale`.
+
+What stays blocky: right up against a wall or a big sprite, one pixel of the artwork covers many on the screen. That is the size of the
+textures, not of the view.
+
+Checks: `test-r3d-flat` and `test-r3d-faces` run the shipped loops of both levels against plain C models, pixel by pixel, and
+`test-r3d-flat` measures the distance from the exact perspective. The harness fails any 3D view that is not 240x160.
+
+Memory: 6,544 bytes of EWRAM free. Main stack 6,228 bytes (the limit is 6,144). The 3D group has 724 bytes left.
+
 ### Combat detail (SP8; G7's "3D: Faster / Better")
 
 > **Historical implementation notes:** the G-C1 governor description and
 > measurements below record the original SP8 design, not the latest
-> Balanced mode. For the current Bone resolution tiers, sightlines and
-> frame rates, see the status section at the top of this document.
+> Balanced mode. Since 2026-12-28 nothing is drawn at half resolution or
+> enlarged: see "Sharp fights" above.
 
 
 `OPT_3D_FAST` (`town.h`, option 63) is the Options row **"Combat

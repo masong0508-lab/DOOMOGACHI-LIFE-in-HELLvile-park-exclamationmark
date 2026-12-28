@@ -1,350 +1,371 @@
-/* Run the cartridge's ARM floor/ceiling span renderer in mGBA. Compare
- * every framebuffer byte with an independent fixed-point oracle, check
- * callee registers and stack guards, and optionally require a measured
- * improvement against a separate baseline cartridge.
+/* Run the cartridge's floors and ceilings (r3d_loops.s r3d_boundary_flat and
+ * both pixel kernels of r3d_px.s) in mGBA. Every byte of the page is compared
+ * with a scalar oracle, for whole frames of runs: planes seen for the first
+ * time and again, more planes than there are records, moving planes between
+ * two height steps, odd and even horizons, runs of every length that start on
+ * either row of a sample, average-colour blocks and rows under the display's
+ * panels. A second part measures how far any sharp sample lies from the exact
+ * perspective of its place.
  *
- * cc -std=gnu99 -O2 -Wall -Wextra test_r3d_flat.c -lmgba -o test_r3d_flat
- * test_r3d_flat BASE.gba BASE.nm NEW.gba NEW.nm [--require-faster|--require-faster-far]
- * Using the same ROM twice runs the pixel/ABI regression without a speed gate.
- */
-#include <mgba/core/core.h>
-#include <mgba/core/log.h>
-#include <mgba/core/timing.h>
-#include <mgba/internal/arm/arm.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+ * cc -std=gnu99 -O2 -Wall -Wextra test_r3d_flat.c -lmgba -lm -o test_r3d_flat
+ * test_r3d_flat BASE.gba BASE.nm NEW.gba NEW.nm [--require-faster]
+ * The same ROM twice runs the pixel checks without a speed comparison. */
+#include "test_r3d.h"
+#include <math.h>
 
-#define W 240
-#define H 160
-#define PAGE 0x06000000u
-#define RETURN_PC 0x03007b00u
-#define STACK 0x03007b00u
-#define STACK_LOW (STACK - 5632u)
-#define GUARD 32u
+#define TEX    0x06014000u
+#define CM     (TEX + 4096u)
+#define ROWTAB (CM + 4096u)                 /* 32 pointers: light -16..15 */
+#define ROWS   (ROWTAB + 64u)
+#define CTX    0x02001000u
+#define TABLE  0x02002000u                  /* 288 records' addresses */
+#define RECORDS_A (TABLE + 288u * 4u)
+#define PLANE_BYTES 176u
+#define RECORDS_B (RECORDS_A + 5u * PLANE_BYTES + 64u)
+#define RECORDS_END (RECORDS_B + 12u * PLANE_BYTES)
+#define KROWS 256
 
-typedef struct Game {
-    struct mCore *core;
-    color_t *video;
-    uint32_t overlay;
-    uint64_t last_cycles;
-} Game;
-static unsigned failures;
-static void quiet_log(struct mLogger *logger, int category, enum mLogLevel level,
-                      const char *format, va_list args)
-{ (void)logger; (void)category; (void)level; (void)format; (void)args; }
+typedef struct Frame {
+    int ez4, hor;
+    uint32_t far, k[KROWS + 16];            /* k[8 + m]: distance factor of row m from the horizon */
+    int32_t latx, laty;
+    uint8_t fade[128];
+} Frame;
+typedef struct Run {
+    int z4, y0, y1, light, cover0, cover1;
+    uint32_t u0, v0;
+    int32_t rdx, rdy;
+    unsigned x, page, tex;
+} Run;
+typedef struct Syms { uint32_t flat, fl, rowk, plane; } Syms;
 
-static uint32_t symbol(const char *path, const char *name)
+static uint32_t seed = 0x26318f51u;
+static uint32_t rnd(void)
+{ seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5; return seed; }
+static int range(int lo, int hi) { return lo + (int)(rnd() % (unsigned)(hi - lo + 1)); }
+static int32_t asr(uint32_t v, int n) { return (int32_t)v >> n; }
+static uint8_t average(unsigned id) { return (uint8_t)(17u + id * 5u); }
+static unsigned lit(int light) { return (unsigned)(light < 1 ? 1 : light); }
+
+static void put(uint8_t *out, unsigned x, int y, unsigned px, unsigned left, unsigned right)
 {
-    FILE *f = fopen(path, "r");
-    char line[512], label[256], kind;
-    unsigned address;
-    if (!f) { perror(path); exit(2); }
-    while (fgets(line, sizeof line, f))
-        if (sscanf(line, "%x %c %255s", &address, &kind, label) == 3 && !strcmp(label, name)) {
-            fclose(f); return address;
-        }
-    fclose(f); return 0;
+    for (unsigned i = 0; i < px; ++i) out[(unsigned)y * W + x + i] = (uint8_t)(i < px / 2u ? left : right);
 }
 
-static Game load_game(const char *rom, const char *nm)
+/* The full kernel: light and distance every 16 rows counted from the run's
+ * far end, texture coordinates exact every fourth row and linear between. */
+static void oracle_full(uint8_t *out, const Frame *f, const Run *r, int y0, int y1)
 {
-    Game g = {0};
-    unsigned i;
-    g.overlay = symbol(nm, "iwram_ovl_use");
-    if (!g.overlay || symbol(nm, "__iwram_bss_end") > STACK_LOW) {
-        fprintf(stderr, "missing overlay or insufficient test stack in %s\n", nm);
-        exit(2);
-    }
-    g.core = mCoreFind(rom);
-    if (!g.core || !g.core->init(g.core)) {
-        fprintf(stderr, "cannot initialize %s\n", rom); exit(2);
-    }
-    mCoreInitConfig(g.core, NULL);
-    mCoreConfigSetDefaultIntValue(&g.core->config, "skipBios", 1);
-    mCoreConfigSetDefaultValue(&g.core->config, "idleOptimization", "ignore");
-    mCoreLoadConfig(g.core);
-    g.video = calloc(W * H, sizeof *g.video);
-    if (!g.video) { fprintf(stderr, "cannot allocate video buffer\n"); exit(2); }
-    g.core->setVideoBuffer(g.core, g.video, W);
-    if (!mCoreLoadFile(g.core, rom)) {
-        fprintf(stderr, "cannot load %s\n", rom); exit(2);
-    }
-    g.core->reset(g.core);
-    for (i = 0; i < 90; ++i) g.core->runFrame(g.core);
-    /* Isolated calls stop audio DMA/interrupts. All instructions and VRAM
-     * accesses still execute on the emulated target CPU. */
-    g.core->busWrite16(g.core, 0x04000208, 0);
-    for (i = 0; i < 4; ++i) {
-        g.core->busWrite16(g.core, 0x040000ba + i * 12, 0);
-        g.core->busWrite16(g.core, 0x04000102 + i * 4, 0);
-    }
-    return g;
-}
-
-static void reg_write(Game *g, const char *name, uint32_t value)
-{
-    if (!g->core->writeRegister(g->core, name, &value)) {
-        fprintf(stderr, "cannot write register %s\n", name); exit(2);
-    }
-}
-
-static int call5(Game *g, uint32_t address, int thumb, uint32_t a, uint32_t b,
-                  uint32_t c, uint32_t d, uint32_t e)
-{
-    struct ARMCore *cpu = g->core->cpu;
-    unsigned steps, r;
-    uint64_t start;
-    for (r = 0; r < GUARD; ++r) {
-        g->core->busWrite8(g->core, STACK_LOW + r, 0xd7);
-        g->core->busWrite8(g->core, STACK + 8u + r, 0xd7);
-    }
-    /* AAPCS: the fifth argument is on the caller's stack, before the
-     * callee saves any registers. The return sentinel is never executed. */
-    g->core->busWrite32(g->core, STACK, e);
-    reg_write(g, "cpsr", 0xdfu | (thumb ? 0x20u : 0));
-    reg_write(g, "sp", STACK);
-    reg_write(g, "lr", RETURN_PC);
-    cpu->gprs[0] = (int32_t)a; cpu->gprs[1] = (int32_t)b;
-    cpu->gprs[2] = (int32_t)c; cpu->gprs[3] = (int32_t)d;
-    for (r = 4; r <= 11; ++r) cpu->gprs[r] = (int32_t)(0x12340000u + r);
-    cpu->halted = 0;
-    reg_write(g, "pc", address);
-    start = mTimingGlobalTime(g->core->timing);
-    for (steps = 0; steps < 2000000u; ++steps) {
-        uint32_t pc = (uint32_t)cpu->gprs[15] - (cpu->executionMode == MODE_THUMB ? 2u : 4u);
-        if (pc == RETURN_PC) break;
-        g->core->step(g->core);
-    }
-    g->last_cycles = mTimingGlobalTime(g->core->timing) - start;
-    if (steps == 2000000u) { fprintf(stderr, "renderer call did not return at %08x\n", address); ++failures; return 0; }
-    if ((uint32_t)cpu->gprs[13] != STACK) { fprintf(stderr, "stack not restored\n"); ++failures; return 0; }
-    for (r = 4; r <= 11; ++r) if ((uint32_t)cpu->gprs[r] != 0x12340000u + r) {
-        fprintf(stderr, "callee register r%u not restored\n", r); ++failures; return 0;
-    }
-    for (r = 0; r < GUARD; ++r) if (g->core->busRead8(g->core, STACK_LOW + r) != 0xd7 ||
-                                  g->core->busRead8(g->core, STACK + 8u + r) != 0xd7) {
-        fprintf(stderr, "stack guard changed at %08x\n", address); ++failures; return 0;
-    }
-    return 1;
-}
-
-static int call(Game *g, uint32_t address, int thumb, uint32_t a, uint32_t b, uint32_t c, uint32_t d)
-{
-    return call5(g, address, thumb, a, b, c, d, 0);
-}
-
-static void fill_page(Game *g)
-{
-    unsigned i;
-    for (i = 0; i < W * H; i += 4) g->core->busWrite32(g->core, PAGE + i, 0xa5a5a5a5u);
-}
-
-#define TEX 0x0600a000u
-#define CM (TEX + 4096u)
-#define KT (CM + 4096u)
-#define ROWS (KT + 264u * 4u)
-#define FADE (ROWS + 16u * 4u)
-
-static uint8_t texel(unsigned i)
-{
-    return (uint8_t)(i * 37u + (i >> 6) * 13u + (i >> 2));
-}
-
-static uint8_t mapped(unsigned p, unsigned light)
-{
-    return (uint8_t)(p * 13u + light * 19u);
-}
-
-static uint32_t rnd(uint32_t *r)
-{
-    *r ^= *r << 13; *r ^= *r >> 17; *r ^= *r << 5;
-    return *r;
-}
-
-/* Scalar pixel contract: distance/light refresh at each 16-row boundary;
- * a short prefix uses exact UV, followed by four signed quarter-steps.
- * Products and texture coordinates wrap modulo 2^32 on the target. */
-static void oracle(uint8_t *out, const uint32_t *k, int first, int step, int n,
-                   uint32_t u0, uint32_t v0, int32_t aa, int32_t bb,
-                   unsigned level, unsigned hd, uint32_t far, int cathedral)
-{
-    int left = n, at = first, y = 1;
-    memset(out, 0xa5, W * H);
-    while (left) {
-        int group = (left - 1) % 16 + 1, done = 0;
-        uint32_t d = (k[at] >> 8) * hd;
-        unsigned bucket = d >> 13;
-        int light;
-        uint32_t u = u0 + k[at] * (uint32_t)aa;
-        uint32_t v = v0 + k[at] * (uint32_t)bb;
-        if (bucket > 127) bucket = 127;
-        /* Match the authored Cathedral fade table (not a new visual tier). */
-        unsigned fade = cathedral ? (bucket / 4 > 5 ? 5u : bucket / 4) : bucket / 8;
-        light = (int)level - (int)fade;
-        if (light < 1) light = 1;
+    int e = f->ez4 - r->z4, up = e < 0, n = y1 - y0, y = y0;
+    int m = up ? f->hor - y0 - 1 : y0 - f->hor, step = up ? -1 : 1;
+    uint32_t hd4 = (uint32_t)(up ? -e : e), a, b, hd;
+    const uint32_t *k = f->k + 8;
+    if (hd4 > 0x3fffu) hd4 = 0x3fffu;
+    if (m < 0) m = 0;
+    if (m > 255) m = 255;
+    a = (uint32_t)asr((uint32_t)r->rdx * hd4, 10);
+    b = (uint32_t)asr((uint32_t)r->rdy * hd4, 10);
+    hd = (hd4 >> 4) + 1u;
+    while (n) {
+        int group = (n - 1) % 16 + 1, done = 0;
+        uint32_t d = (k[m] >> 8) * hd, u = r->u0 + k[m] * a, v = r->v0 + k[m] * b;
+        unsigned light = lit(r->light - f->fade[d >> 13 > 127u ? 127u : d >> 13]);
         while (done < group) {
-            int block = d <= far && (left & 3) == 0 ? 4 : 1;
+            int block = d <= f->far && (n & 3) == 0 ? 4 : 1;
             int32_t du = 0, dv = 0;
             if (block == 4) {
-                uint32_t eu = u0 + k[at + 4 * step] * (uint32_t)aa;
-                uint32_t ev = v0 + k[at + 4 * step] * (uint32_t)bb;
-                du = (int32_t)(eu - u) >> 2;
-                dv = (int32_t)(ev - v) >> 2;
+                uint32_t dk = (uint32_t)asr(k[m + 4 * step] - k[m], 2);
+                du = (int32_t)(dk * a);
+                dv = (int32_t)(dk * b);
             }
             for (int j = 0; j < block; ++j) {
-                unsigned raw = d > far ? 17u : texel((v >> 26) * 64u + (u >> 26));
-                out[y * W + 10] = out[y * W + 11] = mapped(raw, (unsigned)light);
-                ++y; ++done; --left; at += step;
-                if (block == 4) {
-                    u += (uint32_t)du; v += (uint32_t)dv;
-                } else if (left) {
-                    u = u0 + k[at] * (uint32_t)aa;
-                    v = v0 + k[at] * (uint32_t)bb;
-                }
+                unsigned p = d > f->far ? average(r->tex) : texel((v >> 26) * 64u + (u >> 26));
+                put(out, r->x, y, 2, mapped(p, light), mapped(p, light));
+                ++y; ++done; --n; m += step;
+                if (block == 4) { u += (uint32_t)du; v += (uint32_t)dv; }
+                else if (n && done < group) { u = r->u0 + k[m] * a; v = r->v0 + k[m] * b; }
             }
         }
     }
 }
 
-static uint64_t fixture(Game *g, uint32_t fl, uint32_t loop, unsigned t,
-                        uint8_t *out, uint8_t *want)
+/* What the sharp kernel knows of eight rows of a plane. */
+typedef struct Block { uint32_t kh, next, side; int fade, plain; } Block;
+static Block plane_block(const Frame *f, int e, int b)
+{
+    const uint32_t *k = f->k + 8 - (f->hor & 1);
+    uint32_t hd4 = (uint32_t)(e < 0 ? -e : e), d;
+    Block r;
+    if (hd4 > 0x3fffu) hd4 = 0x3fffu;
+    r.kh = ((k[b * 8] >> 3) * hd4) >> 7;
+    r.next = ((k[b * 8 + 8] >> 3) * hd4) >> 7;
+    d = (k[b * 8 + 4] >> 8) * ((hd4 >> 4) + 1u);
+    r.fade = f->fade[d >> 13 > 127u ? 127u : d >> 13];
+    r.plain = b == 0 || d > f->far;
+    r.side = ((uint32_t)(asr(d * (uint32_t)f->latx, 13) & ~1) << 16) + (uint32_t)asr(d * (uint32_t)f->laty, 13);
+    r.side = (r.side & ~31u) | (unsigned)r.fade | (r.plain ? 16u : 0u);
+    return r;
+}
+/* u in the top half, v in the bottom half */
+static uint32_t pack(uint32_t u, uint32_t v) { return (u >> 18) << 18 | v >> 16; }
+
+static uint32_t pack_step(const Block *b, int32_t rdx, int32_t rdy)
+{
+    uint32_t dk = (uint32_t)asr(b->next - b->kh, 2);
+    return (dk * (uint32_t)rdx >> 16 << 16) + (uint32_t)asr(dk * (uint32_t)rdy, 16);
+}
+/* u and v of the left sample in row m (from the horizon) of a run whose
+ * first row, the nearest to the horizon, is m0 */
+static uint32_t sharp_left(const Frame *f, int e, const Run *r, int m0, int m)
+{
+    Block b = plane_block(f, e, m0 >> 3);
+    uint32_t at = pack(r->u0 + b.kh * (uint32_t)r->rdx, r->v0 + b.kh * (uint32_t)r->rdy);
+    for (int i = m0 >> 3; i < m >> 3; ++i) {
+        at += pack_step(&b, r->rdx, r->rdy) << 2;
+        b = plane_block(f, e, i + 1);
+    }
+    return at - (uint32_t)asr(b.side, 1) + (uint32_t)((m & 7) / 2) * pack_step(&b, r->rdx, r->rdy);
+}
+
+/* Two samples of 2x2 pixels every other row, on even rows of the screen. */
+static void oracle_sharp(uint8_t *out, const Frame *f, const Run *r, int y0, int y1)
+{
+    int e = f->ez4 - r->z4, m0 = (e < 0 ? f->hor - y1 : y0 - f->hor) + (f->hor & 1);
+    for (int y = y0; y < y1; ++y) {
+        int m = (e < 0 ? f->hor - 1 - y : y - f->hor) + (f->hor & 1);
+        Block b = plane_block(f, e, m >> 3);
+        unsigned light = lit(r->light - b.fade), left, right;
+        if (b.plain) left = right = average(r->tex);
+        else {
+            uint32_t p = sharp_left(f, e, r, m0, m), q = p + b.side;
+            left = texel((p >> 10 & 63u) * 64u + (p >> 26));
+            right = texel((q >> 10 & 63u) * 64u + (q >> 26));
+        }
+        put(out, r->x, y, 4, mapped(left, light), mapped(right, light));
+    }
+}
+
+static void begin_frame(Game *g, const Syms *s, const Frame *f)
 {
     struct mCore *c = g->core;
-    static const int lengths[] = { 1, 2, 3, 4, 7, 15, 16, 17, 31, 32, 40, 63, 79, 80, 127, 158 };
-    static const int32_t coeffs[] = { 0, 1, -1, 123, -32768, 32767, -32769, 0x12345678,
-                                     (int32_t)0x80000000u, (int32_t)0xffffffffu };
-    uint32_t k[264], seed = 0x26318f51u + t * 977u;
-    int step = (t & 1) ? -1 : 1, first = step < 0 ? 255 : 4;
-    int n = lengths[(t / 2) % 16];
-    int32_t aa = coeffs[(t / 32) % 10], bb = coeffs[(t / 320) % 10];
-    uint32_t far = t % 7 == 0 ? 0u : t % 11 == 0 ? 0x10000u : 0xffffffffu;
-    unsigned level = 1 + t % 15, hd = 1 + t % 1024;
-    int cathedral = t >= 3616u;
-    if (t >= 3200) bb = coeffs[t % 10];
-    /* Every computed-entry length, for both directions, including a
-     * partial prefix followed by a full group. The last 32 cases use
-     * distinct monotone distances to force near->far and far->near. */
-    if (t >= 3520 && !cathedral) {
-        unsigned index = t - 3520;
-        n = index < 64 ? 1 + (int)(index / 2) : 17 + (int)((index - 64) / 2);
-        hd = 64;
-        far = 0;
+    const uint32_t fl[] = { ROWS, 0, 0, g->fade, f->far, 0, (uint32_t)f->latx, (uint32_t)f->laty };
+    const uint32_t plane[] = { RECORDS_A, RECORDS_A + 5u * PLANE_BYTES, RECORDS_B, RECORDS_END,
+                               s->plane + 20u, 0, H, 0 };
+    for (unsigned i = 0; i < KROWS + 16; ++i) c->busWrite32(c, s->rowk + i * 4u, f->k[i]);
+    for (unsigned i = 0; i < 128; ++i) c->busWrite8(c, g->fade + i, f->fade[i]);
+    for (unsigned i = 0; i < 8; ++i) {
+        c->busWrite32(c, s->fl + i * 4u, fl[i]);
+        c->busWrite32(c, s->plane + i * 4u, plane[i]);
     }
-    if (cathedral) {
-        unsigned q = t - 3616u;
-        n = 1 + (int)((q / 2u) % 16u) + 16 * (int)((q / 32u) % 4u);
-        first = step < 0 ? 72 : 4;
-        hd = 48u + (q * 13u) % 448u;
-        far = (q / 128u) % 3u == 0 ? 0u : 768u << 8;
-        for (unsigned i = 0; i < 128u; i += 2) {
-            unsigned a = i / 4u, b = (i + 1u) / 4u;
-            c->busWrite16(c, FADE + i, (uint16_t)((a > 5u ? 5u : a) |
-                            ((b > 5u ? 5u : b) << 8)));
+    for (unsigned i = 0; i < 288; ++i) c->busWrite32(c, TABLE + i * 4u, 0);
+    for (unsigned i = 0; i < GUARD; i += 4) {
+        c->busWrite32(c, RECORDS_A + 5u * PLANE_BYTES + i, 0xd7d7d7d7u);
+        c->busWrite32(c, RECORDS_END + i, 0xd7d7d7d7u);
+    }
+}
+
+static uint64_t do_run(Game *g, const Syms *s, const Frame *f, const Run *r, int which, unsigned t)
+{
+    struct mCore *c = g->core;
+    uint32_t st[S_WORDS], page = PAGE + r->page * 0xa000u;
+    static uint8_t want[W * H];
+    int hidden = 0, y0 = r->y0, y1 = r->y1;
+    memset(want, 0xa5, sizeof want);
+    for (unsigned i = 0; i < W * H; i += 4) c->busWrite32(c, page + i, 0xa5a5a5a5u);
+    for (unsigned i = 0; i < S_WORDS; ++i) st[i] = 0x51510000u + i;
+    st[S_U0] = r->u0; st[S_V0] = r->v0;
+    st[S_RDX] = (uint32_t)r->rdx; st[S_RDY] = (uint32_t)r->rdy;
+    st[S_ROWS] = st[S_CM] = ROWS;
+    st[S_EZ4] = (uint32_t)f->ez4; st[S_HOR] = (uint32_t)f->hor;
+    st[S_COL] = page + r->x; st[S_PLANES] = TABLE + 128u * 4u;
+    st[S_COVER0] = (uint32_t)r->cover0; st[S_COVER1] = (uint32_t)r->cover1;
+    for (unsigned i = 0; i < S_WORDS; ++i) c->busWrite32(c, CTX + i * 4u, st[i]);
+    c->busWrite16(c, g->tex + T_COUNT + r->tex * 2u, 0xfff0u);
+    {
+        const uint32_t args[] = { (uint32_t)r->y1, CTX };
+        if (!call_args(g, s->flat, 0, (uint32_t)r->z4, r->tex, (uint32_t)r->light, (uint32_t)r->y0, args, 2)) return 0;
+    }
+    {
+        uint64_t cycles = g->last_cycles;
+        for (int part = 0; part < 2; ++part) {
+            int a = part ? (y0 > r->cover1 ? y0 : r->cover1) : y0, b = part ? y1 : (y1 < r->cover0 ? y1 : r->cover0);
+            if (a >= b) continue;
+            hidden += b - a;
+            (which == FULL ? oracle_full : oracle_sharp)(want, f, r, a, b);
         }
-    }
-    for (unsigned i = 0; i < 264; ++i) {
-        k[i] = t >= 3520 && !cathedral ? (i + 1u) << 16 :
-               t < 3200 || cathedral ? ((60u << 17) / (2u * (i % 256) + 1u)) : rnd(&seed);
-        c->busWrite32(c, KT + i * 4, k[i]);
-    }
-    if (t >= 3584 && !cathedral) {
-        int prefix = (n - 1) % 16 + 1;
-        uint32_t d0 = (k[first] >> 8) * hd;
-        uint32_t d1 = (k[first + prefix * step] >> 8) * hd;
-        far = (d0 + d1) / 2;
-    }
-    if (cathedral && ((t - 3616u) / 128u) % 3u == 2u) {
-        /* Exact threshold and one unit either side. */
-        uint32_t d = (k[first] >> 8) * hd;
-        far = d - (t & 1u);
-    }
-    fill_page(g);
-    /* Serialize the target's 60-byte R3DFlat independently of host pointers. */
-    uint32_t args[] = { PAGE + W + 10, (uint32_t)n, KT + first * 4, (uint32_t)(step * 4),
-                        0xf1234567u, 0x89abcdefu, (uint32_t)aa, (uint32_t)bb, TEX, ROWS,
-                        level, hd, FADE, far, 17 };
-    for (unsigned i = 0; i < 15; ++i) c->busWrite32(c, fl + i * 4, args[i]);
-    if (!call(g, loop, 0, fl, 0, 0, 0)) return 0;
-    oracle(want, k, first, step, n, args[4], args[5], aa, bb, level, hd, far, cathedral);
-    for (unsigned i = 0; i < W * H; ++i) out[i] = c->busRead8(c, PAGE + i);
-    if (memcmp(out, want, W * H)) {
-        for (unsigned i = 0; i < W * H; ++i) if (out[i] != want[i]) {
-            fprintf(stderr, "flat case %u mismatch pixel %u got %u expected %u\n",
-                    t, i, out[i], want[i]);
-            ++failures;
-            break;
+        for (unsigned i = 0; i < W * H; ++i) if (c->busRead8(c, page + i) != want[i]) {
+            fprintf(stderr, "%s flat run %u (z %d eye %d hor %d rows %d-%d cover %d-%d): pixel %u,%u is %u, expected %u\n",
+                    kernel_name[which], t, r->z4, f->ez4, f->hor, y0, y1, r->cover0, r->cover1, i % W, i / W,
+                    c->busRead8(c, page + i), want[i]);
+            ++failures; return 0;
         }
+        for (unsigned i = 0; i < S_WORDS; ++i) if (c->busRead32(c, CTX + i * 4u) != st[i]) {
+            fprintf(stderr, "%s flat run %u changed ray word %u\n", kernel_name[which], t, i); ++failures; return 0;
+        }
+        if (c->busRead16(c, g->tex + T_COUNT + r->tex * 2u) != (uint16_t)(0xfff0u + (unsigned)hidden)) {
+            fprintf(stderr, "%s flat run %u: texture counter\n", kernel_name[which], t); ++failures; return 0;
+        }
+        for (unsigned i = 0; i < GUARD; ++i)
+            if (c->busRead8(c, RECORDS_A + 5u * PLANE_BYTES + i) != 0xd7 || c->busRead8(c, RECORDS_END + i) != 0xd7) {
+                fprintf(stderr, "%s flat run %u: records overran\n", kernel_name[which], t); ++failures; return 0;
+            }
+        return cycles;
     }
-    return g->last_cycles;
 }
 
 static void prepare(Game *g)
 {
-    if (!call(g, g->overlay, 1, 1, 0, 0, 0)) exit(2);
-    for (unsigned i = 0; i < 4096; i += 2)
-        g->core->busWrite16(g->core, TEX + i,
-                           (uint16_t)(texel(i) | (unsigned)texel(i + 1) << 8));
-    for (unsigned l = 0; l < 16; ++l) {
-        g->core->busWrite32(g->core, ROWS + l * 4, CM + l * 256);
-        for (unsigned i = 0; i < 256; i += 2)
-            g->core->busWrite16(g->core, CM + l * 256 + i,
-                               (uint16_t)(mapped(i, l) | (unsigned)mapped(i + 1, l) << 8));
+    struct mCore *c = g->core;
+    uint8_t b[4096];
+    for (unsigned i = 0; i < 4096; ++i) b[i] = texel(i);
+    write_bytes(c, TEX, b, 4096);
+    for (unsigned i = 0; i < 4096; ++i) b[i] = mapped(i % 256u, i / 256u);
+    write_bytes(c, CM, b, 4096);
+    for (int l = -16; l < 16; ++l) c->busWrite32(c, ROWS + (uint32_t)(l * 4), CM + lit(l) * 256u);
+    for (unsigned i = 0; i < 64; ++i) {
+        c->busWrite32(c, g->tex + i * 4u, TEX);
+        c->busWrite8(c, g->tex + T_AVG + i, average(i));
+        c->busWrite8(c, g->tex + T_PLANE + i, (uint8_t)i);
     }
-    for (unsigned i = 0; i < 128; i += 2)
-        g->core->busWrite16(g->core, FADE + i,
-                           (uint16_t)((i / 8) | ((i + 1) / 8) << 8));
+}
+
+/* mode 0: a frame as the game sets one up; 1: any numbers at all */
+static Frame make_frame(unsigned t, int which)
+{
+    static const int planes[] = { 36000, 43250, 52000 };
+    Frame f;
+    int wild = t % 4u == 3u, proj = (120 << 16) / planes[t % 3u];
+    f.ez4 = range(-40, 60) * 128 + range(1, 127);
+    f.hor = range(-20, 180);
+    if (t % 5u == 0) f.hor = 80 + (int)(t / 5u % 2u);
+    for (int m = 0; m < KROWS; ++m)
+        f.k[8 + m] = wild ? rnd() >> 4 : ((uint32_t)proj << 17) / (uint32_t)(2 * m + 1);
+    for (int i = 0; i < 8; ++i) { f.k[i] = f.k[8]; f.k[8 + KROWS + i] = f.k[7 + KROWS]; }
+    f.latx = wild ? (int32_t)rnd() : range(-600, 600);
+    f.laty = wild ? (int32_t)rnd() : range(-600, 600);
+    f.far = t % 7u == 0 ? 0u : t % 3u == 0 ? 768u << 8 : 0xffffffffu;
+    for (int i = 0; i < 128; ++i) f.fade[i] = (uint8_t)(t % 2u ? i / 8 : i / 4 > 5 ? 5 : i / 4);
+    (void)which;
+    return f;
+}
+
+static int make_run(const Frame *f, unsigned t, int which, Run *r)
+{
+    int below, lo, hi;
+    memset(r, 0, sizeof *r);
+    r->z4 = range(-128, 159) * 128;
+    if (t % 6u == 0) r->z4 = f->ez4 / 128 * 128 + range(-3, 3) * 128;       /* planes near the eye: seen often */
+    if (t % 11u == 0) r->z4 += range(1, 127);                               /* a door or lift on its way */
+    if (r->z4 == f->ez4) r->z4 += 128;
+    below = r->z4 < f->ez4;
+    lo = below ? (f->hor > 0 ? f->hor : 0) : 0;
+    hi = below ? (int)H : (f->hor < (int)H ? f->hor : (int)H);
+    if (lo >= hi) return 0;
+    r->y0 = range(lo, hi - 1);
+    r->y1 = t % 3u ? range(r->y0 + 1, hi) : r->y0 + 1 + range(0, 18);
+    if (r->y1 > hi) r->y1 = hi;
+    r->light = range(1, 15);
+    r->cover0 = r->cover1 = 255;
+    if (t % 5u == 1u) { r->cover0 = range(0, 159); r->cover1 = range(r->cover0, 160); }
+    r->u0 = rnd(); r->v0 = rnd();
+    r->rdx = range(-0x18000, 0x18000); r->rdy = range(-0x18000, 0x18000);
+    r->x = (unsigned)range(0, (int)(W / ray_px[which]) - 1) * ray_px[which];
+    r->page = t & 1u; r->tex = 1u + t % 63u;
+    return 1;
+}
+
+/* How far from the exact perspective does the picture sample its floors?
+ * In pixels of the screen: the error on the floor along the view divided by
+ * what one row covers there, and the error across the ray divided by what one
+ * column does (never less than a texel). The two samples of a pair stand at a
+ * quarter and three quarters of the ray, between its two rows. */
+static void measure(void)
+{
+    double worst = 0, sum = 0;
+    unsigned count = 0;
+    const double pi = 3.14159265358979323846;
+    for (int hor = 60; hor <= 101; hor += 41)
+        for (int h = 4 * 16; h <= 40 * 16; h += 44)  /* eye above the floor, 1/16 units (higher: errors pass half a texture) */
+            for (int turn = 0; turn < 32; ++turn) {
+                Frame f;
+                double proj = (120 << 16) / 43250, a = turn * pi / 16 + 0.1;
+                double fx = cos(a), fy = sin(a), rx = -fy, ry = fx;
+                f.hor = hor; f.ez4 = h; f.far = 0xffffffffu;
+                memset(f.fade, 0, sizeof f.fade);
+                for (int m = 0; m < KROWS; ++m) f.k[8 + m] = ((uint32_t)proj << 17) / (uint32_t)(2 * m + 1);
+                for (int i = 0; i < 8; ++i) { f.k[i] = f.k[8]; f.k[8 + KROWS + i] = f.k[7 + KROWS]; }
+                f.latx = (int32_t)(rx / proj * 65536); f.laty = (int32_t)(ry / proj * 65536);
+                for (int ray = 2; ray < 60; ray += 11) {
+                    double cx = ray * 4 + 2 - 120;                          /* pixels from the middle */
+                    double dx = fx + rx * cx / proj, dy = fy + ry * cx / proj;
+                    Run r;
+                    memset(&r, 0, sizeof r);
+                    r.rdx = (int32_t)(dx * 65536); r.rdy = (int32_t)(dy * 65536);
+                    for (int y = hor + 16; y < 160; ++y) {
+                        int m = y - hor + (hor & 1);
+                        Block b = plane_block(&f, h, m >> 3);
+                        double row = (m & ~1) - (hor & 1) + 1, dist = h / 16.0 * proj / row;
+                        /* one texel = one world unit; the kernel's coordinates have 16 bits below 64 texels */
+                        for (int side = 0; side < 2; ++side) {
+                            double sx = cx + (side ? 1 : -1);
+                            double wu = dist * (fx + rx * sx / proj), wv = dist * (fy + ry * sx / proj);
+                            uint32_t p = sharp_left(&f, h, &r, 16 + (hor & 1), m);
+                            double eu, ev, along, across;
+                            if (side) p += b.side;
+                            eu = remainder((p >> 16) / 1024.0 - wu, 64); ev = remainder((p & 65535u) / 1024.0 - wv, 64);
+                            along = eu * fx + ev * fy;
+                            across = fabs(eu * rx + ev * ry - along * sx / proj) / (dist / proj > 1 ? dist / proj : 1);
+                            along = fabs(along) / (dist / row > 1 ? dist / row : 1);
+                            eu = along > across ? along : across;
+                            if (eu > worst) worst = eu;
+                            sum += eu; ++count;
+                        }
+                    }
+                }
+            }
+    printf("r3d flat: sharp samples lie %.3f pixels from the exact perspective on average, %.3f at worst (%u)\n",
+           sum / count, worst, count);
+    if (worst > 1.75 || sum / count > 0.8) { fprintf(stderr, "floors swim: samples too far from their place\n"); ++failures; }
 }
 
 int main(int argc, char **argv)
 {
     int require_faster = argc == 6 && !strcmp(argv[5], "--require-faster");
-    int require_faster_far = argc == 6 && !strcmp(argv[5], "--require-faster-far");
-    if (argc != 5 && !require_faster && !require_faster_far) {
-        fprintf(stderr, "usage: test_r3d_flat BASE.gba BASE.nm NEW.gba NEW.nm [--require-faster|--require-faster-far]\n");
-        return 2;
-    }
     struct mLogger log = { .log = quiet_log };
+    if (argc != 5 && !require_faster) {
+        fprintf(stderr, "usage: test_r3d_flat BASE.gba BASE.nm NEW.gba NEW.nm [--require-faster]\n"); return 2;
+    }
     mLogSetDefaultLogger(&log);
-    Game a = load_game(argv[1], argv[2]), b = load_game(argv[3], argv[4]);
-    uint32_t af = symbol(argv[2], "FL"), al = symbol(argv[2], "r3d_flat_loop");
-    uint32_t bf = symbol(argv[4], "FL"), bl = symbol(argv[4], "r3d_flat_loop");
-    if (!af || !al || !bf || !bl) { fprintf(stderr, "missing flat symbols\n"); return 2; }
-    prepare(&a); prepare(&b);
-    uint8_t pa[W * H], pb[W * H], want[W * H];
-    uint64_t ca = 0, cb = 0, far_ca = 0, far_cb = 0;
-    unsigned cases = 0, cathedral_cases = 0;
-    uint64_t cathedral_a = 0, cathedral_b = 0;
-    for (unsigned t = 0; t < 4000u && !failures; ++t) {
-        uint64_t ac = fixture(&a, af, al, t, pa, want);
-        uint64_t bc = fixture(&b, bf, bl, t, pb, want);
-        if (memcmp(pa, pb, sizeof pa)) {
-            fprintf(stderr, "ROM flat parity differs case %u\n", t);
-            ++failures;
+    {
+        Game g[2] = { load_game(argv[1], argv[2]), load_game(argv[3], argv[4]) };
+        int roms = strcmp(argv[1], argv[3]) ? 2 : 1;
+        measure();
+        for (int which = 0; which < KERNELS && !failures; ++which) {
+            uint64_t cycles[2] = { 0, 0 };
+            unsigned runs = 0, rows = 0;
+            for (int i = 2 - roms; i < 2 && !failures; ++i) {
+                Syms s = { symbol(g[i].nm, "r3d_boundary_flat"), symbol(g[i].nm, "FL"),
+                           symbol(g[i].nm, "r3d_rowk_buf"), symbol(g[i].nm, "r3d_plane") };
+                prepare(&g[i]);
+                use_kernel(&g[i], which);
+                seed = 0x26318f51u; runs = rows = 0;
+                for (unsigned t = 0; t < 40u && !failures; ++t) {
+                    Frame f = make_frame(t, which);
+                    begin_frame(&g[i], &s, &f);
+                    for (unsigned k = 0; k < 70u && !failures; ++k) {
+                        Run r;
+                        if (!make_run(&f, t * 70u + k, which, &r)) continue;
+                        cycles[i] += do_run(&g[i], &s, &f, &r, which, t * 70u + k);
+                        ++runs; rows += (unsigned)(r.y1 - r.y0);
+                    }
+                }
+            }
+            printf("r3d flat, %s kernel: %u whole-page runs, %u rows; %llu -> %llu cycles\n", kernel_name[which], runs, rows,
+                   (unsigned long long)(roms == 2 ? cycles[0] : cycles[1]), (unsigned long long)cycles[1]);
+            if (require_faster && cycles[1] >= cycles[0]) { fprintf(stderr, "the runs must get faster\n"); ++failures; }
         }
-        if (t < 1600 && t % 7 && t % 11) { ca += ac; cb += bc; }
-        /* Long all-far spans, 8..32 rows in both directions. Short
-         * spans and mixed distances are still exact-pixel/ABI gates. */
-        if (t >= 3534 && t < 3584) { far_ca += ac; far_cb += bc; }
-        if (t >= 3616u) { cathedral_a += ac; cathedral_b += bc; ++cathedral_cases; }
-        ++cases;
+        printf("r3d flat: %u failures\n", failures);
+        close_game(&g[0]); close_game(&g[1]);
     }
-    printf("r3d flat: %u exact full-page and ABI cases; selected small-B cycles %llu -> %llu\n",
-           cases, (unsigned long long)ca, (unsigned long long)cb);
-    printf("r3d Cathedral flats: %u floor/ceiling cutoff, lighting and span-tail cases, %llu -> %llu cycles\n",
-           cathedral_cases, (unsigned long long)cathedral_a, (unsigned long long)cathedral_b);
-    if (require_faster && !(cb < ca)) {
-        fprintf(stderr, "selected short-multiplier flat cases must get faster\n");
-        ++failures;
-    }
-    printf("r3d flat: long distant-span cycles %llu -> %llu\n",
-           (unsigned long long)far_ca, (unsigned long long)far_cb);
-    if (require_faster_far && !(far_cb < far_ca)) {
-        fprintf(stderr, "long distant floor/ceiling spans must get faster\n");
-        ++failures;
-    }
-    printf("r3d flat: %u failures\n", failures);
-    a.core->deinit(a.core); b.core->deinit(b.core);
-    free(a.video); free(b.video);
     return failures ? 1 : 0;
 }

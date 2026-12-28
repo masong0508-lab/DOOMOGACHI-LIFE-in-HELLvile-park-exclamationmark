@@ -132,10 +132,9 @@ enum {
 DOOMO_STATIC_ASSERT(OPT_COUNT <= 64, options_fit);
 /* (SP8) OPT_3D_FAST's values, the Options "Combat detail" row (Performance page; DECISIONS
  * 2026-11-08). Logic never depends on it: only what is drawn, and how often.
- *   BALANCED (default)  the platform's best steady pace; the GBA drops its 3D view to half
- *                       resolution while full-resolution frames would show below 20 fps
- *                       (G-C1), the PS1 caps the affine subdivision of far and small quads
- *   SMOOTH              the speed path: the GBA's half-resolution view at up to 30 fps
+ *   BALANCED (default)  the platform's best steady pace; the GBA halves its rays (never its
+ *                       pixels) where a frame with all of them would miss 30 fps, the PS1 caps the affine subdivision of far and small quads
+ *   SMOOTH              the speed path: the GBA's halved rays at up to 30 fps
  *                       (G7's "Faster"), the PS1's tighter subdivision cap; billboard drop
  *                       shadows only under the player (combat_view_detail)
  *   MAX                 full resolution and every effect; the platform's governor lowers the

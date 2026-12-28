@@ -114,7 +114,8 @@ The December 8 complete-scene GBA benchmark on `100d7cb7` records invaded-night
 turns at **29.3 drawn FPS**, invaded-night running at **30.0**, and night-park
 running at **29.0**. Bone Cathedral remains **21.6 FPS** in first person and
 **22.3 FPS** in third person. The target is steady **30 drawn FPS** throughout,
-with complete scenes and a **120x80 minimum 3D image**. These are dated results,
+with complete scenes and a **3D image painted at 240x160** (since December 28; these
+runs still used a 120x80 minimum). These are dated results,
 not a claim that every scene meets the target. See the
 [measurements and limits](docs/benchmarks/gba-full-scene-2026-12-08.md) and
 [current objectives](docs/PORT_OBJECTIVES.md).

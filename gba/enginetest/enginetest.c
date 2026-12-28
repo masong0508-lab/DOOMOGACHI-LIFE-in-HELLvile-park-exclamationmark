@@ -509,7 +509,7 @@ void enginetest_main(void)
     et_arena_test();
     et_blit_test();
     et_blit2_test();
-    et_upscale_test();
+    et_view3d_test();
     et_postfx_test();
     et_palette_test();
     if (save_test) et_save_test();

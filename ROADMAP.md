@@ -1,5 +1,7 @@
 # BOREagotchi roadmap (what's left)
 
+**December 28 — Sharp GBA fights.** The 3D fighting view is now painted at the screen's full 240x160 at all times. Before, it was mostly drawn at 120x80 or 160x108 and blown up. The wall and floor loops are new and faster, and the time saved went into the picture. It costs 1 to 1.5 fps on average: walking views 27.3 fps, fighting views 27.8, a player's routes 27.8. Still short: the Sewers draw 21 to 26 fps. Not measured on a real GBA. [What changed](docs/GBA.md#sharp-fights-2026-12-28)
+
 **December 27 — Faster GBA fights.** In two rounds the fighting views rose from 27.6 to 29.4 fps, the walking views from 27.2 to 28.7 and the heaviest real fights from 18.5 to 22.0, with the same 3D pictures. Still short: a few player views draw 26 to 28 fps, and crowded fights stay lower. Not measured on a real GBA.
 
 **December 26 — GBA library, cooking result and exorcism at 30 fps.** The library shelf rose from 24 fps to 30, the cooking result from 25 to 30, the exorcism's true-name screen from 26 to 30, and a successful cast out from 20 to 29. The picture is the same, except that the cast-out confetti now falls in front of the text on every console. A new test holds these speeds. Still short of 30 on the GBA: the heaviest fights. See `docs/GBA.md`, "Library, cooking result and exorcism at 30".

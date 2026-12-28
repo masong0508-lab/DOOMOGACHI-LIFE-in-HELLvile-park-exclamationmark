@@ -78,12 +78,21 @@ static void clip_take_parity(void)
     }
 }
 
+static int order_after(const R3DSpriteProjection *a, int ia, const R3DSpriteProjection *b, int ib, int32_t middle)
+{
+    int64_t da = (int64_t)a->center - middle, db = (int64_t)b->center - middle;
+    if (a->depth != b->depth) return a->depth < b->depth;
+    da *= da; db *= db;
+    return da != db ? da > db : ia > ib;
+}
+
 static void sprite_order_parity(void)
 {
     unsigned trial;
     for (trial = 0; trial < 20000; trial++) {
         R3DSpriteProjection p[128];
         uint8_t a[128], b[128];
+        int32_t middle = (int32_t)(next() % 240u) * 4096;
         int n = 0, i;
         for (i = 127; i >= 0; --i) {
             if ((next() & 7) == 0) continue;
@@ -94,20 +103,20 @@ static void sprite_order_parity(void)
             case 3: p[i].depth = (int32_t)(next() % 8u) * 65536; break;
             default: p[i].depth = (int32_t)next(); break;
             }
-            p[i].center = (int32_t)next();
+            p[i].center = middle + (int32_t)(next() % 64u - 32u) * ((trial & 1) ? 4096 : 1);
             a[n] = b[n] = (uint8_t)i;
             n++;
         }
         for (i = 1; i < n; ++i) {
             int idx = b[i], j = i;
-            while (j > 0 && (p[b[j - 1]].depth < p[idx].depth ||
-                   (p[b[j - 1]].depth == p[idx].depth && b[j - 1] > idx))) {
+            /* far to near; at one depth from the middle outwards, then by slot */
+            while (j > 0 && order_after(&p[b[j - 1]], b[j - 1], &p[idx], idx, middle)) {
                 b[j] = b[j - 1];
                 j--;
             }
             b[j] = (uint8_t)idx;
         }
-        r3d_sprite_order(a, p, n);
+        r3d_sprite_order(a, p, middle, n);
         CHECK(!memcmp(a, b, (size_t)n));
     }
 }
@@ -210,28 +219,23 @@ static void sprite_vertical_parity(void)
 
 int main(void)
 {
-    int q, mode, full, half, i, c, j;
+    int q, smooth, i, c, j;
     static R3DClip clips[R3D_MAXCOLS][R3D_MAXCP];
     uint8_t counts[R3D_MAXCOLS];
     uint16_t a[WALL_BIN_N], b[WALL_BIN_N];
-    for (q = 0; q <= 5; ++q) for (mode = 0; mode < 3; ++mode)
-        for (full = 0; full <= 1; ++full) for (half = 0; half <= 1; ++half) {
-            int detail, expected;
-            if (full && !half) continue; /* full GBA viewport is half-aligned */
-            detail = r3d_quality_tier(q, mode == 0, mode == 1, full, half);
-            CHECK(detail == 0 || detail == 1 || detail == 5);
-            if (mode == 1) expected = half ? 1 : 0;
-            else if (full && q == 5) expected = 5;
-            else expected = half && q ? 1 : 0;
-            CHECK(detail == expected);
-        }
-    CHECK(r3d_quality_observation(120,80) == 5u);
-    CHECK(r3d_quality_observation(160,108) == 9u);
-    CHECK(r3d_quality_observation(240,160) == 17u);
-    CHECK(r3d_quality_observation(96,64) == 3u);
-    CHECK(r3d_quality_observation(80,54) == 3u);
-    CHECK(r3d_quality_observation(60,40) == 3u);
-    CHECK(r3d_quality_observation(120,79) == 3u);
+    /* Smooth: always sharp. Otherwise the governor's wish, unless the view's
+     * edges do not fall on whole sharp rays (then full). Nothing else exists. */
+    for (q = 0; q <= 5; ++q) for (smooth = 0; smooth <= 1; ++smooth) {
+        CHECK(r3d_quality_tier(q, smooth, 1) == (smooth || q));
+        CHECK(r3d_quality_tier(q, smooth, 0) == 0);
+    }
+    CHECK(r3d_quality_observation(60, 160) == 5u);
+    CHECK(r3d_quality_observation(120, 160) == 17u);
+    /* any picture that would have to be enlarged is a violation (bit 1) */
+    CHECK(r3d_quality_observation(60, 80) == 3u);
+    CHECK(r3d_quality_observation(80, 108) == 3u);
+    CHECK(r3d_quality_observation(48, 64) == 3u);
+    CHECK(r3d_quality_observation(120, 159) == 3u);
     {
         /* Ray 3 is closed at depth 100. The rest of the same wall bin
          * is open. Extending the sprite into ray 4 must keep it visible. */

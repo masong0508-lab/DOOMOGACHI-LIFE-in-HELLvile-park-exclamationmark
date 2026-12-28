@@ -501,25 +501,9 @@ void et_blit2_test(void)
     if (!bad) gba_logf("ET blit2test ok (%d cases)", n);
 }
 
-static unsigned scaler_pixel(int x, int y, int second)
-{
-    return second ? (x * 31 + y * 97 + 37) & 255 : (x * 13 + y * 71) & 255;
-}
-
-/* Exercise uniform right edges, a transition to split lanes, and repeated
- * four-byte words whose individual palette indices still differ. */
-static uint8_t half_fixture_pixel(int x, int y, int lane)
-{
-    if ((y & 7) == 0 || ((y & 7) == 1 && x >= 24)) return (uint8_t)(y + 32);
-    if ((y & 7) == 2) return (uint8_t)(32 + 2 * (x & 1) + lane);
-    return scaler_pixel(x, y, (x + y) % 3 ? lane : 0);
-}
-
-static uint16_t scaler_pair(int x, int y)
-{
-    return (uint16_t)(scaler_pixel(x, y, 0) | (scaler_pixel(x, y, 1) << 8));
-}
-
+/* A billboard through the full pixel kernel (120 rays): the source columns
+ * of a ray's two pixels, clipped edges and magnified rows. The kernels'
+ * pixels in general: harness/test_r3d_flat.c and test_r3d_faces.c. */
 static void et_sprite_pairs_test(void)
 {
     static const uint8_t pixels[] = { 2, 0, 3, 4, 0, 5, 6, 0 };
@@ -541,13 +525,17 @@ static void et_sprite_pairs_test(void)
     uint8_t saved_nclips[4];
     vu16_t *dst = PAGE_B;
     int y, x;
+    extern uint8_t r3d_px[];
+    extern const uint8_t r3d_px_full[], r3d_px_full_size[];
+    dma3_copy32(r3d_px, r3d_px_full, ((uint32_t)(uintptr_t)r3d_px_full_size + 3) / 4);
     /* Signed pre-edge offsets and 32-bit overflow on a cropped sprite. */
     int matched = r3d_sprite_u16(-0x800, 0xA000u) == 0xFFFFB000u &&
                   r3d_sprite_u16(0x20000, 0x20000u) == 0x400000u;
     memcpy(saved_nclips, r3d_nclips, sizeof(saved_nclips));
     memset(r3d_nclips, 0, sizeof(saved_nclips));
     r3d_cmrow[0] = lit;
-    r3f.ncol = 3;
+    r3f.ncol = r3f.halfw = 3;
+    r3f.sharp = 0;
     r3f.vh = 2;
     r3f.dst = PAGE_B;
     for (y = 0; y < 3; y++)
@@ -563,7 +551,7 @@ static void et_sprite_pairs_test(void)
     sprite.step16 = 0xA000;
     sprite.w12 = 0x6666;
     sprite.h12 = 0x3333;
-    r3f.ncol = 4;
+    r3f.ncol = r3f.halfw = 4;
     r3f.vh = 3;
     for (y = 0; y < 4; y++)
         for (x = 0; x < 5; x++) dst[y * LINE + x] = 0xB1A2;
@@ -592,6 +580,7 @@ static int et_dda_walk_test(void)
     for (k = 0; k < 96; ++k) {
         ColState s;
         R3DWalk want;
+        uint32_t want_d = 0;
         unsigned x, y, mode = k % 5, i;
         int sx = (k & 1) ? 1 : -1, sy = (k & 2) ? 1 : -1;
         int result, got;
@@ -641,14 +630,14 @@ static int et_dda_walk_test(void)
             a = cells[want.idx * 2]; b = cells[want.idx * 2 + 1];
             if (look[want.idx] == want.cls) continue;
             if (d >= want.maxd) { result = 2; break; }
-            want.cls = look[want.idx]; want.d = d; want.w0 = a; want.w1 = b; want.side = side;
+            want.cls = look[want.idx]; want_d = d; want.w0 = a; want.w1 = b; want.side = side;
             result = 3;
             break;
         }
         got = r3d_column_asm(&s);
         if (got != result || s.wk.sdx != want.sdx || s.wk.sdy != want.sdy ||
             s.wk.cx != want.cx || s.wk.cy != want.cy || s.wk.idx != want.idx ||
-            s.wk.cls != want.cls || s.wk.d != want.d || s.wk.w0 != want.w0 || s.wk.w1 != want.w1 ||
+            s.wk.cls != want.cls || s.d != want_d || s.wk.w0 != want.w0 || s.wk.w1 != want.w1 ||
             s.wk.side != want.side) {
             gba_logf("ET dda walk FAIL case %u result %d want %d", k, got, result);
             return 0;
@@ -658,408 +647,9 @@ static int et_dda_walk_test(void)
     return 1;
 }
 
-/* Linear K values make each interpolated four-row block exact at every
- * row, independently of the ARM implementation. Exercise both walking
- * directions, short and multi-group runs, signed UV slopes, wraparound,
- * shade clamps, and textured/average-colour transitions. */
-static unsigned et_flat_texel(unsigned i)
+void et_view3d_test(void)
 {
-    return (i * 37u + (i >> 6) * 13u) & 255u;
-}
-
-/* Reuse the flat fixture's independent texture and shade ramps.
- * Test the real wall entry, including both sides and the split U clamp. */
-static int et_wall_face_test(const uint8_t *rows[16], const uint8_t fade[128])
-{
-    void r3d_boundary_face(int, int, int, int, ColState *) __attribute__((long_call));
-    const uint8_t *saved_tex = r3d_texc[1];
-    uint16_t saved_count = r3d_texpix[1];
-    uint8_t saved_fade[128];
-    volatile uint16_t *page = PAGE_B;
-    unsigned t, magnified_pairs = 0, magnified_shared = 0;
-    int ok = 1;
-    memcpy(saved_fade, r3d_fade, sizeof(saved_fade));
-    memcpy(r3d_fade, fade, sizeof(saved_fade));
-    r3d_texc[1] = (const uint8_t *)PAGE_A;
-    for (t = 0; t < 192 && ok; ++t) {
-        ColState s;
-        unsigned n = 1 + (t * 17u) % 80u, y0 = 1 + (t % 7u), j;
-        unsigned u, lo, hi, dv, v, bucket;
-        int level, light = (int)(t % 18u), key = (int)(t % 3u);
-        unsigned split = t % 5u != 0;
-        int32_t ray, eye;
-        uint64_t spread;
-        memset(&s, 0, sizeof(s));
-        s.wk.side = (int)(t & 1u);
-        s.rdx = (t & 2u) ? -100003 : 98317;
-        s.rdy = (t & 4u) ? -65521 : 45103;
-        s.stx = (t & 8u) ? -1 : 1;
-        s.sty = (t & 16u) ? -1 : 1;
-        s.wk.ddx = t % 3u == 0 ? 0x40000000u : 0x00018000u;
-        s.wk.ddy = t % 3u == 1 ? 0x40000000u : 0x00014000u;
-        s.ex = (int32_t)(0x003f0000u + t * 0x19321u);
-        s.ey = -(int32_t)(0x00010000u + t * 0x18741u);
-        s.ez = 0x00123456;
-        s.hor = (t & 4u) ? 88 : -13;
-        s.invproj = 0xffffffffu / (16u + t * 3u);
-        s.d16 = (t % 6u == 0) ? 1u : 0x00081000u + t * 0x00300000u;
-        if (t >= 48) {
-            static const uint16_t steps[] = { 0, 2, 17, 127, 1024, 2048,
-                                              4095, 8191, 8192, 16383, 16384, 65535 };
-            static const uint16_t phases[] = { 0, 1, 0x3fff, 0x7fff,
-                                                0xbfff, 0xffff };
-            unsigned test = t - 48, step = steps[test % 12u];
-            unsigned phase = phases[test / 24u];
-            /* Alternate split and shared lanes at each stride. Exercise
-             * carry at the 63 -> 0 wrap, with short and odd tails. */
-            s.d16 = (uint32_t)step * 4u;
-            s.invproj = 0x40000000u;
-            s.wk.ddx = s.wk.ddy = 0x40000000u;
-            s.ez = (int32_t)((uint32_t)(((int)y0 - s.hor) * 2 + 1) *
-                            (step >> 1) - (0x003f0000u | phase));
-            split = (test / 12u & 1u) == 0;
-        }
-        s.face_style = ((unsigned)key << 8) | split;
-        s.col = PAGE_B + 5;
-        s.cm = rows;
-        for (j = y0 - 1; j <= y0 + n; ++j) {
-            page[j * LINE + 4] = 0xA5A5;
-            page[j * LINE + 5] = 0xA5A5;
-            page[j * LINE + 6] = 0xA5A5;
-        }
-        r3d_texpix[1] = 0;
-        r3d_boundary_face((int)y0, (int)(y0+n), 1, light, &s);
-        ray = s.wk.side ? s.rdx : s.rdy;
-        eye = s.wk.side ? s.ex : s.ey;
-        u = (uint32_t)(((int64_t)ray * s.d16) >> 16) + (uint32_t)eye;
-        if (s.wk.side ? s.sty > 0 : s.stx < 0) u = ~u;
-        u &= 0x003fffffu;
-        dv = (uint32_t)(((uint64_t)s.d16 * s.invproj) >> 32);
-        lo = hi = u;
-        if (split) {
-            spread = ((uint64_t)(dv >> 1) *
-                      (s.wk.side ? s.wk.ddy : s.wk.ddx)) >> 16;
-            if (spread > 0x80000u) spread = 0x80000u;
-            lo = u < spread ? 0u : u - (unsigned)spread;
-            hi = u + (unsigned)spread;
-            if (hi >= 0x400000u) hi = 0x3f0000u;
-        }
-        if (dv < 16384u && n >= 8 && (lo >> 16) != (hi >> 16))
-            magnified_pairs++;
-        if (dv < 8192u && n >= 8 && (lo >> 16) == (hi >> 16))
-            magnified_shared++;
-        bucket = s.d16 >> 21;
-        if (bucket > 127) bucket = 127;
-        level = light + key * (s.wk.side ? s.sty : s.stx) - s.wk.side - fade[bucket];
-        if (level < 1) level = 1;
-        if (level > 15) level = 15;
-        v = (uint32_t)(((int)y0 - s.hor) * 2 + 1) * (dv >> 1) - (uint32_t)s.ez;
-        for (j = y0; j < y0 + n; ++j, v += dv) {
-            unsigned row = ((v >> 16) & 63u) * 64u;
-            unsigned p = (et_flat_texel(row + (lo >> 16)) * 13u + (unsigned)level * 19u) & 255u;
-            unsigned q = (et_flat_texel(row + (hi >> 16)) * 13u + (unsigned)level * 19u) & 255u;
-            if (page[j * LINE + 5] != (uint16_t)(p | (q << 8)) ||
-                page[j * LINE + 4] != 0xA5A5 || page[j * LINE + 6] != 0xA5A5) {
-                gba_logf("ET wall face FAIL case %u row %u", t, j);
-                ok = 0;
-                break;
-            }
-        }
-        if (r3d_texpix[1] != n || page[(y0 - 1) * LINE + 5] != 0xA5A5 ||
-            page[(y0 + n) * LINE + 5] != 0xA5A5) {
-            gba_logf("ET wall face FAIL guard/count %u", t);
-            ok = 0;
-        }
-    }
-    r3d_texc[1] = saved_tex;
-    r3d_texpix[1] = saved_count;
-    memcpy(r3d_fade, saved_fade, sizeof(saved_fade));
-    if (ok && (!magnified_pairs || !magnified_shared)) {
-        gba_log("ET wall face FAIL missing magnified lane cases");
-        ok = 0;
-    }
-    if (ok) gba_logf("ET wall face ok (%u magnified split spans, %u shared)",
-                      magnified_pairs, magnified_shared);
-    return ok;
-}
-
-static int et_flat_group_test(void)
-{
-    void r3d_flat_loop(R3DFlat *) __attribute__((long_call));
-    void r3d_fill_loop(uint16_t *, int, uint32_t, int) __attribute__((long_call));
-    R3DFlat saved = FL;
-    int32_t k[96];
-    uint8_t fade[128];
-    const uint8_t *rows[16];
-    volatile uint16_t *page = PAGE_B;
-    unsigned i, j, t;
-    int ok = 1;
-    for (i = 0; i < 96; ++i) k[i] = (int32_t)((i + 1) * 0x8000u);
-    for (i = 0; i < 128; ++i) fade[i] = (uint8_t)(i / 8);
-    for (i = 0; i < 4096; i += 2)
-        ((vu16_t *)PAGE_A)[i / 2] = (uint16_t)(et_flat_texel(i) |
-                                                  (et_flat_texel(i + 1) << 8));
-    for (i = 0; i < 16; ++i) {
-        rows[i] = (const uint8_t *)PAGE_A + 4096 + i * 256;
-        for (j = 0; j < 256; j += 2) {
-            unsigned a = (j * 13u + i * 19u) & 255u;
-            unsigned b = ((j + 1) * 13u + i * 19u) & 255u;
-            ((vu16_t *)PAGE_A)[2048 + i * 128 + j / 2] = (uint16_t)(a | (b << 8));
-        }
-    }
-    for (t = 0; t < 96 && ok; ++t) {
-        int n = 1 + (int)((t * 17u) % 80u), step = (t & 1) ? -1 : 1;
-        int first = step < 0 ? 84 : 4, left = n, at = first, y = 0;
-        int level = 1 + (int)(t % 15u);
-        for (i = 0; i <= (unsigned)n; ++i)
-            for (j = 4; j <= 6; ++j) page[i * LINE + j] = 0xA5A5;
-        FL.p = PAGE_B + 5;
-        FL.n = n; FL.kp = &k[first]; FL.kdir = step * 4;
-        FL.u0 = 0xf1230000u; FL.v0 = 0x12340000u;
-        FL.A = (t & 2) ? -123 : 123;
-        FL.B = (t & 4) ? 75 : -75;
-        FL.tex = (const uint8_t *)PAGE_A;
-        FL.cm = rows; FL.L = level; FL.hd = 32 + (int)t * 7;
-        FL.fade = fade;
-        FL.far = t % 3 == 0 ? 0u : t % 3 == 1 ? 0xffffffffu : 0x100000u;
-        FL.avg = 17;
-        r3d_flat_loop(&FL);
-        while (left > 0 && ok) {
-            int count = (left - 1) % 16 + 1;
-            uint32_t d = ((uint32_t)k[at] >> 8) * (uint32_t)FL.hd;
-            unsigned bucket = d >> 13;
-            int lit;
-            if (bucket > 127) bucket = 127;
-            lit = level - (int)(bucket / 8);
-            if (lit < 1) lit = 1;
-            for (i = 0; i < (unsigned)count; ++i, ++y, at += step) {
-                uint32_t u = FL.u0 + (uint32_t)k[at] * (uint32_t)FL.A;
-                uint32_t v = FL.v0 + (uint32_t)k[at] * (uint32_t)FL.B;
-                unsigned raw = d > FL.far ? 17u : et_flat_texel((v >> 26) * 64u + (u >> 26));
-                uint16_t want = (uint16_t)(((raw * 13u + (unsigned)lit * 19u) & 255u) * 257u);
-                if (page[y * LINE + 5] != want ||
-                    page[y * LINE + 4] != 0xA5A5 || page[y * LINE + 6] != 0xA5A5) {
-                    gba_logf("ET flat group FAIL case %u row %d", t, y);
-                    ok = 0;
-                    break;
-                }
-            }
-            left -= count;
-        }
-        if (page[n * LINE + 5] != 0xA5A5) {
-            gba_logf("ET flat group FAIL guard %u", t);
-            ok = 0;
-        }
-    }
-    /* The solid-fill entry also supports non-column halfword strides. */
-    for (t = 1; t <= 80 && ok; ++t) {
-        for (i = 0; i < 2 * t + 2; ++i) page[i] = 0xA5A5;
-        r3d_fill_loop(PAGE_B, (int)t, 0x3C71u, 4);
-        for (i = 0; i < 2 * t + 2; ++i)
-            if (page[i] != (uint16_t)(i < 2 * t && !(i & 1) ? 0x3C71 : 0xA5A5)) {
-                gba_logf("ET flat group FAIL fill %u %u", t, i);
-                ok = 0;
-                break;
-            }
-    }
-    FL = saved;
-    if (ok) gba_log("ET flat group ok");
-    if (ok) ok = et_wall_face_test(rows, fade);
-    return ok;
-}
-
-/* Check whole pages, including pixels outside the viewport. Mixed
- * source pairs exercise independent wall texture samples. */
-void et_upscale_test(void)
-{
-    void r3d_up2(uint16_t *, int, int) __attribute__((long_call));
-    void r3d_up3(uint16_t *);
-    void r3d_up5x2(uint16_t *);
-    void r3d_up3x2(uint16_t *);
-    void r3d_up4(uint16_t *, int, int);
-    static const uint8_t rect[][4] = { { 0, 0, 30, 40 }, { 4, 7, 25, 35 }, { 20, 13, 3, 3 } };
-    unsigned i;
     iwram_ovl_use(OVL_3D);
-    if (!et_dda_walk_test() || !et_flat_group_test()) return;
-    for (i = 0; i < sizeof(rect) / sizeof(rect[0]); i++) {
-        int sx = rect[i][0], sy = rect[i][1], w = rect[i][2], h = rect[i][3];
-        int x, y, p;
-        uint16_t *ref = PAGE_A + sy * LINE + sx;
-        uint16_t *got = PAGE_B + sy * LINE + sx;
-        for (p = 0; p < LINE * 160; p++)
-            ((vu16_t *)PAGE_A)[p] = ((vu16_t *)PAGE_B)[p] = 0xA5A5;
-        for (y = 0; y < h; y++)
-            for (x = 0; x < w; x++) {
-                uint16_t pair = (uint16_t)(((x * 13 + y * 71) & 255) * 257);
-                ((vu16_t *)ref)[y * LINE + x] = ((vu16_t *)got)[y * LINE + x] = pair;
-            }
-        r3d_up2(ref, w, h);
-        r3d_up2(ref, w * 2, h * 2);
-        r3d_up4(got, w, h);
-        for (p = 0; p < LINE * 160; p++)
-            if (((vu16_t *)PAGE_A)[p] != ((vu16_t *)PAGE_B)[p]) {
-                gba_logf("ET upscale FAIL case %u pixel %d", i, p);
-                return;
-            }
-        for (p = 0; p < LINE * 160; p++) ((vu16_t *)PAGE_B)[p] = 0xA5A5;
-        for (y = 0; y < h; y++)
-            for (x = 0; x < w; x++) ((vu16_t *)got)[y * LINE + x] = scaler_pair(x, y);
-        r3d_up2(got, w, h);
-        for (y = 0; y < 160; y++)
-            for (x = 0; x < LINE; x++) {
-                uint16_t want = 0xA5A5;
-                if (x >= sx && x < sx + 2 * w && y >= sy && y < sy + 2 * h)
-                    want = (uint16_t)(scaler_pixel((x - sx) / 2, (y - sy) / 2, (x - sx) & 1) * 257u);
-                if (((vu16_t *)PAGE_B)[y * LINE + x] != want) {
-                    gba_logf("ET upscale FAIL double at %d,%d", x, y);
-                    return;
-                }
-            }
-        /* Quarter detail must preserve both samples independently.
-         * Check the full page, including untouched pixels, for each rect. */
-        for (p = 0; p < LINE * 160; p++) ((vu16_t *)PAGE_B)[p] = 0xA5A5;
-        for (y = 0; y < h; y++)
-            for (x = 0; x < w; x++) ((vu16_t *)got)[y * LINE + x] = scaler_pair(x, y);
-        r3d_up4(got, w, h);
-        for (y = 0; y < 160; y++)
-            for (x = 0; x < LINE; x++) {
-                uint16_t want = 0xA5A5;
-                if (x >= sx && x < sx + 4 * w && y >= sy && y < sy + 4 * h)
-                    want = (uint16_t)(scaler_pixel((x - sx) / 4, (y - sy) / 4,
-                                                   ((x - sx) >> 1) & 1) * 257u);
-                if (((vu16_t *)PAGE_B)[y * LINE + x] != want) {
-                    gba_logf("ET upscale FAIL quarter lanes at %d,%d", x, y);
-                    return;
-                }
-            }
-    }
-    /* Exact row-entry boundaries, including empty dimensions and a
-     * partial width smaller than one packed group. Keep this fixture
-     * small so engine-ROM boot and flash tests retain their budget. */
-    {
-        int w, h, x, y;
-        volatile uint16_t *page = PAGE_B;
-        for (w = 0; w <= 9; w++) {
-            h = w == 9 ? 0 : 2;
-            for (y = 0; y < 5; y++)
-                for (x = 0; x < 20; x++) page[y * LINE + x] = 0xA5A5;
-            for (y = 0; y < h; y++)
-                for (x = 0; x < w; x++) page[y * LINE + x] = scaler_pair(x, y);
-            r3d_up2(PAGE_B, w, h);
-            for (y = 0; y < 5; y++)
-                for (x = 0; x < 20; x++) {
-                    uint16_t want = 0xA5A5;
-                    if (y < 2*h && x < 2*w)
-                        want = (uint16_t)(scaler_pixel(x/2, y/2, x&1) * 257u);
-                    if (page[y * LINE + x] != want) {
-                        gba_logf("ET upscale FAIL row entry width %d at %d,%d", w, x, y);
-                        return;
-                    }
-                }
-        }
-    }
-    /* The production half-detail path: the legacy quarter-scaler
-     * rectangles above cannot exercise a full 120x80 source. Test
-     * both unequal and equal lanes, every output halfword and guards. */
-    {
-        int x, y;
-        volatile uint16_t *page = PAGE_B;
-        page[LINE * 160] = 0xA5A5;
-        page[LINE * 160 + 1] = 0x5A5A;
-        for (y = 0; y < 80; y++)
-            for (x = 0; x < 60; x++) {
-                unsigned lo = half_fixture_pixel(x, y, 0);
-                unsigned hi = half_fixture_pixel(x, y, 1);
-                page[y * LINE + x] = (uint16_t)(lo | (hi << 8));
-            }
-        r3d_up2(PAGE_B, 60, 80);
-        for (y = 0; y < 160; y++)
-            for (x = 0; x < LINE; x++) {
-                int sx = x >> 1, sy = y >> 1;
-                unsigned want = half_fixture_pixel(sx, sy, x & 1) * 257u;
-                if (page[y * LINE + x] != want) {
-                    gba_logf("ET upscale FAIL full half at %d,%d", x, y);
-                    return;
-                }
-            }
-        if (page[LINE * 160] != 0xA5A5 || page[LINE * 160 + 1] != 0x5A5A) {
-            gba_log("ET upscale FAIL full half exceeded the view");
-            return;
-        }
-    }
-    {
-        int x, y;
-        volatile uint16_t *page = PAGE_B;
-        page[LINE * 160] = 0xA5A5;
-        for (y = 0; y < 54; y++)
-            for (x = 0; x < 40; x++)
-                page[y * LINE + x] = scaler_pair(x, y);
-        r3d_up3(PAGE_B);
-        for (y = 0; y < 160; y++)
-            for (x = 0; x < LINE; x++) {
-                int c0 = (2 * x) / 3, c1 = (2 * x + 1) / 3, row = (y + 1) / 3;
-                unsigned want = scaler_pixel(c0 / 2, row, c0 & 1) |
-                                (scaler_pixel(c1 / 2, row, c1 & 1) << 8);
-                if (page[y * LINE + x] != want) {
-                    gba_logf("ET upscale FAIL third at %d,%d", x, y);
-                    return;
-                }
-            }
-        if (page[LINE * 160] != 0xA5A5) {
-            gba_log("ET upscale FAIL third exceeded the view");
-            return;
-        }
-    }
-    {
-        int x, y;
-        volatile uint16_t *page = PAGE_B;
-        page[LINE * 160] = 0xA5A5;
-        for (y = 0; y < 64; y++)
-            for (x = 0; x < 48; x++)
-                page[y * LINE + x] = scaler_pair(x, y);
-        r3d_up5x2(PAGE_B);
-        for (y = 0; y < 160; y++) {
-            int row = y / 5 * 2 + (y % 5 >= 2);
-            for (x = 0; x < LINE; x++) {
-                int c0 = 2 * x, c1 = c0 + 1;
-                unsigned lo = scaler_pixel(c0 / 5, row, c0 % 5 >= 2);
-                unsigned hi = scaler_pixel(c1 / 5, row, c1 % 5 >= 2);
-                if (page[y * LINE + x] != (lo | (hi << 8))) {
-                    gba_logf("ET upscale FAIL five-halves at %d,%d", x, y);
-                    return;
-                }
-            }
-        }
-        if (page[LINE * 160] != 0xA5A5) {
-            gba_log("ET upscale FAIL five-halves exceeded the view");
-            return;
-        }
-    }
-    {
-        int x, y;
-        volatile uint16_t *page = PAGE_B;
-        page[LINE * 160] = 0xA5A5;
-        page[LINE * 160 + 1] = 0x5A5A;
-        for (y = 0; y < 108; y++)
-            for (x = 0; x < 80; x++)
-                page[y * LINE + x] = scaler_pair(x, y);
-        r3d_up3x2(PAGE_B);
-        for (y = 0; y < 160; y++)
-            for (x = 0; x < LINE; x++) {
-                int row = (2 * y + 3) / 3;
-                int c0 = (4 * x + 1) / 3, c1 = (4 * x + 3) / 3;
-                unsigned want = scaler_pixel(c0 / 2, row, c0 & 1) |
-                                (scaler_pixel(c1 / 2, row, c1 & 1) << 8);
-                if (page[y * LINE + x] != want) {
-                    gba_logf("ET upscale FAIL three-halves at %d,%d", x, y);
-                    return;
-                }
-            }
-        if (page[LINE * 160] != 0xA5A5 || page[LINE * 160 + 1] != 0x5A5A) {
-            gba_log("ET upscale FAIL three-halves exceeded the view");
-            return;
-        }
-    }
-    gba_log("ET upscale ok");
-    et_sprite_pairs_test();
+    if (et_dda_walk_test()) et_sprite_pairs_test();
+    iwram_ovl_use(OVL_2D);                  /* (the next 3D view loads its own kernel) */
 }

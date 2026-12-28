@@ -182,6 +182,11 @@ typedef struct DoomoView3D {
     /* Live Breach views can collect billboards after the raycaster knows
      * their opaque wall depths and draw distance. The cap is in 16.16. */
     unsigned (*collect_sprites)(struct DoomoView3D *view, fix16 opaque_depth);
+    /* NULL, or for every four pixels across the screen the rows [first,
+     * end) that the core paints over, opaque, right after this view (the
+     * fight display's panels; first 255: none). The renderer may leave
+     * those pixels alone. */
+    const uint8_t (*cover)[2];
 #endif
 } DoomoView3D;
 enum { CAM_FIRST_PERSON, CAM_THIRD_PERSON };

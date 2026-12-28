@@ -244,6 +244,7 @@ void lv_runtime_post(void);
 void lv_runtime_view(DoomoView3D *v);
 /* HUD with our boss bar instead of the stock one (and the intro banner). */
 void lv_runtime_hud(void);
+int  lv_runtime_letterbox(void);
 /* 1 if any tracked variant is alive (and awake if `awake`). */
 int  lv_bosses_alive(int awake);
 /* Make a demon tiny / big / huge (mayhem). */

@@ -221,6 +221,9 @@ jobs:
           arm-none-eabi-gcc -mcpu=arm7tdmi -mtune=arm7tdmi -mthumb-interwork \
             -g -c gba/src/r3d_loops.s \
             -o gba/build/preflight/r3d_loops.o
+          arm-none-eabi-gcc -mcpu=arm7tdmi -mtune=arm7tdmi -mthumb-interwork \
+            -g -c gba/src/r3d_px.s \
+            -o gba/build/preflight/r3d_px.o
 
       - name: Check exact GBA range bounds on host
         run: |
@@ -244,7 +247,7 @@ jobs:
           set -o pipefail
           make -C gba test-ow-visibility test-ow-ground test-ow-body-bounds test-body-poses \
             test-ow-sprite-pixels test-ow-tile-lighting test-r3d-flat test-r3d-faces \
-            test-r3d-upscale test-vid-rect \
+            test-vid-rect test-hud-cover \
             2>&1 | tee gba/build/sprite_pixels.log
 
       - name: Verify every replay frame publishes inside VBlank
@@ -383,8 +386,7 @@ jobs:
           fi
           cat gba/build/gba3d_profiles.md | tee -a "$GITHUB_STEP_SUMMARY"
 
-      # Full-resolution 3D can be costly on a 16.78 MHz ARM7, but silently
-      # dropping every frame to 60x40 is not a visual success either.
+      # The view is painted at 240x160 whatever the load (r3d_quality.h).
       # Compare the exact same scripted ticks across commits. This report is
       # informational while the 22/30 FPS and clarity goals are being tuned.
       - name: Quantify 3D pixel blockiness from actual mGBA screenshots

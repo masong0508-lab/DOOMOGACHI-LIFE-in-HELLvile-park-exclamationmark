@@ -11,7 +11,8 @@ make -C gba engine-test     # build/doomogachi_et.gba     3D showcase tour (ENGI
 make -C gba test            # headless mGBA tests: engine tour, flash save round trip, game smoke
 make -C gba test-nap        # the pet's pocket nap: Stop, the wake buttons, sound and 30 fps after it
 make -C gba test-speed      # speed tour: every scene's fps (gated) + frame hashes, as a table
-make -C gba test-r3d-upscale # 710 independent ARM upscale pixel/ABI cases, both VRAM pages
+make -C gba test-r3d-flat test-r3d-faces # the 3D view's floors, walls and sprites, pixel by pixel
+make -C gba test-hud-cover  # nothing the view leaves out under the fight display ever shows
 make -C gba profile-title    # the title screen: fps, CPU work per tick, hottest functions (idle + menu open)
 make -C gba clean
 mgba-qt gba/build/doomogachi.gba     # save type: Flash 1Mb (auto-detected)

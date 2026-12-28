@@ -53,8 +53,8 @@
  *                       expect-fps line measured ran >= MIN logic ticks/s
  *   expect-2x2 X Y W H MIN MAX [LABEL]  (SP8) count the 2x2 pixel blocks
  *                       (even X, Y) of the rect on screen that are not one
- *                       colour; fail unless MIN <= count <= MAX (a doubled
- *                       half-resolution 3D view: 0)
+ *                       colour; fail unless MIN <= count <= MAX (an
+ *                       enlarged picture: 0)
  *   expect-gap MS       (Refresh) fail when a presented frame of the last
  *                       "fps" window took over MS ms (--no-fps-gates: reports)
  *   record off|on       pause / resume --record-rgb (tools/flicker_check.py)
@@ -204,6 +204,8 @@ static void log_append(const char *s)
     logbuf[log_len] = 0;
 }
 
+static int scene_changed;       /* cover_check(): another scene's pages now */
+
 static void on_log(struct mLogger *logger, int category, enum mLogLevel level,
                    const char *format, va_list args)
 {
@@ -215,6 +217,7 @@ static void on_log(struct mLogger *logger, int category, enum mLogLevel level,
         log_append(msg);
         if (!quiet) printf("%s\n", msg);
         if (strncmp(msg, "scene: ", 7) == 0) {
+            scene_changed = 1;
             /* "scene: set NAME" / "scene: push NAME" / "scene: pop NAME"
              * (scene.c): a small mirror of the core's scene stack, so
              * expect-scene sees the scene underneath after a pop */
@@ -315,6 +318,9 @@ static int require_3d_floor;
 static int require_vblank_flips;
 static unsigned watched_flip_line, checked_flips, flip_line_min = 228u, flip_line_max;
 static uint32_t floor_status_addr;
+static int check_cover;         /* --check-cover: see cover_check() */
+static uint32_t cover_addr;
+static unsigned cover_frames, cover_bad;
 static double last_lps;         /* (SP8) logic ticks/s of the last fps window (expect-logic) */
 
 /* mailbox command (game ROM, gba/src/hcmd.c): post, run frames until the
@@ -412,6 +418,32 @@ static void drain_audio(void)
 
 /* to the end of the current video frame (vblank start), from wherever the
  * CPU is */
+/* The fight view leaves out the pixels that the display's panels hide. With
+ * --check-cover the ROM paints those pixels in colour 0, which nothing else
+ * draws there: a page on the screen must have none of it left. */
+static void cover_check(void)
+{
+    uint32_t page;
+    unsigned c, y, x, bad = 0, seen = 0, x0 = 0, row = 0;
+    if (!check_cover) return;
+    if (scene_changed) core->busWrite8(core, floor_status_addr, (uint8_t)(core->busRead8(core, floor_status_addr) & ~0x60u));
+    scene_changed = 0;
+    core->busWrite8(core, floor_status_addr, (uint8_t)(core->busRead8(core, floor_status_addr) | 0x80u));
+    if ((core->busRead16(core, 0x04000000u) & 7u) != 4u) return;
+    page = (core->busRead16(core, 0x04000000u) & 16u) ? 0xA000u : 0u;
+    if (!(core->busRead8(core, floor_status_addr) & (page ? 64u : 32u))) return;
+    page += 0x06000000u;
+    for (c = 0; c < SCR_W / 4; c++) {
+        unsigned y0 = core->busRead8(core, cover_addr + c * 2), y1 = core->busRead8(core, cover_addr + c * 2 + 1);
+        for (y = y0; y < y1 && y1 <= SCR_H; y++)
+            for (x = c * 4; x < c * 4 + 4; x++, seen++)
+                if (!core->busRead8(core, page + y * SCR_W + x) && !bad++) { x0 = x; row = y; }
+    }
+    cover_frames += seen != 0;
+    if (bad && cover_bad++ < 12)
+        fprintf(stderr, "harness: tick %u: %u hidden pixels show, the first at %u,%u\n", (unsigned)ticks(), bad, x0, row);
+}
+
 static void run_frame(void)
 {
     core->setKeys(core, keys);
@@ -419,6 +451,7 @@ static void run_frame(void)
     tflags_sync();
     wl_check();
     gap_check();
+    cover_check();
     drain_audio();
 }
 
@@ -505,7 +538,7 @@ static void run_slice(void)
     tflags_sync();
     wl_check();
     gap_check();
-    if (vframes() != fc) drain_audio();
+    if (vframes() != fc) { cover_check(); drain_audio(); }
 }
 
 static void sync_release(uint32_t target)
@@ -635,6 +668,8 @@ static void load_nm(const char *path)
         if ((t == 'b' || t == 'B' || t == 'd' || t == 'D') && !strcmp(name, "ovl_cur")) ovl_cur_addr = (uint32_t)a;
         if ((t == 'b' || t == 'B' || t == 'd' || t == 'D') && !strcmp(name, "gba_r3d_floor_status"))
             floor_status_addr = (uint32_t)a;
+        if ((t == 'b' || t == 'B' || t == 'd' || t == 'D') && !strcmp(name, "combat_cover_rows"))
+            cover_addr = (uint32_t)a;
         if ((t == 'b' || t == 'B' || t == 'd' || t == 'D') && !strcmp(name, "gba_key_latch"))
             key_latch_addr = (uint32_t)a;
         if (t != 'T' && t != 't' && t != 'W' && t != 'w') continue;
@@ -843,7 +878,7 @@ static void shot(const char *name)
  * VRAM page this is the same thing in every display mode, so it compares
  * two ROMs that draw the same picture differently (bitmap vs tiles + OBJs). */
 /* (SP8) expect-2x2: aligned 2x2 blocks of the rect that are not one colour
- * (a half-resolution 3D view doubled to the screen has none) */
+ * (an enlarged picture has none) */
 static int frame_blocks(int x, int y, int w, int h)
 {
     int bx, by, n = 0;
@@ -1224,14 +1259,13 @@ static int run_script(const char *path)
             if (require_3d_floor) {
                 unsigned status = core->busRead8(core, floor_status_addr);
                 if (v > v0 && strcmp(label, "start"))
-                    printf("harness: render tiers %s: %s%s%s%s\n", label,
-                           status & 4u ? "120x80 " : "",
-                           status & 8u ? "160x108 " : "",
-                           status & 16u ? "240x160 " : "",
-                           status & 28u ? "" : "(no full-screen 3D draw)");
+                    printf("harness: render tiers %s: %s%s%s\n", label,
+                           status & 4u ? "sharp " : "",
+                           status & 16u ? "full " : "",
+                           status & 20u ? "" : "(no full-screen 3D draw)");
                 /* Clear window-specific observations only; a violation
                  * remains sticky until the end of the entire test run. */
-                core->busWrite8(core, floor_status_addr, (uint8_t)(status & 3u));
+                core->busWrite8(core, floor_status_addr, (uint8_t)(status & 0xE3u));
             }
             gap_reset();
             t0 = t; v0 = v; d0 = d;
@@ -1579,6 +1613,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--no-fps-gates")) no_fps_gates = 1;          /* G1 */
         else if (!strcmp(argv[i], "--sync-keys")) sync_keys = 1;
         else if (!strcmp(argv[i], "--require-3d-floor")) require_3d_floor = 1;
+        else if (!strcmp(argv[i], "--check-cover")) check_cover = 1;
         else if (!strcmp(argv[i], "--require-vblank-flips")) require_vblank_flips = 1;
         else if (!strcmp(argv[i], "--nm") && i + 1 < argc) load_nm(argv[++i]);
         else if (!strcmp(argv[i], "--golden") && i + 1 < argc) golden_path = argv[++i];   /* H2 */
@@ -1591,11 +1626,15 @@ int main(int argc, char **argv)
         fprintf(stderr, "usage: harness ROM.gba [--script F] [--shots DIR] "
                 "[--save F] [--record-rgb F] [--frames N] [--scale S] [--fail-on-stub] [--quiet] "
                 "[--no-fps-gates] [--sync-keys --nm FILE] [--require-3d-floor --nm FILE] "
-                "[--require-vblank-flips]\n");
+                "[--require-vblank-flips] [--check-cover --nm FILE]\n");
         return 2;
     }
     if (sync_keys && !key_latch_addr) {
         fprintf(stderr, "harness: --sync-keys needs the matching ROM's gba_key_latch in --nm FILE\n");
+        return 2;
+    }
+    if (check_cover && (!floor_status_addr || !cover_addr)) {
+        fprintf(stderr, "harness: --check-cover needs the matching ROM nm symbols\n");
         return 2;
     }
     if (require_3d_floor && !floor_status_addr) {
@@ -1645,7 +1684,13 @@ int main(int argc, char **argv)
         if ((status & 3u) != 1u) {
             fprintf(stderr, "harness: 3D readability floor FAIL (sticky status %u)\n", status);
             failed = 1;
-        } else printf("harness: full-screen 3D floor >= 120x80, no violations\n");
+        } else printf("harness: full-screen 3D views all 240x160, no violations\n");
+    }
+    if (check_cover) {
+        if (!cover_frames || cover_bad) {
+            fprintf(stderr, "harness: hidden pixels FAIL (%u of %u frames)\n", cover_bad, cover_frames);
+            failed = 1;
+        } else printf("harness: hidden pixels: none shown in %u frames\n", cover_frames);
     }
     if (require_vblank_flips) {
         if (!checked_flips) {

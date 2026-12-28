@@ -35,8 +35,9 @@ typedef struct R3DFrame {
     int32_t hor12;                 /* hor << 12                          */
     int32_t proj;                  /* focal length in pixels             */
     uint32_t invproj;              /* 2^32 / proj                        */
-    int32_t vw, vh, ncol;
-    int32_t halfw;                 /* vw / 2                             */
+    int32_t vw, vh, ncol;          /* pixels, rows, rays                 */
+    int32_t halfw;                 /* vw / 2: also the halfword columns  */
+    int32_t sharp;                 /* 1: a ray covers two halfword columns (four pixels), 0: one */
     uint16_t *dst;                 /* viewport (0,0) in the back page    */
     /* map */
     const DoomoMap *map;
@@ -57,6 +58,7 @@ typedef struct R3DFrame {
     uint16_t cp_over, plane_over;
     uint32_t dbg_steps, dbg_facepx, dbg_skypx, dbg_flatpx;
     int32_t amb;                   /* light of cells whose light is 0     */
+    const uint8_t (*cover)[2];     /* the view's, or NULL                */
     int32_t sky_dv, sky_ya, sky_yb;  /* sky rows per screen row (16.16), rows */
 } R3DFrame;
 
@@ -70,34 +72,45 @@ extern R3DFrame r3f;
 #define R3D_CM_GAP_A  ((uint8_t *)0x06009600)
 #define R3D_CM_GAP_B  ((uint8_t *)0x06013600)
 typedef const uint8_t *const *R3DRows;
-extern const uint8_t *r3d_cmrow[16];
-/* proj / (m + 0.5), 16.16, with 4 guard entries on each side (the flat
- * loop may read a few rows past the end of a run) */
-extern int32_t  r3d_rowk_buf[R3D_KROWS + 8];
-#define r3d_rowk (r3d_rowk_buf + 4)
+/* (sixteen more rows below it, all level 1: light minus fade needs no test) */
+extern const uint8_t *r3d_cmrow_buf[32];
+#define r3d_cmrow (r3d_cmrow_buf + 16)
+/* proj / (m + 0.5), 16.16, with 8 guard entries on each side (the flat
+ * loops may read a few rows past the end of a run) */
+extern int32_t  r3d_rowk_buf[R3D_KROWS + 16];
+#define r3d_rowk (r3d_rowk_buf + 8)
 extern uint8_t  r3d_fade[R3D_FADE_N];
 extern int32_t  r3d_colt[R3D_MAXCOLS];     /* camera-plane t per column, 16.16 */
 extern int16_t  r3d_colang[R3D_MAXCOLS];   /* angle offset per column */
-extern int16_t  r3d_ray_end[R3D_MAXCOLS];  /* final visited map cell per ray */
-extern const uint8_t *r3d_texc[R3D_MAXTEX]; /* per-frame texture cache (IWRAM) */
-extern uint16_t r3d_texpix[R3D_MAXTEX];      /* pixels drawn per texture this frame */
-extern uint8_t r3d_avgc[R3D_MAXTEX];        /* texture average colours (IWRAM) */
-extern uint8_t r3d_plane_ids[R3D_MAXTEX];   /* material IDs for floors and ceilings */
+/* per texture id (IWRAM; layout fixed by r3d_loops.s) */
+typedef struct R3DTexTables {
+    const uint8_t *pix[R3D_MAXTEX];   /* this frame's pixels, NULL: not looked up yet */
+    uint16_t count[R3D_MAXTEX];       /* pixels drawn this frame                      */
+    uint8_t  avg[R3D_MAXTEX];         /* average texel, 0: not worked out yet         */
+    uint8_t  plane[R3D_MAXTEX];       /* the material floors and ceilings use for it  */
+} R3DTexTables;
+extern R3DTexTables r3d_tex;
+#define r3d_texc r3d_tex.pix
+#define r3d_texpix r3d_tex.count
+#define r3d_avgc r3d_tex.avg
+#define r3d_plane_ids r3d_tex.plane
 
 /* per-column clip checkpoints, in the raycaster's arena region (bigbuf.c) */
 #define r3d_clips ((R3DClip (*)[R3D_MAXCP])(gba_r3d + GBA_BIG_CLIPS))
 extern uint8_t  r3d_nclips[R3D_MAXCOLS];
 
+/* c: a halfword column of the page */
 static inline void r3d_clip_at(int c, uint32_t depth8, int *top, int *bot)
 {
+    c >>= r3f.sharp;
     r3d_clip_take(r3d_clips[c], &r3d_nclips[c], depth8, r3f.vh, top, bot);
 }
 
 extern const int32_t  gba_sin16[5120];
 extern const uint32_t gba_recip8[32768];
 
-/* Standard full-screen 3D tiers, with one preset per FOV. */
-#define R3D_VIEWPORT_PRESET_N 6
+/* The full-screen 3D view, with one preset per FOV. */
+#define R3D_VIEWPORT_PRESET_N 1
 typedef struct R3DViewportPreset {
     int32_t proj;
     uint32_t invproj;
@@ -115,27 +128,43 @@ uint8_t r3d_texavg(int id) ROM_CALL;
 int r3d_cell_floor(int cx, int cy, const DoomoCell *c) ROM_CALL;
 int r3d_cell_ceil(int cx, int cy, const DoomoCell *c) ROM_CALL;
 
-/* hand-written ARM pixel loops (r3d_loops.s, IWRAM; call from IWRAM only) */
+/* the pixel kernel in r3d_px (r3d_px.s, IWRAM; call from IWRAM only) */
 void r3d_sky_loop(uint16_t *p, int n, const uint8_t *col, int32_t v16, int32_t dv16);
-void r3d_fill_loop(uint16_t *p, int n, uint32_t c2, int stride_bytes);
+void r3d_fill_loop(uint16_t *p, int n, uint32_t c4);
 
-/* floor / ceiling column cast (layout fixed by r3d_loops.s) */
+/* what the floors and ceilings of a frame share (layout fixed by r3d_px.s) */
 typedef struct R3DFlat {
-    uint16_t *p;
-    int32_t  n;
-    const int32_t *kp;             /* &r3d_rowk[m] of the first row       */
-    int32_t  kdir;                 /* +4 floors, -4 ceilings              */
-    uint32_t u0, v0;               /* eye x / y, 26 fractional bits       */
-    int32_t  A, B;                 /* rdx * hd, rdy * hd, 10 frac bits    */
-    const uint8_t *tex;
     R3DRows  cm;                   /* colormap rows (r3d_cmrow)           */
-    int32_t  L, hd;                /* sector light, |eye - plane| units   */
+    int32_t  L, hd;                /* full kernel: light, |eye - plane|   */
     const uint8_t *fade;
     uint32_t far;                  /* distance for average colour, 24.8   */
-    uint32_t avg;                  /* texture's average texel             */
+    uint32_t avg;                  /* full kernel: average texel          */
+    int32_t  latx, laty;           /* one pixel to the right at distance 1, 16.16 */
 } R3DFlat;
 extern R3DFlat FL;
-void r3d_flat_loop(R3DFlat *f);
+
+/* The sharp kernel's plane records (r3d_px.s, .Ls_plane_new): what depends
+ * only on a plane's height, for every eight rows. They last for a frame.
+ * The first few are in VRAM, in what the colormap leaves of the gap after
+ * page 1, the others and the table (one entry per height step, -128..159)
+ * in the clip lists of the rays a sharp view does not cast. */
+#define R3D_PLANE_BYTES  176
+#define R3D_PLANE_VRAM   (R3D_CM_GAP_B + 6 * 256)
+#define R3D_PLANE_VRAM_N 5
+#define R3D_PLANE_TABLE  (gba_r3d + GBA_BIG_CLIPS + R3D_MAXCOLS / 2 * R3D_MAXCP * 4)
+#define R3D_PLANE_STEPS  288
+#define R3D_PLANE_EWRAM  (R3D_PLANE_TABLE + R3D_PLANE_STEPS * 4)
+#define R3D_PLANE_EWRAM_N 12
+typedef struct R3DPlanes {
+    uint8_t *next, *wrap, *wrap_to, *end;
+    uint32_t *entry;               /* of the record handed out last       */
+    uint32_t moving;               /* record of a plane between two steps */
+    int32_t  vh, moving_z4;
+} R3DPlanes;
+extern R3DPlanes r3d_plane;
+
+/* what a region has besides its floor height (1/16 u) */
+typedef struct R3DSector { int32_t cz4, ftex, ctex, light; } R3DSector;
 
 /* DDA state of r3d_column_asm() (layout fixed by r3d_loops.s) */
 typedef struct R3DWalk {
@@ -146,7 +175,8 @@ typedef struct R3DWalk {
     uint32_t cls;                  /* the region's look number, 256 none  */
     const DoomoCell *cells;
     uint32_t maxd;
-    uint32_t d, w0, w1;            /* out: boundary distance, next cell   */
+    int32_t  sky;                  /* the region is under the sky         */
+    uint32_t w0, w1;               /* out: next cell                      */
     int32_t  side;                 /* out: 0 = x step, 1 = y step         */
 } R3DWalk;
 
@@ -155,40 +185,46 @@ typedef struct R3DWalk {
  * assembly fast path r3d_boundary_fast() (offsets checked in r3d.c). */
 typedef struct ColState {
     R3DWalk wk;                     /*   0: first (R3DWalk layout)          */
-    int32_t rdx, rdy, stx, sty;     /*  68: ray direction / step signs     */
-    int32_t fz4, cz4;               /*  84: region floor / ceiling, 1/16 u */
-    int32_t ftex, ctex, light, sky; /*  92                                 */
-    int32_t ytop, ybot;             /* 108: open window                    */
-    int32_t c, ncp;                 /* 116                                 */
-    uint16_t *col;                  /* 124                                 */
-    R3DRows cm;                     /* 128: colormap rows (r3d_cmrow)      */
-    R3DClip *cps;                   /* 132                                 */
-    /* frame constants for the assembly */
-    int32_t ez4, hor12r;            /* 136: eye z, (hor << 12) + 0x800     */
-    int32_t proj;                   /* 144                                 */
-    int32_t early_top4;             /* 148: sky early-out height or MIN    */
-    int32_t ex, ey;                 /* 152                                 */
-    int32_t hor;                    /* 160                                 */
-    uint32_t invproj;               /* 164                                 */
-    int32_t ez;                     /* 168                                 */
-    uint32_t d16, k8;               /* 172: scratch                        */
-    int32_t amb;                    /* 180: light for cells with light 0   */
-    uint32_t face_style;            /* 184: bit 0 split ray, bits 8.. key strength */
-    const uint8_t *limit;           /* 188: r3d_look_limit                 */
+    uint32_t u0, v0;                /*  68: eye x / y, 26 fractional bits   */
+    int32_t rdx, rdy;               /*  76: ray direction                   */
+    R3DRows rows;                   /*  84: colormap rows (r3d_cmrow)       */
+    int32_t stx, sty;               /*  88: step signs                      */
+    int32_t fz4;                    /*  96: region floor, 1/16 u            */
+    const uint32_t *recip;          /* 100: gba_recip8                      */
+    int32_t proj;                   /* 104                                  */
+    int32_t ytop, ybot;             /* 108: open window                     */
+    int32_t ez4, hor12r;            /* 116: eye z, (hor << 12) + 0x800      */
+    R3DSector sec;                  /* 124: the region's other properties   */
+    R3DClip *cp, *cpend;            /* 140: next checkpoint, end of the list */
+    uint32_t d16;                   /* 148: distance of the boundary        */
+    uint32_t face_style;            /* 152: bit 0 split ray, bit 1 sharp, bits 8.. key strength */
+    uint32_t invproj;               /* 156                                  */
+    R3DRows cm;                     /* 160: colormap rows (r3d_cmrow)       */
+    int32_t hor, ez;                /* 164                                  */
+    uint16_t *col;                  /* 172                                  */
+    int32_t ex, ey;                 /* 176                                  */
+    int32_t early_top4;             /* 184: sky early-out height or MIN     */
+    int32_t amb;                    /* 188: light for cells with light 0    */
+    const uint8_t *limit;           /* 192: r3d_look_limit                  */
+    int32_t c;                      /* 196                                  */
+    uint32_t d;                     /* 200: out, for the C boundary()       */
+    uint32_t *planes;               /* 204: plane records, middle of the table */
+    int32_t cover0, cover1;         /* 208: rows the core paints over (DoomoView3D.cover) */
 } ColState;
 /* one column boundary in ARM assembly (everything but door / lift cells
  * and roofed cells seen from under the sky, which boundary() in C does).
  * Returns 0 continue, 1 column done, 2 not handled. */
 /* 1 = column done, 2 = max distance, 3 / 4 = run boundary() with res 0 / 1 */
 int r3d_column_asm(ColState *s);
+void r3d_boundary_flat(int z4, int tex, int light, int y0, int y1, ColState *s);
 void r3d_boundary_face(int y0, int y1, int tex, int light, ColState *s);
 /* sky background rows [y0, y1) of column c (r3d.iwram.c) */
 #ifdef R3D_STRIP_SKY
-/* Row 88 falls on the horizon. At height 80, 66 rows lie between the
- * clamped top and bottom bands. The ROM stores them in column order. */
-#define R3D_SKY_ROWS 66
-extern const uint16_t *r3d_projected_sky;
-void r3d_copy_sky(uint16_t *dst, int rows, const uint16_t *src);
+/* Row 88 falls on the horizon. In a full-height view 131 rows lie between
+ * the clamped top and bottom bands. The ROM stores them in column order. */
+#define R3D_SKY_ROWS 132
+extern const uint8_t *r3d_projected_sky;
+void r3d_copy_sky(uint16_t *dst, int rows, const uint8_t *src);
 #endif
 void r3d_draw_sky(uint16_t *p, int c, int y0, int y1);
 
@@ -209,7 +245,9 @@ int r3d_cell_roof(int idx) ROM_CALL;
 typedef struct RayStart {
     int32_t px, py, idx;
     uint32_t cls;
-    int32_t floor, ceil, floor_tex, ceil_tex, light, sky;
+    int32_t floor;
+    R3DSector sec;
+    int32_t sky;
 } RayStart;
 
 void r3d_columns(const RayStart *start) IWRAM_CALL;
@@ -237,8 +275,10 @@ void r3d_draw_sprite(const R3DSprite *s) ROM_CALL;
 void r3d_render_sprite(const R3DSprite *s, int r0, int r1, int32_t vr0) IWRAM_CALL;
 void r3d_sprite_loop(uint16_t *p, int n, const uint8_t *src, uint32_t v, uint32_t dv,
                      const uint8_t *cm, int stride, int iw) IWRAM_CALL;
-void r3d_sprite_pair_loop(uint16_t *p, int n, const uint8_t *src, uint32_t v, uint32_t dv,
-                          const uint8_t *cm, int iw, int du) IWRAM_CALL;
+/* both image columns of a ray at once, n > 0 rows: src and src + du. A full view's two pixels share the halfword p,
+ * a sharp view's four the word p. Texel 0 is transparent (the pixel kernel, r3d_px.s) */
+void r3d_sprite_two(uint16_t *p, int n, const uint8_t *src, uint32_t v, uint32_t dv,
+                    const uint8_t *cm, int iw, int du) IWRAM_CALL;
 
 /* 32 x 32 -> 64-bit signed multiply: ARM smull in IWRAM (THUMB code
  * would call libgcc's generic __muldi3, ~10x slower) */

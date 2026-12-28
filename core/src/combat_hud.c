@@ -626,6 +626,14 @@ static void scope_overlay(void)
     else plat_rect(cx - 1, cy - 1, 3, 3, PAL_UI_RED);
 }
 
+/* Where the first layout's panels sit. The GBA stands all three on the screen's bottom edge: its view leaves out
+ * what they hide (combat_hud_cover), and a strip of floor below them cost nearly as much as it saved. */
+#if defined(DOOMO_PLATFORM_GBA)
+enum { HUD_BASE = 28, FACE_RISE = 12, AMMO_RISE = 2 };
+#else
+enum { HUD_BASE = 30, FACE_RISE = 14, AMMO_RISE = 3 };
+#endif
+
 /* ---- panels ---------------------------------------------------------------------- */
 /* The ammo panel's label line: "Bullets 40" under a magazine count, "Bullets" under a pouch count. It ran
  * into the panel's bottom edge and past its right edge ("Bullets" was clipped at both sizes, C10): the
@@ -694,7 +702,7 @@ static void health_panel(int x, int y, const HudPal *p)
      * The health panel remains legible and can be retained more often. */
     int hs = 5 + (low && beat < 2 ? 1 : 0);
     int capture_w = 56;
-    face_badge(x, y - 14, p);
+    face_badge(x, y - FACE_RISE, p);
 #if defined(DOOMO_PLATFORM_GBA)
     /* The painted pill is 52 px. Four extra watched columns put the
      * bottom-centre Breach clock inside its bounds every frame. */
@@ -903,6 +911,42 @@ void combat_hud_legend(int x, int y, int w, uint8_t col)
     else ui_text(cx, y, STR_ICON_STAR " Score", col);
 }
 
+#if defined(DOOMO_PLATFORM_GBA)
+/* The rows of each four-pixel column that the three panels of the first layout hide whatever they show: their
+ * smallest size, less the rounded corners. The view leaves them out (about a tenth of the screen, and the nearest
+ * floor, the most work). Keep in step with face_badge(), health_panel() and ammo_panel();
+ * `make -C gba test-hud-cover` checks that nothing left out ever shows. */
+enum { COVER_COLS = 60, COVER_NONE = 255 };
+uint8_t combat_cover_rows[COVER_COLS][2];        /* (the emulator harness reads it) */
+static uint8_t cover_for;                       /* 1 + is_bone_hud(), 0: not worked out */
+
+static void cover_panel(int x, int y, int w, int h, int r)
+{
+    int c;
+    for (c = (x + 3) / 4; c * 4 + 4 <= x + w && c < COVER_COLS; c++) {
+        /* the first row whose rounded end leaves the column whole (its nearer side to an end of the row) */
+        int near = DOOMO_MIN(c * 4 - x, x + w - (c * 4 + 4)), in = 0;
+        while (in < r && ui_round_rect_inset(w, h, r, in) > near) in++;
+        combat_cover_rows[c][0] = (uint8_t)(y + in);
+        combat_cover_rows[c][1] = (uint8_t)(y + h - in);
+    }
+}
+
+void combat_hud_cover(DoomoView3D *v)
+{
+    int sw = plat_screen_w(), sh = plat_screen_h(), bone = is_bone_hud();
+    if (opt_get(OPT_HUD_LAYOUT) != 0 || plat_draw_skipped()) return;
+    if (cover_for != 1 + bone) {
+        memset(combat_cover_rows, COVER_NONE, sizeof(combat_cover_rows));
+        cover_panel(3, sh - HUD_BASE - FACE_RISE, 52, 40, 8);
+        cover_panel(bone ? 56 : 53, sh - HUD_BASE - 2, 52, 30, 4);
+        cover_panel(sw - 3 - 70, sh - HUD_BASE - AMMO_RISE, 70, 30, 4);
+        cover_for = (uint8_t)(1 + bone);
+    }
+    v->cover = (const uint8_t (*)[2])combat_cover_rows;
+}
+#endif
+
 /* ---- main entry ----------------------------------------------------------------------- */
 void combat_draw_hud(void)
 {
@@ -943,8 +987,8 @@ void combat_draw_hud(void)
             ui_text_outline(sw - ui_text_width(buf) - 4, sh - 12, buf, p.text, p.text_out);
         }
     } else if (layout == 0) {
-        health_panel(3, sh - 30, &p);
-        ammo_panel(sw - 3, sh - 33, &p);
+        health_panel(3, sh - HUD_BASE, &p);
+        ammo_panel(sw - 3, sh - HUD_BASE - AMMO_RISE, &p);
         top_left(&p);
         top_right(&p);
     }

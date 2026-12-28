@@ -12,196 +12,78 @@
  * cc -std=gnu99 -O2 -Wall -Wextra -Werror test_r3d_faces.c -lmgba -o test_r3d_faces
  * test_r3d_faces BASE.gba BASE.nm NEW.gba NEW.nm [--require-faster]
  */
-#include <mgba/core/core.h>
-#include <mgba/core/log.h>
-#include <mgba/core/timing.h>
-#include <mgba/internal/arm/arm.h>
-#include <stdint.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include "test_r3d.h"
 
-#define W 240u
-#define H 160u
-#define PAGE 0x06000000u
 #define TEX 0x06014000u
 #define CM (TEX + 4096u)
-#define ROWS (CM + 4096u)
+#define ROWTAB (CM + 4096u)          /* 32 pointers: light -16..15 */
+#define ROWS (ROWTAB + 64u)
 #define CTX 0x02000040u
-#define CTX_WORDS 48u
-#define RETURN_PC 0x03007b00u
-#define STACK RETURN_PC
-#define STACK_LOW (STACK - 5632u)
-#define GUARD 32u
-
-typedef struct Game {
-    struct mCore *core;
-    color_t *video;
-    uint32_t face, texc, texpix, fade;
-    uint32_t resolved[64];
-    uint8_t *pixels;
-    uint64_t last_cycles;
-} Game;
+#define CTX_WORDS S_WORDS
+#define NO_COVER 255u
+#define RAY_X 12u                    /* pixel column of the ray, a word's first */
 
 typedef struct Fixture {
     uint32_t words[CTX_WORDS];
     uint32_t page, n, y0, dv, left, right;
+    uint32_t drawn;
     int tex, light, cache_miss;
 } Fixture;
 
-typedef struct Timing {
-    unsigned count;
-    uint64_t base, next;
-    int64_t min_delta, max_delta;
-} Timing;
-
-static unsigned failures;
-static void quiet_log(struct mLogger *logger, int category, enum mLogLevel level,
-                      const char *format, va_list args)
-{ (void)logger; (void)category; (void)level; (void)format; (void)args; }
-
-static uint32_t symbol(const char *path, const char *name)
+typedef struct Timing { unsigned count; uint64_t base, next; } Timing;
+static void add_time(Timing *t, int rom, uint64_t cycles)
 {
-    FILE *f = fopen(path, "r");
-    char line[512], label[256], kind;
-    unsigned address;
-    if (!f) { perror(path); exit(2); }
-    while (fgets(line, sizeof line, f))
-        if (sscanf(line, "%x %c %255s", &address, &kind, label) == 3 && !strcmp(label, name)) {
-            fclose(f); return address;
-        }
-    fclose(f);
-    fprintf(stderr, "missing symbol %s in %s\n", name, path);
-    exit(2);
+    if (rom) { t->next += cycles; ++t->count; }
+    else t->base += cycles;
+}
+static void report(const char *what, const char *which, const Timing *t, int roms)
+{
+    printf("r3d %s%s%s: %u cases, ", what, *which ? " " : "", which, t->count);
+    if (roms == 2) printf("%llu -> ", (unsigned long long)t->base);
+    printf("%llu cycles, mean %.1f\n", (unsigned long long)t->next, t->count ? (double)t->next / t->count : 0.0);
 }
 
-static void reg_write(Game *g, const char *name, uint32_t value)
-{
-    if (!g->core->writeRegister(g->core, name, &value)) {
-        fprintf(stderr, "cannot write register %s\n", name); exit(2);
-    }
-}
-
-static int call_args(Game *g, uint32_t address, int thumb, uint32_t a, uint32_t b,
-                     uint32_t c, uint32_t d, const uint32_t *args, unsigned nargs)
-{
-    struct ARMCore *cpu = g->core->cpu;
-    unsigned steps, r;
-    const unsigned guard = ((nargs + 1u) & ~1u) * 4u;
-    uint64_t start;
-    for (r = 0; r < GUARD; ++r) {
-        g->core->busWrite8(g->core, STACK_LOW + r, 0xd7);
-        g->core->busWrite8(g->core, STACK + guard + r, 0xd7);
-    }
-    for (r = 0; r < nargs; ++r) g->core->busWrite32(g->core, STACK + r * 4u, args[r]);
-    reg_write(g, "cpsr", 0xdfu | (thumb ? 0x20u : 0));
-    reg_write(g, "sp", STACK);
-    reg_write(g, "lr", RETURN_PC);
-    cpu->gprs[0] = (int32_t)a; cpu->gprs[1] = (int32_t)b;
-    cpu->gprs[2] = (int32_t)c; cpu->gprs[3] = (int32_t)d;
-    for (r = 4; r <= 11; ++r) cpu->gprs[r] = (int32_t)(0x12340000u + r);
-    cpu->halted = 0;
-    reg_write(g, "pc", address);
-    start = mTimingGlobalTime(g->core->timing);
-    for (steps = 0; steps < 2000000u; ++steps) {
-        uint32_t pc = (uint32_t)cpu->gprs[15] - (cpu->executionMode == MODE_THUMB ? 2u : 4u);
-        if (pc == RETURN_PC) break;
-        g->core->step(g->core);
-    }
-    g->last_cycles = mTimingGlobalTime(g->core->timing) - start;
-    if (steps == 2000000u) { fprintf(stderr, "face call did not return\n"); ++failures; return 0; }
-    if ((uint32_t)cpu->gprs[13] != STACK) { fprintf(stderr, "stack not restored\n"); ++failures; return 0; }
-    for (r = 4; r <= 11; ++r) if ((uint32_t)cpu->gprs[r] != 0x12340000u + r) {
-        fprintf(stderr, "callee register r%u not restored\n", r); ++failures; return 0;
-    }
-    for (r = 0; r < GUARD; ++r) if (g->core->busRead8(g->core, STACK_LOW + r) != 0xd7 ||
-                                  g->core->busRead8(g->core, STACK + guard + r) != 0xd7) {
-        fprintf(stderr, "stack guard changed\n"); ++failures; return 0;
-    }
-    return 1;
-}
-
-static int call5(Game *g, uint32_t address, int thumb, uint32_t a, uint32_t b,
-                 uint32_t c, uint32_t d, uint32_t e)
-{
-    return call_args(g, address, thumb, a, b, c, d, &e, 1);
-}
-
-static uint8_t texel(unsigned i)
-{ return (uint8_t)(i * 37u + (i >> 6) * 13u + (i >> 2)); }
-static uint8_t mapped(unsigned p, unsigned light)
-{ return (uint8_t)(p * 13u + light * 19u); }
 static uint8_t fade(unsigned i)
 { return (uint8_t)(i / 8u); }
 static uint16_t counter(unsigned i)
 { return (uint16_t)(0xffb0u + i * 29u); }
 
-static Game load_game(const char *rom, const char *nm)
+static void prepare(Game *g)
 {
-    Game g = {0};
-    uint32_t overlay = symbol(nm, "iwram_ovl_use");
-    uint32_t texture = symbol(nm, "r3d_texture");
-    if (symbol(nm, "__iwram_bss_end") > STACK_LOW) {
-        fprintf(stderr, "insufficient test stack in %s\n", nm); exit(2);
-    }
-    g.face = symbol(nm, "r3d_boundary_face");
-    g.texc = symbol(nm, "r3d_texc");
-    g.texpix = symbol(nm, "r3d_texpix");
-    g.fade = symbol(nm, "r3d_fade");
-    g.core = mCoreFind(rom);
-    if (!g.core || !g.core->init(g.core)) {
-        fprintf(stderr, "cannot initialize %s\n", rom); exit(2);
-    }
-    mCoreInitConfig(g.core, NULL);
-    mCoreConfigSetDefaultIntValue(&g.core->config, "skipBios", 1);
-    mCoreConfigSetDefaultValue(&g.core->config, "idleOptimization", "ignore");
-    mCoreLoadConfig(g.core);
-    g.video = calloc(W * H, sizeof *g.video);
-    if (!g.video) { fprintf(stderr, "cannot allocate video buffer\n"); exit(2); }
-    g.core->setVideoBuffer(g.core, g.video, W);
-    if (!mCoreLoadFile(g.core, rom)) { fprintf(stderr, "cannot load %s\n", rom); exit(2); }
-    g.core->reset(g.core);
-    for (unsigned i = 0; i < 90; ++i) g.core->runFrame(g.core);
-    /* Stop audio DMA and IRQs for isolated instruction timing. */
-    g.core->busWrite16(g.core, 0x04000208, 0);
-    for (unsigned i = 0; i < 4; ++i) {
-        g.core->busWrite16(g.core, 0x040000ba + i * 12, 0);
-        g.core->busWrite16(g.core, 0x04000102 + i * 4, 0);
-    }
-    if (!call5(&g, overlay, 1, 1, 0, 0, 0, 0)) exit(2);
+    uint32_t texture = symbol(g->nm, "r3d_texture");
+    g->face = symbol(g->nm, "r3d_boundary_face");
     for (unsigned i = 0; i < 4096; i += 2)
-        g.core->busWrite16(g.core, TEX + i,
+        g->core->busWrite16(g->core, TEX + i,
                           (uint16_t)(texel(i) | (unsigned)texel(i + 1) << 8));
     for (unsigned l = 0; l < 16; ++l) {
-        g.core->busWrite32(g.core, ROWS + l * 4, CM + l * 256);
         for (unsigned i = 0; i < 256; i += 2)
-            g.core->busWrite16(g.core, CM + l * 256 + i,
+            g->core->busWrite16(g->core, CM + l * 256 + i,
                               (uint16_t)(mapped(i, l) | (unsigned)mapped(i + 1, l) << 8));
     }
-    for (unsigned i = 0; i < 128; ++i) g.core->busWrite8(g.core, g.fade + i, fade(i));
-    for (unsigned i = 0; i < 64; ++i) g.core->busWrite32(g.core, g.texc + i * 4, TEX);
+    for (int l = -16; l < 16; ++l) g->core->busWrite32(g->core, ROWS + (uint32_t)(l * 4), CM + (l < 1 ? 1u : (uint32_t)l) * 256u);
+    for (unsigned i = 0; i < 128; ++i) g->core->busWrite8(g->core, g->fade + i, fade(i));
+    for (unsigned i = 0; i < 64; ++i) g->core->busWrite32(g->core, g->tex + i * 4, TEX);
     for (unsigned i = 0; i < GUARD; i += 2) {
-        g.core->busWrite16(g.core, TEX - GUARD + i, 0xd7d7);
-        g.core->busWrite16(g.core, ROWS + 64u + i, 0xd7d7);
+        g->core->busWrite16(g->core, TEX - GUARD + i, 0xd7d7);
+        g->core->busWrite16(g->core, ROWS + 64u + i, 0xd7d7);
     }
     /* Read each real cartridge texture through the public resolver once.
      * The scalar oracle then samples its bytes independently. Each miss
      * fixture clears the cache again before entering the ARM face path. */
-    g.pixels = malloc(64u * 4096u);
-    if (!g.pixels) { fprintf(stderr, "cannot allocate texture oracle\n"); exit(2); }
+    free(g->pixels);
+    g->pixels = malloc(64u * 4096u);
+    if (!g->pixels) { fprintf(stderr, "cannot allocate texture oracle\n"); exit(2); }
     for (unsigned i = 0; i < 64u; ++i) {
-        if (!call5(&g, texture, 1, i, 0, 0, 0, 0)) exit(2);
-        g.resolved[i] = g.core->busRead32(g.core, g.texc + i * 4u);
-        if (!g.resolved[i]) { fprintf(stderr, "texture %u did not resolve\n", i); exit(2); }
+        if (!call5(g, texture, 1, i, 0, 0, 0, 0)) exit(2);
+        g->resolved[i] = g->core->busRead32(g->core, g->tex + i * 4u);
+        if (!g->resolved[i]) { fprintf(stderr, "texture %u did not resolve\n", i); exit(2); }
         for (unsigned p = 0; p < 4096u; ++p)
-            g.pixels[i * 4096u + p] = g.core->busRead8(g.core, g.resolved[i] + p);
+            g->pixels[i * 4096u + p] = g->core->busRead8(g->core, g->resolved[i] + p);
     }
-    return g;
 }
 
-/* The public helper consumes the fixed 188-byte ColState layout. Build its
- * wire words without target headers or host pointer/layout assumptions. */
-static Fixture make_fixture(unsigned t)
+/* The public helper consumes a ColState (test_r3d.h, S_*). */
+static Fixture make_fixture(unsigned t, int which)
 {
     static const unsigned lengths[] = { 1, 2, 3, 4, 5, 6, 7, 8, 9, 15, 16, 31, 63, 80, 127, 158 };
     static const uint32_t steps[] = {
@@ -233,59 +115,70 @@ static Fixture make_fixture(unsigned t)
     f.dv = (uint32_t)(((uint64_t)distance * invproj) >> 32);
     f.tex = textures[(ni + phase) % 8u];
     f.light = lights[(si + phase) % 8u];
-    f.words[2] = side ? 0x12345678u : reciprocal; /* DDA reciprocal on hit axis */
-    f.words[3] = side ? reciprocal : 0x12345678u;
-    f.words[16] = side;
-    f.words[17] = side ? (uint32_t)ray : 0x23456u;
-    f.words[18] = side ? 0xfffedcbbu : (uint32_t)ray;
-    f.words[19] = side ? (uint32_t)-sign : (uint32_t)sign;
-    f.words[20] = side ? (uint32_t)sign : (uint32_t)-sign;
-    f.words[31] = f.page + 10u;
-    f.words[32] = ROWS;
-    f.words[38] = side ? raw_center - hit : 0x76543210u;
-    f.words[39] = side ? 0x87654321u : raw_center - hit;
-    f.words[40] = (uint32_t)hor;
-    f.words[41] = invproj;
-    f.words[42] = ((f.y0 - (uint32_t)hor) * 2u + 1u) * (f.dv / 2u) - phases[phase];
-    f.words[43] = distance;
-    f.words[46] = mode != 0;
+    f.words[S_DDX] = side ? 0x12345678u : reciprocal; /* DDA reciprocal on hit axis */
+    f.words[S_DDY] = side ? reciprocal : 0x12345678u;
+    f.words[S_SIDE] = side;
+    f.words[S_RDX] = side ? (uint32_t)ray : 0x23456u;
+    f.words[S_RDY] = side ? 0xfffedcbbu : (uint32_t)ray;
+    f.words[S_STX] = side ? (uint32_t)-sign : (uint32_t)sign;
+    f.words[S_STY] = side ? (uint32_t)sign : (uint32_t)-sign;
+    f.words[S_COL] = f.page + RAY_X;
+    f.words[S_CM] = ROWS;
+    f.words[S_EX] = side ? raw_center - hit : 0x76543210u;
+    f.words[S_EY] = side ? 0x87654321u : raw_center - hit;
+    f.words[S_HOR] = (uint32_t)hor;
+    f.words[S_INVPROJ] = invproj;
+    f.words[S_EZ] = ((f.y0 - (uint32_t)hor) * 2u + 1u) * (f.dv / 2u) - phases[phase];
+    f.words[S_D16] = distance;
+    f.words[S_STYLE] = (mode != 0) | (which == SHARP ? 2u : 0u);
+    f.words[S_COVER0] = f.words[S_COVER1] = NO_COVER;
+    if (t % 5u == 2u) {              /* the display's panels hide some rows */
+        f.words[S_COVER0] = (t * 7u) % 160u;
+        f.words[S_COVER1] = f.words[S_COVER0] + t % 90u;
+        if (f.words[S_COVER1] > H) f.words[S_COVER1] = H;
+    }
     return f;
 }
 
 /* Independent per-pixel contract: one signed hit projection, optional
  * symmetric lane offsets, clamped lighting, then v += dv for EVERY row. */
-static void oracle(Fixture *f, const uint8_t *pixels, uint8_t *out)
+static void oracle(Fixture *f, int which, const uint8_t *pixels, uint8_t *out)
 {
     const uint32_t *s = f->words;
-    unsigned side = s[16], bucket = s[43] >> 21;
-    int32_t ray = (int32_t)s[side ? 17 : 18];
-    int32_t step = (int32_t)s[side ? 20 : 19];
-    uint32_t hit = (uint32_t)((uint64_t)((int64_t)s[43] * ray) >> 16) + s[side ? 38 : 39];
-    uint32_t dv = (uint32_t)(((uint64_t)s[43] * s[41]) >> 32);
-    uint32_t v = ((f->y0 - s[40]) * 2u + 1u) * (dv / 2u) - s[42];
+    unsigned side = s[S_SIDE], bucket = s[S_D16] >> 21;
+    int32_t ray = (int32_t)s[side ? S_RDX : S_RDY];
+    int32_t step = (int32_t)s[side ? S_STY : S_STX];
+    uint32_t hit = (uint32_t)((uint64_t)((int64_t)s[S_D16] * ray) >> 16) + s[side ? S_EX : S_EY];
+    uint32_t dv = (uint32_t)(((uint64_t)s[S_D16] * s[S_INVPROJ]) >> 32);
+    uint32_t v = ((f->y0 - s[S_HOR]) * 2u + 1u) * (dv / 2u) - s[S_EZ];
     uint32_t left, right;
     int light;
     if ((step < 0) != (side != 0)) hit = ~hit;
     hit %= 64u << 16;
     left = right = hit;
-    if (s[46] & 1u) {
-        uint64_t offset = (uint64_t)(dv / 2u) * s[side ? 3 : 2];
+    if (s[S_STYLE] & 1u) {
+        uint64_t offset = (uint64_t)(s[S_STYLE] & 2u ? dv : dv / 2u) * s[side ? S_DDY : S_DDX];
         uint32_t delta = offset >= (UINT64_C(8) << 32) ? 0x80000u : (uint32_t)(offset >> 16);
         left = delta > hit ? 0u : hit - delta;
         right = hit + delta >= (64u << 16) ? 63u << 16 : hit + delta;
     }
     f->left = left >> 16; f->right = right >> 16;
     if (bucket > 127u) bucket = 127u;
-    light = f->light + step * (int)(s[46] >> 8) - (int)side - fade(bucket);
+    light = f->light + step * (int)(s[S_STYLE] >> 8) - (int)side - fade(bucket);
     if (light < 1) light = 1;
     if (light > 15) light = 15;
     memset(out, 0xa5, W * H);
+    f->drawn = 0;
     for (unsigned y = 0; y < f->n; ++y) {
         unsigned row = (v >> 16) % 64u;
         unsigned left = row * 64u + f->left, right = row * 64u + f->right;
-        out[(f->y0 + y) * W + 10u] = mapped(pixels ? pixels[left] : texel(left), (unsigned)light);
-        out[(f->y0 + y) * W + 11u] = mapped(pixels ? pixels[right] : texel(right), (unsigned)light);
         v += dv;
+        if (f->y0 + y >= s[S_COVER0] && f->y0 + y < s[S_COVER1]) continue;
+        ++f->drawn;
+        for (unsigned x = 0; x < ray_px[which]; ++x) {
+            unsigned at = x < ray_px[which] / 2u ? left : right;
+            out[(f->y0 + y) * W + RAY_X + x] = mapped(pixels ? pixels[at] : texel(at), (unsigned)light);
+        }
     }
 }
 
@@ -302,8 +195,8 @@ static uint64_t run_fixture(Game *g, const Fixture *f, unsigned t,
     }
     for (unsigned i = 0; i < CTX_WORDS; ++i) c->busWrite32(c, CTX + i * 4u, f->words[i]);
     for (unsigned i = 0; i < 64; ++i) {
-        c->busWrite16(c, g->texpix + i * 2u, counter(i));
-        c->busWrite32(c, g->texc + i * 4u,
+        c->busWrite16(c, g->tex + T_COUNT + i * 2u, counter(i));
+        c->busWrite32(c, g->tex + i * 4u,
                       f->cache_miss && i == ((unsigned)f->tex & 63u) ? 0u : TEX);
     }
     if (!call5(g, g->face, 0, f->y0, f->y0 + f->n, (uint32_t)f->tex, (uint32_t)f->light, CTX)) return 0;
@@ -330,26 +223,26 @@ static uint64_t run_fixture(Game *g, const Fixture *f, unsigned t,
         if (c->busRead8(c, TEX + i) != texel(i) || c->busRead8(c, CM + i) != mapped(i % 256u, i / 256u)) {
             fprintf(stderr, "face case %u changed texture/colormap\n", t); ++failures; break;
         }
-    for (unsigned i = 0; i < 16; ++i) if (c->busRead32(c, ROWS + i * 4u) != CM + i * 256u) {
+    for (unsigned i = 0; i < 16; ++i) if (c->busRead32(c, ROWS + i * 4u) != CM + (i ? i : 1u) * 256u) {
         fprintf(stderr, "face case %u changed colormap row\n", t); ++failures; break;
     }
     for (unsigned i = 0; i < 128; ++i) if (c->busRead8(c, g->fade + i) != fade(i)) {
         fprintf(stderr, "face case %u changed fade table\n", t); ++failures; break;
     }
     for (unsigned i = 0; i < 64; ++i)
-        if (c->busRead32(c, g->texc + i * 4u) !=
-                (f->cache_miss && i == ((unsigned)f->tex & 63u) ? g->resolved[i] : TEX) ||
-            c->busRead16(c, g->texpix + i * 2u) != (uint16_t)(counter(i) + (i == ((unsigned)f->tex & 63u) ? f->n : 0))) {
+        if (c->busRead32(c, g->tex + i * 4u) !=
+                (f->cache_miss && i == ((unsigned)f->tex & 63u) ? (f->drawn ? g->resolved[i] : 0u) : TEX) ||
+            c->busRead16(c, g->tex + T_COUNT + i * 2u) != (uint16_t)(counter(i) + (i == ((unsigned)f->tex & 63u) ? f->drawn : 0))) {
             fprintf(stderr, "face case %u changed texture cache/counter incorrectly\n", t); ++failures; break;
         }
     return g->last_cycles;
 }
 
-static unsigned timing_class(const Fixture *f)
+static unsigned timing_class(const Fixture *f, int which)
 {
     if (f->cache_miss) return 5u;
     int split = f->left != f->right;
-    int magnified = f->dv < (split ? 0x4000u : 0x2000u);
+    int magnified = f->dv < (which == SHARP ? (split ? 0x4000u : 0x3000u) : (split ? 0x4000u : 0x2000u));
     if (f->n >= 4u && f->n < 8u && magnified) return split ? 1u : 0u;
     if (f->n < 8u) return 2u;
     return magnified ? 3u : 4u;
@@ -376,33 +269,49 @@ static void column_looks(struct mCore *c, unsigned cells)
     for (unsigned i = 0; i < COLUMN_LIMIT_COUNT; ++i) c->busWrite8(c, COLUMN_LIMITS + i, 0);
 }
 typedef struct ColumnSymbols {
-    uint32_t column, flat, rowk, planes, average, frame, colang;
+    uint32_t column, flat, rowk, plane, frame, colang, recip;
 } ColumnSymbols;
+
+/* What every ray finds set up: tables, the display's cover, plane records
+ * (none yet: the horizon and the eye differ from case to case). */
+#define PLANES 0x02002000u
+#define PLANE_RECORDS (PLANES + 288u * 4u)
+static void ray_constants(struct mCore *c, const ColumnSymbols *syms, uint32_t *state)
+{
+    const uint32_t plane[] = { PLANE_RECORDS, PLANE_RECORDS + 176u, PLANE_RECORDS + 176u, PLANE_RECORDS + 17u * 176u,
+                               syms->plane + 20u, 0, H, 0 };
+    state[S_ROWS] = ROWS; state[S_RECIP] = syms->recip;
+    state[S_U0] = 0x12345678u; state[S_V0] = 0x9abcdef0u;
+    state[S_PLANES] = PLANES + 128u * 4u;
+    state[S_COVER0] = state[S_COVER1] = NO_COVER;
+    for (unsigned i = 0; i < 288u; ++i) c->busWrite32(c, PLANES + i * 4u, 0);
+    for (unsigned i = 0; i < 8u; ++i) c->busWrite32(c, syms->plane + i * 4u, plane[i]);
+}
 
 static ColumnSymbols init_columns(Game *g, const char *nm)
 {
     ColumnSymbols s = { symbol(nm, "r3d_column_asm"), symbol(nm, "FL"),
-        symbol(nm, "r3d_rowk_buf"), symbol(nm, "r3d_plane_ids"), symbol(nm, "r3d_avgc"),
-        symbol(nm, "r3f"), symbol(nm, "r3d_colang") };
+        symbol(nm, "r3d_rowk_buf"), symbol(nm, "r3d_plane"),
+        symbol(nm, "r3f"), symbol(nm, "r3d_colang"), symbol(nm, "gba_recip8") };
     struct mCore *c = g->core;
     for (unsigned i = 0; i < 4096u; i += 2) c->busWrite16(c, TEX + i, 0x0303);
     for (unsigned i = 0; i < 64u; ++i) {
-        c->busWrite32(c, g->texc + i * 4u, TEX);
-        c->busWrite8(c, s.planes + i, i);
-        c->busWrite8(c, s.average + i, 3);
+        c->busWrite32(c, g->tex + i * 4u, TEX);
+        c->busWrite8(c, g->tex + T_PLANE + i, i);
+        c->busWrite8(c, g->tex + T_AVG + i, 3);
     }
     for (unsigned i = 0; i < 128u; ++i) c->busWrite8(c, g->fade + i, 0);
     /* The geometry oracle uses constant texels: all valid UV paths agree. */
-    for (unsigned i = 0; i < 264u; ++i) c->busWrite32(c, s.rowk + i * 4u, 65536);
-    c->busWrite32(c, s.flat + 16u, 0);
-    c->busWrite32(c, s.flat + 20u, 0);
-    c->busWrite32(c, s.flat + 36u, ROWS);
-    c->busWrite32(c, s.flat + 48u, g->fade);
-    c->busWrite32(c, s.flat + 52u, UINT32_MAX);
+    for (unsigned i = 0; i < 272u; ++i) c->busWrite32(c, s.rowk + i * 4u, 65536);
+    c->busWrite32(c, s.flat, ROWS);
+    c->busWrite32(c, s.flat + 12u, g->fade);
+    c->busWrite32(c, s.flat + 16u, UINT32_MAX);
+    c->busWrite32(c, s.flat + 24u, 300);
+    c->busWrite32(c, s.flat + 28u, (uint32_t)-200);
     return s;
 }
 
-static uint64_t column_fixture(Game *g, const ColumnSymbols *syms, unsigned t)
+static uint64_t column_fixture(Game *g, const ColumnSymbols *syms, int which, unsigned t)
 {
     static const int rises[] = { 0, 1, 2, 4, 8, 16, -1, -4 };
     static const int eye_offsets[] = { -256, 0, 64, 256, 640, 1024, 2048 };
@@ -444,29 +353,30 @@ static uint64_t column_fixture(Game *g, const ColumnSymbols *syms, unsigned t)
     state[side] = distance; state[1u - side] = 0x40000000u;
     state[2u + side] = 65536u; state[3u - side] = 0x40000000u;
     state[4u + side] = 2u;
-    state[7] = state[8] = 1u; state[9] = COLUMN_LOOKS;
-    state[10] = COLUMN_LOOK; state[11] = COLUMN_MAP; state[12] = 3u << 16;
-    state[47] = COLUMN_LIMITS + 72u;
-    state[17u + side] = 65536u; state[19] = state[20] = 1u;
-    state[21] = (uint32_t)(old_h * 128); state[22] = 16u * 128u;
-    state[23] = 1u; state[24] = 255u; state[25] = 8u; state[26] = 1u;
-    state[27] = (uint32_t)top; state[28] = (uint32_t)bottom;
-    state[31] = PAGE + page * 0xa000u + 10u; state[32] = ROWS; state[33] = COLUMN_CLIPS;
-    state[34] = (uint32_t)eye; state[35] = (uint32_t)(hor * 4096 + 2048);
-    state[36] = proj; state[37] = COLUMN_TALLEST; state[40] = (uint32_t)hor;
-    state[41] = UINT32_MAX / proj; state[42] = (uint32_t)(eye * 4096);
-    state[45] = 8u; state[46] = (t >> 2) & 1u;
+    state[S_IX] = state[S_IY] = 1u; state[S_LOOK] = COLUMN_LOOKS;
+    state[S_CLS] = COLUMN_LOOK; state[S_CELLS] = COLUMN_MAP; state[S_MAXD] = 3u << 16;
+    state[S_LIMIT] = COLUMN_LIMITS + 72u;
+    state[S_RDX + side] = 65536u; state[S_STX] = state[S_STY] = 1u;
+    state[S_FZ4] = (uint32_t)(old_h * 128); state[S_CZ4] = 16u * 128u;
+    state[S_FTEX] = 1u; state[S_CTEX] = 255u; state[S_LIGHT] = 8u; state[S_SKY] = 1u;
+    state[S_YTOP] = (uint32_t)top; state[S_YBOT] = (uint32_t)bottom;
+    state[S_COL] = PAGE + page * 0xa000u + RAY_X; state[S_CM] = ROWS; state[S_CP] = COLUMN_CLIPS; state[S_CPEND] = COLUMN_CLIPS + 56u;
+    state[S_EZ4] = (uint32_t)eye; state[S_HOR12] = (uint32_t)(hor * 4096 + 2048);
+    state[S_PROJ] = proj; state[S_EARLY] = COLUMN_TALLEST; state[S_HOR] = (uint32_t)hor;
+    state[S_INVPROJ] = UINT32_MAX / proj; state[S_EZ] = (uint32_t)(eye * 4096);
+    state[S_AMB] = 8u; state[S_STYLE] = ((t >> 2) & 1u) | (which == SHARP ? 2u : 0u);
+    ray_constants(c, syms, state);
     memcpy(want_state, state, sizeof state);
     unsigned steps = bot == top ? 1u : 2u;
     want_state[side] += steps * 65536u; want_state[4u + side] -= steps;
-    want_state[6] = steps; want_state[16] = side;
+    want_state[S_IDX] = steps; want_state[S_SIDE] = side;
     if (steps == 2u) {
-        want_state[13] = distance + 65536u; want_state[14] = cells[4]; want_state[15] = cells[5];
+        want_state[S_D] = distance + 65536u; want_state[S_W0] = cells[4]; want_state[S_W1] = cells[5];
     }
-    want_state[10] = COLUMN_LOOK + steps;       /* the cell the walk stopped at */
-    want_state[21] = (uint32_t)(new_h * 128); want_state[22] = 32u * 128u;
-    want_state[28] = (uint32_t)bot; want_state[30] = bot != bottom;
-    want_state[43] = d16;
+    want_state[S_CLS] = COLUMN_LOOK + steps;       /* the cell the walk stopped at */
+    want_state[S_FZ4] = (uint32_t)(new_h * 128);    /* (nobody asks for the ceiling under the sky) */
+    want_state[S_YBOT] = (uint32_t)bot; want_state[S_CP] = COLUMN_CLIPS + 4u * (bot != bottom);
+    want_state[S_D16] = d16;
     for (unsigned p = 0; p < 2u; ++p)
         for (unsigned i = 0; i < W * H; i += 4) c->busWrite32(c, PAGE + p * 0xa000u + i, 0xa5a5a5a5u);
     for (unsigned i = 0; i < GUARD; i += 4) {
@@ -481,7 +391,7 @@ static uint64_t column_fixture(Game *g, const ColumnSymbols *syms, unsigned t)
     for (unsigned i = 0; i < 6u; ++i) c->busWrite32(c, COLUMN_MAP + i * 4u, cells[i]);
     column_looks(c, 3u);
     for (unsigned i = 0; i < 14u; ++i) c->busWrite32(c, COLUMN_CLIPS + i * 4u, 0xa5a5a5a5u);
-    for (unsigned i = 0; i < 64u; ++i) c->busWrite16(c, g->texpix + i * 2u, counter(i));
+    for (unsigned i = 0; i < 64u; ++i) c->busWrite16(c, g->tex + T_COUNT + i * 2u, counter(i));
     if (!call5(g, syms->column, 0, CTX, 0, 0, 0, 0)) return 0;
     if (((struct ARMCore *)c->cpu)->gprs[0] != (steps == 1u ? 1 : 3)) {
         fprintf(stderr, "column case %u returned the wrong boundary status\n", t); ++failures;
@@ -489,7 +399,7 @@ static uint64_t column_fixture(Game *g, const ColumnSymbols *syms, unsigned t)
     for (unsigned p = 0; p < 2u; ++p)
         for (unsigned i = 0; i < W * H; ++i) {
             unsigned x = i % W, y = i / W;
-            unsigned expected = p == page && (x == 10u || x == 11u) ? want[y] : 0xa5;
+            unsigned expected = p == page && x >= RAY_X && x < RAY_X + ray_px[which] ? want[y] : 0xa5;
             if (c->busRead8(c, PAGE + p * 0xa000u + i) != expected) {
                 fprintf(stderr, "column case %u page %u pixel %u differs\n", t, p, i); ++failures; return 0;
             }
@@ -506,7 +416,7 @@ static uint64_t column_fixture(Game *g, const ColumnSymbols *syms, unsigned t)
         }
     }
     for (unsigned i = 0; i < 64u; ++i)
-        if (c->busRead16(c, g->texpix + i * 2u) != (uint16_t)(counter(i) + (i == 1u ? painted : 0))) {
+        if (c->busRead16(c, g->tex + T_COUNT + i * 2u) != (uint16_t)(counter(i) + (i == 1u ? painted : 0))) {
             fprintf(stderr, "column case %u texture counter %u differs\n", t, i); ++failures; return 0;
         }
     for (unsigned i = 0; i < 6u; ++i) if (c->busRead32(c, COLUMN_MAP + i * 4u) != cells[i]) {
@@ -526,7 +436,7 @@ static uint64_t column_fixture(Game *g, const ColumnSymbols *syms, unsigned t)
  * ambient light, exact checkpoint and continuation into a C-handled door.
  * Incoming floors never rise and ceilings never lower in this fixture;
  * the existing riser and terminal fixtures cover the wall paths. */
-static uint64_t indoor_light_fixture(Game *g, const ColumnSymbols *syms, unsigned t)
+static uint64_t indoor_light_fixture(Game *g, const ColumnSymbols *syms, int which, unsigned t)
 {
     struct mCore *c = g->core;
     uint32_t state[CTX_WORDS] = {0}, want_state[CTX_WORDS], cells[6];
@@ -548,11 +458,13 @@ static uint64_t indoor_light_fixture(Game *g, const ColumnSymbols *syms, unsigne
     unsigned painted[64] = {0};
     uint8_t want[H];
     memset(want, 0xa5, sizeof want);
-    if ((nf != floor || ft != 1u || incoming != light) && eye > floor && fr < bot) {
+    /* (a run of under three rows whose plane goes on at the same height is
+     * left to the next cell: r3d_loops.s THIN_ROWS) */
+    if ((nf != floor || ft != 1u || incoming != light) && eye > floor && fr < bot && (bot - fr >= 3 || nf != floor)) {
         bot = fr > top ? fr : top;
         for (int y = bot; y < bottom; ++y) { want[y] = mapped(3, light); ++painted[1]; }
     }
-    if ((nc != ceil || ct != 2u || incoming != light) && eye < ceil && cr > top) {
+    if ((nc != ceil || ct != 2u || incoming != light) && eye < ceil && cr > top && (cr - top >= 3 || nc != ceil)) {
         tp = cr < bot ? cr : bot;
         for (int y = top; y < tp; ++y) { want[y] = mapped(3, light); ++painted[2]; }
     }
@@ -563,37 +475,38 @@ static uint64_t indoor_light_fixture(Game *g, const ColumnSymbols *syms, unsigne
     state[side] = distance; state[1u - side] = 0x40000000u;
     state[2u + side] = 65536u; state[3u - side] = 0x40000000u;
     state[4u + side] = 2u;
-    state[7] = state[8] = 1u; state[9] = COLUMN_LOOKS;
-    state[10] = COLUMN_LOOK; state[11] = COLUMN_MAP; state[12] = 3u << 16;
-    state[47] = COLUMN_LIMITS + 72u;
-    state[17u + side] = 65536u; state[19] = state[20] = 1u;
-    state[21] = (uint32_t)floor; state[22] = (uint32_t)ceil;
-    state[23] = 1u; state[24] = 2u; state[25] = light;
-    state[27] = (uint32_t)top; state[28] = (uint32_t)bottom;
-    state[31] = PAGE + page * 0xa000u + 10u; state[32] = ROWS; state[33] = COLUMN_CLIPS;
-    state[34] = (uint32_t)eye; state[35] = (uint32_t)(hor * 4096 + 2048);
-    state[36] = proj; state[37] = COLUMN_TALLEST; state[40] = (uint32_t)hor;
-    state[41] = UINT32_MAX / proj; state[42] = (uint32_t)(eye * 4096);
-    state[45] = ambient; state[46] = (t >> 2) & 1u;
+    state[S_IX] = state[S_IY] = 1u; state[S_LOOK] = COLUMN_LOOKS;
+    state[S_CLS] = COLUMN_LOOK; state[S_CELLS] = COLUMN_MAP; state[S_MAXD] = 3u << 16;
+    state[S_LIMIT] = COLUMN_LIMITS + 72u;
+    state[S_RDX + side] = 65536u; state[S_STX] = state[S_STY] = 1u;
+    state[S_FZ4] = (uint32_t)floor; state[S_CZ4] = (uint32_t)ceil;
+    state[S_FTEX] = 1u; state[S_CTEX] = 2u; state[S_LIGHT] = light;
+    state[S_YTOP] = (uint32_t)top; state[S_YBOT] = (uint32_t)bottom;
+    state[S_COL] = PAGE + page * 0xa000u + RAY_X; state[S_CM] = ROWS; state[S_CP] = COLUMN_CLIPS; state[S_CPEND] = COLUMN_CLIPS + 56u;
+    state[S_EZ4] = (uint32_t)eye; state[S_HOR12] = (uint32_t)(hor * 4096 + 2048);
+    state[S_PROJ] = proj; state[S_EARLY] = COLUMN_TALLEST; state[S_HOR] = (uint32_t)hor;
+    state[S_INVPROJ] = UINT32_MAX / proj; state[S_EZ] = (uint32_t)(eye * 4096);
+    state[S_AMB] = ambient; state[S_STYLE] = ((t >> 2) & 1u) | (which == SHARP ? 2u : 0u);
+    ray_constants(c, syms, state);
     memcpy(want_state, state, sizeof state);
     unsigned steps = tp >= bot ? 1u : 2u;
     want_state[side] += steps * 65536u; want_state[4u + side] -= steps;
-    want_state[6] = steps; want_state[16] = side;
+    want_state[S_IDX] = steps; want_state[S_SIDE] = side;
     if (steps == 2u) {
-        want_state[13] = distance + 65536u; want_state[14] = cells[4]; want_state[15] = cells[5];
+        want_state[S_D] = distance + 65536u; want_state[S_W0] = cells[4]; want_state[S_W1] = cells[5];
     }
-    want_state[10] = COLUMN_LOOK + steps;       /* the cell the walk stopped at */
-    want_state[21] = (uint32_t)nf; want_state[22] = (uint32_t)nc;
-    want_state[23] = ft; want_state[24] = ct; want_state[25] = incoming;
-    want_state[27] = (uint32_t)tp; want_state[28] = (uint32_t)bot;
-    want_state[30] = tp != top || bot != bottom; want_state[43] = d16;
+    want_state[S_CLS] = COLUMN_LOOK + steps;       /* the cell the walk stopped at */
+    want_state[S_FZ4] = (uint32_t)nf; want_state[S_CZ4] = (uint32_t)nc;
+    want_state[S_FTEX] = ft; want_state[S_CTEX] = ct; want_state[S_LIGHT] = incoming;
+    want_state[S_YTOP] = (uint32_t)tp; want_state[S_YBOT] = (uint32_t)bot;
+    want_state[S_CP] = COLUMN_CLIPS + 4u * (tp != top || bot != bottom); want_state[S_D16] = d16;
     for (unsigned p = 0; p < 2u; ++p)
         for (unsigned i = 0; i < W * H; i += 4) c->busWrite32(c, PAGE + p * 0xa000u + i, 0xa5a5a5a5u);
     for (unsigned i = 0; i < CTX_WORDS; ++i) c->busWrite32(c, CTX + i * 4u, state[i]);
     for (unsigned i = 0; i < 6u; ++i) c->busWrite32(c, COLUMN_MAP + i * 4u, cells[i]);
     column_looks(c, 3u);
     for (unsigned i = 0; i < 14u; ++i) c->busWrite32(c, COLUMN_CLIPS + i * 4u, 0xa5a5a5a5u);
-    for (unsigned i = 0; i < 64u; ++i) c->busWrite16(c, g->texpix + i * 2u, counter(i));
+    for (unsigned i = 0; i < 64u; ++i) c->busWrite16(c, g->tex + T_COUNT + i * 2u, counter(i));
     if (!call5(g, syms->column, 0, CTX, 0, 0, 0, 0)) return 0;
     if (((struct ARMCore *)c->cpu)->gprs[0] != (steps == 1u ? 1 : 3)) {
         fprintf(stderr, "indoor light case %u returned wrong status\n", t); ++failures; return 0;
@@ -601,7 +514,7 @@ static uint64_t indoor_light_fixture(Game *g, const ColumnSymbols *syms, unsigne
     for (unsigned p = 0; p < 2u; ++p)
         for (unsigned i = 0; i < W * H; ++i) {
             unsigned x = i % W, y = i / W;
-            unsigned expected = p == page && (x == 10u || x == 11u) ? want[y] : 0xa5u;
+            unsigned expected = p == page && x >= RAY_X && x < RAY_X + ray_px[which] ? want[y] : 0xa5u;
             if (c->busRead8(c, PAGE + p * 0xa000u + i) != expected) {
                 fprintf(stderr, "indoor light case %u page %u pixel %u differs\n", t, p, i); ++failures; return 0;
             }
@@ -610,14 +523,14 @@ static uint64_t indoor_light_fixture(Game *g, const ColumnSymbols *syms, unsigne
         fprintf(stderr, "indoor light case %u state word %u differs\n", t, i); ++failures; return 0;
     }
     for (unsigned i = 0; i < 14u; ++i) {
-        uint32_t expected = i == 0u && want_state[30] ?
+        uint32_t expected = i == 0u && want_state[S_CP] != COLUMN_CLIPS ?
             (d16 >> 13) | (unsigned)tp << 16 | (unsigned)bot << 24 : 0xa5a5a5a5u;
         if (c->busRead32(c, COLUMN_CLIPS + i * 4u) != expected) {
             fprintf(stderr, "indoor light case %u checkpoint %u differs\n", t, i); ++failures; return 0;
         }
     }
     for (unsigned i = 0; i < 64u; ++i)
-        if (c->busRead16(c, g->texpix + i * 2u) != (uint16_t)(counter(i) + painted[i])) {
+        if (c->busRead16(c, g->tex + T_COUNT + i * 2u) != (uint16_t)(counter(i) + painted[i])) {
             fprintf(stderr, "indoor light case %u texture counter %u differs\n", t, i); ++failures; return 0;
         }
     return g->last_cycles;
@@ -629,12 +542,14 @@ static uint64_t indoor_light_fixture(Game *g, const ColumnSymbols *syms, unsigne
  * contract independently of the outdoor fixture's resumed door boundary.
  * The 864 cases cross three endings, six geometries, counts 0/13/14, both
  * axes, both pages, both texture lanes and 80/160-row windows. */
-static uint64_t terminal_fixture(Game *g, const ColumnSymbols *syms, unsigned t)
+/* R3DFrame (r3d_int.h), bytes */
+enum { F_SKY = 108, F_SKYANG = 112, F_SKYPX = 136, F_SKY_DV = 152, FRAME_WORDS = 152 / 4 + 3 };
+static uint64_t terminal_fixture(Game *g, const ColumnSymbols *syms, int which, unsigned t)
 {
     static const unsigned counts[] = { 0u, 13u, 14u };
     struct mCore *c = g->core;
     uint32_t state[CTX_WORDS] = {0}, want_state[CTX_WORDS], cells[4];
-    uint32_t clips[14], frame[39]; /* R3DFrame's 156-byte target wire layout */
+    uint32_t clips[14], frame[FRAME_WORDS];
     unsigned painted[64] = {0}, sky_pixels = 0, n = t;
     unsigned side = n % 2u; n /= 2u;
     unsigned page = n % 2u; n /= 2u;
@@ -687,21 +602,22 @@ static uint64_t terminal_fixture(Game *g, const ColumnSymbols *syms, unsigned t)
     state[side] = distance; state[1u - side] = 0x40000000u;
     state[2u + side] = 65536u; state[3u - side] = 0x40000000u;
     state[4u + side] = edge ? 0u : 1u;
-    state[7] = state[8] = 1u; state[9] = COLUMN_LOOKS;
-    state[10] = COLUMN_LOOK; state[11] = COLUMN_MAP; state[12] = 3u << 16;
-    state[47] = COLUMN_LIMITS + 72u;
-    state[17u + side] = 65536u; state[19] = state[20] = 1u;
-    state[21] = (uint32_t)floor; state[22] = (uint32_t)ceiling;
-    state[23] = 1u; state[24] = sky ? 255u : 2u; state[25] = 8u; state[26] = sky;
-    state[27] = (uint32_t)top; state[28] = (uint32_t)bottom; state[30] = ncp;
-    state[31] = PAGE + page * 0xa000u + 10u; state[32] = ROWS; state[33] = COLUMN_CLIPS;
-    state[34] = eye; state[35] = (uint32_t)(hor * 4096 + 2048); state[36] = proj;
-    state[37] = COLUMN_TALLEST; state[40] = (uint32_t)hor;
-    state[41] = UINT32_MAX / proj; state[42] = eye * 4096u; state[45] = 8u; state[46] = pair;
+    state[S_IX] = state[S_IY] = 1u; state[S_LOOK] = COLUMN_LOOKS;
+    state[S_CLS] = COLUMN_LOOK; state[S_CELLS] = COLUMN_MAP; state[S_MAXD] = 3u << 16;
+    state[S_LIMIT] = COLUMN_LIMITS + 72u;
+    state[S_RDX + side] = 65536u; state[S_STX] = state[S_STY] = 1u;
+    state[S_FZ4] = (uint32_t)floor; state[S_CZ4] = (uint32_t)ceiling;
+    state[S_FTEX] = 1u; state[S_CTEX] = sky ? 255u : 2u; state[S_LIGHT] = 8u; state[S_SKY] = sky;
+    state[S_YTOP] = (uint32_t)top; state[S_YBOT] = (uint32_t)bottom;
+    state[S_COL] = PAGE + page * 0xa000u + RAY_X; state[S_CM] = ROWS; state[S_CP] = COLUMN_CLIPS + ncp * 4u; state[S_CPEND] = COLUMN_CLIPS + 56u;
+    state[S_EZ4] = eye; state[S_HOR12] = (uint32_t)(hor * 4096 + 2048); state[S_PROJ] = proj;
+    state[S_EARLY] = COLUMN_TALLEST; state[S_HOR] = (uint32_t)hor;
+    state[S_INVPROJ] = UINT32_MAX / proj; state[S_EZ] = eye * 4096u; state[S_AMB] = 8u; state[S_STYLE] = pair | (which == SHARP ? 2u : 0u);
+    ray_constants(c, syms, state);
     memcpy(want_state, state, sizeof state);
-    if (!edge) { want_state[side] += 65536u; want_state[4u + side] = 0; want_state[6] = 1u; want_state[10] = COLUMN_LOOK + 1u; }
-    want_state[16] = side; want_state[27] = want_state[28] = (uint32_t)bot;
-    want_state[30] = ncp < 14u ? ncp + 1u : 14u; want_state[43] = d16;
+    if (!edge) { want_state[side] += 65536u; want_state[4u + side] = 0; want_state[S_IDX] = 1u; want_state[S_CLS] = COLUMN_LOOK + 1u; }
+    want_state[S_SIDE] = side; want_state[S_YTOP] = want_state[S_YBOT] = (uint32_t)bot;
+    want_state[S_CP] = COLUMN_CLIPS + 4u * (ncp < 14u ? ncp + 1u : 14u); want_state[S_D16] = d16;
     for (unsigned i = 0; i < 14u; ++i) {
         clips[i] = 0xa500005au + i * 0x01010100u;
         c->busWrite32(c, COLUMN_CLIPS + i * 4u, clips[i]);
@@ -720,19 +636,19 @@ static uint64_t terminal_fixture(Game *g, const ColumnSymbols *syms, unsigned t)
     for (unsigned i = 0; i < CTX_WORDS; ++i) c->busWrite32(c, CTX + i * 4u, state[i]);
     for (unsigned i = 0; i < 4u; ++i) c->busWrite32(c, COLUMN_MAP + i * 4u, cells[i]);
     column_looks(c, 2u);
-    for (unsigned i = 0; i < 64u; ++i) c->busWrite16(c, g->texpix + i * 2u, counter(i));
+    for (unsigned i = 0; i < 64u; ++i) c->busWrite16(c, g->tex + T_COUNT + i * 2u, counter(i));
     /* Use the sky's constant top cap for all rows: no projected-sky table
      * or texture resolver is part of this terminal-checkpoint fixture.
      * Offsets are the target R3DFrame wire fields, not host pointers. */
-    c->busWrite32(c, syms->frame + 104u, TEX);  /* sky */
-    c->busWrite32(c, syms->frame + 108u, 0);    /* skyang */
-    c->busWrite32(c, syms->frame + 132u, 0xfffffff0u); /* dbg_skypx, including wrap */
-    c->busWrite32(c, syms->frame + 144u, 0);    /* sky_dv */
-    c->busWrite32(c, syms->frame + 148u, H + 1u); /* sky_ya */
-    c->busWrite32(c, syms->frame + 152u, H + 2u); /* sky_yb */
+    c->busWrite32(c, syms->frame + F_SKY, TEX);
+    c->busWrite32(c, syms->frame + F_SKYANG, 0);
+    c->busWrite32(c, syms->frame + F_SKYPX, 0xfffffff0u);  /* including wrap */
+    c->busWrite32(c, syms->frame + F_SKY_DV, 0);
+    c->busWrite32(c, syms->frame + F_SKY_DV + 4u, H + 1u);
+    c->busWrite32(c, syms->frame + F_SKY_DV + 8u, H + 2u);
     c->busWrite16(c, syms->colang, 0);
-    for (unsigned i = 0; i < 39u; ++i) frame[i] = c->busRead32(c, syms->frame + i * 4u);
-    frame[33] += sky_pixels;
+    for (unsigned i = 0; i < FRAME_WORDS; ++i) frame[i] = c->busRead32(c, syms->frame + i * 4u);
+    frame[F_SKYPX / 4u] += sky_pixels;
     if (!call5(g, syms->column, 0, CTX, 0, 0, 0, 0)) return 0;
     if (((struct ARMCore *)c->cpu)->gprs[0] != 1) {
         fprintf(stderr, "terminal column case %u did not finish\n", t); ++failures; return 0;
@@ -740,7 +656,7 @@ static uint64_t terminal_fixture(Game *g, const ColumnSymbols *syms, unsigned t)
     for (unsigned p = 0; p < 2u; ++p)
         for (unsigned i = 0; i < W * H; ++i) {
             unsigned x = i % W, y = i / W;
-            unsigned expected = p == page && (x == 10u || x == 11u) ? want[y] : 0xa5;
+            unsigned expected = p == page && x >= RAY_X && x < RAY_X + ray_px[which] ? want[y] : 0xa5;
             if (c->busRead8(c, PAGE + p * 0xa000u + i) != expected) {
                 fprintf(stderr, "terminal column case %u page %u pixel %u differs\n", t, p, i); ++failures; return 0;
             }
@@ -753,13 +669,13 @@ static uint64_t terminal_fixture(Game *g, const ColumnSymbols *syms, unsigned t)
         fprintf(stderr, "terminal column case %u checkpoint %u differs\n", t, i); ++failures; return 0;
     }
     for (unsigned i = 0; i < 64u; ++i)
-        if (c->busRead16(c, g->texpix + i * 2u) != (uint16_t)(counter(i) + painted[i])) {
+        if (c->busRead16(c, g->tex + T_COUNT + i * 2u) != (uint16_t)(counter(i) + painted[i])) {
             fprintf(stderr, "terminal column case %u texture counter %u differs\n", t, i); ++failures; return 0;
         }
     for (unsigned i = 0; i < 4u; ++i) if (c->busRead32(c, COLUMN_MAP + i * 4u) != cells[i]) {
         fprintf(stderr, "terminal column case %u modified its map\n", t); ++failures; return 0;
     }
-    for (unsigned i = 0; i < 39u; ++i) if (c->busRead32(c, syms->frame + i * 4u) != frame[i]) {
+    for (unsigned i = 0; i < FRAME_WORDS; ++i) if (c->busRead32(c, syms->frame + i * 4u) != frame[i]) {
         fprintf(stderr, "terminal column case %u frame word %u differs\n", t, i); ++failures; return 0;
     }
     for (unsigned i = 0; i < 4096u; ++i) if (c->busRead8(c, TEX + i) != 3u) {
@@ -789,7 +705,7 @@ static uint16_t sprite_background(unsigned page, unsigned row, unsigned col)
     return (uint16_t)(lo | hi << 8);
 }
 
-static uint64_t sprite_pair_fixture(Game *g, uint32_t fn, unsigned t, int *mag)
+static uint64_t sprite_pair_fixture(Game *g, uint32_t fn, int which, unsigned t, int *mag)
 {
     static const unsigned lengths[] = {1, 2, 3, 7, 15, 32, 64, 80};
     static const unsigned widths[] = {4, 8, 16, 32, 64};
@@ -799,11 +715,12 @@ static uint64_t sprite_pair_fixture(Game *g, uint32_t fn, unsigned t, int *mag)
     unsigned n = lengths[(t >> 3) % 8u], iw = widths[(t >> 6) % 5u];
     unsigned step = steps[(t / 320u) % 10u], page = t & 1u, pattern = (t >> 1) & 3u;
     unsigned phase = (t * 1709u) & 65535u, light = (t >> 4) % 16u;
-    unsigned rows = 4096u / iw, y0 = (t * 13u) % (H - n + 1u), col = (t * 7u) % (W / 2u);
+    unsigned rows = 4096u / iw, y0 = (t * 13u) % (H - n + 1u);
+    const unsigned px = ray_px[which], x0 = (t * 7u) % (W / px) * px;
     phase += ((t * 7u) % (rows / 3u)) << 16;
     int left = (t & 4u) ? (int)iw - 1 : 0;
     int du = (t & 4u) ? -(int)(iw - 1u) : (int)(iw - 1u);
-    uint8_t pixels[4096], want[80][2];
+    uint8_t pixels[4096], want[80][4];
     unsigned y, j;
     /* Keep every sampled row in the source image, even on skip steps. */
     while (n > 1u && ((phase + (n - 1u) * step) >> 16) >= rows) --n;
@@ -828,19 +745,20 @@ static uint64_t sprite_pair_fixture(Game *g, uint32_t fn, unsigned t, int *mag)
     for (y = 0; y < n; ++y) {
         unsigned row = (phase + y * step) >> 16;
         unsigned a = pixels[row * iw + left], b = pixels[row * iw + left + du];
-        uint16_t bg = sprite_background(page, y0 + y, col);
-        want[y][0] = a ? mapped(a, light) : (uint8_t)bg;
-        want[y][1] = b ? mapped(b, light) : (uint8_t)(bg >> 8);
+        for (unsigned x = 0; x < px; ++x) {
+            unsigned at = x < px / 2u ? a : b, under = sprite_background(page, y0 + y, (x0 + x) / 2u);
+            want[y][x] = at ? mapped(at, light) : (uint8_t)(under >> ((x & 1u) * 8u));
+        }
     }
     const uint32_t args[] = { step, CM + light * 256u, iw, (uint32_t)du };
-    if (!call_args(g, fn, 0, PAGE + page * 0xa000u + y0 * W + 2u * col,
+    if (!call_args(g, fn, 0, PAGE + page * 0xa000u + y0 * W + x0,
                    n, TEX + (unsigned)left, phase, args, 4)) return 0;
     for (unsigned p = 0; p < 2u; ++p)
         for (j = 0; j < W * H; ++j) {
             unsigned x = j % W, row = j / W;
             unsigned expected = (sprite_background(p, row, x / 2u) >> ((x & 1u) * 8u)) & 255u;
-            if (p == page && x / 2u == col && row >= y0 && row < y0 + n)
-                expected = want[row - y0][x & 1u];
+            if (p == page && x >= x0 && x < x0 + px && row >= y0 && row < y0 + n)
+                expected = want[row - y0][x - x0];
             if (c->busRead8(c, PAGE + p * 0xa000u + j) != expected) {
                 fprintf(stderr, "sprite pair fixture %u page %u pixel %u differs\n", t, p, j);
                 ++failures;
@@ -860,7 +778,7 @@ static uint64_t sprite_pair_fixture(Game *g, uint32_t fn, unsigned t, int *mag)
  * texture-row phases, transparency, both VRAM pages and edge positions.
  * Each call checks the complete page and source, including transparent
  * pixels whose nonzero texels happen to map to palette index zero. */
-static uint64_t pair_fixture(Game *g, uint32_t entry, unsigned trial)
+static uint64_t pair_fixture(Game *g, uint32_t entry, int which, unsigned trial)
 {
     static const uint32_t steps[] = {0, 1, 0x7fff, 0x8000, 0xffff, 0x10000, 0x18000, 0x30000};
     struct mCore *c = g->core;
@@ -878,7 +796,7 @@ static uint64_t pair_fixture(Game *g, uint32_t entry, unsigned trial)
         if (n > max_n) n = max_n;
     }
     y0 = (trial * 11u) % (H - n + 1u);
-    x = (trial * 7u % (W / 2u)) * 2u;
+    x = trial * 7u % (W / ray_px[which]) * ray_px[which];
     light = (trial >> 2) & 15u;
     page = PAGE + ((trial >> 4) & 1u) * 0xa000u;
     for (unsigned i = 0; i < sizeof src; ++i)
@@ -902,9 +820,10 @@ static uint64_t pair_fixture(Game *g, uint32_t entry, unsigned trial)
     for (unsigned y = 0; y < H; ++y) {
         for (unsigned col = 0; col < W; col += 2) {
             unsigned lo = 0xa5u, hi = 0x5au;
-            if (col == x && y >= y0 && y < y0 + n) {
+            if (col >= x && col < x + ray_px[which] && y >= y0 && y < y0 + n) {
                 unsigned ty = (v0 + (y - y0) * dv) >> 16;
                 unsigned a = src[ty * 64u + left], b = src[ty * 64u + right];
+                if (which == SHARP) { if (col == x) b = a; else a = b; }
                 if (a) lo = mapped(a, light);
                 if (b) hi = mapped(b, light);
             }
@@ -928,143 +847,78 @@ static uint64_t pair_fixture(Game *g, uint32_t entry, unsigned trial)
     return g->last_cycles;
 }
 
-int main(int argc, char **argv)
+static void run_kernel(Game *g, int roms, int which, int require_faster)
 {
-    static const char *names[] = { "4-7 shared magnified", "4-7 split magnified", "other short", "long magnified", "long normal", "texture cache misses" };
-    Timing timing[6] = {{0}};
-    unsigned cases = 0;
-    uint8_t pa[W * H], pb[W * H], want[W * H];
-    int require_faster = argc == 6 && !strcmp(argv[5], "--require-faster");
-    int require_faster_sprite = argc == 6 && !strcmp(argv[5], "--require-faster-sprite");
-    if (argc != 5 && !require_faster && !require_faster_sprite) {
-        fprintf(stderr, "usage: test_r3d_faces BASE.gba BASE.nm NEW.gba NEW.nm [--require-faster]\n"); return 2;
-    }
-    struct mLogger log = { .log = quiet_log };
-    mLogSetDefaultLogger(&log);
-    Game a = load_game(argv[1], argv[2]), b = load_game(argv[3], argv[4]);
-    if (memcmp(a.pixels, b.pixels, 64u * 4096u)) {
-        fprintf(stderr, "ROM texture source bytes differ\n"); ++failures;
-    }
-    for (unsigned t = 0; t < 8704u && !failures; ++t) {
-        unsigned miss = t >= 8192u, j = t % 8192u;
-        Fixture f = make_fixture(miss ? j * 17u % 8192u : t);
-        if (miss) {
-            f.cache_miss = 1;
-            f.tex = (int)(j % 64u) + ((j & 64u) ? 64 : (j & 128u) ? -64 : 0);
+    static const char *const names[] = { "4-7 shared magnified", "4-7 split magnified", "other short", "long magnified",
+                                         "long normal", "texture cache misses" };
+    static const char *const endings[] = { "interior wall", "roofed map edge", "sky map edge" };
+    static const char *const names_pair[] = { "opaque", "transparent", "partial", "mixed" };
+    static uint8_t page[W * H], want[W * H];
+    Timing timing[6] = {{0}}, columns = {0}, indoor = {0}, terminal[3] = {{0}}, wide = {0}, pairs[4] = {{0}};
+    printf("--- %s kernel\n", kernel_name[which]);
+    for (int i = 2 - roms; i < 2 && !failures; ++i) {
+        ColumnSymbols syms;
+        uint32_t two = symbol(g[i].nm, "r3d_sprite_two");
+        prepare(&g[i]);
+        use_kernel(&g[i], which);
+        for (unsigned t = 0; t < 8704u && !failures; ++t) {
+            unsigned miss = t >= 8192u, j = t % 8192u;
+            Fixture f = make_fixture(miss ? j * 17u % 8192u : t, which);
+            if (miss) {
+                f.cache_miss = 1;
+                f.tex = (int)(j % 64u) + ((j & 64u) ? 64 : (j & 128u) ? -64 : 0);
+            }
+            oracle(&f, which, miss ? g[i].pixels + ((unsigned)f.tex & 63u) * 4096u : NULL, want);
+            add_time(&timing[timing_class(&f, which)], i, run_fixture(&g[i], &f, t, want, page));
         }
-        oracle(&f, miss ? a.pixels + ((unsigned)f.tex & 63u) * 4096u : NULL, want);
-        uint64_t ac = run_fixture(&a, &f, t, want, pa), bc = run_fixture(&b, &f, t, want, pb);
-        if (memcmp(pa, pb, sizeof pa)) { fprintf(stderr, "ROM face parity differs case %u\n", t); ++failures; }
-        Timing *p = &timing[timing_class(&f)];
-        int64_t delta = (int64_t)bc - (int64_t)ac;
-        if (!p->count || delta < p->min_delta) p->min_delta = delta;
-        if (!p->count || delta > p->max_delta) p->max_delta = delta;
-        ++p->count; p->base += ac; p->next += bc;
-        ++cases;
+        /* Both shipped key strengths on each normal, with shared and split
+         * samples, both pages and near and far light clamps. */
+        for (unsigned t = 0; t < 128 && !failures; ++t) {
+            unsigned phase = t % 4u, pair = t / 4u % 2u, key = 1u + t / 8u % 2u;
+            Fixture f = make_fixture(phase * 1024u + pair * 512u + (t / 16u) * 15u, which);
+            f.words[S_STYLE] = (key << 8) | pair | (which == SHARP ? 2u : 0u);
+            f.light = t < 64 ? 8 : t & 32u ? 15 : 1;
+            oracle(&f, which, NULL, want);
+            run_fixture(&g[i], &f, 8704u + t, want, page);
+        }
+        if (failures) break;
+        syms = init_columns(&g[i], g[i].nm);
+        for (unsigned t = 0; t < 1024u && !failures; ++t) add_time(&columns, i, column_fixture(&g[i], &syms, which, t));
+        for (unsigned t = 0; t < 512u && !failures; ++t) add_time(&indoor, i, indoor_light_fixture(&g[i], &syms, which, t));
+        for (unsigned t = 0; t < 864u && !failures; ++t)
+            add_time(&terminal[t / 288u], i, terminal_fixture(&g[i], &syms, which, t));
+        for (unsigned t = 0; t < 3200u && !failures; ++t) {
+            int mag = 0;
+            uint64_t cycles = sprite_pair_fixture(&g[i], two, which, t, &mag);
+            if (mag) add_time(&wide, i, cycles);
+        }
+        for (unsigned t = 0; t < 512u && !failures; ++t) add_time(&pairs[t & 3u], i, pair_fixture(&g[i], two, which, t));
     }
-    /* Keep the paired neutral measurements comparable with older ROMs.
-     * Independently exercise both shipped key strengths on each normal,
-     * with shared/split samples, both pages and near/far light clamps. */
-    unsigned lit_cases = 0;
-    for (unsigned t = 0; t < 128 && !failures; ++t) {
-        unsigned phase = t % 4u, pair = t / 4u % 2u, key = 1u + t / 8u % 2u;
-        Fixture f = make_fixture(phase * 1024u + pair * 512u + (t / 16u) * 15u);
-        f.words[46] = (key << 8) | pair;
-        f.light = t < 64 ? 8 : t & 32u ? 15 : 1;
-        oracle(&f, NULL, want);
-        run_fixture(&b, &f, 8704u + t, want, pb);
-        ++lit_cases;
-    }
-    printf("r3d directional light: %u full-page cases, %u failures\n", lit_cases, failures);
-    for (unsigned i = 0; i < 6u; ++i) {
-        const Timing *p = &timing[i];
-        printf("r3d face %s: %u cases, %llu -> %llu cycles; mean %.3f -> %.3f, delta range %lld..%lld\n",
-               names[i], p->count, (unsigned long long)p->base, (unsigned long long)p->next,
-               p->count ? (double)p->base / p->count : 0.0, p->count ? (double)p->next / p->count : 0.0,
-               (long long)p->min_delta, (long long)p->max_delta);
-    }
-    if (require_faster && (!(timing[0].next < timing[0].base) || !(timing[1].next < timing[1].base))) {
+    for (unsigned i = 0; i < 6u; ++i) report("face", names[i], &timing[i], roms);
+    report("outdoor columns", "", &columns, roms);
+    report("indoor light and material boundaries", "", &indoor, roms);
+    for (unsigned i = 0; i < 3u; ++i) report("terminal", endings[i], &terminal[i], roms);
+    report("magnified sprite pairs", "", &wide, roms);
+    for (unsigned i = 0; i < 4u; ++i) report("sprite pairs", names_pair[i], &pairs[i], roms);
+    if (require_faster && (timing[0].next >= timing[0].base || timing[1].next >= timing[1].base)) {
         fprintf(stderr, "both 4-7-row magnified classes must get faster\n"); ++failures;
     }
-    printf("r3d faces: %u exact full-page/context/source/ABI cases, %u failures\n", cases, failures);
-    if (!failures) {
-        ColumnSymbols sa = init_columns(&a, argv[2]), sb = init_columns(&b, argv[4]);
-        unsigned columns = 0;
-        uint64_t ca = 0, cb = 0;
-        for (unsigned t = 0; t < 1024u && !failures; ++t) {
-            ca += column_fixture(&a, &sa, t);
-            cb += column_fixture(&b, &sb, t);
-            ++columns;
-        }
-        printf("r3d outdoor columns: %u scalar geometry/page/state/checkpoint/ABI cases, %u failures; %llu -> %llu cycles\n",
-               columns, failures, (unsigned long long)ca, (unsigned long long)cb);
-        {
-            uint64_t old_cycles = 0, new_cycles = 0;
-            unsigned done = 0;
-            for (unsigned t = 0; t < 512u && !failures; ++t) {
-                old_cycles += indoor_light_fixture(&a, &sa, t);
-                new_cycles += indoor_light_fixture(&b, &sb, t);
-                ++done;
-            }
-            printf("r3d indoor light/material boundaries: %u scalar page/state/checkpoint/ABI cases, %u failures; %llu -> %llu cycles\n",
-                   done, failures, (unsigned long long)old_cycles, (unsigned long long)new_cycles);
-        }
-        static const char *endings[] = { "interior wall", "roofed map edge", "sky map edge" };
-        for (unsigned kind = 0; kind < 3u && !failures; ++kind) {
-            Timing terminal = {0};
-            for (unsigned t = kind * 288u; t < (kind + 1u) * 288u && !failures; ++t) {
-                uint64_t ac = terminal_fixture(&a, &sa, t), bc = terminal_fixture(&b, &sb, t);
-                int64_t delta = (int64_t)bc - (int64_t)ac;
-                if (!terminal.count || delta < terminal.min_delta) terminal.min_delta = delta;
-                if (!terminal.count || delta > terminal.max_delta) terminal.max_delta = delta;
-                ++terminal.count; terminal.base += ac; terminal.next += bc;
-            }
-            printf("r3d terminal %s: %u scalar page/state/checkpoint/ABI cases, %u failures; %llu -> %llu cycles; delta range %lld..%lld\n",
-                   endings[kind], terminal.count, failures,
-                   (unsigned long long)terminal.base, (unsigned long long)terminal.next,
-                   (long long)terminal.min_delta, (long long)terminal.max_delta);
-        }
+}
+
+int main(int argc, char **argv)
+{
+    int require_faster = argc == 6 && !strcmp(argv[5], "--require-faster");
+    struct mLogger log = { .log = quiet_log };
+    if (argc != 5 && !require_faster) {
+        fprintf(stderr, "usage: test_r3d_faces BASE.gba BASE.nm NEW.gba NEW.nm [--require-faster]\n"); return 2;
     }
-    if (!failures) {
-        uint32_t af = symbol(argv[2], "r3d_sprite_pair_loop"), bf = symbol(argv[4], "r3d_sprite_pair_loop");
-        uint64_t ca[4] = {0}, cb[4] = {0}, ma = 0, mb = 0;
-        unsigned n[4] = {0}, nmag = 0, t;
-        for (t = 0; t < 3200u && !failures; ++t) {
-            unsigned pattern = (t >> 1) & 3u;
-            int mag = 0, mag_b = 0;
-            uint64_t ac = sprite_pair_fixture(&a, af, t, &mag);
-            uint64_t bc = sprite_pair_fixture(&b, bf, t, &mag_b);
-            if (mag != mag_b) ++failures;
-            ca[pattern] += ac; cb[pattern] += bc;
-            if (!pattern && mag) { ma += ac; mb += bc; ++nmag; }
-            ++n[pattern];
-        }
-        for (unsigned p = 0; p < 4u; ++p)
-            printf("sprite pairs pattern %u: %u cases; %llu -> %llu cycles\n", p, n[p],
-                   (unsigned long long)ca[p], (unsigned long long)cb[p]);
-        printf("sprite pairs magnified opaque: %u cases; %llu -> %llu cycles\n", nmag,
-               (unsigned long long)ma, (unsigned long long)mb);
-        if (require_faster_sprite && (!nmag || !(mb < ma))) {
-            fprintf(stderr, "magnified opaque sprite pair kernel must get faster\n"); ++failures;
-        }
-        printf("sprite pairs: %u exact two-page, source and ABI cases; %u failures\n", t, failures);
+    mLogSetDefaultLogger(&log);
+    {
+        Game g[2] = { load_game(argv[1], argv[2]), load_game(argv[3], argv[4]) };
+        int roms = strcmp(argv[1], argv[3]) ? 2 : 1;
+        for (int which = 0; which < KERNELS && !failures; ++which) run_kernel(g, roms, which, require_faster);
+        printf("r3d faces: exact full-page, ray state, checkpoint, source and ABI cases, %u failures\n", failures);
+        close_game(&g[0]); close_game(&g[1]);
     }
-    if (!failures) {
-        const char *names_pair[] = {"opaque", "transparent", "partial", "mixed"};
-        uint32_t sa = symbol(argv[2], "r3d_sprite_pair_loop"), sb = symbol(argv[4], "r3d_sprite_pair_loop");
-        for (unsigned mode = 0; mode < 4u && !failures; ++mode) {
-            uint64_t ca = 0, cb = 0;
-            unsigned count = 0;
-            for (unsigned t = mode; t < 512u && !failures; t += 4u) {
-                ca += pair_fixture(&a, sa, t);
-                cb += pair_fixture(&b, sb, t);
-                ++count;
-            }
-            printf("r3d sprite pairs %s: %u cases, %u failures; %llu -> %llu cycles\n",
-                   names_pair[mode], count, failures, (unsigned long long)ca, (unsigned long long)cb);
-        }
-    }
-    a.core->deinit(a.core); b.core->deinit(b.core);
-    free(a.video); free(b.video); free(a.pixels); free(b.pixels);
     return failures ? 1 : 0;
 }

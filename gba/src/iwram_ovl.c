@@ -77,6 +77,11 @@ void iwram_ovl_use(int g)
     ovl_loads++;
 }
 
+void iwram_ovl_3d_restore(void *at, uint32_t bytes)
+{
+    dma3_copy32(at, __iwram_ovl_3d_lma + ((uint8_t *)at - __iwram_ovl_start), bytes >> 2);
+}
+
 #if defined(ENGINE_TEST)
 IWRAM_2D_CODE uint32_t iwram_ovl_probe(uint32_t x)
 {

@@ -143,7 +143,7 @@ parity, PS1 placement comparison and VMU regression evidence.
 
 Uninstrumented timing and instrumented diagnostics are separate evidence.
 A faster helper does not establish a faster whole scene. Complete images,
-the minimum 120x80 GBA 3D view, old-save handling, story locks and all existing
+the GBA 3D view painted at 240x160 (never enlarged), old-save handling, story locks and all existing
 memory gates remain requirements.
 
 ## Objectives still active

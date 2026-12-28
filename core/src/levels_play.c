@@ -561,6 +561,9 @@ static void br_draw(void)
     if (!v.collect_sprites)
 #endif
         lv_runtime_view(&v);
+#if defined(DOOMO_PLATFORM_GBA)
+    if (br.state == BR_PLAY && !lv_runtime_letterbox()) combat_hud_cover(&v);
+#endif
     /* S2-2: the world stands still under the intro card, the pause menu, the results and the death screen */
     shaded = combat_view_draw(&v, br.state != BR_PLAY, combat_stats()->ticks,
                               br_introish() ? intro_shade() : -1) == 2;

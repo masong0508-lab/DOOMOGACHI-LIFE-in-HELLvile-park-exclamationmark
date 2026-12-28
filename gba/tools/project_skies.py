@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
-"""Bake exact 80-row viewport samples from the sky textures compiled into this ROM."""
+"""Bake exact 160-row viewport samples from the sky textures compiled into this ROM."""
 from pathlib import Path
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
 WIDTH, HEIGHT = 256, 96
-SPAN = 80 * 3 // 4
+SPAN = 160 * 3 // 4
 DV = (88 << 16) // SPAN
 ROWS = SPAN + ((8 << 16) + DV - 1) // DV
+STRIDE = 132  # r3d_int.h R3D_SKY_ROWS: whole words
+assert ROWS <= STRIDE
 
 
 def write_frames(output, name, raw):
@@ -18,11 +20,11 @@ def write_frames(output, name, raw):
     print(f".global {name}\n{name}:", file=output)
     for base in range(0, len(raw), frame_size):
         for x in range(WIDTH):
-            # r3d_draw_sky places texture row 88 on the horizon. The
-            # halfword writes both Mode 4 pixels of one geometry ray.
+            # r3d_draw_sky places texture row 88 on the horizon.
             samples = [raw[base + (((88 << 16) - (SPAN - y) * DV) >> 16) * WIDTH + x]
                        for y in range(ROWS)]
-            print(".short " + ",".join(str(c * 257) for c in samples), file=output)
+            samples += samples[-1:] * (STRIDE - ROWS)
+            print(".byte " + ",".join(map(str, samples)), file=output)
 
 
 def main():

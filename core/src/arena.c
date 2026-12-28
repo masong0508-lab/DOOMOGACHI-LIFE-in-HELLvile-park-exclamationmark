@@ -278,6 +278,9 @@ static void ar_draw(void)
         return;
     }
     combat_build_view(&v);
+#if defined(DOOMO_PLATFORM_GBA)
+    if (ar_state == AR_FIGHT || ar_state == AR_BREAK) combat_hud_cover(&v);
+#endif
     /* S2-2: nothing moves under the title card, the pause menu and the results */
     shaded = combat_view_draw(&v, ar_state == AR_INTRO || ar_state == AR_PAUSE || ar_state == AR_OVER,
                               combat_stats()->ticks, ar_state == AR_INTRO ? 5 : -1) == 2;
