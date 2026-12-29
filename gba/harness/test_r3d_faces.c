@@ -337,6 +337,9 @@ static ColumnSymbols init_columns(Game *g, const char *nm)
     return s;
 }
 
+/* From case 1024 on, the floor goes on at the same height in another material: a run of under three rows is left to
+ * the next cell (r3d_loops.s THIN_ROWS). From case 2048 on, the ray ends at a panel of the fight display that stands on
+ * the last row (its cover: none, then the panel's first row), where the plane goes on behind it. */
 static uint64_t column_fixture(Game *g, const ColumnSymbols *syms, int which, unsigned t)
 {
     static const int rises[] = { 0, 1, 2, 4, 8, 16, -1, -4 };
@@ -349,7 +352,8 @@ static uint64_t column_fixture(Game *g, const ColumnSymbols *syms, int which, un
     unsigned side = t & 1u, page = (t >> 1) & 1u;
     unsigned distance = distances[(t >> 4) % 4u], d16 = distance * 64u;
     unsigned proj = 40u + (t >> 5) % 4u * 20u;
-    int old_h = (int)((t >> 4) % 17u) - 8, new_h = old_h + rises[(t >> 3) % 8u];
+    const int plane = t >= 1024u, panel = t >= 2048u;
+    int old_h = (int)((t >> 4) % 17u) - 8, new_h = old_h + (plane ? 0 : rises[(t >> 3) % 8u]);
     int eye = old_h * 128 + eye_offsets[(t >> 6) % 7u];
     int hor = horizons[(t * 13u) % 7u], top = (int)((t >> 3) % 20u);
     int bottom = ((t >> 2) & 1u ? 160 : 80) - (int)((t >> 5) % 13u), bot = bottom;
@@ -359,7 +363,7 @@ static uint64_t column_fixture(Game *g, const ColumnSymbols *syms, int which, un
     int new_row = (hor * 4096 + 2048 + (eye - new_h * 128) * scale) >> 12;
     unsigned painted = 0;
     memset(want, 0xa5, sizeof want);
-    if (new_h != old_h && eye > old_h * 128 && old_row < bot) {
+    if ((new_h != old_h || plane) && eye > old_h * 128 && old_row < bot && (!plane || panel || bot - old_row >= 3)) {
         int start = old_row > top ? old_row : top;
         for (int y = start; y < bot; ++y) { want[y] = mapped(3, 8); ++painted; }
         bot = start;
@@ -372,7 +376,7 @@ static uint64_t column_fixture(Game *g, const ColumnSymbols *syms, int which, un
     }
     cells[0] = 0x00ff0100u | (uint32_t)(uint8_t)old_h << 24;
     cells[1] = 0x00000810u;
-    cells[2] = 0x00ff0100u | (uint32_t)(uint8_t)new_h << 24;
+    cells[2] = (plane ? 0x00ff0300u : 0x00ff0100u) | (uint32_t)(uint8_t)new_h << 24;
     cells[3] = 0x00000820u;
     cells[4] = 0x00ff0100u;             /* never drawn */
     cells[5] = 0x00000820u;
@@ -392,7 +396,9 @@ static uint64_t column_fixture(Game *g, const ColumnSymbols *syms, int which, un
     state[S_INVPROJ] = UINT32_MAX / proj; state[S_EZ] = (uint32_t)(eye * 4096);
     state[S_AMB] = 8u; state[S_STYLE] = ((t >> 2) & 1u) | (which == SHARP ? 2u : 0u);
     ray_constants(c, syms, state);
+    if (panel) hide_rows(state, NO_COVER, (unsigned)bottom, NO_COVER, NO_COVER);
     memcpy(want_state, state, sizeof state);
+    if (plane) want_state[S_FTEX] = 3u;
     unsigned steps = bot == top ? 1u : 2u;
     want_state[side] += steps * 65536u; want_state[4u + side] -= steps;
     want_state[S_IDX] = steps; want_state[S_SIDE] = side;
@@ -478,12 +484,13 @@ static uint64_t indoor_light_fixture(Game *g, const ColumnSymbols *syms, int whi
     int scale = (int)((proj * ((1u << 26) / (d16 >> 13))) >> 15);
     int fr = (hor * 4096 + 2048 + (eye - floor) * scale) >> 12;
     int cr = (hor * 4096 + 2048 + (eye - ceil) * scale) >> 12;
+    const int panel = t >= 512u;        /* the ray ends at one, as in column_fixture */
     unsigned painted[64] = {0};
     uint8_t want[H];
     memset(want, 0xa5, sizeof want);
     /* (a run of under three rows whose plane goes on at the same height is
      * left to the next cell: r3d_loops.s THIN_ROWS) */
-    if ((nf != floor || ft != 1u || incoming != light) && eye > floor && fr < bot && (bot - fr >= 3 || nf != floor)) {
+    if ((nf != floor || ft != 1u || incoming != light) && eye > floor && fr < bot && (bot - fr >= 3 || nf != floor || panel)) {
         bot = fr > top ? fr : top;
         for (int y = bot; y < bottom; ++y) { want[y] = mapped(3, light); ++painted[1]; }
     }
@@ -511,6 +518,7 @@ static uint64_t indoor_light_fixture(Game *g, const ColumnSymbols *syms, int whi
     state[S_INVPROJ] = UINT32_MAX / proj; state[S_EZ] = (uint32_t)(eye * 4096);
     state[S_AMB] = ambient; state[S_STYLE] = ((t >> 2) & 1u) | (which == SHARP ? 2u : 0u);
     ray_constants(c, syms, state);
+    if (panel) hide_rows(state, NO_COVER, (unsigned)bottom, NO_COVER, NO_COVER);
     memcpy(want_state, state, sizeof state);
     unsigned steps = tp >= bot ? 1u : 2u;
     want_state[side] += steps * 65536u; want_state[4u + side] -= steps;
@@ -904,6 +912,7 @@ static uint64_t heights_fixture(Game *g, const ColumnSymbols *syms, int which, u
 
 /* All rays of a view at once (r3d_rays): a room of one look with solid walls, from any place in it, to all sides, on
  * a few neighbouring columns with panels and near characters of their own. The scalar version walks a cell at a time.
+ * Panels that stand on the last row end the ray.
  * A short view distance leaves rays open: floor and ceiling (or the sky) then run to the horizon. */
 #define ROOM_CLIPS 0x02001600u
 #define ROOM_DIRS 0x02001800u
@@ -941,7 +950,7 @@ static uint64_t room_fixture(Game *g, const ColumnSymbols *syms, int which, unsi
         uint32_t hide[CTX_WORDS] = {0};
         unsigned cover0 = NO_COVER, cover1 = NO_COVER, passed = 0;
         Holes holes = {0};
-        int cell[2] = { ex >> 16, ey >> 16 }, side, bot = (int)vh, tp = 0;
+        int cell[2] = { ex >> 16, ey >> 16 }, side, bot = (int)vh, tp = 0, last;
         const int longer = pick(&n, 2);
         for (int i = 0; i < 2; ++i) {
             const uint32_t frac = (uint32_t)(i ? ey : ex) & 0xffffu;
@@ -963,8 +972,12 @@ static uint64_t room_fixture(Game *g, const ColumnSymbols *syms, int which, unsi
         }
         if (covered) {                                       /* (one entry for four pixels) */
             cover0 = (col >> shift) * 7u % 100u; cover1 = cover0 + 5u + (col >> shift) % 40u;
+            /* (one that hides every row leaves no window to close: the ray may end without a checkpoint) */
+            if ((col >> shift) % 4u < 2u) { cover0 += !cover0; cover1 = (col >> shift) % 4u ? H : vh; }
             c->busWrite16(c, ROOM_COVERS + (col >> shift) * 2u, (uint16_t)(cover0 | cover1 << 8));
+            if (cover1 >= vh && cover0 < vh) { bot = (int)cover0; cover0 = NO_COVER; }
         }
+        last = bot;
         if (characters && r % 4u != 3u) holes = make_holes(&n, d);
         for (unsigned i = 0; i < holes.count; ++i) c->busWrite32(c, syms->holes + col * 16u + i * 4u, hole_word(&holes, i));
         c->busWrite8(c, syms->nclips + col, holes.count);
@@ -978,14 +991,14 @@ static uint64_t room_fixture(Game *g, const ColumnSymbols *syms, int which, unsi
             const int floor_row = (hor * 4096 + 2048 + (eye - floor) * scale) >> 12;
             const int ceiling_row = (hor * 4096 + 2048 + (eye - top_unit) * scale) >> 12;
             if (floor_row < bot) bot = floor_row > 0 ? floor_row : 0;
-            for (int y = bot; y < (int)vh; ++y) PAINT(y, mapped(3, light), 1);
+            for (int y = bot; y < last; ++y) PAINT(y, mapped(3, light), 1);
             for (; tp < bot && tp < ceiling_row; ++tp) PAINT(tp, mapped(3, light), 2);
             for (int y = tp; y < bot; ++y) PAINT(y, mapped(3, light - (unsigned)side), 3);
             clips[r] = d >> 7 | (unsigned)bot << 16 | (unsigned)bot << 24;
         } else {
-            for (int y = hor; y < (int)vh; ++y) PAINT(y, mapped(3, light), 1);
-            for (int y = 0; y < hor && !sky; ++y) PAINT(y, mapped(3, light), 2);
-            for (int y = 0; y < hor && sky; ++y, ++sky_pixels) memset(want + (unsigned)y * W + col * px, 3, px);
+            for (int y = hor; y < last; ++y) PAINT(y, mapped(3, light), 1);
+            for (int y = 0; y < hor && y < last && !sky; ++y) PAINT(y, mapped(3, light), 2);
+            for (int y = 0; y < hor && y < last && sky; ++y, ++sky_pixels) memset(want + (unsigned)y * W + col * px, 3, px);
             clips[r] = 0;
         }
 #undef PAINT
@@ -1045,7 +1058,9 @@ static uint64_t room_fixture(Game *g, const ColumnSymbols *syms, int which, unsi
         const unsigned count = r < rays && clips[r] != 0u;
         for (unsigned i = 0; i < 14u; ++i)
             if (c->busRead32(c, ROOM_CLIPS + r * 56u + i * 4u) != (i < count ? clips[r] : 0xa5a5a5a5u)) {
-                fprintf(stderr, "room case %u ray %u checkpoint %u differs\n", t, r, i); ++failures; return 0;
+                fprintf(stderr, "room case %u ray %u checkpoint %u: %08x, not %08x\n", t, r, i,
+                        c->busRead32(c, ROOM_CLIPS + r * 56u + i * 4u), i < count ? clips[r] : 0xa5a5a5a5u);
+                ++failures; return 0;
             }
         if (r < rays && c->busRead8(c, syms->nclips + first + r) != count) {
             fprintf(stderr, "room case %u ray %u: wrong number of checkpoints\n", t, r); ++failures; return 0;
@@ -1223,11 +1238,13 @@ static uint64_t pair_fixture(Game *g, uint32_t entry, unsigned trial)
 
 /* The sharp kernel paints all rays of an opaque sprite in one call (SpriteRays, r3d_int.h): it finds each ray's open
  * rows and goes from the first texel of the image's column edges (r3d_spans) to the last. The oracle samples every
- * row of every ray by itself, from the same size and place on the screen as r3d.c works out, and knows no edges. */
+ * row of every ray by itself, from the same size and place on the screen as r3d.c works out, and knows no edges.
+ * A panel of the fight display that stands on the last row ends the rows of a ray without a checkpoint as near. */
 #define RAYS_JOB 0x02001800u
 #define RAYS_SPANS 0x02001900u                     /* 64 columns */
 #define RAYS_CLIPS 0x02001b00u                     /* 14 checkpoints a ray */
 #define RAYS_COUNTS 0x02001f00u
+#define RAYS_COVERS 0x02001f40u                    /* first row and end, a ray */
 #define RAYS_MAX 12u
 #define RAYS_CP 14u
 typedef struct RaysClip { uint16_t d8; uint8_t top, bot; } RaysClip;
@@ -1259,7 +1276,8 @@ static uint64_t rays_fixture(Game *g, uint32_t fn, unsigned t, int *kind)
     static uint8_t pixels[4096], want[W * H];
     RaysClip clips[RAYS_MAX][RAYS_CP];
     uint8_t counts[RAYS_MAX], left_counts[RAYS_MAX];
-    uint32_t seed = t * 2654435761u + 77u, spans[64], job[17];
+    uint32_t seed = t * 2654435761u + 77u, spans[64], job[18];
+    const int panels = t % 3u == 0;
     const unsigned iw = widths[t % 7u], ih = heights[(t / 7u) % 6u], pattern = (t / 3u) % 5u;
     const uint32_t den = scales[(t / 5u) % 12u], step = 0xffffffffu / den, page = rays_random(&seed) & 1u;
     const int32_t h12 = (int32_t)((uint64_t)ih * den >> 4);
@@ -1316,9 +1334,12 @@ static uint64_t rays_fixture(Game *g, uint32_t fn, unsigned t, int *kind)
     /* the oracle */
     for (j = 0; j < W * H; ++j) want[j] = (uint8_t)(sprite_background(page, j / W, j % W / 2u) >> (j % 2u * 8u));
     for (i = 0; i < rays; ++i) {
+        const unsigned first = rays_random(&seed) % (H + 1u), end = rays_random(&seed) & 1u ? H : first;
         unsigned top = 0, bot = 255, n = counts[i];
+        c->busWrite16(c, RAYS_COVERS + i * 2u, (uint16_t)(first | end << 8));
         while (n && clips[i][n - 1u].d8 > depth8) --n;
         left_counts[i] = (uint8_t)n;
+        if (panels && end == H) bot = first;
         if (n) { top = clips[i][n - 1u].top; bot = clips[i][n - 1u].bot; }
         for (j = 0; j < 2u; ++j) {
             const int32_t uu = u + (int32_t)(2u * i + j) * du;
@@ -1331,16 +1352,17 @@ static uint64_t rays_fixture(Game *g, uint32_t fn, unsigned t, int *kind)
         }
     }
     {
-        const uint32_t words[17] = { TEX, iw, table ? RAYS_SPANS : 0u, (uint32_t)(top12 + 0x7ff - 0x1000), den >> 4,
+        const uint32_t words[18] = { TEX, iw, table ? RAYS_SPANS : 0u, (uint32_t)(top12 + 0x7ff - 0x1000), den >> 4,
             (uint32_t)r0, (uint32_t)r1, v0, step, CM + light * 256u, depth8 << 16 | 0xffffu, (uint32_t)du, rays,
-            PAGE + page * 0xa000u + x0 * 4u, (uint32_t)u, RAYS_CLIPS, RAYS_COUNTS };
+            PAGE + page * 0xa000u + x0 * 4u, (uint32_t)u, RAYS_CLIPS, RAYS_COUNTS,
+            panels ? RAYS_COVERS - 2u * RAYS_COUNTS : 0u };
         memcpy(job, words, sizeof job);
     }
     for (i = 0; i < GUARD; i += 4u) {
         c->busWrite32(c, RAYS_JOB - GUARD + i, 0xd7d7d7d7u);
         c->busWrite32(c, RAYS_JOB + sizeof job + i, 0xd7d7d7d7u);
     }
-    for (i = 0; i < 17u; ++i) c->busWrite32(c, RAYS_JOB + i * 4u, job[i]);
+    for (i = 0; i < 18u; ++i) c->busWrite32(c, RAYS_JOB + i * 4u, job[i]);
     if (!call_args(g, fn, 0, RAYS_JOB, 0, 0, 0, NULL, 0)) return 0;
     for (j = 0; j < 2u * 0xa000u; ++j) {
         const unsigned at = j % 0xa000u;
@@ -1435,8 +1457,8 @@ static void run_kernel(Game *g, int roms, int which, int require_faster)
         }
         if (failures) break;
         syms = init_columns(&g[i], g[i].nm);
-        for (unsigned t = 0; t < 1024u && !failures; ++t) add_time(&columns, i, column_fixture(&g[i], &syms, which, t));
-        for (unsigned t = 0; t < 512u && !failures; ++t) add_time(&indoor, i, indoor_light_fixture(&g[i], &syms, which, t));
+        for (unsigned t = 0; t < 3072u && !failures; ++t) add_time(&columns, i, column_fixture(&g[i], &syms, which, t));
+        for (unsigned t = 0; t < 1024u && !failures; ++t) add_time(&indoor, i, indoor_light_fixture(&g[i], &syms, which, t));
         for (unsigned t = 0; t < 8192u && !failures; ++t)
             add_time(t < 4096u ? &heights : &behind, i, heights_fixture(&g[i], &syms, which, t));
         for (unsigned t = 0; t < 2048u && !failures; ++t) add_time(&rooms, i, room_fixture(&g[i], &syms, which, t));

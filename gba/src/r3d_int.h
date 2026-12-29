@@ -100,11 +100,16 @@ extern R3DTexTables r3d_tex;
 #define r3d_clips ((R3DClip (*)[R3D_MAXCP])(gba_r3d + GBA_BIG_CLIPS))
 extern uint8_t  r3d_nclips[R3D_MAXCOLS];
 
-/* c: a halfword column of the page */
+/* c: a halfword column of the page. Rows that the core paints over down to the last one are never open: a ray ends
+ * above them (r3d_rays), and so does what stands before its first checkpoint. */
 static inline void r3d_clip_at(int c, uint32_t depth8, int *top, int *bot)
 {
-    c >>= r3f.sharp;
-    r3d_clip_take(r3d_clips[c], &r3d_nclips[c], depth8, r3f.vh, top, bot);
+    const int ray = c >> r3f.sharp;
+    r3d_clip_take(r3d_clips[ray], &r3d_nclips[ray], depth8, r3f.vh, top, bot);
+    if (r3d_nclips[ray] == 0 && r3f.cover) {
+        const uint8_t *e = r3f.cover[c >> 1];
+        if (e[1] >= r3f.vh && e[0] < *bot) *bot = e[0];
+    }
 }
 
 extern const int32_t  gba_sin16[5120];
@@ -331,6 +336,7 @@ typedef struct SpriteRays {
     int32_t  u;                    /* of the left column                  */
     const R3DClip *clips;
     uint8_t  *counts;
+    uint32_t cover;                /* r3f.cover less twice r3d_nclips (a ray's count leads to its rows), 0: none */
 } SpriteRays;
 void r3d_sprite_rays(SpriteRays *j) IWRAM_CALL;
 

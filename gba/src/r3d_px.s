@@ -552,6 +552,7 @@ r3d_px:
     .equ SR_DEPTH,  40
     .equ SR_DU,     44
     .equ SR_LEFT,   48                  @ rays left, p, u, clips, counts
+    .equ SR_COVER,  68
     .equ CLIP_BYTES, 56                 @ a ray's checkpoints (R3D_MAXCP * 4)
 .Ls_sprite:
     stmfd   sp!, {r4-r11, lr}
@@ -574,11 +575,11 @@ r3d_px:
     mov     r7, r5
 1:  subs    r7, r7, #1
     ldrpl   lr, [r3, r7, lsl #2]
-    movmi   lr, #0xFF000000             @ no checkpoint as near: every row
-    bmi     2f
+    bmi     .Lsr_near
     cmp     r6, lr, lsl #16
     blo     1b
-2:  add     r7, r7, #1
+.Lsr_open:
+    add     r7, r7, #1
     cmp     r7, r5
     strneb  r7, [r4]                    @ (sprites come far to near)
     @ ---- the two image columns, from their first texel to their last
@@ -652,6 +653,17 @@ r3d_px:
     cmp     r9, #0x10000
     blo     .Lsr_texel
     b       .Lsr_small
+
+    @ ---- no checkpoint as near: every row, or those above a panel
+.Lsr_near:
+    ldr     r8, [r11, #SR_COVER]
+    mov     lr, #0xFF000000
+    cmp     r8, #0
+    addne   r8, r8, r4, lsl #1
+    ldrneh  r8, [r8]                    @ first, end << 8
+    cmp     r8, #160 << 8
+    movhs   lr, r8, lsl #24
+    b       .Lsr_open
 
     @ ---- a texel with a hole in it, or one that the open rows' end may cut
 .Lsr_slow:
@@ -1103,6 +1115,6 @@ r3d_px_full:
 @ the place in the overlay: room for either (an error here: the sharp kernel
 @ has outgrown it)
     .section .iwram_3d, "ax", %progbits
-    .org    r3d_px + 3200
+    .org    r3d_px + 3232
 r3d_px_end:
     .global r3d_px_end

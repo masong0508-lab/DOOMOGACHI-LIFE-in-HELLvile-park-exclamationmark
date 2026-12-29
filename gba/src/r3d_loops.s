@@ -144,6 +144,11 @@ r3d_rays:
     mov     r1, r2, lsr r1
     ldrb    r2, [r0, r1, lsl #1]!
     ldrb    r3, [r0, #1]
+    cmp     r3, r8                      @ rows down to the last one: the ray
+    cmphs   r8, r2                      @ ends above them, and so does every
+    strhi   r2, [r11, #CS_YBOT]         @ character (r3d_clip_at)
+    movhi   r3, r2                      @ (.Lba_close_floor)
+    movhi   r2, #255
     add     r12, r11, #CS_COVER
     stmia   r12, {r2, r3}
     str     r2, [r11, #CS_HIDE]
@@ -416,7 +421,10 @@ r3d_column_asm:
     beq     .Lba_sky_sector
 1:  sub     r1, r7, r9                  @ the same plane goes on: a sliver
     cmp     r1, #THIN_ROWS              @ of it takes the next cell's texture
-    blt     .Lba_sky_sector
+    bge     .Lba_sky_drop
+    ldr     r1, [r11, #CS_COVER + 4]    @ (not where it goes on behind a panel)
+    cmp     r1, r7
+    bne     .Lba_sky_sector
 .Lba_sky_drop:
     cmp     r3, r9
     movlt   r3, r9
@@ -939,7 +947,10 @@ ba_close_floor:                              @ (named for the profiler)
     tst     r4, #0xFF                   @ a sliver of a plane that goes on
     moveq   r2, r4, asr #24             @ in the next cell: drawn with it
     cmpeq   r0, r2, lsl #7
-    bxeq    lr
+    bne     1f
+    ldr     r2, [r11, #CS_COVER + 4]    @ (not where it goes on behind a panel)
+    cmp     r2, r12
+    bxne    lr
 1:  ldr     r1, [r11, #CS_YTOP]
     cmp     r3, r1
     movlt   r3, r1                      @ tp = max(yf, ytop)

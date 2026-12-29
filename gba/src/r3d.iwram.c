@@ -607,6 +607,7 @@ void r3d_render_sprite(const R3DSprite *s, int r0, int r1, int32_t vr0)
         j.p = f->dst + c0;
         j.clips = r3d_clips[ray];
         j.counts = r3d_nclips + ray;
+        j.cover = f->cover ? (uintptr_t)f->cover - 2 * (uintptr_t)r3d_nclips : 0;
         r3d_sprite_rays(&j);
     }
 }
