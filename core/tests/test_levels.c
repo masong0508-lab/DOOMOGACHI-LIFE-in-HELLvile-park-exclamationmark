@@ -415,6 +415,41 @@ TEST(levels_conveyors_push)
     CHECK(cell_of(doomo_player.y) == cy);
 }
 
+/* A pickup that rides a belt towards a player who stands still at its end is taken when it gets there, though the
+ * player has not moved since the last look at the pickups (pickups_tick). */
+TEST(levels_conveyors_bring_pickups)
+{
+    static const int8_t dx[4] = { 1, 0, -1, 0 }, dy[4] = { 0, 1, 0, -1 };
+    int i, d = 0, slot, cx = -1, cy = -1, nx = 0, ny = 0;
+    combat_start(MAPID_PLUSHIE_FACTORY);
+    for (i = 0; i < doomo_map.w * doomo_map.h && cx < 0; i++) {
+        const DoomoCell *c = &doomo_map.cells[i], *n, *b;
+        d = c->tag - LV_TAG_CONVEYOR_E;
+        nx = i % doomo_map.w; ny = i / doomo_map.w;
+        if (d < 0 || d > 3 || c->wall || nx < 2 || ny < 2 || nx > doomo_map.w - 3 || ny > doomo_map.h - 3) continue;
+        b = &doomo_map.cells[i - dx[d] - dy[d] * doomo_map.w];
+        n = &doomo_map.cells[i + dx[d] + dy[d] * doomo_map.w];
+        if (b->tag != c->tag || b->wall || n->wall || n->floor_h > c->floor_h || (n->flags & (CELL_DOOR | CELL_LIFT)) ||
+            (n->tag >= LV_TAG_CONVEYOR_E && n->tag <= LV_TAG_CONVEYOR_N)) continue;
+        cx = nx - dx[d]; cy = ny - dy[d];
+        nx += dx[d]; ny += dy[d];
+    }
+    CHECK_MSG(cx > 0, "no belt ends on an open floor");
+    if (cx <= 0) return;
+    combat_start_at(MAPID_PLUSHIE_FACTORY, CGOAL_EXIT, nx, ny, 0);
+    lv_runtime_begin(LV_FACTORY);
+    for (i = 0; i < ACTOR_MAX; i++) if (IS_DEMON(doomo_actors[i].type)) doomo_actors[i].flags = 0;
+    doomo_player.x -= INT2FIX(8 * dx[d]);           /* (a belt drops things right at its edge) */
+    doomo_player.y -= INT2FIX(8 * dy[d]);
+    doomo_player.hp = 50;
+    slot = combat_spawn(THING_HEALTH_BIG, cx, cy, 0);
+    CHECK(slot >= 0);
+    for (i = 0; i < 3; i++) { input_update(0); lv_runtime_pre(); combat_tick(); lv_runtime_post(); }
+    CHECK_EQ(doomo_player.hp, 50);
+    for (i = 0; i < 90; i++) { input_update(0); lv_runtime_pre(); combat_tick(); lv_runtime_post(); }
+    CHECK_EQ(doomo_player.hp, 75);
+}
+
 /* ---- the scenes -------------------------------------------------------------------- */
 TEST(levels_select_and_breach_scenes)
 {
@@ -591,21 +626,23 @@ TEST(levels_arena_modes_run)
     scene_set(&SCENE_TITLE, 0);
 }
 
-/* A monster standing still remembers the floor under it (actor.c demon_rests). In this build each shortcut is
- * checked against the full demon_think on the spot; the autopilot plays every map to meet them all. */
-extern unsigned actor_rest_hits, actor_rest_bad;
+/* A monster standing still remembers the floor under it (actor.c demon_rests), pickups and props share one clock
+ * (actors_tick), and pickups out of reach are left alone until the player has come as far as the nearest
+ * (pickups_tick). In this build each shortcut is checked against the long way on the spot; the autopilot plays every
+ * map to meet them all. */
+extern unsigned actor_rest_hits, actor_rest_bad, actor_still_hits, actor_still_bad, pickup_rests, pickup_rests_bad;
 TEST(levels_monsters_at_rest_think_the_same)
 {
-    int lv, t, met = 0;
+    int lv, t, met = 0, left = 0;
     opt_set(OPT_DIFFICULTY, DIFF_PLUSHIE);
     opt_set(OPT_CHEAT_GOD_MODE, 1);
-    actor_rest_bad = 0;
+    actor_rest_bad = actor_still_bad = pickup_rests_bad = 0;
     for (lv = 0; lv < LV_COUNT; lv++) {
         combat_start(lv_info[lv].map);
         combat_refill_ammo(100);
         lv_runtime_begin(lv);
         combat_autopilot(1);
-        actor_rest_hits = 0;
+        actor_rest_hits = actor_still_hits = pickup_rests = 0;
         for (t = 0; t < 2400; t++) {
             input_update(0);
             lv_runtime_pre();
@@ -613,9 +650,13 @@ TEST(levels_monsters_at_rest_think_the_same)
             lv_runtime_post();
         }
         met += actor_rest_hits > 2400;
+        left += actor_still_hits > 2400 && pickup_rests > 1200;
         CHECK_MSG(!actor_rest_bad, "level %d: %u rests differ", lv, actor_rest_bad);
+        CHECK_MSG(!actor_still_bad, "level %d: %u clocks of pickups and props differ", lv, actor_still_bad);
+        CHECK_MSG(!pickup_rests_bad, "level %d: %u ticks missed a pickup in reach", lv, pickup_rests_bad);
     }
     CHECK_MSG(met >= 10, "only %d maps had monsters at rest", met);
+    CHECK_MSG(left >= 10, "only %d maps had pickups left alone", left);
     combat_autopilot(0);
     opt_set(OPT_CHEAT_GOD_MODE, 0);
 }

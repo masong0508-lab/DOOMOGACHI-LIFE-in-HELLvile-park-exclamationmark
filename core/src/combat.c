@@ -1254,19 +1254,51 @@ static void weapon_tick(const CombatCtl *c)
 }
 
 /* ---- pickups ---------------------------------------------------------------------------- */
+#ifdef DOOMO_HITCHECK
+unsigned pickup_rests, pickup_rests_bad;   /* ticks without a look at the pickups; those that missed one in reach */
+static int pickup_in_reach(void)
+{
+    int k;
+    for (k = 0; k < actor_pickups.count; k++) {
+        const DoomoActor *a = &doomo_actors[actor_pickups.slots[k]];
+        fix16 rr = INT2FIX(a->radius + PLAYER_RADIUS);
+        if ((a->flags & AF_PICKUP) && a->x - doomo_player.x <= rr && doomo_player.x - a->x <= rr &&
+            a->y - doomo_player.y <= rr && doomo_player.y - a->y <= rr) return 1;
+    }
+    return 0;
+}
+#endif
+
+/* the longer side of the step (dx, dy) */
+static fix16 longer_side(fix16 dx, fix16 dy)
+{
+    if (dx < 0) dx = -dx;
+    if (dy < 0) dy = -dy;
+    return dx > dy ? dx : dy;
+}
+
 static void pickups_tick(void)
 {
     int k, pz = FIX2INT(doomo_player.z);
+    const fix16 px = doomo_player.x, py = doomo_player.y;
+    fix16 clear = INT32_MAX;
+    if (longer_side(px - actor_pickups.x, py - actor_pickups.y) < actor_pickups.clear) {
+#ifdef DOOMO_HITCHECK
+        pickup_rests++;
+        pickup_rests_bad += (unsigned)pickup_in_reach();
+#endif
+        return;
+    }
     for (k = 0; k < actor_pickups.count; k++) {
         int i = actor_pickups.slots[k];
         DoomoActor *a = &doomo_actors[i];
-        fix16 rr;
+        fix16 gap;
         int got = 1;
         const char *msg = NULL;
         if (!(a->flags & AF_PICKUP)) continue;
-        rr = INT2FIX(a->radius + PLAYER_RADIUS);
-        if (a->x - doomo_player.x > rr || doomo_player.x - a->x > rr ||
-            a->y - doomo_player.y > rr || doomo_player.y - a->y > rr) continue;
+        gap = longer_side(a->x - px, a->y - py) - INT2FIX(a->radius + PLAYER_RADIUS);
+        if (gap > 0) { clear = DOOMO_MIN(clear, gap); continue; }
+        clear = 0;
         if (FIX2INT(a->z) > pz + 40 || FIX2INT(a->z) < pz - 32) continue;
 #if LV_HAS_NEW
         if (a->aux) msg = lv_collect_take(a->aux);
@@ -1313,6 +1345,9 @@ static void pickups_tick(void)
         if (msg) combat_toast(msg);
         audio_sfx(SFX_PICKUP);
     }
+    actor_pickups.x = px;
+    actor_pickups.y = py;
+    actor_pickups.clear = clear;
 }
 
 /* ---- the player ------------------------------------------------------------------------ */

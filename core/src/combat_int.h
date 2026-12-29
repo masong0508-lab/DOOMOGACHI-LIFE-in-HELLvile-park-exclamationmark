@@ -246,6 +246,9 @@ void actors_clear(void);
 typedef struct ActorPickups {
     uint8_t slots[ACTOR_MAX];
     uint8_t count;
+    /* None is within the player's reach until they are this far from (x, y) on either axis (pickups_tick). Whoever adds
+     * or moves one makes it 0: look at all of them again. */
+    fix16 clear, x, y;
 } ActorPickups;
 extern ActorPickups actor_pickups;
 void actor_remove_pickup(int slot);

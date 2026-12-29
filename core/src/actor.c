@@ -28,6 +28,37 @@ static uint8_t  ai_los[ACTOR_MAX];      /* cached line of sight to the target  *
 static int16_t  corpse_count;
 static uint16_t actor_end;       /* one past the highest possibly used slot */
 
+/* Demons, projectiles, effects and gibs have a turn in every tick: a bit for each such slot (one that has been freed
+ * since is dropped when its turn comes). Pickups and props only show the next picture of their animation, and most of
+ * a level's slots are theirs: one clock serves them all, theirs is a->anim + still_clock (actor_image). */
+static uint32_t actor_turns[(ACTOR_MAX + 31) / 32];
+static uint16_t still_clock;
+static uint8_t  turn_slot = ACTOR_MAX;  /* whose turn it is in actors_tick, or ACTOR_MAX */
+DOOMO_STATIC_ASSERT(ACTOR_MAX <= 255, turn_slot_fits_byte);
+#ifdef DOOMO_HITCHECK
+unsigned actor_still_hits, actor_still_bad;  /* clocks compared with a walk over all slots; the ones that differ */
+static uint16_t still_anim[ACTOR_MAX];
+#endif
+
+static void actor_has_turns(int slot) { actor_turns[slot >> 5] |= 1u << (slot & 31); }
+
+/* what a pickup or a prop starts from: one dropped during a tick, in a slot after the one whose turn it is, has still
+ * its own first tick to come in it */
+static void actor_stands_still(int slot, int anim)
+{
+    doomo_actors[slot].anim = (uint16_t)(anim - still_clock + (slot > turn_slot));
+#ifdef DOOMO_HITCHECK
+    still_anim[slot] = (uint16_t)anim;
+#endif
+}
+
+/* Low-bit index via a multiply on ARM7TDMI, which has no CLZ. */
+static const uint8_t bit_index[32] = {
+     0, 1,28, 2,29,14,24, 3,30,22,20,15,25,17, 4, 8,
+    31,27,13,23,21,19,16, 7,26,12,18, 6,11, 5,10, 9
+};
+#define LOW_BIT_INDEX(low) bit_index[((low) * 0x077CB531u) >> 27]
+
 #if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
 /* One bit per solid or shootable body in each of its X and Y stripes.
  * Intersect the candidate sets, then run the exact body and height
@@ -92,11 +123,6 @@ static void solid_rebuild(void)
 
 int actor_solid_candidates(uint8_t *near, fix16 x, fix16 y, int radius, int omit)
 {
-    /* Low-bit index via a multiply on ARM7TDMI, which has no CLZ. */
-    static const uint8_t bit_index[32] = {
-         0, 1,28, 2,29,14,24, 3,30,22,20,15,25,17, 4, 8,
-        31,27,13,23,21,19,16, 7,26,12,18, 6,11, 5,10, 9
-    };
     int wx = FIX2INT(x), wy = FIX2INT(y), xlo, xhi, ylo, yhi, word, n = 0;
     if (solid_dirty) solid_rebuild();
     radius += (int)solid_index.largest;
@@ -118,7 +144,7 @@ int actor_solid_candidates(uint8_t *near, fix16 x, fix16 y, int radius, int omit
         if ((omit >> 5) == word) bits &= ~(1u << (omit & 31));
         while (bits) {
             uint32_t low = bits & (0u - bits);
-            near[n++] = (uint8_t)(word * 32 + bit_index[(low * 0x077CB531u) >> 27]);
+            near[n++] = (uint8_t)(word * 32 + LOW_BIT_INDEX(low));
             bits ^= low;
         }
     }
@@ -596,6 +622,8 @@ void actors_clear(void)
     actor_end = 0;
     doomo_player.lock_target = -1;
     actor_pickups.count = 0;
+    actor_pickups.clear = 0;
+    memset(actor_turns, 0, sizeof(actor_turns));
 #ifdef DOOMO_HITCHECK
     solid_rebuild_count = 0;
 #endif
@@ -630,6 +658,7 @@ int actor_alloc(int effect)
             memset(&doomo_actors[i], 0, sizeof(DoomoActor));
             doomo_actors[i].flags = AF_USED;
             doomo_actors[i].target = NO_TARGET;
+            actor_turns[i >> 5] &= ~(1u << (i & 31));
             ai_move[i] = 0;
             ai_flash[i] = 0;
             ai_los[i] = 0;
@@ -660,6 +689,7 @@ int actor_alloc(int effect)
     memset(&doomo_actors[oldest], 0, sizeof(DoomoActor));
     doomo_actors[oldest].flags = AF_USED;
     doomo_actors[oldest].target = NO_TARGET;
+    actor_turns[oldest >> 5] &= ~(1u << (oldest & 31));
     ai_move[oldest] = 0;
     ai_flash[oldest] = 0;
     ai_los[oldest] = 0;
@@ -676,6 +706,7 @@ int actor_fx(int spr, fix16 x, fix16 y, fix16 z, int speed_ticks)
     if (i < 0) return -1;
     a = &doomo_actors[i];
     a->type = AK_EFFECT;
+    actor_has_turns(i);
     a->spr = (uint8_t)spr;
     a->x = x; a->y = y; a->z = z;
     a->cooldown = (uint8_t)(speed_ticks > 0 ? speed_ticks : 3);
@@ -693,6 +724,7 @@ int actor_gib(int spr, fix16 x, fix16 y, fix16 z, int vx, int vy, int vz)
     if (i < 0) return -1;
     a = &doomo_actors[i];
     a->type = AK_GIB;
+    actor_has_turns(i);
     a->spr = (uint8_t)spr;
     a->x = x; a->y = y; a->z = z;
     a->vx = vx; a->vy = vy; a->vz = vz;
@@ -723,6 +755,7 @@ int actor_spawn_demon(int type, fix16 x, fix16 y, int appear, int tflags, int ar
 #endif
     a = &doomo_actors[i];
     a->type = (uint8_t)type;
+    actor_has_turns(i);
     a->x = x; a->y = y;
     fl = cw_floor(FIX2INT(x) / CELLU, FIX2INT(y) / CELLU);
     a->z = INT2FIX(fl);
@@ -834,11 +867,12 @@ int actor_spawn_thing(const DoomoThing *t, int appear)
         a->tflags = t->flags;
         a->arg = t->arg;
         a->radius = 16;
-        a->anim = (uint16_t)(t->x * 7 + t->y * 13);
+        actor_stands_still(i, t->x * 7 + t->y * 13);
         pos = pickup_position(i);
         memmove(&actor_pickups.slots[pos + 1], &actor_pickups.slots[pos], actor_pickups.count - pos);
         actor_pickups.slots[pos] = (uint8_t)i;
         actor_pickups.count++;
+        actor_pickups.clear = 0;
         a->frame = 1;  /* registered, including if a caller clears its flags directly */
         combat_st.items_total++;
         if (t->flags & THF_SECRET) combat_st.secrets_total++;
@@ -860,7 +894,7 @@ int actor_spawn_thing(const DoomoThing *t, int appear)
 #if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
     solid_refresh((unsigned)i);
 #endif
-    a->anim = (uint16_t)(t->x * 5 + t->y * 3);
+    actor_stands_still(i, t->x * 5 + t->y * 3);
     return i;
 }
 
@@ -1419,7 +1453,7 @@ static void demon_settle(int idx, const DoomoActor *a, const DoomoCell *mid, int
     rest_at[idx] = REST_KEY(px, py);
 }
 
-/* demon_think for a settled walker: the same clocks, and the same look around when idle */
+/* demon_think for a settled walker or a flyer that hangs still: the same clocks, and the same look around when idle */
 static inline void demon_rest_tick(int idx, DoomoActor *a)
 {
     int think = ((a->anim + idx) & 3) == 0;
@@ -1431,13 +1465,16 @@ static inline void demon_rest_tick(int idx, DoomoActor *a)
     if (think && looks_for_player(idx)) demon_wake(idx);
 }
 
-/* 1 = the walker was at rest and has had its tick, 0 = it must think in full */
+/* 1 = the demon was at rest and has had its tick, 0 = it must think in full */
 static int demon_rests(int idx, DoomoActor *a)
 {
     int state = a->state;
     if (state != AST_IDLE && state != AST_DORMANT && state != AST_DEAD) return 0;
-    if (rest_at[idx] != REST_KEY(FIX2INT(a->x), FIX2INT(a->y)) || a->z != INT2FIX(rest_floor[idx]) ||
-        (a->vx | a->vy | a->vz) || a->status_fx) return 0;
+    if ((a->vx | a->vy) || a->status_fx) return 0;
+    if (!(a->flags & AF_FLYING) || state >= AST_DYING) {
+        if (rest_at[idx] != REST_KEY(FIX2INT(a->x), FIX2INT(a->y)) || a->z != INT2FIX(rest_floor[idx]) || a->vz)
+            return 0;
+    } else if (a->type == THING_LORD_VAPULA) return 0;   /* (an idle flyer hangs where it is) */
 #ifdef DOOMO_HITCHECK
     {
         /* the tests' build thinks in full as well, and keeps the shortcut's result only if it is the same */
@@ -1756,6 +1793,7 @@ int actor_projectile(int pk, int owner, fix16 x, fix16 y, fix16 z, int angle, fi
     pi = &combat_proj_info[pk];
     a = &doomo_actors[i];
     a->type = AK_PROJECTILE;
+    actor_has_turns(i);
     a->aux = (uint8_t)pk;
     a->spr = pi->spr;
     a->owner = (uint8_t)owner;
@@ -2264,25 +2302,69 @@ int actor_kill_group_alive(int arg)
 }
 
 /* ---- per-tick update ------------------------------------------------------------------- */
+#ifdef DOOMO_HITCHECK
+/* the tests' build walks over the slots without a turn as well */
+static void still_walk(int from, int to)
+{
+    for (; from < to; from++) {
+        const DoomoActor *a = &doomo_actors[from];
+        if (!(a->flags & AF_USED)) continue;
+        if (IS_DEMON(a->type) || a->type == AK_PROJECTILE || a->type == AK_EFFECT || a->type == AK_GIB) actor_still_bad++;
+        still_anim[from]++;
+    }
+}
+
+static void still_check(void)
+{
+    int i;
+    for (i = 0; i < actor_end; i++) {
+        const DoomoActor *a = &doomo_actors[i];
+        if (!(a->flags & AF_USED) || IS_DEMON(a->type) || a->type == AK_PROJECTILE || a->type == AK_EFFECT ||
+            a->type == AK_GIB) continue;
+        actor_still_hits++;
+        if ((uint16_t)(a->anim + still_clock) != still_anim[i]) actor_still_bad++;
+    }
+}
+#endif
+
 void actors_tick(void)
 {
-    DoomoActor *a;
-    int i;
-    while (actor_end && !(doomo_actors[actor_end - 1].flags & AF_USED)) actor_end--;
-    /* Reload the bound after each update. A projectile or demon spawned
-     * into a later slot still gets its turn in this same tick. */
-    for (i = 0, a = doomo_actors; i < actor_end; i++, a++) {
-        if (!(a->flags & AF_USED)) continue;
-        if (IS_DEMON(a->type)) {
-#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
-            if (demon_rests(i, a)) continue;
+    unsigned word;
+#ifdef DOOMO_HITCHECK
+    int walked = 0;
 #endif
-            demon_think(i);
-        } else if (a->type == AK_PROJECTILE) projectile_tick(i);
-        else if (a->type == AK_EFFECT) effect_tick(i);
-        else if (a->type == AK_GIB) gib_tick(i);
-        else a->anim++;
+    while (actor_end && !(doomo_actors[actor_end - 1].flags & AF_USED)) actor_end--;
+    still_clock++;
+    for (word = 0; word < (ACTOR_MAX + 31) / 32; word++) {
+        uint32_t ahead = 0xFFFFFFFFu, bits;
+        /* Reload the bits after each turn. A projectile or demon spawned
+         * into a later slot still gets its own in this same tick. */
+        while ((bits = actor_turns[word] & ahead) != 0) {
+            const uint32_t low = bits & (0u - bits);
+            const int i = (int)word * 32 + LOW_BIT_INDEX(low);
+            DoomoActor *a = &doomo_actors[i];
+            ahead = ~(low | (low - 1u));
+            turn_slot = (uint8_t)i;
+#ifdef DOOMO_HITCHECK
+            still_walk(walked, i);
+            walked = i + 1;
+#endif
+            if (!(a->flags & AF_USED)) { actor_turns[word] &= ~low; continue; }
+            if (IS_DEMON(a->type)) {
+#if defined(DOOMO_PLATFORM_GBA) || defined(DOOMO_HITCHECK)
+                if (demon_rests(i, a)) continue;
+#endif
+                demon_think(i);
+            } else if (a->type == AK_PROJECTILE) projectile_tick(i);
+            else if (a->type == AK_EFFECT) effect_tick(i);
+            else gib_tick(i);
+        }
     }
+    turn_slot = ACTOR_MAX;
+#ifdef DOOMO_HITCHECK
+    still_walk(walked, actor_end);
+    still_check();
+#endif
 }
 
 /* ---- images for billboards ------------------------------------------------------------- */
@@ -2302,7 +2384,7 @@ int actor_demon_frame(const DoomoActor *a)
 const DoomoImage *actor_image(const DoomoActor *a, int *flags, int *scale, int *zoff)
 {
     const DoomoImage *img;
-    int sflags = 0, frames, f;
+    int sflags = 0, frames, f, anim;
     *flags = 0;
     *zoff = 0;
     *scale = 256;
@@ -2369,11 +2451,12 @@ const DoomoImage *actor_image(const DoomoActor *a, int *flags, int *scale, int *
     if (!a->spr) return NULL;
     sflags = sprite_flags(a->spr);
     frames = sprite_frames(a->spr);
-    f = (sflags & SPRF_LOOP) && frames > 1 ? (a->anim / 8) % frames : 0;
+    anim = (uint16_t)(a->anim + still_clock);
+    f = (sflags & SPRF_LOOP) && frames > 1 ? (anim / 8) % frames : 0;
     img = sprite_image(a->spr, f);
     if (a->flags & AF_PICKUP) {
         *scale = 300;
-        *zoff = 4 + ui_wave(a->anim, 48, 3);
+        *zoff = 4 + ui_wave(anim, 48, 3);
         *flags = BB_SHADOW;
         if (sflags & SPRF_FULLBRIGHT) *flags |= BB_FULLBRIGHT;
         if (a->type == THING_SOUL_ORB || a->type == THING_KEY_RED || a->type == THING_KEY_BLUE)

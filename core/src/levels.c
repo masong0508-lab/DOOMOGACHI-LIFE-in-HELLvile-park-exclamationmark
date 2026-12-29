@@ -590,6 +590,7 @@ static void conveyors(void)
         if (cw_solid(nx, ny) || lv_cell_floor(nx, ny) > lv_cell_floor(acx, acy)) continue;
         a->x += INT2FIX(3 * conv_dx[d]);
         a->y += INT2FIX(3 * conv_dy[d]);
+        actor_pickups.clear = 0;
         if (lv_cell_floor(nx, ny) < FIX2INT(a->z)) a->z = INT2FIX(lv_cell_floor(nx, ny));
     }
 }
