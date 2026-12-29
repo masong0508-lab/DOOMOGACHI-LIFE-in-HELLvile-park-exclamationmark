@@ -37,6 +37,7 @@
     .equ CS_RDY,    80
     .equ CS_PLANES, 204
     .equ R3D_PLANE_BYTES, 176
+    .equ R3D_PLANE_ENTRY, 172
 
     .macro KERNEL_TABLE k
     b       \k\()_face
@@ -299,6 +300,7 @@ r3d_px:
     rsb     r3, r0, r7, lsr #3          @ blocks
     sub     r8, r1, r0, lsl #3          @ record of block 0
     str     r8, [lr]
+    str     lr, [r1, #R3D_PLANE_ENTRY]  @ (forget_planes, r3d.c)
     str     r8, [sp, #-4]!
     ldr     r2, =r3d_rowk_buf + 32
     add     r2, r2, r0, lsl #5

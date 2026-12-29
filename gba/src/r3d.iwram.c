@@ -254,12 +254,13 @@ void r3d_ray_holes(ColState *s)
 }
 
 /* the eye is off the map: fog */
-static ROM_COLD void outside(void)
+static ROM_COLD void outside(uint16_t *bins)
 {
     int c;
     for (c = 0; c < r3f.ncol; c++) {
         fill_col(r3f.dst + (c << r3f.sharp), 0, r3f.vh, r3d_cmrow[15][1]);
         r3d_nclips[c] = 0;
+        bins[c >> WALL_BIN_SHIFT] = UINT16_MAX;
     }
 }
 
@@ -316,6 +317,7 @@ static ROM_COLD void frame_constants(ColState *s, const RayStart *start)
     s->x[1] = (R3DRayAxis){ cx, -1, -1, fx };
     s->y[0] = (R3DRayAxis){ f->mh - 1 - cy, f->mw, 1, 0x10000u - fy };
     s->y[1] = (R3DRayAxis){ cy, -f->mw, -1, fy };
+    s->bins = start->bins;
 }
 
 void r3d_columns(const RayStart *start)
@@ -328,7 +330,7 @@ void r3d_columns(const RayStart *start)
     r3d_mover.idx = -1;
     f->dbg_skypx = 0;
     if (start->idx < 0) {
-        outside();
+        outside(start->bins);
         return;
     }
     /* rx/ry are the perpendicular of fx/fy. Both viewport code paths

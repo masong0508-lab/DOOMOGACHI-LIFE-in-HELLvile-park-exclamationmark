@@ -155,6 +155,7 @@ extern R3DFlat FL;
  * page 1, the others and the table (one entry per height step, -128..159)
  * in the clip lists of the rays a sharp view does not cast. */
 #define R3D_PLANE_BYTES  176
+#define R3D_PLANE_ENTRY  172       /* at its end: where the table points to it */
 #define R3D_PLANE_VRAM   (R3D_CM_GAP_B + 6 * 256)
 #define R3D_PLANE_VRAM_N 5
 #define R3D_PLANE_TABLE  (gba_r3d + GBA_BIG_CLIPS + R3D_MAXCOLS / 2 * R3D_MAXCP * 4)
@@ -241,6 +242,7 @@ typedef struct ColState {
     int32_t idx0, sky0, vh, fz0;    /* 272                                  */
     uint32_t cls0;                  /* 288                                  */
     R3DRayAxis x[2], y[2];          /* 292: a step up, a step down          */
+    uint16_t *bins;                 /* 356: RayStart.bins                   */
 } ColState;
 /* 1 = column done, 2 = at the view distance */
 int r3d_column_asm(ColState *s);
@@ -283,6 +285,7 @@ typedef struct RayStart {
     int32_t floor;
     R3DSector sec;
     int32_t sky;
+    uint16_t *bins;        /* out: the farthest wall that closes each eight rays (r3d_bounds.h r3d_wall_bounds), from 0 */
 } RayStart;
 
 void r3d_columns(const RayStart *start) IWRAM_CALL;

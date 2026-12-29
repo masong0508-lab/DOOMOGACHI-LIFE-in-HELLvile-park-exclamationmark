@@ -282,7 +282,7 @@ static const uint8_t fig_part[5][6] = {      /* x, y, w, h, shape, size */
     { 0, 0, 32, 64, 2, 3 }, { 32, 0, 16, 32, 2, 2 }, { 32, 32, 16, 32, 2, 2 },
     { 0, 64, 32, 16, 1, 2 }, { 32, 64, 16, 16, 0, 1 }
 };
-static struct { const uint8_t *pix; uint32_t uid; int16_t x, y; uint8_t used; } fig[FIG_N];
+static struct { const uint8_t *pix; uint32_t uid; int16_t x, y; uint8_t used, up; } fig[FIG_N];   /* up: in the last flip */
 
 static void fig_upload(int k, const DoomoImage *img)
 {
@@ -329,6 +329,8 @@ static void fig_pre_flip(void)
     int k, part;
     for (k = 0; k < FIG_N; k++) {
         int tile = SLOT_TILE(2) + k * 120;
+        if (!fig[k].used && !fig[k].up) { fig[k].pix = NULL; continue; }     /* (its entries are hidden) */
+        fig[k].up = fig[k].used;
         for (part = 0; part < 5; part++) {
             const uint8_t *pp = fig_part[part];
             uint16_t *e = shadow + (FIG_ENT0 + k * 5 + part) * 4;

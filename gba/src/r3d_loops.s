@@ -88,6 +88,7 @@
     .equ CS_CP0,    CS_START + 16
     .equ CS_CLS0,   288                 @ (256: every next cell is a boundary)
     .equ CS_AXES,   292                 @ x, y: a R3DRayAxis for a step up, one down
+    .equ CS_BINS,   356                 @ the farthest wall of every eight rays
     .equ CLIP_LIST, 56                  @ bytes of a ray's checkpoints (R3D_MAXCP)
     .equ ROOF_BEFORE_LIMIT, 328         @ r3d_look_roof, from r3d_look_limit
     .equ THIN_ROWS, 3                   @ floor slivers below this many rows wait
@@ -200,10 +201,26 @@ r3d_rays:
     ldr     r0, [r11, #CS_CP]
     ldr     r1, [r11, #CS_CP0]          @ (the next ray's)
     ldr     r2, =r3d_nclips
-    sub     r0, r0, r1
-    add     r0, r0, #CLIP_LIST
-    mov     r0, r0, lsr #2
-    strb    r0, [r2, r5]
+    sub     r1, r0, r1
+    adds    r1, r1, #CLIP_LIST
+    ldrne   r0, [r0, #-4]               @ the last checkpoint: d8, top, bot
+    moveq   r0, #1 << 24                @ (none: open)
+    mov     r1, r1, lsr #2
+    strb    r1, [r2, r5]
+    @ r3d_bounds.h r3d_wall_bounds, a ray at a time: open rays and those
+    @ whose last wall is the farthest of the eight so far
+    ldr     r3, [r11, #CS_BINS]
+    mov     r1, r0, lsl #8
+    mov     r2, r0, lsr #24
+    cmp     r2, r1, lsr #24             @ rows are open below the top
+    mvnhi   r0, #0
+    mov     r1, r5, lsr #3
+    add     r3, r3, r1, lsl #1
+    ldrh    r2, [r3]
+    mov     r0, r0, lsl #16
+    cmp     r2, r0, lsr #16
+    movlo   r0, r0, lsr #16
+    strloh  r0, [r3]
     add     r5, r5, #1
     str     r5, [r11, #CS_C]
     ldr     r0, [r11, #CS_COL]

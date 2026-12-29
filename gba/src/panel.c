@@ -73,6 +73,9 @@ int32_t pn_box[4];
 /* A proven clear rectangle inside the objective's redraw hole. No shown
  * unspoiled panel has body pixels here. x1 == 0 disables the shortcut. */
 int32_t pn_hole[4];
+/* The box of the panels box_of (0: not known), for the next time that they are the shown ones. */
+static int32_t box_was[4];
+static uint16_t box_of;
 
 /* ---- the fight display's panels stay in the page --------------------------
  * The 3D view leaves out the rows that these three hide (DoomoView3D.cover). A page is drawn into again two frames
@@ -170,9 +173,15 @@ static void box_shown(const Pn *within)
     const Pn *hole = &pn[PANEL_OW_OBJECTIVE];
     int clear = !suspended && (shown & (1u << PANEL_OW_OBJECTIVE)) &&
                 !(hole->flags & PN_SPOILED) && hole->hx0 < hole->hx1 && hole->hy0 < hole->hy1;
-    unsigned m;
+    unsigned m = shown | stays;
+    /* the same panels as last time (one of them has just been put back): the same box */
+    if (!within && m == box_of && m) {
+        memcpy(pn_box, box_was, sizeof(box_was));
+        pn_hole[2] = 0;
+        return;
+    }
     /* Visit shown panels in ascending order without scanning absent IDs. */
-    for (m = shown | stays; m; m &= m - 1u) {
+    for (; m; m &= m - 1u) {
         const Pn *p = &pn[first_shown(m)];
         if (p->flags & PN_SPOILED) continue;
         if (within && (p->x >= within->x + within->w || p->x + p->w <= within->x ||
@@ -196,6 +205,11 @@ static void box_shown(const Pn *within)
         pn_hole[0] = hole->hx0; pn_hole[1] = hole->hy0;
         pn_hole[2] = hole->hx1; pn_hole[3] = hole->hy1;
     } else pn_hole[2] = 0;
+    /* (the objective strip's hole follows more than the set of panels) */
+    if (!within) {
+        box_of = x1 > 0 && !((shown | stays) >> PANEL_OW_OBJECTIVE & 1u) ? (uint16_t)(shown | stays) : 0;
+        memcpy(box_was, pn_box, sizeof(box_was));
+    }
 }
 
 /* ---- routing: every 2D call while panels are up (vid_route) ------------- */
@@ -217,6 +231,7 @@ void pn_route(int x0, int y0, int x1, int y1)
         if (stays >> i & 1u) stays &= (uint16_t)~(1u << i);          /* (not shown yet: it comes back whole) */
         else p->flags |= PN_SPOILED;
         spoil = 1;
+        box_of = 0;
     }
     if (spoil && cap < 0 && put < 0) box_shown(NULL);
     if (cap >= 0) {
@@ -357,6 +372,7 @@ int plat_panel_begin(int id, int x, int y, int w, int h, uint32_t key)
         return 0;
     }
     stays &= (uint16_t)~(1u << id);
+    box_of = 0;                                    /* (it may have moved) */
     pool_free(id);
     /* a panel that changes or is drawn over on every frame (the typewriter,
      * a toast over the clock, the pause panel) costs its capture for

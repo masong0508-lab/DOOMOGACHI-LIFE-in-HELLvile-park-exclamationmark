@@ -341,10 +341,13 @@ static void setup_colormaps(void)
 {
     uint32_t sig = 0;
     int i;
-    /* the core may (re)build doomo_colormap at any time: cheap signature */
-    for (i = 0; i < 16; i++) sig = sig * 31u + doomo_colormap[i][(i * 37 + 11) & 255] +
-                                     doomo_colormap[7][i * 16 + 3];
-    sig ^= doomo_colormap[0][200] * 7u;
+    /* the core may (re)build doomo_colormap at any time: cheap signature. One in the cartridge never changes. */
+    if ((uintptr_t)doomo_colormap >= 0x08000000u) sig = (uint32_t)(uintptr_t)doomo_colormap;
+    else {
+        for (i = 0; i < 16; i++) sig = sig * 31u + doomo_colormap[i][(i * 37 + 11) & 255] +
+                                         doomo_colormap[7][i * 16 + 3];
+        sig ^= doomo_colormap[0][200] * 7u;
+    }
     if (sig != cm_sig || !r3d_cmrow[0]) {
         /* rows 0-9 fill the gap after page 0, rows 10-15 the one after
          * page 1 (VRAM takes halfword / word writes only) */
@@ -365,18 +368,39 @@ static void setup_colormaps(void)
     }
 }
 
-/* no plane has a record yet (r3d_px.s fills them as the rays meet them) */
+/* No plane has a record yet (r3d_px.s fills them as the rays meet them). The table is empty before and after the
+ * rays of a sharp view (forget_planes): only what else is kept there makes it need a wipe. */
+static uint8_t planes_empty;
+
+/* (bigbuf.c) something else was written there */
+void r3d_planes_lost(void) { planes_empty = 0; }
+
 static void clear_planes(int vh)
 {
-    const volatile uint32_t none = 0;
-    dma3_fill32(R3D_PLANE_TABLE, &none, R3D_PLANE_STEPS);
+    if (!planes_empty) {
+        const volatile uint32_t none = 0;
+        dma3_fill32(R3D_PLANE_TABLE, &none, R3D_PLANE_STEPS);
+    }
     r3d_plane = (R3DPlanes){ R3D_PLANE_VRAM, R3D_PLANE_VRAM + R3D_PLANE_VRAM_N * R3D_PLANE_BYTES,
                              R3D_PLANE_EWRAM, R3D_PLANE_EWRAM + R3D_PLANE_EWRAM_N * R3D_PLANE_BYTES,
                              &r3d_plane.moving, 0, vh, 0 };
 }
+
+/* the entries of the records handed out in this view, a handful of the table's 288 */
+static void forget_planes(void)
+{
+    const uint8_t *rec;
+    for (rec = R3D_PLANE_VRAM; rec != r3d_plane.next; rec += R3D_PLANE_BYTES) {
+        if (rec == r3d_plane.wrap) rec = r3d_plane.wrap_to;
+        **(uint32_t *const *)(const void *)(rec + R3D_PLANE_ENTRY) = 0;
+    }
+    planes_empty = 1;
+}
 DOOMO_STATIC_ASSERT(R3D_PLANE_VRAM_N * R3D_PLANE_BYTES <= 1024, planes_fit_gap);
 DOOMO_STATIC_ASSERT(R3D_PLANE_STEPS * 4 + R3D_PLANE_EWRAM_N * R3D_PLANE_BYTES <= R3D_MAXCOLS / 2 * R3D_MAXCP * 4, planes_fit);
 DOOMO_STATIC_ASSERT(offsetof(R3DPlanes, entry) == 16 && offsetof(R3DPlanes, vh) == 24, planes_layout);
+/* (blocks of eight rows, one more for the odd row, then the height at the end of the last) */
+DOOMO_STATIC_ASSERT((SCREEN_H / 8 + 1) * 8 + 4 <= R3D_PLANE_ENTRY && R3D_PLANE_ENTRY + 4 <= R3D_PLANE_BYTES, plane_entry_free);
 
 DOOMO_STATIC_ASSERT((offsetof(DoomoMap, cells) & 3) == 0, cells_word_aligned);
 /* layouts shared with r3d_loops.s */
@@ -389,7 +413,7 @@ DOOMO_STATIC_ASSERT(offsetof(ColState, u0) == 68 && offsetof(ColState, fz4) == 9
                     offsetof(ColState, hide) == 200 && offsetof(ColState, planes) == 204 &&
                     offsetof(ColState, cover0) == 208 && offsetof(ColState, hole0) == 216, colstate_layout);
 DOOMO_STATIC_ASSERT(offsetof(ColState, dir) == 224 && offsetof(ColState, covers) == 236 && offsetof(ColState, sec0) == 248 &&
-                    offsetof(ColState, cls0) == 288 && offsetof(ColState, x) == 292 && sizeof(R3DRayAxis) == 16 &&
+                    offsetof(ColState, cls0) == 288 && offsetof(ColState, x) == 292 && offsetof(ColState, bins) == 356 && sizeof(R3DRayAxis) == 16 &&
                     sizeof(RayDirection) == 16 && R3D_MAXCP * sizeof(R3DClip) == 56, ray_start_layout);
 DOOMO_STATIC_ASSERT(offsetof(R3DTexTables, count) == 256 && offsetof(R3DTexTables, avg) == 384 &&
                     offsetof(R3DTexTables, plane) == 448, tex_tables_layout);
@@ -548,10 +572,14 @@ typedef R3DSpriteProjection SpriteProjection;
 #define R3D_MAXSPR 128
 #define sprite_projection ((SpriteProjection *)(gba_r3d + GBA_BIG_SPR))
 
-/* The host-tested bounds helper skips the remainder of an already-open bin. */
-static unsigned wall_depth_bounds(uint16_t bins[WALL_BIN_N])
+/* The farthest of the walls that close the view (none: 65535). The rays have filled the bins as they ended
+ * (r3d_loops.s, .Lray_done), with what r3d_wall_bounds finds in their checkpoints. */
+static unsigned wall_depth_bounds(const uint16_t bins[WALL_BIN_N])
 {
-    return r3d_wall_bounds(r3d_nclips, (const R3DClip (*)[R3D_MAXCP])r3d_clips, r3f.ncol, bins);
+    unsigned far = 0;
+    int i;
+    for (i = (r3f.ncol - 1) >> WALL_BIN_SHIFT; i >= 0; i--) if (bins[i] > far) far = bins[i];
+    return far;
 }
 
 IWRAM_3D_CODE
@@ -925,6 +953,7 @@ void r3d_invalidate(void)
     cache_mapdef = 0;
     frame_no = 0;
     cm_sig = 0;          /* (HART) the house's roof tables borrow the VRAM gaps */
+    r3d_planes_lost();
 }
 
 void r3d_init(void)
@@ -1010,7 +1039,9 @@ static void etex_update(void)
 
 static void vtex_update(uint16_t current_time)
 {
-    int best[VTEX_SLOTS], i, k, n = 0, secondary = 0;
+    int best[VTEX_SLOTS], i, k, t, n, secondary = 0;
+    unsigned kept = 0;
+    const uint32_t *pair;
     /* Resolve both resident texture caches and all lazy lookups at the
      * same view time. Previously the primary VRAM cache used the last
      * drawn frame's time and could jump phase when an animated material
@@ -1020,33 +1051,35 @@ static void vtex_update(uint16_t current_time)
     if (gba_objvram_claim(OBJV_R3D) != OBJV_R3D) memset(vtex_id, 0, sizeof(vtex_id));
     /* the most drawn textures of the last frame (at least 256 pixels) */
     for (k = 0; k < VTEX_SLOTS; k++) best[k] = -1;
-    for (i = 1; i < R3D_MAXTEX; i++) {
-        uint32_t px = r3d_texpix[i];
-        if (px < 256) continue;
-        if (px >= ETEX_MIN_PIXELS) ++secondary;
-        for (k = 0; k < VTEX_SLOTS; k++) {
-            if (best[k] < 0 || px > r3d_texpix[best[k]]) {
-                int j;
-                for (j = VTEX_SLOTS - 1; j > k; j--) best[j] = best[j - 1];
-                best[k] = i;
-                break;
+    /* (two counts a word: in most words neither gets there; texture 0 is none) */
+    r3d_texpix[0] = 0;
+    for (pair = (const uint32_t *)(const void *)r3d_texpix, i = 0; i < R3D_MAXTEX; i += 2, pair++) {
+        if (!(*pair & 0xFF00FF00u)) continue;
+        for (t = i; t < i + 2; t++) {
+            uint32_t px = r3d_texpix[t];
+            if (px < 256) continue;
+            if (px >= ETEX_MIN_PIXELS) ++secondary;
+            for (k = 0; k < VTEX_SLOTS; k++) {
+                if (best[k] < 0 || px > r3d_texpix[best[k]]) {
+                    int j;
+                    for (j = VTEX_SLOTS - 1; j > k; j--) best[j] = best[j - 1];
+                    best[k] = t;
+                    break;
+                }
             }
         }
     }
-    for (k = 0; k < VTEX_SLOTS; k++) if (best[k] >= 0) n++;
-    /* free the slots whose texture dropped out */
-    for (i = 0; i < VTEX_SLOTS; i++) {
-        int keep = 0;
-        for (k = 0; k < n; k++) if (vtex_id[i] == best[k] + 1) keep = 1;
-        if (!keep) vtex_id[i] = 0;
-    }
-    /* place the newcomers */
-    for (k = 0; k < n; k++) {
-        int have = 0;
-        for (i = 0; i < VTEX_SLOTS; i++) if (vtex_id[i] == best[k] + 1) have = 1;
-        if (have) continue;
+    /* who has a slot already? The others' slots are free for the newcomers. */
+    for (k = 0; k < VTEX_SLOTS && best[k] >= 0; k++)
         for (i = 0; i < VTEX_SLOTS; i++)
-            if (!vtex_id[i]) { vtex_id[i] = (uint8_t)(best[k] + 1); vtex_src[i] = NULL; break; }
+            if (vtex_id[i] == best[k] + 1) { best[k] = 0; kept |= 1u << i; break; }
+    n = k;
+    for (i = 0; i < VTEX_SLOTS; i++) if (!(kept >> i & 1u)) vtex_id[i] = 0;
+    for (k = 0; k < n; k++) {
+        if (!best[k]) continue;
+        for (i = 0; vtex_id[i]; i++) { }
+        vtex_id[i] = (uint8_t)(best[k] + 1);
+        vtex_src[i] = NULL;
     }
     /* copy what changed, point the frame's texture cache at the copies */
     for (i = 0; i < VTEX_SLOTS; i++) {
@@ -1202,8 +1235,7 @@ void plat_view3d(const DoomoView3D *v)
     }
     use_kernel(detail == 0);
     if (detail) clear_planes(vh);
-    {
-    }
+    else planes_empty = 0;                    /* (twice the rays: their checkpoints lie there) */
     r3f.dst = gba_back + vy * (SCREEN_W / 2) + (vx >> 1);
 
     /* camera */
@@ -1322,7 +1354,10 @@ void plat_view3d(const DoomoView3D *v)
     near_area = 0;
     gba_flip_race(vy + vh);                   /* the view's rows: the page may still be on screen (main.c) */
     if (gba_r3d_floor_status & 128u) mark_holes();
+    memset(bins, 0, sizeof(bins));
+    start.bins = bins;
     r3d_columns(&start);
+    if (detail) forget_planes();
     t1 = gba_work_now();
     t2 = t1;
     r3d_stats.occluded_sprites = 0;

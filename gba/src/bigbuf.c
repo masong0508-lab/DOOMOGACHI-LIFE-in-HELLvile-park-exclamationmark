@@ -69,6 +69,7 @@ uint32_t gba_big_epoch;                /* (SP5) bumps on every change of owner o
 
 void ow_invalidate(void);
 void r3d_invalidate(void);
+void r3d_planes_lost(void);
 
 void gba_big_claim(int who)
 {
@@ -95,6 +96,7 @@ int gba_big_fits(uint32_t bytes)
 void gba_bot_claim(void)
 {
     gba_big_claim(GBA_BIG_BY_R3D);
+    r3d_planes_lost();
 }
 
 /* (CR5a) The island hub's recorded rect lists (core/src/fp_island_gfx.c lr_bind: 13,720 B, formerly .bss) live at
