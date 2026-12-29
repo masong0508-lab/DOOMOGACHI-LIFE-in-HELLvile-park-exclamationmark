@@ -15,6 +15,8 @@
  *                                               published during scanout)
  *                     [--check-tears] (fails when a picture changes while it
  *                                      is on screen; see tear_frame)
+ *                     [--check-mix] (with --nm: every byte of mixed sound
+ *                                    against a plain mixer; see mix_check)
  *
  * Runs the ROM in mGBA (no BIOS needed: HLE), feeds scripted input, prints
  * the ROM's mGBA debug log (plat_log) to stdout and writes PNG screenshots.
@@ -355,6 +357,8 @@ static unsigned cover_frames, cover_bad, cover_holes;
 static uint32_t r3d_stats_addr;
 static uint32_t stay_test_addr; /* pn_stay_test: --check-panels */
 static int check_panels;
+static int check_mix;           /* --check-mix: see mix_check() */
+static uint32_t mixer_addr;     /* gba_mixer (gba/src/audio_int.h) */
 static double last_lps;         /* (SP8) logic ticks/s of the last fps window (expect-logic) */
 
 /* mailbox command (game ROM, gba/src/hcmd.c): post, run frames until the
@@ -450,6 +454,58 @@ static void drain_audio(void)
     }
 }
 
+/* The sound effects' mixer (gba/src/mix.s). What the voices hold when a
+ * refresh ends is what the VBlank interrupt mixes right after. With
+ * --check-mix it is worked out here too, one sample at a time, and compared
+ * with the ROM's bytes when the next refresh ends. */
+#define MIX_SAMPLES 176
+#define MIX_VOICES 4
+#define MIX_BUF (MIX_VOICES * 24 + MIX_SAMPLES * 2)     /* GbaMixer: voice, sum, buf, playing */
+#define MIX_PLAYING (MIX_BUF + 2 * MIX_SAMPLES)
+static unsigned mix_frames, mix_loud, mix_most, mix_limit, mix_bad;
+
+static void mix_check(void)
+{
+    static int want[MIX_SAMPLES];
+    static uint32_t pos[MIX_VOICES], half, at_frame;    /* half: which was playing, 0 = nothing worked out */
+    uint32_t playing, out, v;
+    unsigned i, voices = 0;
+    if (!check_mix) return;
+    playing = core->busRead32(core, mixer_addr + MIX_PLAYING);
+    if (half && playing == (half ^ 3u) && vframes() == at_frame + 1) {     /* (a profile runs on without us) */
+        out = mixer_addr + MIX_BUF + (playing == 2 ? 0u : MIX_SAMPLES);
+        for (i = 0; i < MIX_SAMPLES && (int8_t)core->busRead8(core, out + i) == want[i]; i++) ;
+        for (v = 0; v < MIX_VOICES; v++) {
+            uint32_t at = core->busRead32(core, mixer_addr + v * 24 + 4);
+            if (at && at != pos[v]) i = 1000 + v;       /* (0: another sound since) */
+        }
+        mix_frames++;
+        if (i != MIX_SAMPLES && mix_bad++ < 12)
+            fprintf(stderr, "harness: tick %u: the mixer is wrong at %s %u\n", (unsigned)ticks(),
+                    i >= 1000 ? "voice" : "sample", i % 1000);
+    }
+    /* interrupts off (IME): the refresh ended while a sound was being put into a voice, half of it is there */
+    half = core->busRead16(core, 0x04000208u) & 1 ? playing : 0;
+    at_frame = vframes();
+    if (!half) return;
+    memset(want, 0, sizeof want);
+    for (v = 0; v < MIX_VOICES; v++) {
+        uint32_t m = mixer_addr + v * 24, pcm = core->busRead32(core, m), step = core->busRead32(core, m + 8);
+        uint32_t len = core->busRead32(core, m + 12);
+        pos[v] = core->busRead32(core, m + 4);
+        if (!core->busRead8(core, m + 21)) continue;
+        voices++;
+        for (i = 0; i < MIX_SAMPLES && pos[v] < len; i++, pos[v] += step)
+            want[i] += (int8_t)core->busRead8(core, pcm + (pos[v] >> 12)) * (int)core->busRead8(core, m + 20);
+    }
+    for (i = 0; i < MIX_SAMPLES; i++) {
+        want[i] >>= 4;
+        if (want[i] > 127 || want[i] < -128) { want[i] = want[i] < 0 ? -128 : 127; mix_limit++; }
+    }
+    mix_loud += voices != 0;
+    if (voices > mix_most) mix_most = voices;
+}
+
 /* to the end of the current video frame (vblank start), from wherever the
  * CPU is */
 /* The fight view leaves out the pixels that the display's panels hide, and
@@ -487,6 +543,7 @@ static void run_frame(void)
     wl_check();
     gap_check();
     cover_check();
+    mix_check();
     /* --check-panels: the ROM compares each panel it leaves in the page with the shown one (panel.c stay_check) */
     if (check_panels) core->busWrite32(core, stay_test_addr, 1);
     drain_audio();
@@ -575,7 +632,7 @@ static void run_slice(void)
     tflags_sync();
     wl_check();
     gap_check();
-    if (vframes() != fc) { cover_check(); drain_audio(); }
+    if (vframes() != fc) { cover_check(); mix_check(); drain_audio(); }
 }
 
 static void sync_release(uint32_t target)
@@ -711,6 +768,8 @@ static void load_nm(const char *path)
             r3d_stats_addr = (uint32_t)a;
         if ((t == 'b' || t == 'B' || t == 'd' || t == 'D') && !strcmp(name, "pn_stay_test"))
             stay_test_addr = (uint32_t)a;
+        if ((t == 'b' || t == 'B' || t == 'd' || t == 'D') && !strcmp(name, "gba_mixer"))
+            mixer_addr = (uint32_t)a;
         if ((t == 'b' || t == 'B' || t == 'd' || t == 'D') && !strcmp(name, "gba_key_latch"))
             key_latch_addr = (uint32_t)a;
         if (t != 'T' && t != 't' && t != 'W' && t != 'w') continue;
@@ -1657,6 +1716,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--check-cover")) check_cover = 1;
         else if (!strcmp(argv[i], "--check-panels")) check_panels = 1;
         else if (!strcmp(argv[i], "--check-tears")) check_tears = 1;
+        else if (!strcmp(argv[i], "--check-mix")) check_mix = 1;
         else if (!strcmp(argv[i], "--require-vblank-flips")) require_vblank_flips = 1;
         else if (!strcmp(argv[i], "--nm") && i + 1 < argc) load_nm(argv[++i]);
         else if (!strcmp(argv[i], "--golden") && i + 1 < argc) golden_path = argv[++i];   /* H2 */
@@ -1682,6 +1742,10 @@ int main(int argc, char **argv)
     }
     if (check_panels && !stay_test_addr) {
         fprintf(stderr, "harness: --check-panels needs the matching ROM nm symbol\n");
+        return 2;
+    }
+    if (check_mix && !mixer_addr) {
+        fprintf(stderr, "harness: --check-mix needs the matching ROM nm symbol\n");
         return 2;
     }
     if (require_3d_floor && !floor_status_addr) {
@@ -1753,6 +1817,14 @@ int main(int argc, char **argv)
             fprintf(stderr, "harness: torn pictures FAIL (%u of %u)\n", tear_bad, tear_pictures);
             failed = 1;
         } else printf("harness: torn pictures: none of %u\n", tear_pictures);
+    }
+    if (check_mix) {
+        if (mix_loud < 100 || mix_bad) {
+            fprintf(stderr, "harness: mixed sound FAIL (%u of %u refreshes wrong, %u with sound)\n",
+                    mix_bad, mix_frames, mix_loud);
+            failed = 1;
+        } else printf("harness: mixed sound: %u refreshes right, %u with sound, up to %u voices, %u samples at the limit\n",
+                      mix_frames, mix_loud, mix_most, mix_limit);
     }
     if (require_vblank_flips) {
         if (!checked_flips) {

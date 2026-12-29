@@ -1256,11 +1256,13 @@ profile-speed2: harness
 BREACH2 ?= $(filter-out player_four,$(patsubst $(GBA)/harness/scripts/breach_%.txt,%,$(wildcard $(GBA)/harness/scripts/breach_*.txt)))
 test-breach2: harness
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0
+	$(NM_SYMS)
 	@mkdir -p $(SHOTS)/breach2
 	@rc=0; for g in $(BREACH2); do \
-	    $(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/breach_$$g.txt \
+	    $(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/breach_$$g.txt --nm $(BUILD)/doomogachi.nm --check-mix \
 	        --shots $(SHOTS)/breach2 $(if $(filter 1,$(BREACH2_GATES)),,--no-fps-gates) --worklog --quiet > $(BUILD)/breach2_$$g.log 2>&1 || { rc=1; echo "FAIL breach_$$g (build/breach2_$$g.log)"; tail -n 5 $(BUILD)/breach2_$$g.log; }; \
 	done; \
+	grep -h '^harness: mixed sound' $(foreach g,$(BREACH2),$(BUILD)/breach2_$(g).log); \
 	$(PYTHON) $(ROOT)/tools/breach_fps.py $(foreach g,$(BREACH2),gba=$(BUILD)/breach2_$(g).log) || rc=1; exit $$rc
 
 .PHONY: profile-cathedral-opening

@@ -1,5 +1,6 @@
 /* audio_int.h - DirectSound mixer shared between audio.c and the
- * IWRAM mixer (owner: gba). */
+ * IWRAM mixer (owner: gba). mix.s and the harness (--check-mix) know
+ * these numbers and layouts too. */
 #ifndef GBA_AUDIO_INT_H
 #define GBA_AUDIO_INT_H
 
@@ -18,7 +19,18 @@ typedef struct MixVoice {
     uint8_t  pad[2];
 } MixVoice;
 
-extern MixVoice mix_voice[MIX_VOICES];
+#define MIX_SUM0    0x08000800u   /* two sums before any voice (mix.s)  */
+
+typedef struct GbaMixer {
+    MixVoice voice[MIX_VOICES];
+    uint32_t sum[MIX_SAMPLES / 2];        /* MIX_SUM0 between frames    */
+    uint32_t buf[2 * MIX_SAMPLES / 4];    /* two frames of samples      */
+    uint32_t playing;                     /* which plays: 1, 2; 0 = off */
+} GbaMixer;
+
+extern GbaMixer gba_mixer;
+#define mix_voice gba_mixer.voice
 void mixer_init(void) IWRAM_CALL;
+void mix_frame(MixVoice *m, uint32_t *out) IWRAM_CALL;     /* mix.s */
 
 #endif
