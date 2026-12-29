@@ -4,7 +4,7 @@
 # sec.12). CUT_F2 is drawn by core/src/cutstage.c from b_f2 below.
 @pack ep36 kind=episode chapter=3 minutes=55
 
-string O36_SPIRE "Climb Cloud Nine Spire (E)"
+string O36_SPIRE "Stop Vapula: climb Cloud Nine Spire (E)"
 string O37_PARTY "Go home (NW): the party's at your house"
 string O37_TRAIL "Follow the trail to the Wall gate (E)"
 
@@ -67,7 +67,7 @@ script s36_jar
   [R5]
   say nar "At the church: confetti, / fireworks, Nana's emergency / cake. Everyone cheers."
   [R8]
-  say nar "Spoiler: too early."
+  say nar "Spoiler: too early. He's in / the jar. What this town fed / him for ten years is not."
 end
 
 # ---- Ep 3.7: the party, the siege, the chimney ----
@@ -142,6 +142,7 @@ nograpes:
   native CB_C34 C34A_PET 2
   [R8]
   say nar "@E looks at you. @E has / two little horns now."
+  say nar "The voice is inside @E / now: They'll hate you. / {..}Run."
   [R8]
   say nar "@E: beep."
   [R13]
@@ -193,7 +194,7 @@ beatscript b_f2
   +13 caption "The Midsummer Mingle: both / towns' one party a year. / Eleven years ago."
   +26 waita M1 12 150
 M1:
-  +0 shot 1 ; caption "Lanterns. Both sides of the / park, dancing. Baby Pip. / Rivet, six, with a torch."
+  +0 shot 1 ; caption "Lanterns. Both sides of the / park, dancing. Baby Pip. / Rivet, nine, with a torch."
   +8 sfx SFX_HAPPY
   +21 waita M2 12 150
 M2:

@@ -7,8 +7,8 @@
 # Lady Smog / FLUFFY (exorcism.c row 4): the story's possession for Chapter 4
 @armed smog row=4 from=C4_GATE to=C4_HELP unless=SF_C4_LADY_SMOG
 
-string O41_GATE "Meet everyone at the Wall gate (E)"
-string O41_TALLY "Talk to Tallyworn at the Pump (W)"
+string O41_GATE "Go after @E: meet at the Wall gate (E)"
+string O41_TALLY "Ask Tallyworn where @E is (the Pump, W)"
 
 script s41_dawn
   [DAY 0]
@@ -126,4 +126,5 @@ beep:
   say nar "From far off, under the / town, to the north: / beep."
   [R8]
   say tallyworn NEUTRAL "That's from the Underbelly. / Under the pumps. Nobody / goes down there.//Except the night shift. / {.}It has great dental."
+  say tallyworn NEUTRAL "The stairs down open when / the pumps stop. {..}They / don't stop."
 end

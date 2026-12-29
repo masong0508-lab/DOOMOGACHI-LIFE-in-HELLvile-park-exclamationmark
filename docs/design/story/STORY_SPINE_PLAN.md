@@ -1,6 +1,7 @@
 # One story, one thread: a plan for the game and the show
 
-**Status: a plan, 29 December 2026. Nothing in the game's text or the show's scripts has changed yet.**
+**Status: approved by the owner on 29 December 2026 (all four questions of section 10: yes). Step SP1, the game's
+lines, is done. Section 12 says what the game says now and where it left the drafts below.**
 The owner asked to "start making plans to make the game and show story more cohesive and linear instead of the
 out of nowhereness". This page says why the story feels sudden, gives both the game and the show one shared
 thread, lists the loose joints with a small fix for each, and puts the work in order.
@@ -79,7 +80,7 @@ visible.
 ## 4. The game, joint by joint
 
 "Joint" means the place where one step hands over to the next. Every sample below fits the text box (3 lines of
-27 characters). They are drafts for tone, not final lines.
+27 characters). They are drafts for tone, not final lines. The final lines are in `core/data/story`.
 
 ### Chapter 1: Welcome to Hillvile
 
@@ -229,7 +230,7 @@ it. Kevin puts a flowerpot in one of them. The print's meaning stays closed, as 
 | 10 years ago | The Wall, the lock, the one-way drain, the contract | 31 | 10 |
 | Today | You step off the bus | 41 | 20 |
 
-Three lines in the shipped game do not fit it:
+Three lines in the shipped game did not fit it (corrected in SP1, with three more that turned up; section 12):
 
 * **Ep 4.6, the summit's flashback** says "forty years ago". Giggs would be a baby. It should say "thirty-two years
   ago", which also makes it the same night he lost his cloud.
@@ -238,15 +239,14 @@ Three lines in the shipped game do not fit it:
 * **Ep 3.7, the Mingle flashback** says Rivet is six. She welded the lock one year later, "I was ten". It should
   say nine. The fountain flashback (and show 108) then has her at eight, not six.
 
-Canon's own table needs the same two changes: the shared blanket was "about 40 years ago" there, and Rivet was six
-at the fountain.
-
-To check: the side mission "Day 3,653" opens after Tallyworn has already written 3,661.
+Canon's own table had the same two mistakes: the shared blanket was "about 40 years ago" there, and Rivet was six
+at the fountain. It also let the cloud stay away for "thirty years"; it was gone for twenty-one. All corrected in SP1,
+in [`story_final.md`](story_final.md), the series overview and the show's canon digest.
 
 ## 8. Set-ups to add
 
 The show keeps a list of what is planted and where it pays. The game needs the same list. These are the payoffs
-that have no plant in the game's main story today.
+that had no plant in the game's main story before SP1.
 
 | Payoff | Plant to add (joint) | The show plants it in |
 |---|---|---|
@@ -269,6 +269,8 @@ that have no plant in the game's main story today.
 
 ## 10. Decisions for the owner
 
+**Answered on 29 December 2026: "Approve story plan". Yes to all four.**
+
 1. **The thread** in section 3: is this what the story is about? A yes also lets F1 and F2 into the pilot's
    script. *Recommended: yes.*
 2. **Changing about 40 short lines in the finished game**: the 23 joints, the 15 goals and the 3 dates. No scene is
@@ -285,7 +287,7 @@ season's first episode.
 
 | Step | What | Touches | Checks | Size |
 |---|---|---|---|---|
-| SP1 | The 23 joints, 15 goals, 3 dates and the new plants | `core/data/story/*.dsc`, text only | `story-check`, core tests, GBA `story`, `home`, `game`; PS1 RAM; goals still fit two lines | one session |
+| SP1, **done** | The 23 joints, 15 goals, 3 dates and the new plants | `core/data/story/*.dsc`, text only | `story-check`, core tests, GBA `story`, `home`, `game`; PS1 RAM; goals still fit two lines | one session |
 | SP2 | The ledger as a file, and a check that fails when a payoff has no plant | `core/data/story`, `core/tools` | core tests | half a session |
 | SP3 | "Last time" on Continue, episode cards, the "because" line | `core/src/story*.c`, all ports | every port's build, fps, PS1 RAM | one or two sessions |
 | SP4 | Thread missions first | side mission offers | core tests, a full playthrough | one session |
@@ -299,3 +301,32 @@ Two sessions share this branch: before SP1 or SP6 starts, its files go into the 
 Dialogue edits and added `say` lines do not touch the save lock or the flow lock
 ([`SCRIPT_LOCKS.md`](SCRIPT_LOCKS.md)). The hard rules stand: nothing here changes who may flirt, what children
 see, or how heavy scenes are handled.
+
+## 12. What SP1 changed
+
+All 23 joints, all 15 goals, the dates and the new plants are in the game. It is text only: no scene, branch, flag or
+save record changed, and both locks still pass. The main story grew by 27 boxes (1,172 to 1,199). The goals are no
+longer than before, and each one still says where to go.
+
+Where the final line is not the draft, the scenes themselves were the reason:
+
+| Joint | What the game says now | Why not the draft |
+|---|---|---|
+| 3 | PIP: "New mission: get on the / sign! You're in pencil. / Paint takes three friends." In Ep 1.5 NANA answers: "The / Mayor's looking for paint." | The sign already shows your name in pencil, and the epilogue already pays it: "I went to paint your name / on the sign. Pip had / beaten me to it." |
+| 4 | All three send you on: Steamy to Hattie, Hattie to Grampy, Grampy to Steamy | You can meet them in any order. The odd duck stays with Steamy, because she needs it in Ep 2.4 |
+| 8 | "BZZT. Dr. Bloom: Your / thermometer texted me. / It says GRAPE. Come in." | The thermometer hangs in your cottage and the scene is in the shop |
+| 13 | "(From the top of the wheel / you see where all the fog / came from: the graveyard.)" | The nests can be done in any order. This is true in all of them, and it does not give the small stone away |
+| 16 | FUZZ: "That fountain fed the tower / by the Wall. The one that / was a vape shop." Then: "It's cracked now. And Lord / Vapula is at the top, / getting hungry." | He already said "four nests, one tower" in Ep 3.1. What is new is why it must be now |
+| 21, 22 | NOX: "The night shift comes up at / dawn. They'll hold the gate / for you. I asked." Ep 4.5 opens with Anvil and the night shift holding it up | You sleep first and reach the gate in the morning. Both goals of Ep 4.4 say dawn now |
+| The dents | "Under the last stone: two / big dents, side by side. / Older than the Wall." Then: "Kevin puts a flowerpot in / one of them. It's fine." | A plant hides better under a joke. The print in *Hoof* has two toes |
+
+Also corrected on the way, because the same reading showed them:
+
+* **Three more dates.** Mother Nox in the side mission about the two halves (forty years ago is now thirty-two),
+  Nana's sourdough starter ("older than the Mayor", so fifty and not thirty), and the mission "Day 3,653", which opened
+  after Tallyworn had written 3,661. It is "Day 3,662" now.
+* **Five people who changed pronoun between scenes:** Clinker, Ploddy, Hazey, Keysie and Lagspike. The lines now follow
+  the roster.
+
+Spanish: 27 new boxes and the reworded ones show in English until the translation pass, like every rewritten line
+([`SCRIPT_LOCKS.md`](SCRIPT_LOCKS.md) section 6).

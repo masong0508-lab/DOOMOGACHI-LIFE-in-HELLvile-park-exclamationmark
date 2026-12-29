@@ -174,6 +174,7 @@ script s33_park
   say nar "You bonk Father Fuzz. / He was standing RIGHT next / to the machine."
   [R8]
   say fuzz HAPPY "Seven hundred years of / training and I lose to a / mallet. {..}Ow. Bless you."
+  say nar "(From the top of the wheel / you see where all the fog / came from: the graveyard.)"
 end
 
 # (after the beach: Fuzz has gone dark, the last joke is gone too)
@@ -189,6 +190,7 @@ script s33_park_dark
   say fuzz SAD "...Ow."
   [R8]
   say nar "No joke. Not even a pun. / He rubs his head and goes / back to the kids."
+  say nar "(From the top of the wheel / you see where all the fog / came from: the graveyard.)"
 end
 
 # ---- the graveyard nest: the Mayor at the little stone ----

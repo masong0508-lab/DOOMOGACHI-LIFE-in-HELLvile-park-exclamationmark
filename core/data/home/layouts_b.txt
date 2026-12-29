@@ -42,7 +42,7 @@
   any SEAT 3 4 N
   need 2
 
-# ---- S164 "Day 3,653": Tallyworn's second wall in the pump-yard shed --------
+# ---- S164 "Day 3,662": Tallyworn's second wall in the pump-yard shed --------
 # "You pick where": a seat to count from and a light to count by; the wall
 # itself is his. Generous on purpose (tolerance 3).
 [layout 13 second_wall] CELLAR "Tallyworn's 2nd Wall"

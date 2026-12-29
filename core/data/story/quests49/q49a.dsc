@@ -298,17 +298,17 @@ end
 
 # ---- #16 Streamer Scream (Pillowpuff 23 -> Lagspike 14) -----------------------
 script q16_offer
-  say 23 SHOCK "My client Lagspike vaped / ALL night on stream. Now / he's possessed."
+  say 23 SHOCK "My client Lagspike vaped / ALL night on stream. Now / she's possessed."
   [R8]
-  say 23 SHOCK "His chat is just screaming. / So is he. Views are up."
+  say 23 SHOCK "Her chat is just screaming. / So is she. Views are up."
   [HOLD 8]
-  say 23 SAD "Exorcise him? Gently? He's / by the graveyard. {.}Clip / it if you can."
-  choice 23 "Help Lagspike?" { "Exorcise him" ; "Maybe later" }
+  say 23 SAD "Exorcise her? Gently? She's / by the graveyard. {.}Clip / it if you can."
+  choice 23 "Help Lagspike?" { "Exorcise her" ; "Maybe later" }
 end
 
 script q16_thanks
   sfx SFX_HAPPY
-  say 23 HAPPY "He's streaming normal cat / videos again! Views are / down. I'm fine."
+  say 23 HAPPY "She's streaming normal cat / videos again! Views are / down. I'm fine."
   [R8]
   say 23 NEUTRAL "A chill pill and a Golden / Hug Token. {.}Don't stream / them."
 end

@@ -96,11 +96,11 @@ script s163_later
 end
 
 # =============================================================================
-# S164 "Day 3,653" - Tallyworn (712, Hellvile) - Ch4 - fetch, minigame,
+# S164 "Day 3,662" - Tallyworn (712, Hellvile) - Ch4 - fetch, minigame,
 # housing (Clinker's poem rating)
 # =============================================================================
 @pack quests kind=side
-@mission S164 giver=712 side=hell ch=4-5 after=BEAT_EP4_1 at=9,30 verbs=fetch,minigame,housing chain=Q step=2 later=6m reward=50 offer=s164_offer active=s164_again title="Day 3,653" hint="Trade Clinker a poem for chalk. Give Tallyworn a second wall."
+@mission S164 giver=712 side=hell ch=4-5 after=BEAT_EP4_1 at=9,30 verbs=fetch,minigame,housing chain=Q step=2 later=6m reward=50 offer=s164_offer active=s164_again title="Day 3,662" hint="Trade Clinker a poem for chalk. Give Tallyworn a second wall."
 @pack sb_tock kind=side
 
 script s164_offer

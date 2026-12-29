@@ -409,7 +409,7 @@ static void stage_f2(void)
         crowd(hell, 4, sw - 90, gy + 8, 22, 0, 1, CROWD_CHEER, ct + 7);
         if (p == 1) {
             chibi(ID_PIP, sw / 2 - 14, gy + 4, 0, 1, 0, 0);                                 /* baby Pip */
-            chibi(ID_RIVET, sw / 2 + 14, gy + 6, 0, 1, (int)(ct / 8) & 3, 0);               /* Rivet, six, with a torch */
+            chibi(ID_RIVET, sw / 2 + 14, gy + 6, 0, 1, (int)(ct / 8) & 3, 0);               /* Rivet, nine, with a torch */
             plat_rect(sw / 2 + 22, gy - 22, 2, 8, PAL_RAMP(RAMP_WOOD, 2));
             ui_fill_circle(sw / 2 + 23, gy - 24, 3 + (int)((ct / 4) & 1), PAL_RAMP(RAMP_LAVA, 6));
         }

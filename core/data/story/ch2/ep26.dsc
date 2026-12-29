@@ -68,7 +68,8 @@ weld:
   say rivet NEUTRAL "I was ten."
   [R21]
   [R13]
-  say rivet "Lord Vapula's cooking / something big. And that / fox from the vape shop..."
+  say rivet "That cloud with the crown, / in the shop window? That's / Lord Vapula. He's real."
+  say rivet "He's cooking something big. / And that fox from the vape / shop..."
   say rivet "...took a glowing crate / down to the cellar. Imps / know a portal crate."
   reward 0 furn=toaster_turret
   say rivet HAPPY "Here. A toaster turret. For / the house.{.} For nothing."

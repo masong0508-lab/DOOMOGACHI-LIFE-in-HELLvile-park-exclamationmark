@@ -27,7 +27,7 @@ end
 # Shots: 0 the meal, 1 the forklift, 2 the gut, 3 the belt, 4 the
 # belly-flop, 5 the squeeze, 6 the crack. Cartoon-modest (SF sec.3).
 beatscript bv_gate
-  +0 music SONG_HELL_BREACH ; shot 0 ; caption "VAPULA: Gatekeeper.{..} / The gate."
+  +0 music SONG_HELL_BREACH ; shot 0 ; caption "VAPULA: They shut my little / door. Gatekeeper.{..} / The gate."
   +26 waita S1 12 120
 S1:
   +0 shot 1 ; caption "GRUMBLEGUTS: (mouth full) / Darlin', I only had a / light snack--"

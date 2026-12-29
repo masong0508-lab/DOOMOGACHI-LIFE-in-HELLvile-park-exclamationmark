@@ -95,6 +95,7 @@ script e12_cottage
   setf SF_HOME_SEEN
   say nar "NEW HOME! Smells like: / fresh paint, cinnamon, / and a little bit of crate."
   say nar "(It's empty except for a / crate and a window. Time to / make it yours.)"
+  say nar "(Your suitcase goes by the / door. Shut. Not yet.)"
   [R13]
   home GRANT furn=cupcake_lamp
   push home 0x4000

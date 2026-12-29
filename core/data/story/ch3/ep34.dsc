@@ -18,13 +18,14 @@ script s34_fountain
   say nar "The Giggling Fountain cracks / down the middle. It stops / giggling."
   [R8]
   say nar "Under it: pipes. Purple / sludge pumps through them, / south, under the Wall."
+  say nar "Four nests were drinking / that sludge. They're gone. / So it backed up. Boom."
   native CB_C12 C12A_CLUES
   jlt v2 3 pipes
   say nar "Bloom lays her map on / the rim. The pipes fit / your pencil lines."
   say bloom SAD "I thought it was the / wind. We've been standing / on it."
 pipes:
   [R8]
-  say nar "A note on the rim, in Dr. / Quark's writing: 'TWO-WAY? / CHECK THE VALVES.'"
+  say nar "A note on the rim, in Dr. / Bloom's writing: 'TWO-WAY? / CHECK THE VALVES.'"
   [R8]
   say nar "Every pipe is stamped with / the same little hammer."
   npc rivet STILL
@@ -181,7 +182,8 @@ end
 
 script s35_done
   [R13]
-  say fuzz NEUTRAL "The tower by the Wall, @P. / Cloud Nine Spire. Lord / Vapula waits at the top."
+  say fuzz NEUTRAL "That fountain fed the tower / by the Wall. The one that / was a vape shop."
+  say fuzz NEUTRAL "It's cracked now. And Lord / Vapula is at the top, / getting hungry."
   [R8]
   say fuzz SAD "Go with love. {..}I'll ring / the bell when you're up / there. So you can hear it."
 end

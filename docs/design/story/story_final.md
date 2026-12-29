@@ -25,7 +25,7 @@ Everyone is lovely. Everyone giggles. Nobody talks about the other side of the W
 
 Over four chapters (27 episodes, 12.5-13.5 h) you learn that HaHaland's endless happiness is **plumbing**. Ten years ago the town learned to swallow every sad and scary feeling and flush it through the Giggling Fountain, under the Wall, into Hellvile. There it fed a cloud, and the cloud became **Lord Vapula, Duke of the Ninth Cloud**: literally made of every sigh Hillvile never let out. The demons that possess your friends are breath, each one named after the Hellvile pump worker whose lungs it passed through, and shouting a demon's true name at an exorcism is the first time in ten years anyone on this side has said that worker's name.
 
-Under the plumbing there is a face. The cloud that the glums fed was **Fluffy**: a small pet cloud that followed a nine-year-old cherub to school and rained on bullies, drifted away one Mingle night, and came back thirty years later, huge and purple and lonely, to a town that was too scared to recognise him. The Mayor dug him a joke grave. The Mayor built a Wall against him. The Mayor fed him for ten years without asking where the sad went.
+Under the plumbing there is a face. The cloud that the glums fed was **Fluffy**: a small pet cloud that followed a nine-year-old cherub to school and rained on bullies, drifted away one Mingle night, and came back twenty-one years later, huge and purple and lonely, to a town that was too scared to recognise him. The Mayor dug him a joke grave. The Mayor built a Wall against him. The Mayor fed him for ten years without asking where the sad went.
 
 The cure is not a bigger gun (there are bigger guns). The cure is the thing the town forgot how to do: **say it out loud**. In the end the Wall comes down because 1000 critter-folk each say the one thing they were scared to say, and a cherub says "Hi, Fluffy." to a cloud the size of a cupcake. Then everybody commingles in Hellvile Park.
 
@@ -42,10 +42,10 @@ The cure is not a bigger gun (there are bigger guns). The cure is the thing the 
 
 | When | What happened | Who knows | Where it is revealed |
 |---|---|---|---|
-| ~40 years ago | Hellvile Park is one park. The **Midsummer Mingle** is held at the bandstand at its centre every year. Little Giggs (a cherub) and little Nox (an imp) are best friends: he brings cupcakes, she brings bone soup. | Nox, the Mayor, Nana, Grampy | F4 "Cupcakes and Bone Soup" |
-| ~31 years ago | Nine-year-old Giggs has a pet cloud, **Fluffy**, who follows him to school and rains on bullies ("only bullies; he was very precise"). On Mingle night Fluffy chases the fireworks south, the string slips, and nobody notices. Giggs digs a joke grave in the HaHaland graveyard: "Fluffy the cloud. Drifted." He never tells anyone what it is for. | the Mayor; Nana suspects | P0 "The Egg Crossing"; W16; S196; Interlude III |
-| 12 years ago | Anvil, Rivet's mum and Hellvile's best smith, welds the **Giggling Fountain** as a Mingle gift: a laugh on one side bubbles up on the other. Rivet, six, holds the torch. | Anvil, Rivet | F1 "The Fountain Gift" |
-| 11 years ago, Mingle night | A strange purple cloud rolls over the festival. It is Fluffy, grown huge on thirty years of nobody's attention and Hellvile's sulfur, come home. He brushes against **Lady Smog**, a Hellvile courtier, and she breathes him in: the first possession. Eyes glowing, she stumbles into the Hillvile kids' tent saying the children's fears in their own voices. Young Father Fuzz tries a hug. It fails. She flees. Panic. Young Mayor Giggs, new in office, does not recognise the cloud and says: "Close the park." | Fuzz (his wound), Smog (doesn't remember), the Mayor (half) | Ep 1.6 insert; F2 "Mingle Night" |
+| 32 years ago and before | Hellvile Park is one park. The **Midsummer Mingle** is held at the bandstand at its centre every year. Little Giggs (a cherub) and little Nox (an imp) are best friends: he brings cupcakes, she brings bone soup. | Nox, the Mayor, Nana, Grampy | F4 "Cupcakes and Bone Soup" |
+| 32 years ago, Mingle night | Nine-year-old Giggs has a pet cloud, **Fluffy**, who follows him to school and rains on bullies ("only bullies; he was very precise"). On Mingle night Fluffy chases the fireworks south, the string slips, and nobody notices. Giggs digs a joke grave in the HaHaland graveyard: "Fluffy the cloud. Drifted." He never tells anyone what it is for. | the Mayor; Nana suspects | P0 "The Egg Crossing"; W16; S196; Interlude III |
+| 12 years ago | Anvil, Rivet's mum and Hellvile's best smith, welds the **Giggling Fountain** as a Mingle gift: a laugh on one side bubbles up on the other. Rivet, eight, holds the torch. | Anvil, Rivet | F1 "The Fountain Gift" |
+| 11 years ago, Mingle night | A strange purple cloud rolls over the festival. It is Fluffy, grown huge on twenty-one years of nobody's attention and Hellvile's sulfur, come home. He brushes against **Lady Smog**, a Hellvile courtier, and she breathes him in: the first possession. Eyes glowing, she stumbles into the Hillvile kids' tent saying the children's fears in their own voices. Young Father Fuzz tries a hug. It fails. She flees. Panic. Young Mayor Giggs, new in office, does not recognise the cloud and says: "Close the park." | Fuzz (his wound), Smog (doesn't remember), the Mayor (half) | Ep 1.6 insert; F2 "Mingle Night" |
 | 11 to 10 years ago | The Wall goes up over one year. Hellvile labourers are paid to build it, then **kept** to pump the cloud's vapor around "their" sky under a 900-page labour contract drafted by Signhere (567). Tallyworn starts counting on the day it is finished. | Tallyworn ("3,652 days"), Signhere | Ep 4.2, Ep 4.5 |
 | 10 years ago | The Mayor has the fountain **re-plumbed** so that it "keeps the giggles in and pumps the glums out". Every frown, nightmare, swallowed scream and unsent apology in Hillvile drains under the Wall into the cloud. He never asked where it went. Fed on ten years of fear, the lost pet learns to talk and calls itself **Lord Vapula, Duke of the Ninth Cloud**. | the Mayor (half), Vapula (all) | Ep 3.4 "Under the Fountain", F3 |
 | Now | Vapula is too big for Hellvile. He wants to be **breathed in**: felt by the people who made him. Vex, a fox who thinks the cloud is "the only one who ever listened", opens **Cloud Nine Vapor** by the Wall. Gatekeeper Grumbleguts sits on the sealed gate waiting for a feast that was promised ten years ago. | Vex, Haze, Grumbleguts | Ch2 |
@@ -404,7 +404,7 @@ Feed @E a cupcake in the pet scene: eats `[SQUASH]`, strain (8 f, 1 px jitter), 
 * **CUT "The Bottle"** (new, 30 s, both branches): Fuzz, Steamy or her ghost, you. Fuzz holds the empty vape bottle up to the light. Inside, tiny: a chalk stub, a tally mark. `[HOLD 21]` `[MUTE 41]`. FUZZ: "@P. {..}That was a PERSON." The pet beeps once, very small. `[IRIS○ out 5 on the bottle]`. **`[NO BUTTON]`.** (Every exorcism afterwards carries this.)
 
 ### Flashback F1 "The Fountain Gift" (40 s, sepia palette lerp; triggered by the first weld in Ep 2.6)
-Little Rivet, six, holds a torch for Anvil, who welds a fountain shaped like two laughing faces facing each other. "When someone laughs here, it bubbles up over THERE." A bow on it. "For the Mingle." `[SMASH]` to now; Rivet's hand shakes. `{d}"...Nothing. Weld fumes."`
+Little Rivet, eight, holds a torch for Anvil, who welds a fountain shaped like two laughing faces facing each other. "When someone laughs here, it bubbles up over THERE." A bow on it. "For the Mingle." `[SMASH]` to now; Rivet's hand shakes. `{d}"...Nothing. Weld fumes."`
 
 ### Ep 2.6 "Don't Make It Weird" (30 min; C2_RIVET)
 * Rivet under a car. "Don't make it weird." ×3 at `[R13]`, `[R8]`, `[R3]` as she gets more flustered when thanked.
@@ -425,7 +425,7 @@ You are at the Mingle (you have never been; it looks wrong). Everyone has Nana's
 
 | f | event |
 |---|---|
-| 0 | VAPULA: Gatekeeper. {..} The gate. |
+| 0 | VAPULA: They shut my little / door. Gatekeeper.{..} / The gate. |
 | 20 | GRUMBLEGUTS (mouth full): I only had a light snack— `[R5]` a forklift beeps in with the next course `[DROP]` |
 | 45 | GURGLE: gurgle. GRUMBLEGUTS: He says hello. |
 | 60 | he stands, sucks his gut in `[HOLD 13]`; it springs out `[JELLY]` `{r}` |
@@ -1193,7 +1193,7 @@ You float in Vapula's memory: a sky of unsent letters, frowns and "it's fine"s d
 * Scare: at the thirteenth tick the whole office shifts one cell to the left `[SHK_TAP]` `[MUTE 14]`. Next morning his pad reads "3,651", with 3,652 crossed out. "Counting DOWN now. Don't know / to what."
 * Reward: 30 H$, Handless Clock (furniture; ticks), Cuckoo (out) (decor). Later: Ep 4.1, Tallyworn: "Day 3,661."
 
-**S164 "Day 3,653"** | Tallyworn (712, Hellvile) | Ch4 | talk, fetch, housing
+**S164 "Day 3,662"** | Tallyworn (712, Hellvile) | Ch4 | talk, fetch, housing
 * Hook: Tallyworn has filled his tally wall. He needs a second wall, or a reason to stop. He is not ready to stop. He asks for chalk.
 * Beats: 1) Fetch chalk from Clinker (753), who uses it for poems and does not share: trade a poem (a 3-line text entry; she rates it). 2) Choose a new wall (housing: a wall panel in his pump-yard shed). 3) He makes the first mark; his hand stops. 4) "Maybe tomorrow I'll know what / I'm counting."
 * Comic: Clinker rates your poem: "Six. {d}Needs death." You add death. "Four. Too much death."

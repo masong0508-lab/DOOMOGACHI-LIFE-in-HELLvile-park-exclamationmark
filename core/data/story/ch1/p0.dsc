@@ -41,7 +41,7 @@ S5:
   +0 shot 5 ; caption "Except Nana. Nana sends / eggs." ; sfx SFX_SPLASH
   +26 label BOAT
 BOAT:
-  +0 sfx SFX_SPLASH ; caption "A boat comes back: burnt / cookies. She eats one / anyway."
+  +0 sfx SFX_SPLASH ; caption "A boat comes back: burnt / cookies, from Charlotte. / She eats one anyway."
   +21 sfx SFX_EAT
   +26 sfx SFX_LOVE
   +34 waita S6 12 150

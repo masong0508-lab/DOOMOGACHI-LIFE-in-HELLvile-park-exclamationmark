@@ -17,6 +17,7 @@ script si3_home
   say nar "Home. Half the furniture / burned. Half went to the / barricades. The rest fell."
   [R13]
   say nar "(The pet bed is empty. Wisp / is quiet in a corner, very / small.)" [HEART]
+  say nar "(The suitcase is still by / the door. Still shut. You / could just pick it up.)"
   sfx SFX_TIK
   [R26]
   sfx SFX_TIK

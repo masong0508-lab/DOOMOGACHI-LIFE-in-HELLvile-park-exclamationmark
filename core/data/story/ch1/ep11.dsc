@@ -72,6 +72,7 @@ mascot:
   native CB_C12 C12A_MASCOTTY
   say nar "(The mascot waves. Its / costume was designed by / someone TOLD about arms.)"
 key:
+  say mayor HAPPY "A suitcase! Unpack it when / it feels like home. That's / the rule. I made it up."
   say mayor HAPPY "Your house key is with / Nana at the bakery! Just / follow the nutmeg!"
   [R21]
   befriend mayor 3

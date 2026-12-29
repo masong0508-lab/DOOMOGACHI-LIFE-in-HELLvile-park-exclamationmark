@@ -4,8 +4,8 @@
 # Smog's outcome (SF sec.13b).
 @pack ep43 kind=episode chapter=4 minutes=40
 
-string O43_NOX "Meet Mother Nox at her chapel (NW)"
-string O43_FAVOURS "Do 3 favours: follow the arrow (@0/3)"
+string O43_NOX "Ask Mother Nox to open the gate (chapel, NW)"
+string O43_FAVOURS "Win 3 helpers for the gate (arrow, @0/3)"
 string O43_FLOWERS "Pick flowers for Sootkin (HaHaland, N)"
 string O43_BACK "Tell Mother Nox (chapel, NW)"
 
@@ -24,6 +24,7 @@ script s43_nox
   say nar "She turns back to the / soup. That's her whole / answer. It's a big pot."
   npc nox THAW
   [R8]
+  say nox NEUTRAL "You want the gate below / open. That takes many / hands. All of them ours."
   say nox NEUTRAL "Three of mine need help. / Do it, and Hellvile might / trust Hillvile. Might."
   [R5]
   say nox NEUTRAL "Sootkin by the gate, who / keeps a secret. Lady Smog, / still full of old smoke."
@@ -184,5 +185,6 @@ lost:
 anvil:
   say nox HAPPY "...and Anvil is crying / into a spoon."
   [R13]
-  say nox NEUTRAL "Wisp has tugged my sleeve / all day. Hell Pits, number / 13. Go. Take some soup."
+  say nox NEUTRAL "The night shift comes up at / dawn. They'll hold the gate / for you. I asked."
+  say nox NEUTRAL "Till then: Wisp has tugged / my sleeve all day. Hell / Pits 13. Take some soup."
 end

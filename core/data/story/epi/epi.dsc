@@ -5,7 +5,7 @@
 @pack epi kind=episode chapter=5 minutes=30
 
 string OE1_FREE "Free play! Explore and help out (anywhere)"
-string OE2_SUITCASE "Unpack your suitcase at home (NW)"
+string OE2_SUITCASE "It's home now. Unpack the suitcase (NW)"
 
 # the polaroid's caption: your Say It line (STRY.branch sayit_line 0..3)
 string E2_SAY0 "I was lonely."
@@ -72,7 +72,7 @@ script se_tally
   say tallyworn NEUTRAL "I could get used to this. / Counting up."
   jifn SF_TALLY_THAT_WAS_ME quiet
   say tallyworn HAPPY "You said my name. Today / I went down the whole / shift list. Out loud."
-  say tallyworn HAPPY "Ploddy said present. / Then he said pastry / break. I like Ploddy."
+  say tallyworn HAPPY "Ploddy said present. / Then 'pastry break'. / I like Ploddy."
   end
 quiet:
   say nar "He offers you the chalk. / For a while you sit / there, writing names."

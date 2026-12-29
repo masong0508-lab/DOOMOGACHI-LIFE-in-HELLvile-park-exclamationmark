@@ -5,20 +5,21 @@
 # before the Wall. Then Haze meets Hattie, the foghorn, the jar.
 @pack ep42 kind=episode chapter=4 minutes=25
 
-string O42_SWAP "Swap shifts at the pumps (W, @0/5)"
+string O42_SWAP "Stop 5 pumps to reach @E (W, @0/5)"
 
 script s42_yard
   sfx SFX_THUD
   say nar "The pump yard. Rows of / Hellvile folk on bellows. / In, out. In, out. Forever."
   [R5]
-  say nar "On a crate: Hazey, a / loyalist with a foghorn. / He's only sure of the horn."
+  say nar "On a crate: Hazey. Loyal, / with a foghorn. They're / only sure of the horn."
+  say nar "HAZEY: NOBODY STOPS! It's / on page 412! {..}I think. / It's a very long contract."
   [R8]
   say tallyworn NEUTRAL "Swap shifts with five of / them. Rest their arms. / They'll talk. Nobody asks."
   say nar "Land two taps for extra / friendship. Miss? They / still get a break."
 end
 
 script s42_clinker
-  say nar "You take Clinker's bellows. / In, out. He stretches like / a cat who got a day off."
+  say nar "You take Clinker's bellows. / In, out. She stretches like / a cat who got a day off."
   push timing pattern=three skin=thump
   say ID_CLINKER NEUTRAL "I write poems on the pumps. / With chalk. Forty, so far."
   [R8]
@@ -31,7 +32,7 @@ rest:
 end
 
 script s42_ploddy
-  say nar "You take Ploddy's bellows. / He sniffs the air like / there's bread in it."
+  say nar "You take Ploddy's bellows. / They sniff the air like / there's bread in it."
   push timing pattern=three skin=thump
   say ID_PLODDY NEUTRAL "Before the Wall I baked / bone bread. By the river. / For both sides."
   [R8]
@@ -59,6 +60,7 @@ end
 script s42_haze
   say nar "You take Haze's bellows. / She coughs at the smoke / like it owes her money."
   push timing pattern=three skin=thump
+  say haze NEUTRAL "Shop went up. They gave me / my old job back. Bellows / four. Leave a bad review."
   say haze ANGRY "I HATE the smoke. Ten years / of it. I water the plants / when nobody's looking."
   [R8]
   say haze NEUTRAL "Somebody over there had my / breath in them. Laughing at / the wrong time. I'm sorry."
@@ -119,8 +121,9 @@ foghorn:
   [R8]
   say nar "HAZEY: {d}...Oh."
   [R13]
+  say tallyworn NEUTRAL "Stairs are clear. But the / gate at the bottom only / opens for Mother Nox."
   say ID_WISP SHOCK "the sky's too red here. / i don't like it. {..}home is / that way. Hell Pits. 13."
-  say tallyworn NEUTRAL "Mother Nox knows the / family. At the chapel. / Smells like soup."
+  say tallyworn NEUTRAL "She knows the kid's family, / too. Go to the chapel. / Follow the soup."
 end
 
 script s42_worker_idle

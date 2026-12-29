@@ -11,6 +11,8 @@ string O47_STAGE "Meet the Mayor at the Unity Stage (N)"
 script s47_open
   music SONG_FESTIVAL
   say nar "The Wall is rubble. The / river sparkles. The whole / park is ONE park."
+  say nar "Under the last stone: two / big dents, side by side. / Older than the Wall."
+  say nar "Kevin puts a flowerpot in / one of them. It's fine."
   [R5]
   say nar "Nana lays a plank across / two piles of brick. From / the far end: a cookie tin."
   say ID_CHARLOTTE HAPPY "Usually I can only fit one / through. Today you get / the tin."
@@ -23,7 +25,7 @@ end
 script s47_cook
   say nana HAPPY "Sweet pea! Charlotte / brought cookies. Burnt. / On PURPOSE. Bless her."
   [R5]
-  say ID_CHARLOTTE HAPPY "Thirty years of burnt / cookies through a loose / brick.//She always wrote back."
+  say ID_CHARLOTTE HAPPY "Ten years of burnt cookies / through a loose brick.//She always wrote back."
   jifn SF_NANA_SPOONS cook
   say nar "Nana slides two spoons / over. You play the tin. / @E taps the last note."
 cook:

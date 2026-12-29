@@ -8,7 +8,7 @@
 # is never undercut (SF sec.7 rule 7).
 @pack ep46 kind=episode chapter=4 minutes=35
 
-string OF4_FETCH "Fetch the Mayor from Town Hall (HaHaland, N)"
+string OF4_FETCH "Get the Mayor and his good hat (HaHaland, N)"
 string O46_SUMMIT "Take the Mayor to Mother Nox (Hellvile, W)"
 
 # ---- the Say It pool (P46_00 .. P46_47: one unsaid thing each) ----
@@ -95,7 +95,7 @@ string C46_CHARLOTTE "The cookies were burnt on / purpose. So she'd write."
 
 # ---- F4: fetch the Mayor ----
 script sf4_fetch
-  say mayor SHOCK "Meet Nox? On the OTHER / side? Me? In DAYLIGHT? / Gobble gobble gobble."
+  say mayor SHOCK "My good hat! It was on my / head. {.}So. Nox. NOW? In / DAYLIGHT? Gobble gobble."
   [R13]
   say mayor SAD "...You walked through / demons for us. I can walk / through a gate."
   [R5]
@@ -115,7 +115,7 @@ end
 
 beatscript b_f4
   +0 shot 0 ; music SONG_MINGLE ; pal PAL_SEPIA 12 8 ; sfx SFX_SPARKLE
-  +13 caption "Two kids on a blanket at the / Mingle, forty years ago."
+  +13 caption "Two kids on a blanket at the / Mingle. Thirty-two years / ago."
   +26 waita K1 12 150
 K1:
   +0 shot 1 ; caption "LITTLE NOX: Soup's better." ; sfx SFX_EAT

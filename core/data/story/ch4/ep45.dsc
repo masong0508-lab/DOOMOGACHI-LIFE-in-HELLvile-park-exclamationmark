@@ -10,7 +10,7 @@ string O45_BOTTOM "Find @E at the bottom (Sealed Gate, E)"
 
 script s45_grumble
   sfx SFX_SCRATCH
-  say nar "The sealed gate. Across it, / Grumbleguts lounges, rear / first, admiring himself//in a puddle of lava. The / lava looks impressed."
+  say nar "Anvil and the night shift / hold the gate up. Across / the gap: Grumbleguts, rear//first, admiring himself in / a puddle of lava. The lava / looks impressed."
   [R5]
   say grumble HAPPY "Well, hello, fresh meat. / {..}You're cute when you're / scared."
   [R13]
@@ -67,7 +67,7 @@ script s45_pump
   sfx SFX_WELD
   say rivet ANGRY "Main valve. Mine now."
   [R5]
-  say nar "Tallyworn, Shackles and / Drudge put their backs into / the wheel. It turns."
+  say nar "Tallyworn, Clinker and / Ploddy put their backs into / the wheel. It turns."
   [R13]
   say nar "Vex, late and out of breath, / opens every bottle. By / hand. One at a time."
   [MUTE 40]
@@ -166,6 +166,7 @@ script s45_fine
   say nar "This time it IS fine. A / real beep! With a hop." [HEART]
   native CB_C34 C34A_PACIFIST
   [R21]
+  say mayor NEUTRAL "I'm going to see Nox. I / just need my good hat. It's / at home. Far, far away."
   [SCRATCH]
   say nar "Grumbleguts, in a VERY / tight shirt, carries the / next course up the stairs.//It's on a forklift."
   [R5]

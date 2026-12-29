@@ -7,7 +7,7 @@
 @pack ep15 kind=episode chapter=1 minutes=25
 
 script e15_nana
-  say nana HAPPY "Three new friends already? / You're a natural, sweet pea!"
+  say nana HAPPY "Three friends already! The / Mayor's looking for paint. / Give him time, sweet pea."
   say nana "Do an old sheep a favour: / take this cupcake to Miss / Lulla in the park."
   give ITEM_CUPCAKE
   setf SF_CUPCAKE_GIVEN
@@ -98,6 +98,7 @@ script e15_party
   [R8]
   home PLACE_GIFT furn=mayor_photo
   say mayor HAPPY "A framed photo of me! For / when you miss me. Which / will be constantly!"
+  say nar "Somebody's been cut out of / it. One hand's still there, / holding a soup ladle."
   [R13]
   home PLACE_GIFT furn=bloom_thermometer
   say bloom NEUTRAL "A thermometer. Decorative. / {..}Mostly decorative."

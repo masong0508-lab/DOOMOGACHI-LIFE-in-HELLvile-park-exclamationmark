@@ -79,9 +79,10 @@ mayor:
   say mayor SHOCK "{big}NOPE.{/} Nope! Home! It's / bedtime! It's always / bedtime!"
   [R13]
   say mayor NEUTRAL "It's just weather! Purple, / giggly weather! Totally / normal! {.}Gobble gobble!"
+  say nar "Thunder rumbles behind the / gate. {.}No. That's a tummy. / A BIG one."
   [R21]
   music SONG_MINGLE
-  say nar "(He walks you home, humming / a little tune under his / breath.)"
+  say nar "(The Mayor walks you home, / humming a little tune / under his breath.)"
   [R21]
   [MUTE 13]
   [HOLD 13]

@@ -106,6 +106,8 @@ bed:
 morning:
   [R21]
   say nar "{d}...It moved the rug too. / It looks better, honestly."
+  say nar "(It dusted your suitcase. / Still shut. It didn't even / peek. Manners.)"
+  say nar "BZZT. Steamy: FREE DUCKS / in the plaza! The odd one / squeaked ALL night. Help."
   native CB_C12 C12A_SLEEP
   beat C2_SCREAM
 end

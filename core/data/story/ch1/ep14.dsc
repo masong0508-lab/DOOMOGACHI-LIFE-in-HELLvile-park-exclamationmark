@@ -26,6 +26,7 @@ fill:
   [R8]
   sfx SFX_SQUEAK
   say nar "Steamy squeaks a duck back / at it. Politely. Duck / diplomacy."
+  say steamy HAPPY "Hattie's doing jokes on the / bench. I'm banned. One of / the ducks heckled."
   say steamy HAPPY "Come for a soak any time, / @P. Everybody needs to / be warm."  [HEART]
   [R21]
   befriend steamy 4
@@ -60,6 +61,7 @@ closer:
   [R8]
   sfx SFX_HAPPY
   say nar "(The whole bench howls.)"
+  say hattie HAPPY "Go tell Grampy that one. / He laughs every time. {.}It's / always the first time."
   [MUTE 21]
   [R13]
   say nar "(In the back row, the mascot / doesn't laugh. Hattie's / taking that personally.)"
@@ -95,6 +97,7 @@ script e14_grampy
   [R13]
   give ITEM_SALAD
   [R8]
+  say grampy HAPPY "Look at those muddy hands! / Steamy's got tubs. Tell her / I sent you. {.}Did I?"
   say grampy NEUTRAL "These seeds came over the / fence years back. Never / asked who threw 'em."
   say grampy "He whistled. I whistled / back. Tomatoes came up. / Best chat I ever had."
   [MUTE 21]

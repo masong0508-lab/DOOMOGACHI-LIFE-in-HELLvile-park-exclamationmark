@@ -14,7 +14,7 @@ Purpose: the canon a pilot-episode roadmap needs, read from the repo. Repo root:
 
 **The engine.** HaHaland's endless happiness is **plumbing**. Ten years ago the town learned to swallow every sad and scary feeling and flush it through the Giggling Fountain, under the Wall and into Hellvile. There it fed a cloud, and the cloud became **Lord Vapula, Duke of the Ninth Cloud**: he is made of every sigh Hillvile never let out. The "demons" that possess your friends are breath. Each one is named after the Hellvile pump worker whose lungs it passed through.
 
-**The face under the twist.** The cloud was **Fluffy**, nine-year-old Giggs's pet cloud. Fluffy drifted away on a Mingle night and came home thirty years later, huge and purple and lonely. The town was too scared to recognise him.
+**The face under the twist.** The cloud was **Fluffy**, nine-year-old Giggs's pet cloud. Fluffy drifted away on a Mingle night and came home twenty-one years later, huge and purple and lonely. The town was too scared to recognise him.
 
 **The cure.** The cure is **"say it out loud,"** not a bigger gun. The Wall falls when 1000 critter-folk each say the one thing they were scared to say, and the Mayor says "...Hi, Fluffy." to a cloud the size of a cupcake.
 
@@ -58,9 +58,9 @@ Purpose: the canon a pilot-episode roadmap needs, read from the repo. Repo root:
 
 | When | What | Who knows | Revealed |
 |---|---|---|---|
-| ~40 yrs ago | Hellvile Park is one park. The **Midsummer Mingle** potluck is held at the central bandstand. Little Giggs (cherub) brings cupcakes; little Nox (imp) brings bone soup; they are best friends. | Nox, Mayor, Nana, Grampy | F4 |
-| ~31 yrs ago | Giggs, nine, has a pet cloud, Fluffy, who rains on bullies ("only bullies; he was very precise"). On Mingle night Fluffy chases the fireworks south, the string slips, and nobody notices. Giggs digs a joke grave, "Fluffy the cloud. Drifted.", and never says what it is for. | Mayor; Nana suspects | P0, W16, S196, Int III |
-| 12 yrs ago | Anvil, Rivet's mum, welds the two-way Giggling Fountain as a Mingle gift. Rivet, six, holds the torch. | Anvil, Rivet | F1 |
+| 32 yrs ago and before | Hellvile Park is one park. The **Midsummer Mingle** potluck is held at the central bandstand. Little Giggs (cherub) brings cupcakes; little Nox (imp) brings bone soup; they are best friends. | Nox, Mayor, Nana, Grampy | F4 |
+| 32 yrs ago, Mingle night | Giggs, nine, has a pet cloud, Fluffy, who rains on bullies ("only bullies; he was very precise"). On Mingle night Fluffy chases the fireworks south, the string slips, and nobody notices. Giggs digs a joke grave, "Fluffy the cloud. Drifted.", and never says what it is for. | Mayor; Nana suspects | P0, W16, S196, Int III |
+| 12 yrs ago | Anvil, Rivet's mum, welds the two-way Giggling Fountain as a Mingle gift. Rivet, eight, holds the torch. | Anvil, Rivet | F1 |
 | 11 yrs ago, Mingle night | A huge purple cloud rolls over the festival. It is Fluffy, grown on nobody's attention and on sulfur. Lady Smog breathes it in (the first possession) and walks into the Hillvile kids' tent saying the children's fears in their own voices. Young Fuzz tries a hug, and it fails. Young Mayor Giggs does not recognise the cloud and says "Close the park." | Fuzz, Smog (no memory), Mayor (half) | Ep 1.6 insert, F2 |
 | 11-10 yrs ago | The Wall goes up. Hellvile labourers are paid to build it, then **kept** under a 900-page contract (by Signhere) to pump the cloud's vapor. Tallyworn starts counting. | Tallyworn, Signhere | Ch4 |
 | 10 yrs ago | The Mayor has the fountain re-plumbed: "Keep giggles IN. Pump glums OUT." The plumber asks "Out where?" Young Giggs answers "Not here." He never asked where it went. Fed on the town's fear, Fluffy learns to talk and calls himself Lord Vapula. | Mayor (half), Vapula | Ep 3.4 / F3 |

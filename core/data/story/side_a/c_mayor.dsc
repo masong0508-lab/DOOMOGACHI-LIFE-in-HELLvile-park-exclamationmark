@@ -128,7 +128,7 @@ end
 # S108 "The Locked Drawer" - Mayor Giggs (0) - Ch2 - find, fetch, talk
 # =============================================================================
 @pack quests kind=side
-@mission S108 giver=0 side=hill ch=2-2 after=BEAT_EP2_1 at=29,8 verbs=fetch,deliver chain=C step=3 later=5m reward=40 offer=s108_offer active=s108_again title="The Locked Drawer" hint="Get the Mayor's drawer key from Keysie. She takes Coffee."
+@mission S108 giver=0 side=hill ch=2-2 after=BEAT_EP2_1 at=29,8 verbs=fetch,deliver chain=C step=3 later=5m reward=40 offer=s108_offer active=s108_again title="The Locked Drawer" hint="Get the Mayor's drawer key from Keysie. They take Coffee."
 @pack sa_mayor kind=side
 
 script s108_offer
@@ -141,13 +141,13 @@ script s108_offer
   end
 yes:
   quest S108 active
-  say mayor NEUTRAL "Keysie has a spare key for / everyone. {.}I asked her to / lose this one."
+  say mayor NEUTRAL "Keysie has a spare key for / everyone. {.}I asked them to / lose this one."
 end
 
 script s108_again
   native CB_SIDE_HAVE ITEM_COFFEE
   jlt v0 1 none
-  say nar "(Keysie works on coffee. Take / her one.)"
+  say nar "(Keysie works on coffee. / Take one along.)"
   verb deliver 21 cell=39,9 then=s108_key
   end
 none:

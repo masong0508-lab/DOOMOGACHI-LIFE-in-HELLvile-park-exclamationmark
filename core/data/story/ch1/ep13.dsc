@@ -134,6 +134,7 @@ safe:
   befriend pip 4
   say pip HAPPY "Here! My best sticker. It's / a skull. Skulls are cute. / Patrol rules."
   [R13]
-  say pip "New mission: make friends! / Steamy at the pond, Hattie / and Grampy Bean. Go go go!"
+  say pip HAPPY "New mission: get on the / sign! You're in pencil. / Paint takes three friends."
+  say pip "Steamy at the pond, Hattie / and Grampy Bean. Go go go!"
   beat C1_FRIENDS
 end

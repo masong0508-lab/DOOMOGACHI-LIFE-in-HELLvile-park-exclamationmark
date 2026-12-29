@@ -215,7 +215,7 @@ end
 
 # ---- #37 Last Puff (Dirgelet 766 -> Hazey 788) -------------------------------
 script q37_offer
-  say 766 SAD "My friend Hazey still / heralds Vapula's smoke. / He can't stop."
+  say 766 SAD "My friend Hazey still / heralds Vapula's smoke. / They can't stop."
   [R13]
   say 766 SAD "Something's still inside / him. Could you exorcise / it out?"
   [MUTE 13]

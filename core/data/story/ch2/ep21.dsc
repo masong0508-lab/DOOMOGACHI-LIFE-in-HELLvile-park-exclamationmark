@@ -76,6 +76,7 @@ end
 script e21_vex
   npc vex HOP
   say vex HAPPY "WELCOME to Cloud Nine! / Where every breath is a / hug from the inside!"
+  say vex HAPPY "That fog nobody talks / about? {.}I bottled it! / You're welcome, sweetie!"
   [R3]
   npc vex HOP
   say vex HAPPY "Grape! Cherry! Sunset / Serenity! Mystery Mauve!"
@@ -123,6 +124,7 @@ where:
 out:
   befriend vex 1
   say nar "(Customers leave humming. / All the same note. It's / not even a good note.)"
+  say nar "BZZT. Dr. Bloom: Your / thermometer texted me. / It says GRAPE. Come in."
   beat C2_WEIRD
 end
 

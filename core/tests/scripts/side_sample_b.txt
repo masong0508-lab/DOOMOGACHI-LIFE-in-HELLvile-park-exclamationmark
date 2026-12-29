@@ -9,7 +9,7 @@
 #   SMG_B_POEM           S164 Clinker's board (one salted line, "Seven.")
 #   SMG_B_DUET           S184 two burners (he eats every third one)
 #   SMG_B_HUGS           S216 the hug line to 1,000 (rear first)
-#   S164 "Day 3,653"     the poem in its conversation, Clinker's verdict
+#   S164 "Day 3,662"     the poem in its conversation, Clinker's verdict
 #   S206 "A Candle Goes Out"  no comic beat; the candle; "Now I can SEE out."
 seed 5151
 
@@ -183,7 +183,7 @@ wait 12
 shot b_hugs_1000
 skip-to-scene STORY 400
 
-# ---- S164 "Day 3,653": the poem in its conversation -------------------------------
+# ---- S164 "Day 3,662": the poem in its conversation -------------------------------
 scene STORY 150
 wait 60
 skip-talk 200

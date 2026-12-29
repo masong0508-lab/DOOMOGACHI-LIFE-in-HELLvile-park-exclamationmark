@@ -273,7 +273,7 @@ string S180_C2 "Don't lick the floor."
 script s180_offer
   say nana SAD "My sourdough starter rolled / down a drain. {.}Into the / candy sewers."
   [R8]
-  say nana NEUTRAL "Thirty years old, that / starter. {..}It has opinions."
+  say nana NEUTRAL "Fifty years old, that / starter. {..}It has opinions."
   choice nana "Fetch the starter?" { "Into the sewers!" -> yes ; "Later." }
   end
 yes:
@@ -465,7 +465,7 @@ script s182_sauna
   sfx SFX_SPARKLE
   say nar "(Scaldie's sauna, mirroring / Steamy's bath house. Same / tiles, upside down.)"
   [R21]
-  say nox NEUTRAL "We planned it together. {.}Forty / years ago." [HEART]
+  say nox NEUTRAL "We planned it together. / {.}Thirty-two years ago." [HEART]
   [HOLD 13]
   say nox HAPPY "{..}Hee. Hee."
   [R8]
