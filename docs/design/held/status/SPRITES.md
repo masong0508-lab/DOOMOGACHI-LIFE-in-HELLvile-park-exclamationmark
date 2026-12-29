@@ -307,3 +307,8 @@ targets, walker) is already a stable insertion sort.
   (regenerate, never hand-merge), one comment in `cutstage.c`. No code and no memory change on any port.
   New with SP2: `core/data/story/ledger.txt` and `core/tools/story_ledger.py`. If you reword or move a story line and
   `story-check` names the ledger, change the quote there too. A new person with ten or more lines needs an entry.
+* 2026-12-29 (Claude, STORY_SPINE_PLAN.md step SP3, in work): shared files: `overworld.c`, `overworld_fx.c`, `overworld_int.h`,
+  `story_ch12.c`, `story_ch34.c`, `story_questlog.c`, `story_int.h`, `story.h` (one new start argument), `fp_title.c` and
+  `fp_saveload.c` (one line each), new `story_recap.c`, `core/data/story/ch1` to `ch4` and `epi` (new `string` lines only),
+  `core/gen/text_*` (regenerate). What it adds: "Last time" after a load, a card with the episode's name, a "Why:" line in
+  the quest log.
