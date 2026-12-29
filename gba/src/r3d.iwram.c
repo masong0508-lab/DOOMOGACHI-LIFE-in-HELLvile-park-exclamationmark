@@ -501,7 +501,7 @@ static __attribute__((noinline, optimize("Os"))) void shadow(const R3DSprite *s,
 }
 
 /* One image column to a halfword column [c, end): full views, and in sharp ones the columns of a sprite's sides
- * that are half a ray, and translucent sprites. */
+ * that are half a ray, and translucent sprites with a texel or more a row. */
 static __attribute__((noinline, optimize("Os"))) void lanes(const R3DSprite *s, int c, int end, int32_t u, int r0, int r1,
                                                             int32_t vr0, const uint32_t *spans)
 {
@@ -611,7 +611,7 @@ void r3d_render_sprite(const R3DSprite *s, int r0, int r1, int32_t vr0)
     }
     if (c0 >= cend) return;
     spans = r3d_spans(s->img);
-    if (!f->sharp || s->trans) {
+    if (!f->sharp || (s->trans && s->step16 >= 0x10000u)) {
         lanes(s, c0, cend, u, r0, r1, vr0, spans);
         return;
     }
@@ -644,7 +644,7 @@ void r3d_render_sprite(const R3DSprite *s, int r0, int r1, int32_t vr0)
             j.u = (img->w << 16) - 1 - u;
             j.du = -du;
         }
-        j.p = f->dst + c0;
+        j.p = (uint16_t *)((uintptr_t)(f->dst + c0) | s->trans);
         j.clips = r3d_clips[ray];
         j.counts = r3d_nclips + ray;
         j.cover = f->cover ? (uintptr_t)f->cover - 2 * (uintptr_t)r3d_nclips : 0;

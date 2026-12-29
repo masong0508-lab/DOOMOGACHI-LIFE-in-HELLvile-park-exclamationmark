@@ -553,7 +553,7 @@ r3d_px:
     .equ SR_CM,     36
     .equ SR_DEPTH,  40
     .equ SR_DU,     44
-    .equ SR_LEFT,   48                  @ rays left, p, u, clips, counts
+    .equ SR_LEFT,   48                  @ rays left, p (odd: see-through), u, clips, counts
     .equ SR_COVER,  68
     .equ CLIP_BYTES, 56                 @ a ray's checkpoints (R3D_MAXCP * 4)
 .Ls_sprite:
@@ -653,8 +653,63 @@ r3d_px:
     mov     r8, lr
     ldr     r5, [r11, #SR_CM]
     cmp     r9, #0x10000
-    blo     .Lsr_texel
-    b       .Lsr_small
+    bhs     .Lsr_small
+    tst     r0, #1
+    beq     .Lsr_texel
+
+    @ ---- a see-through sprite (p is odd): of every pair of rows the left column shows in the even one, the right
+    @ column in the odd one. r0 is where this row's column is: + 240, and over to the other column
+    bic     r0, r0, #1
+    bic     r8, r8, #1
+    ldr     r12, [r11, #SR_LEFT + 4]    @ p of the next ray: 4 further, and odd too
+    sub     r12, r0, r12
+    tst     r12, #16                    @ 240 a row: set in the even ones
+    addeq   r0, r0, #2
+.Lst_texel:
+    ldrb    r9, [r2]
+    ldrb    r10, [r2, r7]
+    add     r2, r2, r6
+    cmp     r9, #0
+    cmpne   r10, #0
+    cmpne   r1, r2
+    bls     .Lst_slow
+    ldrb    r9, [r5, r9]
+    ldrb    r10, [r5, r10]
+    orr     r9, r9, r9, lsl #8
+    orr     r10, r10, r10, lsl #8
+    tst     r0, #2
+    bne     2f
+1:  strh    r9, [r0], #242
+    adds    r3, r3, r4
+    bcs     .Lst_texel
+2:  strh    r10, [r0], #238
+    adds    r3, r3, r4
+    bcc     1b
+    b       .Lst_texel
+.Lst_slow:                              @ (as .Lsr_slow)
+    cmp     r9, #0
+    ldrneb  r9, [r5, r9]
+    orrne   r9, r9, r9, lsl #8
+    orrne   r9, r9, #0x10000
+    cmp     r10, #0
+    ldrneb  r10, [r5, r10]
+    orrne   r10, r10, r10, lsl #8
+    orrne   r10, r10, #0x10000
+    cmp     r2, r1
+    mvnlo   r12, #0
+    movhs   r12, r8
+1:  cmp     r0, r12
+    bhs     .Lsr_ray
+    tst     r0, #2
+    moveq   lr, r9
+    movne   lr, r10
+    tst     lr, #0x10000
+    strneh  lr, [r0]
+    add     r0, r0, #240
+    eor     r0, r0, #2
+    adds    r3, r3, r4
+    bcc     1b
+    b       .Lst_texel
 
     @ ---- no checkpoint as near: every row, or those above a panel
 .Lsr_near:
@@ -1117,6 +1172,6 @@ r3d_px_full:
 @ the place in the overlay: room for either (an error here: the sharp kernel
 @ has outgrown it)
     .section .iwram_3d, "ax", %progbits
-    .org    r3d_px + 3232
+    .org    r3d_px + 3424
 r3d_px_end:
     .global r3d_px_end

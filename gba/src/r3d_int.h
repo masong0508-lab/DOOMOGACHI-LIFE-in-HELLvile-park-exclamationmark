@@ -324,7 +324,7 @@ void r3d_sprite_loop(uint16_t *p, int n, const uint8_t *src, uint32_t v, uint32_
  * p. Texel 0 is transparent (the pixel kernel, r3d_px.s) */
 void r3d_sprite_two(uint16_t *p, int n, const uint8_t *src, uint32_t v, uint32_t dv,
                     const uint8_t *cm, int iw, int du) IWRAM_CALL;
-/* sharp kernel: the rays that an opaque sprite covers from edge to edge (layout fixed by r3d_px.s) */
+/* sharp kernel: the rays that a sprite covers from edge to edge (layout fixed by r3d_px.s) */
 typedef struct SpriteRays {
     const uint8_t *pix;
     int32_t  iw;
@@ -336,7 +336,8 @@ typedef struct SpriteRays {
     uint32_t depth;                /* depth8 << 16 | 0xFFFF               */
     int32_t  du;                   /* from one halfword column to the next, 16.16 */
     int32_t  left;                 /* rays to go; the rest moves with them */
-    uint16_t *p;                   /* row 0                               */
+    uint16_t *p;                   /* row 0. One byte further: see-through, a checkerboard of halfwords (lanes(), r3d.iwram.c),
+                                    * for less than a texel a row */
     int32_t  u;                    /* of the left column                  */
     const R3DClip *clips;
     uint8_t  *counts;
