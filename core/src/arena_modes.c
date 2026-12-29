@@ -470,7 +470,8 @@ static void hud(void)
         doomo_snprintf(buf, sizeof(buf), STR_ICON_COIN "%d", coins());
         ui_text_outline(sw - ui_text_width(buf) - 4, y + 10, buf, PAL_UI_GOLD, PAL_BLACK);
         if (am.angel) ui_text_outline(sw - 12, y + 20, STR_ICON_HEART, PAL_UI_PINK, PAL_BLACK);
-        if (am.fury_t) ui_text_outline(sw / 2 - ui_text_width("HOLY FURY") / 2, sh - 24, "HOLY FURY",
+        /* (240 wide, the bottom middle is the health panel's: above it there) */
+        if (am.fury_t) ui_text_outline(sw / 2 - ui_text_width("HOLY FURY") / 2, sh - (sw > 240 ? 24 : 44), "HOLY FURY",
                                        (am.t & 4) ? PAL_UI_GOLD : PAL_WHITE, PAL_BLACK);
     } else {
         int left = am.state == AMS_FIGHT ? (int)(MAYHEM_TICKS - (combat_st.ticks - am.start_tick)) / DOOMO_TICK_HZ : 180;

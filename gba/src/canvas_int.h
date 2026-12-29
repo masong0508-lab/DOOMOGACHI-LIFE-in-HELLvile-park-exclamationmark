@@ -175,6 +175,10 @@ static inline int pn_clear_rows(int y0, int y1)
 }
 void pn_route(int x0, int y0, int x1, int y1);   /* vid_route: every 2D call */
 void pn_nokeep(void);                     /* a call a panel cannot keep  */
+/* the rows the fight's view left out for the display's panels: combat_hud.c combat_hud_cover() */
+extern const uint8_t (*pn_around)[2];     /* this frame's, by 4-px column [first, end), NULL: none */
+void pn_view_around(const uint8_t (*cover)[2], int keep);
+int  pn_under(void);                      /* 1: what is cut at them need not be watched */
 void pn_frame_begin(void);                /* plat_begin_frame            */
 void pn_flipped(int page);                /* video_flip: page shown, -1 tiles */
 

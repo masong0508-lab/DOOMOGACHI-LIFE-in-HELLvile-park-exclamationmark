@@ -77,6 +77,10 @@ __attribute__((weak)) void plat_panel_hole(int x, int y, int w, int h)
     (void)x; (void)y; (void)w; (void)h;
 }
 __attribute__((weak)) void plat_panel_solid(void) { }
+__attribute__((weak)) void plat_panel_body(int x, int y, int w, int h, int r)
+{
+    (void)x; (void)y; (void)w; (void)h; (void)r;
+}
 
 /* Weak default of plat_checker (platform.h): one pixel per call. */
 __attribute__((weak)) void plat_checker(int x, int y, int w, int h, uint8_t color)
@@ -131,6 +135,23 @@ static void ut_rect(int x, int y, int w, int h, uint8_t c)
 /* every plat_rect of the rasteriser goes through here */
 #define UR_PLAT_RECT(x, y, w, h, c) \
     do { if (ut_on) ut_rect(x, y, w, h, c); else plat_rect(x, y, w, h, c); } while (0)
+
+#if defined(DOOMO_PLATFORM_GBA)
+/* ---- a shape's rects in one call ------------------------------------------
+ * The platform's ARM run (video_loops.s) draws a list of rects for a fraction of what a plat_rect call each costs from
+ * ROM. Only when nothing has to see them one by one: no offscreen target, no tap, and none of them can touch what the
+ * frame watches (a retained panel, the tile canvas, a clip). */
+typedef struct { int16_t x, y; uint8_t w, h, c, unused; } RunRect;      /* plat_rect_run's 8 bytes */
+extern void plat_rect_run(const void *list, int n);
+extern int gba_nodraw;
+extern int gba_rects_free(int x0, int y0, int x1, int y1);              /* panel.c */
+extern void (*ur_tap)(int, int, int, int, uint8_t);
+
+static int run_free(int x, int y, int w, int h)
+{
+    return !ur_tap && !ut_on && (gba_nodraw == 0 || gba_rects_free(x, y, x + w, y + h));
+}
+#endif
 
 /* ====================================================================== */
 /* shape cache                                                              */
@@ -248,10 +269,46 @@ static void rec_add(int x, int y, int w, int h, uint8_t c)
 }
 
 extern void (*ur_tap)(int, int, int, int, uint8_t);
+#if defined(DOOMO_PLATFORM_GBA)
+/* run_free() of a recorded shape: its bounds are only looked for when the frame watches something */
+static int replay_free(const SRect *r, const SRect *end, int ax, int ay)
+{
+    int x0 = 255, y0 = 127, x1 = 0, y1 = 0;
+    if (gba_nodraw != 0) {
+        for (; r < end; r++) {
+            int x = (int)(*r & 255), y = (int)((*r >> 16) & 127);
+            int xe = x + (int)((*r >> 8) & 255), ye = y + (int)((*r >> 23) & 63);
+            if (x < x0) x0 = x;
+            if (y < y0) y0 = y;
+            if (xe > x1) x1 = xe;
+            if (ye > y1) y1 = ye;
+        }
+    }
+    return run_free(ax + x0, ay + y0, x1 - x0, y1 - y0);
+}
+#endif
 static void sc_replay(const SEnt *e, int ax, int ay)
 {
     const SRect *r = &sc_pool[e->start], *end = r + e->n;
     sc_replayed += e->n;
+#if defined(DOOMO_PLATFORM_GBA)
+    if (replay_free(r, end, ax, ay)) {
+        RunRect run[16];
+        while (r < end) {
+            int n = 0;
+            for (; n < 16 && r < end; n++, r++) {
+                uint32_t v = *r;
+                run[n].x = (int16_t)(ax + (int)(v & 255));
+                run[n].y = (int16_t)(ay + (int)((v >> 16) & 127));
+                run[n].w = (uint8_t)(v >> 8);
+                run[n].h = (uint8_t)((v >> 23) & 63);
+                run[n].c = e->pal[v >> 29];
+            }
+            plat_rect_run(run, n);
+        }
+        return;
+    }
+#endif
     for (; r < end; r++) {
         uint32_t v = *r;
         if (ur_tap)                      /* a caller is recording rects: it must see these too */
@@ -673,6 +730,22 @@ static int ellq_dx_up(int d, uint32_t q)
 static void nested_bands(int cx, int cy, const int *dxs, int ry, uint8_t c)
 {
     int y = ry;
+#if defined(DOOMO_PLATFORM_GBA)
+    if (ry < 16 && dxs[0] < 128 && !rec_e && run_free(cx - dxs[0], cy - ry, 2 * dxs[0] + 1, 2 * ry + 1)) {
+        RunRect run[16], *q = run;
+        while (y >= 0) {
+            int v = dxs[y], y2 = y;
+            while (y2 > 0 && dxs[y2 - 1] == v) y2--;
+            q->x = (int16_t)(cx - v); q->y = (int16_t)(cy - y);
+            q->w = (uint8_t)(2 * v + 1); q->h = (uint8_t)(2 * y + 1);
+            q->c = c;
+            q++;
+            y = y2 - 1;
+        }
+        plat_rect_run(run, (int)(q - run));
+        return;
+    }
+#endif
     while (y >= 0) {
         int v = dxs[y], y2 = y;
         /* rows |dy| <= y all have half-width >= v; rows beyond y2 ... */
@@ -898,7 +971,7 @@ static int corner_bands(int r)
     return rg_n[r];
 }
 
-/* (tests) the band tables of radius r <= 16 */
+/* the band tables of radius r <= 16 (the tests; the GBA's panel.c) */
 int ui_corner_bands(int r, const uint8_t **len, const uint8_t **in)
 {
     if (r < 0 || r > CI_MAX) return -1;
@@ -925,6 +998,30 @@ static void rr_rows(int x, int y, int w, int h, int r, uint8_t c, int row0, int 
         return;
     }
     n = corner_bands(r);
+#if defined(DOOMO_PLATFORM_GBA)
+    if (n <= 8 && w < 256 && h < 256 && !rec_e && run_free(x, y, w, h)) {
+        RunRect run[17], *q = run;
+        for (k = 0, i = 0; k <= 2 * n; k++) {                    /* top, middle, bottom: the same bands as below */
+            int b, a, in = 0;
+            if (k < n) {
+                a = i; b = i += rg_len[r][k]; in = rg_in[r][k];
+            } else if (k == n) {
+                a = r; b = h - r; i = 0;
+            } else {
+                b = h - i; a = b - rg_len[r][k - n - 1]; in = rg_in[r][k - n - 1]; i = h - a;
+            }
+            if (a < row0) a = row0;
+            if (b > row1) b = row1;
+            if (a >= b || w <= 2 * in) continue;
+            q->x = (int16_t)(x + in); q->y = (int16_t)(y + a);
+            q->w = (uint8_t)(w - 2 * in); q->h = (uint8_t)(b - a);
+            q->c = c;
+            q++;
+        }
+        if (q != run) plat_rect_run(run, (int)(q - run));
+        return;
+    }
+#endif
     for (k = 0, i = 0; k < n; i += rg_len[r][k], k++) {          /* top */
         int a = DOOMO_MAX(i, row0), b = DOOMO_MIN(i + rg_len[r][k], row1), in = rg_in[r][k];
         if (a < b && w - 2 * in > 0) out_rect(x + in, y + a, w - 2 * in, b - a, c);

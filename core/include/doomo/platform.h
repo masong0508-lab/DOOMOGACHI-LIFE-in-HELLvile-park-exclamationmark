@@ -140,6 +140,11 @@ void plat_panel_hole(int x, int y, int w, int h);
  * may then put the whole rect back (less its hole) instead of its body alone: fewer, longer copies.
  * Weak default: nothing. */
 void plat_panel_solid(void);
+/* (additive) Inside a panel being drawn: the rounded rect ui_round_rect(x, y, w, h, r) fills (r = 0: a plain rect) is
+ * part of the panel's body, and the core promises that all it draws from here to plat_panel_end() lies on the body
+ * named so far. A platform then need not look at each of those calls. w = 0 takes the promise back: from there on what
+ * plat_rect fills adds to the body again. Weak default: nothing. */
+void plat_panel_body(int x, int y, int w, int h, int r);
 
 /* ---- 3D views ------------------------------------------------------------ */
 /* A billboard sprite placed in the world. */

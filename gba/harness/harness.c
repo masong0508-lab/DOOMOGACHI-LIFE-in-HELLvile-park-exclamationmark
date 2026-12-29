@@ -322,6 +322,8 @@ static int check_cover;         /* --check-cover: see cover_check() */
 static uint32_t cover_addr;
 static unsigned cover_frames, cover_bad, cover_holes;
 static uint32_t r3d_stats_addr;
+static uint32_t stay_test_addr; /* pn_stay_test: --check-panels */
+static int check_panels;
 static double last_lps;         /* (SP8) logic ticks/s of the last fps window (expect-logic) */
 
 /* mailbox command (game ROM, gba/src/hcmd.c): post, run frames until the
@@ -454,6 +456,8 @@ static void run_frame(void)
     wl_check();
     gap_check();
     cover_check();
+    /* --check-panels: the ROM compares each panel it leaves in the page with the shown one (panel.c stay_check) */
+    if (check_panels) core->busWrite32(core, stay_test_addr, 1);
     drain_audio();
 }
 
@@ -674,6 +678,8 @@ static void load_nm(const char *path)
             cover_addr = (uint32_t)a;
         if ((t == 'b' || t == 'B' || t == 'd' || t == 'D') && !strcmp(name, "r3d_stats"))
             r3d_stats_addr = (uint32_t)a;
+        if ((t == 'b' || t == 'B' || t == 'd' || t == 'D') && !strcmp(name, "pn_stay_test"))
+            stay_test_addr = (uint32_t)a;
         if ((t == 'b' || t == 'B' || t == 'd' || t == 'D') && !strcmp(name, "gba_key_latch"))
             key_latch_addr = (uint32_t)a;
         if (t != 'T' && t != 't' && t != 'W' && t != 'w') continue;
@@ -1618,6 +1624,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--sync-keys")) sync_keys = 1;
         else if (!strcmp(argv[i], "--require-3d-floor")) require_3d_floor = 1;
         else if (!strcmp(argv[i], "--check-cover")) check_cover = 1;
+        else if (!strcmp(argv[i], "--check-panels")) check_panels = 1;
         else if (!strcmp(argv[i], "--require-vblank-flips")) require_vblank_flips = 1;
         else if (!strcmp(argv[i], "--nm") && i + 1 < argc) load_nm(argv[++i]);
         else if (!strcmp(argv[i], "--golden") && i + 1 < argc) golden_path = argv[++i];   /* H2 */
@@ -1630,7 +1637,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "usage: harness ROM.gba [--script F] [--shots DIR] "
                 "[--save F] [--record-rgb F] [--frames N] [--scale S] [--fail-on-stub] [--quiet] "
                 "[--no-fps-gates] [--sync-keys --nm FILE] [--require-3d-floor --nm FILE] "
-                "[--require-vblank-flips] [--check-cover --nm FILE]\n");
+                "[--require-vblank-flips] [--check-cover --nm FILE] [--check-panels --nm FILE]\n");
         return 2;
     }
     if (sync_keys && !key_latch_addr) {
@@ -1639,6 +1646,10 @@ int main(int argc, char **argv)
     }
     if (check_cover && (!floor_status_addr || !cover_addr || !r3d_stats_addr)) {
         fprintf(stderr, "harness: --check-cover needs the matching ROM nm symbols\n");
+        return 2;
+    }
+    if (check_panels && !stay_test_addr) {
+        fprintf(stderr, "harness: --check-panels needs the matching ROM nm symbol\n");
         return 2;
     }
     if (require_3d_floor && !floor_status_addr) {
@@ -1697,6 +1708,13 @@ int main(int argc, char **argv)
             failed = 1;
         } else printf("harness: hidden pixels: none shown in %u frames, %u with characters before walls\n",
                       cover_frames, cover_holes);
+    }
+    if (check_panels) {
+        unsigned kept = core->busRead32(core, stay_test_addr + 4), wrong = core->busRead32(core, stay_test_addr + 8);
+        if (!kept || wrong) {
+            fprintf(stderr, "harness: panels left in the page FAIL (%u of %u differ)\n", wrong, kept);
+            failed = 1;
+        } else printf("harness: panels left in the page: %u, all as shown\n", kept);
     }
     if (require_vblank_flips) {
         if (!checked_flips) {

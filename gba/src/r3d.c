@@ -1361,6 +1361,7 @@ void plat_view3d(const DoomoView3D *v)
         plat_post_blend(colors[v->tint], strength);
     }
     gba_flip_settle();                        /* the HUD needs the whole page */
+    if (r3f.cover) pn_view_around(r3f.cover, !(gba_r3d_floor_status & 128u));
     t3 = gba_work_now();
 
     q->cost[detail] = t3 - t0 - collect_cycles;      /* renderer cost, excluding core actor work */

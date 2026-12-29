@@ -32,10 +32,20 @@ static void stage_note(int x0, int y0, int x1, int y1);
 #include "../src/panel.c"
 
 static unsigned checks, failures, masks;
-static unsigned long pixels;
+static unsigned long pixels, copied;
 #define CHECK(x) do { ++checks; if (!(x)) { ++failures; \
     if (failures <= 16) fprintf(stderr, "line %d: %s\n", __LINE__, #x); } } while (0)
 
+/* the two corners of the fight display (ui_raster.c rg_len, rg_in) */
+int ui_corner_bands(int r, const uint8_t **len, const uint8_t **in)
+{
+    static const uint8_t len4[] = { 1, 1, 2 }, in4[] = { 4, 2, 1 };
+    static const uint8_t len8[] = { 1, 1, 2, 3, 1 }, in8[] = { 5, 3, 2, 1, 0 };
+    if (r != 4 && r != 8) return -1;
+    *len = r == 4 ? len4 : len8;
+    *in = r == 4 ? in4 : in8;
+    return r == 4 ? 3 : 5;
+}
 static void cv_note(int x0, int y0, int x1, int y1)
 { (void)x0; (void)y0; (void)x1; (void)y1; ++notes; }
 static void stage_note(int x0, int y0, int x1, int y1)
@@ -62,6 +72,7 @@ void pn_rows(volatile uint16_t *d, const volatile uint16_t *s, int x0, int x1, i
         for (x = x0; x < x1; ++x) {
             unsigned shift = (unsigned)(x & 1) * 8u, mask = 255u << shift;
             d[x / 2] = (uint16_t)((d[x / 2] & ~mask) | (s[x / 2] & mask));
+            ++copied;
         }
     }
 }
@@ -71,7 +82,7 @@ static void reset(void)
     memset(pn, 0, sizeof pn); memset(pool, 0, sizeof pool);
     memset(pages, 0, sizeof pages); memset(pn_box, 0, sizeof pn_box);
     pool_n = 0; cap = put = shown_page = -1; nest = suspended = 0;
-    shown = flips = 0; pn_op = PN_OP_OTHER;
+    shown = flips = stays = 0; pn_op = PN_OP_OTHER; pn_around = NULL;
     gba_back = pages[0]; gba_nodraw = gba_text_armed = 0; notes = tracks = 0;
 }
 static void begin_frame(unsigned page, uint8_t background)
@@ -274,9 +285,185 @@ static void clipping_and_modes(void)
     CHECK(cap == PANEL_TALK_PEOPLE && nest == 0); plat_panel_end();
     CHECK(shown == (1u << PANEL_TALK_PEOPLE));
 }
+
+/* ---- plat_panel_body and the panels that stay in their page ----------------------------------------------------- */
+static uint8_t cover[SCREEN_W / 4][2];
+/* the columns a corner of radius r takes from row i of a panel h high */
+static int corner(int r, int h, int i)
+{
+    const uint8_t *len, *in;
+    int k, n = ui_corner_bands(r, &len, &in), row = i < h - 1 - i ? i : h - 1 - i;
+    for (k = 0; k < n; row -= len[k++]) if (row < len[k]) return in[k];
+    return 0;
+}
+static void rounded(int x, int y, int w, int h, int r, uint8_t c)
+{
+    int i;
+    for (i = 0; i < h; ++i) paint(PN_OP_RECT, x + corner(r, h, i), y + i, w - 2 * corner(r, h, i), 1, c);
+}
+static int in_rounded(int px, int py, int x, int y, int w, int h, int r)
+{
+    int in;
+    if (!inside(px, py, x, y, x + w, y + h)) return 0;
+    in = corner(r, h, py - y);
+    return px >= x + in && px < x + w - in;
+}
+static void named_bodies(void)
+{
+    Pn *p = &pn[PANEL_COMBAT_HEALTH];
+    int x, y, frame; unsigned bad = 0;
+    reset();
+    for (frame = 0; frame < 2; ++frame) {
+        begin_frame((unsigned)frame, (uint8_t)(10 + frame));
+        CHECK(plat_panel_begin(PANEL_COMBAT_HEALTH, 40, 50, 30, 20, 7) == !frame);
+        if (!frame) {
+            CHECK(gba_nodraw == GBA_NODRAW_PANEL);
+            plat_panel_body(40, 50, 30, 20, 4);
+            CHECK(p->nr == 7 && gba_nodraw == 0);       /* nothing else is up: what follows goes straight to the page */
+            rounded(40, 50, 30, 20, 4, 60);
+            CHECK(p->nr == 7);
+            plat_panel_body(0, 0, 0, 0, 0);             /* the promise taken back: watched again */
+            CHECK(gba_nodraw == GBA_NODRAW_PANEL);
+            paint(PN_OP_RECT, 40, 50, 2, 1, 61);        /* in the corner, on no band yet */
+            CHECK(p->nr == 8);
+            plat_panel_body(69, 50, 1, 1, 0);           /* one pixel of the other corner, by name */
+            CHECK(p->nr == 9 && gba_nodraw == 0);
+            paint(PN_OP_RECT, 69, 50, 1, 1, 62);
+        }
+        plat_panel_end();
+        CHECK(gba_nodraw == GBA_NODRAW_PANEL && pn_box[0] == 40 && pn_box[2] == 70);
+        if (!frame) pn_flipped(0);
+    }
+    for (y = 0; y < SCREEN_H; ++y) for (x = 0; x < SCREEN_W; ++x) {
+        uint8_t want = in_rounded(x, y, 40, 50, 30, 20, 4) ? 60 : 11;
+        if (inside(x, y, 40, 50, 42, 51)) want = 61;
+        if (x == 69 && y == 50) want = 62;
+        ++pixels;
+        if (((uint8_t *)gba_back)[y * SCREEN_W + x] != want) ++bad;
+    }
+    CHECK(!bad);
+    /* a panel already up is still looked after, but only if the new one reaches it */
+    reset();
+    CHECK(plat_panel_begin(PANEL_COMBAT_FACE, 0, 100, 40, 40, 1));
+    plat_panel_body(0, 100, 40, 40, 8);
+    CHECK(pn[PANEL_COMBAT_FACE].nr == 9);
+    plat_panel_end();
+    CHECK(plat_panel_begin(PANEL_COMBAT_HEALTH, 40, 110, 30, 30, 1));
+    plat_panel_body(40, 110, 30, 30, 4);
+    CHECK(gba_nodraw == 0);                             /* side by side */
+    plat_panel_end();
+    CHECK(plat_panel_begin(PANEL_COMBAT_AMMO, 38, 100, 30, 8, 1));
+    plat_panel_body(38, 100, 30, 8, 0);
+    CHECK(gba_nodraw == GBA_NODRAW_PANEL && pn_box[0] == 0 && pn_box[2] == 40);
+    paint(PN_OP_RECT, 38, 100, 30, 8, 9);
+    CHECK(pn[PANEL_COMBAT_FACE].flags & PN_SPOILED);
+    CHECK(!(pn[PANEL_COMBAT_HEALTH].flags & PN_SPOILED));
+    plat_panel_end();
+    /* the square corners of a panel on the screen's edge lie below the screen */
+    reset();
+    CHECK(plat_panel_begin(PANEL_COMBAT_FACE, 4, 120, 52, 40, 1));
+    plat_panel_body(4, 120, 52, 48, 8);
+    CHECK(p->nr == 0 && pn[PANEL_COMBAT_FACE].nr == 5 && pool[4].y1 == SCREEN_H && pool[4].x0 == 4 && pool[4].x1 == 56);
+    plat_panel_end();
+    /* a corner out of the tables, a shape out of the screen: no promise, all is watched as before */
+    reset();
+    CHECK(plat_panel_begin(PANEL_COMBAT_FACE, 0, 0, 40, 40, 1));
+    plat_panel_body(0, 0, 40, 40, 5);
+    plat_panel_body(-4, 0, 40, 40, 4);
+    CHECK(gba_nodraw == GBA_NODRAW_PANEL && pn[PANEL_COMBAT_FACE].nr == 0);
+    plat_panel_end();
+}
+
+/* One picture of a fight: the view goes round the face and the ammo panel (r3d.c), something may be drawn between
+ * (over: at column x), then the panels. Everything on the page is compared with an independent picture. */
+enum { FACE_X = 4, FACE_Y = 120, AMMO_X = 140, AMMO_Y = 130 };
+static void cover_rows(void)
+{
+    int c;
+    memset(cover, 255, sizeof cover);
+    for (c = 0; c < SCREEN_W / 4; ++c) {
+        int x = c * 4;
+        if (x >= FACE_X && x + 4 <= FACE_X + 52) { cover[c][0] = FACE_Y + 7; cover[c][1] = SCREEN_H; }
+        if (x >= AMMO_X && x + 4 <= AMMO_X + 96) { cover[c][0] = AMMO_Y + 4; cover[c][1] = SCREEN_H; }
+    }
+}
+static unsigned long fight(int page, uint8_t bg, uint8_t spark, uint32_t key, int around, int keep, int over)
+{
+    int x, y, drawn; unsigned bad = 0;
+    unsigned long before = copied;
+    uint8_t *back = (uint8_t *)(gba_back = pages[page]);
+    gba_nodraw = 0; pn_frame_begin();
+    for (y = 0; y < SCREEN_H; ++y) for (x = 0; x < SCREEN_W; ++x)
+        if (!around || y < cover[x / 4][0] || y >= cover[x / 4][1]) back[y * SCREEN_W + x] = bg;
+    if (around) pn_view_around((const uint8_t (*)[2])cover, keep);
+    if (over >= 0) paint(PN_OP_RECT, over, 125, 9, 20, 5);
+    drawn = plat_panel_begin(PANEL_COMBAT_FACE, FACE_X, FACE_Y, 52, 40, key);
+    if (drawn) {
+        plat_panel_body(FACE_X, FACE_Y, 52, 48, 8);
+        rounded(FACE_X, FACE_Y, 52, 48, 8, (uint8_t)(40 + key));
+        plat_panel_hole(44, 124, 7, 7);
+    }
+    plat_panel_end();
+    paint(PN_OP_RECT, 44, 124, 7, 7, spark);
+    if (plat_panel_begin(PANEL_COMBAT_AMMO, AMMO_X, AMMO_Y, 96, 30, 3)) {
+        plat_panel_body(AMMO_X, AMMO_Y, 96, 34, 4);
+        rounded(AMMO_X, AMMO_Y, 96, 34, 4, 70);
+    }
+    plat_panel_end();
+    for (y = 0; y < SCREEN_H; ++y) for (x = 0; x < SCREEN_W; ++x) {
+        uint8_t want = over >= 0 && inside(x, y, over, 125, over + 9, 145) ? 5 : bg;
+        if (in_rounded(x, y, FACE_X, FACE_Y, 52, 48, 8)) want = (uint8_t)(40 + key);
+        if (inside(x, y, 44, 124, 51, 131)) want = spark;
+        if (in_rounded(x, y, AMMO_X, AMMO_Y, 96, 34, 4)) want = 70;
+        ++pixels;
+        if (back[y * SCREEN_W + x] != want) ++bad;
+    }
+    CHECK(!bad);
+    pn_flipped(page);
+    return copied - before;
+}
+static void staying(void)
+{
+    /* the rounded rows of both: 7 rows of the face less the hole's, 4 of the ammo panel */
+    enum { WHOLE = 4000, CORNERS = 800 };
+    int i;
+    reset(); cover_rows();
+    CHECK(fight(0, 1, 90, 0, 1, 1, -1) == 0);                    /* drawn */
+    CHECK(fight(1, 2, 91, 0, 1, 1, -1) > WHOLE);                 /* the other page: copied whole */
+    for (i = 0; i < 6; ++i) {
+        unsigned long n = fight(i & 1, (uint8_t)(3 + i), (uint8_t)(92 + i), 0, 1, 1, -1);
+        CHECK(n > 0 && n < CORNERS);                             /* from now on only the corners' rows */
+    }
+    /* something drawn over a panel that stays: whole again, once in that page */
+    CHECK(fight(0, 20, 90, 0, 1, 1, 100) < CORNERS);             /* (between the two: over none) */
+    CHECK(fight(1, 21, 90, 0, 1, 1, 50) > 1500);
+    CHECK(fight(0, 22, 90, 0, 1, 1, -1) < CORNERS);
+    CHECK(fight(1, 23, 90, 0, 1, 1, 136) > 2500);
+    CHECK(fight(0, 24, 90, 0, 1, 1, -1) < CORNERS);
+    /* the face changes: drawn, copied to the other page, then it stays again */
+    fight(1, 25, 90, 1, 1, 1, -1);
+    CHECK(fight(0, 26, 90, 1, 1, 1, -1) > 1500);
+    CHECK(fight(1, 27, 90, 1, 1, 1, -1) < CORNERS);
+    /* a view over the whole screen, and one into a page nobody vouches for */
+    CHECK(fight(0, 28, 90, 1, 0, 1, -1) > WHOLE);
+    CHECK(fight(1, 29, 90, 1, 1, 1, -1) < CORNERS);
+    CHECK(fight(0, 30, 90, 1, 1, 0, -1) > WHOLE);
+    CHECK(fight(1, 31, 90, 1, 1, 1, -1) < CORNERS);
+    /* a tile frame between: neither page is known, all is drawn again */
+    pn_flipped(-1);
+    CHECK(fight(0, 32, 90, 1, 1, 1, -1) == 0);
+    CHECK(fight(1, 33, 90, 1, 1, 1, -1) > WHOLE);
+    CHECK(fight(0, 34, 90, 1, 1, 1, -1) < CORNERS);
+    /* pn_under: the gun may be cut at the cover only before the first panel is up */
+    pn_frame_begin(); CHECK(!pn_under());
+    pn_view_around((const uint8_t (*)[2])cover, 1); CHECK(pn_under());
+    plat_panel_begin(PANEL_COMBAT_FACE, FACE_X, FACE_Y, 52, 40, 1); CHECK(!pn_under());
+    plat_panel_end(); CHECK(!pn_under());
+}
 int main(void)
 {
     bit_order(); frame_lifecycle(); overlaps(); covered_bands(); every_panel(); clipping_and_modes();
+    named_bodies(); staying();
     printf("GBA panels: %u checks, %u masks, %lu pixel comparisons, %u failures\n",
            checks, masks, pixels, failures);
     return failures != 0;

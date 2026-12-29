@@ -592,9 +592,10 @@ static void shift_weapon(const WeaponRows *w, uint8_t *shifted)
 
 /* (dst is volatile: GCC must not turn an edge pixel into a byte store, which VRAM writes to both halves.)
  * Rows [first, last) of an indexed pose at screen column x, dst the first one's screen row; shifted: the runs'
- * copy for an odd x, NULL = straight from the pose */
+ * copy for an odd x, NULL = straight from the pose. Only what lies in the screen's columns [lo, hi), both even. */
 IWRAM_3D_CODE
-static void weapon_rows(volatile uint16_t *dst, const WeaponRows *w, int first, int last, int x, const uint8_t *shifted)
+static void weapon_rows(volatile uint16_t *dst, const WeaponRows *w, int first, int last, int x, const uint8_t *shifted,
+                        int lo, int hi)
 {
     const WeaponRun *r = &w->runs[w->row[first]];
     const uint8_t *line = w->pixels + first * WELD_VIEW_W, *at = &w->row[first + 1];
@@ -604,6 +605,9 @@ static void weapon_rows(volatile uint16_t *dst, const WeaponRows *w, int first, 
         for (; r < end; r++) {
             const uint8_t *src = shifted ? shifted + r->shifted : line + r->left;
             int left = x + r->left, right = x + r->end;
+            if (left < lo) { src += lo - left; left = lo; }
+            if (right > hi) right = hi;
+            if (left >= right) continue;
             if (left & 1) {
                 dst[left >> 1] = (uint16_t)((dst[left >> 1] & 255) | (*src++ << 8));
                 left++;
@@ -619,15 +623,63 @@ static void weapon_rows(volatile uint16_t *dst, const WeaponRows *w, int first, 
     } while (--rows);
 }
 
+/* What the fight's core draws between the view and its display (the gun, the paws) lies partly behind the display's
+ * panels. It is cut there as the view is (pn_around, panel.c): less to draw, and the panels stay in the page.
+ * The rows from y (below end) that share the open columns [*lo, *hi) around the middle of the screen, as far as a
+ * picture at [x0, x1) can tell. */
+extern uint8_t combat_cover_band[][3];          /* combat_hud.c: {first row, open from, to}, the last one's row 255 */
+
+static int open_rows(int y, int end, int x0, int x1, int *lo, int *hi)
+{
+    const uint8_t (*b)[3] = (const uint8_t (*)[3])combat_cover_band;
+    while (b[1][0] <= y) b++;
+    *lo = b[0][1] > x0 ? b[0][1] : 0;
+    *hi = b[0][2] < x1 ? b[0][2] : SCREEN_W;
+    for (b++; b[0][0] < end; b++)
+        if ((b[0][1] > x0 ? b[0][1] : 0) != *lo || (b[0][2] < x1 ? b[0][2] : SCREEN_W) != *hi) return b[0][0] - y;
+    return end - y;
+}
+
+/* a small picture (a paw) */
+void gba_blit_under(int x, int y, const DoomoImage *img)
+{
+    uint8_t cut[20 * 19];
+    int end = DOOMO_MIN(y + img->h, SCREEN_H), row, n, lo, hi, nodraw = gba_nodraw;
+    if (!pn_under() || (nodraw && nodraw != GBA_NODRAW_PANEL) || img->w * img->h > (int)sizeof cut) {
+        plat_image(x, y, img, 1, 0, 0);
+        return;
+    }
+    gba_nodraw = 0;                             /* (cut: it touches no panel that stays) */
+    for (row = DOOMO_MAX(y, 0); row < end; row += n) {
+        DoomoImage part = { img->w, 0, img->pix + (row - y) * img->w, 0 };
+        int left, w;
+        n = open_rows(row, end, x, x + img->w, &lo, &hi);
+        left = DOOMO_MAX(x, lo);
+        w = DOOMO_MIN(x + img->w, hi) - left;
+        if (w <= 0) continue;
+        if (w < img->w) {
+            const uint8_t *src = part.pix + (left - x);
+            uint8_t *dst = cut;
+            int i;
+            for (i = 0; i < n; i++, src += img->w, dst += w) memcpy(dst, src, (size_t)w);
+            part.w = (uint16_t)w;
+            part.pix = cut;
+        }
+        part.h = (uint16_t)n;
+        plat_image(left, row, &part, 1, 0, 0);
+    }
+    gba_nodraw = nodraw;
+}
+
 void gba_blit_weapon(int x, int y, const DoomoImage *img, int prepare_only)
 {
     static WeaponRows poses[2];
     static uint8_t shifted[WEAPON_SHIFT_BYTES] ALIGN4, next;
     static const WeaponRows *shifted_pose;
     WeaponRows *w;
-    int slot, first, last;
+    int slot, first, last, under = pn_under();
 
-    if (gba_nodraw || x < 0 || x + img->w > SCREEN_W || img->w != WELD_VIEW_W ||
+    if ((gba_nodraw && !(under && gba_nodraw == GBA_NODRAW_PANEL)) || x < 0 || x + img->w > SCREEN_W || img->w != WELD_VIEW_W ||
         img->h > WELD_VIEW_H || ((uintptr_t)img->pix & 1)) goto generic;
     for (slot = 0; slot < 2; slot++) {
         w = &poses[slot];
@@ -650,7 +702,12 @@ void gba_blit_weapon(int x, int y, const DoomoImage *img, int prepare_only)
     last = DOOMO_MIN(SCREEN_H - y, img->h);
     if (first >= last) return;
     iwram_ovl_use(OVL_3D);               /* already in: the view under the weapon has just been drawn */
-    weapon_rows(gba_back + (y + first) * (SCREEN_W / 2), w, first, last, x, (x & 1) ? shifted : NULL);
+    do {
+        int n = last - first, lo = 0, hi = SCREEN_W;
+        if (under) n = open_rows(y + first, y + last, x, x + WELD_VIEW_W, &lo, &hi);
+        weapon_rows(gba_back + (y + first) * (SCREEN_W / 2), w, first, first + n, x, (x & 1) ? shifted : NULL, lo, hi);
+        first += n;
+    } while (first < last);
     return;
 generic:
     if (!prepare_only) plat_image(x, y, img, 1, 0, 0);

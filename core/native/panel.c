@@ -34,6 +34,7 @@ typedef struct {
     uint8_t  keep;                 /* followed the rules               */
     uint8_t  spoiled;              /* drawn over later on its frame    */
     uint8_t  solid;                /* plat_panel_solid: the whole rect comes back */
+    uint8_t  body;                 /* plat_panel_body: nothing leaves the body named so far */
     uint32_t key;
     int      x, y, w, h;           /* as passed                        */
     int      hx0, hy0, hx1, hy1;   /* hole, screen coordinates         */
@@ -124,17 +125,17 @@ int nat_panel_op(int kind, int x0, int y0, int x1, int y1)
             rule(why2);
             return 1;
         }
-        if (kind == NP_RECT) {
+        if (kind == NP_RECT && !p->body) {
             int y;
             for (y = y0; y < y1; y++) memset(p->mask + y * nat_w + x0, 1, (size_t)(x1 - x0));
-        } else if (kind != NP_SHADE && kind != NP_SHAPE) {
+        } else if (kind != NP_SHADE && kind != NP_SHAPE) {      /* (a rect on a named body too) */
             int y, x;
             for (y = y0; y < y1; y++)
                 for (x = x0; x < x1; x++)
                     if (!p->mask[y * nat_w + x]) {
                         static char why[160];
-                        snprintf(why, sizeof(why), "text / image / checker off the body: kind %d at %d,%d..%d,%d (%d,%d)",
-                                 kind, x0, y0, x1, y1, x, y);
+                        snprintf(why, sizeof(why), "%s off the body: kind %d at %d,%d..%d,%d (%d,%d)",
+                                 kind == NP_RECT ? "a rect" : "text / image / checker", kind, x0, y0, x1, y1, x, y);
                         rule(why);
                         return 1;
                     }
@@ -157,8 +158,10 @@ void nat_panel_body_image(int x, int y, const DoomoImage *img, int scale, int fl
             for (b = 0; b < scale; b++)
                 for (a = 0; a < scale; a++) {
                     int qx = x + ix * scale + a, qy = y + iy * scale + b;
-                    if ((unsigned)qx < (unsigned)nat_w && (unsigned)qy < (unsigned)nat_h)
+                    if ((unsigned)qx < (unsigned)nat_w && (unsigned)qy < (unsigned)nat_h) {
+                        if (p->body && !p->mask[qy * nat_w + qx]) { rule("a shape off the named body"); return; }
                         p->mask[qy * nat_w + qx] = 1;
+                    }
                 }
         }
 }
@@ -202,6 +205,7 @@ int plat_panel_begin(int id, int x, int y, int w, int h, uint32_t key)
     p->x = x; p->y = y; p->w = w; p->h = h;
     p->hx0 = p->hy0 = p->hx1 = p->hy1 = 0;
     p->solid = 0;
+    p->body = 0;
     for (j = DOOMO_MAX(y, 0); j < DOOMO_MIN(y + h, nat_h); j++)
         for (i = DOOMO_MAX(x, 0); i < DOOMO_MIN(x + w, nat_w); i++) p->mask[j * nat_w + i] = 0;
     cap = id;
@@ -223,6 +227,24 @@ void plat_panel_solid(void)
 {
     if (!nat_panel_cache || cap < 0) return;
     pn[cap].solid = 1;
+}
+
+/* the rounded rect joins the body; from here on a call that leaves the body breaks the rule (w = 0: allowed again) */
+void plat_panel_body(int x, int y, int w, int h, int r)
+{
+    NatPanel *p;
+    int i, j;
+    if (!nat_panel_cache || cap < 0 || nest) return;
+    p = &pn[cap];
+    p->body = w > 0;
+    if (w <= 0) return;
+    if (x < p->x || y < p->y || x + w > p->x + p->w || y + h > p->y + p->h) rule("a named body outside the rect");
+    for (j = 0; j < h; j++) {
+        int in = ui_round_rect_inset(w, h, r, j);
+        for (i = in; i < w - in; i++)
+            if ((unsigned)(x + i) < (unsigned)nat_w && (unsigned)(y + j) < (unsigned)nat_h)
+                p->mask[(y + j) * nat_w + x + i] = 1;
+    }
 }
 
 void plat_panel_end(void)

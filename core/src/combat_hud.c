@@ -92,10 +92,32 @@ static void hud_pal(HudPal *p)
     }
 }
 
-static void panel(int x, int y, int w, int h, const HudPal *p)
+/* Where the first layout's panels sit. The GBA stands all three on the screen's bottom edge: its view leaves out
+ * what they hide (combat_hud_cover), and a strip of floor below them cost nearly as much as it saved. There
+ *   - their bottom corners are square: all that a panel's column hides then reaches down to the screen's edge;
+ *   - they start and end on the view's four-pixel columns, so whole columns are hidden;
+ *   - they do not touch each other or the clock (levels_play.c): a panel drawn over is drawn again. */
+#if defined(DOOMO_PLATFORM_GBA)
+enum { HUD_BASE = 28, FACE_RISE = 12, AMMO_RISE = 2, HUD_SIDE = 4, PILL_X = 52, AMMO_W = 72, AMMO_STEP = 4, STANDS = 1 };
+#else
+enum { HUD_BASE = 30, FACE_RISE = 14, AMMO_RISE = 3, HUD_SIDE = 3, PILL_X = 50, AMMO_W = 70, AMMO_STEP = 1, STANDS = 0 };
+#endif
+
+/* ui_round_rect(x, y, w, h, r, c) of a panel at the bottom of the screen: square below when it stands on the edge */
+static void foot_rect(int x, int y, int w, int h, int r, uint8_t c)
 {
-    ui_round_rect(x, y, w, h, 4, p->outline);
-    ui_round_rect(x + 1, y + 1, w - 2, h - 2, 3, p->fill);
+    if (STANDS) ui_round_rect_rows(x, y, w, h + r, r, c, 0, h);
+    else ui_round_rect(x, y, w, h, r, c);
+}
+
+/* the rows of such a panel, for plat_panel_body: the square corners' lie below the screen */
+static int foot_h(int h, int r) { return STANDS ? h + r : h; }
+
+static void panel(int x, int y, int w, int h, int foot, const HudPal *p)
+{
+    void (*rect)(int, int, int, int, int, uint8_t) = foot ? foot_rect : ui_round_rect;
+    rect(x, y, w, h, 4, p->outline);
+    rect(x + 1, y + 1, w - 2, h - 2, 3, p->fill);
     plat_rect(x + 3, y + 2, w - 6, 1, p->fill_hi);
     plat_rect(x + 3, y + h - 3, w - 6, 1, p->fill_lo);
 }
@@ -112,10 +134,6 @@ static const uint8_t bone_digits[4][10][BONE_DIGIT_W * BONE_DIGIT_H] = {
 };
 #undef BONE_DIGITS
 
-static int is_bone_hud(void)
-{
-    return combat_s.map_id == MAPID_BONE_CATHEDRAL || combat_s.map_id == MAPID_BONE_CAPITAL;
-}
 #endif
 
 static void num_big(int x, int y, int value, uint8_t col, uint8_t out)
@@ -133,15 +151,14 @@ static void num_big(int x, int y, int value, uint8_t col, uint8_t out)
         for (digit = buf; *digit; digit++, x += BONE_DIGIT_W) {
             glyph.pix = bone_digits[set][*digit - '0'];
             /* The third digit reaches the pill's upper-right corner.
-             * Images add no body to a retained panel. Register only the
+             * Images add no body to a retained panel. Name only the
              * opaque glyph pixels outside the rounded fill. */
             if (digit == buf + 2) {
                 int row, col;
                 for (row = 0; row < 3; ++row) {
                     int inset = ui_round_rect_inset(52, 30, 4, row + 1);
                     for (col = BONE_DIGIT_W - inset; col < BONE_DIGIT_W; ++col) {
-                        uint8_t ink = glyph.pix[row * BONE_DIGIT_W + col];
-                        if (ink) plat_rect(x - 1 + col, y - 1 + row, 1, 1, ink);
+                        if (glyph.pix[row * BONE_DIGIT_W + col]) plat_panel_body(x - 1 + col, y - 1 + row, 1, 1, 0);
                     }
                 }
             }
@@ -150,6 +167,7 @@ static void num_big(int x, int y, int value, uint8_t col, uint8_t out)
         return;
     }
 #endif
+    plat_panel_body(0, 0, 0, 0, 0);         /* (its outline may leave the pill) */
     ui_text_big(x, y, buf, 2, col, out);
 }
 
@@ -295,14 +313,18 @@ static void face_badge(int x, int y, const HudPal *p)
             }
             return;
         }
+        plat_panel_body(x, y, 52, foot_h(40, 8), 8);
     }
-    ui_round_rect(x, y, 52, 40, 8, p->outline);
-    ui_round_rect(x + 1, y + 1, 50, 38, 7, hell ? PAL_RAMP(RAMP_BLOOD, 2) : PAL_UI_CREAM);
+    foot_rect(x, y, 52, 40, 8, p->outline);
+    foot_rect(x + 1, y + 1, 50, 38, 7, hell ? PAL_RAMP(RAMP_BLOOD, 2) : PAL_UI_CREAM);
     ui_round_rect(x + 3, y + 3, 46, 34, 6, hell ? PAL_RAMP(RAMP_STONE, 1) : PAL_RAMP(RAMP_SKY, 6));
     if (f) plat_image(x + 2 + bounce, y + 3, f, 1, 0, 0);
     /* glossy corner + sparkle */
     plat_rect(x + 6, y + 2, 10, 1, PAL_WHITE);
-    if (hell) icon_skull(x + 46, y + 6, PAL_RAMP(RAMP_BONE, 6), PAL_RAMP(RAMP_BLOOD, 0));
+    if (hell) {
+        if (keep) plat_panel_body(0, 0, 0, 0, 0);               /* (it hangs over the rounded corner) */
+        icon_skull(x + 46, y + 6, PAL_RAMP(RAMP_BONE, 6), PAL_RAMP(RAMP_BLOOD, 0));
+    }
     if (keep) {
         if (!hell) plat_panel_hole(x + SPARK_X, y + SPARK_Y, SPARK_W, SPARK_W);
         plat_panel_end();
@@ -486,6 +508,10 @@ static void paint_paw(int cx, int cy, int r, const DoomoLook *l)
     ur_rect(cx + 2, cy + r - 2, 1, 2, dark);
 }
 
+#if defined(DOOMO_PLATFORM_GBA)
+extern void gba_blit_under(int x, int y, const DoomoImage *img);       /* video.c: less what the panels will hide */
+#endif
+
 static void draw_paw(int cx, int cy, int r, const DoomoResident *me)
 {
 #if defined(DOOMO_PLATFORM_GBA)
@@ -508,7 +534,7 @@ static void draw_paw(int cx, int cy, int r, const DoomoResident *me)
         paw[slot].skin = skin;
         paw[slot].ready = 1;
     }
-    plat_image(cx - 9, cy - 10, &img, 1, 0, 0);
+    gba_blit_under(cx - 9, cy - 10, &img);
 #else
     paint_paw(cx, cy, r, RES_LOOK_VIEW(me));
 #endif
@@ -672,14 +698,6 @@ static void scope_overlay(void)
     else plat_rect(cx - 1, cy - 1, 3, 3, PAL_UI_RED);
 }
 
-/* Where the first layout's panels sit. The GBA stands all three on the screen's bottom edge: its view leaves out
- * what they hide (combat_hud_cover), and a strip of floor below them cost nearly as much as it saved. */
-#if defined(DOOMO_PLATFORM_GBA)
-enum { HUD_BASE = 28, FACE_RISE = 12, AMMO_RISE = 2 };
-#else
-enum { HUD_BASE = 30, FACE_RISE = 14, AMMO_RISE = 3 };
-#endif
-
 /* ---- panels ---------------------------------------------------------------------- */
 /* The ammo panel's label line: "Bullets 40" under a magazine count, "Bullets" under a pouch count. It ran
  * into the panel's bottom edge and past its right edge ("Bullets" was clipped at both sizes, C10): the
@@ -694,15 +712,46 @@ static const char *ammo_label(char *buf, int cap)
     return lang_tr(doomo_ammo_names[combat_ws.ammo_type]);
 }
 
+/* the panel's width: its label's, and at least AMMO_W */
+static int ammo_width(const char *label)
+{
+    return DOOMO_MAX(AMMO_W, (35 + ui_text_width(label) + AMMO_STEP - 1) / AMMO_STEP * AMMO_STEP);
+}
+
+#if defined(DOOMO_PLATFORM_GBA)
+/* both, kept until the count, the weapon or the language changes (0.2 ms of every picture) */
+static const char *ammo_line(char *buf, int cap, int *pw)
+{
+    static char text[24];
+    static uint32_t made;
+    static uint8_t width;
+    uint32_t key = ui_key_int(ui_key_int(ui_panel_key(), combat_ws.ammo_type | (combat_ws.mag_size ? 256 : 0)),
+                              combat_ws.ammo_type == 0xFF ? -1 : combat_ammo(combat_ws.ammo_type));
+    if (key != made || !width) {
+        doomo_snprintf(text, sizeof(text), "%s", ammo_label(buf, cap));
+        width = (uint8_t)DOOMO_MIN(ammo_width(text), 255);
+        made = key;
+    }
+    *pw = width;
+    return text;
+}
+#else
+static const char *ammo_line(char *buf, int cap, int *pw)
+{
+    const char *label = ammo_label(buf, cap);
+    *pw = ammo_width(label);
+    return label;
+}
+#endif
+
 static void ammo_panel(int right, int y, const HudPal *p)
 {
     const DoomoWeapon *w = combat_weapon();
     const DoomoImage *icon = weld_icon_image(w);
     char label_buf[24];
-    const char *label = ammo_label(label_buf, sizeof(label_buf));
     int slot = doomo_player.weapon_slot;
-    int label_width = ui_text_width(label);
-    int pw = DOOMO_MAX(70, 35 + label_width);
+    int pw;
+    const char *label = ammo_line(label_buf, sizeof(label_buf), &pw);
     int x = right - pw;
     /* (SP8, see face_badge) a panel: since C10 the pill is as wide as its label, so the text lies
      * on the panel's body; the key holds everything the label, the width and the big number show */
@@ -715,8 +764,9 @@ static void ammo_panel(int right, int y, const HudPal *p)
         key = ui_key_int(key, combat_ws.ammo_type == 0xFF ? -1 : combat_ammo(combat_ws.ammo_type));
         key = ui_key_int(key, pw);
         if (!plat_panel_begin(PANEL_COMBAT_AMMO, x, y, pw, 30, key)) { plat_panel_end(); return; }
+        plat_panel_body(x, y, pw, foot_h(30, 4), 4);
     }
-    panel(x, y, pw, 30, p);
+    panel(x, y, pw, 30, 1, p);
     if (icon) plat_image(x + 4, y + 7, icon, 1, 0, 0);
     if (combat_ws.ammo_type == 0xFF) {
         ui_text_outline(x + 32, y + 11, "MELEE", p->text, p->text_out);
@@ -753,15 +803,16 @@ static void health_panel(int x, int y, const HudPal *p)
     /* The painted pill is 52 px. Four extra watched columns put the
      * bottom-centre Breach clock inside its bounds every frame. */
     capture_w = 52;
-    if (is_bone_hud()) x += 3;
 #endif
+    x += PILL_X - 50;                                    /* (what follows counts from 50 left of the pill) */
     if (UI_PANELS) {                                      /* SP8 (see face_badge) */
         uint32_t key = ui_key_int(ui_panel_key(), (combat_s.hell >= 128) | (low ? hs << 1 : 0));
         key = ui_key_int(key, DOOMO_MAX(hp, 0));
         key = ui_key_int(key, doomo_player.armor);
         if (!plat_panel_begin(PANEL_COMBAT_HEALTH, x + 50, y - 2, capture_w, 30, key)) { plat_panel_end(); return; }
+        plat_panel_body(x + 50, y - 2, 52, foot_h(30, 4), 4);
     }
-    panel(x + 50, y - 2, 52, 30, p);
+    panel(x + 50, y - 2, 52, 30, 1, p);
     /* C10: health is a heart in every mode (the hell HUD drew a skull, which read as "demons") */
     ui_heart(x + 59, y + 6, hs, low ? PAL_UI_RED : combat_s.hell >= 128 ? PAL_RAMP(RAMP_LAVA, 6) : PAL_PAINT(PAINT_CHERRY, 1));
     num_big(x + 67, y, DOOMO_MAX(hp, 0), low ? p->accent : p->text, p->text_out);
@@ -878,7 +929,7 @@ static void toast(const HudPal *p)
     x = sw / 2 - w / 2;
     y = sh / 3 - 6;
     if (combat_px.msg_t > 70) y -= (combat_px.msg_t - 70) * 2;
-    panel(x, y, w, 13, p);
+    panel(x, y, w, 13, 0, p);
     ui_text(x + 6, y + 3, combat_px.msg, p->text);
 }
 
@@ -958,13 +1009,15 @@ void combat_hud_legend(int x, int y, int w, uint8_t col)
 }
 
 #if defined(DOOMO_PLATFORM_GBA)
-/* The rows of each four-pixel column that the three panels of the first layout hide whatever they show: their
- * smallest size, less the rounded corners. The view leaves them out (about a tenth of the screen, and the nearest
- * floor, the most work). Keep in step with face_badge(), health_panel() and ammo_panel();
+/* The rows of each four-pixel column that the three panels of the first layout hide whatever they show: down to the
+ * screen's edge from where the round corner leaves the column whole. The view leaves them out (about an eighth of the
+ * screen, and the nearest floor, the most work). Keep in step with face_badge(), health_panel() and ammo_panel();
  * `make -C gba test-hud-cover` checks that nothing left out ever shows. */
 enum { COVER_COLS = 60, COVER_NONE = 255 };
 uint8_t combat_cover_rows[COVER_COLS][2];        /* (the emulator harness reads it) */
-static uint8_t cover_for;                       /* 1 + is_bone_hud(), 0: not worked out */
+uint8_t combat_cover_band[16][3];                /* {first row, from, to}: the columns left open around the middle of the
+                                                 * screen, where the gun and the paws show (video.c); then row 255 */
+static uint8_t cover_ammo;                       /* the ammo panel's width they were worked out for, 0: not yet */
 
 static void cover_panel(int x, int y, int w, int h, int r)
 {
@@ -972,22 +1025,38 @@ static void cover_panel(int x, int y, int w, int h, int r)
     for (c = (x + 3) / 4; c * 4 + 4 <= x + w && c < COVER_COLS; c++) {
         /* the first row whose rounded end leaves the column whole (its nearer side to an end of the row) */
         int near = DOOMO_MIN(c * 4 - x, x + w - (c * 4 + 4)), in = 0;
-        while (in < r && ui_round_rect_inset(w, h, r, in) > near) in++;
+        while (in < r && ui_round_rect_inset(w, foot_h(h, r), r, in) > near) in++;
         combat_cover_rows[c][0] = (uint8_t)(y + in);
-        combat_cover_rows[c][1] = (uint8_t)(y + h - in);
+        combat_cover_rows[c][1] = (uint8_t)(y + h);
     }
 }
 
 void combat_hud_cover(DoomoView3D *v)
 {
-    int sw = plat_screen_w(), sh = plat_screen_h(), bone = is_bone_hud();
+    int sw = plat_screen_w(), sh = plat_screen_h(), pw, y, n;
+    char buf[24];
     if (opt_get(OPT_HUD_LAYOUT) != 0 || plat_draw_skipped()) return;
-    if (cover_for != 1 + bone) {
+    ammo_line(buf, sizeof(buf), &pw);
+    if (cover_ammo != pw) {
         memset(combat_cover_rows, COVER_NONE, sizeof(combat_cover_rows));
-        cover_panel(3, sh - HUD_BASE - FACE_RISE, 52, 40, 8);
-        cover_panel(bone ? 56 : 53, sh - HUD_BASE - 2, 52, 30, 4);
-        cover_panel(sw - 3 - 70, sh - HUD_BASE - AMMO_RISE, 70, 30, 4);
-        cover_for = (uint8_t)(1 + bone);
+        cover_panel(HUD_SIDE, sh - HUD_BASE - FACE_RISE, 52, 40, 8);
+        cover_panel(HUD_SIDE + PILL_X, sh - HUD_BASE - 2, 52, 30, 4);
+        cover_panel(sw - HUD_SIDE - pw, sh - HUD_BASE - AMMO_RISE, pw, 30, 4);
+        cover_ammo = (uint8_t)pw;
+        for (y = n = 0; y < sh; y++) {
+            int c, from = 0, to = sw;
+            for (c = 0; c < COVER_COLS; c++) {
+                if (combat_cover_rows[c][0] > y) continue;
+                if (c < COVER_COLS / 2) from = c * 4 + 4;
+                else if (to == sw) to = c * 4;
+            }
+            if (n && combat_cover_band[n - 1][1] == from && combat_cover_band[n - 1][2] == to) continue;
+            if (n == 15) break;                                                   /* (five or six) */
+            combat_cover_band[n][0] = (uint8_t)y;
+            combat_cover_band[n][1] = (uint8_t)from;
+            combat_cover_band[n++][2] = (uint8_t)to;
+        }
+        combat_cover_band[n][0] = 255;
     }
     v->cover = (const uint8_t (*)[2])combat_cover_rows;
 }
@@ -1033,8 +1102,8 @@ void combat_draw_hud(void)
             ui_text_outline(sw - ui_text_width(buf) - 4, sh - 12, buf, p.text, p.text_out);
         }
     } else if (layout == 0) {
-        health_panel(3, sh - HUD_BASE, &p);
-        ammo_panel(sw - 3, sh - HUD_BASE - AMMO_RISE, &p);
+        health_panel(HUD_SIDE, sh - HUD_BASE, &p);
+        ammo_panel(sw - HUD_SIDE, sh - HUD_BASE - AMMO_RISE, &p);
         top_left(&p);
         top_right(&p);
     }

@@ -1342,10 +1342,15 @@ test-3d-fighting: harness
 
 # The pixels the fight view leaves out under the display's panels: painted in
 # an unused colour, none may ever show (both cameras, every Breach and arena).
+# At the same time a second run has the ROM compare every panel that it leaves
+# in the page (panel.c) with the one on the screen.
 .PHONY: test-hud-cover
 test-hud-cover: harness
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0
 	$(NM_SYMS)
-	@$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/3d_fighting.txt --no-fps-gates \
-	    --nm $(BUILD)/doomogachi.nm --check-cover --quiet > $(BUILD)/hud_cover.log 2>&1 || { tail -n 12 $(BUILD)/hud_cover.log; exit 1; }
+	@run() { $(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/3d_fighting.txt --no-fps-gates \
+	    --nm $(BUILD)/doomogachi.nm $$1 --quiet > $(BUILD)/$$2 2>&1 || { tail -n 12 $(BUILD)/$$2; return 1; }; }; \
+	run --check-panels hud_panels.log & other=$$!; run --check-cover hud_cover.log; rc=$$?; \
+	wait $$other && [ $$rc = 0 ]
 	@grep '^harness: hidden pixels' $(BUILD)/hud_cover.log
+	@grep '^harness: panels left' $(BUILD)/hud_panels.log

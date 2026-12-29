@@ -36,11 +36,13 @@
 #include "hcmd.h"
 #include "panel_union.h"
 
+int ui_corner_bands(int r, const uint8_t **len, const uint8_t **in);   /* ui_raster.c: a round rect's corner rows */
+
 #define PN_POOL 80
 DOOMO_STATIC_ASSERT(PANEL_COUNT <= 16, panels_fit_the_shown_mask);
 DOOMO_STATIC_ASSERT(PN_POOL <= 255, pool_index_fits);
 
-enum { PN_LIVE = 1, PN_KEEP = 2, PN_SPOILED = 4, PN_PAGE1 = 8, PN_SOLID = 16 };
+enum { PN_LIVE = 1, PN_KEEP = 2, PN_SPOILED = 4, PN_PAGE1 = 8, PN_SOLID = 16, PN_BODY = 32, PN_BOTH = 64 };
 typedef struct {
     uint32_t key;
     int16_t  x, y;                 /* the rect as passed            */
@@ -71,6 +73,18 @@ int32_t pn_box[4];
 /* A proven clear rectangle inside the objective's redraw hole. No shown
  * unspoiled panel has body pixels here. x1 == 0 disables the shortcut. */
 int32_t pn_hole[4];
+
+/* ---- the fight display's panels stay in the page --------------------------
+ * The 3D view leaves out the rows that these three hide (DoomoView3D.cover). A page is drawn into again two frames
+ * later, so once a panel is in both pages (PN_BOTH), the one being drawn still holds it. plat_panel_end() then puts
+ * back only the rects that the view may have drawn on: the rounded corners' rows. What the core draws between the view
+ * and the panels is watched like what it draws over a shown panel, and a panel it touches comes back whole. The gun
+ * and the paws are cut at the rows left out instead (video.c gba_blit_weapon). */
+enum { PN_STAY0 = PANEL_COMBAT_FACE, PN_STAYN = 3 };
+const uint8_t (*pn_around)[2];     /* the rows this frame's view left out (by 4-px column), NULL: none */
+static uint16_t stays;             /* bit i: this page still holds panel i, all but its rest */
+static uint32_t rest[PN_STAYN];    /* bit k: the panel's rect k is not wholly in rows left out */
+uint32_t pn_stay_test[3];          /* (gba/harness --check-panels) [0] set: compare; [1] panels compared; [2] wrong */
 
 static int clipx(int v) { return v < 0 ? 0 : v > SCREEN_W ? SCREEN_W : v; }
 static int clipy(int v) { return v < 0 ? 0 : v > SCREEN_H ? SCREEN_H : v; }
@@ -106,12 +120,24 @@ static void nokeep(void)
     if (cap >= 0) pn[cap].flags &= (uint8_t)~PN_KEEP;
 }
 
-/* a body rect of the capture */
+/* a body rect of the capture, whatever is in the list already */
+static void add_band(Pn *p, int x0, int y0, int x1, int y1)
+{
+    PnRect *r = &pool[pool_n];
+    if (y1 > SCREEN_H) y1 = SCREEN_H;
+    if (!(p->flags & PN_KEEP) || y0 >= y1) return;
+    if (pool_n >= PN_POOL) { nokeep(); return; }
+    pool_n++;
+    p->nr++;
+    r->x0 = (uint8_t)x0; r->y0 = (uint8_t)y0; r->x1 = (uint8_t)x1; r->y1 = (uint8_t)y1;
+}
+
+/* a body rect of the capture: skipped when it lies on the list's */
 static void add_rect(Pn *p, int x0, int y0, int x1, int y1)
 {
     PnRect *r;
     int i, row = y0, end;
-    if (!(p->flags & PN_KEEP)) return;
+    if (!(p->flags & PN_KEEP) || x0 >= x1 || y0 >= y1) return;
     /* The rounded outline is recorded as horizontal bands. An inset fill
      * can straddle two or more of them and still add no body pixels. */
     do {
@@ -125,10 +151,7 @@ static void add_rect(Pn *p, int x0, int y0, int x1, int y1)
         if (end == row) break;
         row = end;
     } while (row < y1);
-    if (pool_n >= PN_POOL) { nokeep(); return; }
-    r = &pool[pool_n++];
-    r->x0 = (uint8_t)x0; r->y0 = (uint8_t)y0; r->x1 = (uint8_t)x1; r->y1 = (uint8_t)y1;
-    p->nr++;
+    add_band(p, x0, y0, x1, y1);
 }
 
 /* a panel is drawn or put back: every 2D call is watched (slow path) */
@@ -139,8 +162,9 @@ static void box_screen(void)
     pn_box[0] = 0; pn_box[1] = 0; pn_box[2] = SCREEN_W; pn_box[3] = SCREEN_H;
 }
 
-/* the shown panels' bounding box (none: an empty box) */
-static void box_shown(void)
+/* the bounding box of the shown panels and of those that stay in the page (none: an empty box); within: only of those
+ * that touch this one */
+static void box_shown(const Pn *within)
 {
     int x0 = SCREEN_W, y0 = SCREEN_H, x1 = 0, y1 = 0;
     const Pn *hole = &pn[PANEL_OW_OBJECTIVE];
@@ -148,9 +172,11 @@ static void box_shown(void)
                 !(hole->flags & PN_SPOILED) && hole->hx0 < hole->hx1 && hole->hy0 < hole->hy1;
     unsigned m;
     /* Visit shown panels in ascending order without scanning absent IDs. */
-    for (m = shown; m; m &= m - 1u) {
+    for (m = shown | stays; m; m &= m - 1u) {
         const Pn *p = &pn[first_shown(m)];
         if (p->flags & PN_SPOILED) continue;
+        if (within && (p->x >= within->x + within->w || p->x + p->w <= within->x ||
+                       p->y >= within->y + within->h || p->y + p->h <= within->y)) continue;
         /* Use the same conservative body test as pn_route. A different
          * panel touching this hole must contain it in its own hole too. */
         if (clear && p != hole && hole->hx1 > p->x && hole->hx0 < p->x + p->w &&
@@ -182,24 +208,33 @@ void pn_route(int x0, int y0, int x1, int y1)
     if (x1 <= pn_box[0] || x0 >= pn_box[2] || y1 <= pn_box[1] || y0 >= pn_box[3]) return;
     /* Drawn over an earlier panel: not kept next frame. Sparse Talk masks
      * must not scan every absent ID below the people/menu strips. */
-    for (m = shown; m; m &= m - 1u) {
+    for (m = shown | stays; m; m &= m - 1u) {
         i = (int)first_shown(m);
         Pn *p = &pn[i];
         if (i == cap || i == put || (p->flags & PN_SPOILED)) continue;
         if (x1 <= p->x || x0 >= p->x + p->w || y1 <= p->y || y0 >= p->y + p->h) continue;
         if (x0 >= p->hx0 && x1 <= p->hx1 && y0 >= p->hy0 && y1 <= p->hy1) continue;
-        p->flags |= PN_SPOILED;
+        if (stays >> i & 1u) stays &= (uint16_t)~(1u << i);          /* (not shown yet: it comes back whole) */
+        else p->flags |= PN_SPOILED;
         spoil = 1;
     }
-    if (spoil && cap < 0 && put < 0) box_shown();
+    if (spoil && cap < 0 && put < 0) box_shown(NULL);
     if (cap >= 0) {
         Pn *p = &pn[cap];
         /* shading is not body; text lies on body (platform.h), its box as
          * routed is padded */
         if (!(p->flags & PN_KEEP) || pn_op == PN_OP_SHADE || pn_op == PN_OP_TEXT) return;
         if (x0 < p->x || y0 < p->y || x1 > p->x + p->w || y1 > p->y + p->h) { nokeep(); return; }
-        if (pn_op == PN_OP_RECT && !(p->flags & PN_SOLID)) add_rect(p, x0, y0, x1, y1);   /* (solid: one rect at the end) */
+        /* (solid: one rect at the end; a body the core named: it is in the pool) */
+        if (pn_op == PN_OP_RECT && !(p->flags & (PN_SOLID | PN_BODY))) add_rect(p, x0, y0, x1, y1);
     }
+}
+
+/* (ui_raster.c) may rects inside [x0, x1) x [y0, y1) go straight to the page (plat_rect_run)? */
+int gba_rects_free(int x0, int y0, int x1, int y1)
+{
+    return gba_nodraw == 0 || (gba_nodraw == GBA_NODRAW_PANEL &&
+           (x1 <= pn_box[0] || x0 >= pn_box[2] || y1 <= pn_box[1] || y0 >= pn_box[3]));
 }
 
 /* a call that a kept panel cannot hold (plat_clear, OBJs) */
@@ -217,7 +252,8 @@ static void put_band(const uint16_t *front, int x0, int y0, int x1, int y1)
         pn_rows(gba_back + offset, front + offset, x0, x1, y1 - y0);
 }
 
-static void put_back(const Pn *p)
+/* which: bit k = its rect k (those past the 32nd always) */
+static void put_back(const Pn *p, uint32_t which)
 {
     const uint16_t *front = (const uint16_t *)((p->flags & PN_PAGE1) ? VRAM_PAGE1 : VRAM_PAGE0);
     const PnRect *r = pool + p->r0;
@@ -226,10 +262,11 @@ static void put_back(const Pn *p)
      * directly, with no rectangle intersections on that path. */
     if (p->hx0 >= p->hx1 || p->hy0 >= p->hy1) {
         for (i = 0; i < p->nr; i++, r++)
-            put_band(front, r->x0, r->y0, r->x1, r->y1);
+            if (i >= 32 || (which >> i & 1u)) put_band(front, r->x0, r->y0, r->x1, r->y1);
         return;
     }
     for (i = 0; i < p->nr; i++, r++) {
+        if (i < 32 && !(which >> i & 1u)) continue;
         int left = DOOMO_MAX(r->x0, p->hx0), right = DOOMO_MIN(r->x1, p->hx1);
         int top = DOOMO_MAX(r->y0, p->hy0), bottom = DOOMO_MIN(r->y1, p->hy1);
         if (left >= right || top >= bottom) {
@@ -242,6 +279,55 @@ static void put_back(const Pn *p)
         }
     }
 }
+
+/* the rects of p that are not wholly in rows the view leaves out */
+static uint32_t rest_rects(const Pn *p)
+{
+    const PnRect *r = pool + p->r0;
+    uint32_t m = 0;
+    int i, c;
+    for (i = 0; i < p->nr; i++, r++) {
+        int in = !((r->x0 | r->x1) & 3);
+        for (c = r->x0 >> 2; in && c < r->x1 >> 2; c++)
+            in = pn_around[c][0] <= r->y0 && pn_around[c][1] >= r->y1;
+        if (!in) m |= 1u << i;
+    }
+    return m;
+}
+
+/* (tests) does the page hold panel p as the shown one does? */
+static void stay_check(const Pn *p)
+{
+    const uint8_t *front = (const uint8_t *)((p->flags & PN_PAGE1) ? VRAM_PAGE1 : VRAM_PAGE0);
+    const uint8_t *back = (const uint8_t *)gba_back;
+    const PnRect *r = pool + p->r0;
+    int i, x, y, bad = 0;
+    for (i = 0; i < p->nr; i++, r++)
+        for (y = r->y0; y < r->y1; y++)
+            for (x = r->x0; x < r->x1; x++)
+                if (!(x >= p->hx0 && x < p->hx1 && y >= p->hy0 && y < p->hy1) &&
+                    front[y * SCREEN_W + x] != back[y * SCREEN_W + x]) bad = 1;
+    pn_stay_test[1]++;
+    pn_stay_test[2] += (uint32_t)bad;
+}
+
+/* (r3d.c) a full-screen view has just been drawn around these rows; keep 0: into a page of which nothing else is known */
+void pn_view_around(const uint8_t (*cover)[2], int keep)
+{
+    int i;
+    pn_around = cover;
+    if (!keep || suspended) return;
+    for (i = PN_STAY0; i < PN_STAY0 + PN_STAYN; i++)
+        if ((pn[i].flags & (PN_LIVE | PN_KEEP | PN_SPOILED | PN_BOTH)) == (PN_LIVE | PN_KEEP | PN_BOTH) &&
+            pn[i].serial == flips) stays |= (uint16_t)(1u << i);
+    if (stays) {
+        box_screen();
+        box_shown(NULL);
+    }
+}
+
+/* (video.c) 1: a picture may be drawn cut at pn_around, and nothing need look at it */
+int pn_under(void) { return pn_around != NULL && !shown && cap < 0 && put < 0; }
 
 /* ---- platform.h ------------------------------------------------------------ */
 int plat_panel_begin(int id, int x, int y, int w, int h, uint32_t key)
@@ -270,6 +356,7 @@ int plat_panel_begin(int id, int x, int y, int w, int h, uint32_t key)
         box_screen();
         return 0;
     }
+    stays &= (uint16_t)~(1u << id);
     pool_free(id);
     /* a panel that changes or is drawn over on every frame (the typewriter,
      * a toast over the clock, the pause panel) costs its capture for
@@ -339,6 +426,37 @@ void plat_panel_solid(void)
     pn[cap].flags |= PN_SOLID;
 }
 
+/* platform.h: the body's bands at once. What follows lies on them, so only the calls that can touch another panel are
+ * looked at: the rest take the fast path (a health badge that changed: 6.9 ms with every call watched) */
+void plat_panel_body(int x, int y, int w, int h, int r)
+{
+    Pn *p;
+    if (cap < 0 || nest) return;
+    p = &pn[cap];
+    if (w <= 0) {
+        p->flags &= (uint8_t)~PN_BODY;
+        box_screen();
+        return;
+    }
+    if (r > 0) {
+        /* the corners' bands, then the rows between them */
+        const uint8_t *len, *in;
+        int k, n, top = y, end = y + h;
+        if (x < 0 || y < 0 || x + w > SCREEN_W || end > SCREEN_H + r || 2 * r > w || 2 * r > h) return;   /* (watched) */
+        n = ui_corner_bands(r, &len, &in);
+        if (n < 0) return;
+        for (k = 0; k < n && in[k]; k++) {
+            add_band(p, x + in[k], top, x + w - in[k], top + len[k]);
+            top += len[k];
+            add_band(p, x + in[k], end - len[k], x + w - in[k], end);
+            end -= len[k];
+        }
+        add_band(p, x, top, x + w, end);
+    } else add_rect(p, clipx(x), clipy(y), clipx(x + w), clipy(y + h));
+    p->flags |= PN_BODY;
+    box_shown(p);
+}
+
 void plat_panel_end(void)
 {
     Pn *p;
@@ -348,10 +466,20 @@ void plat_panel_end(void)
         p = &pn[put];
         if (gba_nodraw == GBA_NODRAW_MEASURE)      /* the tile estimate (canvas.c) */
             cv_note(clipx(p->x), clipy(p->y), clipx(p->x + p->w), clipy(p->y + p->h));
-        put_back(p);
+        if (stays >> put & 1u) {
+            put_back(p, rest[put - PN_STAY0]);
+            if (pn_stay_test[0]) stay_check(p);
+        } else {
+            put_back(p, ~0u);
+            if (pn_around && put >= PN_STAY0 && put < PN_STAY0 + PN_STAYN && p->nr <= 32 && !(p->flags & PN_BOTH)) {
+                rest[put - PN_STAY0] = rest_rects(p);
+                p->flags |= PN_BOTH;
+            }
+        }
+        stays &= (uint16_t)~(1u << put);
         shown_now(p, put);
         put = -1;
-        box_shown();
+        box_shown(NULL);
         return;
     }
     if (cap < 0) return;
@@ -367,7 +495,8 @@ void plat_panel_end(void)
     else compact_hud_rects(p, cap);
     shown_now(p, cap);
     cap = -1;
-    box_shown();
+    box_screen();                                  /* (back from a named body's fast path) */
+    box_shown(NULL);
 }
 
 /* I10 (hold.c, PLAT_BUILD_SHOWN): the news strip is drawn into the shown page; panels must not see that page as a
@@ -382,7 +511,8 @@ void pn_suspend(int on)
 /* plat_begin_frame: nothing shown yet */
 void pn_frame_begin(void)
 {
-    shown = 0;
+    shown = stays = 0;
+    pn_around = NULL;
     cap = put = -1;
     nest = 0;
     suspended = 0;

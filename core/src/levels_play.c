@@ -368,6 +368,17 @@ static void intro_draw(int shaded)
     else if (t > 12) ui_hint(STR_ICON_A " GO!", hell ? WIN_HELL : WIN_CUTE);
 }
 
+/* The clock's left edge: the middle of the screen. The GBA's stands between the health and the ammo panel, clear of
+ * both: text over a panel has it drawn again on every frame. */
+static int clock_x(int sw, const char *time)
+{
+    int x = sw / 2 - ui_text_width(time) / 2;
+#if defined(DOOMO_PLATFORM_GBA)
+    x = DOOMO_MAX(x, 112);
+#endif
+    return x;
+}
+
 static void hud_extras(void)
 {
     int sw = plat_screen_w(), sh = plat_screen_h();
@@ -393,7 +404,7 @@ static void hud_extras(void)
                                             "GOLD PACE", (br.t & 8) ? PAL_UI_GOLD : PAL_WHITE, PAL_BLACK);
     } else if (!br.demo) {
         lvd_time(buf, sizeof(buf), secs);
-        ui_text_outline(sw / 2 - ui_text_width(buf) / 2, sh - 12, buf, secs <= lv_info[br.level].par ? PAL_WHITE : PAL_GRAY_L, PAL_BLACK);
+        ui_text_outline(clock_x(sw, buf), sh - 12, buf, secs <= lv_info[br.level].par ? PAL_WHITE : PAL_GRAY_L, PAL_BLACK);
     }
     if (br_challenge()) {
         uint8_t c = br.mode == LVM_CUTE_ONLY ? PAL_UI_PINK : PAL_UI_RED_D;
@@ -404,10 +415,14 @@ static void hud_extras(void)
             ui_round_rect(x, y, w, 11, 5, c);
             ui_text(x + 5, y + 2, s, PAL_WHITE);
         } else {
-            /* the HUD badges leave no room here: a round rule badge by the clock */
+            /* the HUD badges leave no room here: a round rule badge by the clock (the GBA: above it) */
             int x, y = sh - 9 + ui_wave(br.t, 30, 1);
             lvd_time(buf, sizeof(buf), secs);
-            x = sw / 2 - ui_text_width(buf) / 2 - 9;
+            x = clock_x(sw, buf) - 9;
+#if defined(DOOMO_PLATFORM_GBA)
+            x += 9 + ui_text_width(buf) / 2;
+            y -= 12;
+#endif
             ui_fill_circle(x, y, 6, PAL_BLACK);
             ui_fill_circle(x, y, 5, c);
             ui_text(x - ui_text_width(icon) / 2, y - 3, icon, PAL_WHITE);
