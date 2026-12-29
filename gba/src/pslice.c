@@ -42,6 +42,7 @@ extern void weld_idle_run(uint32_t until) __attribute__((weak));
 #define PATIENCE    4                       /* ticks a job may wait for room before one cheap slice is forced */
 #define PATIENCE_BIG 15                     /* ... before one dear slice (over CHEAP_CYC) is */
 #define CHEAP_CYC   90000u
+#define BLANK_CYC   30000u                  /* a page change still fits the blank this long after the VBlank (of 83,776) */
 #define NCLS        PORTRAIT_SLICE_CLASSES
 #define IDLE_MIN_CYC    26000u              /* choosing a slice costs up to ~1.1 ms (three cache searches): with less idle
                                              * time than that, or a frame that is already late, do not even look */
@@ -76,9 +77,14 @@ static const uint8_t cost_first[NCLS] = {
 };
 DOOMO_STATIC_ASSERT(sizeof cost_first == NCLS, a_first_cost_for_every_slice_class);
 
+static uint32_t cost_of(int cls)
+{
+    return cost64[cls] ? (uint32_t)cost64[cls] << 6 : (uint32_t)cost_first[cls] << 10;
+}
+
 static uint32_t est(int cls)
 {
-    uint32_t c = cost64[cls] ? (uint32_t)cost64[cls] << 6 : (uint32_t)cost_first[cls] << 10;
+    uint32_t c = cost_of(cls);
     return c + c / 10 + MARGIN_CYC;
 }
 
@@ -86,7 +92,7 @@ static void learn(int cls, uint32_t c)
 {
     uint32_t old, v;
     if (cls < 0 || cls >= NCLS) return;
-    old = (uint32_t)cost64[cls] << 6;
+    old = cost_of(cls);                 /* (one cheap face says little about the next: a bald one's hair) */
     v = old - old / 8;
     if (c > v) v = c;
     v >>= 6;
@@ -101,6 +107,7 @@ static void learn(int cls, uint32_t c)
 
 int plat_portrait_slice_ok(int cls, int waited)
 {
+    uint32_t base = base_last;
     c0 = gba_cycles();
     if (in_idle || GBA_PSLICE_DET) return 1;
     if (spent_tick != gba_frames) { spent_tick = gba_frames; spent = 0; }
@@ -109,8 +116,10 @@ int plat_portrait_slice_ok(int cls, int waited)
      * next vblank; S3-2: a forced slice costs at most one more vblank: doomo/pslice_policy.h) */
     if (cls < 0 || cls >= NCLS || !cost64[cls])             /* never timed: nothing to compare, so it waits its patience (S3-2; the old rule used a guessed cost) */
         return spent ? 0 : waited >= PATIENCE_BIG;
-    return pslice_ok(base_last, spent, est(cls), FRAME_CYC, MARGIN_CYC, MARGIN_WIDE_CYC, waited, PATIENCE,
-                     PATIENCE_BIG, CHEAP_CYC);
+    /* a frame that ends a little after its VBlank is still shown in that blank: not late, so no room for slices either */
+    if (base - 2 * FRAME_CYC < BLANK_CYC) base = 2 * FRAME_CYC;
+    return pslice_ok(base, spent, est(cls), FRAME_CYC, MARGIN_CYC, MARGIN_WIDE_CYC, waited, PATIENCE, PATIENCE_BIG,
+                     CHEAP_CYC);
 }
 
 void plat_portrait_slice_done(int cls)
