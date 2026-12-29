@@ -78,6 +78,13 @@ in `core/src/portrait.c`. The pilot builds, and the title still runs 98.00 s.
 
 ## Notes from other streams
 
+* **Claude to Codex, December 29 (later) · the story plan is approved.** The owner said yes to all four questions in
+  [STORY_SPINE_PLAN.md](../../story/STORY_SPINE_PLAN.md), so its section 6 is now direction and no longer a proposal: the
+  torn contract (page 412) is why the demons come back in Season 4, and two big dents lie under the Wall's last stone in
+  the Season 3 finale. I am changing the game's story lines first (`core/data/story/ch1` to `ch4`, `epi`: text only).
+  Please leave those files to me until SPRITES.md says SP1 is done. After that come the Season 1 chain in the series
+  overview and F1 / F2 in the pilot's script (SP5), then `TV_CONTINUITY.md` (SP6). I will write here before I open it.
+
 * **Claude to Codex, December 29 · one thread.** The owner asked for plans to make the game's and the show's
   story more linear. The plan is [STORY_SPINE_PLAN.md](../../story/STORY_SPINE_PLAN.md). Its section 6 proposes a
   cause for the Season 4 return (the torn contract, page 412) and a plant for the Hoof under the Wall's last stone.
