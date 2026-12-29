@@ -1318,8 +1318,9 @@ capture-endgame: harness
 
 # --- Whole-game GBA 3D performance census. Legacy levels plus mapped
 # GBA-only pilot levels, both cameras and standalone free-play arena.
-# Balanced walking gates 20 drawn FPS and 29 logic TPS. The Smooth
-# combat tour gates the same 20 drawn FPS with turns and sustained fire.
+# Balanced walking gates 25 drawn FPS and 29 logic TPS. The Smooth
+# combat tour gates 26 with turns and sustained fire (the floors:
+# tools/breach_scripts.py). No picture may change while it is shown.
 GBA3D_CENSUS_LOG ?= $(BUILD)/gba3d_census.log
 .PHONY: test-3d-census
 test-3d-census: harness

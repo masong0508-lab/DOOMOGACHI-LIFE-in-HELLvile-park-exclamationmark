@@ -3,7 +3,7 @@
 
 Usage: python3 tools/gba3d_census.py gba/build/gba3d_census.log
        [--csv gba/build/gba3d_census.csv] [--require-worklog]
-The harness gates each moving route at 20 drawn FPS and 29 logic TPS. The whole-census 22/30 FPS goals
+The harness gates each moving route at WALK_FPS drawn FPS (breach_scripts.py) and 29 logic TPS. The 30 FPS goal
 and Bone Cathedral / Bone Capital 24 FPS interim goal remain report-only.
 Every mapped GBA Breach entry must have first- and third-person windows.
 
@@ -16,7 +16,7 @@ import csv
 import re
 import sys
 from pathlib import Path
-from breach_scripts import LEVELS, GBA_3D_PILOTS
+from breach_scripts import LEVELS, GBA_3D_PILOTS, WALK_FPS
 
 PATTERN = re.compile(
     r"^harness: fps census (\w+) (first|third): "
@@ -134,15 +134,13 @@ def main():
         if uninstrumented:
             print("3D census: missing worklog/gaps:", uninstrumented, file=sys.stderr)
             return 1
-    passed = sum(r["drawn_fps"] >= 20 and r["logic_tps"] >= 29 for r in ordered)
-    n22 = sum(r["drawn_fps"] >= 22 for r in ordered)
+    passed = sum(r["drawn_fps"] >= WALK_FPS and r["logic_tps"] >= 29 for r in ordered)
     n30 = sum(r["drawn_fps"] >= 29.5 for r in ordered)
     print("Mapped GBA Breach levels: %d (legacy %d, pilots %d); plus arena; camera windows: %d" %
           (len(LEVELS) + len(GBA_3D_PILOTS), len(LEVELS), len(GBA_3D_PILOTS), len(ordered)))
-    print("Moving routes at 20 drawn FPS and 29 logic TPS or better: %d/%d" %
-          (passed, len(ordered)))
-    print("Interim >=22 drawn FPS: %d/%d; final ~30 drawn FPS (>=29.5): %d/%d" %
-          (n22, len(ordered), n30, len(ordered)))
+    print("Moving routes at %d drawn FPS and 29 logic TPS or better: %d/%d" %
+          (WALK_FPS, passed, len(ordered)))
+    print("~30 drawn FPS (>=29.5): %d/%d" % (n30, len(ordered)))
     bone = [r for r in ordered if r["level"] in ("cathedral", "bone_capital")]
     bone24 = sum(r["drawn_fps"] >= 24 for r in bone)
     print("Bone Cathedral + Bone Capital interim >=24 drawn FPS: %d/%d (both cameras; report-only)" %

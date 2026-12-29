@@ -72,7 +72,11 @@ jobs:
       - name: Measure the unchanged ordinary moving routes
         run: |
           set -euo pipefail
-          cmp baseline/gba/harness/scripts/3d_census.txt candidate/gba/harness/scripts/3d_census.txt
+          # the same routes (the speed floors may differ)
+          for tree in baseline candidate; do
+            sed -E '/^#/d; s/^expect-fps [0-9]+/expect-fps/' "$tree/gba/harness/scripts/3d_census.txt" > "evidence/$tree-routes.txt"
+          done
+          cmp evidence/baseline-routes.txt evidence/candidate-routes.txt
           for tree in baseline candidate; do
             make -C "$tree/gba" test-3d-census 2>&1 | tee "evidence/$tree-census-summary.md"
             cp "$tree/gba/build/gba3d_census.log" "evidence/$tree-census.log"

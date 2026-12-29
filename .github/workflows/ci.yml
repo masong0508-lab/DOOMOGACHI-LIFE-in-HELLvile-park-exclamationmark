@@ -360,7 +360,7 @@ jobs:
       # 3D goal covers all mapped GBA Breach levels (including pilots), both cameras
       # and the standalone arena. Unlike the four historically comparable
       # stress windows, this census comes from the legacy and mapped-pilot lists.
-      # Report the 22 interim / ~30 final goals and gate the Bone regressions.
+      # Gate the floors of tools/breach_scripts.py and report the ~30 goal.
       - name: Census every built GBA 3D level (player-controlled)
         if: ${{ !cancelled() && steps.gba_game.outcome == 'success' }}
         run: |
@@ -388,7 +388,7 @@ jobs:
 
       # The view is painted at 240x160 whatever the load (r3d_quality.h).
       # Compare the exact same scripted ticks across commits. This report is
-      # informational while the 22/30 FPS and clarity goals are being tuned.
+      # informational while the clarity goals are being tuned.
       - name: Quantify 3D pixel blockiness from actual mGBA screenshots
         if: ${{ !cancelled() && steps.gba_game.outcome == 'success' }}
         run: |
