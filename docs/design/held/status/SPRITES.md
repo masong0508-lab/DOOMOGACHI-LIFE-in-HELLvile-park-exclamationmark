@@ -307,6 +307,10 @@ targets, walker) is already a stable insertion sort.
   (regenerate, never hand-merge), one comment in `cutstage.c`. No code and no memory change on any port.
   New with SP2: `core/data/story/ledger.txt` and `core/tools/story_ledger.py`. If you reword or move a story line and
   `story-check` names the ledger, change the quote there too. A new person with ten or more lines needs an entry.
+* 2026-12-29 (Claude, STORY_SPINE_PLAN.md step SP4, in work): shared files: `story_side.c`, `overworld_npc.c` (who stands in
+  town, and nobody in view may pop in or out when the cast changes), `overworld_fx.c` and `overworld_int.h` (a fourth marker
+  picture), `story_questlog.c`, `story_int.h`, `story_vm.h` (`kind` 2), `core/tools/textpack.py` (`thread=1` in a `@mission`
+  header), `core/data/story/side_a` and `side_b` (twelve headers), `core/gen/side_table.c`.
 * 2026-12-29 (Claude, STORY_SPINE_PLAN.md step SP3, done): shared files: `overworld.c`, `overworld_fx.c`, `overworld_int.h`,
   `story_ch12.c`, `story_ch34.c`, `story_questlog.c`, `story_int.h`, `story.h` (`STORY_ARG_LOADED`), `story.c`, `fp_title.c` and
   `fp_saveload.c` (one line each), new `story_recap.c`, `core/data/story/ch1` to `ch4` and `epi` (new `string WHY_*` lines only),
