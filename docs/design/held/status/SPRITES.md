@@ -294,3 +294,11 @@ targets, walker) is already a stable insertion sort.
   `town.h` (comment), `combat_hud.c` (`combat_hud_cover`; the three fight panels stand on the GBA screen's bottom edge), `combat_scene.c`,
   `arena.c`, `arena_modes.c`, `levels.c`, `levels_play.c`, GBA `r3d*`, `r3d_px.s` (new), `video_loops.s` (enlargers gone), `gba.ld`,
   `iwram_ovl.c`, `Makefile`, both CI workflows. GBA EWRAM: 6,544 bytes free. PS1: 75,360 bytes left.
+* 2026-12-29 (Claude, GBA.md "Faster Sewers"): shared files: `platform.h` (`plat_panel_body`, weak: other ports may ignore it),
+  `combat_hud.c` (the three fight panels name their bodies and stand on the view's four-pixel columns on the GBA), `portrait.c` / `portrait.h`
+  (whether a look has effects is kept; the start cards ask for the hero's pictures ahead), `ui_raster.c` (a shape goes to the platform as
+  one list of rects), `actor.c` (one clock for pickups and props), `combat.c` (the pickup scan rests), `levels*.c`, `arena*.c` (the start
+  cards' request), GBA `main.c` (the page change waits with interrupts off), `panel.c`, `video.c`, `obj.c`, `pslice.c`, `bigbuf.c`,
+  `irq.iwram.c`, `audio_int.h`, `mix.s` (new: the sound mixer), `r3d*`, `harness.c` (`--check-panels`, `--check-tears`, `--check-mix`),
+  `Makefile`, both CI workflows. GBA EWRAM: 4,020 bytes free. Main stack: 6,184 bytes
+  (40 above the limit). PS1: about 74,820 bytes left.

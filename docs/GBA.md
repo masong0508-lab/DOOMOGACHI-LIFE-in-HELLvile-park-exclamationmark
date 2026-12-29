@@ -3408,6 +3408,16 @@ row (it changes or is drawn over on every frame: the typewriter, a toast
 over the clock, the pause panel) is drawn uncaptured for 2, 4, then 8
 frames between tries, so it costs nothing.
 
+**Panels that stay (2026-12-29).** The fight display's face, health and ammo panels are not copied back at all. The 3D view leaves out the
+rows they hide (`DoomoView3D.cover`), so a page still holds the panel it got two frames ago. Once a panel is in both pages, only the
+rects that the view may have drawn on are put back: the rows of its rounded corners. Anything drawn over it brings it back whole. The gun
+and the paws are cut where the panels hide them.
+
+**Named bodies (`plat_panel_body`).** Inside a panel, the core names the rounded rect it stands on. It promises that all it draws after that
+lies on it. The GBA then takes the fast path for each of those calls instead of looking at every one.
+
+`--check-panels` (in `test-hud-cover`) has the ROM compare every panel left in the page with the shown one.
+
 **The adopted panels** (`core/src`): the overworld objective, clock and
 action prompt (`overworld_fx.c`), the dialogue box with its portrait, name
 pill and choices plus its text area (`ui_dialog.c`), the toast (`ui.c`),
@@ -3661,8 +3671,10 @@ shows it, and the next tick's logic runs meanwhile.
 * **`gba_flip_settle()`** waits until the page is off the screen. Anything that writes to a page, or takes
   `gba_vbl_hook`, must call it first. `plat_draw_begin` (game.c, before `scene_draw`) does it for normal drawing. The
   first-draw paths in canvas, stage, room, hold, viewhold and r3d do it too, and so do loading cards and the nap.
-* **`gba_flip_race(rows)`.** A 3D view drawn small starts sooner: once the beam has passed its rows on the last
-  refresh, they are free. The enlarging and the HUD still wait for the flip.
+* **`gba_flip_race(rows)`.** The next 3D view goes into the page that is still on screen. On its last refresh the beam does not
+  come back to a row it has passed, so those rows are free up to 2.9 ms before the VBlank. Since December 29 the rays that end
+  above a panel of the fight display go first (`race_rays`, `r3d.c`). The other rays and the HUD wait for the flip. (Before, only
+  views drawn small could start early, and no view is drawn small any more.) `--check-tears` watches it.
 * **Less work in a fight.** The live view culls its billboards in slot order (`combat_bb_collect`). The raycaster
   sorts what is left by depth, so the nearest-first sort was done for nothing. More than 118 still take the old path.
 * **Sharper choice of detail.** The governor guessed that full detail costs twice high when it had not seen it. In
@@ -3928,6 +3940,7 @@ There are two levels (`r3d_quality.h`):
 
 **It is 1 to 1.5 fps slower on average**, for a picture with up to four times the pixels. The game itself keeps its 30 ticks a second.
 The slowest are the Sewers in third person (21.2 walking, 21.9 fighting) and in first person (22.7 walking). Not measured on real hardware.
+(The next day's work brought them to 26 to 29: "Faster Sewers" below.)
 
 * **Pixel loops (`r3d_px.s`).** Both levels have the same set of loops at the same place in the IWRAM 3D group. The sharp set is linked
   there. The full set sits in the ROM and is copied over it when the level changes (`use_kernel`, `r3d.c`). The linker checks the size.
@@ -3937,6 +3950,7 @@ The slowest are the Sewers in third person (21.2 walking, 21.9 fighting) and in 
 * **Slivers.** A strip of floor or ceiling under three rows that goes on at the same height in the next cell is not drawn on its own.
 * **Behind the fight display.** The view leaves out what the face, health and ammo panels hide (`DoomoView3D.cover`,
   `combat_hud_cover`). For that the three panels stand on the bottom edge of the GBA screen, 2 to 4 pixels lower than before.
+  (Since December 29 they stand on the very last row and on the view's four-pixel columns: "Faster Sewers" below.)
   **If you move or reshape a fight panel, run `make -C gba test-hud-cover`**: it paints the hidden pixels in a colour nothing uses
   and fails when one shows.
 * **Gone:** the enlargers (`r3d_up2` and the others), the 160x108 level, the still-picture path that redrew single columns, and
@@ -3949,6 +3963,80 @@ Checks: `test-r3d-flat` and `test-r3d-faces` run the shipped loops of both level
 `test-r3d-flat` measures the distance from the exact perspective. The harness fails any 3D view that is not 240x160.
 
 Memory: 6,544 bytes of EWRAM free. Main stack 6,228 bytes (the limit is 6,144). The 3D group has 724 bytes left.
+
+### Faster Sewers (2026-12-29)
+
+The owner asked for faster Sewers. **The picture is the one of December 28: 240x160, nothing enlarged, no detail taken out.**
+Everything here is measured in libmgba. Not measured on a real GBA.
+
+| mean drawn fps | before | now | views under 29 fps |
+|---|---|---|---|
+| 24 walking views (`test-3d-census`) | 27.3 | **29.2** | 16 -> 7 |
+| 24 fighting views (`test-3d-fighting`) | 27.8 | **29.5** | 14 -> 4 |
+| a player's four routes (`test-breach-player`) | 27.7 | **29.3** | 4 -> 0 |
+| the autopilot's real fights, 21 (`breach_*.txt`) | 19.7 | **22.3** | |
+
+| Sugar Rush Sewers | before | now |
+|---|---|---|
+| walking, third person | 21.1 fps, 43.3 ms | **26.3 fps, 36.8 ms** |
+| walking, first person | 22.9 fps, 41.2 ms | **29.1 fps, 33.5 ms** |
+| fighting, third person | 21.9 fps, 41.7 ms | **28.2 fps, 34.3 ms** |
+| fighting, first person | 25.6 fps, 35.1 ms | **28.8 fps, 30.8 ms** |
+| autopilot, start room | 15.6 fps, 54.4 ms | **17.9 fps, 47.9 ms** |
+| autopilot, middle | 16.8 fps, 52.3 ms | **19.5 fps, 46.9 ms** |
+| autopilot, late | 23.4 fps, 38.3 ms | **25.3 fps, 34.6 ms** |
+
+The autopilot stands in the thick of it. Its own path search is in its numbers (about 6 ms a picture), and a player does not pay it.
+
+What changed in the 3D view:
+
+* **Characters go a whole ray at a time (`r3d_sprite_rays`, `r3d_px.s`).** A sharp ray holds two image columns. They used to be drawn
+  one after the other, each with its own depth check. A baked table (`sprite_spans.py`) says where each image column starts and
+  ends, so the empty rows above and below a character cost nothing. See-through sprites (the candy wand's bubbles) go the same way:
+  the left column fills the even rows, the right one the odd rows.
+* **Doors, lifts and tunnels** are in the fast ray walk now (`r3d_loops.s`). The C `boundary()` is gone. The loop over the rays is ARM too.
+* **A ray ends at the fight panel in its way.** Nothing is worked out behind the panels.
+* **Holes (first person only).** The two nearest demons of the last picture say which rows they are going to cover. Walls and floors
+  leave those rows out, and the demon is painted over them as before (`R3DClip`, `r3d_int.h`).
+* **Rays above the panels start before the page changes** (`gba_flip_race`: see "The page handed to the VBlank interrupt").
+
+What changed around it:
+
+* **The panels stay in the page** (section 4b, "Panels that stay"). A hit costs 9 ms on the display instead of 13.
+* **The sound-effect mixer is ARM (`mix.s`)** and mixes two samples in one word. It takes half the time: 1.0 ms a picture less in a crowded
+  fight.
+* **The start card draws the hero's faces and poses ahead.** A level's first steps were its slowest: one frame took over 80 ms. Now
+  the worst is 54 ms. Gate: `test-hero-ahead`.
+* **Pickups and props share one clock** (`actor.c`). The tick visits only the ones whose picture changes. The pickup scan rests until
+  the player has come as far as the nearest one.
+* **A page change can no longer slip into the first scanline.** The music's interrupt could land between the check and the write. Then
+  one refresh showed the picture a pixel low.
+
+The picture was checked on 10,148 recorded frames of every level and both views. Three changes show. With holes, 114 frames differ in one
+or two dots, where a floor that a demon splits starts its texture again. Where rays end at a panel, 50 frames differ in up to 72 dots
+in the one or two rows at the panel's edge, where a seam in the floor is now in the right place. The three panels moved by 1 to 3
+pixels: they stand on the screen's last row and on the view's four-pixel columns. Everything else is the same picture, dot for
+dot, also in 5,614 frames of the autopilot's fights.
+
+**If you change one of these, run its check:**
+
+| what | check |
+|---|---|
+| the 3D loops (`r3d*.s`, `r3d*.c`) | `test-r3d-flat`, `test-r3d-faces`, `test-hud-cover`, `test-3d-census`, `test-3d-fighting` |
+| a fight panel or `panel.c` | `test-hud-cover` (it also compares every panel left in the page with the shown one) |
+| the page flip | `test-3d-census`, `test-3d-fighting` (`--check-tears`) |
+| the mixer | `test-breach2` (`--check-mix`) |
+| the hero's poses or faces | `test-hero-ahead` |
+
+Memory: 4,020 bytes of EWRAM free. **Main stack 6,184 bytes: only 40 above the limit**, so new resident IWRAM code has to make room first.
+The 3D group has 44 bytes left.
+
+Tried and dropped, so nobody has to try again: rays worked out from their neighbours, floors in 16-row blocks, one wall sample for four
+pixels, the panels or the hero as hardware sprites, sprites copied row by row, swapping code in by DMA every frame, holes in third person,
+floor tables kept between pictures. They cost picture, did not fit, or gained nothing.
+
+What is left in a crowded room (61 ms a picture with the autopilot): about 15 ms of pixels, 11 ms of ray walk, 6 ms of the autopilot's path
+search, 5 ms of the game tick and 5 ms of choosing and placing sprites.
 
 ### Combat detail (SP8; G7's "3D: Faster / Better")
 
@@ -4721,7 +4809,9 @@ per image, the native reference changed the same way) is the way there.
   sample's own rate; the oldest voice is stolen when all are busy. DMA 1
   streams a 2 x 176-byte ring into FIFO A and is restarted at its start
   every other vblank; each VBlank IRQ mixes the half that just finished
-  (`irq.iwram.c`).
+  (`irq.iwram.c`). The loop is ARM (`mix.s`, December 29): it adds two
+  samples in one word, four at a time, and tests for clipping once per
+  four. `--check-mix` compares every byte with a plain mixer.
 * `SOUNDCNT`: PSG and DirectSound at full volume on both sides, bias
   0x200.
 
@@ -4869,6 +4959,13 @@ gba/build/harness ROM.gba [--script FILE] [--shots DIR] [--save FILE]
   cycles (wait states, halts) to its function (needs `--nm` with
   `arm-none-eabi-nm -n` output); with FUNC it also lists that function's
   hottest addresses.
+* Checks for a whole run. Each one fails the run when it finds something wrong:
+  * `--check-tears`: a picture that changes while it is on screen.
+  * `--require-vblank-flips`: a hashed frame whose page change was outside the VBlank.
+  * `--check-cover` (needs `--nm`): a pixel that the 3D view left out and nothing covered.
+  * `--check-panels` (needs `--nm`): a panel left in the page that is not the shown one.
+  * `--check-mix` (needs `--nm`): a byte of mixed sound that a plain mixer would not give. It also fails when fewer than 100
+    refreshes had sound.
 * Fails (exit 1) on mGBA fatal/illegal-instruction errors, a hang (no
   logic tick for 20 s of emulated time; 60 s at boot), failed
   expectations, and with `--fail-on-stub` on `STUB:` log lines.

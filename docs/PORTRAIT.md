@@ -200,7 +200,11 @@ Where the slices run (X1, P-D1 of the speed audit):
   the slices already run plus this one stay inside the vblank the frame
   needs anyway (a 22 ms frame up to 33.4 ms, a 40 ms one up to 50.2 ms less
   3.6 ms), or when the job has waited 4 ticks (15 for a slice over ~5 ms;
-  one forced slice a tick at most).
+  one forced slice a tick at most). Since December 29, 2026 a class that was never
+  timed counts at its usual cost (it was 18 ms), and one cheap slice does not
+  make the next look free: a bald head says nothing about a head of hair. A
+  frame that ends just after its second VBlank still shows in that blank, so
+  it is not late and gets no slice.
 - **In the idle time after a frame**: `portrait_idle_next()` names the class
   of the next slice (starting a queued prefetch if the slot is free) and
   `portrait_idle_run()` runs it. The GBA calls them in `video_flip` while
@@ -227,6 +231,11 @@ Where the slices run (X1, P-D1 of the speed audit):
   at the first 0. The dialogue asks for the speaker's talking face and the
   next line's faces, the title for each figure's next expression and the
   next pair.
+- **Before a fight (GBA, December 29, 2026)**: while a level's start card is up, idle time draws the hero's angry,
+  happy and neutral faces, the eight poses with the weapon in hand, and the blink or the effect frames. The card asks
+  every tick, and the request lasts one tick, so nothing more is drawn for it once the card is gone. The dodge
+  roll is not in the list, and a hero with an aura goes without the shocked face (no room). Gate: `make -C gba
+  test-hero-ahead`.
 - **Chibis**: while a portrait / figure job is half way through the canvas,
   `bodyspr_image` shows a facing the body has instead of a render that would
   restart the job; on every overworld map a new facing is a body job behind

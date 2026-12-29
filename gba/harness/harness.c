@@ -1729,7 +1729,8 @@ int main(int argc, char **argv)
         fprintf(stderr, "usage: harness ROM.gba [--script F] [--shots DIR] "
                 "[--save F] [--record-rgb F] [--frames N] [--scale S] [--fail-on-stub] [--quiet] "
                 "[--no-fps-gates] [--sync-keys --nm FILE] [--require-3d-floor --nm FILE] "
-                "[--require-vblank-flips] [--check-cover --nm FILE] [--check-panels --nm FILE] [--check-tears]\n");
+                "[--require-vblank-flips] [--check-cover --nm FILE] [--check-panels --nm FILE] [--check-tears] "
+                "[--check-mix --nm FILE]\n");
         return 2;
     }
     if (sync_keys && !key_latch_addr) {

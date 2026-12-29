@@ -1,5 +1,7 @@
 # BOREagotchi roadmap (what's left)
 
+**December 29 — Faster Sewers on the GBA.** The Sewers now draw 26 to 29 fps where they drew 21 to 26, with the same 240x160 picture. Every fight level gained: walking views average 29.2 fps (27.3 before), fighting views 29.5 (27.8), a player's routes 29.3 (27.7), and the autopilot's crowded fights 22.3 (19.7). The sound mixer takes half the time, and the first steps of a level no longer stutter. Still short: crowded rooms stay under 30 (18 to 25 in the Sewers with the autopilot), and 11 of the 48 measured views are between 26 and 29. Not measured on a real GBA. [What changed](docs/GBA.md#faster-sewers-2026-12-29)
+
 **December 28 — Sharp GBA fights.** The 3D fighting view is now painted at the screen's full 240x160 at all times. Before, it was mostly drawn at 120x80 or 160x108 and blown up. The wall and floor loops are new and faster, and the time saved went into the picture. It costs 1 to 1.5 fps on average: walking views 27.3 fps, fighting views 27.8, a player's routes 27.8. Still short: the Sewers draw 21 to 26 fps. Not measured on a real GBA. [What changed](docs/GBA.md#sharp-fights-2026-12-28)
 
 **December 27 — Faster GBA fights.** In two rounds the fighting views rose from 27.6 to 29.4 fps, the walking views from 27.2 to 28.7 and the heaviest real fights from 18.5 to 22.0, with the same 3D pictures. Still short: a few player views draw 26 to 28 fps, and crowded fights stay lower. Not measured on a real GBA.
