@@ -302,6 +302,8 @@ targets, walker) is already a stable insertion sort.
   `irq.iwram.c`, `audio_int.h`, `mix.s` (new: the sound mixer), `r3d*`, `harness.c` (`--check-panels`, `--check-tears`, `--check-mix`),
   `Makefile`, both CI workflows. GBA EWRAM: 4,020 bytes free. Main stack: 6,184 bytes
   (40 above the limit). PS1: about 74,820 bytes left.
-* 2026-12-29 (Claude, STORY_SPINE_PLAN.md step SP1, in work): shared files: `core/data/story/ch1` to `ch4`, `epi` and
+* 2026-12-29 (Claude, STORY_SPINE_PLAN.md steps SP1 and SP2, done): shared files: `core/data/story/ch1` to `ch4`, `epi` and
   `side_b/q_tock.dsc` (words only: no op, branch, flag or save record changes), `core/gen/text_data.c` and its headers
   (regenerate, never hand-merge), one comment in `cutstage.c`. No code and no memory change on any port.
+  New with SP2: `core/data/story/ledger.txt` and `core/tools/story_ledger.py`. If you reword or move a story line and
+  `story-check` names the ledger, change the quote there too. A new person with ten or more lines needs an entry.

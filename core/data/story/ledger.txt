@@ -1,0 +1,172 @@
+# core/data/story/ledger.txt - what the main story pays off, and where it was planted.
+#
+# The rule (docs/design/story/STORY_SPINE_PLAN.md section 9): a joke may come out of nowhere, a plot point may not.
+# A big surprise needs two earlier plants. A person who matters is heard of, or leaves a mark, before they arrive.
+# `make -C core story-check` reads this file next to the real scripts (core/tools/story_ledger.py) and fails when a
+# line named here is gone, comes too late, or can be missed. Changing a line named here is fine: change it here too.
+# `python3 core/tools/story_ledger.py --list` prints it all as a table.
+#
+#   order PACK...                         the main story, in the order it is played
+#   party PACK                            up to here a new face needs no set-up: everybody is new
+#   payoff NAME "what it is"              needs 2 plants
+#   person WHO "who they are"             needs 1 plant before their first line; WHO as in `say WHO`
+#     plant PACK SCRIPT "words"           a line nobody can miss (the tool works out whether that is true)
+#     maybe PACK SCRIPT "words"           a plant that can be missed: checked, not counted. SCRIPT may be `string`
+#     pays  PACK SCRIPT "words"           the payoff; or `pays file PATH "words"` for one outside this story.
+#                                         In a person: the caption they first "speak" in
+#     need N "reason"                     another number of plants, and why
+#     news "reason"                       person only: nobody announces them, and why that is right
+# Words are quoted as the player reads them: no {..} codes, no line breaks.
+
+order p0 ep11 ep12 ep13 ep14 ep15 ep16 int1
+order ep21 ep22 ep23 d1 ep24 ep25 ep26 f1 ep27
+order ep31 ep33 ep34 ep36 int3
+order ep41 ep42 ep43 ep44 ep45 ep46 ep47 epi
+party ep15
+
+# ---- the thread: you came to be counted ----------------------------------------------------------------------
+
+payoff suitcase "The suitcase opens"
+  plant ep11 e11_mayor       "A suitcase! Unpack it when it feels like home."
+  plant ep12 e12_cottage     "Your suitcase goes by the door."
+  plant ep23 e23_night3      "It dusted your suitcase."
+  plant int3 si3_home        "The suitcase is still by the door."
+  pays  epi  se2_suitcase    "You open the suitcase."
+
+payoff sign "Your name on the town sign, in Pip's pencil"
+  maybe ep11 e11_sign        "+ @P (new!) -Pip"
+  plant ep13 e13_pip_return  "New mission: get on the sign! You're in pencil."
+  plant ep15 e15_nana        "The Mayor's looking for paint."
+  pays  epi  se_mayor        "I went to paint your name on the sign."
+
+payoff saying_the_name "The name you shouted belongs to somebody"
+  maybe ep25 e25_steamy      "That's a real person. Over there."
+  plant ep25 bv_bottle       "a stub of chalk. A tally mark."
+  plant ep25 bv_bottle       "That was a PERSON."
+  pays  ep41 s41_tally_name  "someone shouted my name over the Wall."
+
+# ---- the Mayor, his friend and his cloud ---------------------------------------------------------------------
+
+payoff the_cloud "Lord Vapula is the little cloud the Mayor lost"
+  maybe ch1  c1_grave        "FLUFFY THE CLOUD. DRIFTED."
+  plant ep15 e15_party       "To new friends! To fluffy--"
+  plant ep33 s33_grave       "FLUFFY THE CLOUD. DRIFTED."
+  plant int3 si3_mayor       "I had a cloud once."
+  pays  ep46 b_summit        "MAYOR: ...Hi, Fluffy."
+
+payoff the_hand "Hold my hand?"
+  plant ep15 e15_party       "One hand's still there, holding a soup ladle."
+  plant ep36 b_f2            "Nox reaches for him across the grass."
+  pays  ep46 b_summit        "Hold my hand?"
+
+payoff the_laugh "The voice inside the fog is the Mayor's"
+  plant ep11 e11_mayor       "Faces AT a fence. Hee. Hee."
+  plant ep14 e14_hattie      "He said: 'Hee. Hee.'"
+  pays  ep36 s37_fog         "It is the Mayor's voice."
+
+payoff the_crown "The crowned cloud on the shop's wall is Lord Vapula"
+  plant ep15 e15_lulla       "Every one has a purple cloud in it, wearing a crown."
+  plant ep21 e21_ribbon      "In the window, framed: a crowned purple cloud."
+  plant ep22 e22_drawings    "A crowned purple cloud in every picture."
+  pays  ep26 e26_rivet       "That's Lord Vapula. He's real."
+
+# ---- the pet -------------------------------------------------------------------------------------------------
+
+payoff the_horns "The pet changes, and runs"
+  plant int1 i1_night        "@E grew two tiny horn nubs."
+  plant ep21 e21_mornings    "@E's nubs are a bit longer."
+  plant ep23 e23_night2      "In its sleep, @E's nub grows a little."
+  pays  ep36 s37_fog         "@E has two little horns now."
+
+# ---- the Wall and what is behind it --------------------------------------------------------------------------
+
+payoff the_gate_breaks "Grumbleguts comes through the gate"
+  plant ep16 e16_fog         "That's a tummy. A BIG one."
+  plant ep26 e26_rivet       "Back in Hellvile I welded gates. One gate."
+  pays  ep27 bv_gate         "They shut my little door. Gatekeeper. The gate."
+
+payoff the_thumps "Three, then one: a brother and a sister"
+  maybe ch1  string          "THUMP. THUMP. THUMP."
+  plant ep16 e16_thump       "THUMP. THUMP. THUMP. THUMP. It's coming from the Wall."
+  plant ep42 s42_thumpkin    "That's for my sister. She's on the other side."
+  pays  ep46 s46_mascotty    "She thumps back. Once."
+
+payoff the_fountain "The fountain was a gift, and it ran both ways"
+  plant f1   bv_f1           "Someone laughs here, it bubbles up over THERE."
+  need 1 "one whole flashback is about nothing else"
+  pays  ep34 s34_fountain    "That's Mum's mark."
+
+payoff the_plate "The daughter who ran comes home"
+  plant ep26 e26_rivet       "I was ten."
+  plant ep34 s34_fountain    "That's Mum's mark."
+  pays  ep43 s43_anvil       "They hug like two vices closing."
+
+payoff page_412 "Everybody tears a page out of the contract"
+  plant ep42 s42_yard        "It's on page 412!"
+  need 1 "a comic payoff. New Game+ and the show's Season 4 build on it, and there the torn page is the plant"
+  pays  ep45 s45_pump        "Everyone in the room tears out one page."
+
+payoff the_night_shift "The people you helped hold the gate for you"
+  plant ep41 s41_tally_name  "Except the night shift. It has great dental."
+  plant ep43 s43_done        "The night shift comes up at dawn. They'll hold the gate for you."
+  pays  ep45 s45_grumble     "Anvil and the night shift hold the gate up."
+
+payoff burnt_cookies "Charlotte burnt them on purpose"
+  plant p0   p0_egg          "burnt cookies, from Charlotte."
+  plant ep44 s44_penpals     "A housewarming gift from Charlotte"
+  pays  ep47 s47_cook        "Burnt. On PURPOSE."
+
+payoff two_dents "The print in the next game, Hoof"
+  plant ep47 s47_open        "two big dents, side by side. Older than the Wall."
+  need 1 "the second plant is the last shot of the show's Season 3"
+  pays  file sequel/slice/README.md "watch both toes against the cord"
+
+# ---- small ones that open a scene ----------------------------------------------------------------------------
+
+payoff odd_duck "The duck that screams"
+  plant ep14 e14_steamy      "The strange duck squeaks all by itself."
+  plant ep23 e23_night3      "The odd one squeaked ALL night."
+  pays  ep24 e24_scream      "And this one's--"
+
+payoff thermometer "Dr. Bloom's decorative thermometer goes off"
+  plant ep15 e15_party       "A thermometer. Decorative. Mostly decorative."
+  need 1 "a small thing: one gift, one alarm"
+  pays  ep21 e21_vex         "thermometer texted me. It says GRAPE."
+
+# ---- the people who arrive after the party -------------------------------------------------------------------
+
+person rivet "The welder from over there"
+  plant ep15 e15_party       "NOTE ON A WELDED COAT HOOK: don't make it weird. -R"
+
+person vex "The fox with the new shop"
+  news "a shop opens overnight: Vex is the news, ribbon and all. (The sign COMING SOON! by the Wall can be missed.)"
+
+person haze "The clerk who hates the smoke"
+  news "arrives with the shop. Going home to the pumps in Ep 4.2 is what needed a reason, and Haze gives it there"
+
+person vapula "The crowned cloud"
+  plant ep21 e21_ribbon      "In the window, framed: a crowned purple cloud."
+  plant ep26 e26_rivet       "That's Lord Vapula. He's real."
+  pays  ep27 bv_gate         "VAPULA: They shut my little door."
+
+person grumble "The gatekeeper"
+  plant ep16 e16_fog         "That's a tummy. A BIG one."
+  plant ep27 bv_gate         "GRUMBLEGUTS: (mouth full)"
+
+person id_wisp "The lost one who tidies your house at night"
+  plant ep23 e23_night3      "It moved the rug too."
+
+person tallyworn "The one who counts the days"
+  plant ep25 bv_bottle       "a stub of chalk. A tally mark."
+
+person nox "Mother Nox, who has soup on"
+  plant ep15 e15_party       "One hand's still there, holding a soup ladle."
+  plant ep36 b_f2            "Nox reaches for him across the grass."
+  plant ep42 s42_done        "opens for Mother Nox."
+
+person anvil "Rivet's mum"
+  plant f1   bv_f1           "ANVIL: Two faces, laughing."
+  plant ep34 s34_fountain    "Mum built it to SHARE."
+
+person smog "Lady Smog, the first one the cloud took"
+  plant ep36 b_f2            "Lady Smog breathes it in."

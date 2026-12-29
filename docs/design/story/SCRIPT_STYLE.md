@@ -585,6 +585,12 @@ come from these (J3).
   PACK...` and put the table in the commit message.
 * **M8. Review from the reading script**: `python3 core/tools/story_read.py
   PACK` prints the pack as a reader meets it. Read it aloud once.
+* **M9. Plant it before you pay it off.** A joke may come out of nowhere, a
+  plot point may not: two earlier plants for a big surprise, one for a
+  person who matters. They are listed in `core/data/story/ledger.txt`, and
+  `python3 core/tools/story_ledger.py` (part of `story-check`) fails when a
+  plant is cut, comes too late or can be missed. When you reword a line that
+  the ledger quotes, change the quote too.
 
 ---------------------------------------------------------------------------
 

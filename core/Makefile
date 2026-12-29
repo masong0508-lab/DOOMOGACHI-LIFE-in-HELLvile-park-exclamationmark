@@ -250,6 +250,9 @@ story-check:
 	@# --- CL6 (clarity C7 + C16): every objective names where, fits the pill; one name per place ---
 	@$(PYTHON) $(CORE)/tools/story_wayfind.py
 	@$(PYTHON) $(CORE)/tools/story_wayfind.py --selftest
+	@# --- SP2 (STORY_SPINE_PLAN.md): every payoff has its plants, nobody important arrives unannounced ---
+	@$(PYTHON) $(CORE)/tools/story_ledger.py
+	@$(PYTHON) $(CORE)/tools/story_ledger.py --selftest
 	@$(PYTHON) $(CORE)/tools/textpack.py --sizes
 	@# --- E5: the PG-21 register lint (nothing adult near a kid) and its seeded bad tree ---
 	@$(PYTHON) $(CORE)/tools/story_register.py

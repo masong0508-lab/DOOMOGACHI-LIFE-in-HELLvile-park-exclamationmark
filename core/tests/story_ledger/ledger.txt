@@ -1,0 +1,48 @@
+# core/tests/story_ledger/ledger.txt - the seeded ledger (see story.dsc). "#! L3" on a line: this entry must raise
+# exactly that finding. Entries without a mark must raise none. The tree also holds one unannounced person (rivet: L5).
+order ep11 ep12 ep13
+party ep11
+
+# good: two plants on every way, a "maybe later" does not count as a way
+payoff suitcase "The suitcase opens"
+  plant ep11 a_one   "A suitcase stands by the door."
+  plant ep12 b_two   "The suitcase has not moved."
+  pays  ep13 c_three "You open the suitcase."
+
+# good: one plant is enough when the entry says why; an end before the script's beat is no way out
+payoff the_name "The name"
+  plant ep12 b_two   "A name: PLODDY."
+  maybe ep11 a_one   "It says: SOUP."
+  need 1 "a small one"
+  pays  ep13 c_three "My name is Ploddy's friend."
+
+# good: announced before the first line
+person tallyworn "The friend"
+  plant ep12 b_two   "A name: PLODDY."
+
+# good: the news needs no plant
+person vex "The shop"
+  news "the shop is the news"
+
+payoff gone_line "A plant whose words are gone, so one is left"
+  plant ep11 a_one   "A trunk stands by the door."          #! L1
+  plant ep12 b_two   "The suitcase has not moved."          #! L3
+  pays  ep13 c_three "You open the suitcase."
+
+payoff gone_payoff "A payoff that is not in the story"
+  plant ep11 a_one   "A bell rings."
+  plant ep11 a_one   "It is a very small bell."
+  pays  ep13 c_three "The bell explodes."                   #! L1
+
+payoff too_late "A plant in the same episode as its payoff"
+  plant ep11 a_one   "A bell rings. Nobody looks up."
+  plant ep13 c_three "And soup."                            #! L2 L3
+  pays  ep13 c_three "A bell!"
+
+payoff in_a_branch "A plant behind a choice, and one behind asking again"
+  plant ep11 a_one       "It says: SOUP."                   #! L3
+  plant ep11 a_one_again "The bell is still there."         #! L3 L3
+  pays  ep13 c_three     "And soup."
+
+person nana "Speaks before the plant that announces her"
+  plant ep13 c_three "And soup."                            #! L4 L3

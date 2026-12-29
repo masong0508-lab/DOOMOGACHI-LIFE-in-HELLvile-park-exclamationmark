@@ -245,7 +245,8 @@ in [`story_final.md`](story_final.md), the series overview and the show's canon 
 
 ## 8. Set-ups to add
 
-The show keeps a list of what is planted and where it pays. The game needs the same list. These are the payoffs
+The show keeps a list of what is planted and where it pays. The game has the same list since SP2:
+`core/data/story/ledger.txt`, checked by `make -C core story-check` (18 payoffs, 10 people). These are the payoffs
 that had no plant in the game's main story before SP1.
 
 | Payoff | Plant to add (joint) | The show plants it in |
@@ -288,7 +289,7 @@ season's first episode.
 | Step | What | Touches | Checks | Size |
 |---|---|---|---|---|
 | SP1, **done** | The 23 joints, 15 goals, 3 dates and the new plants | `core/data/story/*.dsc`, text only | `story-check`, core tests, GBA `story`, `home`, `game`; PS1 RAM; goals still fit two lines | one session |
-| SP2 | The ledger as a file, and a check that fails when a payoff has no plant | `core/data/story`, `core/tools` | core tests | half a session |
+| SP2, **done** | The ledger as a file, and a check that fails when a payoff has no plant | `core/data/story`, `core/tools` | core tests | half a session |
 | SP3 | "Last time" on Continue, episode cards, the "because" line | `core/src/story*.c`, all ports | every port's build, fps, PS1 RAM | one or two sessions |
 | SP4 | Thread missions first | side mission offers | core tests, a full playthrough | one session |
 | SP5 | The chain of section 6 in the series overview; F1 and F2 in the pilot's script | `docs/show` | the pilot's own checks | one session |
