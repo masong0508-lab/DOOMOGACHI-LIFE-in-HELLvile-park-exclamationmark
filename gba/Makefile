@@ -1327,18 +1327,20 @@ test-3d-census: harness
 	@mkdir -p $(SHOTS)/3d_census
 	$(NM_SYMS)
 	@$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/3d_census.txt \
-	    --nm $(BUILD)/doomogachi.nm --shots $(SHOTS)/3d_census --worklog --require-3d-floor --quiet > $(GBA3D_CENSUS_LOG) 2>&1 || { tail -n 65 $(GBA3D_CENSUS_LOG); exit 1; }
+	    --nm $(BUILD)/doomogachi.nm --shots $(SHOTS)/3d_census --worklog --require-3d-floor --check-tears --quiet > $(GBA3D_CENSUS_LOG) 2>&1 || { tail -n 65 $(GBA3D_CENSUS_LOG); exit 1; }
 	@$(PYTHON) $(ROOT)/tools/gba3d_census.py $(GBA3D_CENSUS_LOG) --csv $(BUILD)/gba3d_census.csv --require-worklog
 	@grep '^harness: render tiers census ' $(GBA3D_CENSUS_LOG)
 	@grep '^harness: full-screen 3D views all 240x160' $(GBA3D_CENSUS_LOG)
+	@grep '^harness: torn pictures' $(GBA3D_CENSUS_LOG)
 
 .PHONY: test-3d-fighting
 test-3d-fighting: harness
 	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0
 	$(NM_SYMS)
 	@$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/3d_fighting.txt \
-	    --nm $(BUILD)/doomogachi.nm --require-3d-floor --quiet > $(BUILD)/gba3d_fighting.log 2>&1 || { tail -n 30 $(BUILD)/gba3d_fighting.log; exit 1; }
+	    --nm $(BUILD)/doomogachi.nm --require-3d-floor --check-tears --quiet > $(BUILD)/gba3d_fighting.log 2>&1 || { tail -n 30 $(BUILD)/gba3d_fighting.log; exit 1; }
 	@grep '^harness: fps fighting ' $(BUILD)/gba3d_fighting.log
+	@grep '^harness: torn pictures' $(BUILD)/gba3d_fighting.log
 
 # The pixels the fight view leaves out under the display's panels: painted in
 # an unused colour, none may ever show (both cameras, every Breach and arena).

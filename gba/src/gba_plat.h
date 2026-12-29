@@ -93,6 +93,7 @@ void video_load_palette(void);
 void video_flip(void);                   /* wait for vblank pacing + flip */
 void gba_flip_settle(void);              /* the page handed to the VBlank IRQ is on screen: before the first drawing */
 void gba_flip_race(int rows);            /* ... or only its top `rows` rows are free to draw into */
+int  gba_flip_pending(void);             /* 1 while it still waits for its VBlank */
 
 /* ---- the arena (bigbuf.c; G0, task #77) --------------------------------- */
 /* ONE EWRAM block holds, in turn or side by side, what used to be three:

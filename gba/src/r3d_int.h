@@ -286,6 +286,7 @@ typedef struct RayStart {
     R3DSector sec;
     int32_t sky;
     uint16_t *bins;        /* out: the farthest wall that closes each eight rays (r3d_bounds.h r3d_wall_bounds), from 0 */
+    int race;              /* the page is still on screen: see r3d_columns */
 } RayStart;
 
 void r3d_columns(const RayStart *start) IWRAM_CALL;

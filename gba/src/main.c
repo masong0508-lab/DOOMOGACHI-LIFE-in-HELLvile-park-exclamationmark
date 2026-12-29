@@ -357,9 +357,18 @@ void gba_flip_settle(void)
 #endif
 }
 
-/* The caller is about to write rows [0, rows) of the page that is still on screen (r3d.c: a view that ends above
- * the bottom edge). On the last refresh before its flip the beam does not come back to a row it has
- * passed: from scanline `rows` on they are free, up to 5.9 ms before the VBlank for 80 rows. Anything below them
+int gba_flip_pending(void)
+{
+#ifdef FLIP_BY_IRQ
+    return flip_waits;
+#else
+    return 0;
+#endif
+}
+
+/* The caller is about to write rows [0, rows) of the page that is still on screen (r3d.iwram.c: rays that end above a
+ * panel of the fight display). On the last refresh before its flip the beam does not come back to a row it has
+ * passed: from scanline `rows` on they are free, up to 2.9 ms before the VBlank for 120 rows. Anything below them
  * needs gba_flip_settle() first. */
 void gba_flip_race(int rows)
 {
@@ -368,7 +377,7 @@ void gba_flip_race(int rows)
     if (!flip_waits) return;
     if (rows >= SCREEN_H) { gba_flip_settle(); return; }
     c0 = gba_cycles();
-    gba_pslice_idle(handed.due, SCREEN_H - rows);
+    if (!flip_raced) gba_pslice_idle(handed.due, SCREEN_H - rows);
     while (flip_waits) {
         uint32_t vc;
         if ((int32_t)(handed.due - gba_vblanks) > 1) { vblank_intr_wait(); continue; }

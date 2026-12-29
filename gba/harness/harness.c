@@ -13,6 +13,8 @@
  *                                    at sync-on tick boundaries for parity)
  *                     [--require-vblank-flips] (vhash-seq rejects frames
  *                                               published during scanout)
+ *                     [--check-tears] (fails when a picture changes while it
+ *                                      is on screen; see tear_frame)
  *
  * Runs the ROM in mGBA (no BIOS needed: HLE), feeds scripted input, prints
  * the ROM's mGBA debug log (plat_log) to stdout and writes PNG screenshots.
@@ -154,11 +156,40 @@ static int vhash_shots;
 static FILE *record_rgb;
 static uint32_t record_frames;
 static int record_paused;            /* script "record off" / "record on" */
+/* --check-tears: the ROM draws into the page that is still on screen, above the beam (main.c gba_flip_race). Every
+ * picture stays for two refreshes or more. One that lasts a single refresh was changed while it was shown if its last
+ * rows are still those of the picture before it (drawn over too early), or if it is made of nothing but pixels of the
+ * picture before it and of the one after it (pages changed too late). A fade has colours of its own everywhere. */
+static int check_tears;
+static uint32_t tear_pictures, tear_bad;
+static color_t tear_page[3][SCR_W * SCR_H];
+static uint32_t ticks(void);
+static void tear_frame(const color_t *buffer, size_t stride)
+{
+    enum { LAST = SCR_W * (SCR_H - 16) };
+    static int now, before = -1, run, spare = 2;
+    int y, i, torn = run == 1 && before >= 0 && ticks();
+    color_t *next = tear_page[spare];
+    for (y = 0; y < SCR_H; y++) memcpy(next + y * SCR_W, buffer + (size_t)y * stride, SCR_W * sizeof(*next));
+    if (tear_pictures && !memcmp(next, tear_page[now], sizeof(tear_page[0]))) { run++; return; }
+    if (torn && memcmp(tear_page[now] + LAST, tear_page[before] + LAST, (SCR_W * SCR_H - LAST) * sizeof(*next)))
+        for (i = 0; i < SCR_W * SCR_H && torn; i++)
+            torn = tear_page[now][i] == tear_page[before][i] || tear_page[now][i] == next[i];
+    if (torn && tear_bad++ < 12) fprintf(stderr, "harness: tick %u: a torn picture\n", (unsigned)ticks());
+    tear_pictures++;
+    i = before < 0 ? 1 : before;
+    before = now;
+    now = spare;
+    spare = i;
+    run = 1;
+}
+
 static void record_frame(struct mAVStream *stream, const color_t *buffer, size_t stride)
 {
     uint8_t rgb[SCR_W * 3];
     int x, y;
     (void)stream;
+    if (check_tears) tear_frame(buffer, stride);
     if (!record_rgb || record_paused || failed) return;
     for (y = 0; y < SCR_H; y++) {
         for (x = 0; x < SCR_W; x++) {
@@ -1625,6 +1656,7 @@ int main(int argc, char **argv)
         else if (!strcmp(argv[i], "--require-3d-floor")) require_3d_floor = 1;
         else if (!strcmp(argv[i], "--check-cover")) check_cover = 1;
         else if (!strcmp(argv[i], "--check-panels")) check_panels = 1;
+        else if (!strcmp(argv[i], "--check-tears")) check_tears = 1;
         else if (!strcmp(argv[i], "--require-vblank-flips")) require_vblank_flips = 1;
         else if (!strcmp(argv[i], "--nm") && i + 1 < argc) load_nm(argv[++i]);
         else if (!strcmp(argv[i], "--golden") && i + 1 < argc) golden_path = argv[++i];   /* H2 */
@@ -1637,7 +1669,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "usage: harness ROM.gba [--script F] [--shots DIR] "
                 "[--save F] [--record-rgb F] [--frames N] [--scale S] [--fail-on-stub] [--quiet] "
                 "[--no-fps-gates] [--sync-keys --nm FILE] [--require-3d-floor --nm FILE] "
-                "[--require-vblank-flips] [--check-cover --nm FILE] [--check-panels --nm FILE]\n");
+                "[--require-vblank-flips] [--check-cover --nm FILE] [--check-panels --nm FILE] [--check-tears]\n");
         return 2;
     }
     if (sync_keys && !key_latch_addr) {
@@ -1681,8 +1713,8 @@ int main(int argc, char **argv)
     if (record_path) {
         record_rgb = fopen(record_path, "wb");
         if (!record_rgb) { perror(record_path); core->deinit(core); free(video); return 2; }
-        core->setAVStream(core, &record_stream);
     }
+    if (record_path || check_tears) core->setAVStream(core, &record_stream);
     vframe_base = ((struct GBA *)core->board)->video.frameCounter;
     /* the cartridge has a 128 KB FLASH (FLASH1M_V103): tell mGBA up front
      * instead of letting it guess on first use, so the save can be
@@ -1716,6 +1748,12 @@ int main(int argc, char **argv)
             failed = 1;
         } else printf("harness: panels left in the page: %u, all as shown\n", kept);
     }
+    if (check_tears) {
+        if (tear_pictures < 100 || tear_bad) {
+            fprintf(stderr, "harness: torn pictures FAIL (%u of %u)\n", tear_bad, tear_pictures);
+            failed = 1;
+        } else printf("harness: torn pictures: none of %u\n", tear_pictures);
+    }
     if (require_vblank_flips) {
         if (!checked_flips) {
             fprintf(stderr, "harness: --require-vblank-flips needs a vhash-seq window\n");
@@ -1723,8 +1761,8 @@ int main(int argc, char **argv)
         } else printf("harness: VBlank publication: %u hashed frames, scanlines %u..%u\n",
                       checked_flips, flip_line_min, flip_line_max);
     }
+    if (record_path || check_tears) core->setAVStream(core, NULL);
     if (record_rgb) {
-        core->setAVStream(core, NULL);
         if (fclose(record_rgb)) { perror(record_path); failed = 1; }
         record_rgb = NULL;
         if (!quiet) printf("harness: recorded %u RGB24 frames, 240x160, rate 16777216/280896 Hz: %s\n",

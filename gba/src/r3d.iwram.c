@@ -297,17 +297,11 @@ static ROM_COLD void frame_constants(ColState *s, const RayStart *start)
     FL.latx = f->rxpp >> 16;
     FL.laty = f->rypp >> 16;
     s->cm = FL.cm = r3d_cmrow;
-    s->col = f->dst;
-    s->c = 0;
-    s->dir = directions;
-    s->n = f->ncol;
     s->step = 2u << f->sharp;
     s->covers = f->cover;
     s->cover_shift = 1 - f->sharp;
     s->holes = f->holes;
     s->sec0 = start->sec;
-    s->cp0 = r3d_clips[0];
-    s->cpend0 = r3d_clips[1];
     s->idx0 = start->idx;
     s->sky0 = start->sky;
     s->vh = f->vh;
@@ -320,13 +314,53 @@ static ROM_COLD void frame_constants(ColState *s, const RayStart *start)
     s->bins = start->bins;
 }
 
-void r3d_columns(const RayStart *start)
+/* rays [from, to) */
+static ROM_COLD void cast_rays(ColState *s, int from, int to)
+{
+    if (from >= to) return;
+    s->c = from;
+    s->n = to;
+    s->dir = directions + from;
+    s->col = r3f.dst + (from << r3f.sharp);
+    s->cp0 = r3d_clips[from];
+    s->cpend0 = r3d_clips[from] + R3D_MAXCP;
+    r3d_rays(s);
+}
+
+/* the first row that a panel hides from ray c, down to the last one; SCREEN_H: none does */
+static inline int ray_end_row(int c)
+{
+    const uint8_t *e = r3f.cover[c >> (1 - r3f.sharp)];
+    return e[1] >= SCREEN_H && e[0] < SCREEN_H ? e[0] : SCREEN_H;
+}
+
+/* The page to draw into is on screen until the next VBlank. A ray that ends above a panel of the fight display never
+ * writes the rows that the beam reaches last. Those rays go first, from the highest panel on (the face badge, row 120),
+ * as soon as the beam is below their rows: up to 2.9 ms before the VBlank, where the view used to wait. Returns the
+ * first ray of them; *next: the one after them. */
+static ROM_COLD int race_rays(ColState *s, int *next)
+{
+    int c, first = 0, to, top = SCREEN_H;
+    for (c = 0; c < r3f.ncol; c++) if (ray_end_row(c) < top) { top = ray_end_row(c); first = c; }
+    for (c = first; c < r3f.ncol && gba_flip_pending(); c = to) {
+        top = ray_end_row(c);
+        if (top == SCREEN_H) break;
+        for (to = c + 1; to < r3f.ncol && ray_end_row(to) == top; to++) { }
+        gba_flip_race(top);
+        cast_rays(s, c, to);
+    }
+    gba_flip_settle();
+    *next = c;
+    return first;
+}
+
+ROM_COLD void r3d_columns(const RayStart *start)
 {
     R3DFrame *const f = &r3f;
     /* The state of the walk lives in fast stack RAM, one record for all
      * rays. Only the clip lists and their counts outlive this call. */
     ColState state;
-    ColState *const s = &state;
+    int first = 0, next = 0;
     r3d_mover.idx = -1;
     f->dbg_skypx = 0;
     if (start->idx < 0) {
@@ -338,8 +372,10 @@ void r3d_columns(const RayStart *start)
     if (direction_key.fx != f->fx || direction_key.fy != f->fy ||
         direction_key.proj != f->proj || direction_key.ncol != f->ncol)
         update_directions();
-    frame_constants(s, start);
-    r3d_rays(s);
+    frame_constants(&state, start);
+    if (start->race) first = race_rays(&state, &next);
+    cast_rays(&state, next, f->ncol);
+    cast_rays(&state, 0, first);
 }
 
 /* ------------------------------------------------------------------------ */

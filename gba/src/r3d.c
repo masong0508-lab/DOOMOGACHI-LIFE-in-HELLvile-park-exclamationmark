@@ -1352,7 +1352,9 @@ void plat_view3d(const DoomoView3D *v)
         hide_behind_near(&near);
     }
     near_area = 0;
-    gba_flip_race(vy + vh);                   /* the view's rows: the page may still be on screen (main.c) */
+    /* the page may still be on screen (main.c); with a display over the view the rays begin before that ends */
+    start.race = r3f.cover && start.idx >= 0 && !(gba_r3d_floor_status & 128u) && gba_flip_pending();
+    if (!start.race) gba_flip_race(vy + vh);
     if (gba_r3d_floor_status & 128u) mark_holes();
     memset(bins, 0, sizeof(bins));
     start.bins = bins;
