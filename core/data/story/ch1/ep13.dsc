@@ -3,6 +3,12 @@
 # C1_HATCH, C1_PIP, C1_BUNNY, C1_BUNNY_RETURN.
 @pack ep13 kind=episode chapter=1 minutes=20
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_C1_HATCH "You put a lamp by the egg. Something inside tapped back."
+string WHY_C1_PIP "@E hatched. And outside, a little kid is crying."
+string WHY_C1_BUNNY "A wave took Pip's bunny. Pip isn't allowed in the sea."
+string WHY_C1_RETURN "Mr. Flops was in the surf. So was a boat: ARE YOU THERE?"
+
 # the egg wobbles at a period of 6, then 3, and hatches on the downbeat
 beatscript b13_wobble
   +0 sfx SFX_EGG_CRACK

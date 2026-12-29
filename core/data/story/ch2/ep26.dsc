@@ -4,6 +4,10 @@
 # D1, ch2/d1.dsc). SF_WEAPON_BRUTAL is read all game (sec.8.2).
 @pack ep26 kind=episode chapter=2 minutes=25
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_C2_RIVET "That bottle held a person. Who knows about over there?"
+string WHY_C2_REST "Lord Vapula is real. Vex hid his crate in the cellar."
+
 # the Days Since Last Fire sign: 7, then "-" for 2 frames, then 0
 beatscript b26_sign
   +0 sfx SFX_TINK

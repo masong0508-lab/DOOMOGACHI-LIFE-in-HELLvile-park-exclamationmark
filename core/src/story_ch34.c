@@ -978,54 +978,64 @@ static int bits(int v, int n)
     return c;
 }
 
-const char *ch34_objective(void)
+unsigned ch34_goal(int *n0)
 {
-    int e, s, k;
-    ch34_auto();
-    sync_if_moved();
-    e = ep();
-    s = stage();
+    int e = ep(), s = stage(), k;
+    *n0 = 0;
     switch (e) {
-    case E31: return obj(s == 0 ? TXT_O31_WAKE : s == 1 ? TXT_O31_RUN : s == 2 ? TXT_O31_CHURCH : TXT_O31_RIVET, 0);
-    case E32: return obj(TXT_O32_BOARD, 0);
+    case E31: return s == 0 ? TXT_O31_WAKE : s == 1 ? TXT_O31_RUN : s == 2 ? TXT_O31_CHURCH : TXT_O31_RIVET;
+    case E32: return TXT_O32_BOARD;
     case E33:
         for (k = 0; k < STORY_NESTS; k++)
-            if (has(SF_NEST0 + k) && !heart(k)) return obj(TXT_O33_HEART, 0);
-        if (rivet_due()) return obj(TXT_O33_RIVET, 0);
-        return obj(TXT_O33_NESTS, hearts());
-    case E34: case EF3: return obj(TXT_O34_FOUNTAIN, 0);
-    case E35: return obj(TXT_O35_RITES, has(SF_C3_EXO0) + has(SF_C3_EXO0 + 1));
-    case E36: return obj(TXT_O36_SPIRE, 0);
-    case E37: case EF2: return obj(s == 0 ? TXT_O37_PARTY : TXT_O37_TRAIL, 0);
-    case EI3: {
-        int n = story_stry()->knocks;
-        return obj(n ? TXT_OI3_KNOCK : TXT_OI3_HOME, DOOMO_MIN(7, n));
-    }
-    case E41: return obj(s < 2 ? TXT_O41_GATE : TXT_O41_TALLY, 0);
-    case E42: return obj(TXT_O42_SWAP, bits(s, 5));
+            if (has(SF_NEST0 + k) && !heart(k)) return TXT_O33_HEART;
+        if (rivet_due()) return TXT_O33_RIVET;
+        *n0 = hearts();
+        return TXT_O33_NESTS;
+    case E34: case EF3: return TXT_O34_FOUNTAIN;
+    case E35: *n0 = has(SF_C3_EXO0) + has(SF_C3_EXO0 + 1); return TXT_O35_RITES;
+    case E36: return TXT_O36_SPIRE;
+    case E37: case EF2: return s == 0 ? TXT_O37_PARTY : TXT_O37_TRAIL;
+    case EI3:
+        *n0 = DOOMO_MIN(7, story_stry()->knocks);
+        return *n0 ? TXT_OI3_KNOCK : TXT_OI3_HOME;
+    case E41: return s < 2 ? TXT_O41_GATE : TXT_O41_TALLY;
+    case E42: *n0 = bits(s, 5); return TXT_O42_SWAP;
     case E43:
-        if (s == 0) return obj(TXT_O43_NOX, 0);
-        if (s == 2) return obj(TXT_O43_BACK, 0);
+        if (s == 0) return TXT_O43_NOX;
+        if (s == 2) return TXT_O43_BACK;
         if (!has(SF_C4_SOOTKIN) && !inv_count(ITEM_FLOWERS) && has(SF_C4_LADY_SMOG) && has(SF_C4_RIVET_HOME))
-            return obj(TXT_O43_FLOWERS, 0);
-        return obj(TXT_O43_FAVOURS, has(SF_C4_SOOTKIN) + has(SF_C4_LADY_SMOG) + has(SF_C4_RIVET_HOME));
-    case E44: return obj(TXT_O44_PITS, 0);
-    case ED2: return obj(TXT_O44_SLEEP, 0);
-    case E45: return obj(s < 2 ? TXT_O45_GATE : TXT_O45_BOTTOM, 0);
-    case EF4: return obj(TXT_OF4_FETCH, 0);
-    case E46: return obj(TXT_O46_SUMMIT, 0);
+            return TXT_O43_FLOWERS;
+        *n0 = has(SF_C4_SOOTKIN) + has(SF_C4_LADY_SMOG) + has(SF_C4_RIVET_HOME);
+        return TXT_O43_FAVOURS;
+    case E44: return TXT_O44_PITS;
+    case ED2: return TXT_O44_SLEEP;
+    case E45: return s < 2 ? TXT_O45_GATE : TXT_O45_BOTTOM;
+    case EF4: return TXT_OF4_FETCH;
+    case E46: return TXT_O46_SUMMIT;
     case E47:
-        if (cur() == BEAT_C4_STAGE) return obj(TXT_O47_STAGE, 0);
-        return obj(TXT_O47_STALLS, bits(s, 4));
-    case EE1: case EE2:
-        if (e == EE2 && !done(EE2)) return obj(TXT_OE2_SUITCASE, 0);
-        {
-            const char *side = side_objective();
-            if (side && side[0]) return side;
-        }
-        return obj(TXT_OE1_FREE, 0);
-    default: return "";
+        if (cur() == BEAT_C4_STAGE) return TXT_O47_STAGE;
+        *n0 = bits(s, 4);
+        return TXT_O47_STALLS;
+    case EE1: return TXT_OE1_FREE;
+    case EE2: return done(EE2) ? TXT_OE1_FREE : TXT_OE2_SUITCASE;
+    default: return TXT_NONE;
     }
+}
+
+const char *ch34_objective(void)
+{
+    int n0;
+    unsigned tid;
+    if (!story_recap_waits()) {                /* SP3: a loaded story says "Last time" before a scene may start */
+        ch34_auto();
+        sync_if_moved();
+    }
+    tid = ch34_goal(&n0);
+    if (tid == TXT_OE1_FREE) {                 /* the story is over: a side quest's goal comes first */
+        const char *side = side_objective();
+        if (side && side[0]) return side;
+    }
+    return tid == TXT_NONE ? "" : obj(tid, n0);
 }
 
 /* ---- where the main target is ---------------------------------------------------------------- */

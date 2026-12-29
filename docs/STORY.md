@@ -13,7 +13,8 @@ hahaland_invaded,hellvile,park_united}.txt` (compiled by
 | Call | What happens |
 | --- | --- |
 | `story_begin()` | New story: fresh `TOWN_STORY` town (premade 1000 citizens), then `SCENE_STORY` with `STORY_ARG_NEW`, which starts Chapter 1 (the prologue, the chapter card, the arrival). **CL2 (C2):** a hero nobody has chosen yet (`town_new` calls them "You") gets the creator's hero cards (`SCENE_CREATOR` -3: SUNNY, MARVIN or make your own, "Who are you?") right after the arrival's last caption, "And now, You!", as its punchline. The beat is already `C1_MAYOR` when the cards open, so B on them keeps "You" and nothing else in the flow moves; `.dsc` scripts and `flow.lock` are untouched. Only this title path offers the cards (`ow.hero_offer`); `scene STORY 0` and the debug beats keep their old flow, so the runner scripts that start that way are unchanged. A town with no protagonist at all still opens the creator before the prologue. |
-| `scene_set(&SCENE_STORY, STORY_ARG_CONTINUE)` | After `load_game(slot)`: resumes on the saved map, cell and beat. |
+| `scene_set(&SCENE_STORY, STORY_ARG_LOADED)` | Right after `load_game(slot)` (the title's Continue, the Load screen): resumes on the saved map, cell and beat, and opens with "Last time" (below). |
+| `scene_set(&SCENE_STORY, STORY_ARG_CONTINUE)` | Back into a running story from another scene: the same, without "Last time". |
 | `STORY_ARG_VISIT_HAHALAND / _HELLVILE / _PARK` | Free-play stroll with no plot (Hellvile Visits / United Park modes). |
 | `STORY_ARG_DEBUG_BEAT + beat` (`+ STORY_ARG_DEBUG_NIGHT` for 21:30) | Debug: new story town set up exactly as at that beat. Used by runner scripts, e.g. `scene STORY 219`. |
 
@@ -157,6 +158,31 @@ reconciliation, mini-boss hunt (combat on the invaded map or the Spire).
 Rewards: H$, items, and an unlock (keepsake badges, the bunny-ears hat).
 The quest log (`SCENE_QUESTLOG`, tabs Story / Side / Items / Map /
 Friends) tracks them.
+
+## What just happened, and why
+
+Three small helps against "out of nowhere" (`core/src/story_recap.c`,
+`docs/design/story/STORY_SPINE_PLAN.md` step SP3):
+
+* **"Last time: ..."** A loaded story opens with the episode's card and the
+  goal. When the picture has faded in, one line says what happened last. It
+  is up at once and one press closes it. Nothing else starts before that. A
+  finished story says nothing.
+* **The episode card.** When a new episode starts, its number and name rise
+  under the HUD for about three seconds ("Chapter 1 - Episode 2 / The Key in
+  the Muffin"), as soon as nobody is talking any more. A region's name waits
+  until the card is gone, and the goal arrow stays below it. A debug jump
+  shows no card, and neither does Interlude III: it is one long quiet scene.
+* **"Why: ..."** The quest log's Story tab says the chapter, the episode, the
+  goal, and under the goal the reason. Below that come the goal's open tasks,
+  or what you have done in this chapter.
+
+"Last time" and "Why" are the same sentence: one `string WHY_*` for each main
+goal, in the pack of its episode, and one row in `whys[]` that ties it to the
+goal. `core/tests/test_story_recap.c` fails when a goal has no reason or when
+a reason does not fit both places. The names of the episodes are C strings in
+`story_recap.c` (the story group's own, so they cost the PS1 no memory that
+stays); their Spanish is in `core/lang/es/ui_story.tsv`.
 
 ## Flag map (`DoomoStoryState.flags`, 256 bits)
 

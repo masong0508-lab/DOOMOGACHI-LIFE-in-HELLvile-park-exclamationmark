@@ -8,6 +8,10 @@
 string O44_PITS "The gate opens at dawn. Take Wisp home (N)"
 string O44_SLEEP "Sleep till dawn: your flat, Hellvile Pits (N)"
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_44_PITS "Wisp has followed you all this way. This is their street."
+string WHY_44_SLEEP "The room is right again. Wisp woke up. You got a flat."
+
 string D2_L0 "Dear Nox, I'm sorry. I'm / sorry. I'm"
 string D2_L1 "I miss the bone-flour / bread. - N."
 string D2_L2 "I should have held on / longer. - F."

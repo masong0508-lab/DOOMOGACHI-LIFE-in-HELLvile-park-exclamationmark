@@ -142,7 +142,7 @@ static void cb_load(int yes)
     sim_init();
     audio_sfx(SFX_HAPPY);
     if (doomo_town.mode == TOWN_STORY) {
-        scene_set(&SCENE_STORY, STORY_ARG_CONTINUE);
+        scene_set(&SCENE_STORY, STORY_ARG_LOADED);
     } else {
         fp_autosave_bind();
         fp_goto_island(FP_ISLAND_ARG_RETURN);

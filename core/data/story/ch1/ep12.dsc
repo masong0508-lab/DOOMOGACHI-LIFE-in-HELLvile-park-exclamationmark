@@ -5,6 +5,10 @@
 # move in; the lamp and the nest are Nana's).
 @pack ep12 kind=episode chapter=1 minutes=25
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_C1_KEY "The Mayor gave you a house. Nana has the only key to it."
+string WHY_C1_HOME "Your key was in a muffin. And Nana gave you a warm egg."
+
 # three wrong muffins at 15 frames, the fourth crunches (the rule of three
 # plus the topper R13 later)
 beatscript b12_muffins

@@ -6,6 +6,11 @@
 # Wisp's haunting begins here, invisible, and Ep 4.4 reads it.
 @pack ep23 kind=episode chapter=2 minutes=26
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_C2_NIGHT "Dr. Bloom watches the fountain. You watch your chairs."
+string WHY_C2_NIGHT2 "Your chair moved. Then it got in your bed. It breathes."
+string WHY_C2_NIGHT3 "The wallpaper blinked. Nana says it doesn't. Mostly."
+
 # the rule of three, one creak more each time; the third is silent
 beatscript b23_chair
   +0 sfx SFX_CREAK

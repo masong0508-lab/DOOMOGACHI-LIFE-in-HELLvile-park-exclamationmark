@@ -1,5 +1,6 @@
 /* story_questlog.c - SCENE_QUESTLOG: the story's notebook (owner: story).
- * Tabs: Story (chapter, objective, the beats so far), Side (every side
+ * Tabs: Story (chapter, episode, objective and why (SP3), its open tasks or
+ * what you did in this chapter), Side (every side
  * quest you can see, with its giver, hint and reward state), Items (the
  * inventory), Map (the current overworld, where you are and where to go),
  * Friends (the cast you've met, friends on both sides) and Trophies (S2,
@@ -86,6 +87,7 @@ static void ql_enter(int arg)
     tab = (arg >= 0 && arg < QT_COUNT) ? arg : 0;
     sel = top = 0;
     qt = 0;
+    story_why_load();                          /* SP3: the "Why" is in the episode's pack */
     collect();
 }
 
@@ -125,9 +127,16 @@ static int style_now(void)
     return m == MAPID_HAHALAND_INVADED ? WIN_HELL : m == MAPID_HELLVILE ? WIN_DARK : WIN_CUTE;
 }
 
+/* A heading on the window itself. The title colour is made for the name plates: on a light window (white on pale
+ * pink) nobody could read it. */
+static uint8_t head_color(const UiStyle *st)
+{
+    return palette_luma(st->fill) > 128 ? st->outline : st->title;
+}
+
 /* The case board and other any-order goals use their original saved bits.
  * A street win only opens a Breach. Mark it with an arrow until the rescue.
- * Five rows fit below a two-line objective even on the 240x160 screen. */
+ * Five rows fit below a two-line objective and its reason even on the 240x160 screen. */
 typedef struct { const char *en, *es; } TaskLabel;
 static const TaskLabel neighbours[] = {
     { "Steamy / pond", "Steamy / estanque" }, { "Hattie / open mic", "Hattie / escenario" },
@@ -157,75 +166,98 @@ static const TaskLabel stalls[] = {
     { "Shutterbug / photo", "Shutterbug / foto" }, { "Hattie / comedy", "Hattie / comedia" }
 };
 
-static int draw_tasks(int x, int y, const UiStyle *st)
+#define TASK_H (FONT_LINE + 1)
+typedef struct { const TaskLabel *row; int n, mask, ready; } Tasks;
+
+/* the open tasks of the current goal (n 0: it has no list) */
+static Tasks tasks_now(void)
 {
-    const TaskLabel *row;
-    int i, n, step = story_step(), mask = step, ready = 0;
+    static const Tasks none = { 0, 0, 0, 0 };
+    Tasks t = none;
+    int i, step = story_step();
+    t.mask = step;
     switch (story_beat()) {
-    case BEAT_C1_FRIENDS: row = neighbours; n = DOOMO_COUNTOF(neighbours); break;
+    case BEAT_C1_FRIENDS: t.row = neighbours; t.n = DOOMO_COUNTOF(neighbours); break;
     case BEAT_C2_WEIRD:
-        if (step != 1 && step != 2) return 0;
-        mask = story_stry()->clues;
-        row = evidence; n = DOOMO_COUNTOF(evidence); break;
+        if (step != 1 && step != 2) return none;
+        t.mask = story_stry()->clues;
+        t.row = evidence; t.n = DOOMO_COUNTOF(evidence); break;
     case BEAT_C3_NESTS:
-        if (ch34_episode() != BEAT_EP3_3) return 0;
-        mask = story_stry()->nests;
-        for (i = 0; i < STORY_NESTS; i++) ready |= story_flag(SF_NEST0 + i) << i;
-        row = rescues; n = DOOMO_COUNTOF(rescues); break;
-    case BEAT_C4_PRISONERS: row = pumps; n = DOOMO_COUNTOF(pumps); break;
+        if (ch34_episode() != BEAT_EP3_3) return none;
+        t.mask = story_stry()->nests;
+        for (i = 0; i < STORY_NESTS; i++) t.ready |= story_flag(SF_NEST0 + i) << i;
+        t.row = rescues; t.n = DOOMO_COUNTOF(rescues); break;
+    case BEAT_C4_PRISONERS: t.row = pumps; t.n = DOOMO_COUNTOF(pumps); break;
     case BEAT_C4_HELP:
-        if (ch34_episode() != BEAT_EP4_3 || !step) return 0;
-        mask = story_flag(SF_C4_SOOTKIN) | (story_flag(SF_C4_LADY_SMOG) << 1) |
-               (story_flag(SF_C4_RIVET_HOME) << 2);
-        row = favours; n = DOOMO_COUNTOF(favours); break;
-    case BEAT_C4_FESTIVAL: row = stalls; n = DOOMO_COUNTOF(stalls); break;
-    default: return 0;
+        if (ch34_episode() != BEAT_EP4_3 || !step) return none;
+        t.mask = story_flag(SF_C4_SOOTKIN) | (story_flag(SF_C4_LADY_SMOG) << 1) |
+                 (story_flag(SF_C4_RIVET_HOME) << 2);
+        t.row = favours; t.n = DOOMO_COUNTOF(favours); break;
+    case BEAT_C4_FESTIVAL: t.row = stalls; t.n = DOOMO_COUNTOF(stalls); break;
+    default: return none;
     }
-    for (i = 0; i < n; i++, y += FONT_LINE + 1) {
-        int done = mask & (1 << i);
-        plat_text(x, y, done ? STR_ICON_CHECK : (ready & (1 << i)) ? STR_ICON_ARROW_R : "-",
-                  done ? PAL_UI_MINT_D : PAL_UI_GOLD);
-        ui_text(x + 12, y, lang_get() == LANG_ES ? row[i].es : row[i].en, done ? st->text_dim : st->text);
-    }
-    return 1;
+    return t;
 }
 
+static void draw_tasks(int x, int y, const UiStyle *st, const Tasks *t)
+{
+    int i;
+    for (i = 0; i < t->n; i++, y += TASK_H) {
+        int done = t->mask & (1 << i);
+        plat_text(x, y, done ? STR_ICON_CHECK : (t->ready & (1 << i)) ? STR_ICON_ARROW_R : "-",
+                  done ? PAL_UI_MINT_D : PAL_UI_GOLD);
+        ui_text(x + 12, y, lang_get() == LANG_ES ? t->row[i].es : t->row[i].en, done ? st->text_dim : st->text);
+    }
+}
+
+/* The Story tab, top down: the chapter, the episode, the goal, why (SP3), then the goal's open tasks or what you
+ * have done in this chapter. The bar over the whole story shows when the rows under it still fit. */
 static void draw_story(int x, int y, int w, int h, int style)
 {
+    static const char *const nice[BEAT_COUNT] = {
+        "Arrived in HaHaland", "Met Mayor Giggs", "Got the house key", "Went home", "Hatched @E",
+        "Met Pip", "Found Mr. Flops", "Cheered up Pip", "Made friends", "Delivered a cupcake",
+        "Saw the purple fog", "Cloud Nine opened", "Folks got weird", "Steamy screamed",
+        "Met Father Fuzz", "First exorcism", "Rivet's welding lesson", "The Vape Cellar",
+        "The gate erupted", "Cleared the nests", "Cloud Nine Spire", "Crossed the Wall",
+        "Met Hellvile", "Helped Hellvile", "The summit", "The festival", "The parade", "Free play!"
+    };
     const UiStyle *st = ui_style(style);
-    int ch = story_chapter(), b = story_beat(), i, yy, done_n = 0, total = 0;
-    char buf[64];
+    int ch = story_chapter(), b = story_beat(), i, last, yy, rows, rows_h, bottom = y + h + 8;   /* over the prompt bar */
+    char buf[112], why[96];
+    Tasks tk = tasks_now();
     if (ch == STORY_CH_DONE) doomo_snprintf(buf, sizeof(buf), "Epilogue: %s", story_chapter_title(ch));
     else doomo_snprintf(buf, sizeof(buf), "Chapter %d: %s", ch, story_chapter_title(ch));
-    ui_text(x, y, buf, st->title);
-    yy = y + 12;
+    ui_text(x, y, buf, head_color(st));
+    yy = y + FONT_LINE + 1;
+    if (ch != STORY_CH_DONE) {
+        int ep = story_episode();
+        story_episode_heading(ep, 0, why, (int)sizeof(why));
+        doomo_snprintf(buf, sizeof(buf), "%s: %s", why, lang_tr(story_episode_title(ep)));
+        yy += ui_text_wrap(x, yy, w, buf, st->text_dim, 1) * FONT_LINE;
+    }
+    yy += 3;
     plat_text(x, yy, STR_ICON_STAR, PAL_UI_GOLD);
-    yy += ui_text_wrap(x + 9, yy, w - 12, story_objective(), st->text, 1) * FONT_LINE + 4;
-    /* progress bar over the whole story */
-    for (i = 0; i < BEAT_COUNT; i++) { total++; if (i < b) done_n++; }
-    ui_bar(x, yy, w - 4, 6, done_n, total - 1, PAL_UI_PINK);
-    yy += 11;
-    if (draw_tasks(x + 2, yy, st)) return;
-    /* this chapter's beats */
-    for (i = 0; i < BEAT_COUNT && yy < y + h - 9; i++) {
-        static const char *const nice[BEAT_COUNT] = {
-            "Arrived in HaHaland", "Met Mayor Giggs", "Got the house key", "Went home", "Hatched @E",
-            "Met Pip", "Found Mr. Flops", "Cheered up Pip", "Made friends", "Delivered a cupcake",
-            "Saw the purple fog", "Cloud Nine opened", "Folks got weird", "Steamy screamed",
-            "Met Father Fuzz", "First exorcism", "Rivet's welding lesson", "The Vape Cellar",
-            "The gate erupted", "Cleared the nests", "Cloud Nine Spire", "Crossed the Wall",
-            "Met Hellvile", "Helped Hellvile", "The summit", "The festival", "The parade", "Free play!"
-        };
-        char line[64];
-        if (story_beat_chapter(i) != (ch == STORY_CH_DONE ? 5 : ch)) continue;
-        story_fmt(line, sizeof(line), nice[i]);
-        if (i < b || b == BEAT_DONE) {
-            plat_text(x + 2, yy, STR_ICON_CHECK, PAL_UI_MINT_D);
-            ui_text(x + 11, yy, line, st->text_dim);
-        } else if (i == b) {
-            ui_cursor(x - 2, yy + 3);
-            ui_text(x + 11, yy, line, st->text);
-        }
+    yy += ui_text_wrap(x + 9, yy, w - 12, story_objective(), st->text, 1) * FONT_LINE + 1;
+    if (story_why(why, (int)sizeof(why))[0]) {
+        doomo_snprintf(buf, sizeof(buf), "%s %s", lang_tr("Why:"), why);
+        yy += ui_text_wrap(x + 9, yy, w - 9, buf, st->text_dim, 1) * FONT_LINE;
+    }
+    yy += 3;
+    last = b == BEAT_DONE ? b : b - 1;         /* the step you are on is the goal: not done, not in the list */
+    for (rows = 0, i = 0; i <= last; i++) rows += story_beat_chapter(i) == ch;
+    rows_h = tk.n ? tk.n * TASK_H : rows * FONT_LINE;
+    if (yy + 11 + rows_h <= bottom) {          /* progress over the whole story */
+        ui_bar(x, yy, w - 4, 6, b, BEAT_COUNT - 1, PAL_UI_PINK);
+        yy += 11;
+    }
+    if (tk.n) { draw_tasks(x + 2, yy, st, &tk); return; }
+    rows -= (bottom - yy) / FONT_LINE;         /* of a long list the last ones */
+    for (i = 0; i <= last; i++) {
+        if (story_beat_chapter(i) != ch || rows-- > 0) continue;
+        story_fmt(buf, (int)sizeof(buf), nice[i]);
+        plat_text(x + 2, yy, STR_ICON_CHECK, PAL_UI_MINT_D);
+        ui_text(x + 11, yy, buf, st->text);
         yy += FONT_LINE;
     }
 }
@@ -300,7 +332,7 @@ static void draw_side(int x, int y, int w, int h, int style)
         plat_rect(x, dy - 2, w - 4, 1, st->outline);
         ui_portrait(x, dy + 1, g, 1, s == SIDE_DONE ? EXPR_HAPPY : EXPR_NEUTRAL);
         doomo_snprintf(buf, sizeof(buf), "%s (%s)", gr ? gr->name : "?", kind);
-        ui_text(x + PORTRAIT_W + 4, dy + 2, buf, st->title);
+        ui_text(x + PORTRAIT_W + 4, dy + 2, buf, head_color(st));
         ui_text_wrap(x + PORTRAIT_W + 4, dy + 12, w - PORTRAIT_W - 8,
                      s == SIDE_DONE ? "All done! Thank you!" : s == SIDE_READY ? "Done! Go back and tell them." :
                      tq ? tq_hint : q >= SIDE2_ROW ? story_side2_hint(q - SIDE2_ROW) : story_side_hint(q), st->text, 1);
@@ -342,7 +374,7 @@ static void draw_map(int x, int y, int w, int h, int style)
     char goal[48], buf[64];
     if (mh > h - 32) { s = 1; mw = doomo_map.w; mh = doomo_map.h; mx = x + (w - mw) / 2; }
     owfx_minimap(mx, my, s, story_map());
-    ui_text_center(x + w / 2, my + mh + 4, t && t[0] ? t : "", st->title);
+    ui_text_center(x + w / 2, my + mh + 4, t && t[0] ? t : "", head_color(st));
     /* (clarity C7) the goal by name, and where SELECT shows this map while walking */
     if (story_goal_place(goal, (int)sizeof(goal))[0]) {
         doomo_snprintf(buf, sizeof(buf), STR_ICON_STAR " Goal: %s", goal);

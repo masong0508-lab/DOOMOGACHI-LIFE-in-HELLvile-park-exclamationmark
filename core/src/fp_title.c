@@ -133,7 +133,7 @@ static int continue_story(void)
     }
     audio_sfx(SFX_SELECT);
     sim_init();
-    scene_set(&SCENE_STORY, STORY_ARG_CONTINUE);
+    scene_set(&SCENE_STORY, STORY_ARG_LOADED);
     return 1;
 }
 

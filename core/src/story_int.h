@@ -147,6 +147,23 @@ int  story_talking(void);
 /* (S2) Recompute the resident HUD objective story_objective() returns. */
 void story_objective_refresh(void);
 
+/* ---- SP3: what just happened and why (story_recap.c, STORY_SPINE_PLAN.md) ----
+ * An episode is a BEAT_EP* id, BEAT_INT3 or BEAT_E1. */
+int  story_episode(void);                            /* the one you are in, -1 none */
+const char *story_episode_title(int ep);             /* "Hatch Day", "" none        */
+void story_episode_heading(int ep, int with_chapter, char *buf, int cap);  /* "Chapter 1 - Episode 3" */
+unsigned story_goal(void);                           /* the main goal's text id, TXT_NONE */
+unsigned story_why_of(unsigned goal, int step);      /* its reason's text id, TXT_NONE */
+const char *story_why(char *buf, int cap);           /* the reason of the goal on screen */
+void story_why_load(void);                           /* ... its pack live (PS1: a disc read) */
+void story_recap_loaded(void);                       /* after a load: "Last time: ..." */
+int  story_recap_tick(void);                         /* while its card stands: 1 = the world waits */
+int  story_recap_waits(void);                        /* 1: the line is still to come or on screen */
+void story_card_tick(void);                          /* a new episode: its card      */
+void story_card_mark(void);                          /* this episode needs no card (debug jumps) */
+void story_card_reset(void);                         /* a new story: no card shown yet */
+void story_card_heading(char *buf, int cap);         /* the card's first line        */
+
 /* ---- beats ------------------------------------------------------------------ */
 void story_set_beat(int beat);                       /* + chapter, music  */
 int  story_step(void);
@@ -345,6 +362,9 @@ int  ow_player_cell(int *cx, int *cy);
 void ow_shake(int ticks);
 void ow_flash(int color, int ticks);
 void ow_banner(const char *text);
+/* SP3: the episode card in the banner's slot (story_card_heading() over the name). held: up at once, and until the
+ * dialogue box that opened with it has closed. */
+void ow_card(const char *name, int held);
 void ow_sync_to_save(void);
 /* CL2 (C2): 1 once, right after the arrival cutscene of a story begun from
  * the title (STORY_ARG_NEW) whose hero nobody has chosen yet: the glue then

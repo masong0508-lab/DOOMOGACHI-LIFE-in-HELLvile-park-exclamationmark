@@ -7,6 +7,9 @@
 
 string O42_SWAP "Stop 5 pumps to reach @E (W, @0/5)"
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_42_SWAP "@E is under the pumps. The stairs open when they stop."
+
 script s42_yard
   sfx SFX_THUD
   say nar "The pump yard. Rows of / Hellvile folk on bellows. / In, out. In, out. Forever."

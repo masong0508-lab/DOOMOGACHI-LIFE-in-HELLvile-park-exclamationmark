@@ -5,6 +5,11 @@
 # Ep 2.3 (stages 3-5) is ch2/ep23.dsc.
 @pack ep22 kind=episode chapter=2 minutes=30
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_C2_BLOOM "Vex puts the fog in bottles. Your thermometer says GRAPE."
+string WHY_C2_CLUES "Five patients, one taste: grape. Dr. Bloom wants a pattern."
+string WHY_C2_REPORT "Three odd things. That's a pattern. Dr. Bloom likes those."
+
 script e22_bloom
   say bloom NEUTRAL "@P. Sit. Strip to the / waist. {.}Kidding. I'm a / ghoul, not a pervert."
   say bloom "Five patients this week. / Every one says EVERYTHING / tastes like grape."

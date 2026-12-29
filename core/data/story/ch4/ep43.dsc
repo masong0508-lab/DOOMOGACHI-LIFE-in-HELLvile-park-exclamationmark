@@ -9,6 +9,12 @@ string O43_FAVOURS "Win 3 helpers for the gate (arrow, @0/3)"
 string O43_FLOWERS "Pick flowers for Sootkin (HaHaland, N)"
 string O43_BACK "Tell Mother Nox (chapel, NW)"
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_43_NOX "The pumps stopped. But the gate below only opens for Nox."
+string WHY_43_FAVOURS "That gate takes many hands. Nox knows three who need help."
+string WHY_43_FLOWERS "Sootkin's sunflower has never seen real sun. Or a friend."
+string WHY_43_BACK "You did all three favours. Mother Nox keeps her word."
+
 script s43_nox
   sfx SFX_DOOR
   say nar "Mother Nox's chapel / kitchen. A pot of bone soup. / Two bowls on the table."

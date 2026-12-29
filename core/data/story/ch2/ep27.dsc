@@ -5,6 +5,9 @@
 # home. Legacy beat C2_CELLAR; then C3_ERUPTION (S3).
 @pack ep27 kind=episode chapter=2 minutes=27
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_C2_CELLAR "Vex's crate is a portal. Somebody wants to come through."
+
 string VEX_PA1 "VEX: Customer satisfaction is our TOP priority!"
 string VEX_PA2 "VEX: ...why are you shooting the merch."
 

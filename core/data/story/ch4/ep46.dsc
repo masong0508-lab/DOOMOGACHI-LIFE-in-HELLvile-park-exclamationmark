@@ -11,6 +11,10 @@
 string OF4_FETCH "Get the Mayor and his good hat (HaHaland, N)"
 string O46_SUMMIT "Take the Mayor to Mother Nox (Hellvile, W)"
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_F4_FETCH "@E is back, with horns. The Mayor promised to face Nox."
+string WHY_46_SUMMIT "The Mayor has his hat, his cupcakes, and no more excuses."
+
 # ---- the Say It pool (P46_00 .. P46_47: one unsaid thing each) ----
 string P46_00 "I'm scared of the dark."
 string P46_01 "I miss my brother."

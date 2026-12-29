@@ -110,6 +110,7 @@ int  ch34_auto(void);                     /* 1 if something started by itself  *
 void ch34_enter_beat(int beat);
 void ch34_resume(const struct StoryPending *p, int result);
 const char *ch34_objective(void);
+unsigned ch34_goal(int *n0);              /* its text id and its number (@0), TXT_NONE */
 int  ch34_target(int *map_id, int *cx, int *cy);
 int  ch34_cast(int map, struct StoryNpcSpot *out, int max);
 int  ch34_empty_parade(void);            /* empty road at the finale, not free roam */

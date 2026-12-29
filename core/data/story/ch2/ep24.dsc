@@ -5,6 +5,10 @@
 # the 2nd, then the real practice rite.
 @pack ep24 kind=episode chapter=2 minutes=25
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_C2_SCREAM "Steamy texted: free ducks. The odd one squeaked all night."
+string WHY_C2_FUZZ "Steamy isn't home. Something moved in, and it's counting."
+
 # the third duck: a record scratch, everybody freezes but Steamy, her head
 # turns 180 degrees over 6 frames, the music goes
 beatscript b24_freeze

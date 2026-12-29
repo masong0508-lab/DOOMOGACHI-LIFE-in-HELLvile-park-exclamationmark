@@ -70,6 +70,7 @@ int  ch12_auto(void);                     /* 1 if something started by itself  *
 void ch12_enter_beat(int beat);
 int  ch12_resume(const struct StoryPending *p, int result);
 const char *ch12_objective(void);
+unsigned ch12_goal(int *n0);              /* its text id and its number (@0), TXT_NONE */
 int  ch12_target(int *map_id, int *cx, int *cy);
 int  ch12_cast(int map, struct StoryNpcSpot *out, int max);
 void ch12_debug_setup(int beat);

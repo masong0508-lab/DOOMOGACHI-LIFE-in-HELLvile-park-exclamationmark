@@ -5,6 +5,9 @@
 # from?") is remembered (SF_VAPE_SAMPLE, STRY.branch).
 @pack ep21 kind=episode chapter=2 minutes=21
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_C2_VAPOR "The glow at the Wall came closer. Now it has opened a shop."
+
 # three mornings, a smash cut at 21 frames each
 beatscript b21_mornings
   +0 sfx SFX_THUD ; flash PAL_WHITE 12 3 ; shake SHK_TAP

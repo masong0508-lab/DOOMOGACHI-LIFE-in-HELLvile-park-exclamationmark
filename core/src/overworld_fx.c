@@ -605,20 +605,52 @@ static void draw_prompt(int style)
     if (UI_PANELS) plat_panel_end();
 }
 
-/* CL1 (clarity C1): the region banner sits under the HUD band (it used to cover the objective's second line); a
- * toast sliding along the same rows pushes it one row further down. */
-static void draw_banner(int style, int band)
+/* SP3: the episode card: "Chapter 1 - Episode 2" between two stars, the episode's name under it. It stands still for
+ * most of its time, so a platform may keep it: a retained panel, under the id of Free Play's ticker, which no story
+ * ever shows. */
+#define CARD_H 24
+static void draw_card(int cx, int y, int w, const char *head, int style)
 {
-    int sw = plat_screen_w(), y, y0 = band + 2, age, w;
-    if (!ow.banner || !ow.banner_t) return;
+    const UiStyle *st = ui_style(style);
+    int x = cx - w / 2;
+    if (UI_PANELS) {
+        uint32_t key = ui_key_str(ui_key_str(ui_key_int(ui_panel_key(), style), head), ow.banner);
+        if (!plat_panel_begin(PANEL_FP_TICKER, x, y, w, CARD_H + 1, key)) { plat_panel_end(); return; }
+    }
+    ui_round_rect(x, y + 1, w, CARD_H, 5, st->outline);
+    ui_round_rect(x, y, w, CARD_H, 5, st->outline);
+    ui_round_rect(x + 1, y + 1, w - 2, CARD_H - 2, 4, st->title_bg);
+    plat_rect(x + 5, y + 2, w - 10, 1, ui_lighter(st->title_bg));
+    plat_text(x + 7, y + 4, STR_ICON_STAR, PAL_UI_GOLD);
+    plat_text(x + w - 13, y + 4, STR_ICON_STAR, PAL_UI_GOLD);
+    ui_text_center(cx, y + 4, head, st->title);
+    ui_text_shadow(cx - ui_text_width(ow.banner) / 2, y + 13, ow.banner, st->title, st->outline);
+    if (UI_PANELS) plat_panel_end();
+}
+
+/* CL1 (clarity C1): the region banner sits under the HUD band (it used to cover the objective's second line); a
+ * toast sliding along the same rows pushes it one row further down. The episode card uses the same slot. Returns the
+ * row the goal arrow stays below: the band's, or the card's, which is wide and is to be read. */
+static int draw_banner(int style, int band)
+{
+    int sw = plat_screen_w(), y, y0 = band + 2, age, w, h = 15;
+    char head[40];
+    if (!ow.banner || !ow.banner_t) return band;
     w = ui_text_width(ow.banner) + 18;
-    if (ui_toast_over(sw / 2 - w / 2, y0, w, 15)) y0 += UI_TOAST_H + 2;
+    if (ow.card) {
+        story_card_heading(head, (int)sizeof(head));
+        w = DOOMO_MAX(w, ui_text_width(head) + 34);
+        h = CARD_H + 1;
+    }
+    if (ui_toast_over(sw / 2 - w / 2, y0, w, h)) y0 += UI_TOAST_H + 2;
     /* it rises into place from below and sinks away again, so it never passes over the band */
     age = 100 - ow.banner_t;
     y = y0;
     if (age < 10) y = y0 + (10 - age) * 2;
-    if (ow.banner_t < 10) y = y0 + (10 - ow.banner_t) * 2;
-    ui_title(sw / 2, y, ow.banner, style);
+    if (ow.banner_t < OW_CARD_SINK) y = y0 + (OW_CARD_SINK - ow.banner_t) * 2;
+    if (!ow.card) { ui_title(sw / 2, y, ow.banner, style); return band; }
+    draw_card(sw / 2, y, w, head, style);
+    return y0 + CARD_H;
 }
 
 /* ---- the goal arrow (clarity C7) -------------------------------------------------------------
@@ -773,8 +805,7 @@ void owfx_draw_hud(void)
     if (!ow.pause) { ui_toast_lane(band + 3); hud_lane_at = doomo_frame_count(); }
     if (has) draw_objective(style, &g);
     draw_clock(style);
-    draw_banner(style, band);
-    draw_compass(band);
+    draw_compass(draw_banner(style, band));
     draw_prompt(style);
     if (ow.minimap) {
         int s = plat_screen_h() >= 200 ? 2 : 1;

@@ -406,21 +406,29 @@ static const uint16_t obj_weird[5] = {                       /* Ep 2.2-2.3, stag
     TXT_OBJ_C2_CLUES, TXT_OBJ_C2_REPORT, TXT_OBJ_C2_NIGHT, TXT_OBJ_C2_NIGHT2, TXT_OBJ_C2_NIGHT3
 };
 
-const char *ch12_objective(void)
+unsigned ch12_goal(int *n0)
 {
-    int b = cur(), s = stage(), n0 = 0;
+    int b = cur(), s = stage();
     unsigned tid;
-    if (!ch12_beat(b)) return "";
+    *n0 = 0;
+    if (!ch12_beat(b)) return TXT_NONE;
     tid = obj_ids[b];
-    if (b == BEAT_C1_FRIENDS) n0 = met(C12_MET_STEAMY) + met(C12_MET_HATTIE) + met(C12_MET_GRAMPY);
+    if (b == BEAT_C1_FRIENDS) *n0 = met(C12_MET_STEAMY) + met(C12_MET_HATTIE) + met(C12_MET_GRAMPY);
     if (b == BEAT_C1_CUPCAKE && s) tid = s == 1 ? TXT_OBJ_C1_CUPCAKE_LULLA : TXT_OBJ_C1_PARTY;
     if (b == BEAT_C1_WALL && s == 1) tid = TXT_OBJ_C1_WALL;
     if (b == BEAT_C2_WEIRD && s) {
         tid = obj_weird[DOOMO_MIN(s, 5) - 1];
-        if (s == 1) n0 = clues();
+        if (s == 1) *n0 = clues();
     }
     if (b == BEAT_C2_RIVET && s) tid = TXT_OBJ_C2_REST;
-    return obj(tid, n0);
+    return tid;
+}
+
+const char *ch12_objective(void)
+{
+    int n0;
+    unsigned tid = ch12_goal(&n0);
+    return tid == TXT_NONE ? "" : obj(tid, n0);
 }
 
 /* ======================================================================

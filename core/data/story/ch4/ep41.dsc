@@ -10,6 +10,10 @@
 string O41_GATE "Go after @E: meet at the Wall gate (E)"
 string O41_TALLY "Ask Tallyworn where @E is (the Pump, W)"
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_41_GATE "The Mayor said tomorrow. Then he said now. So: now."
+string WHY_41_TALLY "You crossed the Wall. Somebody here counts the days."
+
 script s41_dawn
   [DAY 0]
   music SONG_HAHALAND_DAY

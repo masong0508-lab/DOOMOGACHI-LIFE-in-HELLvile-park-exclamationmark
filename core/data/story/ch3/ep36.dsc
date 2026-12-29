@@ -8,6 +8,11 @@ string O36_SPIRE "Stop Vapula: climb Cloud Nine Spire (E)"
 string O37_PARTY "Go home (NW): the party's at your house"
 string O37_TRAIL "Follow the trail to the Wall gate (E)"
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_36_SPIRE "The fountain fed Vapula. Now it's cracked, and he's hungry."
+string WHY_37_PARTY "Lord Vapula fits in a jar now. The town wants to celebrate."
+string WHY_37_TRAIL "@E ate the town's fear to save you. Then @E ran."
+
 # the Spire's floor captions (stashed before the climb, SPEC C5; combat's HUD
 # shows one per floor cleared: story_ch34.c C34A_SPIRE_CAPS picks four)
 string V36_F1 "COME UP, LITTLE SNACK."

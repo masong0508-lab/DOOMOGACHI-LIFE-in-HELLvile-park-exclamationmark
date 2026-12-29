@@ -91,6 +91,7 @@ typedef struct OwState {
     uint8_t minimap;
     uint8_t started;
     uint8_t hero_offer;      /* CL2 (C2): open the hero cards after the arrival */
+    uint8_t card;            /* SP3: OW_CARD_*, what `banner` is              */
     int16_t near_npc;        /* index into ow_npcs or -1                     */
     int16_t near_prop;       /* index into ow_props or -1                    */
     int16_t near_door;       /* place id or 0                                */
@@ -98,6 +99,14 @@ typedef struct OwState {
     uint16_t hint_t;
     uint32_t t;
 } OwState;
+
+/* SP3: the banner is a region's name, an episode card, or the card a load opens with. That one stands still at
+ * OW_CARD_HOLD while the picture fades in (WAIT) and while its "Last time" box is up (HELD: so the held dialogue
+ * backdrop, SP5, may keep it). */
+enum { OW_CARD_NONE, OW_CARD_EPISODE, OW_CARD_WAIT, OW_CARD_HELD };
+#define OW_CARD_HOLD 60
+#define OW_CARD_SINK 10        /* the banner's last ticks, on its way out */
+#define OW_CARD_STILL() (ow.card >= OW_CARD_WAIT)
 
 extern OwState ow;
 

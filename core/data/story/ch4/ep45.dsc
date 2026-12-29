@@ -8,6 +8,10 @@
 string O45_GATE "Follow the beeps to the Sealed Gate (E)"
 string O45_BOTTOM "Find @E at the bottom (Sealed Gate, E)"
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_45_GATE "It's dawn. The night shift has the gate. Below it: beep."
+string WHY_45_BOTTOM "The contract is torn up. @E is one floor down."
+
 script s45_grumble
   sfx SFX_SCRATCH
   say nar "Anvil and the night shift / hold the gate up. Across / the gap: Grumbleguts, rear//first, admiring himself in / a puddle of lava. The lava / looks impressed."

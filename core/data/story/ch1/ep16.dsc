@@ -5,6 +5,11 @@
 # CUTV_FOG vignette (core/src/cutscene_ch12.c).
 @pack ep16 kind=episode chapter=1 minutes=30
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_C1_QUIET "The whole street came to your party. Now it's very quiet."
+string WHY_C1_WALL "After the party the Wall went THUMP. @E heard it too."
+string WHY_C1_BED "The fog said: come and play. The Mayor said: bedtime."
+
 # woken by thumping: 3, then 1 (W6); the crickets stop one at a time
 beatscript b16_thump
   +0 sfx SFX_THUD ; shake SHK_TAP

@@ -83,7 +83,13 @@ uint32_t ow_time(void) { return ow.t; }
 int ow_active(void) { return ow.started && !ow.visit; }
 void ow_shake(int t) { ow.shake = (uint8_t)DOOMO_MAX(ow.shake, t); }
 void ow_flash(int color, int t) { ow.flash = (uint8_t)t; ow.flash_col = (uint8_t)color; }
-void ow_banner(const char *text) { ow.banner = text; ow.banner_t = 100; }
+void ow_banner(const char *text) { ow.banner = text; ow.banner_t = 100; ow.card = OW_CARD_NONE; }
+void ow_card(const char *name, int held)
+{
+    ow_banner(name);
+    ow.card = held ? OW_CARD_WAIT : OW_CARD_EPISODE;
+    if (held) ow.banner_t = OW_CARD_HOLD;          /* the picture fades in with the card already up */
+}
 
 int ow_player_cell(int *cx, int *cy)
 {
@@ -434,6 +440,7 @@ static void story_enter(int arg)
     family_tier_sync(story_chapter() == STORY_CH_DONE);   /* a story finished before the tiers */
     story_rearm_possessors();                      /* S2: a load re-arms the authored possessors */
     continue_on_saved_map();
+    if (arg == STORY_ARG_LOADED) story_recap_loaded();   /* SP3 */
 }
 
 int ow_take_hero_offer(void)
@@ -537,7 +544,7 @@ static void on_new_cell(int cx, int cy)
 {
     const DoomoCell *c = map_cell_safe(&doomo_map, cx, cy);
     const char *rg = story_region_name(ow.map, cx, cy);
-    if (rg && rg[0] && rg != ow.region) {
+    if (rg && rg[0] && rg != ow.region && !(ow.card && ow.banner_t)) {   /* SP3: an episode card is read in peace */
         /* Crossing a region border back and forth used to restart the banner's rise on every cell,
          * so it jumped down and back each time (tools/flicker_suite.py). A banner that is already up
          * changes its words in place and stays up; only a gone or sinking one rises again. */
@@ -1072,6 +1079,7 @@ static void story_update(void)
         return;
     }
     if (!ow.started) { pa_seen = -2; pa_hero_ok = 0; return; }
+    if (OW_CARD_STILL() && story_recap_tick()) return;   /* SP3: "Last time" comes before anything else */
     if (story_pending.kind != PEND_NONE) {
         after_subscene();
         story_resume();
@@ -1096,6 +1104,7 @@ static void story_update(void)
     if (ow_beat_live()) ow_beat_step();            /* --- S1 M5: the overworld hosts a beat --- */
     if (!ow.visit && auto_events()) return;
     if (ow.pause) { pause_update(); return; }
+    if (!ow.visit) story_card_tick();              /* SP3: a new episode's name */
     /* A one-press return route on all consoles. B normally means Run;
      * only SELECT+B exits a Free Play visit, never an actual Story game. */
     /* GBA's input driver maps SELECT+B to synthetic BTN_Y and masks B.
@@ -1432,7 +1441,7 @@ static uint32_t dh_frame;              /* doomo_frame_count() of the story's las
 static int dh_still(PlatBand *b)
 {
     int y, x0, y0, x1, y1;
-    if (ow.pause || ow.fade || ow.flash || ow.shake || ow.banner_t) return 0;
+    if (ow.pause || ow.fade || ow.flash || ow.shake || (ow.banner_t && !OW_CARD_STILL())) return 0;
     if (!ui_dialog_active() || scene_drawn_above() != &SCENE_DIALOG || ui_toast_pending()) return 0;
     if (!camfx_idle() || (!ow.visit && !ow_spawn_idle())) return 0;
     if (!ui_dialog_band(&y, &x0, &y0, &x1, &y1)) return 0;
@@ -1488,7 +1497,7 @@ static void story_draw(void)
     if (ow.fade) ow.fade--;
     if (ow.flash) ow.flash--;
     if (ow.shake) ow.shake--;
-    if (ow.banner_t) ow.banner_t--;
+    if (ow.banner_t && !OW_CARD_STILL()) ow.banner_t--;
     if (!ow.visit && ui_dialog_active()) ow_spawn_under_dialog();   /* --- S1 M5: "beep." --- */
     if (plat_draw_skipped()) return;
     if (ow.pause && pause_held == 2) {

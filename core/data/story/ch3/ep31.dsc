@@ -18,6 +18,13 @@ string O31_RIVET "Talk to Rivet at the church door (here)"
 string O32_BOARD "Go home (N) and board up the windows"
 string O32_NIGHT "Hold your front door till dawn! (here)"
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_31_WAKE "You smashed the crate. The cloud was faster. The sky ripped."
+string WHY_31_RUN "The sky is red. The whole town is running to the church."
+string WHY_31_CHURCH "Somebody said: knock knock. For once you didn't ask."
+string WHY_31_RIVET "Everyone in the church says it's fine. Rivet has a plan."
+string WHY_32_BOARD "Demons come at night. Rivet gave you plates and a toaster."
+
 # ---- Ep 3.1: you wake on your floor ----
 script s31_wake
   [SILENCE]

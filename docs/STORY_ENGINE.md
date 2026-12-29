@@ -28,6 +28,7 @@ The timing half (beats, tweens, camera effects, dialogue codes) is
 | `core/src/story_side.c` | the 49 old quests and the walker over the new S100-S217 rows | story group |
 | `core/src/story_script.c` | the beat logic for Chapters 3-4 (the legacy port; Ch1-2 delegate to `story_ch12.c`) | story group |
 | `core/src/story_ch12.c`, `story_ch12.h` | Chapters 1-2: the glue between the legacy beat spine and the `ch1/`, `ch2/` packs (cast, doors, talks, objectives, the `CB_C12` actions, the wrongness rows, idle lines) | story group |
+| `core/src/story_recap.c` | the episodes' names, the reason of every goal, "Last time" after a load, the episode card's moment (SP3; docs/STORY.md "What just happened, and why") | story group |
 | `core/src/cutscene_ch12.c` | the Ch1-2 beat stages: P0, the Bottle, F1 and the `CUTV_*` vignettes (fog, rite, gate) | cutscene group |
 | `core/src/mml_mingle.c`, `mml_heehee_jingle.c` | `SONG_MINGLE`, `SONG_HEEHEE_JINGLE` | resident (`audio_songs`) |
 | `core/src/dream.c` | `SCENE_DREAM`'s scripted mode (the story's own dreams, D1 / D2) | dream group |
@@ -561,7 +562,10 @@ gates bite once a chapter has episode packs with declared minutes),
 episode boundary, Go inside, the reload), `test_exorcism_authored.c` (the
 re-arm), `test_story_ch12.c` (every beat stage plays to its end and START
 skips it, every Ch1-2 beat has its pack, objective and target, the
-wrongness rows and idle lines decode, the two songs are real). Runner:
+wrongness rows and idle lines decode, the two songs are real),
+`test_story_recap.c` (every goal of the main story has a reason that fits the
+box and the quest log, every episode has a name, one card per episode, one
+"Last time" per load). Runner:
 `story_engine.txt` (the timing game, the minigame shell, the scripted
 dream, the Trophies tab, the story checks; both resolutions, no stubs),
 `story_p0.txt` (the prologue, shot by shot), `story_ch1.txt` (P0 skipped,

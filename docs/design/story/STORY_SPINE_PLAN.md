@@ -290,7 +290,7 @@ season's first episode.
 |---|---|---|---|---|
 | SP1, **done** | The 23 joints, 15 goals, 3 dates and the new plants | `core/data/story/*.dsc`, text only | `story-check`, core tests, GBA `story`, `home`, `game`; PS1 RAM; goals still fit two lines | one session |
 | SP2, **done** | The ledger as a file, and a check that fails when a payoff has no plant | `core/data/story`, `core/tools` | core tests | half a session |
-| SP3 | "Last time" on Continue, episode cards, the "because" line | `core/src/story*.c`, all ports | every port's build, fps, PS1 RAM | one or two sessions |
+| SP3, **done** | "Last time" on Continue, episode cards, the "because" line | `core/src/story*.c`, all ports | every port's build, fps, PS1 RAM | one or two sessions |
 | SP4 | Thread missions first | side mission offers | core tests, a full playthrough | one session |
 | SP5 | The chain of section 6 in the series overview; F1 and F2 in the pilot's script | `docs/show` | the pilot's own checks | one session |
 | SP6 | Seasons 3 to 5: the contract, the borrowed voice, the dents | `docs/show`, `docs/sequel/TV_CONTINUITY.md` | read against the owner's decisions | one session, with the Codex session |
@@ -331,3 +331,31 @@ Also corrected on the way, because the same reading showed them:
 
 Spanish: 27 new boxes and the reworded ones show in English until the translation pass, like every rewritten line
 ([`SCRIPT_LOCKS.md`](SCRIPT_LOCKS.md) section 6).
+
+## 13. What SP3 added
+
+A player who loads a save, starts an episode or opens the quest log is now told where they are and why
+([`docs/STORY.md`](../../STORY.md), "What just happened, and why"; the code is `core/src/story_recap.c`):
+
+* **After a load:** the episode's card, the goal, and one line. *"Last time: Your key was in a muffin. And Nana gave
+  you a warm egg."* One press closes it. No scene starts before it.
+* **When an episode starts:** a card under the goal for about three seconds. *"Chapter 1 - Episode 2 / The Key in the
+  Muffin"*. A full playthrough shows 28 cards in order: 27 episodes and the epilogue. Interlude III has none: it is one
+  long quiet scene.
+* **In the quest log:** the episode's name under the chapter, and *"Why: ..."* under the goal. The list below it shows
+  what you have done in this chapter; the step you are on is the goal, so it is no longer in the list twice. On light
+  windows the headings were white on pale pink. They are readable now.
+
+"Last time" and "Why" are the same 59 sentences, one for each goal. A test fails when a new goal has none.
+
+Where this differs from section 5: the reasons live in the episode packs, as planned. The **names** of the episodes are
+in the story program instead. A card must come up the moment an episode starts, and on the PS1 a pack is a disc read.
+The story program is itself loaded from the disc in one piece, so the names cost no memory that stays.
+
+Measured: PS1 74,816 bytes free, the same as before. GBA 8 bytes of memory. On the GBA walking with a card up stays at
+30 fps; while the "Last time" box stands a frame costs 7 ms (20 ms without it, because the world stands still); the
+quest log's page costs 24 ms instead of 20. The first half second after a load was under 30 fps before (the map fades
+in while the town catches up) and still is: 9 of its frames take 50 ms, it was 7.
+
+Spanish: the names and labels are translated (`core/lang/es/ui_story.tsv`). The 59 sentences are story text and stay
+English until the translation pass.

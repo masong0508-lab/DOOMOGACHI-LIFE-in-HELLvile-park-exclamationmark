@@ -7,6 +7,10 @@
 # cutscenes are drawn by core/src/cutscene_ch12.c.
 @pack ep25 kind=episode chapter=2 minutes=26
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_C2_EXORCISE "Father Fuzz taught you the rite. The plush didn't make it."
+string WHY_C2_STEAMY "Sprinklepop's soul wandered off. Steamy still isn't home."
+
 # CUTV_RITE_FAIL: THE POWER OF CUDDLES COMPELS YOU (the trailer's s11).
 # FAIL x1 at 92, x2 at +14, x3 at +14 with the stamp and the red flash,
 # three kazoo notes stepping down; topper R13: the candles go out one a

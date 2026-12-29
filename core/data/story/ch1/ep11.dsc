@@ -5,6 +5,9 @@
 # the graveyard door, in ch1/common.dsc.
 @pack ep11 kind=episode chapter=1 minutes=20
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_C1_MAYOR "You got off the bus. The sign says 500. You're not on it."
+
 # the welcome on the plaza: the Mayor flaps over, the crowd ripples, the
 # mascot does not (W4)
 beatscript b11_welcome

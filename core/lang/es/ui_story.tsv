@@ -1,0 +1,38 @@
+# core/lang/es/ui_story.tsv - the episodes' names and the labels of the story's
+# helps (core/src/story_recap.c, story_questlog.c; STORY_SPINE_PLAN.md step
+# SP3): English<TAB>Spanish (UTF-8). The rules are in ui_main.tsv's header.
+# "The Gate" and the others are names of episodes, never of places.
+Last time:	Antes:
+Why:	Motivo:
+Chapter %d - Episode %d	Capítulo %d - Episodio %d
+Episode %d	Episodio %d
+Interlude	Interludio
+Epilogue	Epílogo
+Population: 500	Población: 500
+The Key in the Muffin	La llave en la magdalena
+Hatch Day	El huevo se abre
+Three Neighbours	Tres vecinos
+Housewarming	Fiesta de inauguración
+The Giggling Fog	La niebla que se ríe
+Grand Opening	Gran inauguración
+Grape	Uva
+Things Move When You're Not Looking	Las cosas se mueven si no miras
+Steamy Isn't Home	Steamy no está en casa
+The Power of Cuddles	El poder de los mimos
+Don't Make It Weird	No lo hagas raro
+The Cellar	El sótano
+The Sky Ripped	El cielo se rasgó
+Board Up the Windows	Tapia las ventanas
+Four Nests	Cuatro nidos
+Under the Fountain	Debajo de la fuente
+Hattie's Last Laugh	La última risa de Hattie
+The Climb	La subida
+The Leftover Breath	El aliento que sobró
+The Empty Room	La habitación vacía
+The Gate	La Puerta
+Shift Swap	Cambio de turno
+Mother Nox's Three Favours	Los tres favores de Madre Nox
+Wisp's Room	El cuarto de Wisp
+Find the Boreagotchi	Encuentra al Boreagotchi
+The Summit	La cumbre
+Happily Ever After (Mostly)	Y vivieron felices (casi siempre)

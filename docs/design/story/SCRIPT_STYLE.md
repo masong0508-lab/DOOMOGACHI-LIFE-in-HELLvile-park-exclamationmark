@@ -305,7 +305,7 @@ seasoning, not a course.
 
 ---------------------------------------------------------------------------
 
-## 4. Clarity (C1-C9)
+## 4. Clarity (C1-C10)
 
 * **C1.** The first box of every offer says **who, what and why** in
   plain words. By the accept choice the player knows the task without
@@ -335,6 +335,13 @@ seasoning, not a course.
 * **C9.** Ch1-2: at most one ominous beat per scene, always undercut or
   doubled (`bible_horror.md`). From Ch3 on, chosen scares may stand, with
   `[NO GAG]`.
+* **C10.** Every main goal has a **reason**: a `string WHY_*` in the pack of
+  its episode and a row in `whys[]` (`core/src/story_recap.c`). The game says
+  it after "Last time:" when a save is loaded, and after "Why:" under the goal
+  in the quest log. Write one or two short sentences: what just happened, and
+  what makes the goal the next step. Past tense, no name of a goal, and true
+  whatever the player chose and in whatever order they did things. Good:
+  *"Your key was in a muffin. And Nana gave you a warm egg."*
 
 ---------------------------------------------------------------------------
 
@@ -538,6 +545,7 @@ come from these (J3).
 | An idle line (`string IDLE_*`) | **No `/` or `//`** either: `ch12_idle` hands it to `story_say` -> `ui_say`, which takes plain text, so a `/` prints as a slash. One run, at most 3 lines at 27 columns (W1 measured it on Grampy's line; Ch1's and the 14 in `ch2/common.dsc` are fixed; none is left). The same holds for any string C hands to `story_say_txt` (W3 fixed Ch3's nest lines, `N33_*`) | reading the shots |
 | A Spire floor caption (`V36_*`) | **One line, no `/`, at most 37 characters**: `combat_hud.c` `story_caption` draws it as one outlined, centred run with no wrap (W3) | reading the code |
 | A quest-log hint | 95 characters (the HUD objective) | `textpack.py` |
+| A goal's reason (`string WHY_*`, C10) | No `/`: three lines of 35 characters after "Last time: " in the box without a face, and two lines of 33 after "Why: " in the quest log. About 60 characters | `test_story_recap.c` |
 | A trophy name | 27 characters | `textpack.py` |
 | Characters | ASCII plus the icon glyphs 0x80-0x9F | `textpack.py` |
 | Line codes | Only `{.} {..} {...} {d} {!} {big}..{/} {w} {r} {punch} {p n} {cut n}` | `textpack.py` |

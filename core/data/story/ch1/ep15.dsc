@@ -6,6 +6,11 @@
 # it opens), then the toast, the ripple, the window.
 @pack ep15 kind=episode chapter=1 minutes=25
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_C1_CUPCAKE "You made three friends. Nana texted. There's cake in it."
+string WHY_C1_LULLA "Nana's cupcake is for Miss Lulla. Not for you. Be strong."
+string WHY_C1_PARTY "Every kid drew the same cloud. And Nana said: be home."
+
 script e15_nana
   say nana HAPPY "Three friends already! The / Mayor's looking for paint. / Give him time, sweet pea."
   say nana "Do an old sheep a favour: / take this cupcake to Miss / Lulla in the park."

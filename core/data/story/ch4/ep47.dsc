@@ -8,6 +8,10 @@
 string O47_STALLS "Help the stall-keepers: follow the arrow (@0/4)"
 string O47_STAGE "Meet the Mayor at the Unity Stage (N)"
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_47_STALLS "The Wall is down. One park now, and it's short of staff."
+string WHY_47_STAGE "The stalls all work. Now the Mayor wants to count everybody."
+
 script s47_open
   music SONG_FESTIVAL
   say nar "The Wall is rubble. The / river sparkles. The whole / park is ONE park."

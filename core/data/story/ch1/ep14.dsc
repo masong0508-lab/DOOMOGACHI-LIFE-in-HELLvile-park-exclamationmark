@@ -6,6 +6,9 @@
 # Lulla's kids, two beats each.
 @pack ep14 kind=episode chapter=1 minutes=30
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_C1_FRIENDS "Pip wrote you on the sign in pencil. Paint takes 3 friends."
+
 script e14_steamy
   say steamy HAPPY "Welcome to the bath house! / Towels optional. {.}Kidding. / Towels are the LAW."
   say steamy "Help me fill the tubs? / Every tub gets a duck. / That's the law. Duck law."

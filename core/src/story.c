@@ -254,6 +254,7 @@ void story_new_game(void)
     if (doomo_town.money < DOOMO_START_MONEY) doomo_town.money = DOOMO_START_MONEY;
     memset(&story_pending, 0, sizeof(story_pending));
     friends_dirty = 1;
+    story_card_reset();                          /* SP3: every episode gets its card again */
     story_side_reset();                          /* S5: nor a stale side-mission turn */
     story_rearm_possessors();                    /* no stale slot from another session */
     script_enter_beat(BEAT_C1_ARRIVE);
@@ -890,6 +891,7 @@ static void debug_jump_episode(int ep)
     for (e = BEAT_P0; e < BEAT_ALL_COUNT; e++) story_episode_set_done(e, story_episode_order(e) < o);
     if (ch12_beat(legacy)) ch12_debug_episode(ep);     /* (S2) the stage inside the beat */
     if (ch34_beat(legacy)) ch34_debug_episode(ep);     /* (S3) the episode inside the beat */
+    story_card_mark();
 }
 
 void story_debug_jump(int chapter, int beat)
@@ -908,6 +910,7 @@ void story_debug_jump(int chapter, int beat)
         const DoomoStoryState *s = &doomo_town.story;
         ow_enter_map(s->map, s->x / DOOMO_CELL_UNITS, s->y / DOOMO_CELL_UNITS);
     }
+    story_card_mark();                                 /* SP3: a jump lands inside the episode */
 }
 
 int story_debug_step(void)

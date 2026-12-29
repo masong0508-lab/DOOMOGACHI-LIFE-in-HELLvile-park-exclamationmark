@@ -7,6 +7,10 @@
 string O34_FOUNTAIN "Check the shaking fountain (plaza)"
 string O35_RITES "Free Hattie and Grampy: follow the arrow (@0/2)"
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_34_FOUNTAIN "All four nests are gone. Something under the plaza is not."
+string WHY_35_RITES "The Mayor confessed. And no nest holds your friends now."
+
 # ---- Ep 3.4: the fountain cracks ----
 script s34_fountain
   sfx SFX_CREAK

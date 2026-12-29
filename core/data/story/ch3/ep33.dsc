@@ -10,6 +10,11 @@ string O33_NESTS "Clear nests (arrow, @0/4)"
 string O33_HEART "Beat the nest's boss (follow the arrow)"
 string O33_RIVET "Go see Rivet at the Workshop (NE)"
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_33_NESTS "The nests feed the demons. The demons sit in your friends."
+string WHY_33_HEART "You cleared the street. The boss ran down into the dark."
+string WHY_33_RIVET "Two nests down, two to go. Rivet says your gear needs teeth."
+
 # ---- the nests' citizens come out (story_ch34.c picks one of six) ----
 string N33_0_0 "We hid in the bread oven. Warm, dark, smells great. Would hide again."
 string N33_0_1 "Nana hit a demon with a rolling pin. It said sorry. The DEMON said sorry."

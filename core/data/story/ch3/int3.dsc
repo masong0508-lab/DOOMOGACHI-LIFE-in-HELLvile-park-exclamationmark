@@ -8,6 +8,10 @@
 string OI3_HOME "Go home (NW)."
 string OI3_KNOCK "Someone is knocking (home, @0/7)"
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_I3_HOME "The gate was shut. From the other side, far away: beep."
+string WHY_I3_KNOCK "The Mayor told you about his cloud. He said: go get yours."
+
 script si3_home
   [SILENCE]
   native CB_C34 C34A_HOME

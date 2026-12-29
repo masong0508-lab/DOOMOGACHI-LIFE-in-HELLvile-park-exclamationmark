@@ -7,6 +7,9 @@
 string OE1_FREE "Free play! Explore and help out (anywhere)"
 string OE2_SUITCASE "It's home now. Unpack the suitcase (NW)"
 
+# why the goal is the goal: after "Last time:" on a load, under the goal in the log (story_recap.c)
+string WHY_E2_SUITCASE "You were counted. You're home. Your suitcase hasn't heard."
+
 # the polaroid's caption: your Say It line (STRY.branch sayit_line 0..3)
 string E2_SAY0 "I was lonely."
 string E2_SAY1 "I was scared too."

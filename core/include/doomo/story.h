@@ -60,6 +60,7 @@ const char *story_objective(void);   /* current quest text for the HUD */
  * SCENE_STORY args. */
 enum { STORY_ARG_CONTINUE = 0,       /* resume doomo_town.story            */
        STORY_ARG_NEW = 1,            /* create yourself, then a new story  */
+       STORY_ARG_LOADED = 2,         /* SP3: CONTINUE right after load_game(): "Last time: ..." first */
        STORY_ARG_VISIT_HAHALAND = 10,/* free play: stroll around, no plot  */
        STORY_ARG_VISIT_HELLVILE = 11,
        STORY_ARG_VISIT_PARK = 12,
