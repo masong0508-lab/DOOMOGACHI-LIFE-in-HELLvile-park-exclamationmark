@@ -1102,11 +1102,16 @@ static uint8_t hold_patient;   /* portrait_hold_patient() (CR9's creator): hold 
 static uint8_t sing_on, sing_exact;   /* figure_image_sing(): the phase asked for + 1 (0: the clock's); and the answer */
 #endif
 
+/* does this look move by itself (sparkles, drips: the effect frames)? */
+static int has_fx(const DoomoLook *l, const DoomoDeep *d, int status, int expr)
+{
+    return ((look_anim_mask(l, status, expr) | deep_anim_mask(d)) & LAM_FX) != 0;
+}
+
 static uint32_t phase_of(int kind, int rid, int expr, int status, const DoomoLook *l,
-                         const DoomoDeep *d, uint32_t t, Phase *p)
+                         int fxon, uint32_t t, Phase *p)
 {
     uint32_t off = (uint32_t)((rid + 1) * 53) & 1023u, ph;
-    int fxon = ((look_anim_mask(l, status, expr) | deep_anim_mask(d)) & LAM_FX) != 0;
     memset(p, 0, sizeof(*p));
     if (status == RES_EMPTY) return 0;
 #if !defined(DOOMO_PLATFORM_PS1)
@@ -1682,9 +1687,24 @@ static const DoomoImage *animated(uint32_t lh, int kind, int rid, const DoomoLoo
     int st = status == RES_EMPTY ? RES_ALIVE : status;
     Phase p, q;
     CacheEnt *e;
-    int exact;
+    int exact, fxon;
     if (job_is_warm()) job_abort();  /* visible portraits outrank idle facing preparation */
     base = ((uint32_t)expr << 8) | ((uint32_t)(status & 15) << 12);
+#if defined(DOOMO_PLATFORM_GBA)
+    {
+        /* kept for the look asked last: a fight asks for one face, in every picture (0.1 ms) */
+        static uint32_t fx_look, fx_base = ~0u;
+        static uint8_t fx_on;
+        if (fx_look != lh || fx_base != base) {
+            fx_on = (uint8_t)has_fx(l, d, status, expr);
+            fx_look = lh;
+            fx_base = base;
+        }
+        fxon = fx_on;
+    }
+#else
+    fxon = has_fx(l, d, status, expr);
+#endif
 #if defined(DOOMO_PLATFORM_GBA)
     scroll_req.on = 0; /* a foreground portrait/figure supersedes queued browsing */
     if (job_is_scroll()) {
@@ -1707,7 +1727,7 @@ static const DoomoImage *animated(uint32_t lh, int kind, int rid, const DoomoLoo
     if (hold_on == 5 && job.on && job.focus == 1 &&
         !job_for(kind, rid, lh, base, 0xFFFFFF00u))
         job_abort();
-    key = base | phase_of(kind, rid, expr, status, l, d, t, &p);
+    key = base | phase_of(kind, rid, expr, status, l, fxon, t, &p);
     if (job_for(kind, rid, lh, base, 0xFFFFFF00u)) job.want = t;
     if (pf.on && kind == CK_PORTRAIT && pf.kind == kind && pf.rid == rid && pf.expr == expr)
         pf.on = 0;                                          /* asked for: no longer ahead */
@@ -1773,7 +1793,7 @@ static const DoomoImage *animated(uint32_t lh, int kind, int rid, const DoomoLoo
     (void)exact;
     /* look ahead: start on the next phase before it is due */
     if (!job.on && steps_max() < SL_N) {
-        uint32_t k2 = base | phase_of(kind, rid, expr, status, l, d, t + PC_AHEAD, &q);
+        uint32_t k2 = base | phase_of(kind, rid, expr, status, l, fxon, t + PC_AHEAD, &q);
         if (k2 != key && !cache_get(kind, rid, k2, lh, 0xFFFFFFFFu, 0))
             job_start(kind, rid, k2, lh, l, d, st, expr, &q);
     }
@@ -1807,7 +1827,7 @@ static int pf_start(void)
     }
     lh = look_hash(l) ^ deep_hash(&D, 0);
     base = ((uint32_t)pf.expr << 8) | ((uint32_t)(status & 15) << 12);
-    key = base | phase_of(pf.kind, pf.rid, pf.expr, status, l, &D, now() + PC_AHEAD, &p);
+    key = base | phase_of(pf.kind, pf.rid, pf.expr, status, l, has_fx(l, &D, status, pf.expr), now() + PC_AHEAD, &p);
     if (pf.still) { memset(&p, 0, sizeof p); key = base; }
     pf.on = 0;
     if (cache_get(pf.kind, pf.rid, key, lh, 0xFFFFFF00u, 0)) return 0;        /* already there */
@@ -1965,7 +1985,7 @@ static int scroll_start(void)
     lh = resident_look(r, rid, &L, &D);
     base = ((uint32_t)expr << 8) | ((uint32_t)(status & 15) << 12);
     if (cache_get(CK_PORTRAIT, rid, base, lh, 0xFFFFFF00u, 0)) return 0;
-    key = base | phase_of(CK_PORTRAIT, rid, expr, status, &L, &D, t, &p);
+    key = base | phase_of(CK_PORTRAIT, rid, expr, status, &L, has_fx(&L, &D, status, expr), t, &p);
     if (!job_begin(CK_PORTRAIT, rid, key, lh, &L, &D,
                    status == RES_EMPTY ? RES_ALIVE : status, expr, &p, 1)) return 0;
     job.vac = (uint8_t)(status == RES_EMPTY);

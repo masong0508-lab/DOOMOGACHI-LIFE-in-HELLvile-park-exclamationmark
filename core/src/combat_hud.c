@@ -64,6 +64,8 @@ typedef struct HudPal {
     uint8_t fill, fill_hi, fill_lo, outline, text, text_out, accent, accent2, dim;
 } HudPal;
 
+static uint32_t panel_key;      /* ui_panel_key() of this picture */
+
 static void hud_pal(HudPal *p)
 {
     if (combat_s.hell >= 128 || combat_s.map_id == MAPID_BONE_CATHEDRAL ||
@@ -261,15 +263,16 @@ void combat_hero_ahead(void) { portrait_fight_ahead(doomo_player.resident_id, co
  * frame, docs/GBA.md "Combat detail"). Each key holds
  * everything its pixels depend on; core/tests/test_panel.c plays combat with the panel cache on and
  * off and checks every frame is identical. */
-/* The corner the pink badge's sparkle twinkles in, as the badge draws it without the sparkle (0: not the badge's). It
- * is the panel's hole and is drawn on every frame, so a twinkle no longer costs a new badge (~4 ms on the GBA). */
-enum { SPARK_X = 44, SPARK_Y = 2, SPARK_W = 7 };
+/* The corner the pink badge's sparkle twinkles in, as the badge draws it (0: not the badge's), with the sparkle at each
+ * of its four sizes. It is the panel's hole and is drawn on every frame, so a twinkle no longer costs a new badge (~4 ms
+ * on the GBA). */
+enum { SPARK_X = 44, SPARK_Y = 2, SPARK_W = 7, SPARK_SIZES = 4 };
 
-static void badge_corner(int x, int y, const HudPal *p, const DoomoImage *f)
+static void badge_corner(int x, int y, const HudPal *p, const DoomoImage *f, int size)
 {
-    static uint8_t pix[SPARK_W * SPARK_W];
+    static uint8_t pix[SPARK_SIZES][SPARK_W * SPARK_W];
     static uint32_t made;
-    static DoomoImage img = { SPARK_W, SPARK_W, pix, 0 };
+    DoomoImage img = { SPARK_W, SPARK_W, pix[size], 0 };
     uint32_t key = doomo_hash32((f ? f->uid : 0) ^ 0x5BA27C00u);
     if (!key) key = 1;
     if (made != key) {
@@ -278,18 +281,23 @@ static void badge_corner(int x, int y, const HudPal *p, const DoomoImage *f)
             int row = r + SPARK_Y, in0 = ui_round_rect_inset(52, 40, 8, row), in1 = ui_round_rect_inset(50, 38, 7, row - 1);
             int in2 = row >= 3 ? ui_round_rect_inset(46, 34, 6, row - 3) : 46;
             for (c = 0; c < SPARK_W; c++) {
-                int col = c + SPARK_X, v = 0;
+                int col = c + SPARK_X, v = 0, s;
+                int dx = c - SPARK_W / 2, dy = r - SPARK_W / 2, xx = dx * dx, yy = dy * dy;
                 if (col < 52 - in0) v = p->outline;
                 if (col - 1 < 50 - in1) v = PAL_UI_CREAM;
                 if (col - 3 < 46 - in2) v = PAL_RAMP(RAMP_SKY, 6);
                 if (f && row >= 3 && row - 3 < f->h && col - 2 < f->w && f->pix[(row - 3) * f->w + col - 2])
                     v = f->pix[(row - 3) * f->w + col - 2];
-                pix[r * SPARK_W + c] = (uint8_t)v;
+                pix[0][r * SPARK_W + c] = (uint8_t)v;
+                for (s = 1; s < SPARK_SIZES; s++) {                         /* ui_sparkle() */
+                    int on = (!(dx && dy) && xx + yy <= s * s) || (s >= 2 && xx < 2 && yy < 2) || (s >= 3 && xx == 4 && yy == 4);
+                    pix[s][r * SPARK_W + c] = (uint8_t)(!on ? v : s >= 2 && !(dx || dy) ? PAL_WHITE : PAL_UI_GOLD);
+                }
             }
         }
         made = key;
-        img.uid = key;
     }
+    img.uid = key + (uint32_t)size;
     plat_image(x + SPARK_X, y + SPARK_Y, &img, 1, 0, 0);
 }
 
@@ -303,14 +311,11 @@ static void face_badge(int x, int y, const HudPal *p)
     /* not while the face bounces from a hit: shifted 2 px it pokes past the outline's corners */
     int keep = UI_PANELS && doomo_player.hurt_flash <= 10;
     if (keep) {
-        uint32_t key = ui_key_int(ui_panel_key(), hell);
+        uint32_t key = ui_key_int(panel_key, hell);
         key = ui_key_int(key, f ? (int32_t)f->uid : 0);         /* the face, its expression and blink */
         if (!plat_panel_begin(PANEL_COMBAT_FACE, x, y, 52, 40, key)) {
             plat_panel_end();
-            if (!hell) {
-                badge_corner(x, y, p, f);
-                ui_sparkle(x + 47, y + 5, hud_t / 3, PAL_UI_GOLD);
-            }
+            if (!hell) badge_corner(x, y, p, f, ui_sparkle_size(hud_t / 3));
             return;
         }
         plat_panel_body(x, y, 52, foot_h(40, 8), 8);
@@ -725,7 +730,7 @@ static const char *ammo_line(char *buf, int cap, int *pw)
     static char text[24];
     static uint32_t made;
     static uint8_t width;
-    uint32_t key = ui_key_int(ui_key_int(ui_panel_key(), combat_ws.ammo_type | (combat_ws.mag_size ? 256 : 0)),
+    uint32_t key = ui_key_int(ui_key_int(panel_key, combat_ws.ammo_type | (combat_ws.mag_size ? 256 : 0)),
                               combat_ws.ammo_type == 0xFF ? -1 : combat_ammo(combat_ws.ammo_type));
     if (key != made || !width) {
         doomo_snprintf(text, sizeof(text), "%s", ammo_label(buf, cap));
@@ -756,7 +761,7 @@ static void ammo_panel(int right, int y, const HudPal *p)
     /* (SP8, see face_badge) a panel: since C10 the pill is as wide as its label, so the text lies
      * on the panel's body; the key holds everything the label, the width and the big number show */
     if (UI_PANELS) {
-        uint32_t key = ui_key_int(ui_panel_key(), (combat_s.hell >= 128) | combat_ws.ammo_type << 1);
+        uint32_t key = ui_key_int(panel_key, (combat_s.hell >= 128) | combat_ws.ammo_type << 1);
         key = ui_key_int(key, icon ? (int32_t)icon->uid : 0);
         key = ui_key_int(key, combat_ws.mag_size);
         key = ui_key_int(key, combat_ws.mag_size ? combat_px.mag[slot] : -1);
@@ -806,7 +811,7 @@ static void health_panel(int x, int y, const HudPal *p)
 #endif
     x += PILL_X - 50;                                    /* (what follows counts from 50 left of the pill) */
     if (UI_PANELS) {                                      /* SP8 (see face_badge) */
-        uint32_t key = ui_key_int(ui_panel_key(), (combat_s.hell >= 128) | (low ? hs << 1 : 0));
+        uint32_t key = ui_key_int(panel_key, (combat_s.hell >= 128) | (low ? hs << 1 : 0));
         key = ui_key_int(key, DOOMO_MAX(hp, 0));
         key = ui_key_int(key, doomo_player.armor);
         if (!plat_panel_begin(PANEL_COMBAT_HEALTH, x + 50, y - 2, capture_w, 30, key)) { plat_panel_end(); return; }
@@ -894,16 +899,35 @@ static void story_caption(const HudPal *p)
 }
 /* --- end S3 --- */
 
+/* C10: the control card's legend names these (skull = demons beaten / all, star = score); spelled out
+ * here they cost the GBA's combat frame ~1-2 ms of outlined text */
+static int count_line(char *buf, int cap)
+{
+    if (combat_s.goal == CGOAL_ENDLESS) doomo_snprintf(buf, cap, STR_ICON_STAR "%d", (int)combat_st.score);
+    else doomo_snprintf(buf, cap, STR_ICON_SKULL "%d/%d", combat_st.kills, combat_st.kills_total);
+    return ui_text_width(buf);
+}
+
 static void top_right(const HudPal *p)
 {
     char buf[24];
     int sw = plat_screen_w(), y = 4, w;
-    /* C10: the control card's legend names these (skull = demons beaten / all, star = score); spelled out
-     * here they cost the GBA's combat frame ~1-2 ms of outlined text */
-    doomo_snprintf(buf, sizeof(buf), STR_ICON_SKULL "%d/%d", combat_st.kills, combat_st.kills_total);
-    if (combat_s.goal == CGOAL_ENDLESS) doomo_snprintf(buf, sizeof(buf), STR_ICON_STAR "%d", (int)combat_st.score);
-    w = ui_text_width(buf);
+#if defined(DOOMO_PLATFORM_GBA)
+    /* kept until a number changes (0.13 ms of every picture) */
+    static char line[24];
+    static uint32_t made;
+    static uint8_t width;
+    uint32_t key = ui_key_int(ui_key_int(ui_key_int(panel_key, combat_s.goal), combat_st.kills),
+                              combat_s.goal == CGOAL_ENDLESS ? (int32_t)combat_st.score : combat_st.kills_total);
+    if (key != made || !width) {
+        width = (uint8_t)DOOMO_MIN(count_line(line, sizeof(line)), 255);
+        made = key;
+    }
+    ui_text_outline(sw - width - 4, y, line, p->text, p->text_out);
+#else
+    w = count_line(buf, sizeof(buf));
     ui_text_outline(sw - w - 4, y, buf, p->text, p->text_out);
+#endif
     y += 10;
     if (pet_combat_buff() > 0) {
         doomo_snprintf(buf, sizeof(buf), "+%d%%", DOOMO_MIN(pet_combat_buff(), 50));
@@ -1036,6 +1060,7 @@ void combat_hud_cover(DoomoView3D *v)
     int sw = plat_screen_w(), sh = plat_screen_h(), pw, y, n;
     char buf[24];
     if (opt_get(OPT_HUD_LAYOUT) != 0 || plat_draw_skipped()) return;
+    panel_key = ui_panel_key();
     ammo_line(buf, sizeof(buf), &pw);
     if (cover_ammo != pw) {
         memset(combat_cover_rows, COVER_NONE, sizeof(combat_cover_rows));
@@ -1079,6 +1104,7 @@ void combat_draw_hud(void)
         if (opt_get(OPT_SHOW_FPS)) fps_counter(sw);
         return;
     }
+    if (UI_PANELS) panel_key = ui_panel_key();
     if (doomo_player.camera == CAM_FIRST_PERSON) weapon_view();
     scope_overlay();
     damage_numbers();
