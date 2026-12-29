@@ -22,7 +22,8 @@
 @          that row, r4 the horizon row, r5 eye - plane (never 0), r8 tex,
 @          r10 average texel, r11 s, r12 rows > 0 (heights in 1/16 units),
 @          and {r4-r11, lr} pushed: returns to that lr
-@   sky, strip, fill, two   C functions (r3d_int.h)
+@   sky, strip, fill   C functions (r3d_int.h)
+@   two    sprites: r3d_sprite_rays, in the full kernel r3d_sprite_two
 
     .equ FLL_CM,    0                   @ R3DFlat (r3d_int.h)
     .equ FLL_L,     4
@@ -43,7 +44,7 @@
     b       \k\()_sky
     b       \k\()_strip
     b       \k\()_fill
-    b       \k\()_pair
+    b       \k\()_sprite
     .endm
 
 @ ===========================================================================
@@ -51,7 +52,7 @@
     .section .iwram_3d, "ax", %progbits
     .arm
     .align 2
-    .irp name, r3d_px, r3d_px_face, r3d_px_flat, r3d_sky_loop, r3d_copy_sky, r3d_fill_loop, r3d_sprite_two
+    .irp name, r3d_px, r3d_px_face, r3d_px_flat, r3d_sky_loop, r3d_copy_sky, r3d_fill_loop, r3d_sprite_rays, r3d_sprite_two
     .global \name
     .type   \name, %function
     .endr
@@ -61,6 +62,7 @@ r3d_px:
     .equ    r3d_sky_loop,  r3d_px + 8
     .equ    r3d_copy_sky,  r3d_px + 12
     .equ    r3d_fill_loop, r3d_px + 16
+    .equ    r3d_sprite_rays, r3d_px + 20
     .equ    r3d_sprite_two, r3d_px + 20
     KERNEL_TABLE .Ls
 
@@ -538,102 +540,205 @@ r3d_px:
     bgt     1b
     bx      lr
 
-@ ---- sprites: r3d_sprite_two (r3d_int.h)
-@ Both halfword columns of a ray, n > 0 rows from the word p:
-@ src is the left one's image column, du leads to the right one's. They
-@ change texel on the same rows, so they share the walk down the image.
-.Ls_pair:
-    stmfd   sp!, {r4-r10}
-    add     r12, sp, #28
-    ldmia   r12, {r4-r7}                @ dv, cm, iw, du
-    mov     r8, r3, lsr #16
-    mla     r2, r6, r8, r2
-    mov     r3, r3, lsl #16             @ fraction, carries into the next texel
-    movs    r8, r4, lsr #16
-    mov     r4, r4, lsl #16
-    bne     .Lsw_small
-.Lsw_texel:
+@ ---- sprites: r3d_sprite_rays (r3d_int.h)
+@ The rays that a sprite covers from edge to edge, one after the other. Both
+@ halfword columns of a ray change texel on the same rows, so they share the
+@ walk down the image. The image's column edges (r3d.c r3d_spans) say between
+@ which rows the two columns hold anything: the rest is never looked at.
+    .equ SR_PIX,    0                   @ SpriteRays: pix iw spans top12 rpt12
+    .equ SR_R0,     20                  @ r0 r1 v0
+    .equ SR_DV,     32
+    .equ SR_CM,     36
+    .equ SR_DEPTH,  40
+    .equ SR_DU,     44
+    .equ SR_LEFT,   48                  @ rays left, p, u, clips, counts
+    .equ CLIP_BYTES, 56                 @ a ray's checkpoints (R3D_MAXCP * 4)
+.Ls_sprite:
+    stmfd   sp!, {r4-r11, lr}
+    mov     r11, r0
+.Lsr_ray:
+    add     r12, r11, #SR_LEFT
+    ldmia   r12, {r0-r4}
+    subs    r0, r0, #1
+    bmi     .Lsr_exit
+    ldr     r5, [r11, #SR_DU]
+    add     r6, r1, #4
+    add     r10, r2, r5                 @ the right column's u
+    add     r7, r10, r5
+    add     r8, r3, #CLIP_BYTES
+    add     r9, r4, #1
+    stmia   r12, {r0, r6-r9}
+    @ ---- the open rows at the sprite's depth (r3d_clip_take)
+    ldr     r6, [r11, #SR_DEPTH]
+    ldrb    r5, [r4]
+    mov     r7, r5
+1:  subs    r7, r7, #1
+    ldrpl   lr, [r3, r7, lsl #2]
+    movmi   lr, #0xFF000000             @ no checkpoint as near: every row
+    bmi     2f
+    cmp     r6, lr, lsl #16
+    blo     1b
+2:  add     r7, r7, #1
+    cmp     r7, r5
+    strneb  r7, [r4]                    @ (sprites come far to near)
+    @ ---- the two image columns, from their first texel to their last
+    ldmia   r11, {r3-r7}                @ pix iw spans top12 rpt12
+    mov     r2, r2, asr #16
+    mov     r10, r10, asr #16
+    cmp     r2, r4
+    cmplo   r10, r4
+    bhs     .Lsr_edge
+3:  cmp     r5, #0                      @ no table: texel 0 (= r5) and on
+    moveq   r8, #255
+    beq     4f
+    ldr     r8, [r5, r2, lsl #2]
+    ldr     r9, [r5, r10, lsl #2]
+    and     r5, r8, #255
+    and     r12, r9, #255
+    cmp     r5, r12
+    movhi   r5, r12                     @ the first texel of either
+    mov     r8, r8, lsl #16
+    cmp     r8, r9, lsl #16
+    movlo   r8, r9, lsl #16
+    mov     r8, r8, lsr #24             @ the end of the longer one
+4:  mla     r9, r7, r5, r6
+    mla     r12, r7, r8, r6
+    add     r0, r11, #SR_R0
+    ldmia   r0, {r5-r7}                 @ r0 r1 v0
+    mov     r0, lr, lsl #8
+    mov     r0, r0, lsr #24
+    cmp     r0, r5
+    movlt   r0, r5
+    cmp     r0, r9, asr #12
+    movlt   r0, r9, asr #12             @ first row
+    cmp     r6, lr, lsr #24
+    movgt   r6, lr, lsr #24             @ end of the open rows
+    cmp     r0, r6
+    bge     .Lsr_ray
+    mov     r12, r12, asr #12
+    add     r12, r12, #2                @ end of the last texel's, or one more
+    ldr     r9, [r11, #SR_DV]
+    cmp     r9, #0x10000
+    blo     5f
+    cmp     r12, r6
+    movlt   r6, r12
+    subs    lr, r6, r0                  @ a texel or more a row: count rows
+    ble     .Lsr_ray
+    b       6f
+5:  cmp     r12, r6
+    movle   lr, #0                      @ all of its rows are open
+    ble     6f
+    sub     r8, r6, r5
+    sub     r8, r8, #1
+    mla     r12, r9, r8, r7
+    mov     r8, r12, lsr #16            @ the texel that their end cuts
+    rsb     lr, r6, r6, lsl #4
+    add     lr, r1, lr, lsl #4          @ p of that end
+6:  sub     r5, r0, r5
+    mla     r6, r9, r5, r7              @ v of the first row
+    rsb     r0, r0, r0, lsl #4
+    add     r0, r1, r0, lsl #4          @ p
+    add     r3, r3, r2                  @ the left column
+    sub     r7, r10, r2                 @ from there to the right one
+    mla     r1, r4, r8, r3
+    add     r1, r1, #1                  @ later texels may be cut
+    mov     r5, r6, lsr #16
+    mla     r2, r4, r5, r3              @ the first texel
+    mov     r3, r6, lsl #16             @ fraction, carries into the next one
+    mov     r6, r4
+    mov     r4, r9, lsl #16
+    mov     r8, lr
+    ldr     r5, [r11, #SR_CM]
+    cmp     r9, #0x10000
+    blo     .Lsr_texel
+    b       .Lsr_small
+
+    @ ---- a texel with a hole in it, or one that the open rows' end may cut
+.Lsr_slow:
+    cmp     r9, #0
+    ldrneb  r9, [r5, r9]
+    orrne   r9, r9, r9, lsl #8
+    orrne   r9, r9, #0x10000            @ (a colour can be 0)
+    cmp     r10, #0
+    ldrneb  r10, [r5, r10]
+    orrne   r10, r10, r10, lsl #8
+    orrne   r10, r10, #0x10000
+    cmp     r2, r1
+    mvnlo   r12, #0
+    movhs   r12, r8                     @ (0: the image ends here)
+1:  cmp     r0, r12
+    bhs     .Lsr_ray
+    tst     r9, #0x10000
+    strneh  r9, [r0]
+    tst     r10, #0x10000
+    strneh  r10, [r0, #2]
+    add     r0, r0, #240
+    adds    r3, r3, r4
+    bcc     1b
+    @ ---- r0 p, r1 end of the whole texels, r2 texel, r3 fraction, r4 dv,
+    @ r5 colormap row, r6 iw, r7 du, r8 end of p
+.Lsr_texel:
     ldrb    r9, [r2]
     ldrb    r10, [r2, r7]
     add     r2, r2, r6
-    orrs    r12, r9, r10
-    beq     .Lsw_none
     cmp     r9, #0
-    beq     .Lsw_right
-    cmp     r10, #0
+    cmpne   r10, #0
+    cmpne   r1, r2
+    bls     .Lsr_slow
     ldrb    r9, [r5, r9]
-    beq     .Lsw_left
     ldrb    r10, [r5, r10]
     orr     r9, r9, r10, lsl #16
     orr     r9, r9, r9, lsl #8
-.Lsw_both:
+2:  str     r9, [r0], #240
+    adds    r3, r3, r4
+    bcs     .Lsr_texel
     str     r9, [r0], #240
-    subs    r1, r1, #1
-    beq     .Lsw_done
     adds    r3, r3, r4
-    bcs     .Lsw_texel
+    bcs     .Lsr_texel
     str     r9, [r0], #240
-    subs    r1, r1, #1
-    beq     .Lsw_done
     adds    r3, r3, r4
-    bcc     .Lsw_both
-    b       .Lsw_texel
-.Lsw_none:
-    add     r0, r0, #240
-    subs    r1, r1, #1
-    beq     .Lsw_done
+    bcs     .Lsr_texel
+    str     r9, [r0], #240
     adds    r3, r3, r4
-    bcs     .Lsw_texel
-    add     r0, r0, #240
-    subs    r1, r1, #1
-    beq     .Lsw_done
-    adds    r3, r3, r4
-    bcc     .Lsw_none
-    b       .Lsw_texel
-.Lsw_left:
-    orr     r9, r9, r9, lsl #8
-1:  strh    r9, [r0], #240
-    subs    r1, r1, #1
-    beq     .Lsw_done
-    adds    r3, r3, r4
-    bcc     1b
-    b       .Lsw_texel
-.Lsw_right:
-    ldrb    r10, [r5, r10]
-    orr     r10, r10, r10, lsl #8
-1:  strh    r10, [r0, #2]
-    add     r0, r0, #240
-    subs    r1, r1, #1
-    beq     .Lsw_done
-    adds    r3, r3, r4
-    bcc     1b
-    b       .Lsw_texel
-.Lsw_done:
-    ldmfd   sp!, {r4-r10}
-    bx      lr
-    @ a texel or more per row
-.Lsw_small:
-    mul     r12, r6, r8
-    mov     r8, r12                     @ whole texel rows, in bytes
+    bcc     2b
+    b       .Lsr_texel
+
+    @ ---- a texel or more a row: r8 rows
+.Lsr_small:
+    mov     r1, r8
+    mov     r9, r9, lsr #16
+    mul     r8, r6, r9                  @ whole texel rows, in bytes
 1:  ldrb    r9, [r2]
     ldrb    r10, [r2, r7]
     add     r2, r2, r8
     adds    r3, r3, r4
     addcs   r2, r2, r6
     cmp     r9, #0
-    beq     2f
-    ldrb    r9, [r5, r9]
-    orr     r9, r9, r9, lsl #8
-    strh    r9, [r0]
-2:  cmp     r10, #0
-    beq     3f
-    ldrb    r10, [r5, r10]
-    orr     r10, r10, r10, lsl #8
-    strh    r10, [r0, #2]
-3:  add     r0, r0, #240
+    ldrneb  r9, [r5, r9]
+    orrne   r9, r9, r9, lsl #8
+    strneh  r9, [r0]
+    cmp     r10, #0
+    ldrneb  r10, [r5, r10]
+    orrne   r10, r10, r10, lsl #8
+    strneh  r10, [r0, #2]
+    add     r0, r0, #240
     subs    r1, r1, #1
     bne     1b
-    b       .Lsw_done
+    b       .Lsr_ray
+
+.Lsr_edge:                              @ (rounding, at the image's sides)
+    cmp     r2, #0
+    movlt   r2, #0
+    cmp     r2, r4
+    subge   r2, r4, #1
+    cmp     r10, #0
+    movlt   r10, #0
+    cmp     r10, r4
+    subge   r10, r4, #1
+    b       3b
+.Lsr_exit:
+    ldmfd   sp!, {r4-r11, lr}
+    bx      lr
     .ltorg
 .Ls_end:
 
@@ -965,7 +1070,7 @@ r3d_px_full:
 @ A clipped opaque sprite span with distinct source columns. r2 = first
 @ column, du = signed offset to the second. Zero texels leave the VRAM
 @ lane below untouched. An opaque pair needs no read from VRAM.
-.Lf_pair:
+.Lf_sprite:
     push    {r4-r9}
     add     r7, sp, #24
     ldmia   r7, {r4-r7}                 @ dv, cm, iw, du
@@ -998,6 +1103,6 @@ r3d_px_full:
 @ the place in the overlay: room for either (an error here: the sharp kernel
 @ has outgrown it)
     .section .iwram_3d, "ax", %progbits
-    .org    r3d_px + 2880
+    .org    r3d_px + 3200
 r3d_px_end:
     .global r3d_px_end

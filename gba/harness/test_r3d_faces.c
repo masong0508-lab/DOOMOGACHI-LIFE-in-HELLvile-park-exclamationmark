@@ -690,8 +690,8 @@ static uint64_t terminal_fixture(Game *g, const ColumnSymbols *syms, int which, 
     return g->last_cycles;
 }
 
-/* Exercise the real ARM sprite kernel, including the two separately
- * transparent lanes. Check all VRAM bytes, not just the target column.
+/* Exercise the full view's ARM sprite kernel (r3d_sprite_two), including the
+ * two separately transparent lanes. Check all VRAM bytes, not just the target column.
  * Source texture and colormap live in the fixture's VRAM scratch.
  * Include signed column offsets, nonzero mapped-to-zero indices, and
  * fractions that repeat or skip source rows. */
@@ -705,7 +705,7 @@ static uint16_t sprite_background(unsigned page, unsigned row, unsigned col)
     return (uint16_t)(lo | hi << 8);
 }
 
-static uint64_t sprite_pair_fixture(Game *g, uint32_t fn, int which, unsigned t, int *mag)
+static uint64_t sprite_pair_fixture(Game *g, uint32_t fn, unsigned t, int *mag)
 {
     static const unsigned lengths[] = {1, 2, 3, 7, 15, 32, 64, 80};
     static const unsigned widths[] = {4, 8, 16, 32, 64};
@@ -716,7 +716,7 @@ static uint64_t sprite_pair_fixture(Game *g, uint32_t fn, int which, unsigned t,
     unsigned step = steps[(t / 320u) % 10u], page = t & 1u, pattern = (t >> 1) & 3u;
     unsigned phase = (t * 1709u) & 65535u, light = (t >> 4) % 16u;
     unsigned rows = 4096u / iw, y0 = (t * 13u) % (H - n + 1u);
-    const unsigned px = ray_px[which], x0 = (t * 7u) % (W / px) * px;
+    const unsigned px = ray_px[FULL], x0 = (t * 7u) % (W / px) * px;
     phase += ((t * 7u) % (rows / 3u)) << 16;
     int left = (t & 4u) ? (int)iw - 1 : 0;
     int du = (t & 4u) ? -(int)(iw - 1u) : (int)(iw - 1u);
@@ -773,12 +773,12 @@ static uint64_t sprite_pair_fixture(Game *g, uint32_t fn, int which, unsigned t,
     return g->last_cycles;
 }
 
-/* Test the actual cartridge's paired sprite span, not a copy of its
- * algorithm. Vary both lane orientations, magnification/minification,
+/* Test the actual cartridge's paired sprite span of a full view, not a copy
+ * of its algorithm. Vary both lane orientations, magnification/minification,
  * texture-row phases, transparency, both VRAM pages and edge positions.
  * Each call checks the complete page and source, including transparent
  * pixels whose nonzero texels happen to map to palette index zero. */
-static uint64_t pair_fixture(Game *g, uint32_t entry, int which, unsigned trial)
+static uint64_t pair_fixture(Game *g, uint32_t entry, unsigned trial)
 {
     static const uint32_t steps[] = {0, 1, 0x7fff, 0x8000, 0xffff, 0x10000, 0x18000, 0x30000};
     struct mCore *c = g->core;
@@ -796,7 +796,7 @@ static uint64_t pair_fixture(Game *g, uint32_t entry, int which, unsigned trial)
         if (n > max_n) n = max_n;
     }
     y0 = (trial * 11u) % (H - n + 1u);
-    x = trial * 7u % (W / ray_px[which]) * ray_px[which];
+    x = trial * 7u % (W / ray_px[FULL]) * ray_px[FULL];
     light = (trial >> 2) & 15u;
     page = PAGE + ((trial >> 4) & 1u) * 0xa000u;
     for (unsigned i = 0; i < sizeof src; ++i)
@@ -820,10 +820,9 @@ static uint64_t pair_fixture(Game *g, uint32_t entry, int which, unsigned trial)
     for (unsigned y = 0; y < H; ++y) {
         for (unsigned col = 0; col < W; col += 2) {
             unsigned lo = 0xa5u, hi = 0x5au;
-            if (col >= x && col < x + ray_px[which] && y >= y0 && y < y0 + n) {
+            if (col >= x && col < x + ray_px[FULL] && y >= y0 && y < y0 + n) {
                 unsigned ty = (v0 + (y - y0) * dv) >> 16;
                 unsigned a = src[ty * 64u + left], b = src[ty * 64u + right];
-                if (which == SHARP) { if (col == x) b = a; else a = b; }
                 if (a) lo = mapped(a, light);
                 if (b) hi = mapped(b, light);
             }
@@ -847,18 +846,196 @@ static uint64_t pair_fixture(Game *g, uint32_t entry, int which, unsigned trial)
     return g->last_cycles;
 }
 
+/* The sharp kernel paints all rays of an opaque sprite in one call (SpriteRays, r3d_int.h): it finds each ray's open
+ * rows and goes from the first texel of the image's column edges (r3d_spans) to the last. The oracle samples every
+ * row of every ray by itself, from the same size and place on the screen as r3d.c works out, and knows no edges. */
+#define RAYS_JOB 0x02001800u
+#define RAYS_SPANS 0x02001900u                     /* 64 columns */
+#define RAYS_CLIPS 0x02001b00u                     /* 14 checkpoints a ray */
+#define RAYS_COUNTS 0x02001f00u
+#define RAYS_MAX 12u
+#define RAYS_CP 14u
+typedef struct RaysClip { uint16_t d8; uint8_t top, bot; } RaysClip;
+
+static uint32_t rays_random(uint32_t *seed)
+{ *seed = *seed * 1664525u + 1013904223u; return *seed >> 8; }
+
+static uint32_t column_edges(const uint8_t *texel, unsigned stride, unsigned h)
+{
+    unsigned first = 255, end = 0, a = 0, b = 0;
+    for (unsigned y = 0; y < h; ++y) if (texel[y * stride]) {
+        if (first == 255) first = y;
+        end = y + 1;
+    }
+    for (unsigned from = 0; from < h; ++from) {
+        unsigned to = from;
+        while (to < h && texel[to * stride]) ++to;
+        if (to - from > b - a) { a = from; b = to; }
+    }
+    return first | end << 8 | a << 16 | b << 24;
+}
+
+static uint64_t rays_fixture(Game *g, uint32_t fn, unsigned t, int *kind)
+{
+    static const unsigned widths[] = {5, 8, 16, 24, 32, 48, 64}, heights[] = {7, 16, 24, 33, 48, 64};
+    static const uint32_t scales[] = {0x2000, 0x5555, 0x8000, 0xc000, 0xffff, 0x10000, 0x10001, 0x18000,
+                                      0x26000, 0x40000, 0x58000, 0x91234};       /* pixels a texel */
+    struct mCore *c = g->core;
+    static uint8_t pixels[4096], want[W * H];
+    RaysClip clips[RAYS_MAX][RAYS_CP];
+    uint8_t counts[RAYS_MAX], left_counts[RAYS_MAX];
+    uint32_t seed = t * 2654435761u + 77u, spans[64], job[17];
+    const unsigned iw = widths[t % 7u], ih = heights[(t / 7u) % 6u], pattern = (t / 3u) % 5u;
+    const uint32_t den = scales[(t / 5u) % 12u], step = 0xffffffffu / den, page = rays_random(&seed) & 1u;
+    const int32_t h12 = (int32_t)((uint64_t)ih * den >> 4);
+    const int32_t top12 = (int32_t)(rays_random(&seed) % (uint32_t)(h12 + (int32_t)(H << 12))) - h12;
+    const unsigned rays = 1u + rays_random(&seed) % RAYS_MAX, x0 = rays_random(&seed) % (W / 4u - rays + 1u);
+    const unsigned light = rays_random(&seed) % 16u;
+    const uint32_t depth8 = rays_random(&seed) & 0xffffu;
+    const int flip = rays_random(&seed) & 1, table = t % 4u != 3u;
+    int32_t u = (int32_t)(rays_random(&seed) % (iw << 16)) - (int32_t)(iw << 15), du = (int32_t)(step * 2u);
+    int r0 = (top12 + 0x800) >> 12, r1 = (top12 + h12 + 0x800) >> 12;
+    uint32_t v0;
+    unsigned i, j;
+    if (r0 < 0) r0 = 0;
+    if (r1 > (int)H) r1 = H;
+    *kind = den > 0x10000u ? (table ? 0 : 1) : 2;
+    if (r1 <= r0) return 0;
+    v0 = (uint32_t)(((int64_t)(((r0 << 12) + 0x800) - top12) * step) >> 12);
+    while (r1 > r0 && ((v0 + (uint32_t)(r1 - 1 - r0) * step) >> 16) >= ih) --r1;
+    if (r1 <= r0) return 0;
+    if (flip) { u = (int32_t)(iw << 16) - 1 - u; du = -du; }
+    memset(pixels, 0, sizeof pixels);
+    for (j = 0; j < iw * ih; ++j) {
+        const unsigned x = j % iw, y = j / iw, edge = (x * 7u + t) % (ih / 2u + 1u);
+        const int in = y >= edge && y < ih - (x * 5u + t) % (ih / 2u + 1u);
+        const uint32_t r = rays_random(&seed);
+        pixels[j] = (uint8_t)(1u + r % 255u);
+        if ((pattern == 1u && !in) || (pattern == 2u && (!in || (y + x) % 9u == 4u)) ||
+            (pattern == 3u && r % 3u == 0) || (pattern == 4u && (!in || x % 3u == 1u))) pixels[j] = 0;
+    }
+    memset(spans, 0, sizeof spans);
+    for (i = 0; i < iw; ++i) spans[i] = column_edges(pixels + i, iw, ih);
+    for (i = 0; i < rays; ++i) {
+        uint32_t d8 = 0;
+        unsigned top = 0, bot = H;
+        counts[i] = (uint8_t)(rays_random(&seed) % (RAYS_CP + 1u));
+        for (j = 0; j < RAYS_CP; ++j) {
+            d8 += rays_random(&seed) % 16384u;
+            top += rays_random(&seed) % 9u; bot -= rays_random(&seed) % 9u;
+            if (d8 > 65535u) d8 = 65535u;
+            if (rays_random(&seed) % 8u == 0 && j) d8 = clips[i][j - 1u].d8;
+            if (rays_random(&seed) % 16u == 0) d8 = depth8 > d8 ? depth8 : d8;
+            clips[i][j] = (RaysClip){ (uint16_t)d8, (uint8_t)top, (uint8_t)(bot > top ? bot : top) };
+        }
+    }
+    write_bytes(c, TEX, pixels, sizeof pixels);
+    for (i = 0; i < 64u; ++i) c->busWrite32(c, RAYS_SPANS + i * 4u, spans[i]);
+    for (i = 0; i < RAYS_MAX * RAYS_CP * 4u; ++i)
+        c->busWrite8(c, RAYS_CLIPS + i, i < rays * RAYS_CP * 4u ? ((const uint8_t *)clips)[i] : 0xd7);
+    for (i = 0; i < RAYS_MAX; ++i) c->busWrite8(c, RAYS_COUNTS + i, i < rays ? counts[i] : 0xd7);
+    for (j = 0; j < 2u * 0xa000u; j += 2u) {
+        const unsigned row = j % 0xa000u / W, x = j % 0xa000u % W / 2u;
+        c->busWrite16(c, PAGE + j, sprite_background(j / 0xa000u, row, x));
+    }
+    /* the oracle */
+    for (j = 0; j < W * H; ++j) want[j] = (uint8_t)(sprite_background(page, j / W, j % W / 2u) >> (j % 2u * 8u));
+    for (i = 0; i < rays; ++i) {
+        unsigned top = 0, bot = 255, n = counts[i];
+        while (n && clips[i][n - 1u].d8 > depth8) --n;
+        left_counts[i] = (uint8_t)n;
+        if (n) { top = clips[i][n - 1u].top; bot = clips[i][n - 1u].bot; }
+        for (j = 0; j < 2u; ++j) {
+            const int32_t uu = u + (int32_t)(2u * i + j) * du;
+            const int x = uu < 0 ? 0 : (uu >> 16) >= (int32_t)iw ? (int)iw - 1 : uu >> 16;
+            for (int y = r0; y < r1; ++y) if (y >= (int)top && y < (int)bot) {
+                const unsigned p = pixels[((v0 + (uint32_t)(y - r0) * step) >> 16) * iw + (unsigned)x];
+                uint8_t *to = want + (unsigned)y * W + (x0 + i) * 4u + j * 2u;
+                if (p) to[0] = to[1] = mapped(p, light);
+            }
+        }
+    }
+    {
+        const uint32_t words[17] = { TEX, iw, table ? RAYS_SPANS : 0u, (uint32_t)(top12 + 0x7ff - 0x1000), den >> 4,
+            (uint32_t)r0, (uint32_t)r1, v0, step, CM + light * 256u, depth8 << 16 | 0xffffu, (uint32_t)du, rays,
+            PAGE + page * 0xa000u + x0 * 4u, (uint32_t)u, RAYS_CLIPS, RAYS_COUNTS };
+        memcpy(job, words, sizeof job);
+    }
+    for (i = 0; i < GUARD; i += 4u) {
+        c->busWrite32(c, RAYS_JOB - GUARD + i, 0xd7d7d7d7u);
+        c->busWrite32(c, RAYS_JOB + sizeof job + i, 0xd7d7d7d7u);
+    }
+    for (i = 0; i < 17u; ++i) c->busWrite32(c, RAYS_JOB + i * 4u, job[i]);
+    if (!call_args(g, fn, 0, RAYS_JOB, 0, 0, 0, NULL, 0)) return 0;
+    for (j = 0; j < 2u * 0xa000u; ++j) {
+        const unsigned at = j % 0xa000u;
+        const unsigned expected = j / 0xa000u == page && at < W * H ? want[at] :
+            (sprite_background(j / 0xa000u, at / W, at % W / 2u) >> (at % 2u * 8u)) & 255u;
+        if (c->busRead8(c, PAGE + j) != expected) {
+            fprintf(stderr, "sprite rays case %u page %u pixel %u,%u: %02x, not %02x (%ux%u, step %x, rows %d-%d)\n", t,
+                    j / 0xa000u, at % W, at / W, c->busRead8(c, PAGE + j), expected, iw, ih, step, r0, r1);
+            ++failures; return 0;
+        }
+    }
+    for (i = 0; i < 12u; ++i) if (c->busRead32(c, RAYS_JOB + i * 4u) != job[i]) {
+        fprintf(stderr, "sprite rays case %u changed word %u of the job\n", t, i); ++failures; return 0;
+    }
+    for (i = 0; i < RAYS_MAX * RAYS_CP * 4u; ++i)
+        if (c->busRead8(c, RAYS_CLIPS + i) != (i < rays * RAYS_CP * 4u ? ((const uint8_t *)clips)[i] : 0xd7)) {
+            fprintf(stderr, "sprite rays case %u changed a checkpoint\n", t); ++failures; return 0;
+        }
+    for (i = 0; i < RAYS_MAX; ++i) if (c->busRead8(c, RAYS_COUNTS + i) != (i < rays ? left_counts[i] : 0xd7)) {
+        fprintf(stderr, "sprite rays case %u: %u checkpoints left in ray %u\n", t, c->busRead8(c, RAYS_COUNTS + i), i);
+        ++failures; return 0;
+    }
+    for (i = 0; i < GUARD; ++i) if (c->busRead8(c, RAYS_JOB - GUARD + i) != 0xd7 ||
+                                    c->busRead8(c, RAYS_JOB + sizeof job + i) != 0xd7) {
+        fprintf(stderr, "sprite rays case %u escaped the job\n", t); ++failures; return 0;
+    }
+    for (j = 0; j < sizeof pixels; ++j) if (c->busRead8(c, TEX + j) != pixels[j]) {
+        fprintf(stderr, "sprite rays case %u modified the image\n", t); ++failures; return 0;
+    }
+    return g->last_cycles;
+}
+
+/* The column edges baked into the cartridge (tools/sprite_spans.py) against the pixels of every world sprite. */
+static void check_spans(Game *g)
+{
+    struct mCore *c = g->core;
+    const uint32_t frames = symbol(g->nm, "doomo_art_frames"), first = symbol(g->nm, "gba_sprite_span_first");
+    const uint32_t spans = symbol(g->nm, "gba_sprite_spans"), n = symbol(g->nm, "gba_sprite_span_frames");
+    unsigned columns = 0;
+    static uint8_t pixels[65536];
+    if (n != c->busRead16(c, symbol(g->nm, "doomo_art_frame_total")) || !n) {
+        fprintf(stderr, "the sprite edges are of another set of frames\n"); ++failures; return;
+    }
+    for (unsigned i = 0; i < n; ++i) {
+        const uint32_t frame = frames + i * 12u, pix = c->busRead32(c, frame + 4u);
+        const unsigned w = c->busRead16(c, frame), h = c->busRead16(c, frame + 2u);
+        for (unsigned j = 0; j < w * h; ++j) pixels[j] = c->busRead8(c, pix + j);
+        for (unsigned x = 0; x < w; ++x, ++columns) {
+            const uint32_t at = spans + (c->busRead16(c, first + i * 2u) + x) * 4u;
+            if (c->busRead32(c, at) != column_edges(pixels + x, w, h)) {
+                fprintf(stderr, "sprite frame %u column %u: wrong edges\n", i, x); ++failures; return;
+            }
+        }
+    }
+    printf("r3d sprite edges: %u frames, %u columns match their pixels\n", (unsigned)n, columns);
+}
+
 static void run_kernel(Game *g, int roms, int which, int require_faster)
 {
     static const char *const names[] = { "4-7 shared magnified", "4-7 split magnified", "other short", "long magnified",
                                          "long normal", "texture cache misses" };
     static const char *const endings[] = { "interior wall", "roofed map edge", "sky map edge" };
     static const char *const names_pair[] = { "opaque", "transparent", "partial", "mixed" };
+    static const char *const names_rays[] = { "magnified", "magnified, no edges", "reduced" };
     static uint8_t page[W * H], want[W * H];
-    Timing timing[6] = {{0}}, columns = {0}, indoor = {0}, terminal[3] = {{0}}, wide = {0}, pairs[4] = {{0}};
+    Timing timing[6] = {{0}}, columns = {0}, indoor = {0}, terminal[3] = {{0}}, wide = {0}, pairs[4] = {{0}}, rays[3] = {{0}};
     printf("--- %s kernel\n", kernel_name[which]);
     for (int i = 2 - roms; i < 2 && !failures; ++i) {
         ColumnSymbols syms;
-        uint32_t two = symbol(g[i].nm, "r3d_sprite_two");
+        const uint32_t sprite = symbol(g[i].nm, which == FULL ? "r3d_sprite_two" : "r3d_sprite_rays");
         prepare(&g[i]);
         use_kernel(&g[i], which);
         for (unsigned t = 0; t < 8704u && !failures; ++t) {
@@ -887,19 +1064,28 @@ static void run_kernel(Game *g, int roms, int which, int require_faster)
         for (unsigned t = 0; t < 512u && !failures; ++t) add_time(&indoor, i, indoor_light_fixture(&g[i], &syms, which, t));
         for (unsigned t = 0; t < 864u && !failures; ++t)
             add_time(&terminal[t / 288u], i, terminal_fixture(&g[i], &syms, which, t));
-        for (unsigned t = 0; t < 3200u && !failures; ++t) {
+        if (which == SHARP) check_spans(&g[i]);
+        for (unsigned t = 0; which == SHARP && t < 5040u && !failures; ++t) {
+            int kind = 0;
+            uint64_t cycles = rays_fixture(&g[i], sprite, t, &kind);
+            if (cycles) add_time(&rays[kind], i, cycles);
+        }
+        for (unsigned t = 0; which == FULL && t < 3200u && !failures; ++t) {
             int mag = 0;
-            uint64_t cycles = sprite_pair_fixture(&g[i], two, which, t, &mag);
+            uint64_t cycles = sprite_pair_fixture(&g[i], sprite, t, &mag);
             if (mag) add_time(&wide, i, cycles);
         }
-        for (unsigned t = 0; t < 512u && !failures; ++t) add_time(&pairs[t & 3u], i, pair_fixture(&g[i], two, which, t));
+        for (unsigned t = 0; which == FULL && t < 512u && !failures; ++t)
+            add_time(&pairs[t & 3u], i, pair_fixture(&g[i], sprite, t));
     }
     for (unsigned i = 0; i < 6u; ++i) report("face", names[i], &timing[i], roms);
     report("outdoor columns", "", &columns, roms);
     report("indoor light and material boundaries", "", &indoor, roms);
     for (unsigned i = 0; i < 3u; ++i) report("terminal", endings[i], &terminal[i], roms);
-    report("magnified sprite pairs", "", &wide, roms);
-    for (unsigned i = 0; i < 4u; ++i) report("sprite pairs", names_pair[i], &pairs[i], roms);
+    if (which == FULL) {
+        report("magnified sprite pairs", "", &wide, roms);
+        for (unsigned i = 0; i < 4u; ++i) report("sprite pairs", names_pair[i], &pairs[i], roms);
+    } else for (unsigned i = 0; i < 3u; ++i) report("sprite rays", names_rays[i], &rays[i], roms);
     if (require_faster && (timing[0].next >= timing[0].base || timing[1].next >= timing[1].base)) {
         fprintf(stderr, "both 4-7-row magnified classes must get faster\n"); ++failures;
     }

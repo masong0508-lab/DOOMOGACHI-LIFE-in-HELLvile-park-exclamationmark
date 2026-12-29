@@ -212,9 +212,9 @@ ROOM_PIX  := $(OBJ)/gba/src/ow_pix_room.o $(OBJ)/gba/src/ow_sprite_room.o
 # over the core's weak stubs, and the core's strong definitions win over both.
 ALL_OBJS  := $(GBA_OBJS) $(ROOM_PIX) $(CORE_OBJS)
 ifneq ($(filter game game-det mature,$(VARIANT)),)
-ALL_OBJS += $(OBJ)/gen/sky_strips.o
+ALL_OBJS += $(OBJ)/gen/sky_strips.o $(OBJ)/gen/sprite_spans.o
 $(OBJ)/gba/src/r3d_loops.o: ASFLAGS += -DR3D_STRIP_SKY
-$(OBJ)/gba/src/r3d.o $(OBJ)/gba/src/r3d.iwram.o: GBA_CFLAGS += -DR3D_STRIP_SKY
+$(OBJ)/gba/src/r3d.o $(OBJ)/gba/src/r3d.iwram.o: GBA_CFLAGS += -DR3D_STRIP_SKY -DR3D_SPRITE_SPANS
 endif
 ifeq ($(VARIANT),hoof)
 HOOF_SRCS := $(addprefix slice/,game.c park_view.c peg_watch.c score.c studio.c slice.c slice_save.c gba_save.c) \
@@ -441,6 +441,15 @@ $(OBJ)/gen/sky_strips.s: $(GBA)/tools/project_skies.py $(OBJ)/core/gen/art_data.
 	@mv $@.$$PPID.tmp $@
 
 $(OBJ)/gen/sky_strips.o: $(OBJ)/gen/sky_strips.s
+	$(CC) $(ASFLAGS) -c $< -o $@
+
+# The same for the edges of the world sprites (r3d.c r3d_spans).
+$(OBJ)/gen/sprite_spans.s: $(GBA)/tools/sprite_spans.py $(OBJ)/core/gen/art_data.o
+	@mkdir -p $(dir $@)
+	$(PYTHON) $< $(OBJCOPY) $(word 2,$^) $@.$$PPID.tmp
+	@mv $@.$$PPID.tmp $@
+
+$(OBJ)/gen/sprite_spans.o: $(OBJ)/gen/sprite_spans.s
 	$(CC) $(ASFLAGS) -c $< -o $@
 
 # ---- headless harness (host, libmgba) ------------------------------------------

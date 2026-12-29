@@ -567,137 +567,158 @@ static ROM_COLD void draw_sprite_pairs(const R3DSprite *s, int r0, int r1, int32
 }
 
 
-/* The ray records clip checkpoints in increasing depth order. A sprite
- * needs the LAST checkpoint no farther than its depth, or the full view.
- * Billboards are drawn far to near, so most distant sprite columns can
- * find their checkpoint near the END of the list. Walking backwards avoids
- * repeatedly scanning the nearer checkpoints; no RAM, sampling or clipping
- * rules change (including equal-depth checkpoints). */
-void r3d_render_sprite(const R3DSprite *s, int r0, int r1, int32_t vr0)
+/* A drop shadow: an ellipse on the floor under the feet, darkened row by row. It has four half heights, each for
+ * the columns within 1, 231/256, 3/4 and 1/2 of its half width. */
+static __attribute__((noinline, optimize("Os"))) void shadow(const R3DSprite *s, uint32_t d8)
 {
     R3DFrame *const f = &r3f;
-    const DoomoImage *img = s->img;
-    const int iw = img->w;
-    const uint8_t *pix = img->pix;
-    const uint32_t d8 = (uint32_t)s->depth16 >> 13;
-    int32_t x0 = s->x0_12, x1 = s->x0_12 + s->w12;
-    int c0 = (x0 + 0x0FFF - 0x1000) >> 13;     /* first column whose centre >= x0 */
-    /* The exclusive final sprite column is exactly the first whose
-     * centre reaches x1. Clamp once, instead of testing the right edge
-     * in every textured column; no sample, UV or clipping differences. */
-    int cend = (x1 >> 13) + (((uint32_t)x1 & 0x1FFFu) > 0x1000u);
-    int c;
-    if (c0 < 0) c0 = 0;
-    if (cend > f->halfw) cend = f->halfw;
-    if (cend < 0) cend = 0;
-
-    /* drop shadow: a darkened ellipse on the floor under the feet */
-    if (s->flags & BB_SHADOW) {
-        int32_t cx12 = x0 + (s->w12 >> 1);
-        int32_t hw12 = (s->w12 * 3) >> 3;
-        int sy = (s->shadow_y12 + 0x800) >> 12;
-        int hh = s->shadow_hh;
-        const uint8_t *dk = r3d_cmrow[8];
-        int cs = (cx12 - hw12 - 0x1000 + 0x1FFF) >> 13, ce = (cx12 + hw12 - 0x1000) >> 13;
-        if (cs < 0) cs = 0;
-        if (ce >= f->halfw) ce = f->halfw - 1;
-        if (hw12 > 0 && !r3d_shadow_offscreen(sy, hh, f->vh)) {
-            /* The old ellipse used r=floor(256*abs(dx)/hw12), then
-             * q=256-floor(r*r/256), and chose four bands by q>192,
-             * q>112, q>48. Those three boundaries are EXACTLY
-             * r<128, r<192, r<231. Precompute the corresponding
-             * pixel-distance ceilings once per billboard instead of
-             * a 64-bit signed division for every shadow column.
-             * Split 231*hw12 into high/low bytes to avoid overflow
-             * even for extremely large, near-camera billboards. */
-            uint32_t hw = (uint32_t)hw12;
-            int32_t edge4 = (int32_t)((hw >> 1) + (hw & 1u));
-            int32_t edge3 = (int32_t)(hw - (hw >> 2));
-            int32_t edge2 = (int32_t)((hw >> 8) * 231u +
-                                      (((hw & 255u) * 231u + 255u) >> 8));
-            for (c = cs; c <= ce; c++) {
-                int top, bot, y, ya, yb, hc;
-                int32_t dx = ((c * 2 + 1) << 12) - cx12;
-                if (dx < 0) dx = -dx;
-                if (dx >= hw12) continue;
-                /* Identical integer-rounded half-height and palette. */
-                hc = (hh * (dx < edge4 ? 4 : dx < edge3 ? 3 :
-                            dx < edge2 ? 2 : 1) + 2) >> 2;
-                if (hc < 1) hc = 1;
-                r3d_clip_at(c, d8, &top, &bot);
-                ya = sy - hc; yb = sy + hc;
-                if (ya < top) ya = top;
-                if (yb > bot) yb = bot;
-                for (y = ya; y < yb; y++) {
-                    uint16_t *p = f->dst + y * LINE + c;
-                    uint32_t pixels = *p;
-                    uint32_t a = dk[pixels & 0xFF];
-                    uint32_t b = f->pair_wall ? dk[pixels >> 8] : a;
-                    *p = (uint16_t)(a | (b << 8));
-                }
+    const uint8_t *dk = r3d_cmrow[8];
+    const int32_t hw12 = (s->w12 * 3) >> 3, cx12 = s->x0_12 + (s->w12 >> 1) - 0x1000;
+    const int sy = (s->shadow_y12 + 0x800) >> 12, hh = s->shadow_hh;
+    int lo[4], hi[4], tall[4], k, c;
+    if (hw12 <= 0 || r3d_shadow_offscreen(sy, hh, f->vh)) return;
+    for (k = 0; k < 4; k++) {
+        /* columns whose centre is less than `edge` from the middle */
+        int32_t edge = k == 0 ? hw12 : k == 1 ? (hw12 >> 8) * 231 + (((hw12 & 255) * 231 + 255) >> 8) :
+                       k == 2 ? hw12 - (hw12 >> 2) : (hw12 >> 1) + (hw12 & 1);
+        lo[k] = ((cx12 - edge) >> 13) + 1;
+        hi[k] = (cx12 + edge + 0x1FFF) >> 13;
+        if (lo[k] < 0) lo[k] = 0;
+        if (hi[k] > f->halfw) hi[k] = f->halfw;
+        tall[k] = (hh * (k + 1) + 2) >> 2;
+        if (tall[k] < 1) tall[k] = 1;
+    }
+    for (c = lo[0]; c < hi[0]; ) {
+        int top, bot, y, end = c;
+        const int first = c;
+        /* neighbours with the same open rows go together */
+        r3d_clip_at(c, d8, &top, &bot);
+        for (;;) {
+            int t, b;
+            end = (end | f->sharp) + 1;
+            if (end >= hi[0]) { end = hi[0]; break; }
+            r3d_clip_at(end, d8, &t, &b);
+            if (t != top || b != bot) break;
+        }
+        c = end;
+        y = sy - tall[3];
+        if (y < top) y = top;
+        if (bot > sy + tall[3]) bot = sy + tall[3];
+        for (; y < bot; y++) {
+            const int away = y < sy ? sy - y : y - sy + 1;
+            uint16_t *p;
+            int n;
+            for (k = 0; tall[k] < away; k++) ;
+            n = hi[k] < end ? hi[k] : end;
+            k = lo[k] > first ? lo[k] : first;
+            p = f->dst + y * LINE + k;
+            for (n -= k; n > 0; n--, p++) {
+                uint32_t w = *p;
+                *p = (uint16_t)(dk[w & 0xFF] | dk[w >> 8] << 8);
             }
         }
     }
+}
 
-    /* A visible shadow can accompany an entirely clipped body. The
-     * shadow above is independent; no body column can write a pixel. */
+/* One image column to a halfword column [c, end): full views, and in sharp ones the columns of a sprite's sides
+ * that are half a ray, and translucent sprites. */
+static __attribute__((noinline, optimize("Os"))) void lanes(const R3DSprite *s, int c, int end, int32_t u, int r0, int r1,
+                                                            int32_t vr0, const uint32_t *spans)
+{
+    R3DFrame *const f = &r3f;
+    const int iw = s->img->w;
+    const uint32_t dv = s->step16;
+    const uint32_t d8 = (uint32_t)s->depth16 >> 13;
+    const uint8_t *cm = r3d_cmrow[s->level];
+    for (; c < end; c++, u += (int32_t)(dv << 1)) {
+        int x, top, bot;
+        uint16_t *p;
+        r3d_clip_at(c, d8, &top, &bot);
+        if (top < r0) top = r0;
+        if (bot > r1) bot = r1;
+        if (top >= bot) continue;
+        x = u >> 16;
+        if (x >= iw) x = iw - 1;
+        if (x < 0) x = 0;
+        if (s->flags & BB_FLIPX) x = iw - 1 - x;
+        if (spans) {
+            /* a row to spare for the rounding */
+            const uint32_t w = spans[x];
+            const int a = ((s->ytop12 + (int)(w & 255) * s->rows12) >> 12) - 1;
+            const int b = ((s->ytop12 + (int)(w >> 8 & 255) * s->rows12) >> 12) + 2;
+            if (top < a) top = a;
+            if (bot > b) bot = b;
+        }
+        /* Screen-locked half coverage. Flipping the pattern on each redraw made smoke and close camera fades flash
+         * at half the presentation rate. */
+        if (s->trans) top += (top + c) & 1;
+        if (top >= bot) continue;
+        p = f->dst + top * LINE + c;
+        r3d_sprite_loop(p, (bot - top + s->trans) >> s->trans, s->img->pix + x,
+                        (uint32_t)(vr0 + (top - r0) * (int32_t)dv), dv << s->trans, cm, (LINE * 2) << s->trans, iw);
+    }
+}
+
+/* A sprite with rows [r0, r1) on the screen, the image's row vr0 (16.16) at r0. */
+__attribute__((optimize("Os")))
+void r3d_render_sprite(const R3DSprite *s, int r0, int r1, int32_t vr0)
+{
+    R3DFrame *const f = &r3f;
+    const uint32_t d8 = (uint32_t)s->depth16 >> 13, *spans;
+    const int32_t x0 = s->x0_12, x1 = x0 + s->w12;
+    int c0 = (x0 - 1) >> 13;                   /* first column whose centre >= x0 */
+    /* The exclusive final sprite column is exactly the first whose
+     * centre reaches x1. */
+    int cend = (x1 >> 13) + (((uint32_t)x1 & 0x1FFFu) > 0x1000u);
+    int32_t u = (int32_t)s->u16_start, du = (int32_t)(s->step16 << 1);
+    if (c0 < 0) c0 = 0;
+    if (cend > f->halfw) cend = f->halfw;
+    if (s->flags & BB_SHADOW) shadow(s, d8);
+    /* A visible shadow can accompany an entirely clipped body. */
     if (r1 <= r0) return;
     if (s->pairs) {
         draw_sprite_pairs(s, r0, r1, vr0);
         return;
     }
+    if (c0 >= cend) return;
+    spans = r3d_spans(s->img);
+    if (!f->sharp || s->trans) {
+        lanes(s, c0, cend, u, r0, r1, vr0, spans);
+        return;
+    }
+    if (cend & 1) lanes(s, cend - 1, cend, u + (cend - 1 - c0) * du, r0, r1, vr0, spans);
+    if (c0 & 1) {
+        lanes(s, c0, c0 + 1, u, r0, r1, vr0, spans);
+        c0++;
+        u += du;
+    }
     {
-        const uint32_t dv = s->step16;
-        uint32_t u16 = s->u16_start;
-        const uint32_t du16 = dv << 1;
-        const uint8_t *cm = r3d_cmrow[s->level];
-        const int wide = f->sharp && !s->trans;
-        for (c = c0; c < cend; c++, u16 += du16) {
-            int u, top, bot, ya, yb, two = wide & ~c & (c + 1 < cend);
-            uint32_t v;
-            uint16_t *p;
-            r3d_clip_at(c, d8, &top, &bot);
-            ya = r0 > top ? r0 : top;
-            yb = r1 < bot ? r1 : bot;
-            if (ya >= yb) {
-                /* the other column of this ray has the same rows */
-                if (two) { c++; u16 += du16; }
-                continue;
-            }
-            /* Only resolve a texel coordinate for columns that can
-             * actually draw. The UV accumulator still advances for
-             * every column, including occluded ones. */
-            u = (int32_t)u16 >> 16;
-            if (u >= iw) u = iw - 1;
-            if (u < 0) u = 0;
-            if (two) {
-                int u1;
-                c++;
-                u16 += du16;
-                u1 = (int32_t)u16 >> 16;
-                if (u1 >= iw) u1 = iw - 1;
-                if (u1 < 0) u1 = 0;
-                if (s->flags & BB_FLIPX) { u = iw - 1 - u; u1 = iw - 1 - u1; }
-                r3d_sprite_two(f->dst + ya * LINE + c - 1, yb - ya, pix + u,
-                                (uint32_t)(vr0 + (ya - r0) * (int32_t)dv), dv, cm, iw, u1 - u);
-                continue;
-            }
-            if (s->flags & BB_FLIPX) u = iw - 1 - u;
-            if (s->trans) {
-                /* Screen-locked half coverage. Flipping the pattern on
-                 * each redraw made smoke and close camera fades flash
-                 * at half the presentation rate. */
-                ya += (ya + c) & 1;
-                if (ya >= yb) continue;
-                v = (uint32_t)(vr0 + (ya - r0) * (int32_t)dv);
-                p = f->dst + ya * LINE + c;
-                r3d_sprite_loop(p, (yb - ya + 1) >> 1, pix + u, v, dv * 2, cm, LINE * 4, iw);
-            } else {
-                v = (uint32_t)(vr0 + (ya - r0) * (int32_t)dv);
-                p = f->dst + ya * LINE + c;
-                r3d_sprite_loop(p, yb - ya, pix + u, v, dv, cm, LINE * 2, iw);
-            }
+        SpriteRays j;
+        const DoomoImage *img = s->img;
+        const int ray = c0 >> 1;
+        j.left = (cend >> 1) - ray;
+        if (j.left <= 0) return;
+        j.pix = img->pix;
+        j.iw = img->w;
+        j.spans = spans;
+        j.top12 = s->ytop12 + 0x7FF - 0x1000;
+        j.rpt12 = s->rows12;
+        j.r0 = r0;
+        j.r1 = r1;
+        j.v0 = (uint32_t)vr0;
+        j.dv = s->step16;
+        j.cm = r3d_cmrow[s->level];
+        j.depth = d8 << 16 | 0xFFFFu;
+        j.u = u;
+        j.du = du;
+        if (s->flags & BB_FLIPX) {             /* iw - 1 - (u >> 16) */
+            j.u = (img->w << 16) - 1 - u;
+            j.du = -du;
         }
+        j.p = f->dst + c0;
+        j.clips = r3d_clips[ray];
+        j.counts = r3d_nclips + ray;
+        r3d_sprite_rays(&j);
     }
 }
 

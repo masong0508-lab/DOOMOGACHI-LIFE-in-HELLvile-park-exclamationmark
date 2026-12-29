@@ -239,6 +239,38 @@ static const DoomoImage *face_crop(int top, int rows)
  * frame, docs/GBA.md "Combat detail"). Each key holds
  * everything its pixels depend on; core/tests/test_panel.c plays combat with the panel cache on and
  * off and checks every frame is identical. */
+/* The corner the pink badge's sparkle twinkles in, as the badge draws it without the sparkle (0: not the badge's). It
+ * is the panel's hole and is drawn on every frame, so a twinkle no longer costs a new badge (~4 ms on the GBA). */
+enum { SPARK_X = 44, SPARK_Y = 2, SPARK_W = 7 };
+
+static void badge_corner(int x, int y, const HudPal *p, const DoomoImage *f)
+{
+    static uint8_t pix[SPARK_W * SPARK_W];
+    static uint32_t made;
+    static DoomoImage img = { SPARK_W, SPARK_W, pix, 0 };
+    uint32_t key = doomo_hash32((f ? f->uid : 0) ^ 0x5BA27C00u);
+    if (!key) key = 1;
+    if (made != key) {
+        int r, c;
+        for (r = 0; r < SPARK_W; r++) {
+            int row = r + SPARK_Y, in0 = ui_round_rect_inset(52, 40, 8, row), in1 = ui_round_rect_inset(50, 38, 7, row - 1);
+            int in2 = row >= 3 ? ui_round_rect_inset(46, 34, 6, row - 3) : 46;
+            for (c = 0; c < SPARK_W; c++) {
+                int col = c + SPARK_X, v = 0;
+                if (col < 52 - in0) v = p->outline;
+                if (col - 1 < 50 - in1) v = PAL_UI_CREAM;
+                if (col - 3 < 46 - in2) v = PAL_RAMP(RAMP_SKY, 6);
+                if (f && row >= 3 && row - 3 < f->h && col - 2 < f->w && f->pix[(row - 3) * f->w + col - 2])
+                    v = f->pix[(row - 3) * f->w + col - 2];
+                pix[r * SPARK_W + c] = (uint8_t)v;
+            }
+        }
+        made = key;
+        img.uid = key;
+    }
+    plat_image(x + SPARK_X, y + SPARK_Y, &img, 1, 0, 0);
+}
+
 static void face_badge(int x, int y, const HudPal *p)
 {
     /* 34 rows (SP8; was 36): the portrait ends on the badge's inner window instead of running 2 rows
@@ -249,19 +281,29 @@ static void face_badge(int x, int y, const HudPal *p)
     /* not while the face bounces from a hit: shifted 2 px it pokes past the outline's corners */
     int keep = UI_PANELS && doomo_player.hurt_flash <= 10;
     if (keep) {
-        uint32_t key = ui_key_int(ui_panel_key(), hell | (hell ? 0 : ui_sparkle_size(hud_t / 3)) << 1);
+        uint32_t key = ui_key_int(ui_panel_key(), hell);
         key = ui_key_int(key, f ? (int32_t)f->uid : 0);         /* the face, its expression and blink */
-        if (!plat_panel_begin(PANEL_COMBAT_FACE, x, y, 52, 40, key)) { plat_panel_end(); return; }
+        if (!plat_panel_begin(PANEL_COMBAT_FACE, x, y, 52, 40, key)) {
+            plat_panel_end();
+            if (!hell) {
+                badge_corner(x, y, p, f);
+                ui_sparkle(x + 47, y + 5, hud_t / 3, PAL_UI_GOLD);
+            }
+            return;
+        }
     }
     ui_round_rect(x, y, 52, 40, 8, p->outline);
-    ui_round_rect(x + 1, y + 1, 50, 38, 7, combat_s.hell >= 128 ? PAL_RAMP(RAMP_BLOOD, 2) : PAL_UI_CREAM);
-    ui_round_rect(x + 3, y + 3, 46, 34, 6, combat_s.hell >= 128 ? PAL_RAMP(RAMP_STONE, 1) : PAL_RAMP(RAMP_SKY, 6));
+    ui_round_rect(x + 1, y + 1, 50, 38, 7, hell ? PAL_RAMP(RAMP_BLOOD, 2) : PAL_UI_CREAM);
+    ui_round_rect(x + 3, y + 3, 46, 34, 6, hell ? PAL_RAMP(RAMP_STONE, 1) : PAL_RAMP(RAMP_SKY, 6));
     if (f) plat_image(x + 2 + bounce, y + 3, f, 1, 0, 0);
     /* glossy corner + sparkle */
     plat_rect(x + 6, y + 2, 10, 1, PAL_WHITE);
-    if (combat_s.hell < 128) ui_sparkle(x + 47, y + 5, hud_t / 3, PAL_UI_GOLD);
-    else icon_skull(x + 46, y + 6, PAL_RAMP(RAMP_BONE, 6), PAL_RAMP(RAMP_BLOOD, 0));
-    if (keep) plat_panel_end();
+    if (hell) icon_skull(x + 46, y + 6, PAL_RAMP(RAMP_BONE, 6), PAL_RAMP(RAMP_BLOOD, 0));
+    if (keep) {
+        if (!hell) plat_panel_hole(x + SPARK_X, y + SPARK_Y, SPARK_W, SPARK_W);
+        plat_panel_end();
+    }
+    if (!hell) ui_sparkle(x + 47, y + 5, hud_t / 3, PAL_UI_GOLD);
 }
 
 /* ---- crosshair --------------------------------------------------------------- */

@@ -258,12 +258,18 @@ typedef struct R3DSprite {
     int32_t  x0_12;                /* screen x of the left edge, 20.12   */
     int32_t  ytop12;               /* screen y of the top edge, 20.12    */
     uint32_t step16;               /* texels per screen pixel, 16.16     */
+    int32_t  rows12;               /* screen pixels per texel, 20.12     */
     uint32_t u16_start;             /* tex u at first visible ray column  */
     int32_t  w12, h12;             /* screen size in pixels, 20.12       */
     uint8_t  level, flags, trans, pairs;
     int32_t  shadow_y12;           /* floor y under the feet (shadow)     */
     int32_t  shadow_hh;            /* shadow ellipse half height, pixels  */
 } R3DSprite;
+
+/* The column edges of an image, one word a column: its first opaque row, the end of the last one, then the first
+ * row and the end of its longest run without a hole (bytes, low to high; an empty column: 255, 0, 0, 0). NULL: an
+ * image without a table (r3d.c). */
+const uint32_t *r3d_spans(const DoomoImage *img) ROM_CALL;
 
 /* A clipped sprite can start with an offset on either side of its edge. */
 static inline uint32_t r3d_sprite_u16(int32_t offset12, uint32_t step16)
@@ -275,10 +281,28 @@ void r3d_draw_sprite(const R3DSprite *s) ROM_CALL;
 void r3d_render_sprite(const R3DSprite *s, int r0, int r1, int32_t vr0) IWRAM_CALL;
 void r3d_sprite_loop(uint16_t *p, int n, const uint8_t *src, uint32_t v, uint32_t dv,
                      const uint8_t *cm, int stride, int iw) IWRAM_CALL;
-/* both image columns of a ray at once, n > 0 rows: src and src + du. A full view's two pixels share the halfword p,
- * a sharp view's four the word p. Texel 0 is transparent (the pixel kernel, r3d_px.s) */
+/* full kernel: both image columns of a ray at once, n > 0 rows: src and src + du, for the two pixels of the halfword
+ * p. Texel 0 is transparent (the pixel kernel, r3d_px.s) */
 void r3d_sprite_two(uint16_t *p, int n, const uint8_t *src, uint32_t v, uint32_t dv,
                     const uint8_t *cm, int iw, int du) IWRAM_CALL;
+/* sharp kernel: the rays that an opaque sprite covers from edge to edge (layout fixed by r3d_px.s) */
+typedef struct SpriteRays {
+    const uint8_t *pix;
+    int32_t  iw;
+    const uint32_t *spans;         /* r3d_spans, or NULL                  */
+    int32_t  top12, rpt12;         /* texel row e starts at screen row (top12 + e * rpt12) >> 12, or one below */
+    int32_t  r0, r1;               /* the image's rows on the screen      */
+    uint32_t v0, dv;               /* v of row r0, 16.16                  */
+    const uint8_t *cm;             /* colormap row                        */
+    uint32_t depth;                /* depth8 << 16 | 0xFFFF               */
+    int32_t  du;                   /* from one halfword column to the next, 16.16 */
+    int32_t  left;                 /* rays to go; the rest moves with them */
+    uint16_t *p;                   /* row 0                               */
+    int32_t  u;                    /* of the left column                  */
+    const R3DClip *clips;
+    uint8_t  *counts;
+} SpriteRays;
+void r3d_sprite_rays(SpriteRays *j) IWRAM_CALL;
 
 /* 32 x 32 -> 64-bit signed multiply: ARM smull in IWRAM (THUMB code
  * would call libgcc's generic __muldi3, ~10x slower) */

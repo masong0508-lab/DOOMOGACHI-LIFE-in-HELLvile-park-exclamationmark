@@ -30,6 +30,7 @@
 #include "iwram_ovl.h"
 #include "doomo/palette.h"
 #include "doomo/textures.h"
+#include "doomo/sprites.h"
 #include "doomo/map.h"
 #include "doomo/town.h"
 
@@ -575,6 +576,51 @@ int gba_view3d_hidden(fix16 x, fix16 y, int half)
     return behind_wall(collect_bins, center - (width >> 1), center - (width >> 1) + width, (uint32_t)depth >> 13);
 }
 
+/* ---- the column edges of the sprites (r3d_int.h r3d_spans) ----------------
+ * The world sprites' are baked into the cartridge (tools/sprite_spans.py). A composed figure (the player's own body
+ * in third person) gets a table the first time that it is drawn; its uid is new whenever its pixels change. */
+#ifdef R3D_SPRITE_SPANS
+extern const uint32_t gba_sprite_spans[];
+extern const uint16_t gba_sprite_span_first[];
+#endif
+#define FIGURE_W 32
+#define FIGURE_N 8
+static EWRAM_BSS struct FigureSpans { const uint8_t *pix; uint32_t uid, column[FIGURE_W]; } figure_spans[FIGURE_N];
+static EWRAM_BSS uint8_t figure_next;
+
+static uint32_t column_edges(const uint8_t *texel, int stride, int h)
+{
+    int y, first = 255, end = 0, from = 0, a = 0, b = 0;
+    for (y = 0; y < h; y++, texel += stride) {
+        if (!*texel) { from = y + 1; continue; }
+        if (!end) first = y;
+        end = y + 1;
+        if (end - from > b - a) { a = from; b = end; }
+    }
+    return (uint32_t)(first | end << 8 | a << 16) | (uint32_t)b << 24;
+}
+
+const uint32_t *r3d_spans(const DoomoImage *img)
+{
+    struct FigureSpans *f;
+    int i;
+#ifdef R3D_SPRITE_SPANS
+    const uintptr_t at = (uintptr_t)img - (uintptr_t)doomo_art_frames;
+    if (at < doomo_art_frame_total * sizeof(DoomoArtFrame))
+        return gba_sprite_spans + gba_sprite_span_first[at / sizeof(DoomoArtFrame)];
+#endif
+    /* only pixels in RAM are known to come with a uid of their own */
+    if (img->w > FIGURE_W || img->h > 254 || (uintptr_t)img->pix >= 0x08000000u || !img->uid) return NULL;
+    for (f = figure_spans; f < figure_spans + FIGURE_N; f++)
+        if (f->uid == img->uid && f->pix == img->pix) return f->column;
+    f = &figure_spans[figure_next];
+    figure_next = (uint8_t)((figure_next + 1) % FIGURE_N);
+    f->uid = img->uid;
+    f->pix = img->pix;
+    for (i = 0; i < img->w; i++) f->column[i] = column_edges(img->pix + i, img->w, img->h);
+    return f->column;
+}
+
 /* Set up the texture rows once per billboard in ROM. The clipped
  * pixel kernels stay in the IWRAM overlay. */
 __attribute__((target("arm")))
@@ -703,6 +749,7 @@ static void draw_sprites(const DoomoView3D *v, int fill, const uint16_t *bins, u
         {
             uint32_t den = scale * (uint32_t)k8;
             s.step16 = den ? 0xFFFFFFFFu / den : 0x10000u;
+            s.rows12 = (int32_t)(den >> 4);
         }
         /* Both shadow placement and lighting sample the same map cell.
          * Resolve it once; a fullbright, shadowless effect needs no cell. */
