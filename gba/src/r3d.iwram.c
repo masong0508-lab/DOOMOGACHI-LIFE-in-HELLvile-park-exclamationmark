@@ -210,6 +210,8 @@ static EWRAM_BSS struct {
     int32_t fx, fy, proj, ncol;
 } direction_key;
 
+/* only when the eye has turned; not in r3d_columns, which runs from the cartridge */
+__attribute__((noinline))
 static void update_directions(void)
 {
     int c;
