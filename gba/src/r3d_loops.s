@@ -17,6 +17,8 @@
 @ region's, the ray leaves the map, or reaches the max distance. R3DWalk
 @ layout (r3d_int.h): 0 sdx, 4 sdy, 8 ddx, 12 ddy, 16 cx, 20 cy, 24 idx,
 @ 28 ix, 32 iy, 36 look, 40 cls, 44 cells, 48 maxd, 52 sky; out: 64 side.
+@ (maxd: where the walk stops to think. The view distance, or before that the
+@ distance from which a near character hides rows: .Lw_far.)
 @ Under the sky, once a column is closed up to the horizon, only something
 @ taller than the line of sight over that edge can show. Look numbers are
 @ sorted by height: .Lba_behind crosses the rest with one compare a cell.
@@ -33,11 +35,14 @@
 @ Stack frame: [sp] old ytop, [sp+4] old ybot, [sp+8] the next ceiling
 @ (.Lba_heights only).
     .equ CS_IDX,    24
+    .equ CS_IX,     28
     .equ CS_LOOK,   36
     .equ CS_CLS,    40
     .equ CS_CELLS,  44
     .equ CS_MAXD,   48
     .equ CS_SKY,    52
+    .equ CS_FAR,    56                  @ the view distance
+    .equ CS_HOLE,   60                  @ the next of the ray's R3DClip holes
     .equ CS_SIDE,   64
     .equ CS_RDX,    76
     .equ CS_RDY,    80
@@ -69,7 +74,21 @@
     .equ CS_AMB,    188
     .equ CS_LIMIT,  192
     .equ CS_C,      196
-    .equ CS_COVER,  208                 @ rows painted over: first, end
+    .equ CS_HIDE,   200                 @ the first row of the next four
+    .equ CS_COVER,  208                 @ rows painted over by the core: first, end
+    .equ CS_HOLE0,  216                 @ and by near characters: first, end
+    @ what r3d_rays starts every ray with
+    .equ CS_DIR,    224                 @ the next RayDirection: ddx ddy rdx rdy
+    .equ CS_N,      228                 @ rays to cast (0: r3d_column_asm)
+    .equ CS_STEP,   232                 @ from a ray's column to the next, bytes
+    .equ CS_COVERS, 236                 @ DoomoView3D.cover, or 0
+    .equ CS_COVSH,  240                 @ a ray's column there: c >> this
+    .equ CS_HOLES,  244                 @ r3d_holes has some
+    .equ CS_START,  248                 @ cz4 ftex ctex light cp cpend idx sky vh fz4
+    .equ CS_CP0,    CS_START + 16
+    .equ CS_CLS0,   288                 @ (256: every next cell is a boundary)
+    .equ CS_AXES,   292                 @ x, y: a R3DRayAxis for a step up, one down
+    .equ CLIP_LIST, 56                  @ bytes of a ray's checkpoints (R3D_MAXCP)
     .equ ROOF_BEFORE_LIMIT, 328         @ r3d_look_roof, from r3d_look_limit
     .equ THIN_ROWS, 3                   @ floor slivers below this many rows wait
     .equ TEX_COUNT, 256                 @ r3d_tex (R3DTexTables): pixels,
@@ -94,6 +113,106 @@
     str     r12, [r0], #4
     str     r0, [r11, #CS_CP]
     .endm
+
+@ void r3d_rays(ColState *s): casts the rays of a view, s->c to s->n. What is
+@ the same for all of them was worked out once (r3d.iwram.c, frame_constants).
+    .global r3d_rays
+    .type   r3d_rays, %function
+r3d_rays:
+    stmfd   sp!, {r4-r11, lr}
+    sub     sp, sp, #12
+    mov     r11, r0
+.Lray:
+    add     r12, r11, #CS_START
+    ldmia   r12, {r0-r9}
+    add     r10, r11, #CS_CZ4
+    stmia   r10, {r0-r5}                @ the region, cp, cpend
+    add     r4, r4, #CLIP_LIST
+    add     r5, r5, #CLIP_LIST
+    add     r12, r12, #16
+    stmia   r12, {r4, r5}
+    str     r7, [r11, #CS_SKY]
+    str     r9, [r11, #CS_FZ4]
+    mov     r7, #0
+    add     r12, r11, #CS_YTOP
+    stmia   r12, {r7, r8}               @ ytop, ybot
+    ldr     r0, [r11, #CS_COVERS]
+    cmp     r0, #0
+    beq     1f
+    ldr     r1, [r11, #CS_COVSH]
+    ldr     r2, [r11, #CS_C]
+    mov     r1, r2, lsr r1
+    ldrb    r2, [r0, r1, lsl #1]!
+    ldrb    r3, [r0, #1]
+    add     r12, r11, #CS_COVER
+    stmia   r12, {r2, r3}
+    str     r2, [r11, #CS_HIDE]
+1:  ldr     r0, [r11, #CS_HOLES]
+    cmp     r0, #0
+    bne     .Lray_holes
+.Lray_axes:
+    ldr     r12, [r11, #CS_DIR]
+    ldmia   r12!, {r2-r5}               @ ddx ddy rdx rdy
+    str     r12, [r11, #CS_DIR]
+    add     r12, r11, #CS_RDX
+    stmia   r12, {r4, r5}
+    add     r12, r11, #CS_AXES
+    cmp     r4, #0
+    addlt   r12, r12, #16
+    ldmia   r12, {r4, r7, r9, r10}      @ cells left, cell step, sign, fraction
+    umull   r0, lr, r2, r10
+    mov     r0, r0, lsr #16
+    orr     r0, r0, lr, lsl #16         @ sdx
+    add     r12, r11, #CS_AXES + 32
+    cmp     r5, #0
+    addlt   r12, r12, #16
+    ldmia   r12, {r5, r8, r10, r12}
+    umull   r1, lr, r3, r12
+    mov     r1, r1, lsr #16
+    orr     r1, r1, lr, lsl #16         @ sdy
+    add     r12, r11, #CS_STX
+    stmia   r12, {r9, r10}
+    add     r12, r11, #CS_IX
+    stmia   r12, {r7, r8}
+    ldr     r9, [r11, #CS_LOOK]
+    ldr     r10, [r11, #CS_CLS0]
+    add     r6, r9, r6
+    cmp     r0, r1
+    bhs     .Lw_y
+    b       .Lw_x
+.Lray_holes:
+    mov     r0, r11
+    bl      r3d_ray_holes
+    b       .Lray_axes
+.Lray_done:                             @ r0 = result, r4 = s->n
+    add     r12, r11, #CS_YTOP
+    ldmia   r12, {r1, r2}
+    cmp     r1, r2
+    mov     r1, r0
+    mov     r0, r11
+    bllt    r3d_ray_end                 @ rows are still open
+    ldr     r5, [r11, #CS_C]
+    ldr     r0, [r11, #CS_CP]
+    ldr     r1, [r11, #CS_CP0]          @ (the next ray's)
+    ldr     r2, =r3d_nclips
+    sub     r0, r0, r1
+    add     r0, r0, #CLIP_LIST
+    mov     r0, r0, lsr #2
+    strb    r0, [r2, r5]
+    add     r5, r5, #1
+    str     r5, [r11, #CS_C]
+    ldr     r0, [r11, #CS_COL]
+    ldr     r1, [r11, #CS_STEP]
+    add     r0, r0, r1
+    str     r0, [r11, #CS_COL]
+    cmp     r5, r4
+    blo     .Lray
+.Lray_ret:
+    add     sp, sp, #12
+    ldmfd   sp!, {r4-r11, lr}
+    bx      lr
+    .size r3d_rays, . - r3d_rays
+    .ltorg
 
     .global r3d_column_asm
     .type   r3d_column_asm, %function
@@ -578,6 +697,9 @@ ba_checkpoint:                              @ (named for the profiler)
 .Lba_done:
     mov     r0, #1
 .Lc_exit:
+    ldr     r4, [r11, #CS_N]
+    cmp     r4, #0
+    bne     .Lray_done
     add     sp, sp, #12
     ldmfd   sp!, {r4-r11, lr}
     bx      lr
@@ -593,6 +715,7 @@ ba_checkpoint:                              @ (named for the profiler)
     mov     r10, r1
     mov     r7, #1
 .Lw_out:
+    mvn     lr, #0                      @ the map's edge
     sub     r6, r6, r9
     stmia   r11, {r0-r6}
 .Lw_edge:
@@ -606,8 +729,39 @@ ba_checkpoint:                              @ (named for the profiler)
     mov     r9, #1
     b       .Lc_bnd
 .Lw_far:
-    mov     r0, #2
-    b       .Lc_exit
+    @ What stands nearer than this boundary will be painted over everything
+    @ that is still to come. r3d_hide_behind() listed the rows that a near
+    @ character covers without a gap, one R3DClip a distance (each has the
+    @ rows of those before it too): the last one that the ray has passed
+    @ counts from here on.
+    add     r8, r11, #CS_FAR
+    ldmia   r8, {r8, r9}
+    cmp     r10, r8
+    movhs   r0, #2
+    bhs     .Lc_exit
+    ldr     r0, [r9], #4                @ distance (eighths), first row, end
+1:  mov     r2, r0
+    ldr     r0, [r9], #4
+    mov     r1, r0, lsl #16
+    cmp     r10, r1, lsr #9
+    bhs     1b
+    sub     r9, r9, #4
+    str     r9, [r11, #CS_HOLE]
+    cmp     r8, r1, lsr #9
+    movhi   r8, r1, lsr #9
+    str     r8, [r11, #CS_MAXD]
+    mov     r1, r2, lsr #24
+    and     r0, r2, #0xFF0000
+    mov     r0, r0, lsr #16
+    add     r2, r11, #CS_HOLE0
+    stmia   r2, {r0, r1}
+    ldr     r2, [r11, #CS_COVER]
+    cmp     r2, r0
+    movhi   r2, r0
+    str     r2, [r11, #CS_HIDE]
+    cmp     lr, #0
+    bpl     .Lw_hit
+    b       .Lw_edge
 
     @ ======== a door, a lift, or a roof seen from under the sky ========
 .Lba_mover:
@@ -833,9 +987,10 @@ ba_flat:                              @ (named for the profiler)
     cmp     r3, r12
     bxge    lr
     stmfd   sp!, {r4-r11, lr}
-    ldr     r4, [r11, #CS_COVER]
+.Lfl_rows:
+    ldr     r4, [r11, #CS_HIDE]
     cmp     r12, r4
-    bhi     .Lfl_cover
+    bhi     .Lfl_hide
 .Lfl_go:
     sub     r5, r8, r0                  @ ez4 - z4 (never 0 here)
     and     r1, r1, #63                 @ texture id
@@ -861,7 +1016,10 @@ ba_flat:                              @ (named for the profiler)
     b       r3d_px_flat
 
 @ The run reaches rows that the core paints over: only what shows of it.
-.Lfl_cover:
+.Lfl_hide:
+    ldr     r5, [r11, #CS_HOLE0]
+    cmp     r5, #255
+    bne     .Lfl_holes
     ldr     r5, [r11, #CS_COVER + 4]
     cmp     r3, r5
     bge     .Lfl_go                     @ all below them
@@ -876,6 +1034,29 @@ ba_flat:                              @ (named for the profiler)
 1:  mov     r12, r4
     cmp     r3, r12
     blt     .Lfl_go
+    ldmfd   sp!, {r4-r11, lr}
+    bx      lr
+@ The same with the rows of a near character: two gaps, in any order.
+.Lfl_holes:
+    add     r4, r11, #CS_COVER
+    ldmia   r4, {r4-r7}
+    cmp     r12, r6
+    cmphi   r7, r3
+    movhi   r4, r6
+    movhi   r5, r7
+    bhi     1f
+    cmp     r12, r4
+    cmphi   r5, r3
+    bls     .Lfl_go                     @ all of it
+1:  cmp     r12, r5
+    bls     2f
+    stmfd   sp!, {r0-r4, r12}
+    mov     r3, r5                      @ the rows below them
+    bl      .Lba_flat
+    ldmfd   sp!, {r0-r4, r12}
+2:  mov     r12, r4
+    cmp     r3, r12
+    blo     .Lfl_rows
     ldmfd   sp!, {r4-r11, lr}
     bx      lr
 
@@ -919,9 +1100,10 @@ r3d_boundary_flat:
 .Lba_face:
 ba_face:                              @ (named for the profiler)
     stmfd   sp!, {r4-r9, lr}
-    ldr     r4, [r11, #CS_COVER]
+.Lfa_rows:
+    ldr     r4, [r11, #CS_HIDE]
     cmp     r1, r4
-    bhi     .Lfa_cover
+    bhi     .Lfa_hide
 .Lfa_go:
     mov     r4, r0                      @ y0
     sub     r5, r1, r0                  @ n
@@ -1002,8 +1184,11 @@ ba_face:                              @ (named for the profiler)
     mov     r7, #0xFC0
     b       r3d_px_face                 @ returns to this face's caller
 
-@ as .Lfl_cover
-.Lfa_cover:
+@ as .Lfl_hide
+.Lfa_hide:
+    ldr     r5, [r11, #CS_HOLE0]
+    cmp     r5, #255
+    bne     .Lfa_holes
     ldr     r5, [r11, #CS_COVER + 4]
     cmp     r0, r5
     bge     .Lfa_go
@@ -1018,6 +1203,28 @@ ba_face:                              @ (named for the profiler)
 1:  mov     r1, r4
     cmp     r0, r1
     blt     .Lfa_go
+    ldmfd   sp!, {r4-r9, lr}
+    bx      lr
+.Lfa_holes:
+    add     r4, r11, #CS_COVER
+    ldmia   r4, {r4-r7}
+    cmp     r1, r6
+    cmphi   r7, r0
+    movhi   r4, r6
+    movhi   r5, r7
+    bhi     1f
+    cmp     r1, r4
+    cmphi   r5, r0
+    bls     .Lfa_go
+1:  cmp     r1, r5
+    bls     2f
+    stmfd   sp!, {r0-r4, r12}
+    mov     r0, r5
+    bl      .Lba_face
+    ldmfd   sp!, {r0-r4, r12}
+2:  mov     r1, r4
+    cmp     r0, r1
+    blo     .Lfa_rows
     ldmfd   sp!, {r4-r9, lr}
     bx      lr
 

@@ -4,7 +4,7 @@
  * time and again, more planes than there are records, moving planes between
  * two height steps, odd and even horizons, runs of every length that start on
  * either row of a sample, average-colour blocks and rows under the display's
- * panels. A second part measures how far any sharp sample lies from the exact
+ * panels or behind a near character. A second part measures how far any sharp sample lies from the exact
  * perspective of its place.
  *
  * cc -std=gnu99 -O2 -Wall -Wextra test_r3d_flat.c -lmgba -lm -o test_r3d_flat
@@ -32,7 +32,7 @@ typedef struct Frame {
     uint8_t fade[128];
 } Frame;
 typedef struct Run {
-    int z4, y0, y1, light, cover0, cover1;
+    int z4, y0, y1, light, cover0, cover1, hole0, hole1;
     uint32_t u0, v0;
     int32_t rdx, rdy;
     unsigned x, page, tex;
@@ -169,7 +169,7 @@ static uint64_t do_run(Game *g, const Syms *s, const Frame *f, const Run *r, int
     struct mCore *c = g->core;
     uint32_t st[S_WORDS], page = PAGE + r->page * 0xa000u;
     static uint8_t want[W * H];
-    int hidden = 0, y0 = r->y0, y1 = r->y1;
+    int shown = 0, y0 = r->y0, y1 = r->y1;
     memset(want, 0xa5, sizeof want);
     for (unsigned i = 0; i < W * H; i += 4) c->busWrite32(c, page + i, 0xa5a5a5a5u);
     for (unsigned i = 0; i < S_WORDS; ++i) st[i] = 0x51510000u + i;
@@ -178,7 +178,7 @@ static uint64_t do_run(Game *g, const Syms *s, const Frame *f, const Run *r, int
     st[S_ROWS] = st[S_CM] = ROWS;
     st[S_EZ4] = (uint32_t)f->ez4; st[S_HOR] = (uint32_t)f->hor;
     st[S_COL] = page + r->x; st[S_PLANES] = TABLE + 128u * 4u;
-    st[S_COVER0] = (uint32_t)r->cover0; st[S_COVER1] = (uint32_t)r->cover1;
+    hide_rows(st, (unsigned)r->cover0, (unsigned)r->cover1, (unsigned)r->hole0, (unsigned)r->hole1);
     for (unsigned i = 0; i < S_WORDS; ++i) c->busWrite32(c, CTX + i * 4u, st[i]);
     c->busWrite16(c, g->tex + T_COUNT + r->tex * 2u, 0xfff0u);
     {
@@ -187,22 +187,23 @@ static uint64_t do_run(Game *g, const Syms *s, const Frame *f, const Run *r, int
     }
     {
         uint64_t cycles = g->last_cycles;
-        for (int part = 0; part < 2; ++part) {
-            int a = part ? (y0 > r->cover1 ? y0 : r->cover1) : y0, b = part ? y1 : (y1 < r->cover0 ? y1 : r->cover0);
-            if (a >= b) continue;
-            hidden += b - a;
+        /* each piece that shows is a run of its own */
+        for (int a = y0, b; a < y1; a = b + 1) {
+            for (b = a; b < y1 && !hidden_row(st, (unsigned)b); ++b) ;
+            if (a == b) continue;
+            shown += b - a;
             (which == FULL ? oracle_full : oracle_sharp)(want, f, r, a, b);
         }
         for (unsigned i = 0; i < W * H; ++i) if (c->busRead8(c, page + i) != want[i]) {
-            fprintf(stderr, "%s flat run %u (z %d eye %d hor %d rows %d-%d cover %d-%d): pixel %u,%u is %u, expected %u\n",
-                    kernel_name[which], t, r->z4, f->ez4, f->hor, y0, y1, r->cover0, r->cover1, i % W, i / W,
+            fprintf(stderr, "%s flat run %u (z %d eye %d hor %d rows %d-%d cover %d-%d %d-%d): pixel %u,%u is %u, expected %u\n",
+                    kernel_name[which], t, r->z4, f->ez4, f->hor, y0, y1, r->cover0, r->cover1, r->hole0, r->hole1, i % W, i / W,
                     c->busRead8(c, page + i), want[i]);
             ++failures; return 0;
         }
         for (unsigned i = 0; i < S_WORDS; ++i) if (c->busRead32(c, CTX + i * 4u) != st[i]) {
             fprintf(stderr, "%s flat run %u changed ray word %u\n", kernel_name[which], t, i); ++failures; return 0;
         }
-        if (c->busRead16(c, g->tex + T_COUNT + r->tex * 2u) != (uint16_t)(0xfff0u + (unsigned)hidden)) {
+        if (c->busRead16(c, g->tex + T_COUNT + r->tex * 2u) != (uint16_t)(0xfff0u + (unsigned)shown)) {
             fprintf(stderr, "%s flat run %u: texture counter\n", kernel_name[which], t); ++failures; return 0;
         }
         for (unsigned i = 0; i < GUARD; ++i)
@@ -265,8 +266,9 @@ static int make_run(const Frame *f, unsigned t, int which, Run *r)
     r->y1 = t % 3u ? range(r->y0 + 1, hi) : r->y0 + 1 + range(0, 18);
     if (r->y1 > hi) r->y1 = hi;
     r->light = range(1, 15);
-    r->cover0 = r->cover1 = 255;
+    r->cover0 = r->cover1 = r->hole0 = r->hole1 = NO_COVER;
     if (t % 5u == 1u) { r->cover0 = range(0, 159); r->cover1 = range(r->cover0, 160); }
+    if (t % 4u == 2u) { r->hole0 = range(0, 150); r->hole1 = range(r->hole0, 160); }
     r->u0 = rnd(); r->v0 = rnd();
     r->rdx = range(-0x18000, 0x18000); r->rdy = range(-0x18000, 0x18000);
     r->x = (unsigned)range(0, (int)(W / ray_px[which]) - 1) * ray_px[which];

@@ -205,11 +205,6 @@ ROM_COLD void r3d_mover_look_up(const ColState *s, uint32_t w1)
  * their reciprocals depend only on the camera basis and projection.
  * Store the four words per ray in EWRAM so the overlay can use them
  * while the player walks. Rebuild them on turns and FOV/tier changes. */
-typedef struct RayDirection {
-    int32_t x, y;
-    uint32_t ddx, ddy;
-} RayDirection;
-
 static EWRAM_BSS RayDirection directions[R3D_MAXCOLS];
 static EWRAM_BSS struct {
     int32_t fx, fy, proj, ncol;
@@ -222,7 +217,7 @@ static void update_directions(void)
         int32_t t = r3d_colt[c];
         int32_t x = r3f.fx + mul16s(r3f.rx, t);
         int32_t y = r3f.fy + mul16s(r3f.ry, t);
-        directions[c] = (RayDirection){ x, y, dir_recip(x), dir_recip(y) };
+        directions[c] = (RayDirection){ dir_recip(x), dir_recip(y), x, y };
     }
     direction_key.fx = r3f.fx;
     direction_key.fy = r3f.fy;
@@ -230,46 +225,32 @@ static void update_directions(void)
     direction_key.ncol = r3f.ncol;
 }
 
-static inline void column(int c, const RayStart *start, const RayDirection *dir, ColState *s)
+EWRAM_BSS R3DClip r3d_holes[R3D_MAXCOLS / 2][R3D_HOLES + 1];
+static const R3DClip no_hole = { 0xFFFF, 0, 0 };
+
+/* The walk of a ray ended with rows open. */
+void r3d_ray_end(ColState *s, int status)
 {
-    R3DFrame *const f = &r3f;
-    const RayDirection d = *dir;
-    const uint32_t fx = (uint32_t)start->px & 0xFFFF, fy = (uint32_t)start->py & 0xFFFF;
-    const int w = f->mw;
-    R3DClip *cps = r3d_clips[c];
-
-    s->c = c;
-    s->ytop = 0;
-    s->ybot = f->vh;
-    if (f->cover) {
-        const uint8_t *k = f->cover[c >> (1 - f->sharp)];
-        s->cover0 = k[0];
-        s->cover1 = k[1];
-    }
-    s->cp = cps;
-    s->cpend = cps + R3D_MAXCP;
-    s->rdx = d.x;
-    s->rdy = d.y;
-    s->wk.ddx = d.ddx;
-    s->wk.ddy = d.ddy;
-    if (d.x < 0) { s->stx = s->wk.ix = -1; s->wk.sdx = mul16u(fx, d.ddx); s->wk.cx = start->px >> 16; }
-    else { s->stx = s->wk.ix = 1; s->wk.sdx = mul16u(0x10000u - fx, d.ddx); s->wk.cx = w - 1 - (start->px >> 16); }
-    if (d.y < 0) { s->sty = -1; s->wk.iy = -w; s->wk.sdy = mul16u(fy, d.ddy); s->wk.cy = start->py >> 16; }
-    else { s->sty = 1; s->wk.iy = w; s->wk.sdy = mul16u(0x10000u - fy, d.ddy); s->wk.cy = f->mh - 1 - (start->py >> 16); }
-    s->wk.idx = start->idx;
-    s->wk.cls = start->cls;
-    s->fz4 = start->floor;
-    s->sec = start->sec;
-    s->wk.sky = start->sky;
-
-    if (r3d_column_asm(s) == 2) {
+    if (status == 2) {
         /* far end: floor and ceiling run to the horizon */
-        close_floor(s, f->hor);
-        if (!s->wk.sky) close_ceil(s, f->hor);
+        close_floor(s, r3f.hor);
+        if (!s->wk.sky) close_ceil(s, r3f.hor);
     }
     /* whatever is still open shows the sky, or dark fog indoors */
-    if (s->ytop < s->ybot) ray_end(s->col, c, s->ytop, s->ybot, s->cm, s->wk.sky);
-    r3d_nclips[c] = (uint8_t)(s->cp - cps);
+    if (s->ytop < s->ybot) ray_end(s->col, s->c, s->ytop, s->ybot, s->cm, s->wk.sky);
+}
+
+__attribute__((optimize("Os")))
+void r3d_ray_holes(ColState *s)
+{
+    R3DClip *h = r3d_holes[s->c];
+    uint32_t d;
+    h[r3d_nclips[s->c]] = no_hole;
+    d = (uint32_t)h->d8 << 7;
+    s->wk.hole = h;
+    s->wk.maxd = d < s->wk.far ? d : s->wk.far;
+    s->hole0 = 255;
+    s->hide = s->cover0;
 }
 
 /* the eye is off the map: fog */
@@ -283,9 +264,11 @@ static ROM_COLD void outside(void)
 }
 
 /* What every ray of the frame shares: once a frame, so it can run from ROM. */
-static ROM_COLD void frame_constants(ColState *s)
+static ROM_COLD void frame_constants(ColState *s, const RayStart *start)
 {
     R3DFrame *const f = &r3f;
+    const uint32_t fx = (uint32_t)start->px & 0xFFFF, fy = (uint32_t)start->py & 0xFFFF;
+    const int cx = start->px >> 16, cy = start->py >> 16;
     /* per-frame constants of the column state (read-only in the pass) */
     s->ez4 = f->ez4;
     s->hor12r = f->hor12 + 0x800;
@@ -301,28 +284,47 @@ static ROM_COLD void frame_constants(ColState *s)
     s->wk.cells = f->cells;
     s->wk.look = r3d_look;
     s->limit = r3d_look_limit;
-    s->wk.maxd = f->maxd;
+    s->wk.far = s->wk.maxd = f->maxd;
     s->u0 = (uint32_t)f->ex << 10;
     s->v0 = (uint32_t)f->ey << 10;
     s->rows = r3d_cmrow;
     s->recip = gba_recip8;
     s->cover0 = s->cover1 = 255;
+    s->hide = s->hole0 = s->hole1 = 255;
     s->planes = (uint32_t *)R3D_PLANE_TABLE + 128;
     FL.fade = r3d_fade;
     FL.latx = f->rxpp >> 16;
     FL.laty = f->rypp >> 16;
     s->cm = FL.cm = r3d_cmrow;
+    s->col = f->dst;
+    s->c = 0;
+    s->dir = directions;
+    s->n = f->ncol;
+    s->step = 2u << f->sharp;
+    s->covers = f->cover;
+    s->cover_shift = 1 - f->sharp;
+    s->holes = f->holes;
+    s->sec0 = start->sec;
+    s->cp0 = r3d_clips[0];
+    s->cpend0 = r3d_clips[1];
+    s->idx0 = start->idx;
+    s->sky0 = start->sky;
+    s->vh = f->vh;
+    s->fz0 = start->floor;
+    s->cls0 = start->cls == 255 ? 256 : start->cls;
+    s->x[0] = (R3DRayAxis){ f->mw - 1 - cx, 1, 1, 0x10000u - fx };
+    s->x[1] = (R3DRayAxis){ cx, -1, -1, fx };
+    s->y[0] = (R3DRayAxis){ f->mh - 1 - cy, f->mw, 1, 0x10000u - fy };
+    s->y[1] = (R3DRayAxis){ cy, -f->mw, -1, fy };
 }
 
 void r3d_columns(const RayStart *start)
 {
     R3DFrame *const f = &r3f;
-    /* Keep the walker in fast stack RAM for the entire column pass.
-     * One record serves all rays, including the C door and lift paths.
-     * Only the clip, count and endpoint arrays outlive this call. */
+    /* The state of the walk lives in fast stack RAM, one record for all
+     * rays. Only the clip lists and their counts outlive this call. */
     ColState state;
     ColState *const s = &state;
-    int c, n = f->ncol;
     r3d_mover.idx = -1;
     f->dbg_skypx = 0;
     if (start->idx < 0) {
@@ -332,14 +334,10 @@ void r3d_columns(const RayStart *start)
     /* rx/ry are the perpendicular of fx/fy. Both viewport code paths
      * construct colt[c] from the integer projection and column count. */
     if (direction_key.fx != f->fx || direction_key.fy != f->fy ||
-        direction_key.proj != f->proj || direction_key.ncol != n)
+        direction_key.proj != f->proj || direction_key.ncol != f->ncol)
         update_directions();
-    frame_constants(s);
-    s->col = f->dst;
-    for (c = 0; c < n; c++) {
-        column(c, start, &directions[c], s);
-        s->col += 1 << f->sharp;
-    }
+    frame_constants(s, start);
+    r3d_rays(s);
 }
 
 /* ------------------------------------------------------------------------ */
@@ -498,6 +496,55 @@ static __attribute__((noinline, optimize("Os"))) void lanes(const R3DSprite *s, 
         p = f->dst + top * LINE + c;
         r3d_sprite_loop(p, (bot - top + s->trans) >> s->trans, s->img->pix + x,
                         (uint32_t)(vr0 + (top - r0) * (int32_t)dv), dv << s->trans, cm, (LINE * 2) << s->trans, iw);
+    }
+}
+
+/* See R3D_HOLES. The rows of a texel are known to one either way (step16 and rows12 round apart). */
+__attribute__((optimize("Os")))
+void r3d_hide_behind(const R3DSprite *s)
+{
+    enum { ROWS_MIN = 16 };                                     /* (fewer cost more to leave out than to paint) */
+    const uint32_t *spans = r3d_spans(s->img);
+    const uint32_t d8 = ((uint32_t)s->depth16 >> 13) + 1;
+    const int32_t iw = s->img->w, top12 = s->ytop12 + 0x7FF;
+    int32_t u = (int32_t)s->u16_start, du = (int32_t)(s->step16 << 1);
+    int ray = (s->x0_12 - 1) >> 13, end = (s->x0_12 + s->w12 + 0xFFF) >> 13;
+    if (!spans) return;
+    if (ray < 0) ray = 0;
+    if (end > r3f.halfw) end = r3f.halfw;
+    if (ray & 1) { ray++; u += du; }
+    if (s->flags & BB_FLIPX) { u = (iw << 16) - 1 - u; du = -du; }
+    end >>= 1;
+    for (ray >>= 1; ray < end; ray++) {
+        const int32_t x0 = u >> 16, x1 = (u + du) >> 16;
+        uint32_t s0, s1;
+        int32_t a, b, y0, y1, n;
+        R3DClip *h;
+        u += du * 2;
+        if ((uint32_t)x0 >= (uint32_t)iw || (uint32_t)x1 >= (uint32_t)iw) continue;
+        s0 = spans[x0];
+        s1 = spans[x1];
+        a = DOOMO_MAX(s0 >> 16 & 255, s1 >> 16 & 255);
+        b = DOOMO_MIN(s0 >> 24, s1 >> 24);
+        y0 = ((top12 + a * s->rows12) >> 12) + 1;
+        y1 = ((top12 + b * s->rows12) >> 12) - 1;
+        if (y0 < 0) y0 = 0;
+        if (y1 > r3f.vh) y1 = r3f.vh;
+        if (y1 - y0 < ROWS_MIN) continue;
+        n = r3d_nclips[ray];
+        h = &r3d_holes[ray][n];
+        if (n) {
+            const int32_t t = h[-1].top, e = h[-1].bot;
+            if (y0 <= e && y1 >= t) {
+                if (t < y0) y0 = t;
+                if (e > y1) y1 = e;
+            }
+            if (y1 - y0 <= e - t) continue;
+        }
+        h->d8 = (uint16_t)d8;
+        h->top = (uint8_t)y0;
+        h->bot = (uint8_t)y1;
+        r3d_nclips[ray] = (uint8_t)(n + 1);
     }
 }
 

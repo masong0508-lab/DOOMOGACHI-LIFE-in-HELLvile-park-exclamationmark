@@ -777,6 +777,24 @@ static DoomoBillboard *bb_of(DoomoView3D *v, const DoomoActor *a)
     return NULL;
 }
 
+#if defined(DOOMO_PLATFORM_GBA)
+/* (bb_of() goes by the position: whoever stands on the very same spot may be taken for the other) */
+int lv_runtime_view_changes(int actor)
+{
+    const DoomoActor *a = &doomo_actors[actor];
+    int i;
+    for (i = 0; i < LV_TRACK; i++) {
+        const DoomoActor *o = &doomo_actors[lv_run.track[i].actor];
+        if (lv_run.track[i].actor >= 0 && o->x == a->x && o->y == a->y) return 1;
+    }
+    for (i = 0; i < ACTOR_MAX; i++) {
+        if (!lv_run.size_cls[i >> 2]) { i |= 3; continue; }
+        if (lv_size_cls(i) && doomo_actors[i].x == a->x && doomo_actors[i].y == a->y) return 1;
+    }
+    return 0;
+}
+#endif
+
 void lv_runtime_view(DoomoView3D *v)
 {
     static const uint16_t size_scale[4] = { 256, 150, 384, 540 };

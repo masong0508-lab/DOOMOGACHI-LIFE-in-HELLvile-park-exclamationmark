@@ -311,6 +311,7 @@ void combat_hud_set_view(const DoomoView3D *v);
 #if defined(DOOMO_PLATFORM_GBA)
 void combat_hud_cover(DoomoView3D *v);          /* this view gets combat_draw_hud() on top: say what it hides */
 void combat_build_deferred_view(DoomoView3D *v, unsigned (*collect)(DoomoView3D *, fix16));
+void combat_near_sprites(DoomoView3D *v);
 unsigned combat_collect_sprites(DoomoView3D *v, fix16 opaque_depth);
 #endif
 /* clarity C10: the HUD's icons with their names on one line (the control card's last line) */

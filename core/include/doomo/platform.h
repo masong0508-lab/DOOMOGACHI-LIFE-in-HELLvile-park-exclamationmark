@@ -182,6 +182,10 @@ typedef struct DoomoView3D {
     /* Live Breach views can collect billboards after the raycaster knows
      * their opaque wall depths and draw distance. The cap is in 16.16. */
     unsigned (*collect_sprites)(struct DoomoView3D *view, fix16 opaque_depth);
+    /* With it, for a view without the player's body: a few billboards that are likely to be large, known before the
+     * walls are. The list that collect_sprites gives later has each of them again, the same (but for the light),
+     * unless it cannot be seen. */
+    void (*near_sprites)(struct DoomoView3D *view);
     /* NULL, or for every four pixels across the screen the rows [first,
      * end) that the core paints over, opaque, right after this view (the
      * fight display's panels; first 255: none). The renderer may leave

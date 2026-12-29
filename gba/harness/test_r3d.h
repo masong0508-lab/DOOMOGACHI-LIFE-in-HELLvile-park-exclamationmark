@@ -22,11 +22,15 @@
 
 /* ColState (r3d_int.h) as 32-bit words */
 enum {
-    S_SDX, S_SDY, S_DDX, S_DDY, S_CX, S_CY, S_IDX, S_IX, S_IY, S_LOOK, S_CLS, S_CELLS, S_MAXD, S_SKY, S_SPARE0, S_SPARE1,
+    S_SDX, S_SDY, S_DDX, S_DDY, S_CX, S_CY, S_IDX, S_IX, S_IY, S_LOOK, S_CLS, S_CELLS, S_MAXD, S_SKY, S_FAR, S_HOLE,
     S_SIDE, S_U0, S_V0, S_RDX, S_RDY, S_ROWS, S_STX, S_STY, S_FZ4, S_RECIP, S_PROJ, S_YTOP, S_YBOT, S_EZ4, S_HOR12,
     S_CZ4, S_FTEX, S_CTEX, S_LIGHT, S_CP, S_CPEND, S_D16, S_STYLE, S_INVPROJ, S_CM, S_HOR, S_EZ, S_COL, S_EX, S_EY,
-    S_EARLY, S_AMB, S_LIMIT, S_C, S_SPARE2, S_PLANES, S_COVER0, S_COVER1, S_WORDS
+    S_EARLY, S_AMB, S_LIMIT, S_C, S_HIDE, S_PLANES, S_COVER0, S_COVER1, S_HOLE0, S_HOLE1,
+    /* r3d_rays' own: what every ray starts with */
+    S_DIR, S_N, S_STEP, S_COVERS, S_COVSH, S_HOLES, S_SEC0, S_CP0 = S_SEC0 + 4, S_CPEND0, S_IDX0, S_SKY0, S_VH, S_FZ0,
+    S_CLS0, S_AXES, S_WORDS = S_AXES + 16
 };
+#define NO_COVER 255u
 /* r3d_tex (r3d_int.h), and the kernels: a ray's width in pixels */
 enum { T_COUNT = 256, T_AVG = 384, T_PLANE = 448 };
 enum { SHARP, FULL, KERNELS };
@@ -176,6 +180,16 @@ static void close_game(Game *g)
     g->core->deinit(g->core);
     free(g->video); free(g->pixels); free(g->kernel[SHARP]); free(g->kernel[FULL]);
 }
+
+/* Rows that something else covers: the display's panels, a near character. */
+static void hide_rows(uint32_t *s, unsigned cover0, unsigned cover1, unsigned hole0, unsigned hole1)
+{
+    s[S_COVER0] = cover0; s[S_COVER1] = cover1;
+    s[S_HOLE0] = hole0; s[S_HOLE1] = hole1;
+    s[S_HIDE] = cover0 < hole0 ? cover0 : hole0;
+}
+static int hidden_row(const uint32_t *s, unsigned y)
+{ return (y >= s[S_COVER0] && y < s[S_COVER1]) || (y >= s[S_HOLE0] && y < s[S_HOLE1]); }
 
 static uint8_t texel(unsigned i)
 { return (uint8_t)(i * 37u + (i >> 6) * 13u + (i >> 2)); }

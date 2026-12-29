@@ -553,7 +553,7 @@ static void br_draw(void)
     }
 #if defined(DOOMO_PLATFORM_GBA)
     if (br.state == BR_PLAY)
-        combat_build_deferred_view(&v, br_collect_view);
+        combat_build_deferred_view(&v, br_collect_view);     /* (combat_near_sprites leaves out what lv_runtime_view changes) */
     else
 #endif
         combat_build_view(&v);

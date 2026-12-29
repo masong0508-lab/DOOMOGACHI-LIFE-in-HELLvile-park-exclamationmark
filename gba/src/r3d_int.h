@@ -60,6 +60,7 @@ typedef struct R3DFrame {
     int32_t amb;                   /* light of cells whose light is 0     */
     const uint8_t (*cover)[2];     /* the view's, or NULL                */
     int32_t sky_dv, sky_ya, sky_yb;  /* sky rows per screen row (16.16), rows */
+    int32_t holes;                 /* r3d_holes has some (r3d_hide_behind) */
 } R3DFrame;
 
 extern R3DFrame r3f;
@@ -174,11 +175,25 @@ typedef struct R3DWalk {
     const uint8_t *look;           /* r3d_look                            */
     uint32_t cls;                  /* the region's look number, 256 none  */
     const DoomoCell *cells;
-    uint32_t maxd;
+    uint32_t maxd;                 /* the walk stops to think: far, or the next hole */
     int32_t  sky;                  /* the region is under the sky         */
-    uint32_t spare[2];
+    uint32_t far;                  /* the view distance                   */
+    const R3DClip *hole;           /* the ray's next one (r3d_hide_behind) */
     int32_t  side;                 /* out: 0 = x step, 1 = y step         */
 } R3DWalk;
+
+/* A ray's direction and the reciprocals of its two components. */
+typedef struct RayDirection {
+    uint32_t ddx, ddy;
+    int32_t x, y;
+} RayDirection;
+
+/* What stepping along an axis starts with: cells left before the map ends, the step in cell numbers, its sign, and
+ * how far into its cell the eye is (16.16). */
+typedef struct R3DRayAxis {
+    int32_t left, cell, sign;
+    uint32_t frac;
+} R3DRayAxis;
 
 /* Everything a column needs (layout shared with r3d_loops.s, checked in r3d.c). */
 typedef struct ColState {
@@ -205,12 +220,29 @@ typedef struct ColState {
     int32_t amb;                    /* 188: light for cells with light 0    */
     const uint8_t *limit;           /* 192: r3d_look_limit                  */
     int32_t c;                      /* 196                                  */
-    uint32_t spare;                 /* 200                                  */
+    uint32_t hide;                  /* 200: the smaller of cover0 and hole0 */
     uint32_t *planes;               /* 204: plane records, middle of the table */
-    int32_t cover0, cover1;         /* 208: rows the core paints over (DoomoView3D.cover) */
+    uint32_t cover0, cover1;        /* 208: rows the core paints over (DoomoView3D.cover) */
+    uint32_t hole0, hole1;          /* 216: rows that near characters will cover */
+    /* What r3d_rays starts every ray with. */
+    const RayDirection *dir;        /* 224: the next ray's                  */
+    int32_t n;                      /* 228: rays; 0: r3d_column_asm() casts one */
+    uint32_t step;                  /* 232: from a ray's column to the next, bytes */
+    const uint8_t (*covers)[2];     /* 236: DoomoView3D.cover or NULL       */
+    int32_t cover_shift;            /* 240: a ray's column there is c >> this */
+    int32_t holes;                  /* 244: r3d_holes has some              */
+    R3DSector sec0;                 /* 248: the region of the eye           */
+    R3DClip *cp0, *cpend0;          /* 264: the next ray's checkpoint list  */
+    int32_t idx0, sky0, vh, fz0;    /* 272                                  */
+    uint32_t cls0;                  /* 288                                  */
+    R3DRayAxis x[2], y[2];          /* 292: a step up, a step down          */
 } ColState;
 /* 1 = column done, 2 = at the view distance */
 int r3d_column_asm(ColState *s);
+void r3d_rays(ColState *s);
+/* for r3d_rays (r3d.iwram.c): what a ray left open; the holes of a ray */
+void r3d_ray_end(ColState *s, int status);
+void r3d_ray_holes(ColState *s);
 void r3d_boundary_flat(int z4, int tex, int light, int y0, int y1, ColState *s);
 /* Heights of the door or lift cell that the walk met last (idx -1: none yet), 1/16 u. Neighbour rays often cross the
  * same one. */
@@ -301,6 +333,16 @@ typedef struct SpriteRays {
     uint8_t  *counts;
 } SpriteRays;
 void r3d_sprite_rays(SpriteRays *j) IWRAM_CALL;
+
+/* Sharp views: a wall or a floor is not painted where a character stands before it. Up to R3D_HOLES near sprites,
+ * nearest first, are placed before the column pass, and every ray that one covers from edge to edge gets a hole: the
+ * rows of the sprite's longest run without a gap, with those of the holes before it, from the first distance behind
+ * the sprite on (R3DClip, its d8 one more than the sprite's). An entry with d8 = 0xFFFF ends the list. r3d_nclips has
+ * the count until the ray is cast. What is left out has the pixels of another picture until the sprite is painted, so
+ * the same sprite must be drawn, opaque, at the same place. */
+#define R3D_HOLES 3
+extern R3DClip r3d_holes[R3D_MAXCOLS / 2][R3D_HOLES + 1];
+void r3d_hide_behind(const R3DSprite *s) IWRAM_CALL;
 
 /* 32 x 32 -> 64-bit signed multiply: ARM smull in IWRAM (THUMB code
  * would call libgcc's generic __muldi3, ~10x slower) */

@@ -342,7 +342,7 @@ static void fps_account(void)
                  fps10 / 10, fps10 % 10,
                  r3d_n ? (r3d_acc / r3d_n) * 10 / 168 : 0, r3d_max * 10 / 168,
                  r3d_stats.cycles_cols * 10 / 168, r3d_stats.cycles_planes * 10 / 168,
-                 r3d_stats.cycles_sprites * 10 / 168, r3d_stats.planes, r3d_stats.spans,
+                 r3d_stats.cycles_sprites * 10 / 168, r3d_stats.holes, r3d_stats.spans,
                  r3d_stats.events_overflow, phase);
         gba_logf("ET dbg skypx=%u stack=%u", r3d_dbg_skypx, (unsigned)gba_stack_used());
         fps_vbl0 = gba_vblanks;

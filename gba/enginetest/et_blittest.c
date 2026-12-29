@@ -605,6 +605,8 @@ static int et_dda_walk_test(void)
         s.wk.cells = (const DoomoCell *)(const void *)cells;
         s.wk.look = look; s.wk.cls = 7;
         s.wk.maxd = mode == 0 ? 0u : (mode == 1 ? 0x18000u : 0x280000u);
+        s.wk.far = s.wk.maxd;
+        s.cover0 = s.cover1 = s.hole0 = s.hole1 = s.hide = 255;
         s.recip = gba_recip8;
         want = s.wk;
         for (;;) {

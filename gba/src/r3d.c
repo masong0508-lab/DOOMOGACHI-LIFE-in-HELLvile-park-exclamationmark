@@ -380,13 +380,17 @@ DOOMO_STATIC_ASSERT(offsetof(R3DPlanes, entry) == 16 && offsetof(R3DPlanes, vh) 
 
 DOOMO_STATIC_ASSERT((offsetof(DoomoMap, cells) & 3) == 0, cells_word_aligned);
 /* layouts shared with r3d_loops.s */
-DOOMO_STATIC_ASSERT(offsetof(R3DWalk, side) == 64, walk_layout);
+DOOMO_STATIC_ASSERT(offsetof(R3DWalk, far) == 56 && offsetof(R3DWalk, hole) == 60 && offsetof(R3DWalk, side) == 64,
+                    walk_layout);
 DOOMO_STATIC_ASSERT(offsetof(ColState, u0) == 68 && offsetof(ColState, fz4) == 96 &&
                     offsetof(ColState, sec) == 124 && offsetof(ColState, cp) == 140 &&
                     offsetof(ColState, d16) == 148 && offsetof(ColState, cm) == 160 &&
                     offsetof(ColState, col) == 172 && offsetof(ColState, early_top4) == 184 &&
-                    offsetof(ColState, planes) == 204 &&
-                    offsetof(ColState, cover0) == 208, colstate_layout);
+                    offsetof(ColState, hide) == 200 && offsetof(ColState, planes) == 204 &&
+                    offsetof(ColState, cover0) == 208 && offsetof(ColState, hole0) == 216, colstate_layout);
+DOOMO_STATIC_ASSERT(offsetof(ColState, dir) == 224 && offsetof(ColState, covers) == 236 && offsetof(ColState, sec0) == 248 &&
+                    offsetof(ColState, cls0) == 288 && offsetof(ColState, x) == 292 && sizeof(R3DRayAxis) == 16 &&
+                    sizeof(RayDirection) == 16 && R3D_MAXCP * sizeof(R3DClip) == 56, ray_start_layout);
 DOOMO_STATIC_ASSERT(offsetof(R3DTexTables, count) == 256 && offsetof(R3DTexTables, avg) == 384 &&
                     offsetof(R3DTexTables, plane) == 448, tex_tables_layout);
 DOOMO_STATIC_ASSERT(offsetof(R3DFlat, avg) == 20 && offsetof(R3DFlat, latx) == 24, flat_layout);
@@ -621,6 +625,13 @@ const uint32_t *r3d_spans(const DoomoImage *img)
     return f->column;
 }
 
+/* Characters hide what is behind them (hide_behind_near) if they have as many rays times rows as this: fewer win less
+ * than the holes cost. */
+#ifndef HOLES_WORTH
+#define HOLES_WORTH 1600
+#endif
+static int near_area;                       /* the near sprites of the last picture */
+
 /* Set up the texture rows once per billboard in ROM. The clipped
  * pixel kernels stay in the IWRAM overlay. */
 __attribute__((target("arm")))
@@ -638,7 +649,88 @@ void r3d_draw_sprite(const R3DSprite *s)
     while (r1 > r0 && ((v0 + (uint32_t)(r1 - 1 - r0) * s->step16) >> 16) >= s->img->h)
         r1--;
     if (r1 <= r0 && !(s->flags & BB_SHADOW)) return;
+    if (s->depth16 < R3D_MINDIST << 22) near_area += (s->w12 >> 13) * (r1 - r0);
     r3d_render_sprite(s, r0, r1, (int32_t)v0);
+}
+
+/* The texture steps of a sprite whose place is set, and the texel column of its first halfword column. */
+static inline __attribute__((always_inline)) void sprite_steps(R3DSprite *s, uint32_t scale, int32_t k8)
+{
+    const uint32_t den = scale * (uint32_t)k8;
+    s->step16 = den ? 0xFFFFFFFFu / den : 0x10000u;
+    s->rows12 = (int32_t)(den >> 4);
+}
+
+static inline __attribute__((always_inline)) uint32_t sprite_first_u(const R3DSprite *s)
+{
+    int c0 = (s->x0_12 - 1) >> 13;
+    if (c0 < 0) c0 = 0;
+    return r3d_sprite_u16(((c0 * 2 + 1) << 12) - s->x0_12, s->step16);
+}
+
+/* Before the column pass: the view's near sprites hide what is behind them (r3d_int.h). Only what draw_sprites is
+ * sure to paint later, opaque and at this very place, may do so. The list comes nearest first (combat.c). Views with
+ * the player's body in them do without: it is always there, but too small to win more than this costs. */
+__attribute__((target("arm"), noinline))
+static void hide_behind_near(const DoomoView3D *v)
+{
+    enum { LOOK_AT = 6 };
+    int32_t depth[R3D_HOLES + 1];
+    const DoomoBillboard *near[R3D_HOLES + 1];
+    R3DSprite s[R3D_HOLES];
+    int i, k, n = 0, area = 0, count = v->sprites ? v->sprite_count : 0;
+    if (count > LOOK_AT) count = LOOK_AT;
+    for (i = 0; i < count; i++) {
+        const DoomoBillboard *b = &v->sprites[i];
+        int32_t d;
+        if (!b->img || !b->img->pix || (b->flags & (BB_TRANSLUCENT | BB_EFFECT))) continue;
+        d = R3D_PROJ_DOT16(b->x - r3f.ex, r3f.fx, b->y - r3f.ey, r3f.fy);
+        if (d < 16 << 16 || d >= R3D_MINDIST << 22) continue;   /* (no view distance is below R3D_MINDIST) */
+        for (k = n; k > 0 && depth[k - 1] > d; k--) { depth[k] = depth[k - 1]; near[k] = near[k - 1]; }
+        depth[k] = d;
+        near[k] = b;
+        if (n < R3D_HOLES) n++;
+    }
+    for (i = 0; i < n; i++) {
+        const DoomoBillboard *b = near[i];
+        R3DSprite *const p = &s[i];
+        const uint32_t scale = b->scale ? b->scale : 256;
+        const int32_t k8 = r3d_k8((uint32_t)depth[i]), wh16 = (int32_t)(b->img->h * scale) << 8;
+        const int32_t lat = R3D_PROJ_DOT16(b->x - r3f.ex, r3f.rx, b->y - r3f.ey, r3f.ry);
+        int32_t x0, x1, y0, y1;
+        p->img = b->img;
+        p->depth16 = depth[i];
+        p->w12 = R3D_PROJ_MUL12((int32_t)(b->img->w * scale) << 8, k8);
+        p->x0_12 = (r3f.halfw << 12) + R3D_PROJ_MUL12(lat, k8) - (p->w12 >> 1);
+        p->ytop12 = r3f.hor12 + R3D_PROJ_MUL12(r3f.ez - (b->z + wh16), k8);
+        sprite_steps(p, scale, k8);
+        p->u16_start = sprite_first_u(p);
+        p->flags = b->flags;
+        x0 = DOOMO_MAX(p->x0_12 >> 12, 0);
+        x1 = DOOMO_MIN((p->x0_12 + p->w12) >> 12, r3f.halfw);
+        y0 = DOOMO_MAX(p->ytop12 >> 12, 0);
+        y1 = DOOMO_MIN((p->ytop12 + b->img->h * p->rows12) >> 12, r3f.vh);
+        if (x1 > x0 && y1 > y0) area += (x1 - x0) * (y1 - y0) >> 1;
+    }
+    if (area < HOLES_WORTH) return;
+    memset(r3d_nclips, 0, sizeof(r3d_nclips));
+    for (i = 0; i < n; i++) r3d_hide_behind(&s[i]);
+    r3f.holes = 1;
+}
+
+/* A test build of the picture (gba/harness: --check-cover): what the rays leave out is black, not old. */
+static __attribute__((noinline)) void mark_holes(void)
+{
+    int c, y;
+    if (!r3f.holes) return;
+    for (c = 0; c < r3f.ncol; c++) {
+        const R3DClip *h = &r3d_holes[c][r3d_nclips[c] - 1];
+        if (!r3d_nclips[c]) continue;
+        for (y = h->top; y < h->bot; y++) {
+            uint16_t *p = r3f.dst + y * (SCREEN_W / 2) + c * 2;
+            p[0] = p[1] = 0;
+        }
+    }
 }
 
 /* Run the entire projection pass in cartridge ARM code. This replaces
@@ -746,11 +838,7 @@ static void draw_sprites(const DoomoView3D *v, int fill, const uint16_t *bins, u
          * setup, using the same half-pixel rounding as r3d_draw_sprite. */
         if (!(b->flags & BB_SHADOW) && r3d_body_offscreen(s.ytop12, h12, r3f.vh))
             continue;
-        {
-            uint32_t den = scale * (uint32_t)k8;
-            s.step16 = den ? 0xFFFFFFFFu / den : 0x10000u;
-            s.rows12 = (int32_t)(den >> 4);
-        }
+        sprite_steps(&s, scale, k8);
         /* Both shadow placement and lighting sample the same map cell.
          * Resolve it once; a fullbright, shadowless effect needs no cell. */
         cx = b->x >> 22; cy = b->y >> 22;
@@ -781,12 +869,7 @@ static void draw_sprites(const DoomoView3D *v, int fill, const uint16_t *bins, u
                    (b->flags & BB_SHADOW) && s.step16 >= 0x10000u);
         /* Paired sprites derive the first texel from the left lane in
          * r3d_draw_sprite_pairs; they never use this centre-lane value. */
-        s.u16_start = 0;
-        if (!s.pairs) {
-            int c0 = (s.x0_12 - 1) >> 13;
-            if (c0 < 0) c0 = 0;
-            s.u16_start = r3d_sprite_u16(((c0 * 2 + 1) << 12) - s.x0_12, s.step16);
-        }
+        s.u16_start = s.pairs ? 0 : sprite_first_u(&s);
         s.shadow_y12 = 0;
         s.shadow_hh = 0;
         if (b->flags & BB_SHADOW) {
@@ -1230,7 +1313,15 @@ void plat_view3d(const DoomoView3D *v)
     FL.far = (detail == 1 && (street || (bone && opt_get(OPT_3D_FAST) == OPT3D_BALANCED))
               ? 768u : 1400u) << 8;
     setup_ray_start(&start);
+    r3f.holes = 0;
+    if (near_area >= HOLES_WORTH && r3f.sharp && start.idx >= 0 && v->player_sprite < 0) {
+        DoomoView3D near = *v;
+        if (v->near_sprites) v->near_sprites(&near);
+        hide_behind_near(&near);
+    }
+    near_area = 0;
     gba_flip_race(vy + vh);                   /* the view's rows: the page may still be on screen (main.c) */
+    if (gba_r3d_floor_status & 128u) mark_holes();
     r3d_columns(&start);
     t1 = gba_work_now();
     t2 = t1;
@@ -1277,7 +1368,7 @@ void plat_view3d(const DoomoView3D *v)
     r3d_stats.cycles_planes = t2 - t1;
     r3d_stats.cycles_sprites = t3 - t2 - collect_cycles;
     r3d_stats.cycles_total = q->cost[detail];
-    r3d_stats.planes = 0;
+    r3d_stats.holes = (uint16_t)r3f.holes;
     r3d_stats.spans = 0;
     r3d_stats.events_overflow = r3f.cp_over;
     r3d_stats.columns = (uint16_t)r3f.ncol;

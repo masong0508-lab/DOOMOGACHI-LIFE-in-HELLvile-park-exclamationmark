@@ -242,6 +242,9 @@ void lv_runtime_pre(void);
 void lv_runtime_post(void);
 /* Scale billboards of variant demons in a built view + their screen tint. */
 void lv_runtime_view(DoomoView3D *v);
+#if defined(DOOMO_PLATFORM_GBA)
+int  lv_runtime_view_changes(int actor);         /* lv_runtime_view alters this actor's billboard */
+#endif
 /* HUD with our boss bar instead of the stock one (and the intro banner). */
 void lv_runtime_hud(void);
 int  lv_runtime_letterbox(void);

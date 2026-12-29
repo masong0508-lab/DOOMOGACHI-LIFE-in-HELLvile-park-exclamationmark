@@ -2188,6 +2188,45 @@ int combat_bb_sort(fix16 ex, fix16 ey, fix16 fx, fix16 fy, int16_t *order, uint3
 #endif
 
 #if defined(DOOMO_PLATFORM_GBA)
+/* A demon right before the eye hides much of the picture, and the raycaster need not paint what a character will
+ * cover. The walls that say who can be seen are not known at that time, so these are guesses: the nearest demons of
+ * the last picture, with the billboards that combat_collect_sprites is going to make of them. */
+#define NEAR_DEMONS 2
+static int16_t near_demon[NEAR_DEMONS] = { -1, -1 };
+
+void combat_near_sprites(DoomoView3D *v)
+{
+    static DoomoBillboard bb[NEAR_DEMONS];
+    const fix16 fx = fx_cos(v->angle), fy = fx_sin(v->angle);
+    int i, n = 0, flags, scale, zoff;
+    for (i = 0; i < NEAR_DEMONS; i++) {
+        const DoomoActor *a;
+        DoomoBillboard *b = &bb[n];
+        fix16 rx, ry, depth;
+        if (near_demon[i] < 0) continue;
+        a = &doomo_actors[near_demon[i]];
+        if (!(a->flags & AF_USED) || !IS_DEMON(a->type) || a->state >= AST_DYING) continue;
+        rx = a->x - v->x;
+        ry = a->y - v->y;
+        if (rx > INT2FIX(4 * CELLU) || rx < -INT2FIX(4 * CELLU) || ry > INT2FIX(4 * CELLU) || ry < -INT2FIX(4 * CELLU))
+            continue;                                /* small */
+        depth = FIXMUL(rx, fx) + FIXMUL(ry, fy);
+        if (depth < INT2FIX(16) || (a->flags & AF_BOSS) || lv_runtime_view_changes(near_demon[i])) continue;
+        b->img = actor_image(a, &flags, &scale, &zoff);
+        if (!b->img) continue;
+        b->x = a->x;
+        b->y = a->y;
+        b->z = a->z + INT2FIX(zoff);
+        b->scale = (uint16_t)scale;
+        b->flags = (uint8_t)flags;
+        n++;
+    }
+    v->sprites = bb;
+    v->sprite_count = n;
+}
+#endif
+
+#if defined(DOOMO_PLATFORM_GBA)
 unsigned combat_collect_sprites(DoomoView3D *v, fix16 opaque_depth)
 #else
 static void combat_view_sprites(DoomoView3D *v)
@@ -2205,6 +2244,8 @@ static void combat_view_sprites(DoomoView3D *v)
     unsigned culled = 0;
     int bone = combat_s.map_id == MAPID_BONE_CATHEDRAL || combat_s.map_id == MAPID_BONE_CAPITAL;
     int limit = actor_slot_limit();
+    uint32_t near_key[NEAR_DEMONS] = { UINT32_MAX, UINT32_MAX };
+    near_demon[0] = near_demon[1] = -1;
 #endif
     /* billboards: nearest first, capped (the GBA's live view: slot order) */
     {
@@ -2259,8 +2300,15 @@ static void combat_view_sprites(DoomoView3D *v)
             const DoomoImage *img = actor_image(a, &flags, &scale, &zoff);
             if (!img) continue;
 #if defined(DOOMO_PLATFORM_GBA)
-            if (bone && ((IS_DEMON(a->type) && a->state < AST_DYING) || (a->flags & AF_PICKUP)))
-                flags |= BB_DETAIL;
+            if (IS_DEMON(a->type) && a->state < AST_DYING) {
+                if (bone) flags |= BB_DETAIL;
+                if (key[k] < near_key[1]) {
+                    const int at = key[k] < near_key[0] ? 0 : 1;
+                    if (!at) { near_key[1] = near_key[0]; near_demon[1] = near_demon[0]; }
+                    near_key[at] = key[k];
+                    near_demon[at] = order[k];
+                }
+            } else if (bone && (a->flags & AF_PICKUP)) flags |= BB_DETAIL;
 #endif
             bbs[n].x = a->x;
             bbs[n].y = a->y;
@@ -2356,7 +2404,7 @@ void combat_build_view(DoomoView3D *v)
         v->sprite_count = 0;
     } else {
 #if defined(DOOMO_PLATFORM_GBA)
-        if (collect) v->collect_sprites = collect;
+        if (collect) { v->collect_sprites = collect; v->near_sprites = combat_near_sprites; }
         else (void)combat_collect_sprites(v, INT32_MAX);
 #else
         combat_view_sprites(v);

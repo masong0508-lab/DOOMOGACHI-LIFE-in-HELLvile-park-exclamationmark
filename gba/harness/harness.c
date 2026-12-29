@@ -320,7 +320,8 @@ static unsigned watched_flip_line, checked_flips, flip_line_min = 228u, flip_lin
 static uint32_t floor_status_addr;
 static int check_cover;         /* --check-cover: see cover_check() */
 static uint32_t cover_addr;
-static unsigned cover_frames, cover_bad;
+static unsigned cover_frames, cover_bad, cover_holes;
+static uint32_t r3d_stats_addr;
 static double last_lps;         /* (SP8) logic ticks/s of the last fps window (expect-logic) */
 
 /* mailbox command (game ROM, gba/src/hcmd.c): post, run frames until the
@@ -418,9 +419,10 @@ static void drain_audio(void)
 
 /* to the end of the current video frame (vblank start), from wherever the
  * CPU is */
-/* The fight view leaves out the pixels that the display's panels hide. With
- * --check-cover the ROM paints those pixels in colour 0, which nothing else
- * draws there: a page on the screen must have none of it left. */
+/* The fight view leaves out the pixels that the display's panels hide, and
+ * those of walls and floors behind a character that stands right before the
+ * eye. With --check-cover the ROM paints both in colour 0, which nothing
+ * else in such a picture has: a page on the screen must have none of it. */
 static void cover_check(void)
 {
     uint32_t page;
@@ -433,13 +435,13 @@ static void cover_check(void)
     page = (core->busRead16(core, 0x04000000u) & 16u) ? 0xA000u : 0u;
     if (!(core->busRead8(core, floor_status_addr) & (page ? 64u : 32u))) return;
     page += 0x06000000u;
-    for (c = 0; c < SCR_W / 4; c++) {
-        unsigned y0 = core->busRead8(core, cover_addr + c * 2), y1 = core->busRead8(core, cover_addr + c * 2 + 1);
-        for (y = y0; y < y1 && y1 <= SCR_H; y++)
-            for (x = c * 4; x < c * 4 + 4; x++, seen++)
-                if (!core->busRead8(core, page + y * SCR_W + x) && !bad++) { x0 = x; row = y; }
-    }
+    for (c = 0; c < SCR_W / 4; c++)
+        if (core->busRead8(core, cover_addr + c * 2) < core->busRead8(core, cover_addr + c * 2 + 1)) seen++;
+    for (y = 0; y < SCR_H; y++)
+        for (x = 0; x < SCR_W; x++)
+            if (!core->busRead8(core, page + y * SCR_W + x) && !bad++) { x0 = x; row = y; }
     cover_frames += seen != 0;
+    cover_holes += core->busRead16(core, r3d_stats_addr + 16) != 0;     /* R3DStats.holes */
     if (bad && cover_bad++ < 12)
         fprintf(stderr, "harness: tick %u: %u hidden pixels show, the first at %u,%u\n", (unsigned)ticks(), bad, x0, row);
 }
@@ -670,6 +672,8 @@ static void load_nm(const char *path)
             floor_status_addr = (uint32_t)a;
         if ((t == 'b' || t == 'B' || t == 'd' || t == 'D') && !strcmp(name, "combat_cover_rows"))
             cover_addr = (uint32_t)a;
+        if ((t == 'b' || t == 'B' || t == 'd' || t == 'D') && !strcmp(name, "r3d_stats"))
+            r3d_stats_addr = (uint32_t)a;
         if ((t == 'b' || t == 'B' || t == 'd' || t == 'D') && !strcmp(name, "gba_key_latch"))
             key_latch_addr = (uint32_t)a;
         if (t != 'T' && t != 't' && t != 'W' && t != 'w') continue;
@@ -1633,7 +1637,7 @@ int main(int argc, char **argv)
         fprintf(stderr, "harness: --sync-keys needs the matching ROM's gba_key_latch in --nm FILE\n");
         return 2;
     }
-    if (check_cover && (!floor_status_addr || !cover_addr)) {
+    if (check_cover && (!floor_status_addr || !cover_addr || !r3d_stats_addr)) {
         fprintf(stderr, "harness: --check-cover needs the matching ROM nm symbols\n");
         return 2;
     }
@@ -1687,10 +1691,12 @@ int main(int argc, char **argv)
         } else printf("harness: full-screen 3D views all 240x160, no violations\n");
     }
     if (check_cover) {
-        if (!cover_frames || cover_bad) {
-            fprintf(stderr, "harness: hidden pixels FAIL (%u of %u frames)\n", cover_bad, cover_frames);
+        if (!cover_frames || !cover_holes || cover_bad) {
+            fprintf(stderr, "harness: hidden pixels FAIL (%u of %u frames, %u with characters before walls)\n",
+                    cover_bad, cover_frames, cover_holes);
             failed = 1;
-        } else printf("harness: hidden pixels: none shown in %u frames\n", cover_frames);
+        } else printf("harness: hidden pixels: none shown in %u frames, %u with characters before walls\n",
+                      cover_frames, cover_holes);
     }
     if (require_vblank_flips) {
         if (!checked_flips) {
