@@ -452,12 +452,17 @@ void video_flip(void)
     if (!waited && REG_VCOUNT < 160) vblank_intr_wait();
     /* Visible tile and palette transfers must finish before scanout.
      * The VBlank IRQ's mixer can use much of the blank, so check the
-     * actual scanline before publishing either display mode. */
+     * actual scanline before publishing either display mode.
+     * The music's timer IRQ (every 57 lines) waits from that check to the
+     * last write: a tick between the two put the page change into scanline
+     * 0 or 1, one refresh with the whole picture a pixel low. Less than 57
+     * lines are left after the mixer, so no tick is lost. */
     {
         int need = cv_vblank_lines() + postfx_vblank_lines();
-        while (need) {
+        for (REG_IME = 0;; REG_IME = 0) {
             uint32_t vc = REG_VCOUNT;
             if (vc >= 160 && vc + (uint32_t)need <= 227) break;
+            REG_IME = 1;
             vblank_intr_wait();
         }
     }
@@ -470,6 +475,8 @@ void video_flip(void)
         REG_DISPCNT = (uint16_t)(DCNT_MODE4 | DCNT_BG2 | DCNT_OBJ | DCNT_OBJ_1D | (page ? DCNT_PAGE : 0));
     }
     postfx_vblank(tiles);       /* publish palette, affine, BLDY and OAM in this blank */
+    gba_mailbox.drawn++;        /* (the harness reads the scanline here) */
+    REG_IME = 1;
 
     if (!tiles && page < 0) {
         /* I10: a frame is being built in the hidden page over several ticks: the shown page is presented again
@@ -495,7 +502,6 @@ void video_flip(void)
     }
     obj_bb_buffer(NULL);
     last_flip_vbl = gba_vblanks;
-    gba_mailbox.drawn++;
 }
 
 /* ---------------------------------------------------------------------- */
