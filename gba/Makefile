@@ -740,6 +740,24 @@ test-body-poses: $(BODY_POSES_TEST)
 	$(BODY_POSES_TEST) "$(BODY_POSES_BASE)" "$(BODY_POSES_BASE_NM)" \
 	    $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm
 
+# The hero's pictures that a fight's start card draws ahead: all there, and
+# the same pixels as those the fight draws itself. Then a level's first steps.
+HERO_AHEAD_TEST := $(BUILD)/test_hero_ahead
+.PHONY: test-hero-ahead
+$(HERO_AHEAD_TEST): $(GBA)/harness/test_hero_ahead.c
+	@mkdir -p $(dir $@)
+	$(HOSTCC) -std=gnu99 -O2 -Wall -Wextra -Werror -o $@ $< -lmgba
+
+test-hero-ahead: harness $(HERO_AHEAD_TEST)
+	@$(MAKE) --no-print-directory -f $(GBA)/Makefile rom ENGINE_TEST=0 HOOF_SLICE=0 \
+	    MATURE_PACK= PSLICE_DET=0 ROM=$(BUILD)/doomogachi.gba
+	$(NM_SYMS)
+	$(HERO_AHEAD_TEST) $(BUILD)/doomogachi.gba $(BUILD)/doomogachi.nm
+	@$(HARNESS) $(BUILD)/doomogachi.gba --script $(GBA)/harness/scripts/hero_ahead.txt \
+	    --nm $(BUILD)/doomogachi.nm --require-3d-floor --quiet > $(BUILD)/hero_ahead.log 2>&1 || \
+	    { tail -n 20 $(BUILD)/hero_ahead.log; exit 1; }
+	@grep '^harness: fps .* steps' $(BUILD)/hero_ahead.log
+
 # Actual ARM row helpers versus the general resident renderer and an
 # independent scalar mapper. An optional old ROM adds historical parity.
 OW_SPRITE_BASE ?= $(BUILD)/doomogachi.gba

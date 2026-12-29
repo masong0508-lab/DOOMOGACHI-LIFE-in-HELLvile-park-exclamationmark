@@ -218,6 +218,7 @@ static void pause_update(void)
 static void br_update(void)
 {
     br.t++;
+    if (br_introish()) combat_hero_ahead();
     switch (br.state) {
 #if LV_HAS_NEW
     case BR_NOTE:

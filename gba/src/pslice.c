@@ -14,7 +14,7 @@
  *
  * Costs are learned per slice class (PORTRAIT_SLICE_CLASSES: kind x slice): the newest sample, or the old
  * value less an eighth if that is more (a slow outlier fades in a few samples, a fast one never lowers the
- * guess at once). 172 B of EWRAM.
+ * guess at once). 172 B of EWRAM. Idle time takes a class that was never timed by its usual cost (cost_first).
  *
  * (S2-9) The weapon picture of Rivet's workshop is composed in idle time too (core/src/weld_slice.c): after the
  * portrait cache's slices, when at least WELD_MIN_CYC are left before the vblank, weld_idle_run() gets the time up
@@ -37,7 +37,6 @@ extern void weld_idle_run(uint32_t until) __attribute__((weak));
 
 #define FRAME_CYC   280896u                 /* one video frame */
 #define LINE_CYC    1232u
-#define UNKNOWN_CYC 300000u                 /* a class never timed yet: more than any measured slice */
 #define MARGIN_CYC  6000u
 #define MARGIN_WIDE_CYC 60000u
 #define PATIENCE    4                       /* ticks a job may wait for room before one cheap slice is forced */
@@ -68,10 +67,19 @@ int gba_portrait_overlay_ready(void)
 #endif
 }
 
+/* What a slice costs on most faces, bodies and poses, in 1,024 cycles, for the first one of its class since the
+ * console was switched on. */
+static const uint8_t cost_first[NCLS] = {
+    /* portrait */ 18, 2, 19, 73, 1, 64, 48, 55, 13, 54, 48, 31, 144, 17, 103, 41, 1, 89, 17, 27, 38, 26, 39, 46, 2, 9,
+    /* figure */ 23, 136, 48, 55, 116, 61, 65, 38, 20, 52, 63, 20, 87, 18, 56, 4, 1, 111, 22, 40, 51, 56, 54, 47, 2, 9,
+    /* chibi, fighter */ 15, 9, 1, 27, 54, 16, 28, 18, 1, 1, 3, 2, 41, 2, 2, 1, 48, 48, 3, 25, 20, 21, 29, 33, 2, 4,
+};
+DOOMO_STATIC_ASSERT(sizeof cost_first == NCLS, a_first_cost_for_every_slice_class);
+
 static uint32_t est(int cls)
 {
-    uint32_t c = (cls >= 0 && cls < NCLS) ? (uint32_t)cost64[cls] << 6 : 0;
-    return c ? c + c / 10 + MARGIN_CYC : UNKNOWN_CYC;
+    uint32_t c = cost64[cls] ? (uint32_t)cost64[cls] << 6 : (uint32_t)cost_first[cls] << 10;
+    return c + c / 10 + MARGIN_CYC;
 }
 
 static void learn(int cls, uint32_t c)
@@ -99,7 +107,7 @@ int plat_portrait_slice_ok(int cls, int waited)
     if (waited < 0) return 1;                               /* forced by the core: just timed */
     /* (a frame that is over 2 vblanks anyway varies more from tick to tick: a wider margin keeps its slices off the
      * next vblank; S3-2: a forced slice costs at most one more vblank: doomo/pslice_policy.h) */
-    if (est(cls) == UNKNOWN_CYC)                            /* never timed: nothing to compare, so it waits its patience (S3-2; the old rule used a guessed cost) */
+    if (cls < 0 || cls >= NCLS || !cost64[cls])             /* never timed: nothing to compare, so it waits its patience (S3-2; the old rule used a guessed cost) */
         return spent ? 0 : waited >= PATIENCE_BIG;
     return pslice_ok(base_last, spent, est(cls), FRAME_CYC, MARGIN_CYC, MARGIN_WIDE_CYC, waited, PATIENCE,
                      PATIENCE_BIG, CHEAP_CYC);
@@ -149,8 +157,7 @@ void gba_pslice_idle(uint32_t target, int early)
             int cls;
             if (cycles_until(target) < IDLE_MIN_CYC) break;
             cls = portrait_idle_next();
-            if (cls < 0) break;
-            if (est(cls) > cycles_until(target)) break;
+            if (cls < 0 || cls >= NCLS || est(cls) > cycles_until(target)) break;
             portrait_idle_run();            /* calls plat_portrait_slice_ok / _done: timed and learned */
         }
     in_idle = 0;

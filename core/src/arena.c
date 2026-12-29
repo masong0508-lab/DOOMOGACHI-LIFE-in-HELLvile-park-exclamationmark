@@ -121,6 +121,7 @@ static void ar_update(void)
     ar_t++;
     switch (ar_state) {
     case AR_INTRO:
+        combat_hero_ahead();
         if (ar_t > 4) tip_once(TIP_SHOOTER);                         /* CL4: the controls, once */
         if (tip_active()) { ar_t = DOOMO_MIN(ar_t, 30); return; }    /* the card waits for it */
         /* C10: the arena's title card (rules, controls, rewards) waits for A; B walks back out.

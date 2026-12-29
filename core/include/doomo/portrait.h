@@ -126,6 +126,12 @@ int figure_wags(const DoomoResident *r);      /* has a tail or wings: the slow m
  * phase_of): the combat HUD's face, all of whose pictures stay cached. */
 #define PORTRAIT_HOLD_FIGHT 6
 void portrait_hold(int on);
+#if defined(DOOMO_PLATFORM_GBA)
+/* On every tick that a fight's start card waits: the hero's pictures that the fight will ask for (the display's faces,
+ * the body from behind with this weapon) are drawn in the card's idle time, one after the other, and not in the
+ * fight's first seconds, which have none to spare. */
+void portrait_fight_ahead(int resident_id, int weapon_frame);
+#endif
 /* SP2 x CR9: while on, a portrait_hold(1 / 2) job is not due after 4 ticks (forced slices): it runs in the
  * platform's room, the idle time after frames and portrait_pump() (the creator: the figure catches up when the
  * input rests, a held direction keeps its frame rate). Off by default and after portrait_cache_reset(). */

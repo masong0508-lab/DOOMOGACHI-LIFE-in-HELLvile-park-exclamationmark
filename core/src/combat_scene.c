@@ -313,6 +313,7 @@ static void combat_update(void)
     cs_t++;
     switch (cs_state) {
     case CS_CARD:                                  /* C10: the fight waits (frozen) until A */
+        combat_hero_ahead();
         if (cs_t > 4) tip_once(TIP_SHOOTER);       /* CL4: Rivet's tip, once, over the card (as the arena / levels) */
         if (tip_active()) break;
         if (cs_t > 12 && btn_pressed(BTN_A | BTN_START)) {

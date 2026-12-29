@@ -247,7 +247,7 @@ jobs:
           set -o pipefail
           make -C gba test-ow-visibility test-ow-ground test-ow-body-bounds test-body-poses \
             test-ow-sprite-pixels test-ow-tile-lighting test-r3d-flat test-r3d-faces \
-            test-vid-rect test-hud-cover \
+            test-vid-rect test-hud-cover test-hero-ahead \
             2>&1 | tee gba/build/sprite_pixels.log
 
       - name: Verify every replay frame publishes inside VBlank

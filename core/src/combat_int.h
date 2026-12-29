@@ -316,6 +316,9 @@ void combat_hud_cover(DoomoView3D *v);          /* this view gets combat_draw_hu
 void combat_build_deferred_view(DoomoView3D *v, unsigned (*collect)(DoomoView3D *, fix16));
 void combat_near_sprites(DoomoView3D *v);
 unsigned combat_collect_sprites(DoomoView3D *v, fix16 opaque_depth);
+void combat_hero_ahead(void);                   /* every tick of a start card: draw the hero's faces and poses ahead */
+#else
+#define combat_hero_ahead() ((void)0)
 #endif
 /* clarity C10: the HUD's icons with their names on one line (the control card's last line) */
 void combat_hud_legend(int x, int y, int w, uint8_t col);

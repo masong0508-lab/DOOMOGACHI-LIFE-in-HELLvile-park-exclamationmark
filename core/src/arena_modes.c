@@ -435,6 +435,7 @@ static void am_update(void)
         audio_sfx(SFX_SELECT);
         return;
     }
+    if (am.state == AMS_INTRO) combat_hero_ahead();
     if (am.state == AMS_INTRO && am.t == 1) am.start_tick = combat_st.ticks;
     /* C10: the first intro of a visit is the mode's card (goal, rule, controls): the arena waits for A.
      * "Again!" and the autopilot start after the old 2 s. */

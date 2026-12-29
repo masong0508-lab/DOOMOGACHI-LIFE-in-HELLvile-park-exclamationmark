@@ -234,6 +234,10 @@ static const DoomoImage *face_crop(int top, int rows)
     return &face_img;
 }
 
+#if defined(DOOMO_PLATFORM_GBA)
+void combat_hero_ahead(void) { portrait_fight_ahead(doomo_player.resident_id, combat_weapon()->frame); }
+#endif
+
 /* (SP8) The badges are retained panels (platform.h, G7): a platform that still has one from the last
  * frame puts it back instead of drawing its round rects, glyphs and face (the GBA: ~2 ms of a combat
  * frame, docs/GBA.md "Combat detail"). Each key holds

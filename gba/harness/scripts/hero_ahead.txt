@@ -1,0 +1,26 @@
+# The first steps of a level, straight after the console is switched on: nothing of the hero is drawn yet. The start card
+# draws their faces and poses in its idle time (core/src/portrait.c portrait_fight_ahead), so that no frame of the first
+# steps has to. Before that a frame took over 80 ms here.
+wait 40
+expect-log doomo: init
+sync on 61
+opt 63 0
+seed 1
+scene TITLE
+wait 2
+push BREACH 2
+wait 40
+expect-scene BREACH
+press A
+wait 12
+press SELECT
+wait 12
+fps start
+down UP
+wait 50
+expect-fps 20 first steps in the sewers, third person
+expect-gap 67
+wait 80
+expect-fps 20 next steps
+expect-gap 67
+release UP

@@ -1489,6 +1489,13 @@ static struct {
     int16_t rid;
     uint8_t expr, on;
 } scroll_req;
+/* a fight's start card (portrait_fight_ahead), valid for its tick only */
+static struct {
+    uint32_t tick;
+    int16_t rid;
+    uint8_t wframe, on;
+} fight_req;
+static int fight_start(void);
 static int body_warm_start(void);
 static int scroll_start(void);
 static int scroll_pending(void)
@@ -1508,7 +1515,7 @@ int portrait_idle_next(void)
      * draw. A different scene or skipped frame stops speculative work. */
     if (job_is_warm() && (!warm_req.on || warm_req.tick != now())) job_abort();
     if (job_is_scroll() && job.want != now()) job_abort();
-    if (!job.on && !pf_start()) {
+    if (!job.on && !pf_start() && !fight_start()) {
         /* Report the class without reserving blocks. The GBA checks
          * its measured slice cost before calling portrait_idle_run. */
         if (scroll_pending()) return SL_SETUP;
@@ -1610,8 +1617,8 @@ static CacheEnt *standin(int kind, int rid, uint32_t key, uint32_t base, uint32_
         job.want = now();
         /* Promote an already-started, patient prefetch instead of
          * abandoning its partial canvas and starting from zero. */
-        if (focus && !job.focus) {
-            job.focus = 1;
+        if ((focus && !job.focus) || (!o && !job.urgent && hold_on == PORTRAIT_HOLD_FIGHT)) {
+            job.focus = (uint8_t)focus;
             job.urgent = 1;
             job.t0 = now();
             job.fq_tick = now() - 1;
@@ -1886,6 +1893,59 @@ const DoomoImage *portrait_image_focused(int resident_id, int expr)
 }
 
 #if defined(DOOMO_PLATFORM_GBA)
+void portrait_fight_ahead(int resident_id, int weapon_frame)
+{
+    cache_init();
+    fight_req.rid = (int16_t)resident_id;
+    fight_req.wframe = (uint8_t)(weapon_frame < 0 || weapon_frame >= 64 ? 0 : weapon_frame);
+    fight_req.tick = now();
+    fight_req.on = 1;
+    if (job.on && ent[job.e].rid == resident_id) job.want = now();      /* the one under way is still wanted */
+}
+
+/* Start on the first picture of the fight's hero that is not there yet. Those that are count as used on this tick:
+ * a soft claim makes no room with them, so a list that is too long for the pool just ends early. (The dodge roll, pose
+ * 5, is not one of the sliced poses: render_fighter_ctx draws it whole when it is asked for.) */
+static int fight_start(void)
+{
+    enum { FACE = 8, FRAME = 64 };      /* below FACE: a pose; FRAME: the neutral face's next blink or effect frames */
+    static const uint8_t list[] = {     /* what is likely to be asked for first, first */
+        FACE + EXPR_NEUTRAL, FACE + EXPR_ANGRY, FACE + EXPR_HAPPY, 0, 1, 2, 3, 4, 6, FACE + EXPR_SHOCK,
+        FRAME + FACE + EXPR_NEUTRAL, 2 * FRAME + FACE + EXPR_NEUTRAL, 3 * FRAME + FACE + EXPR_NEUTRAL
+    };
+    const DoomoResident *r;
+    DoomoLook L;
+    DoomoDeep D;
+    uint32_t lh;
+    unsigned i;
+    int status, fx, rid = fight_req.rid;
+    if (!fight_req.on || fight_req.tick != now()) return 0;
+    fight_req.on = 0;
+    r = res_of(rid, &status);
+    if (status == RES_EMPTY) return 0;
+    lh = resident_look(r, rid, &L, &D);
+    fx = ((look_anim_mask(&L, status, EXPR_NEUTRAL) | deep_anim_mask(&D)) & LAM_FX) != 0;
+    for (i = 0; i < sizeof list; i++) {
+        int what = list[i] & (FRAME - 1), frame = list[i] / FRAME, kind = CK_FIGHTER, expr = EXPR_NEUTRAL;
+        uint32_t key = (uint32_t)(status & 15) << 12;
+        Phase p = { 0 };
+        if (what < FACE) {                                  /* fighter_image's key, seen from behind (view 0) */
+            key |= (uint32_t)(what << 3 | fight_req.wframe << 6);
+        } else {                                            /* the display's face: phase_of, PORTRAIT_HOLD_FIGHT */
+            kind = CK_PORTRAIT;
+            expr = what - FACE;
+            if (fx ? expr == EXPR_SHOCK : frame > 1) continue;      /* (four effect frames: no room for a rare face) */
+            if (fx) p.fx = (int8_t)frame;
+            else p.blink = (int8_t)frame;
+            key |= (uint32_t)(expr << 8 | p.fx << 3 | p.blink);
+        }
+        if (cache_find(kind, rid, key, lh, 0xFFFFFFFFu)) continue;
+        fight_req.on = 1;                                   /* (the rest of the list, if this tick has the time) */
+        return job_begin(kind, rid, key, lh, &L, &D, status, expr, &p, 1);
+    }
+    return 0;
+}
+
 /* Resolve again at admission: the resident may have changed since
  * the queued draw. No stale look or partly composed picture is exposed. */
 static int scroll_start(void)
@@ -2577,6 +2637,9 @@ const DoomoImage *fighter_image(int resident_id, int view, int anim, int weapon_
     }
 #endif
     if (e) return &e->img;
+#if defined(DOOMO_PLATFORM_GBA)
+    if (job.on && job.kind == CK_FIGHTER) job_abort();      /* (this very pose, half drawn ahead) */
+#endif
     job_reap();
     e = cache_alloc(CK_FIGHTER, resident_id, key, lh, FIGHTER_W, FIGHTER_H, 0);
     if (!e) return NULL; /* all suitable blocks are still borrowed */
