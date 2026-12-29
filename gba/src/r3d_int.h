@@ -56,7 +56,7 @@ typedef struct R3DFrame {
     uint8_t interior_quality, quality_pad;
     uint16_t nspans;
     uint16_t cp_over, plane_over;
-    uint32_t dbg_steps, dbg_facepx, dbg_skypx, dbg_flatpx;
+    uint32_t dbg_skypx;
     int32_t amb;                   /* light of cells whose light is 0     */
     const uint8_t (*cover)[2];     /* the view's, or NULL                */
     int32_t sky_dv, sky_ya, sky_yb;  /* sky rows per screen row (16.16), rows */
@@ -176,13 +176,11 @@ typedef struct R3DWalk {
     const DoomoCell *cells;
     uint32_t maxd;
     int32_t  sky;                  /* the region is under the sky         */
-    uint32_t w0, w1;               /* out: next cell                      */
+    uint32_t spare[2];
     int32_t  side;                 /* out: 0 = x step, 1 = y step         */
 } R3DWalk;
 
-/* Everything a column needs between walker calls (r3d.iwram.c). Kept in
- * memory and handed around by pointer; the layout is shared with the
- * assembly fast path r3d_boundary_fast() (offsets checked in r3d.c). */
+/* Everything a column needs (layout shared with r3d_loops.s, checked in r3d.c). */
 typedef struct ColState {
     R3DWalk wk;                     /*   0: first (R3DWalk layout)          */
     uint32_t u0, v0;                /*  68: eye x / y, 26 fractional bits   */
@@ -207,17 +205,17 @@ typedef struct ColState {
     int32_t amb;                    /* 188: light for cells with light 0    */
     const uint8_t *limit;           /* 192: r3d_look_limit                  */
     int32_t c;                      /* 196                                  */
-    uint32_t d;                     /* 200: out, for the C boundary()       */
+    uint32_t spare;                 /* 200                                  */
     uint32_t *planes;               /* 204: plane records, middle of the table */
     int32_t cover0, cover1;         /* 208: rows the core paints over (DoomoView3D.cover) */
 } ColState;
-/* one column boundary in ARM assembly (everything but door / lift cells
- * and roofed cells seen from under the sky, which boundary() in C does).
- * Returns 0 continue, 1 column done, 2 not handled. */
-/* 1 = column done, 2 = max distance, 3 / 4 = run boundary() with res 0 / 1 */
+/* 1 = column done, 2 = at the view distance */
 int r3d_column_asm(ColState *s);
 void r3d_boundary_flat(int z4, int tex, int light, int y0, int y1, ColState *s);
-void r3d_boundary_face(int y0, int y1, int tex, int light, ColState *s);
+/* Heights of the door or lift cell that the walk met last (idx -1: none yet), 1/16 u. Neighbour rays often cross the
+ * same one. */
+extern struct R3DMover { int32_t idx, floor4, ceil4; } r3d_mover;
+void r3d_mover_look_up(const ColState *s, uint32_t w1) ROM_CALL;
 /* sky background rows [y0, y1) of column c (r3d.iwram.c) */
 #ifdef R3D_STRIP_SKY
 /* Row 88 falls on the horizon. In a full-height view 131 rows lie between

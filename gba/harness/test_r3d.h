@@ -22,10 +22,10 @@
 
 /* ColState (r3d_int.h) as 32-bit words */
 enum {
-    S_SDX, S_SDY, S_DDX, S_DDY, S_CX, S_CY, S_IDX, S_IX, S_IY, S_LOOK, S_CLS, S_CELLS, S_MAXD, S_SKY, S_W0, S_W1,
+    S_SDX, S_SDY, S_DDX, S_DDY, S_CX, S_CY, S_IDX, S_IX, S_IY, S_LOOK, S_CLS, S_CELLS, S_MAXD, S_SKY, S_SPARE0, S_SPARE1,
     S_SIDE, S_U0, S_V0, S_RDX, S_RDY, S_ROWS, S_STX, S_STY, S_FZ4, S_RECIP, S_PROJ, S_YTOP, S_YBOT, S_EZ4, S_HOR12,
     S_CZ4, S_FTEX, S_CTEX, S_LIGHT, S_CP, S_CPEND, S_D16, S_STYLE, S_INVPROJ, S_CM, S_HOR, S_EZ, S_COL, S_EX, S_EY,
-    S_EARLY, S_AMB, S_LIMIT, S_C, S_D, S_PLANES, S_COVER0, S_COVER1, S_WORDS
+    S_EARLY, S_AMB, S_LIMIT, S_C, S_SPARE2, S_PLANES, S_COVER0, S_COVER1, S_WORDS
 };
 /* r3d_tex (r3d_int.h), and the kernels: a ray's width in pixels */
 enum { T_COUNT = 256, T_AVG = 384, T_PLANE = 448 };

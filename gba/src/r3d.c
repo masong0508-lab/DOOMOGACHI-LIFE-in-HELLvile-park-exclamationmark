@@ -35,7 +35,7 @@
 #include "doomo/town.h"
 
 R3DStats r3d_stats;
-uint32_t r3d_dbg[4];
+uint32_t r3d_dbg_skypx;
 extern const uint8_t gba_missing_tex[64 * 64];
 
 /* (G7) the frame's 3D view: 0 none, 1 full, 2 sharp
@@ -385,7 +385,7 @@ DOOMO_STATIC_ASSERT(offsetof(ColState, u0) == 68 && offsetof(ColState, fz4) == 9
                     offsetof(ColState, sec) == 124 && offsetof(ColState, cp) == 140 &&
                     offsetof(ColState, d16) == 148 && offsetof(ColState, cm) == 160 &&
                     offsetof(ColState, col) == 172 && offsetof(ColState, early_top4) == 184 &&
-                    offsetof(ColState, d) == 200 && offsetof(ColState, planes) == 204 &&
+                    offsetof(ColState, planes) == 204 &&
                     offsetof(ColState, cover0) == 208, colstate_layout);
 DOOMO_STATIC_ASSERT(offsetof(R3DTexTables, count) == 256 && offsetof(R3DTexTables, avg) == 384 &&
                     offsetof(R3DTexTables, plane) == 448, tex_tables_layout);
@@ -825,6 +825,7 @@ DOOMO_STATIC_ASSERT(R3D_MAXCOLS * R3D_MAXCP * sizeof(R3DClip) <= GBA_BIG_LOOK - 
                     clips_fit);
 DOOMO_STATIC_ASSERT(DOOMO_MAP_MAX_W * DOOMO_MAP_MAX_H <= GBA_BIG_SPR - GBA_BIG_LOOK, looks_fit);
 DOOMO_STATIC_ASSERT(GBA_BIG_ROOF + 256 <= GBA_BIG_LIMIT && GBA_BIG_LIMIT + 200 <= GBA_BIG_R3D, look_tables_fit);
+DOOMO_STATIC_ASSERT(GBA_BIG_LIMIT + 72 - GBA_BIG_ROOF == 328, roof_before_limit);     /* r3d_loops.s */
 DOOMO_STATIC_ASSERT(LOOK_MAX == R3D_LOOK_NONE && LOOK_MAX * sizeof(LookSig) + 512 + 256 <= GBA_BIG_LOOK - GBA_BIG_CLIPS, look_work_fits);
 DOOMO_STATIC_ASSERT(GBA_BIG_SPR + R3D_MAXSPR * sizeof(SpriteProjection) <= GBA_BIG_ROOF && GBA_BIG_SPR % 4 == 0, sprorder_fits);
 
@@ -1277,10 +1278,9 @@ void plat_view3d(const DoomoView3D *v)
     r3d_stats.cycles_sprites = t3 - t2 - collect_cycles;
     r3d_stats.cycles_total = q->cost[detail];
     r3d_stats.planes = 0;
-    r3d_stats.spans = (uint16_t)(r3f.dbg_flatpx > 65535 ? 65535 : r3f.dbg_flatpx);
+    r3d_stats.spans = 0;
     r3d_stats.events_overflow = r3f.cp_over;
     r3d_stats.columns = (uint16_t)r3f.ncol;
     r3d_stats.indoors = r3f.indoors;
-    r3d_dbg[0] = r3f.dbg_steps; r3d_dbg[1] = r3f.dbg_facepx;
-    r3d_dbg[2] = r3f.dbg_skypx; r3d_dbg[3] = r3f.dbg_flatpx;
+    r3d_dbg_skypx = r3f.dbg_skypx;
 }

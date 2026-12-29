@@ -10,16 +10,13 @@
 
 @ ---------------------------------------------------------------------------
 @ int r3d_column_asm(ColState *s)
-@ The column pass in assembly: walks the ray through the grid (DDA) and
-@ handles each boundary, until the column is finished or something needs
-@ the C reference (boundary() in r3d.iwram.c, which handles door / lift
-@ cells and roofed cells seen from under the sky).
+@ The column pass: walks the ray through the grid (DDA) and handles each
+@ boundary, until the column is finished or the ray is at the view distance.
 @ Walk: step the ray until the next cell's look number (r3d.c setup_looks:
 @ one byte a cell; the same number = the same region) differs from the
 @ region's, the ray leaves the map, or reaches the max distance. R3DWalk
 @ layout (r3d_int.h): 0 sdx, 4 sdy, 8 ddx, 12 ddy, 16 cx, 20 cy, 24 idx,
-@ 28 ix, 32 iy, 36 look, 40 cls, 44 cells, 48 maxd, 52 sky; out: 56 w0,
-@ 60 w1, 64 side.
+@ 28 ix, 32 iy, 36 look, 40 cls, 44 cells, 48 maxd, 52 sky; out: 64 side.
 @ Under the sky, once a column is closed up to the horizon, only something
 @ taller than the line of sight over that edge can show. Look numbers are
 @ sorted by height: .Lba_behind crosses the rest with one compare a cell.
@@ -29,17 +26,18 @@
 @   solid with a top lower than the ceiling (or under the sky) : a block,
 @                    draw its side and walk over its top
 @   solid otherwise (or outside) : ceiling / sky, wall face, column done
+@   a door, a lift, or a roof seen from under the sky : .Lba_heights
 @ then push a clip checkpoint if the window changed and test for the end.
 @ Returns 1 = column finished, 2 = max distance reached (the caller runs
-@ the floor / ceiling to the horizon), 3 / 4 = boundary with res 0 / 1
-@ not handled here (the caller runs the C boundary(), then calls again).
-@ Stack frame: [sp] old ytop, [sp+4] old ybot, [sp+8] alignment.
+@ the floor / ceiling to the horizon).
+@ Stack frame: [sp] old ytop, [sp+4] old ybot, [sp+8] the next ceiling
+@ (.Lba_heights only).
+    .equ CS_IDX,    24
+    .equ CS_LOOK,   36
     .equ CS_CLS,    40
     .equ CS_CELLS,  44
     .equ CS_MAXD,   48
     .equ CS_SKY,    52
-    .equ CS_W0,     56
-    .equ CS_W1,     60
     .equ CS_SIDE,   64
     .equ CS_RDX,    76
     .equ CS_RDY,    80
@@ -71,8 +69,8 @@
     .equ CS_AMB,    188
     .equ CS_LIMIT,  192
     .equ CS_C,      196
-    .equ CS_D,      200
     .equ CS_COVER,  208                 @ rows painted over: first, end
+    .equ ROOF_BEFORE_LIMIT, 328         @ r3d_look_roof, from r3d_look_limit
     .equ THIN_ROWS, 3                   @ floor slivers below this many rows wait
     .equ TEX_COUNT, 256                 @ r3d_tex (R3DTexTables): pixels,
     .equ TEX_AVG,   384                 @ pixels painted, average texel,
@@ -158,18 +156,17 @@ r3d_column_asm:
 
     @ ==== boundary: r11 = s, r4 / r5 = next cell, r9 = res, r12 = sky ====
 .Lc_bnd:
-    tst     r5, #0x30000                @ door / lift -> C
-    bne     .Lba_slow
+    tst     r5, #0x30000                @ a door or a lift
+    bne     .Lba_mover
     tst     r4, #0xFF
-    bne     1f
-    @ open: a roofed cell seen from under the sky -> C
+    bne     .Lba_known
     cmp     r12, #0
-    beq     1f
+    beq     .Lba_known
     and     r1, r4, #0xFF0000
     cmp     r1, #(TEX_SKY << 16)
     beq     .Lba_open_sky
-    b       .Lba_slow
-1:
+    b       .Lba_roofed
+.Lba_known:
     @ ---- scale at this boundary (r10 = d < maxd = 40 cells, so the
     @ table index d16 >> 13 is below 20480)
     mov     r6, r10, lsl #6
@@ -224,63 +221,22 @@ r3d_column_asm:
     beq     .Lba_indoor_faces
 4:  bl      .Lba_close_ceil
 .Lba_indoor_faces:
-    @ riser: the next floor is higher
     cmp     r6, r7
-    ble     6f
-    ldr     r12, [r11, #CS_HOR12R]
-    sub     r0, r8, r6
-    mla     r0, r10, r0, r12
-    sub     r1, r8, r7
-    mla     r1, r10, r1, r12
-    add     r12, r11, #CS_YTOP
-    ldmia   r12, {r2, r3}
-    cmp     r2, r0, asr #12
-    movlt   r2, r0, asr #12             @ clipped top of the step
-    cmp     r2, r3
-    bge     6f
-    str     r2, [r11, #CS_YBOT]
-    mov     r0, r2
-    cmp     r3, r1, asr #12
-    movgt   r3, r1, asr #12             @ clipped bottom
-    cmp     r0, r3
-    bge     6f
-    mov     r1, r3
-    mov     r2, r4, lsr #8
-    and     r2, r2, #0xFF               @ next floor texture
-    ldr     r3, [r11, #CS_LIGHT]
-    sub     r3, r3, #1                  @ step faces: one level darker
-    bl      .Lba_face
-6:
-    @ upper face: the next ceiling is lower (region not under the sky)
-    mov     r0, r4, lsr #16
-    and     r0, r0, #0xFF
-    cmp     r0, #TEX_SKY                @ the ceiling opens to the sky: no face
-    beq     7f
+    blgt    .Lba_riser                  @ the next floor is higher
+    and     r0, r4, #0xFF0000
+    cmp     r0, #(TEX_SKY << 16)        @ the ceiling opens to the sky: no face
+    beq     .Lba_set_open
     mov     r0, r5, lsl #24
-    mov     r0, r0, asr #17             @ ncz4
+    mov     r0, r0, asr #17
     ldr     r1, [r11, #CS_CZ4]
     cmp     r0, r1
-    bge     7f
-    bl      .Lba_rowof                  @ yu
-    ldr     r3, [r11, #CS_YBOT]
-    cmp     r0, r3
-    movgt   r0, r3                      @ y1 = min(yu, ybot)
-    mov     r1, r0
-    ldr     r0, [r11, #CS_YTOP]
-    cmp     r0, r1
-    bge     7f
-    str     r1, [r11, #CS_YTOP]
-    mov     r2, r4, lsr #16
-    and     r2, r2, #0xFF
-    ldr     r3, [r11, #CS_LIGHT]
-    sub     r3, r3, #1
-    bl      .Lba_face
-7:
+    bllt    .Lba_upper                  @ the next ceiling is lower
 .Lba_set_open:
-    @ the next cell is the region now
-    str     r6, [r11, #CS_FZ4]
     mov     r0, r5, lsl #24
     mov     r0, r0, asr #17             @ ceil height
+.Lba_set_sector:
+    @ the next cell is the region now
+    str     r6, [r11, #CS_FZ4]
     mov     r1, r4, lsr #8
     and     r1, r1, #0xFF               @ floor texture
     mov     r2, r4, lsr #16
@@ -621,12 +577,6 @@ ba_checkpoint:                              @ (named for the profiler)
     b       .Lw_edge
 .Lba_done:
     mov     r0, #1
-    b       .Lc_exit
-.Lba_slow:
-    str     r10, [r11, #CS_D]
-    add     r0, r11, #CS_W0
-    stmia   r0, {r4, r5}
-    add     r0, r9, #3                  @ 3 / 4: the C boundary, res 0 / 1
 .Lc_exit:
     add     sp, sp, #12
     ldmfd   sp!, {r4-r11, lr}
@@ -659,14 +609,164 @@ ba_checkpoint:                              @ (named for the profiler)
     mov     r0, #2
     b       .Lc_exit
 
-@ ---- r0 = z4 -> r0 = row edge (uses r8 = ez4, r10 = k8); keeps r1-r11
-.Lba_rowof:
-ba_rowof:                              @ (named for the profiler)
-    sub     r0, r8, r0
+    @ ======== a door, a lift, or a roof seen from under the sky ========
+.Lba_mover:
+    mov     r0, #256                    @ heights of its own: every cell that
+    str     r0, [r11, #CS_CLS]          @ comes after it is a boundary
+    tst     r4, #0xFF
+    bne     .Lba_known                  @ (solid: a block like any other)
+    ldr     r6, =r3d_mover
+    ldmia   r6, {r0, r1, r2}            @ whose heights, floor, ceiling
+    ldr     r3, [r11, #CS_IDX]
+    cmp     r0, r3
+    beq     1f
+    mov     r0, r11
+    mov     r1, r5
+    ldr     r12, =r3d_mover_look_up
+    mov     lr, pc
+    bx      r12
+    ldmia   r6, {r0, r1, r2}
+1:  mov     r6, r1
+    mov     r9, r2
+    b       .Lba_heights
+.Lba_roofed:
+    mov     r6, r4, asr #24
+    mov     r6, r6, lsl #7
+    mov     r9, r5, lsl #24
+    mov     r9, r9, asr #17
+.Lba_heights:                           @ r6 = the next floor, r9 = the next ceiling
+ba_heights:                             @ (named for the profiler)
+    str     r9, [sp, #8]
+    orr     r4, r4, #1                  @ .Lba_close_floor: no sliver waits for it
+    mov     r9, r10, lsl #6
+    str     r9, [r11, #CS_D16]
+    mov     r9, r9, lsr #13
+    add     r0, r11, #CS_FZ4
+    ldmia   r0, {r0, r1, r2, r3, r7, r8}   @ fz4 recip proj ytop ybot ez4
+    stmia   sp, {r3, r7}
+    mov     r7, r0                      @ r7 = region fz4
+    ldr     r1, [r1, r9, lsl #2]
+    mul     r10, r1, r2
+    mov     r10, r10, lsr #15           @ r10 = k8, r8 = ez4
+    mov     r9, r5, lsr #8
+    ands    r9, r9, #255
+    ldreq   r9, [r11, #CS_AMB]          @ r9 = the next light
+    @ the floor run goes on at the same height, in the same material and light
+    ldr     r0, [r11, #CS_LIGHT]
+    cmp     r0, r9
+    cmpeq   r6, r7
+    ldreq   r1, [r11, #CS_FTEX]
+    eoreq   r1, r4, r1, lsl #8
+    tsteq   r1, #0xFF00
+    blne    .Lba_close_floor
+    @ so does the ceiling run of a region under a roof
+    ldr     r0, [r11, #CS_SKY]
+    cmp     r0, #0
+    bne     1f
+    ldr     r0, [r11, #CS_LIGHT]
+    ldr     r2, [sp, #8]
+    ldr     r3, [r11, #CS_CZ4]
+    cmp     r0, r9
+    cmpeq   r2, r3
+    ldreq   r1, [r11, #CS_CTEX]
+    eoreq   r1, r4, r1, lsl #16
+    tsteq   r1, #0xFF0000
+    blne    .Lba_close_ceil
+1:  cmp     r6, r7
+    blgt    .Lba_riser
+    and     r0, r4, #0xFF0000
+    cmp     r0, #(TEX_SKY << 16)
+    beq     5f
+    ldr     r0, [r11, #CS_SKY]
+    cmp     r0, #0
+    beq     4f
+    @ From under the sky: sky above its roof, a lintel (or the door) below.
+    @ The roof is as tall as its solid neighbours' tops, else as a default
+    @ wall under the sky (floor + 256).
+    ldr     r0, [r11, #CS_IDX]
+    ldr     r1, [r11, #CS_LOOK]
+    ldrb    r1, [r1, r0]
+    cmp     r1, #255
+    beq     2f
+    ldr     r2, [r11, #CS_LIMIT]
+    sub     r2, r2, #ROOF_BEFORE_LIMIT
+    ldrsb   r0, [r2, r1]
+    b       3f
+2:  ldr     r12, =r3d_cell_roof
+    mov     lr, pc
+    bx      r12
+3:  cmp     r0, #127
+    movne   r0, r0, lsl #7
+    addeq   r0, r7, #(256 << 4)
+    ldr     r2, [sp, #8]
+    cmp     r0, r2
+    movlt   r0, r2
+    mov     r7, r0                      @ (the region's floor is done with)
     ldr     r12, [r11, #CS_HOR12R]
+    sub     r0, r8, r0
+    mla     r1, r10, r0, r12
+    add     r12, r11, #CS_YTOP
+    ldmia   r12, {r0, r2}
+    cmp     r2, r1, asr #12
+    movgt   r2, r1, asr #12
+    cmp     r0, r2
+    strlt   r2, [r11, #CS_YTOP]
+    movlt   r1, r2
+    bllt    .Lba_sky
+    ldr     r0, [sp, #8]
+    cmp     r0, r7
+    bllt    .Lba_upper
+    b       5f
+4:  ldr     r0, [sp, #8]                @ under a roof: a lower ceiling
+    ldr     r1, [r11, #CS_CZ4]
+    cmp     r0, r1
+    bllt    .Lba_upper
+5:  ldr     r0, [sp, #8]
+    b       .Lba_set_sector
+
+@ ---- riser: up to the next floor r6, from the region's r7 (keeps r4-r11)
+.Lba_riser:
+    ldr     r12, [r11, #CS_HOR12R]
+    sub     r0, r8, r6
     mla     r0, r10, r0, r12
-    mov     r0, r0, asr #12
-    bx      lr
+    sub     r1, r8, r7
+    mla     r1, r10, r1, r12
+    add     r12, r11, #CS_YTOP
+    ldmia   r12, {r2, r3}
+    cmp     r2, r0, asr #12
+    movlt   r2, r0, asr #12             @ clipped top of the step
+    cmp     r2, r3
+    bxge    lr
+    str     r2, [r11, #CS_YBOT]
+    mov     r0, r2
+    cmp     r3, r1, asr #12
+    movgt   r3, r1, asr #12             @ clipped bottom
+    cmp     r0, r3
+    bxge    lr
+    mov     r1, r3
+    mov     r2, r4, lsr #8              @ next floor texture
+    b       .Lba_step_face
+
+@ ---- upper face: down to the height r0, a lower ceiling's, a lintel's or a
+@ door's (keeps r4-r11)
+.Lba_upper:
+    ldr     r12, [r11, #CS_HOR12R]
+    sub     r0, r8, r0
+    mla     r1, r10, r0, r12
+    mov     r1, r1, asr #12
+    add     r12, r11, #CS_YTOP
+    ldmia   r12, {r0, r3}
+    cmp     r1, r3
+    movgt   r1, r3
+    cmp     r0, r1
+    bxge    lr
+    str     r1, [r11, #CS_YTOP]
+    mov     r2, r4, lsr #16             @ next ceiling texture
+.Lba_step_face:
+    and     r2, r2, #0xFF
+    ldr     r3, [r11, #CS_LIGHT]
+    sub     r3, r3, #1                  @ step faces: one level darker
+    b       .Lba_face
 
 @ ---- close the region's floor run (keeps r4-r11)
 .Lba_close_floor:
@@ -802,7 +902,7 @@ ba_flat:                              @ (named for the profiler)
     bx      lr
 
 @ void r3d_boundary_flat(int z4, int tex, int light, int y0, int y1,
-@                        ColState *s): the same for the C fallback
+@                        ColState *s): the same for a ray's far end
     .global r3d_boundary_flat
     .type r3d_boundary_flat, %function
 r3d_boundary_flat:
@@ -814,17 +914,6 @@ r3d_boundary_flat:
     ldmfd   sp!, {r8, r11, lr}
     bx      lr
     .size r3d_boundary_flat, . - r3d_boundary_flat
-
-@ C fallback addresses the same textured face loop as the DDA fast path.
-    .global r3d_boundary_face
-    .type r3d_boundary_face, %function
-r3d_boundary_face:
-    push    {r11, lr}
-    ldr     r11, [sp, #8]
-    bl      .Lba_face
-    pop     {r11, lr}
-    bx      lr
-    .size r3d_boundary_face, . - r3d_boundary_face
 
 @ ---- face: r0 = y0, r1 = y1 (y0 < y1), r2 = tex id, r3 = light (keeps r4-r11)
 .Lba_face:

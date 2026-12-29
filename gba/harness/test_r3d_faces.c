@@ -19,6 +19,7 @@
 #define ROWTAB (CM + 4096u)          /* 32 pointers: light -16..15 */
 #define ROWS (ROWTAB + 64u)
 #define CTX 0x02000040u
+#define CALL_FACE 0x02000800u
 #define CTX_WORDS S_WORDS
 #define NO_COVER 255u
 #define RAY_X 12u                    /* pixel column of the ray, a word's first */
@@ -51,7 +52,18 @@ static uint16_t counter(unsigned i)
 static void prepare(Game *g)
 {
     uint32_t texture = symbol(g->nm, "r3d_texture");
-    g->face = symbol(g->nm, "r3d_boundary_face");
+    /* the walls' routine takes its ColState in r11: call it by way of a few instructions here */
+    const uint32_t call_face[] = { 0xe92d4800,      /* push {r11, lr}     */
+                                   0xe59db008,      /* ldr  r11, [sp, #8] */
+                                   0xe59fc00c,      /* ldr  r12, [pc, #12]: the last word */
+                                   0xe1a0e00f,      /* mov  lr, pc        */
+                                   0xe12fff1c,      /* bx   r12           */
+                                   0xe8bd4800,      /* pop  {r11, lr}     */
+                                   0xe12fff1e,      /* bx   lr            */
+                                   symbol(g->nm, "ba_face") };
+    g->face = CALL_FACE;
+    for (unsigned i = 0; i < sizeof call_face / sizeof *call_face; ++i)
+        g->core->busWrite32(g->core, CALL_FACE + i * 4u, call_face[i]);
     for (unsigned i = 0; i < 4096; i += 2)
         g->core->busWrite16(g->core, TEX + i,
                           (uint16_t)(texel(i) | (unsigned)texel(i + 1) << 8));
@@ -248,8 +260,8 @@ static unsigned timing_class(const Fixture *f, int which)
     return magnified ? 3u : 4u;
 }
 
-/* A three-cell outdoor ray isolates a floor transition followed by a door
- * fallback. Constant source texels make the expected floor/riser colours
+/* A three-cell outdoor ray isolates a floor transition: the next boundary is
+ * at the view distance. Constant source texels make the expected floor/riser colours
  * independent of texture interpolation. Project and clip both surfaces with
  * scalar geometry, then check every framebuffer byte and every ColState
  * word, including the resumed DDA and sprite checkpoint. */
@@ -260,8 +272,9 @@ static unsigned timing_class(const Fixture *f, int which)
  * hidden behind the near ground and each boundary is visited. */
 #define COLUMN_LOOKS 0x02001100u
 #define COLUMN_LOOK 5u
-#define COLUMN_LIMITS 0x02001300u
+#define COLUMN_LIMITS 0x02001400u
 #define COLUMN_LIMIT_COUNT 200u
+#define COLUMN_ROOFS (COLUMN_LIMITS - 256u)     /* r3d_look_roof lies before them */
 #define COLUMN_TALLEST 0x7fffu   /* the map's tallest top: something may still rise behind any edge */
 static void column_looks(struct mCore *c, unsigned cells)
 {
@@ -269,7 +282,7 @@ static void column_looks(struct mCore *c, unsigned cells)
     for (unsigned i = 0; i < COLUMN_LIMIT_COUNT; ++i) c->busWrite8(c, COLUMN_LIMITS + i, 0);
 }
 typedef struct ColumnSymbols {
-    uint32_t column, flat, rowk, plane, frame, colang, recip;
+    uint32_t column, flat, rowk, plane, frame, colang, recip, mover;
 } ColumnSymbols;
 
 /* What every ray finds set up: tables, the display's cover, plane records
@@ -292,7 +305,7 @@ static ColumnSymbols init_columns(Game *g, const char *nm)
 {
     ColumnSymbols s = { symbol(nm, "r3d_column_asm"), symbol(nm, "FL"),
         symbol(nm, "r3d_rowk_buf"), symbol(nm, "r3d_plane"),
-        symbol(nm, "r3f"), symbol(nm, "r3d_colang"), symbol(nm, "gba_recip8") };
+        symbol(nm, "r3f"), symbol(nm, "r3d_colang"), symbol(nm, "gba_recip8"), symbol(nm, "r3d_mover") };
     struct mCore *c = g->core;
     for (unsigned i = 0; i < 4096u; i += 2) c->busWrite16(c, TEX + i, 0x0303);
     for (unsigned i = 0; i < 64u; ++i) {
@@ -348,13 +361,13 @@ static uint64_t column_fixture(Game *g, const ColumnSymbols *syms, int which, un
     cells[1] = 0x00000810u;
     cells[2] = 0x00ff0100u | (uint32_t)(uint8_t)new_h << 24;
     cells[3] = 0x00000820u;
-    cells[4] = 0x00ff0100u;
-    cells[5] = 0x00010820u;             /* next boundary belongs to C: door */
+    cells[4] = 0x00ff0100u;             /* never drawn */
+    cells[5] = 0x00000820u;
     state[side] = distance; state[1u - side] = 0x40000000u;
     state[2u + side] = 65536u; state[3u - side] = 0x40000000u;
     state[4u + side] = 2u;
     state[S_IX] = state[S_IY] = 1u; state[S_LOOK] = COLUMN_LOOKS;
-    state[S_CLS] = COLUMN_LOOK; state[S_CELLS] = COLUMN_MAP; state[S_MAXD] = 3u << 16;
+    state[S_CLS] = COLUMN_LOOK; state[S_CELLS] = COLUMN_MAP; state[S_MAXD] = distance + 65536u;
     state[S_LIMIT] = COLUMN_LIMITS + 72u;
     state[S_RDX + side] = 65536u; state[S_STX] = state[S_STY] = 1u;
     state[S_FZ4] = (uint32_t)(old_h * 128); state[S_CZ4] = 16u * 128u;
@@ -370,10 +383,7 @@ static uint64_t column_fixture(Game *g, const ColumnSymbols *syms, int which, un
     unsigned steps = bot == top ? 1u : 2u;
     want_state[side] += steps * 65536u; want_state[4u + side] -= steps;
     want_state[S_IDX] = steps; want_state[S_SIDE] = side;
-    if (steps == 2u) {
-        want_state[S_D] = distance + 65536u; want_state[S_W0] = cells[4]; want_state[S_W1] = cells[5];
-    }
-    want_state[S_CLS] = COLUMN_LOOK + steps;       /* the cell the walk stopped at */
+    want_state[S_CLS] = COLUMN_LOOK + 1u;
     want_state[S_FZ4] = (uint32_t)(new_h * 128);    /* (nobody asks for the ceiling under the sky) */
     want_state[S_YBOT] = (uint32_t)bot; want_state[S_CP] = COLUMN_CLIPS + 4u * (bot != bottom);
     want_state[S_D16] = d16;
@@ -393,7 +403,7 @@ static uint64_t column_fixture(Game *g, const ColumnSymbols *syms, int which, un
     for (unsigned i = 0; i < 14u; ++i) c->busWrite32(c, COLUMN_CLIPS + i * 4u, 0xa5a5a5a5u);
     for (unsigned i = 0; i < 64u; ++i) c->busWrite16(c, g->tex + T_COUNT + i * 2u, counter(i));
     if (!call5(g, syms->column, 0, CTX, 0, 0, 0, 0)) return 0;
-    if (((struct ARMCore *)c->cpu)->gprs[0] != (steps == 1u ? 1 : 3)) {
+    if (((struct ARMCore *)c->cpu)->gprs[0] != (int32_t)steps) {
         fprintf(stderr, "column case %u returned the wrong boundary status\n", t); ++failures;
     }
     for (unsigned p = 0; p < 2u; ++p)
@@ -433,7 +443,7 @@ static uint64_t column_fixture(Game *g, const ColumnSymbols *syms, int which, un
 
 /* Indoor Cathedral-style sector transitions. Constant texels let an
  * independent scalar oracle verify outgoing plane coverage, effective
- * ambient light, exact checkpoint and continuation into a C-handled door.
+ * ambient light, exact checkpoint and the walk's continuation.
  * Incoming floors never rise and ceilings never lower in this fixture;
  * the existing riser and terminal fixtures cover the wall paths. */
 static uint64_t indoor_light_fixture(Game *g, const ColumnSymbols *syms, int which, unsigned t)
@@ -471,12 +481,12 @@ static uint64_t indoor_light_fixture(Game *g, const ColumnSymbols *syms, int whi
     cells[0] = 0x00020100u; cells[1] = 32u | light << 8;
     cells[2] = ft << 8 | ct << 16 | (uint32_t)(uint8_t)(nf / 128) << 24;
     cells[3] = (uint32_t)(uint8_t)(nc / 128) | raw << 8;
-    cells[4] = 0x00020100u; cells[5] = 0x00010820u;
+    cells[4] = 0x00020100u; cells[5] = 0x00000820u;
     state[side] = distance; state[1u - side] = 0x40000000u;
     state[2u + side] = 65536u; state[3u - side] = 0x40000000u;
     state[4u + side] = 2u;
     state[S_IX] = state[S_IY] = 1u; state[S_LOOK] = COLUMN_LOOKS;
-    state[S_CLS] = COLUMN_LOOK; state[S_CELLS] = COLUMN_MAP; state[S_MAXD] = 3u << 16;
+    state[S_CLS] = COLUMN_LOOK; state[S_CELLS] = COLUMN_MAP; state[S_MAXD] = distance + 65536u;
     state[S_LIMIT] = COLUMN_LIMITS + 72u;
     state[S_RDX + side] = 65536u; state[S_STX] = state[S_STY] = 1u;
     state[S_FZ4] = (uint32_t)floor; state[S_CZ4] = (uint32_t)ceil;
@@ -492,10 +502,7 @@ static uint64_t indoor_light_fixture(Game *g, const ColumnSymbols *syms, int whi
     unsigned steps = tp >= bot ? 1u : 2u;
     want_state[side] += steps * 65536u; want_state[4u + side] -= steps;
     want_state[S_IDX] = steps; want_state[S_SIDE] = side;
-    if (steps == 2u) {
-        want_state[S_D] = distance + 65536u; want_state[S_W0] = cells[4]; want_state[S_W1] = cells[5];
-    }
-    want_state[S_CLS] = COLUMN_LOOK + steps;       /* the cell the walk stopped at */
+    want_state[S_CLS] = COLUMN_LOOK + 1u;
     want_state[S_FZ4] = (uint32_t)nf; want_state[S_CZ4] = (uint32_t)nc;
     want_state[S_FTEX] = ft; want_state[S_CTEX] = ct; want_state[S_LIGHT] = incoming;
     want_state[S_YTOP] = (uint32_t)tp; want_state[S_YBOT] = (uint32_t)bot;
@@ -508,7 +515,7 @@ static uint64_t indoor_light_fixture(Game *g, const ColumnSymbols *syms, int whi
     for (unsigned i = 0; i < 14u; ++i) c->busWrite32(c, COLUMN_CLIPS + i * 4u, 0xa5a5a5a5u);
     for (unsigned i = 0; i < 64u; ++i) c->busWrite16(c, g->tex + T_COUNT + i * 2u, counter(i));
     if (!call5(g, syms->column, 0, CTX, 0, 0, 0, 0)) return 0;
-    if (((struct ARMCore *)c->cpu)->gprs[0] != (steps == 1u ? 1 : 3)) {
+    if (((struct ARMCore *)c->cpu)->gprs[0] != (int32_t)steps) {
         fprintf(stderr, "indoor light case %u returned wrong status\n", t); ++failures; return 0;
     }
     for (unsigned p = 0; p < 2u; ++p)
@@ -539,11 +546,23 @@ static uint64_t indoor_light_fixture(Game *g, const ColumnSymbols *syms, int whi
 /* Every production boundary starts with an open window. A terminal wall or
  * map edge closes it and MUST record one final checkpoint, including when
  * a floor or ceiling already consumed the whole window. Exercise that
- * contract independently of the outdoor fixture's resumed door boundary.
+ * contract independently of the outdoor fixture's open boundaries.
  * The 864 cases cross three endings, six geometries, counts 0/13/14, both
  * axes, both pages, both texture lanes and 80/160-row windows. */
 /* R3DFrame (r3d_int.h), bytes */
-enum { F_SKY = 108, F_SKYANG = 112, F_SKYPX = 136, F_SKY_DV = 152, FRAME_WORDS = 152 / 4 + 3 };
+enum { F_CELLS = 84, F_MW = 88, F_MH = 92, F_SKY = 108, F_SKYANG = 112, F_SKYPX = 128, F_SKY_DV = 140,
+       FRAME_WORDS = F_SKY_DV / 4 + 3 };
+/* the sky's constant top cap for every row: no projected sky or texture takes part */
+static void constant_sky(struct mCore *c, const ColumnSymbols *syms)
+{
+    c->busWrite32(c, syms->frame + F_SKY, TEX);
+    c->busWrite32(c, syms->frame + F_SKYANG, 0);
+    c->busWrite32(c, syms->frame + F_SKYPX, 0xfffffff0u);  /* including wrap */
+    c->busWrite32(c, syms->frame + F_SKY_DV, 0);
+    c->busWrite32(c, syms->frame + F_SKY_DV + 4u, H + 1u);
+    c->busWrite32(c, syms->frame + F_SKY_DV + 8u, H + 2u);
+    c->busWrite16(c, syms->colang, 0);
+}
 static uint64_t terminal_fixture(Game *g, const ColumnSymbols *syms, int which, unsigned t)
 {
     static const unsigned counts[] = { 0u, 13u, 14u };
@@ -637,16 +656,7 @@ static uint64_t terminal_fixture(Game *g, const ColumnSymbols *syms, int which, 
     for (unsigned i = 0; i < 4u; ++i) c->busWrite32(c, COLUMN_MAP + i * 4u, cells[i]);
     column_looks(c, 2u);
     for (unsigned i = 0; i < 64u; ++i) c->busWrite16(c, g->tex + T_COUNT + i * 2u, counter(i));
-    /* Use the sky's constant top cap for all rows: no projected-sky table
-     * or texture resolver is part of this terminal-checkpoint fixture.
-     * Offsets are the target R3DFrame wire fields, not host pointers. */
-    c->busWrite32(c, syms->frame + F_SKY, TEX);
-    c->busWrite32(c, syms->frame + F_SKYANG, 0);
-    c->busWrite32(c, syms->frame + F_SKYPX, 0xfffffff0u);  /* including wrap */
-    c->busWrite32(c, syms->frame + F_SKY_DV, 0);
-    c->busWrite32(c, syms->frame + F_SKY_DV + 4u, H + 1u);
-    c->busWrite32(c, syms->frame + F_SKY_DV + 8u, H + 2u);
-    c->busWrite16(c, syms->colang, 0);
+    constant_sky(c, syms);
     for (unsigned i = 0; i < FRAME_WORDS; ++i) frame[i] = c->busRead32(c, syms->frame + i * 4u);
     frame[F_SKYPX / 4u] += sky_pixels;
     if (!call5(g, syms->column, 0, CTX, 0, 0, 0, 0)) return 0;
@@ -687,6 +697,144 @@ static uint64_t terminal_fixture(Game *g, const ColumnSymbols *syms, int which, 
             c->busRead8(c, COLUMN_CLIPS - GUARD + i) != 0xd7 || c->busRead8(c, COLUMN_CLIPS + sizeof clips + i) != 0xd7) {
             fprintf(stderr, "terminal column case %u escaped a guard\n", t); ++failures; return 0;
         }
+    return g->last_cycles;
+}
+
+static int pick(uint32_t *n, int k)
+{
+    *n = *n * 1664525u + 1013904223u;
+    return (int)(*n >> 16) % k;
+}
+
+/* Doors, lifts, and roofs seen from under the sky: a boundary into a cell with heights of its own. A scalar version of
+ * the rules (core/native/README.md, plat_view3d) against the ARM code. The words of a door or a lift hold other
+ * heights than r3d_mover has for it, so that using them shows. */
+static uint64_t heights_fixture(Game *g, const ColumnSymbols *syms, int which, unsigned t)
+{
+    enum { DOOR, LIFT, ROOF, ROOF_PLAIN, DOOR_OUTSIDE, LIFT_OUTSIDE, ROOF_NO_LOOK, DOOR_TO_SKY, KINDS };
+    struct mCore *c = g->core;
+    uint32_t state[CTX_WORDS] = {0}, want_state[CTX_WORDS], cells[6], n = t * 2654435761u;
+    const unsigned kind = t % KINDS, side = (unsigned)pick(&n, 2), page = (unsigned)pick(&n, 2), proj = 40u + (unsigned)pick(&n, 5) * 15u;
+    const int mover = kind == DOOR || kind == LIFT || kind == DOOR_OUTSIDE || kind == LIFT_OUTSIDE || kind == DOOR_TO_SKY;
+    const int sky = kind >= ROOF && kind != DOOR_TO_SKY, to_sky = kind == LIFT_OUTSIDE || kind == DOOR_TO_SKY;
+    const int whole = mover ? 16 : 128;                 /* a mover stands at any whole unit */
+    const unsigned distance = 0x1800u + (unsigned)pick(&n, 30) * 0x1000u, d16 = distance * 64u, light = 8u, ambient = 10u;
+    const unsigned raw = pick(&n, 3) ? 8u : pick(&n, 2) ? 0u : 12u, incoming = raw ? raw : ambient;
+    const unsigned ftex = pick(&n, 3) ? 1u : 3u, ctex = to_sky ? 255u : pick(&n, 3) ? 2u : 4u;
+    const int floor = (pick(&n, 9) - 4) * 128, ceiling = floor + (4 + pick(&n, 24)) * 128;
+    const int nfloor = pick(&n, 3) ? floor : floor + (pick(&n, 33) - 16) * whole;
+    const int nceiling = pick(&n, 4) ? nfloor + pick(&n, 24 * 128 / whole + 1) * whole : ceiling;
+    const int roof = kind == ROOF_PLAIN || kind == ROOF_NO_LOOK ? 127 : floor / 128 + pick(&n, 30);
+    const int eye = floor + 64 * (pick(&n, 40) - 2), top = pick(&n, 20), cut = pick(&n, 13), bottom = (pick(&n, 2) ? 160 : 80) - cut;
+    const int hor = pick(&n, 200) - 20, scale = (int)((proj * ((1u << 26) / (d16 >> 13))) >> 15);
+    const unsigned step_light = light - side - 1u;
+    unsigned painted[64] = {0}, sky_pixels = 0;
+    int tp = top, bot = bottom;
+    uint8_t want[H];
+#define ROW(z) ((hor * 4096 + 2048 + (eye - (z)) * scale) >> 12)
+    memset(want, 0xa5, sizeof want);
+    if ((nfloor != floor || ftex != 1u || incoming != light) && eye > floor && ROW(floor) < bot) {
+        int y = ROW(floor) > tp ? ROW(floor) : tp, end = bot;
+        for (bot = y; y < end; ++y) { want[y] = mapped(3, light); ++painted[1]; }
+    }
+    if (!sky && (to_sky || nceiling != ceiling || ctex != 2u || incoming != light) && eye < ceiling && ROW(ceiling) > tp) {
+        int end = ROW(ceiling) < bot ? ROW(ceiling) : bot;
+        for (; tp < end; ++tp) { want[tp] = mapped(3, light); ++painted[2]; }
+    }
+    if (nfloor > floor && tp < bot) {
+        int y = ROW(nfloor) > tp ? ROW(nfloor) : tp, end = ROW(floor) < bot ? ROW(floor) : bot, start = y;
+        for (; y < end; ++y) { want[y] = mapped(3, step_light); ++painted[ftex]; }
+        if (start < bot) bot = start;
+    }
+    if (!to_sky && tp < bot) {
+        int over = ceiling;
+        if (sky) {
+            over = roof != 127 ? roof * 128 : floor + 4096;
+            if (over < nceiling) over = nceiling;
+            for (; tp < bot && tp < ROW(over); ++tp) { want[tp] = 3; ++sky_pixels; }
+        }
+        if (nceiling < over)
+            for (; tp < bot && tp < ROW(nceiling); ++tp) { want[tp] = mapped(3, step_light); ++painted[ctex]; }
+    }
+#undef ROW
+    cells[0] = (sky ? 0x00ff0100u : 0x00020100u) | (uint32_t)(uint8_t)(floor / 128) << 24;
+    cells[1] = (uint32_t)(uint8_t)(ceiling / 128) | light << 8;
+    cells[2] = ftex << 8 | ctex << 16 | (uint32_t)(uint8_t)(mover ? 99 : nfloor / 128) << 24;
+    cells[3] = (uint32_t)(uint8_t)(mover ? -99 : nceiling / 128) | raw << 8 |
+               (!mover ? 0u : kind == LIFT || kind == LIFT_OUTSIDE ? 0x20000u : 0x10000u);
+    cells[4] = 0x00020100u; cells[5] = 0x00000820u;
+    state[side] = distance; state[1u - side] = 0x40000000u;
+    state[2u + side] = 65536u; state[3u - side] = 0x40000000u;
+    state[4u + side] = 2u;
+    state[S_IX] = state[S_IY] = 1u; state[S_LOOK] = COLUMN_LOOKS;
+    state[S_CLS] = COLUMN_LOOK; state[S_CELLS] = COLUMN_MAP; state[S_MAXD] = distance + 65536u;
+    state[S_LIMIT] = COLUMN_LIMITS + 72u;
+    state[S_RDX + side] = 65536u; state[S_STX] = state[S_STY] = 1u;
+    state[S_FZ4] = (uint32_t)floor; state[S_CZ4] = (uint32_t)ceiling;
+    state[S_FTEX] = 1u; state[S_CTEX] = sky ? 255u : 2u; state[S_LIGHT] = light; state[S_SKY] = (uint32_t)sky;
+    state[S_YTOP] = (uint32_t)top; state[S_YBOT] = (uint32_t)bottom;
+    state[S_COL] = PAGE + page * 0xa000u + RAY_X; state[S_CM] = ROWS; state[S_CP] = COLUMN_CLIPS; state[S_CPEND] = COLUMN_CLIPS + 56u;
+    state[S_EZ4] = (uint32_t)eye; state[S_HOR12] = (uint32_t)(hor * 4096 + 2048);
+    state[S_PROJ] = proj; state[S_EARLY] = COLUMN_TALLEST; state[S_HOR] = (uint32_t)hor;
+    state[S_INVPROJ] = UINT32_MAX / proj; state[S_EZ] = (uint32_t)(eye * 4096);
+    state[S_AMB] = ambient; state[S_STYLE] = (t >> 3 & 1u) | (which == SHARP ? 2u : 0u);
+    ray_constants(c, syms, state);
+    memcpy(want_state, state, sizeof state);
+    const unsigned steps = tp >= bot ? 1u : 2u;
+    want_state[side] += steps * 65536u; want_state[4u + side] -= steps;
+    want_state[S_IDX] = steps; want_state[S_SIDE] = side;
+    want_state[S_CLS] = mover ? 256u : kind == ROOF_NO_LOOK ? 255u : COLUMN_LOOK + 1u;
+    want_state[S_FZ4] = (uint32_t)nfloor; want_state[S_CZ4] = (uint32_t)nceiling; want_state[S_SKY] = (uint32_t)to_sky;
+    want_state[S_FTEX] = ftex; want_state[S_CTEX] = ctex; want_state[S_LIGHT] = incoming;
+    want_state[S_YTOP] = (uint32_t)tp; want_state[S_YBOT] = (uint32_t)bot;
+    want_state[S_CP] = COLUMN_CLIPS + 4u * (tp != top || bot != bottom); want_state[S_D16] = d16;
+    for (unsigned p = 0; p < 2u; ++p)
+        for (unsigned i = 0; i < W * H; i += 4) c->busWrite32(c, PAGE + p * 0xa000u + i, 0xa5a5a5a5u);
+    for (unsigned i = 0; i < CTX_WORDS; ++i) c->busWrite32(c, CTX + i * 4u, state[i]);
+    for (unsigned i = 0; i < 6u; ++i) c->busWrite32(c, COLUMN_MAP + i * 4u, cells[i]);
+    column_looks(c, 3u);
+    if (kind == ROOF_NO_LOOK) c->busWrite8(c, COLUMN_LOOKS + 1u, 255);
+    for (unsigned i = 0; i < 256u; ++i) c->busWrite8(c, COLUMN_ROOFS + i, i == COLUMN_LOOK + 1u ? (uint8_t)roof : 0x55);
+    c->busWrite32(c, syms->mover, 1u);
+    c->busWrite32(c, syms->mover + 4u, (uint32_t)nfloor);
+    c->busWrite32(c, syms->mover + 8u, (uint32_t)nceiling);
+    for (unsigned i = 0; i < 14u; ++i) c->busWrite32(c, COLUMN_CLIPS + i * 4u, 0xa5a5a5a5u);
+    for (unsigned i = 0; i < 64u; ++i) c->busWrite16(c, g->tex + T_COUNT + i * 2u, counter(i));
+    constant_sky(c, syms);
+    /* (r3d_cell_roof looks at the solid cells around: there are none) */
+    c->busWrite32(c, syms->frame + F_CELLS, COLUMN_MAP);
+    c->busWrite32(c, syms->frame + F_MW, 3); c->busWrite32(c, syms->frame + F_MH, 1);
+    if (!call5(g, syms->column, 0, CTX, 0, 0, 0, 0)) return 0;
+    if (((struct ARMCore *)c->cpu)->gprs[0] != (int32_t)steps) {
+        fprintf(stderr, "heights case %u returned wrong status\n", t); ++failures; return 0;
+    }
+    for (unsigned p = 0; p < 2u; ++p)
+        for (unsigned i = 0; i < W * H; ++i) {
+            unsigned x = i % W, y = i / W;
+            unsigned expected = p == page && x >= RAY_X && x < RAY_X + ray_px[which] ? want[y] : 0xa5u;
+            if (c->busRead8(c, PAGE + p * 0xa000u + i) != expected) {
+                fprintf(stderr, "heights case %u (kind %u) page %u row %u differs: %u for %u\n", t, kind, p, y,
+                        c->busRead8(c, PAGE + p * 0xa000u + i), expected); ++failures; return 0;
+            }
+        }
+    for (unsigned i = 0; i < CTX_WORDS; ++i) if (c->busRead32(c, CTX + i * 4u) != want_state[i]) {
+        fprintf(stderr, "heights case %u (kind %u) state word %u: %08x expected %08x\n", t, kind, i,
+                c->busRead32(c, CTX + i * 4u), want_state[i]); ++failures; return 0;
+    }
+    for (unsigned i = 0; i < 14u; ++i) {
+        uint32_t expected = i == 0u && want_state[S_CP] != COLUMN_CLIPS ?
+            (d16 >> 13) | (unsigned)tp << 16 | (unsigned)bot << 24 : 0xa5a5a5a5u;
+        if (c->busRead32(c, COLUMN_CLIPS + i * 4u) != expected) {
+            fprintf(stderr, "heights case %u checkpoint %u differs\n", t, i); ++failures; return 0;
+        }
+    }
+    for (unsigned i = 0; i < 64u; ++i)
+        if (c->busRead16(c, g->tex + T_COUNT + i * 2u) != (uint16_t)(counter(i) + painted[i])) {
+            fprintf(stderr, "heights case %u texture counter %u differs\n", t, i); ++failures; return 0;
+        }
+    if (c->busRead32(c, syms->frame + F_SKYPX) != 0xfffffff0u + sky_pixels) {
+        fprintf(stderr, "heights case %u painted a wrong number of sky rows\n", t); ++failures; return 0;
+    }
     return g->last_cycles;
 }
 
@@ -1031,7 +1179,7 @@ static void run_kernel(Game *g, int roms, int which, int require_faster)
     static const char *const names_pair[] = { "opaque", "transparent", "partial", "mixed" };
     static const char *const names_rays[] = { "magnified", "magnified, no edges", "reduced" };
     static uint8_t page[W * H], want[W * H];
-    Timing timing[6] = {{0}}, columns = {0}, indoor = {0}, terminal[3] = {{0}}, wide = {0}, pairs[4] = {{0}}, rays[3] = {{0}};
+    Timing timing[6] = {{0}}, columns = {0}, indoor = {0}, heights = {0}, terminal[3] = {{0}}, wide = {0}, pairs[4] = {{0}}, rays[3] = {{0}};
     printf("--- %s kernel\n", kernel_name[which]);
     for (int i = 2 - roms; i < 2 && !failures; ++i) {
         ColumnSymbols syms;
@@ -1062,6 +1210,7 @@ static void run_kernel(Game *g, int roms, int which, int require_faster)
         syms = init_columns(&g[i], g[i].nm);
         for (unsigned t = 0; t < 1024u && !failures; ++t) add_time(&columns, i, column_fixture(&g[i], &syms, which, t));
         for (unsigned t = 0; t < 512u && !failures; ++t) add_time(&indoor, i, indoor_light_fixture(&g[i], &syms, which, t));
+        for (unsigned t = 0; t < 4096u && !failures; ++t) add_time(&heights, i, heights_fixture(&g[i], &syms, which, t));
         for (unsigned t = 0; t < 864u && !failures; ++t)
             add_time(&terminal[t / 288u], i, terminal_fixture(&g[i], &syms, which, t));
         if (which == SHARP) check_spans(&g[i]);
@@ -1081,6 +1230,7 @@ static void run_kernel(Game *g, int roms, int which, int require_faster)
     for (unsigned i = 0; i < 6u; ++i) report("face", names[i], &timing[i], roms);
     report("outdoor columns", "", &columns, roms);
     report("indoor light and material boundaries", "", &indoor, roms);
+    report("doors, lifts and roofs outside", "", &heights, roms);
     for (unsigned i = 0; i < 3u; ++i) report("terminal", endings[i], &terminal[i], roms);
     if (which == FULL) {
         report("magnified sprite pairs", "", &wide, roms);

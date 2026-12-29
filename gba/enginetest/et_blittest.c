@@ -567,10 +567,10 @@ static void et_sprite_pairs_test(void)
     gba_log(matched ? "ET sprite pairs ok" : "ET sprite pairs FAIL");
 }
 
-/* Exercise the production walker without invoking the drawing boundary:
- * dynamic sentinel cells force the slow-path return, and the distance
- * cutoff tests the same-region and map-edge exits. The oracle steps one
- * cell at a time, independently of the ARM branch layout. */
+/* Exercise the production walker without drawing: the window is closed, so
+ * the first cell with another look number ends the ray, or it is past the
+ * distance cutoff, as is the map's edge. The oracle steps one cell at a
+ * time, independently of the ARM branch layout. */
 static int et_dda_walk_test(void)
 {
     int r3d_column_asm(ColState *) __attribute__((long_call));
@@ -580,7 +580,6 @@ static int et_dda_walk_test(void)
     for (k = 0; k < 96; ++k) {
         ColState s;
         R3DWalk want;
-        uint32_t want_d = 0;
         unsigned x, y, mode = k % 5, i;
         int sx = (k & 1) ? 1 : -1, sy = (k & 2) ? 1 : -1;
         int result, got;
@@ -591,8 +590,7 @@ static int et_dda_walk_test(void)
                 (ix == 0 || iy == 0 || ix == 7 || iy == 7 ||
                  (mode == 4 && ix == 4 && iy == 4));
             cells[i * 2] = 0x00010200u;
-            cells[i * 2 + 1] = 0x00000c00u | (i << 18) |
-                               (sentinel ? 0x10000u : 0u);
+            cells[i * 2 + 1] = 0x00000c00u | (i << 18);
             look[i] = (uint8_t)(sentinel ? 200 : 7);
         }
         x = 1 + (k / 4) % 6; y = 1 + (k / 8) % 6;
@@ -607,9 +605,10 @@ static int et_dda_walk_test(void)
         s.wk.cells = (const DoomoCell *)(const void *)cells;
         s.wk.look = look; s.wk.cls = 7;
         s.wk.maxd = mode == 0 ? 0u : (mode == 1 ? 0x18000u : 0x280000u);
+        s.recip = gba_recip8;
         want = s.wk;
         for (;;) {
-            uint32_t d, a, b;
+            uint32_t d;
             int side = want.sdx >= want.sdy, outside = 0;
             if (side) {
                 d = want.sdy;
@@ -627,18 +626,16 @@ static int et_dda_walk_test(void)
                 result = 2;
                 break;
             }
-            a = cells[want.idx * 2]; b = cells[want.idx * 2 + 1];
             if (look[want.idx] == want.cls) continue;
             if (d >= want.maxd) { result = 2; break; }
-            want.cls = look[want.idx]; want_d = d; want.w0 = a; want.w1 = b; want.side = side;
-            result = 3;
+            want.cls = look[want.idx]; want.side = side;
+            result = 1;
             break;
         }
         got = r3d_column_asm(&s);
         if (got != result || s.wk.sdx != want.sdx || s.wk.sdy != want.sdy ||
             s.wk.cx != want.cx || s.wk.cy != want.cy || s.wk.idx != want.idx ||
-            s.wk.cls != want.cls || s.d != want_d || s.wk.w0 != want.w0 || s.wk.w1 != want.w1 ||
-            s.wk.side != want.side) {
+            s.wk.cls != want.cls || s.wk.side != want.side) {
             gba_logf("ET dda walk FAIL case %u result %d want %d", k, got, result);
             return 0;
         }

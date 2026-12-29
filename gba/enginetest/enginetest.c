@@ -26,7 +26,7 @@
 #include "postfx.h"
 
 void doomo_palette_fallback(void);
-extern uint32_t r3d_dbg[4];
+extern uint32_t r3d_dbg_skypx;
 
 /* ------------------------------------------------------------------------ */
 typedef struct Key {
@@ -344,8 +344,7 @@ static void fps_account(void)
                  r3d_stats.cycles_cols * 10 / 168, r3d_stats.cycles_planes * 10 / 168,
                  r3d_stats.cycles_sprites * 10 / 168, r3d_stats.planes, r3d_stats.spans,
                  r3d_stats.events_overflow, phase);
-        gba_logf("ET dbg steps=%u facepx=%u skypx=%u flatpx=%u stack=%u", r3d_dbg[0], r3d_dbg[1],
-                 r3d_dbg[2], r3d_dbg[3], (unsigned)gba_stack_used());
+        gba_logf("ET dbg skypx=%u stack=%u", r3d_dbg_skypx, (unsigned)gba_stack_used());
         fps_vbl0 = gba_vblanks;
         fps_drawn0 = gba_mailbox.drawn;
         r3d_acc = r3d_n = r3d_max = 0;
