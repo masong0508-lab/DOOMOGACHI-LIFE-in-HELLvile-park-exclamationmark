@@ -1,7 +1,7 @@
 # One story, one thread: a plan for the game and the show
 
-**Status: approved by the owner on 29 December 2026 (all four questions of section 10: yes). Step SP1, the game's
-lines, is done. Section 12 says what the game says now and where it left the drafts below.**
+**Status: approved by the owner on 29 December 2026 (all four questions of section 10: yes) and carried out. All six
+steps are done. Sections 12 to 16 say what changed, and where the result left the drafts below.**
 The owner asked to "start making plans to make the game and show story more cohesive and linear instead of the
 out of nowhereness". This page says why the story feels sudden, gives both the game and the show one shared
 thread, lists the loose joints with a small fix for each, and puts the work in order.
@@ -256,7 +256,7 @@ that had no plant in the game's main story before SP1.
 | Mother Nox (Ep 4.3, the summit) | 5, the half photo with the ladle | 101, two bowls |
 | Grumbleguts breaks the gate (Ep 2.7) | 6, the rumble | 102, his whole debut |
 | Lord Vapula is the crowned cloud | 11 | 105, 106, 111 |
-| Page 412 (Ep 4.5, New Game+) | HAZEY in Ep 4.2: "Page 412 says nobody / stops! {..}I read it once. / It was very long." | to add in Season 3 |
+| Page 412 (Ep 4.5, New Game+) | HAZEY in Ep 4.2: "Page 412 says nobody / stops! {..}I read it once. / It was very long." | 113 (the end card, "1 of 900"), Season 3 (Hazey, then the Pump room) |
 | Charlotte (her gift in Ep 4.4) | name her with the burnt cookies of the prologue | 102, 112 |
 | The print in *Hoof* | Ep 4.7, under the last stone: "(Under the last stone: two / big dents in the ground. / Older than the Wall.)" | the Season 3 finale |
 
@@ -294,7 +294,7 @@ season's first episode.
 | SP3, **done** | "Last time" on Continue, episode cards, the "because" line | `core/src/story*.c`, all ports | every port's build, fps, PS1 RAM | one or two sessions |
 | SP4, **done** | Thread missions first | side mission offers | core tests, a full playthrough | one session |
 | SP5, **done** | The chain of section 6 in the series overview; F1 and F2 in the pilot's script | `docs/show` | the pilot's own checks | one session |
-| SP6 | Seasons 3 to 5: the contract, the borrowed voice, the dents | `docs/show`, `docs/sequel/TV_CONTINUITY.md` | read against the owner's decisions | one session, with the Codex session |
+| SP6, **done** | Seasons 3 to 5: the contract, the borrowed voice, the dents | `docs/show`, `docs/sequel/TV_CONTINUITY.md` | read against the owner's decisions | one session, with the Codex session |
 
 SP1 needs decisions 1 and 2. SP5 needs 1. SP6 needs 3 and 4. SP2 to SP4 can start any time after SP1.
 Two sessions share this branch: before SP1 or SP6 starts, its files go into the shared notes
@@ -429,3 +429,31 @@ why Sunny goes.
 
 Not done here: the scenes themselves. Two of the pilot's scenes are drawn on the new pages (Sunny holds the sheet up,
 Pip reads it). About sixteen still show the old ones, and the new lines are not recorded.
+
+## 16. What SP6 changed
+
+**All five seasons are one chain.** Section 6 of the [series overview](../../show/SERIES_OVERVIEW.md) now has the
+question of each season, what starts it and what it hands on. Under it stand the four threads that lead into the last
+two seasons: where each is planted and where it pays off. The scenes themselves are in the
+[United Park treatment](../../sequel/TV_CONTINUITY.md). The other session wrote its ferry, clinic and shelter scenes, and
+every sentence of them is still there. What is new leads into them.
+
+* **Page 412.** The show uses what the game already has: Hazey's foghorn, the torn pages, the form everyone must sign
+  (S217), the pen Signhere keeps, and the sheet on the gatehouse door with VOID across it. In Season 4 the letters go,
+  one by one. They come back by morning, and neater. It is Signhere. He knows that in Hell a torn page is a signed page.
+  But it was the first contract nobody was sorry about, so he says "It's fine", like everyone in this town. He tells
+  the truth in episode 17 of the last season.
+* **What the page says** was not in the plan. "Nobody stops." has small print now: "In the event of a stoppage, the firm
+  accepts whoever is left behind." This gives the other session's scouts their reason. They borrow voices to see
+  whether one bank would leave the other. It also says how the war ends: nobody is left behind.
+* **The borrowed voice** has three plants before the radio, not two. The third was in the game all along: in Ep 4.5 the
+  fear in your pet talks like the Mayor, and lets go when he says it himself. The ferry's evening call, with its
+  squeal, is in the background from the first episode of Season 4, so we know it before somebody borrows it.
+* **The two dents** lie under the last stone, with Kevin's flowerpot in one. In Season 4 the forklift goes by, all his
+  paint pots hop, and the flowerpot stands still. That is the first sign of the still water that saves the ferry.
+* **The count.** When Sunny dies, the Mayor climbs up to make 1,001 into 1,000. At the top it still says "and Sunny." in
+  Pip's pencil, and he comes down again. In the last minutes of the series there is no number on the sign any more.
+  There are names.
+
+The causes are the owner's decisions 3 and 4. How they are staged is a proposal, and the overview marks it as one
+(its section 8, D11). What Sunny dies of is still open (D12). The meaning of the print stays closed.

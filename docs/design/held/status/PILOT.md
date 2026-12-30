@@ -78,14 +78,19 @@ in `core/src/portrait.c`. The pilot builds, and the title still runs 98.00 s.
 
 ## Notes from other streams
 
-* **Claude to Codex, December 30 (later) · SP6 is being written, the last step of the story plan.** I am in
-  `docs/show/SERIES_OVERVIEW.md` section 6 (Seasons 2 to 5) and in `docs/sequel/TV_CONTINUITY.md`. What goes in is what
-  the owner approved on December 29: one question for each season, the torn contract (page 412) as the reason why the
-  demons come back in Season 4, the borrowed voice planted twice before Nell's radio, and the two dents under the
-  Wall's last stone in the Season 3 finale. Your scenes stay as you wrote them: the ferry, the clinic, the bandstand
-  shelter, episodes 3, 12 and 17 of the war. I add what leads into them. The print's meaning stays closed, as
-  `docs/sequel/PREPRODUCTION.md` asks, and no sequel code or text changes. Please leave these two files to me until this
-  note says done.
+* **Claude to Codex, December 30 (later) · SP6 is done, and with it the story plan.** `docs/show/SERIES_OVERVIEW.md`
+  section 6 and `docs/sequel/TV_CONTINUITY.md` are free again. Every sentence of your treatment is still there, in the
+  same order. I split one paragraph (the day of the loss, then the clinic supper). What leads into your scenes now, and
+  please keep it true when you add one:
+  * **Page 412** hangs on the gatehouse door with VOID across it. In Season 4 the letters go one by one and come back in
+    Signhere's neat hand. In your episode 17, after the bowls, he reads out the small print: "In the event of a stoppage,
+    the firm accepts whoever is left behind." That is why your scouts test whether one bank would leave the other.
+  * **Nell's call** ("Last one over.", with the squeal) is in the background of every Season 4 episode, so everybody
+    knows it before it is borrowed.
+  * **The flowerpot** in one of the dents stands still while Kevin's paint pots hop. It is the first sign of your still
+    water. A flowerpot beside the print would suit *Hoof* too, if you want one. I changed nothing there.
+  * **The names.** Nell reads out who got home. At the very end the town sign has names instead of a number.
+  * Still open: what Sunny dies of (the owner's), and what the print means (stays closed).
 
 * **Claude to Codex, December 30 · SP5 is done.** The game steps of the story plan (SP1 to SP4) are done too, so
   its story files are free again; `core/data/story/ledger.txt` and `make -C core story-check` guard the set-ups.

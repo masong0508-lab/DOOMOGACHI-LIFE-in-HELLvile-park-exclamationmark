@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| Version | 1.2 (the season as one chain, §5.2), 2026-12-30. Before it: 1.1 (adult direction), 2026-10-25 |
+| Version | 1.3 (all five seasons as one chain, §6), 2026-12-30. Before it: 1.2 (Season 1 as one chain, §5.2), 2026-12-30; 1.1 (adult direction), 2026-10-25 |
 | Status | Series plan for the pitch package (roadmap gate G1). Episode 101 is locked for outlining; **102 "Open Late" is outlined in act beats** (§5.7); 103-113 are loglines with beat anchors, ready for outlines. Every episode now says what it picks up from the one before and what it hands on (§5.2, "The chain"). |
 | Producer of record | Dippinn Productions (entity to be confirmed; see `PRODUCTION_ROADMAP.md` §9 R1) |
 | Canon | `docs/design/story/story_final.md` wins every conflict. After it come `docs/STORY.md`, `docs/ROSTER.md` and `core/data/roster/*.txt` (species and pronouns), the shipped scripts in `core/data/story/`, `bible_heart.md`, `bible_horror.md`, `comic_timing.md`, `housing_final.md` and the Grumbleguts docs, adopted within the hard limits (§2). |
@@ -222,6 +222,7 @@ The season's emotional ladder is the taboo breaking one voice at a time, buildin
 | 109 | Nana | Ten years of Thursdays, said out loud at last | He looks away. |
 | 111 | Miss Lulla | She tells her kids monsters aren't real | His lips move with hers. No sound. |
 | S2-S3 | Others, then everyone | | The Mayor says one name, in the Season 3 finale: "...Hi, Fluffy." |
+| S4-S5 | Nell on the ferry radio, then Signhere, then both banks of the river (§6) | Nell has to sound worse than the thing that borrows her voice. Signhere has to give up the only contract nobody was sorry about | On the day the town says goodbye to Sunny he climbs the ladder to change the number, and can't |
 
 ### 4.4 The home spine and the little bed
 
@@ -597,7 +598,7 @@ The extra 8 s (5 from version 1.1, 3 for the line about the little door) come ou
 | His song to the Gate (the bridge of "Open Late") | 102 | S3: the full number |
 | "gift from G" (a Gate Key (Copy)) | 104 | S3: S185 "Come Up and See My Gate" (the key to the gatehouse) |
 | His loyalty at the brick | 112B | 113: the betrayal lands because of it |
-| Being counted: the "1" that will not stay on, "and Sunny." in pencil, "You count once you have been welcomed." | 101 | 103 (three signatures); Season 3 finale: "Population: 1,001.", in paint |
+| Being counted: the "1" that will not stay on, "and Sunny." in pencil, "You count once you have been welcomed." | 101 | 103 (three signatures); Season 3 finale: "Population: 1,001.", in paint; Seasons 4 and 5 (§6) |
 | The pink paint: always enough to cover something up, never enough for a "1" | 101 (GIGGLE over MINGLE), 102 (the grille), 103 (the empty tin) | 104 (the tin holds the flowers at the grave); Season 3 finale |
 | Pip's sparkler, taken "to keep it safe" | 101 (1-10) | 101 (1-13, 4-06, 4-08) |
 | Dr. Bloom's "decorative" thermometer | 104 | 105 (it reads GRAPE), 106 |
@@ -605,7 +606,8 @@ The extra 8 s (5 from version 1.1, 3 for the line about the little door) come ou
 | The padlock shaped like a little skull | 108 | 113: "It was always unlocked. {..}Nobody ever asked." |
 | Every fallen head looks at the same brick | 107, 110 | 112: somebody stands behind it every Thursday |
 | Vapula's two doors: the quiet one (the glowing crate) and the loud one (the gate) | 108, 112 | 113: "They shut my little door."; Season 2, which starts because Sunny shut it |
-| The fog borrows a voice | 112 (Pip's giggle) | S2: the first possession, eleven years ago, spoke in the children's own voices (F2); Season 4 (§6) |
+| The fog borrows a voice | 112 (Pip's giggle) | S2: the first possession, eleven years ago, spoke in the children's own voices (F2); S3: the fear talks like the Mayor; Season 4 (§6) |
+| The back of a contract page, "1 of 900" | 113 (the end card) | S3: the Pump room; Seasons 4 and 5: page 412 (§6) |
 
 ### 5.6 Canon register for Season 1 (moved, invented, decided)
 
@@ -728,16 +730,50 @@ Every item here is flagged for the room and recorded in `docs/show/bible/DECISIO
 
 ## 6. Beyond Season 1
 
+*New in version 1.3, 30 December 2026. The owner approved the joints on the 29th ([STORY_SPINE_PLAN.md](../design/story/STORY_SPINE_PLAN.md), sections 6 and 10): the demons come back because the contract was torn up, the radio is not the first thing that borrows a voice, and two dents lie under the last stone of the Wall. How they are staged is proposed here.*
+
+#### The chain: what each season hands to the next
+
+Five seasons, one story. The rule is the one from §5.2: a season is joined to the one before it by **because** or **but**.
+
+| Season | It starts because | The question | It hands on |
+|---|---|---|---|
+| 1 "Something in the Vapor" | Sunny steps off a bus and wants to be counted | Will this town say what it did? | Sunny shuts his quiet door, so he takes the loud one. The gate cracks |
+| 2 "Hell Invades" | **Because** the gate is broken, the fog is in the streets and in the neighbours | Can we get our neighbours back? | Yes, **but** now we know who made him. We did. And the pet swallows the Mayor's fear and runs |
+| 3 "Hellvile Park" | **Because** it runs where that fear was always sent: behind the Wall | Can we get the pet back? | The Wall falls. Everybody has torn a page out of the contract. Under the last stone are two big dents |
+| 4 "Park Life" | **Because** the Wall is gone, the sad things can't be sent away any more. **But** in Hell a torn page is a signed page | Can we live together when it hurts? | Sunny dies, and still counts. Something borrows voices, and boats turn round. The dents have moved |
+| 5 The final war | **Because** every boat that turned round was counted as a yes | Will we leave our neighbours behind because a voice told us to? | People who know each other's names cross anyway |
+
+#### What is planted where
+
+A big surprise needs two earlier plants. Four threads lead into the last two seasons.
+
+| Thread | Planted | Pays off |
+|---|---|---|
+| **Page 412.** The 900-page contract that kept the night shift pumping | **113:** the end card is drawn on the back of a page, "1 of 900". **S3, the pump yard:** Hazey, through a foghorn: "NOBODY STOPS! It's on page 412! {..}I think. It's a very long contract." **S3, the Pump room:** everybody tears out a page. Grumbleguts uses his teeth: "My signature." **The Feast special:** Signhere is somebody who keeps quiet ("...I forgot to file it." "{d}I didn't forget.") **S4:** the page hangs on the gatehouse door with VOID across it in Gurgle's handwriting. One by one the letters go. Each comes back by morning, and neater | **S5, episode 17:** the neat letters are Signhere's. He says what he has known since the V, and reads out the small print: "In the event of a stoppage, the firm accepts whoever is left behind." |
+| **The borrowed voice** | **112:** the fog giggles in Pip's voice. **S2 (F2):** eleven years ago Lady Smog said the children's fears in their own voices. **S3, the Underbelly:** the fear in the pet talks like the Mayor, and lets go when he says it himself: "That's mine. That's my fear." **S4, every episode:** the last ferry calls in, "Last one over.", with the squeal of Nell's radio key behind it | **S4, late:** the call comes with the squeal, and she oiled the key that morning. **S5:** one familiar voice turns back a whole convoy, until both banks come on anyway |
+| **The two dents** | **S3 finale:** under the last stone, side by side, older than the Wall. Kevin puts a flowerpot in one. **S4, first episode:** Parks wants them filled. When the forklift goes by, every paint pot on Kevin's stall hops, and the flowerpot doesn't | **Late S4:** two ridges in the river, and still water behind the second. In the game *Hoof* they are the print in the survey basin |
+| **Being counted** | **101:** "and Sunny.", in Pip's pencil, under a number that will not change. **103:** three signatures. **S3 finale:** "Population: 1,001.", in paint | **S4:** the Mayor climbs the ladder to make it 1,000, sees the pencil, and comes down again. **S5, the last minutes:** no number any more. Names, in pencil, all the way down the post |
+
+**Rules for whoever writes them**
+
+* **A borrowed voice never answers a question.** It says what it has overheard, or what we are afraid of. So Nell asks it what it had for tea. The answer is always the same as in Season 1: somebody says it out loud, in their own voice.
+* **Nobody explains the dents.** Page 412 explains the demons. It does not explain the print ([sequel plan](../sequel/PREPRODUCTION.md)).
+* **The Duchess and her Bureau stay in the game.** New Game+ uses the same page for its own story. In the show nobody above the officers has a name.
+* **From the game:** Hazey's and Signhere's lines, the torn pages, the form everyone has to sign, the pen he keeps, the page on the gatehouse door (Ep 4.2, Ep 4.5, S217), the dents and the flowerpot (Ep 4.7). **Invented here:** "My signature.", the letters that go and come back, the small print, the flowerpot that stands still, the ladder, the names on the post.
+
+#### The seasons in detail
+
 | Season | Game chapters | Shape | Tentpoles | Ends on |
 |---|---|---|---|---|
-| **2, "Hell Invades"** (13) | Ch3, F2, F3, Interlude III | 2x11, A-segments in a red-tinted HaHaland-Invaded, B-segments from the other side (still tight, still locked to the Lock List minus what Ch3 reveals) | Wisp becomes visible ("you can SEE me??"); the four nests; full DOOM as the filter fails street by street (it still holds in every frame with a child); the church-window reprise of the bagel bend (the kids' BEEP its own scene); Fuzz Goes Dark ("What am I FOR?"); **S2E7 "Under the Fountain", the midpoint of the first-game story**: the fountain cracks, "That's Mum's mark.", the theme line's second use, Bloom says it out loud; Hattie (HAZE) and Grampy (SOOTKIN); the Climb and the jar; the siege | The pet inhales the Mayor's fear and runs over the Wall; **Sunny's first spoken line is its name**; F2 "Close the park."; Interlude III "The Empty Room": seven knocks, the music back one instrument at a time, "I had a cloud once." |
-| **3, "Hellvile Park"** (13) | Ch4, F4, D2, the epilogue | Opens with the first wide shot of Hellvile as Sunny crosses with a record scratch | Grumbleguts' toll ("The belly outranks me."); "Kept this gate ten years. Nobody came up to see it." (pays 102); the "Open Late" number; Shift Swap; Mother Nox's three favours (Sootkin, Lady Smog: "The hug was never for the demon."; Anvil and Rivet); Wisp's room (Sunny's second line); the Underbelly ("...Is there dessert?") | **"...Hi, Fluffy."**; Say It (Sunny's third line); the Wall falls and the split screen closes for good; Mascotty's head comes off; Hattie: "Because we're STANDING in it!"; "Population: 1,001."; the suitcase is unpacked |
+| **2, "Hell Invades"** (13) | Ch3, F2, F3, Interlude III | 2x11, A-segments in a red-tinted HaHaland-Invaded, B-segments from the other side (still tight, still locked to the Lock List minus what Ch3 reveals) | Wisp becomes visible ("you can SEE me??"); the four nests; full DOOM as the filter fails street by street (it still holds in every frame with a child); the church-window reprise of the bagel bend (the kids' BEEP its own scene); Fuzz Goes Dark ("What am I FOR?"); **S2E7 "Under the Fountain", the midpoint of the first-game story**: the fountain cracks, "That's Mum's mark.", the theme line's second use, Bloom says it out loud; Hattie (HAZE) and Grampy (SOOTKIN); the Climb and the jar; the siege | The pet inhales the Mayor's fear and runs over the Wall; **Sunny's first spoken line is its name**; F2, the night eleven years ago (the children's tent, the first borrowed voices; "Close the park."); Interlude III "The Empty Room": seven knocks, the music back one instrument at a time, "I had a cloud once." |
+| **3, "Hellvile Park"** (13) | Ch4, F4, D2, the epilogue | Opens with the first wide shot of Hellvile as Sunny crosses with a record scratch | Grumbleguts' toll ("The belly outranks me."); "Kept this gate ten years. Nobody came up to see it." (pays 102); the "Open Late" number; Shift Swap (Hazey: "NOBODY STOPS!"); Mother Nox's three favours (Sootkin, Lady Smog: "The hug was never for the demon."; Anvil and Rivet); Wisp's room (Sunny's second line); the Underbelly ("...Is there dessert?"); the Pump room, where everybody tears a page out of the contract; the fear that talks like the Mayor, until he says it himself | **"...Hi, Fluffy."**; Say It (Sunny's third line); the Wall falls and the split screen closes for good; under the last stone, two big dents, and Kevin's flowerpot in one; Mascotty's head comes off; Hattie: "Because we're STANDING in it!"; "Population: 1,001."; the suitcase is unpacked; page 412 on the gatehouse door, VOID across it |
 | **Special: "Mingle Night"** | Post-game (the Mingle, the Unity Loaf, Glowbug's constellation) | One 22, airing on Midsummer | The first real Mingle since the Wall, one year to the night after the pilot. Canon calls it "the first Mingle in eleven years"; on the show calendar the next Midsummer makes it twelve, and the bible re-derives the number the same way it re-derives Tallyworn's count (§5.1). The pilot was half a festival in half a park; this is the whole one. | The Mingle tune, finished |
 | **Special: "The Feast of Rebuilding"** (title card: "What an Ass") | Post-game S186, chain T | One event 22, after Season 3, airing on a Saturday | Grumbleguts' feast the length of the old Wall; one more exorcism; his butt as the visual thesis; both endings, through the show's REWIND (§6.1) | "From me. To me." |
-| **4, "Park Life"** | After the first game | Reunited-park stories, including the proposed 11-minute shorts | The Two-Door Clinic, Mixed Bathing Fridays (adults only; no child in the scene), Feed the Gate and Vapula watering sunflowers share the season with a slow, mysterious return of demons. Sunny dies early to midseason. Their neighbours carry the story through the loss | The Hoof plays an active part in United Park before the season ends |
-| **5, final season** | Sequel-era television | A double season of 26 episodes following one war | The first episode opens with the second invasion already underway. The Hoof supports the townspeople through the war. | Episode 26, the TV-movie-length series finale, resolves the war |
+| **4, "Park Life"** | After the first game | Reunited-park stories, including the proposed 11-minute shorts | The Two-Door Clinic, Mixed Bathing Fridays (adults only; no child in the scene), Feed the Gate and Vapula watering sunflowers share the season with a slow, mysterious return of demons: a call from an empty landing, a tea trolley that squeaks behind two doors, a page that loses its letters. Sunny dies early to midseason. Their neighbours carry the story through the loss. Late in the season the radio borrows Nell's voice | The Hoof plays an active part in United Park before the season ends: two ridges in the river, and everybody gets home. The page on the gatehouse door says "412. Nobody stops.", and another town has heard the voices too |
+| **5, final season** | Sequel-era television | A double season of 26 episodes following one war | The first episode opens with the second invasion already underway. The Hoof supports the townspeople through the war. Episode 17 says what the voices were for, and what page 412 says | Episode 26, the TV-movie-length series finale, resolves the war: both fleets come on, nobody is left behind, and the sign has names instead of a number |
 
-The return in Season 4, the Hoof’s role across both seasons and the final season’s wartime span are owner direction. “Last One Over” and its follow-through are one proposed way to dramatize them. [Later United Park mystery and final-war treatment](../sequel/TV_CONTINUITY.md)
+The return in Season 4 and its cause, the two dents, the Hoof’s role across both seasons and the final season’s wartime span are owner direction. “Last One Over”, the page on the gatehouse door and their follow-through are one proposed way to dramatize them. [Later United Park mystery and final-war treatment](../sequel/TV_CONTINUITY.md)
 
 ### 6.1 The Feast special: "The Feast of Rebuilding" (title card: "What an Ass")
 
@@ -844,6 +880,8 @@ The game is the show's playable bible; the show is the game's front door. They s
 | D8 | Sunny as a flirt target | Allowed, with a visible no every time and no romance arc in Season 1 (`PILOT_ROADMAP.md` D13). |
 | D9 | Grumbleguts' debut in 102, at the grille | Adopt: 102 "Open Late" (§5.7); the gate stays sealed until 113; he is the one Hellvile person seen before 108, Tallyworn's back in 107 aside (§3.1). |
 | D10 | The S186 Feast | Adopt the consent rewrite as a post-Season 3 special (§6.1), which is the condition `PILOT_ROADMAP.md` D17 sets. *Fallback:* game-only. |
+| D11 | **How page 412 pays off** (§6): a torn page counts as signed; the letters of VOID go and come back in Signhere's neat hand; the small print | Adopt. The owner has approved the cause (29 December 2026). This is one way to show it, and nearly all of it is in the game already. |
+| D12 | **What Sunny dies of** (Season 4) | Open, and the owner's to decide when Season 4 is written. One condition: the season's first episode shows it in plain sight. |
 
 ---
 
