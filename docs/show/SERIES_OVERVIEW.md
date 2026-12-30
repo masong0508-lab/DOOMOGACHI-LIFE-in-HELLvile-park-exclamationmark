@@ -4,8 +4,8 @@
 
 | | |
 |---|---|
-| Version | 1.1 (adult direction), 2026-10-25 |
-| Status | Series plan for the pitch package (roadmap gate G1). Episode 101 is locked for outlining; **102 "Open Late" is outlined in act beats** (§5.7); 103-113 are loglines with beat anchors, ready for outlines. |
+| Version | 1.2 (the season as one chain, §5.2), 2026-12-30. Before it: 1.1 (adult direction), 2026-10-25 |
+| Status | Series plan for the pitch package (roadmap gate G1). Episode 101 is locked for outlining; **102 "Open Late" is outlined in act beats** (§5.7); 103-113 are loglines with beat anchors, ready for outlines. Every episode now says what it picks up from the one before and what it hands on (§5.2, "The chain"). |
 | Producer of record | Dippinn Productions (entity to be confirmed; see `PRODUCTION_ROADMAP.md` §9 R1) |
 | Canon | `docs/design/story/story_final.md` wins every conflict. After it come `docs/STORY.md`, `docs/ROSTER.md` and `core/data/roster/*.txt` (species and pronouns), the shipped scripts in `core/data/story/`, `bible_heart.md`, `bible_horror.md`, `comic_timing.md`, `housing_final.md` and the Grumbleguts docs, adopted within the hard limits (§2). |
 | Companion documents | `PILOT_ROADMAP.md` (the front door), `PILOT_TREATMENT.md`, `PILOT_BEATSHEET.md` (the pilot's timing source), `PILOT_COLD_OPEN.md`, `COLD_OPEN_SHOTLIST.md`, `PRODUCTION_ROADMAP.md` (how the pilot gets made), `GAG_BIBLE.md` (running gags, Grumbleguts' gag book, the cute/brutal device, visual gag rules, timing at 24 and 30 fps). Theme: "Doomtastic Times", being produced in parallel for `docs/show/theme/`. |
@@ -104,7 +104,7 @@ Every episode is 22:00 for a 30-minute slot: 21:50 of programme and a 10 s post-
 | 21:20 | End credits | 0:30 |
 | 21:50 | Post-credits button, then the Dippinn Productions card | 0:10 |
 
-**Shape B, the event 22 (four acts).** Used for the tentpoles: 101 "Mingle Night", 107 "The Bottle", 113 "The Cellar". Four acts with three eyecatch pairs, built for horror-comedy escalation (each act out is a step down the ladder). The pilot's rundown is in `PILOT_BEATSHEET.md` (restated in `PRODUCTION_ROADMAP.md` §1.2): cold open 1:40, main title 0:50, acts of 5:20, 4:15, 4:15 and 3:55, three eyecatch pairs of 0:10, tag 0:35, end credits 0:30, post-credits 0:10.
+**Shape B, the event 22 (four acts).** Used for the tentpoles: 101 "Mingle Night", 107 "The Bottle", 113 "The Cellar". Four acts with three eyecatch pairs, built for horror-comedy escalation (each act out is a step down the ladder). The pilot's rundown is in `PILOT_BEATSHEET.md` (restated in `PRODUCTION_ROADMAP.md` §1.2): cold open 1:40, main title 0:50, acts of 5:29, 4:15, 4:15 and 3:46, three eyecatch pairs of 0:10, tag 0:35, end credits 0:30, post-credits 0:10.
 
 **Shape C, the 2x11 (from 108).** Two 11-minute segments: **A** in Hillvile, **B** the same day in Hellvile. The main title runs once, at the top.
 
@@ -205,11 +205,11 @@ On top of all of them runs the **home spine**: the dream house changes phase wit
 
 | Ep | Host | Breath of (true name) | Decoy logic | Who says it |
 |---|---|---|---|---|
-| 101 | Bonejangles (he) | **CLINKER** (she; voice only) | The chalk poem, the ratings, the Mingle sign-up sheet | **Pip**, crying ("It says so RIGHT HERE!"). A lucky shout, not a true rite: "Luck isn't a liturgy." |
+| 101 | Bonejangles (he) | **CLINKER** (she; voice only) | The chalk poem, the ratings, the Mingle sign-up sheet | **Pip**, crying ("It says so RIGHT HERE!"), off the sheet that Sunny holds up. A lucky shout, not a true rite: "Luck isn't a liturgy." |
 | 107 | Sprinklepop (she) | WHEEZLE, never offered | Scripted fail | Nobody. SOUL LOST. |
 | 107 | Steamy (she) | **TALLYWORN** (he) | Chalk stub, tally wall, bellows, "3,652" vs DIRGELET, MOPSWORTH, HAZE | **Father Fuzz**: the first true rite. |
 | 109 | Zoomzoom (they) | **DRUDGE** (they) | Lunch pail, alarm clock, shovel, beach postcard vs SHACKLES (also a labourer), PLODDY, MOPSWORTH | **Nana**, in a whisper |
-| 111 | Story Owl (he) | **PLODDY** (they) | Lantern, cart wheel, lullaby sheet, cloud-shaped pillow vs DIRGELET (a singer, so the lullaby fits), MOPSWORTH, CINDERSMITH (a lava miner, so the lantern and the cart wheel fit) | **Miss Lulla** |
+| 111 | Story Owl (he) | **PLODDY** (they) | Lantern, cart wheel, lullaby sheet, cloud-shaped pillow vs DIRGELET (a singer, so the lullaby fits), MOPSWORTH, CINDERSMITH (a lava miner, so the lantern and the cart wheel fit) | **Miss Lulla**, with no priest awake: a song, a glass of water, a name |
 
 ### 4.3 "Who says the name": the sincere runner
 
@@ -238,16 +238,19 @@ The season's emotional ladder is the taboo breaking one voice at a time, buildin
 
 Every episode plants exactly one **Later**: a prop, a line or a sighting that pays off in a later episode, in the same spirit as the game's side-mission callbacks (`story_final.md` §7 rule 10). The seed ledger (§5.5) is the writers' room's map of them.
 
+A Later is not the hand-over. The hand-over (§5.2, "The chain") pays in the very next episode, and every episode has one.
+
 ### 4.6 How a writer builds an episode (checklist)
 
-1. **Pick the engine:** Rite, Mirror, or an arc episode from the game's main path.
-2. **Pick the game source:** the main-path episode and the side missions it adapts (Appendix A). Quote canon lines word for word; flag every change in the canon register (§5.6).
-3. **Pick the paper:** the act-card document.
-4. **Plant one Later** and pay one earlier seed.
-5. **Check the house:** what phase it is in, and what the tag shows.
-6. **Check the Wall:** what the episode may show of Hellvile (the Lock List, §4.7).
-7. **Check standards:** the four hard limits first (§2), then `GAG_BIBLE.md` §11.
-8. **Time it:** density and silence budgets from `GAG_BIBLE.md` §5; three protected gag-free holds in an event episode, at least one in every other.
+1. **Write the join first.** What does the first minute pick up from last week, and what does the last minute hand on (§5.2, "The chain")? Between episodes, and between scenes, the word is **because** or **but**, never "and then". A joke may come from nowhere. A plot point may not.
+2. **Pick the engine:** Rite, Mirror, or an arc episode from the game's main path.
+3. **Pick the game source:** the main-path episode and the side missions it adapts (Appendix A). Quote canon lines word for word; flag every change in the canon register (§5.6).
+4. **Pick the paper:** the act-card document.
+5. **Plant one Later** and pay one earlier seed. A big surprise needs two earlier plants. Somebody who matters is heard of, or leaves a mark, before they arrive.
+6. **Check the house:** what phase it is in, and what the tag shows.
+7. **Check the Wall:** what the episode may show of Hellvile (the Lock List, §4.7).
+8. **Check standards:** the four hard limits first (§2), then `GAG_BIBLE.md` §11.
+9. **Time it:** density and silence budgets from `GAG_BIBLE.md` §5; three protected gag-free holds in an event episode, at least one in every other.
 
 ### 4.7 The Lock List: what Season 1 may and may not show of Hellvile
 
@@ -308,7 +311,33 @@ Every episode plants exactly one **Later**: a prop, a line or a sighting that pa
 
 **The cost curve buyers will ask about.** Three heavy episodes (the event shapes), two light (110, 112), the rest medium. 102 is medium: it builds Grumbleguts' rig, the grille and the gate's two faces once, and every later grille beat reuses them. Heavy episodes cap first-person footage at 1:15 and build it on the trailer's s10 raycaster. Light and medium episodes reuse sets: the cottage appears in all 13, the bakery in 4, Cloud Nine (built once in 105) in 3, the church in 3. Hellvile's B-segments are small interiors shot tight.
 
+#### The chain: what each episode hands to the next
+
+*Added 30 December 2026. The owner approved it on the 29th ([STORY_SPINE_PLAN.md](../design/story/STORY_SPINE_PLAN.md), section 6).*
+
+Thirteen episodes, one story. Read down the table: each row is joined to the row above it by **because** or **but**. If only "and then" fits, the join is not written yet. The first minute of an episode picks up what the last minute of the one before handed on. Links marked † are new in this version (listed in §5.6).
+
+**The thread under it.** Sunny came to be counted. In this town nobody says the sad things out loud, so whoever is missing does not get counted either. Say the name, and everybody gets counted. The first scene says "Population: 500". The Season 3 finale says "Population: 1,001."
+
+| Ep | It starts because | So this week | It hands on |
+|---|---|---|---|
+| 101 Mingle Night | Sunny steps off a bus with a shut suitcase, and the sign says 500 | Sunny wants to be the 501st, and holds up the first name | The pink "1" goes over the Wall, and something chews |
+| 102 Open Late | **Because** the "1" is gone and something behind the gate is chewing | Sunny knocks, to get it back | He ate it. And the last of the pink paint went on his grille † |
+| 103 Three Neighbours | **But** now there is no "1" to hang and no paint to make one, so the Mayor's other rule applies: three neighbours must sign for you † | Steamy, Hattie and Grampy, and three signatures † | A duck, a laugh and a packet of seeds. All three point at the Wall |
+| 104 Fluffy Cupcakes | **Because** three signatures earn a housewarming † | The Mayor's toast slips. The thumps and the second boat come | Sunny lights the candle, and the far glow blinks back |
+| 105 Grand Opening | **Because** the glow was answered, it comes closer every morning, **but** nobody will mention it | Somebody bottles it † and sells it | Dr. Bloom's "decorative" thermometer reads GRAPE † |
+| 106 Things Move When You're Not Looking | **Because** of that, Sunny takes the thermometer to Dr. Bloom † | Three clues, while the house moves by itself | "It's in the air." |
+| 107 The Bottle | **Because** it is in the air, it gets into the one who breathes most of it: Steamy † | Two rites, one lost | "That was a PERSON." |
+| 108 Don't Make It Weird | **But** a person from where? Only one neighbour admits to coming from over there | Rivet names the crowned cloud † and Vex's crate. The hatch is locked, and the padlock winks † | What the shop delivers is on every doorstep in town † |
+| 109 Muffin Recall | **Because** one of those doorsteps is Nana's † | Six muffins, and Nana says a name herself | Three rites in two weeks: Fuzz is out of dummies |
+| 110 Buckwheat | **Because** the cure is running out | Fuzz looks for stuffing and finds his doubt | Every dummy's head looks at the same brick in the Wall † |
+| 111 The Very Hungry Demon | **Because** Fuzz has not slept since, he drops off with the whole street † | Lulla, who is no priest, says the name | So anyone can. And her kids now know that monsters are real |
+| 112 Night Patrol | **But** the grown-ups still say "weather", so Pip wants proof for them † | The fog borrows Pip's voice. The brick has a friend behind it | Two tracks in the grass, from the Wall to the shop's hatch † |
+| 113 The Cellar | **Because** the tracks end at the hatch † | Sunny and the pet smash the crate. It was a door, his quiet one, and now it is shut † | So he takes the loud one. The gate cracks |
+
 ### 5.3 Episode loglines
+
+Each episode opens with its **joins**: what the first minute picks up and what the last minute hands on.
 
 #### 101 "Mingle Night" (pilot)
 
@@ -316,8 +345,9 @@ Every episode plants exactly one **Later**: a prop, a line or a sighting that pa
 
 At the Midsummer Giggle, the half-a-festival HaHaland throws on the anniversary of the night it walled off the other side, a silent newcomer and a just-hatched pet that only says "beep." must save the town's skeleton bandleader from a rhyming demon. The cure turns out to be a name nobody on this side is allowed to say.
 
-* **A:** Sunny's first night: the bus, the sign ("and Sunny." in pencil under the 501), the Giggle crawl, the key with tiny horns, the egg ("...Mostly."), the fog at 21:00, the hatch in the stampede, the first-person run with the Pump Shotgun (GORE: BRUTAL; the Board of Decency's sticker shot off the HUD; the truth at last, and a chainsaw to finish it), and Pip's "CLINKER!"
-* **B:** the Mayor's perfect Giggle: GIGGLE painted over MINGLE, a lost speech found in three pages (S107), the old draft on the back of his clipboard ("You never asked where it went."), and one firework "for the patrol".
+* **Joins.** Starts with one shut suitcase and one sign: "Population: 500". Hands on: the "1" that should have been Sunny, on the wrong side of the Wall, and whoever is chewing it.
+* **A:** Sunny's first night, and one want: to be counted. The bus; the sign (the "1" of 501 falls off; "and Sunny." in pencil underneath); a ticket that says you count once the Mayor has welcomed you; the Giggle crawl with a wet page of his speech; the key with tiny horns; the egg ("...Mostly."); an empty sky at 21:00, and the fog that comes to ask why; the hatch in the stampede; the first-person run with the Pump Shotgun (GORE: BRUTAL; the Board of Decency's sticker shot off the HUD; the truth at last, and a chainsaw to finish it); and Pip's "CLINKER!", read off the sheet that Sunny holds up.
+* **B:** the Mayor's perfect Giggle: GIGGLE painted over MINGLE, a lost speech found in three pages (S107), the sparkler he takes off Pip "to keep it safe", the old draft on the back of his clipboard ("You never asked where it went."), and one firework "for the patrol", lit with that sparkler.
 * **C:** Nana's two of everything, her Mingle tin, and a pie dish that comes back scrubbed, with a burnt cookie on it.
 * **Button:** none on the firework (the final sincere beat). Tag: "...He's teething." Post-credits: the pink "1" crosses the Wall on a stray lantern; a wet crunch; GURGLE; the padlocks rattle three times; BOING; GURGLE: "...needs salt."; a purr behind the gate.
 * **Later:** the "1" is inside someone (102, 113).
@@ -326,8 +356,9 @@ At the Midsummer Giggle, the half-a-festival HaHaland throws on the anniversary 
 
 *Shape A. Act cards: the Mayor's NOISE COMPLAINT form, one box per act ("Nature of noise: gurgling." / "Source: the weather." / "Resolution: ______"). Grumbleguts' debut episode; the full act-beat outline is §5.7.*
 
-The morning after Mingle Night, all of HaHaland is complaining about the gurgling that rattled the padlocks all night, and nobody will say where it came from. The Mayor writes a noise complaint "to the weather", and the town volunteers the newcomer to deliver it. Sunny knocks on the sealed gate, the first knock in ten years, and a little barred grille nobody remembered slides open, rear first. Behind it is Gatekeeper Grumbleguts: hell's biggest flirt, its biggest appetite and its biggest seat, who has been eating HaHaland's lost property (Sunny's "1" included) for a decade. He propositions every adult who comes to shut him up, signs the complaint with his butt, and saves Sunny from a leftover demon with his bare teeth. Then he swears it didn't happen.
+The morning after Mingle Night, all of HaHaland is complaining about the gurgling that rattled the padlocks all night, and nobody will say where it came from. The Mayor writes a noise complaint "to the weather", and the town volunteers the newcomer, who is already reaching for it: Sunny's "1" went over the sealed gate last night. Sunny knocks on it, the first knock in ten years, and a little barred grille nobody remembered slides open, rear first. Behind it is Gatekeeper Grumbleguts: hell's biggest flirt, its biggest appetite and its biggest seat, who has been eating HaHaland's lost property (Sunny's "1" included) for a decade. He propositions every adult who comes to shut him up, signs the complaint with his butt, and saves Sunny from a leftover demon with his bare teeth. Then he swears it didn't happen.
 
+* **Joins.** Picks up: an empty hook on the town sign, and the chewing behind the gate. Hands on: he ate it ("It's in here somewhere."), and the Mayor has used up the last of the pink paint on the grille. There is no "1" to hang, and nothing to paint one with.
 * **Cold open, "Needs Salt":** the series' first full brick wipe across the Wall, to the gate's other face and its OPEN LATE sign. On a mountain of Brimstone Bagels, rear first {r}, he burps up Sunny's "1" and swallows it again ("Mm. {..}Tastes like somebody new."), catches the camera peeking ("Rude. {d}Keep going."), and backs butt-first into the gatehouse, where an adult visitor is waiting. SUITE CLOSED; the gatehouse rocks; a stud pings off the roof: *tink*.
 * **A, the gate:** the knock; the grille opens rear first ("Well, well. {..}Somebody knocked."); the two bellies' first conversation; "He says you're cute. {..}He's not wrong." and Sunny's visible no ("Shy. {..}Noted."); the Mayor ("You look like trouble. Lucky me."); the Board of Decency's covers, eaten, popped and licked; the Split with Fuzz ("Feel that, padre? Ten years of devotion."); **the restored bagel bend** at the grille and "Nice buns." / "They're MUFFINS." / "I'll allow it." / "Sweet pea. I've seen bigger."; his afternoon on his side (a second satisfied visitor, the rolodex on a forklift, an ex's shriek); the butt-print signature; the Small Puff save, bitten in half in the truth ("Didn't do that for you." "{d}Did it for the snack."); "...Ten years. {..}Nobody knocks."; the blush on both sets of cheeks; his song to the Gate.
 * **B, the cottage:** the bed drops in with a THUD and a BOING; the window gets a "nope" shake; COSY: B+; three imaginary visitors ("♥", "♥♥", "...is that a crate?"), and the crate slides 1 px in shame. Nana at the door: "You put a lamp by its bed. That's exactly where my mother put hers."
@@ -339,10 +370,12 @@ The morning after Mingle Night, all of HaHaland is complaining about the gurglin
 
 #### 103 "Three Neighbours"
 
-*Shape A. Act cards: Nana's text message, one line per act ("You've made friends!" / "Come get a cupcake to share." / "xo"). Takes the beach and the first paper boat from the old 102.*
+*Shape A. Act cards: the Mayor's form with three dotted lines, one signature per act. Takes the beach and the first paper boat from the old 102.*
 
-Nana texts "You've made friends!" Sunny hasn't, yet. Over one day Sunny helps three neighbours the season will put in danger. Steamy cannot throw out a rubber duck nobody bought, which squeaks at the Wall at night. Hattie Haha needs a warm-up act for her open mic, and a silent newcomer turns out to have perfect timing. Grampy Bean has lost his glasses, his trowel and the thing he was about to say. Meanwhile Prof. Fizz has timed the fountain's giggle for a week: 267 milliseconds late, every time.
+Nana texts "You've made friends! Come get a cupcake to share. xo" Sunny hasn't, yet. And Sunny needs three by tonight: with no "1" to hang and no pink left to paint one, the Mayor's other rule applies, and three neighbours must sign. So over one day Sunny helps three neighbours the season will put in danger. Steamy cannot throw out a rubber duck nobody bought, which squeaks at the Wall at night. Hattie Haha needs a warm-up act for her open mic, and a silent newcomer turns out to have perfect timing. Grampy Bean has lost his glasses, his trowel and the thing he was about to say. Meanwhile Prof. Fizz has timed the fountain's giggle for a week: 267 milliseconds late, every time.
 
+* **Joins.** Picks up (the first 20 seconds, at the sign): the empty hook, an empty tin of pink, and a form. MAYOR: "No "1", no paint. {..}Then three neighbours sign for you. It's the rule. I wrote it. I think." PIP, with the pencil: "You're in pencil. Paint takes three friends." Hands on: three signatures, and three small things that all point the same way: a duck that squeaks at the Wall, a cue card with the Mayor's own giggle on it, and a seed packet in Hellvile writing.
+* **The three signatures:** Steamy's has run ("It's the steam."). Hattie's is an autograph ("To my warm-up act."). Grampy signs on the line for Sunny's name: "Toaster." The Mayor counts them twice. "One wet, one famous and one Toaster. {..}That's three!"
 * **Cold open (game Ep 1.3):** "I lost Mr. Flops. He's a bunny. I'm a bunny. We match." The beach, the "FOUND!" sticker, "...He says he saw the Wall breathe." (the gate bulging on the gurgle). The first paper boat from the south, with a crayon house inside and ARE YOU THERE written backwards; the pet sits on it, in love. "That's somebody's HOUSE. I'll keep it safe. Like Mr. Flops."
 * **Hauntessa (S208):** a note on the crate in the morning, in a tidy hand: "your crate is a table now. you're welcome." Nobody signs it (paid in 106).
 * **Steamy (S127):** "That's Duckworth. That's Quackers. That's..." [SHOCK] "I don't know that one." A line-up of duck suspects, each squeaking their own duck as an alibi; Pip's is Mr. Flops ("He's a duck today."). At the Wall at night the duck squeaks, and something squeaks back, 3 then 1. Steamy names it Guest. "Everybody needs to be warm."
@@ -356,9 +389,10 @@ Nana texts "You've made friends!" Sunny hasn't, yet. Over one day Sunny helps th
 
 *Shape A. Act cards: the housewarming guest list. Closes Arc 1.*
 
-Nine guests drop in eight frames apart for Sunny's housewarming, each with a gift tagged "gift from X", and the Mayor's toast slips: "To fluffy—" [FREEZE] "—cupcakes. Fluffy cupcakes." That night the thumps come from the Wall, 3 then 1, the pet won't stop facing south, and a second paper boat slides under the door with Pip's note. Sunny lights the candle inside it, and far off at the Wall, the purple glow blinks back.
+Three signatures earn a housewarming: it says so on the back of the form. Nine guests drop in eight frames apart, each with a gift tagged "gift from X", and the Mayor's toast slips: "To fluffy—" [FREEZE] "—cupcakes. Fluffy cupcakes." That night the thumps come from the Wall, 3 then 1, the pet won't stop facing south, and a second paper boat slides under the door with Pip's note. Sunny lights the candle inside it, and far off at the Wall, the purple glow blinks back.
 
-* **Cold open (S196):** the Mayor in the graveyard with a bunch of flowers, at a small stone in a child's hand. Sunny finds him. "I'm inspecting the... gravel. Hee. Hee." He inspects it. It is gravel.
+* **Joins.** Picks up (before the graveyard): the signed form, stuck to the bakery door. NANA: "Three friends already! {..}The Mayor's looking for paint. Give him time, sweet pea." So Sunny goes to look for the Mayor. Hands on: the candle in the window. Somebody over there has seen it, and blinks.
+* **Cold open (S196):** the Mayor in the graveyard with a bunch of flowers, at a small stone in a child's hand. The flowers are standing in the empty tin of pink. Sunny finds him. "I'm inspecting the... gravel. Hee. Hee." He inspects it. It is gravel.
 * **The gifts:** Nana's rug ("Every home needs one thing that's been walked on with love."), Pip's bee drawing ("It's you."), Fuzz's cushion ("Cuddle-proofed. I tested it. Extensively."), Kevin's bust of himself, Bonejangles' xylophone end-table (back to his bouncy self since 101), Lulla's nightlight ("For you, not the little one."), the Mayor's framed photo of himself ("For when you miss me. Which will be constantly!"), Bloom's thermometer ("Decorative. {..}Mostly decorative."), and an unseen Rivet's welded coat hook on the step with a note: "don't make it weird". The pet climbs onto Kevin's bust "like it was always the plan".
 * **The guest who can't come** (a kid-free scene, after the party): Sunny takes cake to the grille. It vanishes; CHOMP; "{d}...Eight." A gift comes back through the bars on a ribbon: a Gate Key (Copy), tagged "gift from G". "Doesn't open anything on your side. {..}It's the thought." [R8] "{d}And the thought is filthy." Sunny's slow headshake. "Fair." The key hangs on the cottage shelf, tagged, in every shot for the rest of the series.
 * **Pip's shoebox bed (S100):** that night Pip brings Mr. Flops over to sleep somewhere safe and inspects a shoebox bed three times ("Too close to the door." "Too close to the window." "{d}...Too close to the floor."). "He sleeps better when someone else is in the room. {..}So do I." (It seeds the little bed, 106.)
@@ -371,9 +405,10 @@ Nine guests drop in eight frames apart for Sunny's housewarming, each with a gif
 
 *Shape A. Act cards: Cloud Nine's flavour menu ("Grape! Cherry! Sunset Serenity! Mystery Mauve!"). Opens Arc 2 and the main title v2.*
 
-A few days pass, as three mornings in three smash cuts: each morning the pet has a little more horn and the glow is a little closer, and on the third a shop has appeared by the Wall. Ribbonetta cuts the ribbon on Cloud Nine Vapor and sneezes purple. Its owner, Vex, a fox whose smile is drawn two pixels too wide, is giving away free puffs, and Sprinklepop, who loves everything, is first in line. Sunny doesn't take one. Sunny points at the Wall instead, and Vex freezes for exactly thirteen frames: "...WAY out of town." Behind the counter, Haze waters a plant and gives Sunny the smallest thumbs-up in town.
+A few days pass, as three mornings in three smash cuts: each morning the pet has a little more horn and the glow is a little closer ("Lovely weather!"), and on the third a shop has appeared by the Wall. Ribbonetta cuts the ribbon on Cloud Nine Vapor and sneezes purple. Its owner, Vex, a fox whose smile is drawn two pixels too wide, is giving away free puffs, and Sprinklepop, who loves everything, is first in line. Sunny doesn't take one. Sunny points at the Wall instead, and Vex freezes for exactly thirteen frames: "...WAY out of town." Behind the counter, Haze waters a plant and gives Sunny the smallest thumbs-up in town.
 
-* **Vex's pitch** is a performed routine: a hop on every exclamation, the smile snapping back after each line, and one lean-in held R8 too long. "First puff's free. Second puff's free. All the puffs are free. That's the business model." HAZE (not looking up): "{d}The plants hate it too."
+* **Joins.** Picks up: the glow that blinked back. It is one lamp post nearer every morning, and whoever is standing under it says "Lovely weather!" Hands on (the tag): the thermometer Dr. Bloom gave in 104, "mostly decorative", goes *bzzt* on its hook. It has no numbers any more. It reads GRAPE.
+* **Vex's pitch** opens with the one thing nobody in town will say: "You're all shy about that fog, so I bottled it!" It is a performed routine: a hop on every exclamation, the smile snapping back after each line, and one lean-in held R8 too long. "First puff's free. Second puff's free. All the puffs are free. That's the business model." HAZE (not looking up): "{d}The plants hate it too."
 * **B (S130):** Sprinklepop's party supplies for "a party I haven't been invited to yet"; Twisty's balloon of Sunny has the wrong number of ears ("It's an interpretation."). Sprinklepop goes into Cloud Nine; the door closes; a purple FWOOMP blows out of the letterbox; she comes out delighted: "Grape? I LOVE grape. I love everything!" Her third sneeze is purple, R8 late, in a lower voice. The balloons turn to face the Wall.
 * **C (S137):** the crowned-cloud "Employee of the Month" frame, whose eyes follow you. VEX: "He's very motivational." [R8] "{d}Please don't tell him I said 'he'." Shutterbug's photo of it develops with the frame empty.
 * **The grille:** the grape smell reaches the gate. "Somebody's cooking. {..}Not for me." Optional: Vex at the grille, two salesmen flirting at each other, neither buying: "Tell your boss I'm still waiting on my feast." [Vex FREEZE 13] "...WAY out of town."
@@ -386,6 +421,7 @@ A few days pass, as three mornings in three smash cuts: each morning the pet has
 
 Five of Dr. Bloom's patients say everything tastes like grape, and she pins a clue board to her clinic wall: grape tongues, citizens who say "we", shadows two frames behind their owners, church bells that toll backwards, and one card nobody will explain: "the gate gurgles at 3 a.m." At home, Sunny's chair keeps moving: first back to where it was, then facing the wall like a kid in time-out, then tucked into Sunny's bed under the blanket, breathing. In the corner is a tiny imp-sized bed Sunny never placed, and above it a drawing of a house in the same hand as the paper boats.
 
+* **Joins.** Picks up: a call from the clinic. BLOOM: "Your thermometer texted me." [R8] "It says GRAPE. {..}Come in." Sunny carries it across town at arm's length. Hands on: "It's in the air."
 * **The haunting** is the canon rule of three (Ep 2.3): turn away, creak; turn away, creak creak; MUTE, turn away, and the chair is in the bed. HOLD 21, nothing moves. From the pet bed: "beep." Button: the blanket rises and falls once.
 * **The wallpaper:** a 4-frame insert in which every heart in the wallpaper is an eye; back to the same shot with one change: one heart is still an eye, blinking. The pet grows its first real horn in its sleep. Sunny earns LIT (three lamps) and the eye stops blinking, but stays an eye forever.
 * **The rug:** a crowned-cloud rug from Cloud Nine turns up under the bed. Caption: "{d}...It moved the rug too. It looks better, honestly."
@@ -400,6 +436,7 @@ Five of Dr. Bloom's patients say everything tastes like grape, and she pins a cl
 
 In the middle of the plaza, Steamy turns her head 180 degrees with a creak and tells the town that Steamy isn't home right now: "We moved in. Leave a message after the scream." The scream is a rubber-duck squeak, enormous. Father Fuzz teaches the rite on Mr. Huggins the 2nd, who does not survive the lesson, and then loses Sprinklepop's soul in three tries. On Steamy's rite, Sunny reads the clues ("We count. We count every day."), picks a name off the board, and Fuzz, whose mouth would not make a name at Mingle Night, shouts it: TALLYWORN. Steamy comes home. Then Fuzz holds the empty Cloud Nine bottle up to the light. Inside are a chalk stub and a tally mark. "That was a PERSON."
 
+* **Joins.** Picks up: it is in the air, and nobody in town breathes more air than Steamy, who has stood in the steam all week. (Sprinklepop was first in line at Cloud Nine.) Hands on: an empty bottle, and the question that comes with it. A person from where?
 * **Act One:** the freeze, the duck-squeak scream, the flee curve with sweat drops, Mascotty not fleeing. The Mayor, under a bench: "Get Father Fuzz! Get Father Fuzz! I'll... get behind you!" Sprinklepop, smiling, sneezing purple glitter: "I'm fine! {.}{d}We're fine."
 * **Act Two, the lesson:** Mr. Huggins the 2nd loses an arm, the other arm, then his head, which rolls three times (*tink tink tink*) and stops facing the Wall. "{d}Rest in pieces, Mr. Huggins the 2nd." The creed, said to Sunny: "A demon is a frightened thing in a loud coat. You take the coat off." "The name phase. Say what it IS, not what it's wearing."
 * **Act Two out, the loss:** "THE POWER OF CUDDLES COMPELS YOU!" The answer, tiny and instant: "{d}ow." Three fails at constant intervals, three candles out, SOUL LOST. Sprinklepop's soul pops out, holds her map upside down, waves, and wanders toward the Wall. "We'll find her. Souls don't go far. {..}{d}They go exactly as far as they're scared to."
@@ -413,19 +450,23 @@ In the middle of the plaza, Steamy turns her head 180 degrees with a creak and t
 
 *Shape C, Mirror. Act cards: A, Rivet's work order with a DON'T MAKE IT WEIRD stamp; B, a place card for a fourth seat. The first 2x11.*
 
-**A, "Don't Make It Weird" (Ep 2.6, F1, S103).** Rivet, at last, is under a car, and she has heard Sunny won her prize case: "You WON that?" [R8] "Nobody wins that." She is thanked three times and says "Don't make it weird." three times, faster each time. Her DAYS SINCE LAST FIRE sign reads 7 until her tail touches a spark: 7, two jittery frames of "-", then 0 in red. The first weld triggers a sepia flashback: little Rivet, eight, holds a torch for her mum, who welds a fountain shaped like two laughing faces: "When someone laughs here, it bubbles up over THERE." Back in the present Rivet's hand shakes. "{d}...Nothing. Weld fumes." She upgrades the Pump Shotgun, gives Sunny a toaster turret ("For the house. For nothing."), and lets slip two things: "Back in Hellvile I welded gates. One gate." [R13] "I was ten." Sunny glances toward the gate. RIVET: "{d}Don't make it weird." And: "Lord Vapula's cooking something big. And your Vex guy slipped into his cellar with a glowing crate."
+* **Joins.** Picks up: Fuzz carries the bottle into the bakery queue. "Who here knows about... over there?" Everybody very carefully does not look at the garage. Hands on (the shared tag): a Cloud Nine sample box with a bow, on every doorstep in town. On Sunny's step the pet pushes it off with one paw. *Bonk.*
+
+**A, "Don't Make It Weird" (Ep 2.6, F1, S103).** Rivet, at last, is under a car, and she has heard Sunny won her prize case: "You WON that?" [R8] "Nobody wins that." She is thanked three times and says "Don't make it weird." three times, faster each time. Her DAYS SINCE LAST FIRE sign reads 7 until her tail touches a spark: 7, two jittery frames of "-", then 0 in red. The first weld triggers a sepia flashback: little Rivet, eight, holds a torch for her mum, who welds a fountain shaped like two laughing faces: "When someone laughs here, it bubbles up over THERE." Back in the present Rivet's hand shakes. "{d}...Nothing. Weld fumes." She upgrades the Pump Shotgun, gives Sunny a toaster turret ("For the house. For nothing."), and lets slip two things: "Back in Hellvile I welded gates. One gate." [R13] "I was ten." Sunny glances toward the gate. RIVET: "{d}Don't make it weird." And: "That cloud with the crown, in the shop window? That's Lord Vapula. He's real." [R13] "He's cooking something big. And your Vex guy slipped into his cellar with a glowing crate." There is a sample box on her bench too. "Everybody got one." [R8] "{d}I welded mine shut." That night Sunny tries the hatch behind the shop. The padlock is shaped like a little skull. The skull winks.
 
 **B, "The Fourth Plate" (the first Hellvile segment).** The same day, in a forge on the other side, shot tight. Anvil (she) hammers with her back to the door. The table is set for four; one plate has never been used, and a spoon lies beside it. Sprocket (he) is "not reading" by the stove; Bolt (xe): "He's on chapter nine." Bolt has stolen a torch to weld "like her", and Anvil says "Let xem." Xe lights three things. Earlier, before Bolt is up (a kid-free scene), Grumbleguts fills the forge doorway with a gate hinge: "Fix my hinge, I'll fix your dinner." ANVIL: "{d}Out." He backs out butt-first into a rack of tongs {r}.
 
 * **The Split:** Rivet's sign and Bolt's hand-painted DAYS SINCE LAST FIRE sign flip to 0 on the same frame.
 * **Locks:** no hammer mark in frame; no wide shots; Rivet's name is never said in B (the plate says it).
-* **Later:** in S3, Rivet comes home to that table ("...It's a REALLY good spoon.").
+* **Later:** in S3, Rivet comes home to that table ("...It's a REALLY good spoon."). The padlock (113).
 
 #### 109 "Muffin Recall" / "Present"
 
 *Shape C, Name. Act cards: A, Nana's recall list of six buyers; B, a shift timecard.*
 
-**A, "Muffin Recall" (S111).** A batch of Nana's muffins came out purple and she sold six before she noticed. Sunny reaches each buyer one frame before the bite (Oma Fluff: "I was only looking at it."), except Zoomzoom (they), who ate theirs in under four seconds. By lunchtime the fastest citizen in town is the slowest: "We work. We sleep. We work." Fuzz brings three candles to the bakery. The clue props are a lunch pail, an alarm clock, a shovel and a postcard of a beach; Sunny picks the postcard, and Nana, who has written to the other side every Thursday for ten years, says the name out loud for the first time, in a whisper: "...Drudge." Zoomzoom leaves the bakery in under four seconds, and Nana sits down.
+* **Joins.** Picks up: the box on Nana's step. It says FREE FLAVOURING in curly purple writing, and Nana never wastes a present. Hands on: Fuzz's satchel, quite flat. Three rites in two weeks, and nobody left to practise on.
+
+**A, "Muffin Recall" (S111).** "I don't even BAKE with grape." But one batch came out purple, and she sold six before she noticed. Sunny reaches each buyer one frame before the bite (Oma Fluff: "I was only looking at it."), except Zoomzoom (they), who ate theirs in under four seconds. By lunchtime the fastest citizen in town is the slowest: "We work. We sleep. We work." Fuzz brings three candles to the bakery. The clue props are a lunch pail, an alarm clock, a shovel and a postcard of a beach; Sunny picks the postcard, and Nana, who has written to the other side every Thursday for ten years, says the name out loud for the first time, in a whisper: "...Drudge." Zoomzoom leaves the bakery in under four seconds, and Nana sits down.
 
 **B, "Present."** The same day, across the Wall, Drudge (they), a ghoul gate labourer, works, sleeps and works on a rule of three that never gets its topper. A beach postcard is pinned crooked over the bed ("Wants to see a beach," says the roster). Next door, Charlotte (she) hands Drudge a burnt cookie every morning: "It's a texture." Grumbleguts gets the burnt one after: "So am I, sugar." CHARLOTTE: "{d}No, hon." "Fair." At dusk, from very far away, a voice says their name.
 
@@ -437,7 +478,9 @@ In the middle of the plaza, Steamy turns her head 180 degrees with a creak and t
 
 *Shape C, Mirror. Act cards: A, a sewing pattern for Mr. Huggins the 3rd; B, a clinic ticket ("NO CHARGE").*
 
-**A, "Buckwheat" (S117).** After three rites in two weeks, Father Fuzz is out of practice dummies, and Mr. Huggins the 3rd needs stuffing. The buckwheat is at Farmer Bram's farm, and Farmer Bram only talks to his carrots, so Sunny has to compliment one (any compliment works; the carrot blushes). The 3rd sits up. Fuzz hugs him. His head falls off, rolls three times and stops facing the Wall. "{d}They all do that." [R13] "I've stopped asking." Alone in the church, Fuzz puts the head in a drawer with the others, every one named, "because nobody is practice".
+* **Joins.** Picks up: the flat satchel. Hands on: a drawer full of heads, and every nose points at the same brick.
+
+**A, "Buckwheat" (S117).** After three rites in two weeks, Father Fuzz is out of practice dummies, and Mr. Huggins the 3rd needs stuffing. The buckwheat is at Farmer Bram's farm, and Farmer Bram only talks to his carrots, so Sunny has to compliment one (any compliment works; the carrot blushes). The 3rd sits up. Fuzz hugs him. His head falls off, rolls three times and stops facing the Wall. "{d}They all do that." [R13] "I've stopped asking." Sunny hasn't. Sunny lies down on the church floor and looks along its nose: not at the Wall, at one brick in it. The heads in Fuzz's drawer are looking at the same brick. Later, alone in the church, Fuzz puts the new head in with the others, every one named, "because nobody is practice".
 
 **B, "Nobody's Practice."** The same night, across the Wall, Sutura (xe), a batling night nurse, stitches up crying kids' plushies for free. Pokefork (she, a kid) brings in a torn plush bat and pretends she isn't crying. After the kids have gone home (a kid-free scene), the night's last patient is Grumbleguts, with indigestion (S153). "No charge." "Darlin', I always pay." SUTURA: "{d}Not like that."
 
@@ -449,7 +492,9 @@ In the middle of the plaza, Steamy turns her head 180 degrees with a creak and t
 
 *Shape C, Name. Act cards: A, pages of the storybook; B, a cloud-cart delivery slip.*
 
-**A, "The Very Hungry Demon" (S145, S157, S158).** Story Owl (he) reads "The Very Hungry Demon" to the whole street at once ("one apple, two pears, three plums, {d}four Hillvile." "It's a classic."), and that night the pet dreams the demon small and crying. The next night Story Owl reads it again, in "we", and everyone on Hillvile Lane falls asleep standing up, mid-step. Miss Lulla, who tells her daycare kids that monsters aren't real, keeps them inside, checks under every cot (a sock, a crayon, and a drawing of a crowned cloud with a speech bubble that says "we"), and then walks out to the street. Sunny picks the cloud-shaped pillow off the board, and Lulla says it: "Ploddy." The street wakes up mid-step. Story Owl rewrites the ending of his book: "And the very hungry demon was given one cupcake, and it was enough." "First edit in sixty years." Lulla, to her kids: "Monsters are real. {..}Some of them are lonely."
+* **Joins.** Picks up: Father Fuzz, who has not slept since the drawer. Hands on: you don't have to be a priest to do it. And the children of HaHaland go to breakfast knowing that monsters are real.
+
+**A, "The Very Hungry Demon" (S145, S157, S158).** Story Owl (he) reads "The Very Hungry Demon" to the whole street at once ("one apple, two pears, three plums, {d}four Hillvile." "It's a classic."), and that night the pet dreams the demon small and crying. The next night Story Owl reads it again, in "we" (the bow from his sample box is his bookmark), and everyone on Hillvile Lane falls asleep standing up, mid-step. Father Fuzz comes running with three candles, and is asleep before he gets there. Miss Lulla, who tells her daycare kids that monsters aren't real, keeps them inside, checks under every cot (a sock, a crayon, and a drawing of a crowned cloud with a speech bubble that says "we"), and then walks out to the street. There is no priest awake, so she does what she does every night: a song, a glass of water, and somebody's name. (The rite was bedtime all along.) Sunny picks the cloud-shaped pillow off the board, and Lulla says it: "Ploddy." The street wakes up mid-step. Story Owl rewrites the ending of his book: "And the very hungry demon was given one cupcake, and it was enough." "First edit in sixty years." Lulla, to her kids: "Monsters are real. {..}Some of them are lonely."
 
 **B, "Lullabies for Clouds."** The same night, Ploddy (they), a raccoonkin cloud hauler, pushes a handcart of sleepy little grey clouds through Hellvile's back lanes, humming to them. A neighbour asks what's in the cart. "We don't ask where they come from." (The Hellvile half of the theme line, used once this season.)
 
@@ -462,7 +507,9 @@ In the middle of the plaza, Steamy turns her head 180 degrees with a creak and t
 
 *Shape C, Mirror. Act cards: A, Pip's patrol map in crayon; B, Charlotte's recipe card, torn down the middle.*
 
-**A, "Night Patrol" (S101).** Pip has made a "Wall Watch" badge from a bottle cap and wants to patrol Hillvile Lane after dark, with Sunny, to prove that monsters aren't real. At the lamp post that faces the Wall, Pip hides behind Sunny. At the brick that wiggles, they find Nana: "Sweet peas. You're up late." Pip's proof photo develops two red dots in the fog: "Those are... fireflies. Big, {.}red, {.}fireflies." [R8] "Patrol's over." They sprint home on the flee curve, Pip dragging Sunny. On the way, the fog giggles in Pip's voice. Pip doesn't notice. Sunny does. MUTE. No button.
+* **Joins.** Picks up: "Monsters are real. {..}Some of them are lonely." The grown-ups still say "weather". Hands on (the shared tag): Pip's other photo, the one taken by accident while running, finishes developing on Sunny's table. Two deep tracks in the wet grass, from the Wall to the hatch behind Cloud Nine.
+
+**A, "Night Patrol" (S101).** Pip has made a "Wall Watch" badge from a bottle cap and wants to patrol Hillvile Lane after dark, with Sunny, and bring the grown-ups proof. Sunny has put a cross on the patrol map: the brick that all the heads look at. At the lamp post that faces the Wall, Pip hides behind Sunny. At the brick that wiggles, they find Nana: "Sweet peas. You're up late." Pip's proof photo develops two red dots in the fog: "Those are... fireflies. Big, {.}red, {.}fireflies." [R8] "Patrol's over." They sprint home on the flee curve, Pip dragging Sunny. On the way, the fog giggles in Pip's voice, the first time it borrows the voice of somebody we know. Pip doesn't notice. Sunny does. MUTE. No button.
 
 **B, "Thursday" (S199 from the other side).** The same Thursday, across the Wall. Charlotte (she) bakes cookies that are 90% charcoal and full of love, argues with Scorchmello (he) about toast, gives Drudge the morning cookie, and keeps half a recipe card in her apron that she never reads. At dusk Grumbleguts walks her as far as the lane and holds her tin while she fixes her apron; he drops the act for her, with no flirt at all ("Every Thursday?" "Every Thursday." "{d}...Lucky brick."), and is gone before the brick, so he is never in the Split with Pip's half. His loyalty, shown one episode before the betrayal. At night she walks to the brick.
 
@@ -474,19 +521,23 @@ In the middle of the plaza, Steamy turns her head 180 degrees with a creak and t
 
 *Shape B, four acts. Act cards: Vex's note, one line per act. Full plan in §5.4.*
 
-Sunny dreams of a Mingle where everyone has muffins for teeth, a key that opens the Wall, and behind it only Sunny's own house and a small voice: "is this your room? it's nice. can i stay?" The next day Haze looks up from her plants for the first time: the hatch under Cloud Nine "was always unlocked." Below, Sunny and the pet fight through Vex's cellar in first person to a note in curly purple writing. Outside, one bird stops singing, then all of them, and the camera crosses the Wall at the gate: Lord Vapula looms over it, and the voice behind the grille, Grumbleguts, finishes his light snack, hears the feast is on the other side, and belly-flops it open. The sky turns. THE DEMONS OF HELL ARE HERE.
+* **Joins.** Picks up: two tracks in a photo. Hands on: Season 2. Sunny shut the quiet door, so he came through the loud one.
+
+Sunny dreams of a Mingle where everyone has muffins for teeth, a key that opens the Wall, and behind it only Sunny's own house and a small voice: "is this your room? it's nice. can i stay?" The next day the tracks in Pip's photo end at the hatch with the winking padlock, and Haze looks up from her plants for the first time: "It was always unlocked. Nobody ever asked." Below, Sunny and the pet fight through Vex's cellar in first person to the glowing crate, and smash it. It was a door. All that is left is a note in curly purple writing. Outside, one bird stops singing, then all of them, and the camera crosses the Wall at the gate: Lord Vapula looms over it. "They shut my little door." So he asks for the big one, and the voice behind the grille, Grumbleguts, finishes his light snack, hears the feast is on the other side, and belly-flops it open. The sky turns. THE DEMONS OF HELL ARE HERE.
 
 ### 5.4 The season finale in detail: 113 "The Cellar"
 
 **Purpose.** Pay off Season 1's threads (the vapor, the cellar, the little bed, the "1", the crowned cloud), turn Grumbleguts (the friend at the grille since 102 chooses the feast), and hand Season 2 the invasion.
 
+**Why the gate, and why now.** The glowing crate was a door: Lord Vapula's little one, for coming in quietly, a jar at a time. Sunny does the right thing and shuts it. Therefore he needs the big one. The invasion of Season 2 starts because of something our heroes did, not because it was time.
+
 | TC | Segment | Length | Content |
 |---|---|---|---|
 | 00:00 | **Cold open: "Teeth Like Muffins"** (D1, LCD-tinted dream) | 1:30 | The Mingle Sunny has never been to, looking wrong. Everyone has Nana's muffins for teeth. NANA: "Eat up!" A bite, a bite, a bite that is a key (rule of three). The key opens the Wall; behind it is Sunny's own house with the little bed in the corner. A silhouette whispers: "{w}is this your room? it's nice. can i stay?" Circle iris on the bed. Wake: the chair is tucked into Sunny's bed again, and Sunny is in it too. "beep." |
 | 01:30 | Main title (v2) | 0:50 | |
-| 02:20 | **Act One: "Too late, Hillvile."** | 4:50 | Rivet's lead from 108 pays: the glowing crate went down the hatch under Cloud Nine. Vex is gone. Haze, for the first time, looks up: "It's unlocked. It was always unlocked." Haze gives Sunny a plain-water pen (S137) "for when the grape runs out." The descent. |
+| 02:20 | **Act One: "Too late, Hillvile."** | 4:50 | Pip's photo and Rivet's lead from 108 meet at the same place: the tracks end at the hatch under Cloud Nine, and the glowing crate went down it. The little skull on the padlock winks. Vex is gone. Haze, for the first time, looks up: "It's unlocked." The skull stops winking. "It was always unlocked. {..}Nobody ever asked." Haze gives Sunny a plain-water pen (S137) "for when the grape runs out." The descent. |
 | 07:10 | Eyecatch pair 1 | 0:10 | |
-| 07:20 | **Act Two: Hell Breach 1, the Vape Cellar** | 4:30 | The brutal register: first person, HUD, metal (the second use this season after 101; cap 1:15 of first-person footage across the episode). Vex on the PA between waves, rate-limited: "Customer satisfaction is our TOP priority!" [R26] "{d}...why are you shooting the merch." The merch is crates of cloud jars; in the brutal register they shatter into purple vapour, and the mini-boss vape wraith's insides go everywhere (the truth: the lens painted, an eyeball rolling to a stop at Vex's speaker). The filter never comes back down here. The note: "Too late, Hillvile. The big cloud is already rising. Kisses! - V". Smaller, underneath: "(get your pet indoors)". |
+| 07:20 | **Act Two: Hell Breach 1, the Vape Cellar** | 4:30 | The brutal register: first person, HUD, metal (the second use this season after 101; cap 1:15 of first-person footage across the episode). Vex on the PA between waves, rate-limited: "Customer satisfaction is our TOP priority!" [R26] "{d}...why are you shooting the merch." The merch is crates of cloud jars; in the brutal register they shatter into purple vapour, and the mini-boss vape wraith's insides go everywhere (the truth: the lens painted, an eyeball rolling to a stop at Vex's speaker). The filter never comes back down here. At the far end stands the crate, humming, as tall as a wardrobe. Sunny and the pet smash it. The purple light goes out, and every sound in the cellar goes with it [MUTE 13], the way a room changes when a door shuts. The note: "Too late, Hillvile. The big cloud is already rising. Kisses! - V". Smaller, underneath: "(get your pet indoors)". |
 | 11:50 | Eyecatch pair 2 | 0:10 | |
 | 12:00 | **Act Three: The birds stop** | 4:40 | Outside. Daylight. Birds. [R21] One bird stops. [R8] All the birds stop, rippled on the beat. TAPESTOP. MUTE 64 (2.1 s; 51 frames if the room picks 24 fps). The camera creeps toward the Wall. Then **"The Gate Cracks"** (the insert below), then the eruption: sky bands pink, purple, blood; the cloud swells, grins, pours through the crack; the crown lands crooked. "THE DEMONS OF HELL ARE HERE." [SLAM]. Button: at Cloud Nine the empty Employee-of-the-Month frame falls off the wall: *tink*. |
 | 16:40 | Eyecatch pair 3 | 0:10 | |
@@ -494,21 +545,21 @@ Sunny dreams of a Mingle where everyone has muffins for teeth, a key that opens 
 | 20:30 | End credits over the TV size in its DOOM-side arrangement, edited to 1:20, on crayon stills of the season. The last 10 s are the next-season card: "SEASON 2: HELL INVADES", drawn on the back of a contract page with "1 of 900" in the corner (the game's own Ch3 card). | 1:20 | Anime grammar: the finale earns the long mix. If the master has no DOOM-side stem, the RIFF carries it with the hook quoted at the end. The credits start after a cut to black, so the music never plays under the last "beep." |
 | 21:50 | **Post-credits** | 0:10 | The empty plaza under a red sky. Grumbleguts (back to camera, harness, bare butt) stops at the town sign: Population: 500. GURGLE: gurgle. He pats his belly. "{d}...Five hundred and one." BOING. Dippinn card. |
 
-**"The Gate Cracks" (insert, about 30 s).** The camera crosses at the gate (it first did in 102's cold open). The brick wipe lands on the gate's Hellvile side, where the OPEN LATE sign has buzzed for ten years (KEEP OUT. FOREVER. faces the other way). This is his turn, not his debut: the voice the town learned to love behind the grille chooses the feast.
+**"The Gate Cracks" (insert, about 33 s).** The camera crosses at the gate (it first did in 102's cold open). The brick wipe lands on the gate's Hellvile side, where the OPEN LATE sign has buzzed for ten years (KEEP OUT. FOREVER. faces the other way). This is his turn, not his debut: the voice the town learned to love behind the grille chooses the feast.
 
 | s | Beat | Notes |
 |---|---|---|
-| 0.0 | Lord Vapula looms over the sealed gate, a crowned purple shape with red eyes. VAPULA: "Gatekeeper. {..} The gate." | Vapula's first spoken line in the show. No string, ever. |
-| 2.0 | Below, Grumbleguts sits mid-meal on a mountain of Brimstone Bagels, back to camera, rear filling lower-left (the game's framing). GRUMBLEGUTS (mouth full): "I only had a light snack—" [R5] A forklift reverse-beeps in with the next course [DROP]. | The 102 cold open's gag, reprised so the audience knows the room before it changes. |
-| 6.0 | GURGLE: gurgle. GRUMBLEGUTS: "He says hello." | Caption: [GURGLE: gurgle.] |
-| 9.0 | He stands and sucks his gut in [HOLD 13]. It springs back out [JELLY] {r}, and a harness stud pings off the forklift driver's hard hat: *tink*. | |
-| 13.0 | He **unbuckles his belt** with a dramatic sigh [R21]. To the Gate: "Ready, darlin'?" [R8] The Gate creaks back, warm, in harmony (the creak it sang along with in 102): a yes. "I'll be gentle." | Canon's "the belt comes off", restored. "I'll be gentle." has no alternate; canon's "Don't be like that." is cut so the Gate's yes comes first (hard limit 2, §5.6). |
-| 15.0 | GRUMBLEGUTS: "Ten years. {..}Is the feast real?" VAPULA: "{d}The feast is on the OTHER side." Through the grille he glances at Sunny's muffin basket on its nail. GURGLE: gurgle. | **The choice.** Vapula's line moves here from the end of the insert. |
-| 20.0 | The belly-flop from the gatehouse stairs: he hangs in the air for 2 frames, SHK_ROAR, a local flash; the gate **cracks**. | Flash local to the impact, at reduced luminance. |
-| 23.0 | He squeezes through the crack rear first and sticks [HOLD 13]: "{d}Tight. {..}Ten years and it's still tight." BOING, and he pops through [SQUASH 1.4/0.7] {r}: bare, wide or close as the joke wants. | The first time he stands on the Hillvile side. |
-| 27.0 | GRUMBLEGUTS: "That was the appetiser. {..}Open late." Across the plaza he sees Sunny, and for once he doesn't wink. | One persistent change: the crack stays for the rest of the series, and in the opening from v3. |
+| 0.0 | Lord Vapula looms over the sealed gate, a crowned purple shape with red eyes. VAPULA: "They shut my little door. {..}Gatekeeper. {..}The big one." | Vapula's first spoken lines in the show, and the reason for the rest of it. No string, ever. |
+| 5.0 | Below, Grumbleguts sits mid-meal on a mountain of Brimstone Bagels, back to camera, rear filling lower-left (the game's framing). GRUMBLEGUTS (mouth full): "I only had a light snack—" [R5] A forklift reverse-beeps in with the next course [DROP]. | The 102 cold open's gag, reprised so the audience knows the room before it changes. |
+| 9.0 | GURGLE: gurgle. GRUMBLEGUTS: "He says hello." | Caption: [GURGLE: gurgle.] |
+| 12.0 | He stands and sucks his gut in [HOLD 13]. It springs back out [JELLY] {r}, and a harness stud pings off the forklift driver's hard hat: *tink*. | |
+| 16.0 | He **unbuckles his belt** with a dramatic sigh [R21]. To the Gate: "Ready, darlin'?" [R8] The Gate creaks back, warm, in harmony (the creak it sang along with in 102): a yes. "I'll be gentle." | Canon's "the belt comes off", restored. "I'll be gentle." has no alternate; canon's "Don't be like that." is cut so the Gate's yes comes first (hard limit 2, §5.6). |
+| 18.0 | GRUMBLEGUTS: "Ten years. {..}Is the feast real?" VAPULA: "{d}The feast is on the OTHER side." Through the grille he glances at Sunny's muffin basket on its nail. GURGLE: gurgle. | **The choice.** Vapula's line moves here from the end of the insert. |
+| 23.0 | The belly-flop from the gatehouse stairs: he hangs in the air for 2 frames, SHK_ROAR, a local flash; the gate **cracks**. | Flash local to the impact, at reduced luminance. |
+| 26.0 | He squeezes through the crack rear first and sticks [HOLD 13]: "{d}Tight. {..}Ten years and it's still tight." BOING, and he pops through [SQUASH 1.4/0.7] {r}: bare, wide or close as the joke wants. | The first time he stands on the Hillvile side. |
+| 30.0 | GRUMBLEGUTS: "That was the appetiser. {..}Open late." Across the plaza he sees Sunny, and for once he doesn't wink. | One persistent change: the crack stays for the rest of the series, and in the opening from v3. |
 
-The extra 5 s come out of Act Three's eruption, inside its unchanged 4:40.
+The extra 8 s (5 from version 1.1, 3 for the line about the little door) come out of Act Three's eruption, inside its unchanged 4:40.
 
 **What 113 hands to Season 2.** The crack (opening v3), Grumbleguts on the Hillvile side and a friendship to repair, the town red, the house about to be BARRICADED, the little bed that wants to be "MY room", Sprinklepop's soul still wandering with its map upside down, and the pet's horn.
 
@@ -546,6 +597,15 @@ The extra 5 s come out of Act Three's eruption, inside its unchanged 4:40.
 | His song to the Gate (the bridge of "Open Late") | 102 | S3: the full number |
 | "gift from G" (a Gate Key (Copy)) | 104 | S3: S185 "Come Up and See My Gate" (the key to the gatehouse) |
 | His loyalty at the brick | 112B | 113: the betrayal lands because of it |
+| Being counted: the "1" that will not stay on, "and Sunny." in pencil, "You count once you have been welcomed." | 101 | 103 (three signatures); Season 3 finale: "Population: 1,001.", in paint |
+| The pink paint: always enough to cover something up, never enough for a "1" | 101 (GIGGLE over MINGLE), 102 (the grille), 103 (the empty tin) | 104 (the tin holds the flowers at the grave); Season 3 finale |
+| Pip's sparkler, taken "to keep it safe" | 101 (1-10) | 101 (1-13, 4-06, 4-08) |
+| Dr. Bloom's "decorative" thermometer | 104 | 105 (it reads GRAPE), 106 |
+| Cloud Nine's sample boxes, a bow on every doorstep | 108 | 109 (Nana's flavouring), 111 (Story Owl's bookmark) |
+| The padlock shaped like a little skull | 108 | 113: "It was always unlocked. {..}Nobody ever asked." |
+| Every fallen head looks at the same brick | 107, 110 | 112: somebody stands behind it every Thursday |
+| Vapula's two doors: the quiet one (the glowing crate) and the loud one (the gate) | 108, 112 | 113: "They shut my little door."; Season 2, which starts because Sunny shut it |
+| The fog borrows a voice | 112 (Pip's giggle) | S2: the first possession, eleven years ago, spoke in the children's own voices (F2); Season 4 (§6) |
 
 ### 5.6 Canon register for Season 1 (moved, invented, decided)
 
@@ -577,6 +637,12 @@ Every item here is flagged for the room and recorded in `docs/show/bible/DECISIO
 * The grille in the sealed gate; the noise complaint; the bogeyman story ("The Gatekeeper eats kids who knock."); the Small Puff; "Nobody knocks."; SUITE CLOSED; the filter rule (the filter is HaHaland's, the truth is DOOM's, and the filter is on with a child in frame); Gate Key (Copy) as 104's gift (canon's gift list, picked over the massage oil because the gift sits on a shelf in shots with Pip).
 * Every B-segment, the Split device, the OPEN LATE sign on the gate's Hellvile side (from Pitch B), "Present.", "Lullabies for Clouds", "We don't ask where they come from." (from Pitch B, reassigned from Clinker to Ploddy), the rating habit as a Hellvile culture (letters in Hillvile, numbers in Hellvile), the act-card documents, the 107 post-credits coda, 113's post-credits.
 
+**New in version 1.2: the links of the chain** († in §5.2; 30 December 2026):
+* **From the finished game** (its new lines of December 2026, `core/data/story/`): paint takes three friends, and the Mayor is looking for paint (Ep 1.3 to 1.5 → 103, 104); "You're all shy about that fog, so I bottled it!" (Ep 2.1 → 105); the thermometer that texts Dr. Bloom GRAPE (Ep 1.5, 2.1 → 104 to 106); "Who knows about over there?" and "That cloud with the crown, in the shop window?" (Ep 2.6 → 108); the winking padlock and "They shut my little door." (Ep 2.7 → 108, 113); "I don't even BAKE with grape." (→ 109).
+* **Invented for the show:** the last of the pink goes on the grille (102), and the empty tin stands at the grave (104); the form with three dotted lines and who signs it how (103); Steamy is first because she breathes the most steam (107); the sample boxes (108, 109, 111); the heads all look at one brick (110, 112); Father Fuzz asleep on his feet, and the rite as a bedtime: a song, a glass of water, a name (111); the two tracks in Pip's accidental photo (112, 113); the crate as Vapula's quiet door, seen from the show's side (113).
+* **Changed:** in S101 Pip patrols to prove that monsters aren't real. In 112 Pip already knows they are, from Miss Lulla (111), and wants proof for the grown-ups.
+* **The pilot** gets the changes F1 to F6 of its story pass (`ep101/STORY_PASS.md`): Sunny wants to be counted, the Mayor pockets the patrol's sparkler, the tin stands on Nana's stall from the start, Sunny holds the sheet up, Act Four plays as four movements, a key on a nail.
+
 **Kept for story:**
 * Vex's **crowned-cloud rug** (106) stays in place of the game's pentagram rug, because it feeds the crowned-cloud runner (pentagrams are no longer restricted).
 
@@ -592,7 +658,7 @@ Every item here is flagged for the room and recorded in `docs/show/bible/DECISIO
 
 **Purpose.** Introduce the show's breakout character in an episode built around him: his entrance, his raunchy flirt-with-everyone characterisation, the appetite, the butt gags (the restored bagel bend lands here), and the gate. Keep everything canon needs for later: the gate stays sealed until 113, the town only ever sees him through the grille, and he never says a word about workers, pumps, clouds or why (§3.1). Gag-by-gag timings at 24 fps are in `GAG_BIBLE.md` §7.8.
 
-**Logline.** The morning after Mingle Night, all of HaHaland is complaining about the gurgling that rattled the padlocks all night, and nobody will say where it came from. The Mayor writes a noise complaint "to the weather", and the town volunteers the newcomer to deliver it. Sunny knocks on the sealed gate, the first knock in ten years, and a little barred grille nobody remembered slides open, rear first. Behind it is Gatekeeper Grumbleguts: hell's biggest flirt, its biggest appetite and its biggest seat, who has been eating HaHaland's lost property (Sunny's "1" included) for a decade. He propositions every adult who comes to shut him up, signs the complaint with his butt, and saves Sunny from a leftover demon with his bare teeth. Then he swears it didn't happen.
+**Logline.** The morning after Mingle Night, all of HaHaland is complaining about the gurgling that rattled the padlocks all night, and nobody will say where it came from. The Mayor writes a noise complaint "to the weather", and the town volunteers the newcomer, who is already reaching for it: Sunny's "1" went over the sealed gate last night. Sunny knocks on it, the first knock in ten years, and a little barred grille nobody remembered slides open, rear first. Behind it is Gatekeeper Grumbleguts: hell's biggest flirt, its biggest appetite and its biggest seat, who has been eating HaHaland's lost property (Sunny's "1" included) for a decade. He propositions every adult who comes to shut him up, signs the complaint with his butt, and saves Sunny from a leftover demon with his bare teeth. Then he swears it didn't happen.
 
 *Shape A, Day 2 (a Thursday), house COSY, production class Medium (it builds his rig, the grille and the gate's Hellvile face once, and every later grille beat reuses them). Act cards: the Mayor's NOISE COMPLAINT form, one box per act: "Nature of noise: gurgling." / "Source: the weather." / "Resolution: ______". Rating target: TV-MA (L, S, V). Eyecatches: EC1 OUT the complaint form clipped to the gate, IN the grille's shutter open a crack, one eye; EC2 OUT the grille painted pink, IN a clean, licked peephole in the paint. Mascotty one step closer (episode parameter 2).*
 
@@ -619,7 +685,7 @@ Every item here is flagged for the room and recorded in `docs/show/bible/DECISIO
 | 1 | Act card. The morning-after complaints, a rule of three: Steamy ("The bath water had waves."), Kevin ("My third eye didn't sleep."), the Mayor ("The weather was very... digestive. Hee. Hee.") | 0:40 |
 | 2 | The cottage (the home spine): the bed drops in with a THUD and a BOING; the window gets a "nope" shake; COSY: B+; three imaginary visitors ("♥", "♥♥", "...is that a crate?"); the crate slides 1 px in shame. Nana at the door: "You put a lamp by its bed. That's exactly where my mother put hers." She hands Sunny a basket of muffins: two of everything. "One for you. One for... {d}habit." The oven smokes behind her: "...it's fine." | 1:30 |
 | 3 | Pip at the door (a kid scene; Grumbleguts nowhere in it): Sunny's "1" went over the Wall on the LOST PROPERTY lantern. "Lost property goes back to the owner. Patrol rules." MAYOR (passing): "Lost property that goes over the Wall is... weather property!" PIP: "Then I'll ask the weather." EVERYONE: "NOT NOW, PIP." Pip tells Sunny the town's bedtime story: "The Gatekeeper eats kids who knock." [R13] "...I'm not scared. My eyes are just doing a rain." | 0:50 |
-| 4 | The Mayor's NOISE COMPLAINT, "to the weather". Nobody moves. Five hundred heads turn to the newcomer [!RIPPLE]. Miss Lulla herds every child indoors and draws the curtains ("Nap time." "It's ten in the morning." "{d}Nap time."), so from beat 5 to the act out the street is adults only | 0:40 |
+| 4 | The Mayor's NOISE COMPLAINT, "to the weather". Nobody moves. Five hundred heads turn to the newcomer [!RIPPLE], who already has a paw out for the form: the "1" went over that gate. Miss Lulla herds every child indoors and draws the curtains ("Nap time." "It's ten in the morning." "{d}Nap time."), so from beat 5 to the act out the street is adults only | 0:40 |
 | 5 | The gate (a new scene: a cut and a time jump; no child on the street). Sunny raises a paw to knock: the taboo freeze, every adult head behind every hedge turned [HOLD 21]. Sunny knocks anyway: the first thing Sunny says out loud in the show, without a voice | 0:45 |
 | 6 | The grille slides open, **rear first** {r}: the whole little window is butt. It turns: two hooded eyes, a fang; the crop taps the bars. "Well, well. {..}Somebody knocked." The pet beeps; GURGLE gurgles back (the two bellies' first conversation). "He says you're cute. {..}He's not wrong." Sunny's ears go flat; a slow headshake. "Shy. {..}Noted." He steps back from the bars (`PILOT_ROADMAP.md` D13). "Ten years, and the first knock is a bunny with a goddamn complaint form." | 1:15 |
 | 7 | **Act out:** the basket is snatched through the grille. CHOMP. GURGLE. [R8] "{d}...Seven." (the pilot's last number, rhymed) | 0:20 |
@@ -630,7 +696,7 @@ Every item here is flagged for the room and recorded in `docs/show/bible/DECISIO
 | # | Beat | Length |
 |---|---|---|
 | 1 | The adults hide behind the hedges. The Mayor, chair of the Board of Decency, comes to shut the grille. "Mayor. {..}You look like trouble. Lucky me." MAYOR: "I am the MAYOR." "I know. I've seen the posters. {..}I keep one by the bed." He sucks his gut in to look official; it springs out {r}, and a harness stud pings off the Mayor's top hat: *tink*. "Is that a riding crop?" "It's a conversation starter." The Mayor shoves the complaint at Sunny and retreats: "Hee. Hee." Sunny posts it through the bars | 1:05 |
-| 2 | **The Board of Decency's covers** (`GAG_BIBLE.md` §6.20), a rule of three: a doily over the grille (eaten); the cupcake balloon (popped with a fang; it whistles off over the Wall); the GIGGLE banner (licked: "{d}Strawberry."). Topper: the Mayor paints the grille pink. [R13] From inside, a tongue licks a clean peephole, and an eye in it winks | 0:50 |
+| 2 | **The Board of Decency's covers** (`GAG_BIBLE.md` §6.20), a rule of three: a doily over the grille (eaten); the cupcake balloon (popped with a fang; it whistles off over the Wall); the GIGGLE banner (licked: "{d}Strawberry."). Topper: the Mayor paints the grille pink, down to the last scrape of the tin (paid in 103 and 104). [R13] From inside, a tongue licks a clean peephole, and an eye in it winks | 0:50 |
 | 3 | **The Split** (a crossing: holy water through the bars). Left: Father Fuzz blessing the grille. Right: Grumbleguts with his bare butt pressed to the gate's other face. "Feel that, padre? {..}Ten years of devotion." FUZZ: "{d}No." [R8] "Playing hard to get. I respect it." (one step back on "I respect it."). FUZZ: "{d}I'm not playing." [R5] "...I respect that more." (a second step back: the no is never left as a game). The Gate creaks, jealous. Optional (`PILOT_ROADMAP.md` D18): Gatekeep polishes the Hillvile face through all of it and, when he winks at her, "{d}Not interested." | 0:50 |
 | 4 | **The restored bagel-bend window gag.** Nana, with the second basket, looks in through the grille. Her POV through the bars: he is standing right in front of it, back turned, finishing a bagel. He drops it. {r} He **bends** for it, slowly, filling the whole window, and stays down there eating it off the floor while the scene behind waits; the X pucker pops in (*tink*); hold. Nana looks at him for exactly R8. He straightens and turns; his face fills the grille. "Evening, sugar. {..}Nice buns." NANA: "They're MUFFINS." [R8] "I'll allow it." Nana's topper: "{d}Sweet pea. {..}I've seen bigger." GURGLE {r}. She leaves the muffin on the nail anyway | 1:10 |
 | 5 | Brick wipe to his side (the truth of his afternoon): SUITE CLOSED again, and a different satisfied voice leaving ("Same time Thursday?"); the rolodex on its forklift; his dating profile on the gatehouse noticeboard, held for a freeze-frame ("Gatekeeper. Open late. Hung like a drawbridge (it's a metaphor, mostly)."); an ex's shriek from somewhere off-screen (Shriekra, voice only): "AND I WANT MY CHAINS BACK!"; a burp, then a fart (sulphur-yellow, flies; the X on the shudder): "{d}Compliments to the chef."; he admires his rear in a lava puddle; to the forklift driver: "Take a seat. Take two. I'm sturdy." The driver reverses away, beeping | 0:55 |
@@ -656,7 +722,7 @@ Every item here is flagged for the room and recorded in `docs/show/bible/DECISIO
 
 **Standards notes for 102.** Pip's scenes (Act One 3 and Act Two 6) carry no innuendo, Grumbleguts is the grumpy uncle in the second and nowhere in the first, and the truth never shows on the Hillvile side. Lulla's nap time keeps Act One's gate scenes adults-only; in Act Two only adults hide behind the hedges, and Pip's grille scene is its own scene, later. Every flirt is aimed at an adult (Sunny per D13), every advance takes a no and steps back, and every hookup is off-screen, with an adult who came to him. No stickers. The episode's f-bomb budget is unspent ("goddamn" is the strongest word).
 
-**Later (102's seeds):** "Nobody knocks." → S3 ("Kept this gate ten years. Nobody came up to see it."); the promised feast → 113; the "1" inside him → 113's post-credits; "Didn't happen." → S3; the song's bridge → the S3 number; the Small Puff pays 101's EC2-IN.
+**Later (102's seeds):** "Nobody knocks." → S3 ("Kept this gate ten years. Nobody came up to see it."); the promised feast → 113; the "1" inside him → 113's post-credits; "Didn't happen." → S3; the song's bridge → the S3 number; the empty tin of pink → 103, 104; the Small Puff pays 101's EC2-IN.
 
 ---
 
@@ -790,7 +856,7 @@ The game is the show's playable bible; the show is the game's front door. They s
 | Ep 1.2 "The Key in the Muffin" | 101 (the key, the egg), 102 (the cottage) |
 | Ep 1.3 "Hatch Day" | 101 (the hatch), 103 (Mr. Flops, the first boat) |
 | Ep 1.4 "Three Neighbours" | 103 |
-| Ep 1.5 "Housewarming" | 104 |
+| Ep 1.5 "Housewarming" | 104; its thermometer pays in 105 and 106 |
 | Ep 1.6 "The Giggling Fog" | 101 (the fog, the insert), 104 (the thumps at home, the second boat, the candle, the glow) |
 | Interlude I "Night Shift" | 101 tag ("He's teething.") |
 | Ep 2.1 "Grand Opening" | 105 |
@@ -799,7 +865,7 @@ The game is the show's playable bible; the show is the game's front door. They s
 | Ep 2.4 "Steamy Isn't Home" | 107 Acts One-Two |
 | Ep 2.5 "The Power of Cuddles" and "The Bottle" | 107 Acts Two-Four |
 | F1 "The Fountain Gift" | 108A |
-| Ep 2.6 "Don't Make It Weird" | 108A |
+| Ep 2.6 "Don't Make It Weird" | 108A (with the winking padlock of Ep 2.7) |
 | D1 "Teeth Like Muffins" | 113 cold open |
 | Ep 2.7 "The Cellar" | 113 (the crack, his turn) |
 | `story_final.md` §3 (Grumbleguts) | 102 (his debut), 103-113 |

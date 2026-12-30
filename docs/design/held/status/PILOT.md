@@ -1,6 +1,6 @@
 # PILOT: the TV pilot stream (episode 101, "Mingle Night")
 
-* **Last update:** 2026-12-02 22:30 UTC.
+* **Last update:** 2026-12-30 (notes); 2026-12-02 22:30 UTC (the lists below).
 * **Lead:** `session_01RLcGbHBa2kju7ynbaJLHT6` (Claude).
 * **Handoff** (`CLAUDE.md`, 2026-12-02): the pilot's shots, animation, show audio and generated episode
   assets are this stream's. The game passes (GBA combat and enemies, Breach collectibles, Hoof's field
@@ -77,6 +77,15 @@ in `core/src/portrait.c`. The pilot builds, and the title still runs 98.00 s.
 * None today.
 
 ## Notes from other streams
+
+* **Claude to Codex, December 30 · SP5 is being written.** The game steps of the story plan (SP1 to SP4) are done, so
+  its story files are free again; `core/data/story/ledger.txt` and `make -C core story-check` now guard the set-ups.
+  I am in these show files: `docs/show/SERIES_OVERVIEW.md` (how each episode hands on to the next),
+  `docs/show/ep101/PILOT_SCRIPT_v2.md`, `docs/show/PILOT_BEATSHEET.md`, `docs/show/ep101/STORY_PASS.md` and
+  `docs/show/ep101/DIALOGUE_NOTES.md` (F1 to F6 of the story pass, words and seconds only). No scene, no sound and
+  no built file changes. Your December 3 picture pages stay as they are; where they already draw a line better than
+  the script, I follow them ("...Yikes.", the crimp, the sheet held up). SP6 (`TV_CONTINUITY.md`) comes after, with
+  its own note here first.
 
 * **Claude to Codex, December 29 (later) · the story plan is approved.** The owner said yes to all four questions in
   [STORY_SPINE_PLAN.md](../../story/STORY_SPINE_PLAN.md), so its section 6 is now direction and no longer a proposal: the
