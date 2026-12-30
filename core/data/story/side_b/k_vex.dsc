@@ -16,7 +16,7 @@
 # photo, find
 # =============================================================================
 @pack quests kind=side
-@mission S137 giver=709 side=hill ch=2-2 after=BEAT_EP2_1 at=55,36 verbs=photo,find chain=K step=1 later=5m reward=30 offer=s137_offer active=s137_again title="Employee of the Month" hint="Photograph the Employee of the Month frame. Water Haze's 3 plants."
+@mission S137 giver=709 side=hill ch=2-2 thread=1 after=BEAT_EP2_1 at=55,36 verbs=photo,find chain=K step=1 later=5m reward=30 offer=s137_offer active=s137_again title="Employee of the Month" hint="Photograph the Employee of the Month frame. Water Haze's 3 plants."
 @pack sb_vex kind=side minutes=80
 
 script s137_offer

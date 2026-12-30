@@ -185,7 +185,10 @@ enum { NPCF_FIXED = 1,     /* does not wander                            */
        NPCF_MAIN = 2,      /* main quest marker (!)                      */
        NPCF_SIDE = 4,      /* side quest offered (?)                     */
        NPCF_READY = 8,     /* side quest ready to hand in (heart)        */
-       NPCF_DEMON = 16 };  /* id is a THING_* demon (invasion nests)     */
+       NPCF_DEMON = 16,    /* id is a THING_* demon (invasion nests)     */
+       NPCF_THREAD = 32,   /* SP4: the offer is part of the town's mystery (a purple ?) */
+       NPCF_PLOT = 64,     /* SP4: the plot put them there, and they come and go when it says so */
+       NPCF_LATER = 128 }; /* SP4, in a StoryNpcSpot only: a new offer, comes to town while nobody looks */
 int  script_cast(int map_id, StoryNpcSpot *out, int max);
 /* The overworld walked into chapter 3 demon nest `nest`. */
 void script_nest_encounter(int nest);
@@ -202,6 +205,14 @@ int  side_trigger_spot(int map_id, int cx, int cy, int press);  /* find/photo */
 int  side_place(int place);
 void side_resume(const StoryPending *p, int result);
 int  side_cast(int map_id, StoryNpcSpot *out, int max);
+/* SP4: who has a "?" now. The people with a thread mission to offer; while one of those waits to be taken, Chapters
+ * 1 and 2 add SIDE_OTHERS_MAX others and no more (all = 0), else everybody with an offer (all = 1). */
+#define SIDE_OTHERS_MAX 3
+#define SIDE_ASKERS_MAX 16
+typedef struct SideAskers { int16_t who[SIDE_ASKERS_MAX]; uint8_t n, all; } SideAskers;
+void side_askers(SideAskers *a);
+int  side_asks(const SideAskers *a, int id);
+int  story_questlog_rows(const uint8_t **rows);     /* story_questlog.c, tests */
 /* World markers for active find / photo / pet quests on a map. */
 typedef struct SideSpot { uint8_t x, y, kind, q; } SideSpot;
 int  side_spots(int map_id, SideSpot *out, int max);
@@ -238,9 +249,13 @@ enum { SMG_A_HOPSCOTCH = 0x0A01,   /* S150 lava hopscotch: ten squares on the be
 int  story_side2_visible(int sid);
 const char *story_side2_title(int sid);
 const char *story_side2_hint(int sid);
-/* The resident a running verb needs on the map (escort / photo / deliver)
- * and the cell the script gave it; -1 none (story_verbs.c). */
+/* The resident a running verb needs on the map (escort / photo / deliver; -1 none)
+ * and the cell the script gave it (story_verbs.c). */
 int  story_verb_who(int *cx, int *cy);
+/* The cell for whoever follows you: free, beside you (at the worst your own). */
+const uint8_t (*story_church_ring(int *n))[2]; /* where the Hillvile givers shelter in Chapter 3 (story_side.c) */
+int story_verb_near_cell(int k);               /* ow_npcs[k] is within two cells of the verb's cell */
+void story_verb_beside(int *cx, int *cy);
 /* (clarity C7) a running verb's goal for the goal arrow and the Map tab, story_target()'s shape; -2 when no
  * verb runs. Escort: the cell you walk them to; deliver / photo: the person on this map; find: none. */
 int  story_verb_target(int *map_id, int *cx, int *cy);
@@ -298,6 +313,7 @@ enum { GRB_DISH = 1,            /* a dish fed (+1, capped at 15)                
 void story_grumble_count(int op, int value);   /* GRB_*; STRY.grumble          */
 /* (S5) story_side.c's session state back to a fresh game (story_new_game) */
 void story_side_reset(void);
+void story_session_reset(void);                      /* another game: a new story, or a save was loaded (story.c) */
 /* S5's story minigames (story_mg_b.c, the doomo_story_mg_b registry; `push
  * minigame SMG_B_*`). Results: 0 lost, 1 won (more where noted). */
 enum { SMG_B_BUBBLES = 0x0B01,     /* S140 the Fun Fair test: @E pops the bubbles, the
@@ -358,7 +374,7 @@ const char *talk_cast_idle(int id);
 /* ---- the overworld (overworld*.c) ------------------------------------------ */
 void ow_enter_map(int map_id, int cx, int cy);       /* teleport + load   */
 void ow_refresh_cast(void);                          /* re-place the NPCs */
-int  ow_player_cell(int *cx, int *cy);
+void ow_player_cell(int *cx, int *cy);
 void ow_shake(int ticks);
 void ow_flash(int color, int ticks);
 void ow_banner(const char *text);

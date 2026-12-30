@@ -312,3 +312,20 @@ TEST(beat_cutscenes_play_by_themselves_and_start_skips)
         CHECK_MSG(scene_top() != &SCENE_CUTSCENE, "START does not skip cutscene %d", c);
     }
 }
+
+/* START+SELECT closes whatever is over the town. A cutscene that goes that way used to leave its beat "running" with
+ * nobody to tick it, and the town waited for its end: no newcomers, no double takes. */
+TEST(beat_a_cutscene_closed_from_outside_leaves_none_behind)
+{
+    static const int cuts[] = { CUT_CHAPTER1, CUT_CHAPTER3 };
+    int i, k;
+    for (i = 0; i < DOOMO_COUNTOF(cuts); i++) {
+        test_reset();
+        scene_set(&SCENE_TITLE, 0);
+        scene_push(&SCENE_CUTSCENE, cuts[i]);
+        for (k = 0; k < 10; k++) { plat_begin_frame(); doomo_frame(0); plat_end_frame(); }
+        CHECK(beat_running());
+        scene_pop();
+        CHECK_MSG(!beat_running(), "cutscene %d", cuts[i]);
+    }
+}

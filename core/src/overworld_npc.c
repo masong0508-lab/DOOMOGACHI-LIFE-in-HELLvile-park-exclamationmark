@@ -23,6 +23,14 @@ static DoomoRng nrng;
 static struct { uint8_t x, y, n; } secrets[8];
 static int nsecrets;
 static struct { uint8_t x, y, ok; } nest_at[STORY_NESTS];
+/* (SP4) The cast: the map ow_npcs[] was filled for, and who waits for a spot (cell x, y) in view of the player. */
+#define CAST_WAIT_MAX 8
+static struct { uint8_t map, n; StoryNpcSpot wait[CAST_WAIT_MAX]; } cast;
+/* (SP4) Somebody on foot to where a verb needs them (ownpc_come): id + 1, 0 nobody; the cell they make for; their steps,
+ * two bits each (0 down 1 left 2 right 3 up). */
+#define WAY_STEPS 48
+#define WAY_SPEED 60                      /* you walk 72 */
+static struct { uint16_t who; uint8_t n, at, x, y, step[WAY_STEPS / 4]; } way;
 
 void script_nest_encounter(int nest);
 
@@ -155,11 +163,26 @@ int ownpc_find(int id)
     return -1;
 }
 
+/* (SP4) While the cast changes, `nest` of a resident says what they were a moment ago: a passer-by (0), somebody with a
+ * task of their own, or one the plot had put there. Flags are 0 until the new cast claims them. */
+enum { WAS_PASSER_BY, WAS_CAST, WAS_PLOT };
+
+/* A slot for one more: a free one, else that of somebody nobody sees. */
+static OwNpc *free_slot(void)
+{
+    int i;
+    if (ow_npc_count < OW_NPC_MAX) return &ow_npcs[ow_npc_count++];
+    for (i = OW_NPC_MAX - 1; i >= 0; i--) {
+        OwNpc *n = &ow_npcs[i];
+        if (n->kind == NK_RESIDENT && !n->flags && (n->nest == WAS_PLOT || !ow_sees(n->x, n->y))) return n;
+    }
+    return NULL;
+}
+
 static OwNpc *new_npc(int id, int kind, int cx, int cy, int flags)
 {
-    OwNpc *n;
-    if (ow_npc_count >= OW_NPC_MAX) return NULL;
-    n = &ow_npcs[ow_npc_count++];
+    OwNpc *n = free_slot();
+    if (!n) return NULL;
     memset(n, 0, sizeof(*n));
     n->id = (int16_t)id;
     n->kind = (uint8_t)kind;
@@ -177,18 +200,83 @@ static OwNpc *new_npc(int id, int kind, int cx, int cy, int flags)
     return n;
 }
 
+#define NPCF_MARKS (NPCF_MAIN | NPCF_SIDE | NPCF_READY | NPCF_THREAD)
+
+static int spot_open(const StoryNpcSpot *s)
+{
+    return s->x < doomo_map.w && s->y < doomo_map.h && !map_cell(&doomo_map, s->x, s->y)->wall;
+}
+
 static void add_spot(const StoryNpcSpot *s)
 {
     int k = ownpc_find(s->id);
     OwNpc *n;
-    if (k >= 0) {
-        ow_npcs[k].flags |= (uint8_t)(s->flags & (NPCF_MAIN | NPCF_SIDE | NPCF_READY));
+    if (k >= 0 && ow_npcs[k].flags) {
+        ow_npcs[k].flags |= (uint8_t)(s->flags & NPCF_MARKS);
         return;
     }
-    if (s->x >= doomo_map.w || s->y >= doomo_map.h) return;
-    if (map_cell(&doomo_map, s->x, s->y)->wall) return;
-    n = new_npc(s->id, NK_RESIDENT, s->x, s->y, s->flags);
+    if (!spot_open(s)) return;
+    n = new_npc(s->id, NK_RESIDENT, s->x, s->y, s->flags & ~NPCF_LATER);
     if (n) n->dir = s->dir;
+}
+
+/* (SP4) They go to their spot when nobody looks: ownpc_cast_tick(). 0: too many wait, now is as good as later. */
+static int wait_for_spot(const StoryNpcSpot *s)
+{
+    if (cast.n >= CAST_WAIT_MAX) return 0;
+    cast.wait[cast.n++] = *s;
+    return 1;
+}
+
+static int spot_seen(const StoryNpcSpot *s)
+{
+    return ow_sees((int32_t)s->x * OW_CELL + OW_CELL / 2, (int32_t)s->y * OW_CELL + OW_CELL / 2);
+}
+
+static void go_to_spot(OwNpc *n, const StoryNpcSpot *s)
+{
+    n->x = (int32_t)s->x * OW_CELL + OW_CELL / 2;
+    n->y = (int32_t)s->y * OW_CELL + OW_CELL / 2;
+    n->dir = s->dir;
+}
+
+/* From now on they have a part (and stand still for it), here where they are. */
+static void take_part(OwNpc *n, const StoryNpcSpot *s)
+{
+    n->hx = n->tx = n->x;
+    n->hy = n->ty = n->y;
+    if (n->state == NS_WALK) n->state = NS_IDLE;
+    n->flags = (uint8_t)(s->flags & ~NPCF_LATER);
+}
+
+/* The verb that runs needs them where it is (a picture, a parcel): story_side.c verb_cast() sees to that. */
+static int verb_needs(int id)
+{
+    int x, y;
+    return story_verb_who(&x, &y) == id && (x | y);
+}
+
+/* (SP4) add_spot() while the player watches. The plot's people are put where it wants them at once, unless a side
+ * mission had them (NSF_LENT). They and everybody else who is here already stay where they are as long as the step to
+ * their spot would be seen, and somebody new with an offer (NPCF_LATER) comes when nobody looks at the spot. */
+static void claim_spot(const StoryNpcSpot *s)
+{
+    int k = ownpc_find(s->id);
+    OwNpc *n = k >= 0 ? &ow_npcs[k] : NULL;
+    if (n && !n->flags && spot_open(s)) {
+        const int plot = s->flags & NPCF_PLOT, lent = n->sflags & NSF_LENT;
+        int there = n->x == (int32_t)s->x * OW_CELL + OW_CELL / 2 && n->y == (int32_t)s->y * OW_CELL + OW_CELL / 2;
+        if (!there && !(plot && verb_needs(s->id))) {
+            there = (plot && !lent) || (!ow_sees(n->x, n->y) && !spot_seen(s)) || !wait_for_spot(s);
+            if (there) go_to_spot(n, s);
+            else if ((s->flags & NPCF_LATER) && n->nest != WAS_CAST) return;     /* a passer-by asks nothing until then */
+        }
+        if (there || !plot) n->sflags &= (uint8_t)~NSF_LENT;
+        take_part(n, s);
+        return;
+    }
+    if (!n && (s->flags & NPCF_LATER) && spot_seen(s) && wait_for_spot(s)) return;
+    add_spot(s);
 }
 
 /* An ambient citizen for wander spot k. */
@@ -209,37 +297,58 @@ static int pick_citizen(int k, int district)
     return -1;
 }
 
-void ownpc_spawn_all(void)
+static int nests_stand(void) { return ow.map == MAPID_HAHALAND_INVADED && story_beat() == BEAT_C3_NESTS; }
+
+/* Three demons on each nest that still stands (chapter 3). */
+static void add_nests(void)
 {
-    StoryNpcSpot sp[32];
-    const DoomoMapDef *d = doomo_map.def;
-    int i, n, k = 0, b = story_beat();
-    ow_npc_count = 0;
-    ownpc_acts_reset();                                   /* S1: indices change */
-    rng_seed(&nrng, (uint32_t)ow.map * 31u + doomo_town.day);
-    if (!ow.visit) {
-        n = script_cast(ow.map, sp, 24);
-        for (i = 0; i < n; i++) add_spot(&sp[i]);
-        /* The stalls have closed. Nobody joins the Empty Parade; side-quest
-         * givers and ambient wanderers return in postgame/free visits. */
-        if (ow.map == MAPID_PARK_UNITED && ch34_empty_parade()) return;
-        n = side_cast(ow.map, sp, 24);
-        for (i = 0; i < n; i++) add_spot(&sp[i]);
-        if (ow.map == MAPID_HAHALAND_INVADED && b == BEAT_C3_NESTS) {
-            int nest;
-            for (nest = 0; nest < STORY_NESTS; nest++) {
-                if (!nest_at[nest].ok || story_flag(SF_NEST0 + nest)) continue;
-                for (i = 0; i < 3; i++) {
-                    static const int8_t ox[3] = { 0, -1, 1 }, oy[3] = { 0, 1, 1 };
-                    int cx = nest_at[nest].x + ox[i], cy = nest_at[nest].y + oy[i];
-                    OwNpc *m;
-                    if (map_cell_safe(&doomo_map, cx, cy)->wall) { cx = nest_at[nest].x; cy = nest_at[nest].y; }
-                    m = new_npc(nest_look[nest][i], NK_DEMON, cx, cy, NPCF_FIXED | NPCF_DEMON);
-                    if (m) m->nest = (uint8_t)nest;
-                }
-            }
+    int nest, i;
+    for (nest = 0; nest < STORY_NESTS; nest++) {
+        if (!nest_at[nest].ok || story_flag(SF_NEST0 + nest)) continue;
+        for (i = 0; i < ow_npc_count; i++) if (ow_npcs[i].kind == NK_DEMON && ow_npcs[i].nest == nest) break;
+        if (i < ow_npc_count) continue;               /* they sit there already */
+        for (i = 0; i < 3; i++) {
+            static const int8_t ox[3] = { 0, -1, 1 }, oy[3] = { 0, 1, 1 };
+            int cx = nest_at[nest].x + ox[i], cy = nest_at[nest].y + oy[i];
+            OwNpc *m;
+            if (map_cell_safe(&doomo_map, cx, cy)->wall) { cx = nest_at[nest].x; cy = nest_at[nest].y; }
+            m = new_npc(nest_look[nest][i], NK_DEMON, cx, cy, NPCF_FIXED | NPCF_DEMON);
+            if (m) m->nest = (uint8_t)nest;
         }
     }
+}
+
+/* The story's people and demons and the side quests' people on this map, in this order (OW_NPC_MAX can be full);
+ * watched: into a town that is already there. */
+static int cast_people(int watched)
+{
+    StoryNpcSpot sp[32];
+    int i, n;
+    n = script_cast(ow.map, sp, 24);
+    for (i = 0; i < n; i++) {
+        sp[i].flags |= NPCF_PLOT;
+        if (watched) claim_spot(&sp[i]); else add_spot(&sp[i]);
+    }
+    /* The stalls have closed. Nobody joins the Empty Parade; side-quest
+     * givers and ambient wanderers return in postgame/free visits. */
+    if (ow.map == MAPID_PARK_UNITED && ch34_empty_parade()) return 0;
+    if (nests_stand()) add_nests();
+    n = side_cast(ow.map, sp, 24);
+    for (i = 0; i < n; i++) if (watched) claim_spot(&sp[i]); else add_spot(&sp[i]);
+    return 1;
+}
+
+void ownpc_spawn_all(void)
+{
+    const DoomoMapDef *d = doomo_map.def;
+    int i, k = 0, b = story_beat();
+    ow_npc_count = 0;
+    cast.n = 0;
+    cast.map = ow.map;
+    way.who = 0;
+    ownpc_acts_reset();                                   /* S1: indices change */
+    rng_seed(&nrng, (uint32_t)ow.map * 31u + doomo_town.day);
+    if (!ow.visit && !cast_people(0)) return;
     /* ambient citizens on the wander spots */
     if (d && d->things) {
         for (i = 0; i < d->thing_count && ow_npc_count < OW_NPC_MAX; i++) {
@@ -255,6 +364,190 @@ void ownpc_spawn_all(void)
         }
     }
 }
+
+/* (SP4) The cast changed before the player's eyes: a mission was taken or done, the plot took its next step. It used
+ * to start over from the spawn spots, so people in view vanished, popped up or jumped home. Now only the plot's own
+ * people come and go at once. Whoever else has no part any more goes on as a passer-by while they are in view, the
+ * passers-by just walk on, and a step that would be seen waits until nobody looks. */
+void ownpc_recast(void)
+{
+    int i, k, all, near_id = -1, vx, vy;
+    int friend_id = story_verb_active() == VERB_ESCORT ? story_verb_who(&vx, &vy) : -1;    /* they stay at your side */
+    if (!ow_npc_count || cast.map != ow.map || ow.visit) { ownpc_spawn_all(); return; }
+    ownpc_acts_reset();
+    cast.n = 0;
+    if (ow.near_npc >= 0 && ow.near_npc < ow_npc_count && ow_npcs[ow.near_npc].kind == NK_RESIDENT)
+        near_id = ow_npcs[ow.near_npc].id;
+    for (i = 0; i < ow_npc_count; i++) {
+        OwNpc *n = &ow_npcs[i];
+        if (n->kind == NK_DEMON) continue;
+        n->nest = (n->sflags & NSF_LENT) ? WAS_CAST : (n->flags & NPCF_PLOT) ? WAS_PLOT : n->flags ? WAS_CAST : WAS_PASSER_BY;
+        n->flags = n->id == friend_id ? NPCF_FIXED : 0;
+        n->sflags &= NSF_TOOK | NSF_LENT;
+        n->hop = 0;
+        n->emote_t = 0;
+    }
+    all = cast_people(1);
+    for (i = k = 0; i < ow_npc_count; i++) {
+        OwNpc *n = &ow_npcs[i];
+        int stay;
+        if (n->kind == NK_DEMON) stay = nests_stand() && !story_flag(SF_NEST0 + n->nest);
+        else if (n->flags) stay = 1;
+        else {
+            const DoomoResident *r = town_res(n->id);
+            stay = all && r && n->nest != WAS_PLOT && (n->nest == WAS_PASSER_BY || ow_sees(n->x, n->y)) &&
+                   (r->status == RES_ALIVE || r->status == RES_POSSESSED || r->status == RES_GHOST);
+        }
+        if (!stay) continue;
+        if (n->kind == NK_RESIDENT) n->nest = 0;
+        if (!n->flags) n->sflags &= (uint8_t)~NSF_LENT;
+        if (k != i) ow_npcs[k] = *n;
+        k++;
+    }
+    ow_npc_count = k;
+    ow.near_npc = (int16_t)(near_id >= 0 ? ownpc_find(near_id) : -1);
+}
+
+static const int8_t way_dx[4] = { 0, -1, 1, 0 }, way_dy[4] = { 1, 0, 0, -1 };
+
+/* The next step of whoever is on foot. In your way they wait until you let them pass. */
+static void way_tick(void)
+{
+    int k = ownpc_find(way.who - 1), last = way.at == way.n;
+    OwNpc *n = k >= 0 ? &ow_npcs[k] : NULL;
+    if (n && (n->state != NS_IDLE || (n->sflags & (NSF_SCRIPTED | NSF_CLOCK)))) return;
+    if (!n || last) {                                      /* there, or one step short of it because you stand there */
+        const DoomoResident *r = town_res(way.who - 1);
+        if (n && r) n->speed = (uint8_t)(12 + RES_PERSONA(r, PERS_MOVEMENT) * 2);
+        way.who = 0;
+        return;
+    }
+    if (n->x / OW_CELL == way.x && n->y / OW_CELL == way.y) {
+        int d = way.step[way.at >> 2] >> ((way.at & 3) * 2) & 3;
+        way.at++;
+        way.x = (uint8_t)(way.x + way_dx[d]);
+        way.y = (uint8_t)(way.y + way_dy[d]);
+    }
+    n->tx = (int32_t)way.x * OW_CELL + OW_CELL / 2;
+    n->ty = (int32_t)way.y * OW_CELL + OW_CELL / 2;
+    n->state = NS_WALK;
+}
+
+/* (SP4) Every half second: whoever waits goes to their spot if nobody can see it. Not in the middle of a scene. */
+void ownpc_cast_tick(void)
+{
+    int i;
+    if (way.who && ow_scratch_mine()) way_tick();
+    if (!cast.n || (ow.t & 31) || !ow_scratch_mine() || story_talking() || beat_running()) return;
+    for (i = cast.n - 1; i >= 0; i--) {
+        StoryNpcSpot s = cast.wait[i];
+        int k = ownpc_find(s.id);
+        OwNpc *n = k >= 0 ? &ow_npcs[k] : NULL;
+        if (spot_seen(&s) || (n && (ow_sees(n->x, n->y) || (n->sflags & NSF_SCRIPTED)))) continue;
+        cast.wait[i] = cast.wait[--cast.n];
+        if (!n) add_spot(&s);
+        else if (!(n->flags & NPCF_PLOT) || (n->sflags & NSF_LENT)) {
+            go_to_spot(n, &s);
+            take_part(n, &s);
+            if (!verb_needs(s.id)) n->sflags &= (uint8_t)~NSF_LENT;       /* back in the plot */
+        }
+    }
+}
+
+/* (SP4) A side mission takes somebody along or needs them elsewhere. Whom the plot had placed is only lent: afterwards
+ * they stay as long as you see them, then they go back to their spot. */
+void ownpc_lend(int id)
+{
+    int k = ownpc_find(id);
+    if (k >= 0 && (ow_npcs[k].flags & NPCF_PLOT)) ow_npcs[k].sflags |= NSF_LENT;
+}
+
+/* (SP4) They are here already, but a verb needs them at (cx, cy): they go there when nobody looks. */
+void ownpc_send(int id, int cx, int cy)
+{
+    int k = ownpc_find(id);
+    OwNpc *n = k >= 0 ? &ow_npcs[k] : NULL;
+    StoryNpcSpot s;
+    if (!n || way.who == id + 1) return;
+    ownpc_lend(id);
+    s.id = (int16_t)id;
+    s.x = (uint8_t)cx;
+    s.y = (uint8_t)cy;
+    s.dir = n->dir;
+    s.flags = n->flags;                                    /* what they ask or say stays the same */
+    if ((ow_sees(n->x, n->y) || spot_seen(&s)) && wait_for_spot(&s)) return;
+    go_to_spot(n, &s);
+    take_part(n, &s);
+}
+
+/* Nobody sees a body in this cell. ow_sees() is generous on the GBA, whose picture ends 7.5 cells to the side. */
+static int off_screen(int cx, int cy)
+{
+    const int32_t x = (int32_t)cx * OW_CELL + OW_CELL / 2, y = (int32_t)cy * OW_CELL + OW_CELL / 2;
+#ifdef DOOMO_PLATFORM_GBA
+    const int32_t dx = x - ow.camx, dy = y - ow.camy;
+    return dx < -560 * OWQ || dx > 560 * OWQ || dy < -400 * OWQ || dy > 500 * OWQ;
+#else
+    return !ow_sees(x, y);
+#endif
+}
+
+/* (SP4) You stand at (cx, cy) already and they are not there: they come the shortest way, from where they are if you
+ * see them, else from where the picture ends. One search from (cx, cy) outwards, at the moment they set out. */
+int ownpc_come(int id, int cx, int cy)
+{
+    enum { R = 16, W = 2 * R, GOAL = R * W + R, QN = 128 };
+    uint8_t from[W * W];                                   /* 0 not looked at, 1..4 the step back towards GOAL + 1, 5 GOAL, 6 a prop */
+    uint16_t q[QN];
+    int k = ownpc_find(id), head = 0, tail = 0, at = -1, nx, ny, i, d;
+    OwNpc *n = k >= 0 ? &ow_npcs[k] : NULL;
+    if (!n) return 0;
+    if (way.who == id + 1) return 1;                       /* on their way */
+    nx = (int)(n->x / OW_CELL);
+    ny = (int)(n->y / OW_CELL);
+    memset(from, 0, sizeof(from));
+    for (i = 0; i < ow_prop_count; i++) {
+        const int x = ow_props[i].x / DOOMO_CELL_UNITS - cx + R, y = ow_props[i].y / DOOMO_CELL_UNITS - cy + R;
+        if (x >= 0 && y >= 0 && x < W && y < W) from[y * W + x] = 6;
+    }
+    from[GOAL] = 5;
+    q[tail++] = GOAL;
+    while (head != tail) {
+        const int c = q[head], x = cx - R + c % W, y = cy - R + c / W, fh = ow_floor_h(x, y);
+        head = (head + 1) % QN;
+        if (c != GOAL && ((x == nx && y == ny) || off_screen(x, y))) { at = c; break; }
+        for (d = 0; d < 4; d++) {
+            const int wx = c % W + way_dx[d], wy = c / W + way_dy[d], u = wy * W + wx, next = (tail + 1) % QN;
+            if (wx < 0 || wy < 0 || wx >= W || wy >= W || from[u] || next == head ||
+                !ow_walkable_cell(cx - R + wx, cy - R + wy, fh)) continue;
+            from[u] = (uint8_t)(1 + 3 - d);
+            q[tail] = (uint16_t)u;
+            tail = next;
+        }
+    }
+    if (at < 0) return 0;
+    memset(&way, 0, sizeof(way));
+    way.x = (uint8_t)(cx - R + at % W);
+    way.y = (uint8_t)(cy - R + at / W);
+    for (i = at; i != GOAL; i += way_dy[d] * W + way_dx[d]) {
+        if (way.n == WAY_STEPS) return 0;
+        d = from[i] - 1;
+        way.step[way.n >> 2] |= (uint8_t)(d << ((way.n & 3) * 2));
+        way.n++;
+    }
+    ownpc_lend(id);
+    for (i = cast.n - 1; i >= 0; i--) if (cast.wait[i].id == id) cast.wait[i] = cast.wait[--cast.n];
+    if (way.x != nx || way.y != ny) {
+        n->x = (int32_t)way.x * OW_CELL + OW_CELL / 2;
+        n->y = (int32_t)way.y * OW_CELL + OW_CELL / 2;
+    }
+    n->state = NS_IDLE;
+    n->speed = WAY_SPEED;
+    way.who = (uint16_t)(id + 1);
+    return 1;
+}
+
+int ownpc_cast_waiting(void) { return cast.n; }
 
 /* Keep the two bodies readable at greeting distance (Talk reaches 46 units).
  * Existing saves and scripted moves can start closer, so allow steps apart. */
@@ -562,6 +855,7 @@ static void emote_pop(OwNpc *n, int emo, int delay)
 int ownpc_cast(int id, int spot, int flags)
 {
     int k = ownpc_find(id), cx = spot & 0xFF, cy = (spot >> 8) & 0xFF;
+    uint8_t fl = (uint8_t)((flags & 0x1F) | ((flags & OWC_GUEST) ? 0 : NPCF_PLOT));
     StoryNpcSpot sp;
     if (!ow_scratch_mine()) return -1;
     if (flags & OWC_REMOVE) {
@@ -578,12 +872,13 @@ int ownpc_cast(int id, int spot, int flags)
     }
     if (k >= 0) {
         OwNpc *n = &ow_npcs[k];
+        if (flags & OWC_GUEST) ownpc_lend(id);
         n->x = n->hx = n->tx = (int32_t)cx * OW_CELL + OW_CELL / 2;
         n->y = n->hy = n->ty = (int32_t)cy * OW_CELL + OW_CELL / 2;
-        n->flags = (uint8_t)(flags & 0x1F);
+        n->flags = fl;
         return k;
     }
-    sp.id = (int16_t)id; sp.x = (uint8_t)cx; sp.y = (uint8_t)cy; sp.dir = 0; sp.flags = (uint8_t)(flags & 0x1F);
+    sp.id = (int16_t)id; sp.x = (uint8_t)cx; sp.y = (uint8_t)cy; sp.dir = 0; sp.flags = fl;
     add_spot(&sp);
     return ownpc_find(id);
 }

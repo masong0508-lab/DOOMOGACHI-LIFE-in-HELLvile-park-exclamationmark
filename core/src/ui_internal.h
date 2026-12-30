@@ -97,6 +97,7 @@ typedef struct UiDialogDebug {
     int deadpan, punch;
     uint32_t pill_draws;       /* frames the name pill was drawn         */
     int flags, expr;           /* DL_*, EXPR_*                           */
+    int nopts, sel;            /* a question: its answers, the one marked */
 } UiDialogDebug;
 void ui_dialog_debug(UiDialogDebug *o);
 

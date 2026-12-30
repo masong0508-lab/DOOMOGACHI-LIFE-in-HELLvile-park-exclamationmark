@@ -23,7 +23,7 @@ end
 
 script s117_again
   say nar "(Farmer Bram is in the field / by the flower beds, talking / to a carrot.)"
-  verb deliver 120 cell=43,48 then=s117_bram
+  verb deliver 120 cell=44,47 then=s117_bram
 end
 
 script s117_bram
@@ -312,7 +312,7 @@ end
 # S121 "Return to Sender" - Lilypad Lou (97) - Ch1-2 - find, deliver
 # =============================================================================
 @pack quests kind=side
-@mission S121 giver=97 side=hill ch=1-2 after=BEAT_EP1_3 at=20,20 verbs=find,deliver chain=F step=1 later=6m reward=30 offer=s121_offer active=s121_again title="Return to Sender" hint="Take Lou the junk mail 'from The Other Side' (your mailbox)."
+@mission S121 giver=97 side=hill ch=1-2 thread=1 after=BEAT_EP1_3 at=20,20 verbs=find,deliver chain=F step=1 later=6m reward=30 offer=s121_offer active=s121_again title="Return to Sender" hint="Take Lou the junk mail 'from The Other Side' (your mailbox)."
 @pack sa_fuzz kind=side
 
 script s121_offer

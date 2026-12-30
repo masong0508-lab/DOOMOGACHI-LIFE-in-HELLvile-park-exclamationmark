@@ -384,7 +384,8 @@ TEST(story_side_quests_play)
     CHECK_EQ(story_side_state(q), SIDE_DONE);
     CHECK_EQ(inv_count(ITEM_MILK), 0);
     CHECK((int)doomo_town.money > money);
-    /* deliver: Mail Mix-Up */
+    /* deliver: Mail Mix-Up (Lou's thread mission, S121, would go first: test_side_thread.c) */
+    story_side2_set_state(21, 3);
     q = find_quest("Mail Mix-Up");
     talk(story_side_giver(q));
     CHECK_EQ(story_side_state(q), SIDE_ACTIVE);

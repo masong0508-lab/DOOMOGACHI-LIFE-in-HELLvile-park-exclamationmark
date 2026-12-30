@@ -55,7 +55,7 @@ static int reachable(int x, int y) { return x >= 0 && y >= 0 && x < 64 && y < 64
 
 TEST(side_a_rows_are_live_and_their_givers_reachable)
 {
-    int m, live = 0, chains[26] = { 0 }, steps[26] = { 0 };
+    int m, n, live = 0, chains[26] = { 0 }, steps[26] = { 0 };
     char why[96];
     town_new(TOWN_STORY, 11, TOWN_POP_PREMADE);
     for (m = 100; m < 100 + STORY_SIDE2_ROWS; m++) {
@@ -63,8 +63,8 @@ TEST(side_a_rows_are_live_and_their_givers_reachable)
         int x, y, map;
         if (!batch_a(m)) continue;
         doomo_snprintf(why, sizeof(why), "S%d", m);
-        CHECK_MSG(r->kind == 1, "%s is not live", why);
-        if (r->kind != 1) continue;
+        CHECK_MSG(r->kind != SIDEROW_NONE, "%s is not live", why);
+        if (r->kind == SIDEROW_NONE) continue;
         live++;
         CHECK_EQ(r->sid, m - 100);
         CHECK_MSG(r->offer != 0xFFFFu && r->active != 0xFFFFu, "%s: offer / active scripts", why);
@@ -90,11 +90,9 @@ TEST(side_a_rows_are_live_and_their_givers_reachable)
         CHECK_MSG(chains[m] == steps[m], "chain %c: %d parts, last step %d", 'A' + m, chains[m], steps[m]);
     /* Ch3: the Hillvile givers shelter round the church on the invaded map */
     flood(MAPID_HAHALAND_INVADED, 52, 39);
-    for (m = 0; m < 12; m++) {
-        static const uint8_t ring[12][2] = { { 12, 27 }, { 14, 28 }, { 16, 27 }, { 13, 29 }, { 18, 28 }, { 15, 29 },
-                                             { 11, 27 }, { 17, 29 }, { 20, 27 }, { 19, 29 }, { 2, 27 }, { 21, 28 } };
-        CHECK_MSG(reachable(ring[m][0], ring[m][1]) || reachable(ring[m][0], ring[m][1] + 1),
-                  "church ring cell (%d,%d)", ring[m][0], ring[m][1]);
+    {
+        const uint8_t (*ring)[2] = story_church_ring(&n);
+        for (m = 0; m < n; m++) CHECK_MSG(reachable(ring[m][0], ring[m][1]), "church ring cell (%d,%d)", ring[m][0], ring[m][1]);
     }
 }
 

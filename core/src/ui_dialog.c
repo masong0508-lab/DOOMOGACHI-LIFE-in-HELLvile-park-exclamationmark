@@ -960,6 +960,8 @@ void ui_dialog_debug(UiDialogDebug *o)
     o->pill_draws = d_pill_draws;
     o->flags = dq[0].flags;
     o->expr = dq[0].expr;
+    o->nopts = dq[0].kind == DK_CHOICE ? dq[0].nopts : 0;
+    o->sel = d_sel;
 }
 #endif
 

@@ -116,6 +116,7 @@ int  ch34_cast(int map, struct StoryNpcSpot *out, int max);
 int  ch34_empty_parade(void);            /* empty road at the finale, not free roam */
 void ch34_debug_setup(int beat);
 void ch34_debug_episode(int beat);       /* after a jump to a new episode id */
+void ch34_session_reset(void);           /* another game: nothing of the last one goes on */
 int  ch34_debug_step(void);
 int  ch34_owns_cb(int cb);                /* CB_C34_FIRST .. CB_C34            */
 void ch34_callback(int cb, int arg);

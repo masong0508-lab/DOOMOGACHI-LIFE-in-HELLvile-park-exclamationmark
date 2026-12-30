@@ -122,8 +122,8 @@ TEST(side_b_rows_are_live_and_their_givers_reachable)
         int x, y, map;
         if (!batch_b(m)) continue;
         doomo_snprintf(why, sizeof(why), "S%d", m);
-        CHECK_MSG(r->kind == 1, "%s is not live", why);
-        if (r->kind != 1) continue;
+        CHECK_MSG(r->kind != SIDEROW_NONE, "%s is not live", why);
+        if (r->kind == SIDEROW_NONE) continue;
         live++;
         CHECK_EQ(r->sid, m - 100);
         if (r->chain >= 'A' && r->chain <= 'Z') {

@@ -47,17 +47,26 @@ static int nlist;
 #define nitems nlist
 #define ntrophies nlist
 
-/* the side rows by state class: 0 under way, 1 on offer, 2 done */
+/* SP4: a mission of the thread (the town's mystery): first in its class, and purple */
+static int is_thread(int e)
+{
+    return !TQ_IS(e) && e >= SIDE2_ROW && doomo_side_rows[e - SIDE2_ROW].kind == SIDEROW_THREAD;
+}
+
+/* the side rows by state class: 0 / 1 under way, 2 / 3 on offer, 4 / 5 done; the even ones are the thread's */
+enum { SIDE_CLASSES = 6 };
 static int side_class(int e)
 {
-    int st;
-    if (TQ_IS(e)) return 0;
+    int st, c;
+    if (TQ_IS(e)) return 1;
     if (e >= SIDE2_ROW) {
         st = story_side2_state(e - SIDE2_ROW);
-        return st == 2 ? 0 : st == 3 ? 2 : 1;
+        c = st == 2 ? 0 : st == 3 ? 4 : 2;
+    } else {
+        st = story_side_state(e);
+        c = (st == SIDE_ACTIVE || st == SIDE_READY) ? 0 : st == SIDE_DONE ? 4 : 2;
     }
-    st = story_side_state(e);
-    return (st == SIDE_ACTIVE || st == SIDE_READY) ? 0 : st == SIDE_DONE ? 2 : 1;
+    return c + !is_thread(e);
 }
 
 static void collect(void)
@@ -66,14 +75,19 @@ static void collect(void)
     nlist = 0;
     if (tab == QT_SIDE) {
         uint8_t all[LIST_MAX];
+        SideAskers ask;                        /* SP4: on offer is what somebody in town asks now */
         int n = 0, nreq = TQ_LOG ? talk_quest_log_count() : 0;
         if (nreq > TALK_QUEST_LOG_MAX) nreq = TALK_QUEST_LOG_MAX;
         for (q = 0; q < nreq; q++) list[nlist++] = (uint8_t)(TQ_ROW + q);        /* under way, newest talk first */
-        for (q = 0; q < story_side_count() && q < STORY_SIDE_MAX; q++)
-            if (story_side_state(q) != SIDE_LOCKED) all[n++] = (uint8_t)q;
+        side_askers(&ask);
+        for (q = 0; q < story_side_count() && q < STORY_SIDE_MAX; q++) {
+            int st = story_side_state(q);
+            if (st != SIDE_LOCKED && (st != SIDE_OFFERED || side_asks(&ask, story_side_giver(q)))) all[n++] = (uint8_t)q;
+        }
         for (q = 0; q < STORY_SIDE2_ROWS && n < LIST_MAX - (TQ_LOG ? TALK_QUEST_LOG_MAX : 0); q++)
-            if (story_side2_visible(q)) all[n++] = (uint8_t)(SIDE2_ROW + q);
-        for (c = 0; c < 3; c++)
+            if (story_side2_visible(q) && (story_side2_state(q) >= 2 || side_asks(&ask, doomo_side_rows[q].giver)))
+                all[n++] = (uint8_t)(SIDE2_ROW + q);
+        for (c = 0; c < SIDE_CLASSES; c++)
             for (i = 0; i < n; i++) if (side_class(all[i]) == c && (!TQ_LOG || nlist < LIST_MAX)) list[nlist++] = all[i];
     } else if (tab == QT_ITEMS) {
         for (i = 1; i < ITEM_COUNT; i++) if (inv_count(i) > 0) item_ids[nitems++] = (uint8_t)i;
@@ -81,6 +95,9 @@ static void collect(void)
         ntrophies = story_trophies(doomo_side_rows, story_stry()->side2, trophy_ids, STORY_SIDE2_ROWS);
     }
 }
+
+/* tests: the open tab's rows (Side: an errand 0..48, or SIDE2_ROW + an S100..S217 row) */
+int story_questlog_rows(const uint8_t **rows) { *rows = list; return nlist; }
 
 static void ql_enter(int arg)
 {
@@ -296,7 +313,7 @@ static void draw_side(int x, int y, int w, int h, int style)
     int vis = plat_screen_h() >= 200 ? 9 : 5, i, list_h;
     char buf[64];
     if (!nside) {
-        ui_text_wrap(x, y + 10, w, "No side quests yet. Look for citizens with a pink ? bubble over their heads!", st->text, 1);
+        ui_text_wrap(x, y + 10, w, "No side quests yet. Look for a ? over somebody's head. A purple ? is part of the mystery!", st->text, 1);
         return;
     }
     list_h = vis * 11;
@@ -307,7 +324,8 @@ static void draw_side(int x, int y, int w, int h, int style)
             ui_round_rect(x - 2, yy - 1, w, 10, 3, st->accent);
             ui_cursor(x - 6, yy + 3);
         }
-        plat_text(x, yy, icon, s == SIDE_DONE ? PAL_UI_MINT_D : s == SIDE_READY ? PAL_UI_RED : PAL_UI_GOLD);
+        plat_text(x, yy, icon, s == SIDE_DONE ? PAL_UI_MINT_D : s == SIDE_READY ? PAL_UI_RED :
+                  is_thread(q) ? OWFX_THREAD_COL : PAL_UI_GOLD);
         if (TQ_IS(q)) {
             TalkQuestRow r;
             doomo_snprintf(buf, sizeof(buf), "%s", talk_quest_log_row(q - TQ_ROW, &r) ? r.goal : "?");
@@ -327,13 +345,13 @@ static void draw_side(int x, int y, int w, int h, int style)
         if (TQ_IS(q) && !tq) return;
         g = tq ? tr.giver : q >= SIDE2_ROW ? (int)doomo_side_rows[q - SIDE2_ROW].giver : story_side_giver(q);
         gr = town_res(g);
-        kind = tq ? "Request" : q >= SIDE2_ROW ? side2_kind_name(q - SIDE2_ROW) : story_side_kind_name(story_side_kind(q));
+        kind = tq ? "Request" : is_thread(q) ? "Mystery" : q >= SIDE2_ROW ? side2_kind_name(q - SIDE2_ROW) : story_side_kind_name(story_side_kind(q));
         if (tq) doomo_snprintf(tq_hint, sizeof(tq_hint), "Reward H$%d. %d day%s left.", tr.reward, tr.days, tr.days == 1 ? "" : "s");
         plat_rect(x, dy - 2, w - 4, 1, st->outline);
         ui_portrait(x, dy + 1, g, 1, s == SIDE_DONE ? EXPR_HAPPY : EXPR_NEUTRAL);
         doomo_snprintf(buf, sizeof(buf), "%s (%s)", gr ? gr->name : "?", kind);
-        ui_text(x + PORTRAIT_W + 4, dy + 2, buf, head_color(st));
-        ui_text_wrap(x + PORTRAIT_W + 4, dy + 12, w - PORTRAIT_W - 8,
+        ui_text(x + PORTRAIT_W + 9, dy + 2, buf, head_color(st));        /* the frame is 6 px wider than the picture */
+        ui_text_wrap(x + PORTRAIT_W + 9, dy + 12, w - PORTRAIT_W - 11,
                      s == SIDE_DONE ? "All done! Thank you!" : s == SIDE_READY ? "Done! Go back and tell them." :
                      tq ? tq_hint : q >= SIDE2_ROW ? story_side2_hint(q - SIDE2_ROW) : story_side_hint(q), st->text, 1);
         (void)h;
@@ -372,8 +390,9 @@ static void draw_map(int x, int y, int w, int h, int style)
     int mx = x + (w - mw) / 2, my = y + 2;
     const char *t = map_title(story_map());
     char goal[48], buf[64];
+    int threads;
     if (mh > h - 32) { s = 1; mw = doomo_map.w; mh = doomo_map.h; mx = x + (w - mw) / 2; }
-    owfx_minimap(mx, my, s, story_map());
+    threads = owfx_minimap(mx, my, s, story_map());
     ui_text_center(x + w / 2, my + mh + 4, t && t[0] ? t : "", head_color(st));
     /* (clarity C7) the goal by name, and where SELECT shows this map while walking */
     if (story_goal_place(goal, (int)sizeof(goal))[0]) {
@@ -388,6 +407,10 @@ static void draw_map(int x, int y, int w, int h, int style)
         ui_text(x + 9, y + 4, "goal", st->text);
         owfx_you_marker(x + 3, y + 17, 1, doomo_frame_count());
         ui_text(x + 9, y + 14, "you", st->text);
+        if (threads) {                                      /* SP4: somebody here has a piece of the mystery */
+            owfx_thread_dot(x + 3, y + 27, 1);
+            ui_text(x + 9, y + 24, "mystery", st->text);
+        }
     }
 }
 

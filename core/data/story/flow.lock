@@ -783,8 +783,8 @@ mission S103 = active=s103_again after=BEAT_EP2_6 at=53,10 ch=2-2 chain=B giver=
 mission S104 = active=s104_again after=BEAT_EP3_1 at=53,10 ch=3-3 chain=B giver=13 hint=T id=S104 later=6m offer=s104_offer reward=60 side=hill step=2 title=T verbs=find,combat,deliver
 mission S105 = active=s105_again after=BEAT_EP4_3 at=31,9 ch=4-5 chain=B giver=595 hint=T id=S105 later=5m offer=s105_offer reward=100 side=hell step=3 title=T verbs=fetch,weld,timing
 mission S106 = active=s106_again after=BEAT_EP4_6 at=35,11 ch=4-5 chain=B giver=597 hint=T id=S106 later=7m offer=s106_offer reward=50 side=hell step=6 title=T verbs=escort,weld,housing
-mission S107 = active=s107_again after=BEAT_EP1_4 at=29,8 ch=1-2 chain=C giver=0 hint=T id=S107 later=5m offer=s107_offer reward=20 side=hill step=2 title=T verbs=find
-mission S108 = active=s108_again after=BEAT_EP2_1 at=29,8 ch=2-2 chain=C giver=0 hint=T id=S108 later=5m offer=s108_offer reward=40 side=hill step=3 title=T verbs=fetch,deliver
+mission S107 = active=s107_again after=BEAT_EP1_4 at=29,8 ch=1-2 chain=C giver=0 hint=T id=S107 later=5m offer=s107_offer reward=20 side=hill step=2 thread=1 title=T verbs=find
+mission S108 = active=s108_again after=BEAT_EP2_1 at=29,8 ch=2-2 chain=C giver=0 hint=T id=S108 later=5m offer=s108_offer reward=40 side=hill step=3 thread=1 title=T verbs=fetch,deliver
 mission S109 = active=s109_again after=BEAT_EP4_6 at=29,8 ch=4-5 chain=C giver=0 hint=T id=S109 later=8m offer=s109_offer reward=150 side=hill step=6 title=T verbs=cooking,deliver
 mission S110 = active=s110_again after=BEAT_EP1_4 at=25,17 ch=1-2 chain=D giver=1 hint=T id=S110 later=5m offer=s110_offer reward=30 side=hill step=2 title=T verbs=cooking
 mission S111 = active=s111_again after=BEAT_EP2_1 at=25,17 ch=2-2 chain=D giver=1 hint=T id=S111 later=5m offer=s111_offer reward=40 side=hill step=3 title=T verbs=find
@@ -797,30 +797,30 @@ mission S117 = active=s117_again after=BEAT_EP2_4 at=7,28 ch=2-2 chain=E giver=7
 mission S118 = active=s118_again after=BEAT_EP3_1 at=7,28 ch=3-3 chain=E giver=77 hint=T id=S118 later=6m offer=s118_offer reward=50 side=hill step=2 title=T verbs=find,exorcism,timing
 mission S119 = active=s119_again after=BEAT_EP4_2 at=24,36 ch=4-5 chain=E giver=542 hint=T id=S119 later=6m offer=s119_offer reward=100 side=hell step=4 title=T verbs=deliver,timing
 mission S120 = active=s120_again at=7,28 ch=5-5 chain=E giver=77 hint=T id=S120 later=6m offer=s120_offer reward=150 side=hill step=5 title=T trophy=T verbs=exorcism
-mission S121 = active=s121_again after=BEAT_EP1_3 at=20,20 ch=1-2 chain=F giver=97 hint=T id=S121 later=6m offer=s121_offer reward=30 side=hill step=1 title=T verbs=find,deliver
+mission S121 = active=s121_again after=BEAT_EP1_3 at=20,20 ch=1-2 chain=F giver=97 hint=T id=S121 later=6m offer=s121_offer reward=30 side=hill step=1 thread=1 title=T verbs=find,deliver
 mission S122 = active=s122_again after=BEAT_EP3_1 at=20,20 ch=3-3 chain=F giver=97 hint=T id=S122 later=6m offer=s122_offer reward=60 side=hill step=2 title=T verbs=combat,deliver
 mission S123 = active=s123_again after=BEAT_EP4_2 at=22,14 ch=4-5 chain=F giver=528 hint=T id=S123 later=7m offer=s123_offer reward=100 side=hell step=3 title=T trophy=T verbs=escort,deliver
 mission S124 = active=s124_again after=BEAT_EP1_4 at=40,47 ch=1-2 chain=G giver=88 hint=T id=S124 later=5m offer=s124_offer reward=20 side=hill step=1 title=T verbs=find,pet
 mission S125 = active=s125_again after=BEAT_EP3_5 at=40,47 ch=3-3 chain=G giver=88 hint=T id=S125 later=5m offer=s125_offer reward=50 side=hill step=2 title=T verbs=fetch,find
 mission S126 = active=s126_again at=41,35 ch=4-5 chain=G giver=525 hint=T id=S126 later=8m offer=s126_offer reward=100 side=hell step=3 title=T trophy=T verbs=fetch,housing
-mission S127 = active=s127_again after=BEAT_EP1_4 at=27,43 ch=1-2 chain=H giver=2 hint=T id=S127 later=5m offer=s127_offer reward=30 side=hill step=1 title=T verbs=find
+mission S127 = active=s127_again after=BEAT_EP1_4 at=27,43 ch=1-2 chain=H giver=2 hint=T id=S127 later=5m offer=s127_offer reward=30 side=hill step=1 thread=1 title=T verbs=find
 mission S128 = active=s128_again after=BEAT_EP3_1 at=21,26 ch=3-3 chain=H giver=41 hint=T id=S128 later=6m offer=s128_offer reward=60 side=hill step=3 title=T verbs=fetch,housing
 mission S129 = active=s129_again after=BEAT_EP4_2 at=44,19 ch=4-5 chain=H giver=513 hint=T id=S129 later=6m offer=s129_offer reward=120 side=hell step=4 title=T verbs=fetch,timing
 mission S130 = active=s130_again after=BEAT_EP1_3 at=21,42 ch=1-2 chain=I giver=81 hint=T id=S130 later=6m offer=s130_offer reward=20 side=hill step=1 title=T verbs=fetch,minigame
 mission S131 = active=s131_again after=BEAT_EP2_5 at=17,23 ch=2-3 chain=I giver=111 hint=T id=S131 later=6m offer=s131_offer reward=50 side=hill step=2 title=T verbs=find,photo,pet
 mission S132 = active=s132_again after=BEAT_EP4_2 at=53,17 ch=4-5 chain=I giver=707 hint=T id=S132 later=6m offer=s132_offer reward=80 side=hell step=3 title=T verbs=timing
 mission S133 = active=s133_again after=BEAT_EP4_2 at=17,23 ch=4-5 chain=I giver=111 hint=T id=S133 later=7m offer=s133_offer reward=150 side=hill step=4 title=T trophy=T verbs=escort,exorcism
-mission S134 = active=s134_again after=BEAT_EP1_3 at=30,28 ch=1-2 chain=J giver=20 hint=T id=S134 later=6m offer=s134_offer reward=30 side=hill step=1 title=T verbs=find,photo
-mission S135 = active=s135_again after=BEAT_EP2_1 at=50,12 ch=2-3 chain=J giver=69 hint=T id=S135 later=6m offer=s135_offer reward=50 side=hill step=2 title=T verbs=find,timing
+mission S134 = active=s134_again after=BEAT_EP1_3 at=31,28 ch=1-2 chain=J giver=20 hint=T id=S134 later=6m offer=s134_offer reward=30 side=hill step=1 thread=1 title=T verbs=find,photo
+mission S135 = active=s135_again after=BEAT_EP2_1 at=50,12 ch=2-3 chain=J giver=69 hint=T id=S135 later=6m offer=s135_offer reward=50 side=hill step=2 thread=1 title=T verbs=find,timing
 mission S136 = active=s136_again after=BEAT_EP4_2 at=4,19 ch=4-5 chain=J giver=894 hint=T id=S136 later=7m offer=s136_offer reward=150 side=hell step=4 title=T trophy=T verbs=escort,housing
-mission S137 = active=s137_again after=BEAT_EP2_1 at=55,36 ch=2-2 chain=K giver=709 hint=T id=S137 later=5m offer=s137_offer reward=30 side=hill step=1 title=T verbs=photo,find
+mission S137 = active=s137_again after=BEAT_EP2_1 at=55,36 ch=2-2 chain=K giver=709 hint=T id=S137 later=5m offer=s137_offer reward=30 side=hill step=1 thread=1 title=T verbs=photo,find
 mission S138 = active=s138_again after=BEAT_EP3_1 at=54,37 ch=3-3 chain=K giver=666 hint=T id=S138 later=6m offer=s138_offer reward=40 side=hill step=2 title=T verbs=housing,fetch
 mission S139 = active=s139_again after=BEAT_EP4_1 at=54,37 ch=4-5 chain=K giver=666 hint=T id=S139 later=6m offer=s139_offer reward=100 side=hill step=3 title=T verbs=fetch,housing
 mission S140 = active=s140_again at=54,37 ch=5-5 chain=K giver=666 hint=T id=S140 later=8m offer=s140_offer reward=100 side=hill step=4 title=T trophy=T verbs=weld,minigame,concert
-mission S142 = active=s142_again after=BEAT_EP1_3 at=50,12 ch=1-2 chain=P giver=69 hint=T id=S142 later=5m offer=s142_offer reward=20 side=hill step=1 title=T verbs=timing,photo
+mission S142 = active=s142_again after=BEAT_EP1_3 at=50,12 ch=1-2 chain=P giver=69 hint=T id=S142 later=5m offer=s142_offer reward=20 side=hill step=1 thread=1 title=T verbs=timing,photo
 mission S143 = active=s143_again at=29,8 ch=5-5 giver=0 hint=T id=S143 later=7m offer=s143_offer reward=100 side=hill title=T trophy=T verbs=fetch,minigame
 mission S144 = active=s144_again after=BEAT_EP1_3 at=40,50 ch=1-5 giver=48 hint=T id=S144 later=6m offer=s144_offer reward=0 side=hill title=T verbs=fishing
-mission S145 = active=s145_again after=BEAT_EP1_3 at=40,36 ch=1-2 giver=16 hint=T id=S145 later=6m offer=s145_offer reward=20 side=hill title=T verbs=housing,pet
+mission S145 = active=s145_again after=BEAT_EP1_3 at=39,36 ch=1-2 giver=16 hint=T id=S145 later=6m offer=s145_offer reward=20 side=hill title=T verbs=housing,pet
 mission S146 = active=s146_again at=6,42 ch=2-2 giver=64 hint=T id=S146 later=5m offer=s146_offer reward=30 side=hill title=T verbs=minigame,find
 mission S147 = active=s147_again at=37,24 ch=2-3 giver=46 hint=T id=S147 later=6m offer=s147_offer reward=50 side=hill title=T verbs=photo,find
 mission S148 = active=s148_again at=27,36 ch=2-3 giver=3 hint=T id=S148 later=6m offer=s148_offer reward=40 side=hill title=T verbs=find,concert
@@ -828,12 +828,12 @@ mission S149 = active=s149_again after=BEAT_EP4_2 at=10,11 ch=4-5 giver=524 hint
 mission S150 = active=s150_again after=BEAT_EP4_2 at=20,41 ch=4-5 giver=530 hint=T id=S150 later=6m offer=s150_offer reward=30 side=hell title=T verbs=minigame,pet
 mission S151 = active=s151_again after=BEAT_EP1_3 at=17,23 ch=1-2 chain=M giver=111 hint=T id=S151 later=5m offer=s151_offer reward=30 side=hill step=1 title=T verbs=fetch,deliver
 mission S152 = active=s152_again after=BEAT_EP3_1 at=17,23 ch=3-3 chain=M giver=111 hint=T id=S152 later=6m offer=s152_offer reward=60 side=hill step=2 title=T verbs=escort,combat,deliver
-mission S153 = active=s153_again after=BEAT_EP4_1 at=3,33 ch=4-5 chain=M giver=730 hint=T id=S153 later=6m offer=s153_offer reward=120 side=hell step=3 title=T trophy=T verbs=fetch,weld,housing
+mission S153 = active=s153_again after=BEAT_EP4_1 at=4,33 ch=4-5 chain=M giver=730 hint=T id=S153 later=6m offer=s153_offer reward=120 side=hell step=3 title=T trophy=T verbs=fetch,weld,housing
 mission S154 = active=s154_again after=BEAT_EP1_4 at=21,18 ch=1-2 chain=N giver=71 hint=T id=S154 later=5m offer=s154_offer reward=20 side=hill step=1 title=T verbs=timing
 mission S155 = active=s155_again after=BEAT_EP3_5 at=21,18 ch=3-4 chain=N giver=71 hint=T id=S155 later=6m offer=s155_offer reward=60 side=hill step=2 title=T verbs=timing,find
 mission S156 = active=s156_again after=BEAT_EP4_2 at=16,19 ch=4-5 chain=N giver=501 hint=T id=S156 later=7m offer=s156_offer reward=150 side=hell step=3 title=T trophy=T verbs=timing
-mission S157 = active=s157_again after=BEAT_EP1_4 at=30,42 ch=1-2 chain=O giver=36 hint=T id=S157 later=5m offer=s157_offer reward=20 side=hill step=1 title=T verbs=housing,pet
-mission S158 = active=s158_again after=BEAT_EP2_2 at=30,42 ch=2-3 chain=O giver=36 hint=T id=S158 later=6m offer=s158_offer reward=40 side=hill step=2 title=T verbs=deliver,dream
+mission S157 = active=s157_again after=BEAT_EP1_4 at=30,42 ch=1-2 chain=O giver=36 hint=T id=S157 later=5m offer=s157_offer reward=20 side=hill step=1 thread=1 title=T verbs=housing,pet
+mission S158 = active=s158_again after=BEAT_EP2_2 at=30,42 ch=2-3 chain=O giver=36 hint=T id=S158 later=6m offer=s158_offer reward=40 side=hill step=2 thread=1 title=T verbs=deliver,dream
 mission S159 = active=s159_again after=BEAT_EP4_2 at=30,42 ch=4-5 chain=O giver=36 hint=T id=S159 later=6m offer=s159_offer reward=100 side=hill step=3 title=T trophy=T verbs=escort,minigame
 mission S161 = active=s161_again after=BEAT_EP3_2 at=47,13 ch=3-3 chain=P giver=24 hint=T id=S161 later=6m offer=s161_offer reward=60 side=hill step=2 title=T verbs=find,combat
 mission S162 = active=s162_again after=BEAT_EP4_2 at=45,18 ch=4-5 chain=P giver=556 hint=T id=S162 later=6m offer=s162_offer reward=100 side=hell step=3 title=T verbs=creator,housing
@@ -842,7 +842,7 @@ mission S164 = active=s164_again after=BEAT_EP4_1 at=9,30 ch=4-5 chain=Q giver=7
 mission S165 = active=s165_again at=33,10 ch=5-5 chain=Q giver=104 hint=T id=S165 later=6m offer=s165_offer reward=150 side=hill step=3 title=T trophy=T verbs=weld,deliver
 mission S166 = active=s166_again after=BEAT_EP2_3 at=6,8 ch=2-2 chain=R giver=109 hint=T id=S166 later=5m offer=s166_offer reward=0 side=hill step=1 title=T verbs=housing,find
 mission S167 = active=s167_again after=BEAT_EP3_2 at=3,8 ch=3-3 chain=R giver=563 hint=T id=S167 later=6m offer=s167_offer reward=40 side=hill step=2 title=T verbs=fetch,weld,housing
-mission S168 = active=s168_again after=BEAT_EP4_4 at=20,10 ch=4-5 chain=R giver=563 hint=T id=S168 later=7m offer=s168_offer reward=150 side=hell step=4 title=T trophy=T verbs=housing,cooking
+mission S168 = active=s168_again after=BEAT_EP4_4 at=21,10 ch=4-5 chain=R giver=563 hint=T id=S168 later=7m offer=s168_offer reward=150 side=hell step=4 title=T trophy=T verbs=housing,cooking
 mission S169 = active=s169_again at=45,30 ch=5-5 chain=L giver=999 hint=T id=S169 later=5m offer=s169_offer reward=50 side=park step=1 title=T verbs=pet
 mission S170 = active=s170_again at=45,30 ch=5-5 chain=L giver=999 hint=T id=S170 later=6m offer=s170_offer reward=100 side=park step=2 title=T trophy=T verbs=deliver
 mission S171 = active=s171_again at=45,30 ch=5-5 chain=L giver=999 hint=T id=S171 later=8m offer=s171_offer reward=200 side=park step=3 title=T trophy=T verbs=combat,dream,housing
@@ -863,17 +863,17 @@ mission S187 = active=s187_again at=26,41 ch=5-5 giver=547 hint=T id=S187 later=
 mission S191 = active=s191_again at=31,42 ch=5-5 giver=768 hint=T id=S191 later=7m offer=s191_offer reward=80 side=hell title=T verbs=fishing,concert
 mission S192 = active=s192_again at=23,18 ch=5-5 giver=514 hint=T id=S192 later=6m offer=s192_offer reward=50 side=hell title=T verbs=deliver,escort,timing
 mission S195 = active=s195_again at=24,28 ch=5-5 giver=12 hint=T id=S195 later=10m offer=s195_offer reward=200 side=park title=T trophy=T verbs=pet,minigame,photo
-mission S196 = active=s196_again after=BEAT_EP1_2 at=29,8 ch=1-2 chain=C giver=0 hint=T id=S196 later=6m offer=s196_offer reward=30 side=hill step=1 title=T verbs=fetch,deliver
+mission S196 = active=s196_again after=BEAT_EP1_2 at=29,8 ch=1-2 chain=C giver=0 hint=T id=S196 later=6m offer=s196_offer reward=30 side=hill step=1 thread=1 title=T verbs=fetch,deliver
 mission S197 = active=s197_again after=BEAT_EP2_3 at=29,8 ch=2-2 chain=C giver=0 hint=T id=S197 later=6m offer=s197_offer reward=30 side=hill step=4 title=T verbs=fetch,find
 mission S198 = active=s198_again after=BEAT_EP3_2 at=29,8 ch=3-3 chain=C giver=0 hint=T id=S198 later=5m offer=s198_offer reward=40 side=hill step=5 title=T verbs=fetch
-mission S199 = active=s199_again after=BEAT_EP1_5 at=25,17 ch=1-2 chain=D giver=1 hint=T id=S199 later=7m offer=s199_offer reward=30 side=hill step=1 title=T verbs=deliver,find
+mission S199 = active=s199_again after=BEAT_EP1_5 at=25,17 ch=1-2 chain=D giver=1 hint=T id=S199 later=7m offer=s199_offer reward=30 side=hill step=1 thread=1 title=T verbs=deliver,find
 mission S200 = active=s200_again after=BEAT_EP2_4 at=21,26 ch=2-2 chain=H giver=41 hint=T id=S200 later=8m offer=s200_offer reward=30 side=hill step=2 title=T verbs=find
 mission S201 = active=s201_again after=BEAT_EP3_3 at=7,28 ch=3-3 chain=E giver=77 hint=T id=S201 later=5m offer=s201_offer reward=40 side=hill step=3 title=T verbs=fetch,deliver
 mission S202 = active=s202_again after=BEAT_EP4_3 at=31,9 ch=4-5 chain=B giver=595 hint=T id=S202 later=5m offer=s202_offer reward=0 side=hell step=4 title=T verbs=housing
 mission S203 = active=s203_again after=BEAT_EP4_3 at=29,9 ch=4-5 chain=B giver=13 hint=T id=S203 later=4m offer=s203_offer reward=50 side=hell step=5 title=T verbs=deliver
 mission S204 = active=s204_again after=BEAT_EP3_1 at=36,42 ch=3-3 chain=J giver=76 hint=T id=S204 later=5m offer=s204_offer reward=30 side=hill step=3 title=T verbs=deliver
 mission S205 = active=s205_again after=BEAT_EP4_4 at=3,8 ch=4-5 chain=R giver=563 hint=T id=S205 later=5m offer=s205_offer reward=0 side=hill step=3 title=T verbs=housing
-mission S206 = active=s206_again at=20,10 ch=5-5 chain=R giver=563 hint=T id=S206 later=8m offer=s206_offer reward=0 side=hell step=5 title=T trophy=T verbs=housing
+mission S206 = active=s206_again at=21,10 ch=5-5 chain=R giver=563 hint=T id=S206 later=8m offer=s206_offer reward=0 side=hell step=5 title=T trophy=T verbs=housing
 mission S207 = active=s207_again at=27,17 ch=5-5 chain=T giver=729 hint=T id=S207 later=6m offer=s207_offer reward=80 side=hill step=3 title=T verbs=deliver
 mission S208 = active=s208_again after=BEAT_EP1_4 at=6,8 ch=1-2 chain=V giver=109 hint=T id=S208 later=5m offer=s208_offer reward=40 side=hill step=1 title=T verbs=find,housing
 mission S209 = active=s209_again after=BEAT_EP2_3 at=6,8 ch=2-2 chain=V giver=109 hint=T id=S209 later=6m offer=s209_offer reward=40 side=hill step=2 title=T verbs=find,housing
@@ -883,7 +883,7 @@ mission S212 = active=s212_again after=BEAT_EP3_2 at=23,40 ch=3-3 giver=43 hint=
 mission S213 = active=s213_again at=17,18 ch=5-5 giver=522 hint=T id=S213 later=6m offer=s213_offer reward=40 side=hell title=T verbs=deliver
 mission S214 = active=s214_again at=8,21 ch=5-5 giver=701 hint=T id=S214 later=6m offer=s214_offer reward=0 side=hell title=T verbs=concert
 mission S215 = active=s215_again at=37,24 ch=5-5 giver=46 hint=T id=S215 later=6m offer=s215_offer reward=0 side=hill title=T verbs=photo
-mission S216 = active=s216_again at=30,28 ch=5-5 giver=20 hint=T id=S216 later=6m offer=s216_offer reward=50 side=hill title=T verbs=fetch,minigame
+mission S216 = active=s216_again at=31,28 ch=5-5 giver=20 hint=T id=S216 later=6m offer=s216_offer reward=50 side=hill title=T verbs=fetch,minigame
 mission S217 = active=s217_again at=38,13 ch=5-5 giver=567 hint=T id=S217 later=6m offer=s217_offer reward=50 side=hell title=T verbs=deliver
 pack ch1 = kind=common chapter=1 minutes=0
 pack ch2 = kind=common chapter=2 minutes=0
@@ -3614,7 +3614,7 @@ script s111_offer {
 script s111_oma {
   CAST 253 2566
   DATA 2 27
-  DATA 6 1
+  DATA 6 65
   NPC 253 6
   DATA 2 27
   HOLD 8 0
@@ -3629,7 +3629,7 @@ script s111_oma {
 script s111_zoom {
   CAST 253 2321
   DATA 2 8
-  DATA 6 1
+  DATA 6 65
   NPC 253 1
   DATA 2 8
   WAIT 8 0
@@ -3874,7 +3874,7 @@ script s116_photo {
 }
 script s117_again {
   NATIVE 163 120
-  DATA 6 12331
+  DATA 6 12076
   DATA 7 script:s117_bram
   END 0 0
 }
@@ -4839,7 +4839,7 @@ script s134_window {
   SFX 0 39
   HOLD 13 0
   NATIVE 163 20
-  DATA 6 7198
+  DATA 6 7199
   DATA 7 script:s134_report
   END 0 0
 }
@@ -4918,7 +4918,7 @@ script s135_offer {
 }
 script s136_again {
   NATIVE 160 894
-  DATA 6 5150
+  DATA 6 5214
   DATA 7 script:s136_fountain
   END 0 0
 }
@@ -5846,7 +5846,7 @@ script s152_lag {
   SFX 0 9
   WAIT 8 0
   NATIVE 163 14
-  DATA 6 6698
+  DATA 6 6699
   DATA 7 script:s152_fight
   END 0 0
 }
@@ -7263,7 +7263,7 @@ script s174_offer {
 }
 script s176_again {
   NATIVE 161 0
-  DATA 6 8205
+  DATA 6 8269
   DATA 7 script:s176_cake
   END 0 0
 }
@@ -7276,7 +7276,7 @@ script s176_cake {
   DATA 4 @7
   DATA 4 @7
   NATIVE 161 0
-  DATA 6 8973
+  DATA 6 9037
   DATA 7 script:s176_tache
   END 0 0
 }
@@ -7335,7 +7335,7 @@ script s176_tache {
   DATA 4 @8
   WAIT 8 0
   NATIVE 161 0
-  DATA 6 9731
+  DATA 6 9795
   DATA 7 script:s176_huggins
   END 0 0
 }
@@ -8084,7 +8084,7 @@ script s196_again {
   JLT 0 @7
   DATA 0 1
   NATIVE 161 0
-  DATA 6 8712
+  DATA 6 7432
   DATA 7 script:s196_grave
   END 0 0
   END 0 0
@@ -8092,9 +8092,9 @@ script s196_again {
 script s196_grave {
   TAKE 14 1
   HOLD 13 0
-  CAST 253 8457
+  CAST 253 7433
   DATA 2 0
-  DATA 6 1
+  DATA 6 65
   SFX 0 5
   WAIT 8 0
   HOLD 13 0
@@ -8166,7 +8166,7 @@ script s197_plaque {
   WAIT 8 0
   CAST 253 7221
   DATA 2 0
-  DATA 6 1
+  DATA 6 65
   NPC 253 6
   DATA 2 0
   HOLD 13 0
@@ -8772,6 +8772,7 @@ script s209_caught {
   SFX 0 38
   CAST 253 2053
   DATA 2 972
+  DATA 6 64
   NPC 253 1796
   DATA 2 972
   WAIT 13 0

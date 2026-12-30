@@ -24,7 +24,7 @@
 #define MK_H OWFX_MK_H
 #define EM_W OWFX_EM_W
 #define EM_H OWFX_EM_H
-enum { MK_MAIN, MK_SIDE, MK_READY, MK_COUNT };
+enum { MK_MAIN, MK_SIDE, MK_READY, MK_THREAD, MK_COUNT };
 DOOMO_STATIC_ASSERT(MK_COUNT == OWFX_MK_COUNT, owfx_marker_count);
 #define MM_W OWFX_MM_W
 #define MM_H OWFX_MM_H
@@ -83,9 +83,10 @@ static void make_images(void)
     static const BubbleCols mcol[MK_COUNT] = {
         { PAL_RAMP(RAMP_WOOD, 2), PAL_RAMP(RAMP_CANDY, 4), PAL_RAMP(RAMP_CANDY, 6), PAL_RAMP(RAMP_CANDY, 7), PAL_RAMP(RAMP_WOOD, 1) },
         { PAL_RAMP(RAMP_PASTEL_PINK, 1), PAL_RAMP(RAMP_PASTEL_PINK, 4), PAL_RAMP(RAMP_PASTEL_PINK, 5), PAL_RAMP(RAMP_PASTEL_PINK, 7), PAL_WHITE },
-        { PAL_RAMP(RAMP_MINT, 1), PAL_RAMP(RAMP_MINT, 4), PAL_RAMP(RAMP_MINT, 5), PAL_RAMP(RAMP_MINT, 7), PAL_WHITE }
+        { PAL_RAMP(RAMP_MINT, 1), PAL_RAMP(RAMP_MINT, 4), PAL_RAMP(RAMP_MINT, 5), PAL_RAMP(RAMP_MINT, 7), PAL_WHITE },
+        { PAL_RAMP(RAMP_VAPE, 1), PAL_RAMP(RAMP_VAPE, 3), PAL_RAMP(RAMP_VAPE, 4), PAL_RAMP(RAMP_VAPE, 6), PAL_WHITE }
     };
-    static const int mglyph[MK_COUNT] = { '!', '?', ICON_CHECK };
+    static const int mglyph[MK_COUNT] = { '!', '?', ICON_CHECK, '?' };
     /* --- S1 M5: slot 7 is the double-take "!" (EMO_BANG) --- */
     static const int eglyph[8] = { 0, '.', ICON_HEART, ICON_NOTE, ICON_ZZZ, ICON_DROP, ICON_SKULL, '!' };
     static const uint8_t ecol[8] = {
@@ -130,6 +131,7 @@ const DoomoImage *owfx_marker(int flags, int t)
     if (!fx_ready) { make_images(); fx_ready = 1; }
     if (flags & NPCF_MAIN) return &mk_img[MK_MAIN];
     if (flags & NPCF_READY) return &mk_img[MK_READY];
+    if (flags & NPCF_THREAD) return &mk_img[MK_THREAD];
     return &mk_img[MK_SIDE];
 }
 
@@ -854,9 +856,16 @@ static void mm_build(void)
     mm_map = (int8_t)map_current_id();
 }
 
-void owfx_minimap(int x, int y, int s, int map_id)
+/* SP4: somebody with a mission of the thread, on the mini-map and in its legend */
+void owfx_thread_dot(int x, int y, int s)
 {
-    int pcx, pcy, tx, ty, tmap, k;
+    plat_rect(x - 1, y - 1, s + 2, s + 2, OWFX_THREAD_COL);
+    plat_rect(x, y, s, s, PAL_WHITE);
+}
+
+int owfx_minimap(int x, int y, int s, int map_id)
+{
+    int pcx, pcy, tx, ty, tmap, k, threads = 0;
     uint32_t t = doomo_frame_count();
     const UiStyle *st = ui_style(hud_style());
     (void)map_id;
@@ -873,12 +882,18 @@ void owfx_minimap(int x, int y, int s, int map_id)
                     (ow_npcs[k].flags & NPCF_MAIN) ? PAL_UI_GOLD :
                     (ow_npcs[k].flags & (NPCF_SIDE | NPCF_READY)) ? PAL_UI_PINK : PAL_WHITE;
         plat_rect(x + nx * s, y + ny * s, s, s, c);
+        threads += (ow_npcs[k].flags & NPCF_THREAD) != 0;
     }
+    if (threads)                                       /* over the others: a dot in the crowd is easy to miss */
+        for (k = 0; k < ow_npc_count; k++)
+            if (ow_npcs[k].flags & NPCF_THREAD)
+                owfx_thread_dot(x + ow_npcs[k].x / OW_CELL * s, y + ow_npcs[k].y / OW_CELL * s, s);
     if (!ow.visit && story_target(&tmap, &tx, &ty) >= -1 && tmap == map_current_id() && (t & 16))
         ui_star(x + tx * s + s / 2, y + ty * s + s / 2, 3 + s, PAL_UI_GOLD);
     pcx = ow.px / OW_CELL;
     pcy = ow.py / OW_CELL;
     owfx_you_marker(x + pcx * s + s / 2, y + pcy * s + s / 2, s, t);
+    return threads;
 }
 
 /* (clarity C7) "you" on the maps: always drawn (it used to blink off half the time), a black-ringed dot

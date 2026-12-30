@@ -217,7 +217,9 @@ TEST(ow_full_billboard_list_prioritizes_actors)
 TEST(ow_npc_update_exact_trace)
 {
     static const int beats[] = { BEAT_C1_FRIENDS, BEAT_C3_NESTS, BEAT_C4_FESTIVAL };
-    static const uint32_t goldens[] = { 0xdad7c676u, 0xf741a769u, 0x9855337du };
+    /* Taken again when the cast of a beat changes (SP4: fewer people ask, more walk about), with ownpc_update()
+     * itself unchanged; before SP4: dad7c676 f741a769 9855337d. */
+    static const uint32_t goldens[] = { 0x9da1df48u, 0xcdbef30eu, 0x06598cbdu };
     static const int minutes[] = { 12 * 60, 22 * 60, 5 * 60 + 59, 6 * 60, 21 * 60 };
     int route;
     for (route = 0; route < 3; route++) {

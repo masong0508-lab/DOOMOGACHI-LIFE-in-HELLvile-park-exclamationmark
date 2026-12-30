@@ -252,10 +252,8 @@ void story_new_game(void)
     }
     doomo_town.minute = 9 * 60;
     if (doomo_town.money < DOOMO_START_MONEY) doomo_town.money = DOOMO_START_MONEY;
-    memset(&story_pending, 0, sizeof(story_pending));
-    friends_dirty = 1;
+    story_session_reset();
     story_card_reset();                          /* SP3: every episode gets its card again */
-    story_side_reset();                          /* S5: nor a stale side-mission turn */
     story_rearm_possessors();                    /* no stale slot from another session */
     script_enter_beat(BEAT_C1_ARRIVE);
     story_objective_refresh();
@@ -741,6 +739,23 @@ void story_interact_npc(int id)
  * overlay group into the plot (SPEC C6); SCENE_STORY's update runs it. */
 static int16_t pend_trigger = -1;
 
+/* Another game from here on, a new one or a save: nothing that was going on in the last one goes on in it. (Before
+ * SP4 Interlude III, which starts by itself once, did so once per session: in the second game nothing came. A running
+ * verb and the count of friends went over into the next save, too.) */
+void story_session_reset(void)
+{
+    vm_stop();
+    vm_cb = vm_live = 0;
+    convq_n = cbq_n = 0;
+    later_minute = 0xFFFFu;
+    pend_trigger = -1;
+    friends_dirty = 1;
+    memset(&story_pending, 0, sizeof(story_pending));
+    story_verb_cancel();
+    story_side_reset();                          /* S5: nor a stale side-mission turn */
+    ch34_session_reset();
+}
+
 void story_trigger(int tag)
 {
     if (overworld_live()) pend_trigger = (int16_t)tag;
@@ -876,7 +891,7 @@ void story_rearm_possessors(void)
 }
 
 /* ---- debug / tests ------------------------------------------------------------------- */
-void story_debug_autowin(int on) { autowin = (uint8_t)(on != 0); }
+void story_debug_autowin(int on) { autowin = (uint8_t)on; }
 int  story_debug_autowin_on(void) { return autowin; }
 
 /* (S2) A new episode / special id: the state of the legacy beat that is in

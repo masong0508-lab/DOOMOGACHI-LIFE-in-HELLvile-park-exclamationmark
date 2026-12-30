@@ -160,7 +160,8 @@ void story_goto(int map_id, int cell_x, int cell_y);
  * possessed citizens. Does not change scenes.
  * story_debug_autowin: minigames the story starts (combat, exorcisms, the
  * pet tutorial, welding) resolve at once as wins instead of pushing their
- * scenes - scripted playthroughs and attract mode. */
+ * scenes - scripted playthroughs and attract mode. 2: those do, but the side
+ * missions' walking (escort, find, photo, deliver) is left to the player. */
 void story_debug_jump(int chapter, int beat);
 void story_debug_autowin(int on);
 int  story_debug_autowin_on(void);
@@ -191,6 +192,7 @@ const char *story_side_hint(int q);              /* objective / log text */
 /* Where the giver stands and where the task happens (map, cell). */
 void story_side_where(int q, int *map_id, int *cx, int *cy);
 int  story_side_target(int q, int *map_id, int *cx, int *cy);
+int  story_side_target_id(int q);                /* whom to bring it to, -1 */
 const char *story_side_kind_name(int kind);
 int  story_side_done_count(void);
 /* Tests: accept / finish a side quest immediately (rewards included). */

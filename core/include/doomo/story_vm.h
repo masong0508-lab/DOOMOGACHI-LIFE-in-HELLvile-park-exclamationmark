@@ -140,19 +140,23 @@ enum { PEND_NONE, PEND_CREATOR, PEND_PET, PEND_EXO_PRACTICE, PEND_EXORCISM,
 #endif
 
 /* --- S2: the side-mission verbs (story_verbs.c; docs/STORY_ENGINE.md) ---
- * `verb KIND [WHO] [cell=x,y] [fragile] then=SCRIPT` in a script: an
- * OP_NATIVE with id STORY_CB_VERB + kind, b = WHO, a VMD_ARG DATA op (the
- * cell x | y << 8, VERB_ARG_FRAGILE) and a VMD_SCRIPT DATA op. The verb
+ * `verb KIND [WHO] [cell=x,y] [map=hill|hell|park] [fragile] then=SCRIPT` in
+ * a script: an OP_NATIVE with id STORY_CB_VERB + kind, b = WHO, a VMD_ARG
+ * DATA op (the cell x | y << 8, the town VERB_TOWN_* in the two bits above
+ * x, VERB_ARG_FRAGILE) and a VMD_SCRIPT DATA op. The verb
  * runs on the overworld while the VM is free (the plot can still talk);
  * when it ends, SCRIPT runs with v1 = the result. */
 #define STORY_CB_VERB 160             /* .. 160 + VERB_COUNT - 1 (story.c cb ranges) */
 enum { VERB_ESCORT,      /* WHO follows you to cell; 1 arrived, 0 lost them      */
        VERB_FIND,        /* walk onto the hidden cell (warmer / colder hints); 1  */
-       VERB_PHOTO,       /* A with WHO in front of you, 2-6 cells: 2 framed, 1 ok */
+       VERB_PHOTO,       /* A with WHO in front of you, 2-6 cells: 2 framed, 1
+                            ok; with a cell only there                            */
        VERB_DELIVER,     /* carry it to WHO (slower; fragile: no running); 2
                             perfect, 1 delivered with spills                      */
        VERB_COUNT };
 #define VERB_ARG_FRAGILE 0x8000u      /* VMD_ARG bit for VERB_DELIVER             */
+#define VERB_ARG_TOWN 6               /* VMD_ARG: VERB_TOWN_* << this             */
+enum { VERB_TOWN_ANY, VERB_TOWN_HILL, VERB_TOWN_HELL, VERB_TOWN_PARK };
 /* SCENE_STORY_MG built-in games (ids above the S4/S5 registry ids). */
 #define STORY_MG_TEXT_ENTRY 0xFF01u   /* type the stashed answer (stash 1) to the
                                          stashed prompt (stash 0); 1 right     */
@@ -245,9 +249,13 @@ int  vm_later_due(void);
 
 /* The side missions S100..S217 (core/gen/side_table.c, from @mission). */
 #define STORY_SIDE2_ROWS 118
+enum { SIDEROW_NONE,         /* retired / unwritten                             */
+       SIDEROW_LIVE,
+       SIDEROW_THREAD };     /* (SP4) live, and part of the town's mystery (@mission thread=1):
+                                offered before the others, under a purple "?"   */
 typedef struct StorySideRow {
     uint8_t  sid;            /* mission number - 100                           */
-    uint8_t  kind;           /* 0 retired / unwritten, 1 live                   */
+    uint8_t  kind;           /* SIDEROW_*                                       */
     uint8_t  ch_lo, ch_hi;   /* first and last chapter it is offered in         */
     uint8_t  side;           /* 0 Hillvile, 1 Hellvile, 2 the park, 3 both      */
     uint8_t  chain;          /* 'A'..'Z', 0 = a stand-alone                     */

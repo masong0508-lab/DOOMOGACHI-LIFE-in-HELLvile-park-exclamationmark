@@ -243,7 +243,7 @@ end
 # housing, cooking, talk
 # =============================================================================
 @pack quests kind=side
-@mission S168 giver=563 side=hell ch=4-5 after=BEAT_EP4_4 at=20,10 verbs=housing,cooking chain=R step=4 later=7m reward=150 offer=s168_offer active=s168_again title="The Housewarming" trophy="Placed By: Wisp" hint="Decorate your Hell Pits flat. Cook 2 dishes. Let Wisp throw a party."
+@mission S168 giver=563 side=hell ch=4-5 after=BEAT_EP4_4 at=21,10 verbs=housing,cooking chain=R step=4 later=7m reward=150 offer=s168_offer active=s168_again title="The Housewarming" trophy="Placed By: Wisp" hint="Decorate your Hell Pits flat. Cook 2 dishes. Let Wisp throw a party."
 @pack sb_wisp kind=side
 
 script s168_offer
@@ -312,7 +312,7 @@ end
 # (grafted heart S133; the chain's true finale: no comic beat, no button)
 # =============================================================================
 @pack quests kind=side
-@mission S206 giver=563 side=hell ch=5-5 at=20,10 verbs=housing chain=R step=5 later=8m reward=0 offer=s206_offer active=s206_again title="A Candle Goes Out" trophy="Somebody Left the Light On" hint="Wisp's candle has burned since Chapter 1. Help it go out."
+@mission S206 giver=563 side=hell ch=5-5 at=21,10 verbs=housing chain=R step=5 later=8m reward=0 offer=s206_offer active=s206_again title="A Candle Goes Out" trophy="Somebody Left the Light On" hint="Wisp's candle has burned since Chapter 1. Help it go out."
 @pack sb_wisp kind=side
 
 script s206_offer

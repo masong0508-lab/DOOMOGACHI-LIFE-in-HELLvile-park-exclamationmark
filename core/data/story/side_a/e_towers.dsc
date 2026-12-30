@@ -170,7 +170,7 @@ end
 # S127 "Every Duck Has a Name" - Steamy (2) - Ch1-2 - find, talk
 # =============================================================================
 @pack quests kind=side
-@mission S127 giver=2 side=hill ch=1-2 after=BEAT_EP1_4 at=27,43 verbs=find chain=H step=1 later=5m reward=30 offer=s127_offer active=s127_again title="Every Duck Has a Name" hint="One of Steamy's ducks isn't hers. Take it to the Wall at night."
+@mission S127 giver=2 side=hill ch=1-2 thread=1 after=BEAT_EP1_4 at=27,43 verbs=find chain=H step=1 later=5m reward=30 offer=s127_offer active=s127_again title="Every Duck Has a Name" hint="One of Steamy's ducks isn't hers. Take it to the Wall at night."
 @pack sa_tower kind=side
 
 script s127_offer

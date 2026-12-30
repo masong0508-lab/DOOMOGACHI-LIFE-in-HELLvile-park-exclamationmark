@@ -191,7 +191,7 @@ end
 # fetch, minigame (grafted heart S131)
 # =============================================================================
 @pack quests kind=side
-@mission S216 giver=20 side=hill ch=5-5 at=30,28 verbs=fetch,minigame later=6m reward=50 offer=s216_offer active=s216_again title="Free Hugs (Both Sides)" hint="Hugsley wants to hug all Hellvile. Big Snarl's price: a Plushie."
+@mission S216 giver=20 side=hill ch=5-5 at=31,28 verbs=fetch,minigame later=6m reward=50 offer=s216_offer active=s216_again title="Free Hugs (Both Sides)" hint="Hugsley wants to hug all Hellvile. Big Snarl's price: a Plushie."
 @pack sb_solo3 kind=side
 
 script s216_offer

@@ -28,7 +28,7 @@ end
 
 script s176_again
   say 555 NEUTRAL "Three of them. {.}By the fence."
-  verb find cell=13,32 then=s176_cake   # map=hill
+  verb find cell=13,32 map=hill then=s176_cake
 end
 
 script s176_cake
@@ -37,7 +37,7 @@ script s176_cake
   choice nar "Its headstone:" { "Add a candle." -> c1 ; "Add two candles." -> c1 }
 c1:
   say nar "('Here lies the Great Cake / of '89. It was delicious.' / {.}Now with a candle.)"
-  verb find cell=13,35 then=s176_tache
+  verb find cell=13,35 map=hill then=s176_tache
 end
 
 script s176_tache
@@ -49,7 +49,7 @@ script s176_tache
 c2:
   [R8]
   say nar "(It twirls. {..}Satisfied.)"
-  verb find cell=3,38 then=s176_huggins
+  verb find cell=3,38 map=hill then=s176_huggins
 end
 
 script s176_huggins

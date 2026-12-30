@@ -8,7 +8,7 @@
 # S157 "Naptime Monsters" - Miss Lulla (36) - Ch1-2 - talk, housing, pet
 # =============================================================================
 @pack quests kind=side
-@mission S157 giver=36 side=hill ch=1-2 after=BEAT_EP1_4 at=30,42 verbs=housing,pet chain=O step=1 later=5m reward=20 offer=s157_offer active=s157_again title="Naptime Monsters" hint="Check under the daycare cots for Miss Lulla. Monsters aren't real."
+@mission S157 giver=36 side=hill ch=1-2 thread=1 after=BEAT_EP1_4 at=30,42 verbs=housing,pet chain=O step=1 later=5m reward=20 offer=s157_offer active=s157_again title="Naptime Monsters" hint="Check under the daycare cots for Miss Lulla. Monsters aren't real."
 @pack sb_kids kind=side minutes=110
 
 script s157_offer
@@ -78,7 +78,7 @@ end
 # S158 "The Same Friend" - Miss Lulla (36) - Ch2-3 - find, deliver, dream
 # =============================================================================
 @pack quests kind=side
-@mission S158 giver=36 side=hill ch=2-3 after=BEAT_EP2_2 at=30,42 verbs=deliver,dream chain=O step=2 later=6m reward=40 offer=s158_offer active=s158_again title="The Same Friend" hint="Ask 4 kids about the crowned cloud they drew. Peek at a dream."
+@mission S158 giver=36 side=hill ch=2-3 thread=1 after=BEAT_EP2_2 at=30,42 verbs=deliver,dream chain=O step=2 later=6m reward=40 offer=s158_offer active=s158_again title="The Same Friend" hint="Ask 4 kids about the crowned cloud they drew. Peek at a dream."
 @pack sb_kids kind=side
 
 string S158_D1 "a cloud with a crown"
@@ -270,7 +270,7 @@ end
 # S142 "The Fountain Is Late" - Prof. Fizz (69) - Ch1 - timing, photo
 # =============================================================================
 @pack quests kind=side
-@mission S142 giver=69 side=hill ch=1-2 after=BEAT_EP1_3 at=50,12 verbs=timing,photo chain=P step=1 later=5m reward=20 offer=s142_offer active=s142_again title="The Fountain Is Late" hint="Press A when the fountain giggles. Photograph Fizz by it."
+@mission S142 giver=69 side=hill ch=1-2 thread=1 after=BEAT_EP1_3 at=50,12 verbs=timing,photo chain=P step=1 later=5m reward=20 offer=s142_offer active=s142_again title="The Fountain Is Late" hint="Press A when the fountain giggles. Photograph Fizz by it."
 @pack sb_kids kind=side
 
 script s142_offer

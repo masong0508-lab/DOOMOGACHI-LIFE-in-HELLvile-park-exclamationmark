@@ -91,11 +91,10 @@ void ow_card(const char *name, int held)
     if (held) ow.banner_t = OW_CARD_HOLD;          /* the picture fades in with the card already up */
 }
 
-int ow_player_cell(int *cx, int *cy)
+void ow_player_cell(int *cx, int *cy)
 {
-    if (cx) *cx = ow.px / OW_CELL;
-    if (cy) *cy = ow.py / OW_CELL;
-    return ow.map;
+    *cx = ow.px / OW_CELL;
+    *cy = ow.py / OW_CELL;
 }
 
 void ow_sync_to_save(void)
@@ -329,7 +328,7 @@ void ow_enter_map(int map_id, int cx, int cy)
 
 void ow_refresh_cast(void)
 {
-    if (ow.started && map_current_id() == ow.map && ow_scratch_usable()) ownpc_spawn_all();
+    if (ow.started && map_current_id() == ow.map && ow_scratch_usable()) ownpc_recast();
 }
 
 static void continue_on_saved_map(void)
@@ -437,6 +436,7 @@ static void story_enter(int arg)
     }
     sim_init();
     ow.started = 1;
+    if (arg == STORY_ARG_LOADED) story_session_reset();
     family_tier_sync(story_chapter() == STORY_CH_DONE);   /* a story finished before the tiers */
     story_rearm_possessors();                      /* S2: a load re-arms the authored possessors */
     continue_on_saved_map();
@@ -572,6 +572,23 @@ int ow_stick_speed_q8(int mag, int run)
     return 64 + mag * 192 / 232;
 }
 
+/* A foot still on the ledge beside the stairs the last step came from: from this floor no step passes can_stand()
+ * any more, and before this a walking player stood there for good. Slip off it, towards the middle of the cell. */
+static int slip_off_ledge(int fh)
+{
+    int k, cx = ow.px / OW_CELL, cy = ow.py / OW_CELL;
+    int32_t mx = cx * OW_CELL + OW_CELL / 2 - ow.px, my = cy * OW_CELL + OW_CELL / 2 - ow.py;
+    mx = DOOMO_CLAMP(mx, -WALK_SPEED, WALK_SPEED);
+    my = DOOMO_CLAMP(my, -WALK_SPEED, WALK_SPEED);
+    for (k = 0; k < 4; k++) {
+        int qx = (ow.px + ((k & 1) ? PR : -PR)) / OW_CELL, qy = (ow.py + ((k & 2) ? PR / 2 : -PR)) / OW_CELL;
+        if (ow_walkable_cell(qx, qy, fh)) continue;
+        if (qx != cx && !player_prop_blocks(ow.px + mx, ow.py, 6)) { ow.px += mx; return 1; }
+        if (qy != cy && !player_prop_blocks(ow.px, ow.py + my, 6)) { ow.py += my; return 1; }
+    }
+    return 0;
+}
+
 static void player_update(void)
 {
     int dx = 0, dy = 0, speed, moved = 0, fh, sx = 0, sy = 0, mag;
@@ -627,6 +644,7 @@ static void player_update(void)
         ny = ow.py + vy;
         if (can_stand(ow.px, ny, fh)) { ow.py = ny; moved = 1; }
     }
+    if ((vx || vy) && !moved) moved = slip_off_ledge(fh);
     ow.moving = (uint8_t)moved;
     ow.anim = ow_stride_step(ow.anim, moved, ow.running);
     /* pushing into a door opens it */
@@ -699,6 +717,10 @@ static void find_interactables(void)
             int ddx = cx - sp[i].x, ddy = cy - sp[i].y;
             if (ddx >= -1 && ddx <= 1 && ddy >= -1 && ddy <= 1) { ow.near_spot = (int16_t)i; break; }
         }
+        /* SP4: at the spot of a photo errand A takes the picture. Whoever stands about with nothing to ask had the A for
+         * themselves: at the Vapor shop's cloud it was always Ribbonetta. */
+        if (ow.near_spot >= 0 && best >= 0 && sp[ow.near_spot].kind == SQ_PHOTO &&
+            !(ow_npcs[best].flags & (NPCF_MAIN | NPCF_SIDE | NPCF_READY))) ow.near_npc = -1;
     }
 }
 
@@ -1134,6 +1156,7 @@ static void story_update(void)
     pet_update();
     ownpc_update();
     ownpc_acts_update();                           /* --- S1 M5 --- */
+    ownpc_cast_tick();                             /* SP4 */
     camera_update();
     /* V6 (docs/INVADED_SPEED.md): on the invaded map the A-prompt search runs every second tick. It only
      * drives the HUD prompt, so it may trail the player by one tick; a press of A, a stale NPC index or the
@@ -1268,6 +1291,21 @@ int ow_image_in_view(int32_t x, int32_t y, int z, const DoomoImage *img, int fla
            ow_rect_in_view(x, y, z, img->w, img->h, flags);
 }
 #endif
+
+/* (SP4) Could somebody standing here be on screen? The rectangle build_billboards() draws from, around the camera. */
+int ow_sees(int32_t x, int32_t y)
+{
+    int32_t w = 640, up = 700, down = 520;
+#if !defined(DOOMO_PLATFORM_GBA) && (!defined(DOOMO_PLATFORM_PS1) || defined(DOOMO_PLATFORM_SATURN)) && \
+    !defined(DOOMO_PLATFORM_DC)
+    w = DOOMO_MAX(w, plat_screen_w() * 2 + 160);
+    up = DOOMO_MAX(up, plat_screen_h() * 2 + 380);
+    down = DOOMO_MAX(down, plat_screen_h() * 2 + 200);
+#endif
+    x -= ow.camx;
+    y -= ow.camy;
+    return x >= -w * OWQ && x <= w * OWQ && y >= -up * OWQ && y <= down * OWQ;
+}
 
 static void build_billboards(void)
 {

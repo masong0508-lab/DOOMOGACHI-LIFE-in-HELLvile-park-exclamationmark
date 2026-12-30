@@ -148,7 +148,7 @@ end
 # S145 "Bedtime for Everyone" - Story Owl (16) - Ch1-2 - talk, dream, housing
 # =============================================================================
 @pack quests kind=side
-@mission S145 giver=16 side=hill ch=1-2 after=BEAT_EP1_3 at=40,36 verbs=housing,pet later=6m reward=20 offer=s145_offer active=s145_again title="Bedtime for Everyone" hint="Put your pet's bed by the window for Story Owl's bedtime story."
+@mission S145 giver=16 side=hill ch=1-2 after=BEAT_EP1_3 at=39,36 verbs=housing,pet later=6m reward=20 offer=s145_offer active=s145_again title="Bedtime for Everyone" hint="Put your pet's bed by the window for Story Owl's bedtime story."
 @pack sa_solo1 kind=side
 
 script s145_offer

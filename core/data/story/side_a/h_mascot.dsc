@@ -7,7 +7,7 @@
 # find, photo, talk (absorbs S141)
 # =============================================================================
 @pack quests kind=side
-@mission S134 giver=20 side=hill ch=1-2 after=BEAT_EP1_3 at=30,28 verbs=find,photo chain=J step=1 later=6m reward=30 offer=s134_offer active=s134_again title="Ignore That One" hint="Find Mascotty by the Wall. Then Hootenanny's window, at night."
+@mission S134 giver=20 side=hill ch=1-2 thread=1 after=BEAT_EP1_3 at=31,28 verbs=find,photo chain=J step=1 later=6m reward=30 offer=s134_offer active=s134_again title="Ignore That One" hint="Find Mascotty by the Wall. Then Hootenanny's window, at night."
 @pack sa_masc kind=side minutes=60
 
 script s134_offer
@@ -92,7 +92,7 @@ script s134_window
   say nar "(Hootenanny falls off the roof. / He is an owl. He's fine.)"
   [HOLD 13]
   say nar "(Next night the window is / empty. The one beside it / isn't.)"
-  verb deliver 20 cell=30,28 then=s134_report
+  verb deliver 20 cell=31,28 then=s134_report
 end
 
 script s134_report
@@ -119,7 +119,7 @@ end
 # find, timing, fetch (absorbs S160) - three nights at the Wall
 # =============================================================================
 @pack quests kind=side
-@mission S135 giver=69 side=hill ch=2-3 after=BEAT_EP2_1 at=50,12 verbs=find,timing chain=J step=2 later=6m reward=50 offer=s135_offer active=s135_again title="Three Thumps and One" hint="Watch the Wall 3 nights with Fizz's detector. Press A on each thump."
+@mission S135 giver=69 side=hill ch=2-3 thread=1 after=BEAT_EP2_1 at=50,12 verbs=find,timing chain=J step=2 later=6m reward=50 offer=s135_offer active=s135_again title="Three Thumps and One" hint="Watch the Wall 3 nights with Fizz's detector. Press A on each thump."
 @pack sa_masc kind=side
 
 script s135_offer
@@ -292,7 +292,7 @@ end
 
 script s136_again
   say 894 NEUTRAL "Through the gate. {.}To the / fountain. {..}Don't walk fast."
-  verb escort 894 cell=30,20 then=s136_fountain   # map=hill
+  verb escort 894 cell=30,20 map=hill then=s136_fountain
 end
 
 script s136_fountain

@@ -2,9 +2,11 @@
  * (owner: S2; docs/design/story/SPEC.md sec.7 S2, C12, C14; story_final.md
  * sec.14 verbs; the language is in docs/STORY_ENGINE.md).
  *
- * VERBS (`verb KIND [WHO] [cell=x,y] [fragile] then=SCRIPT` in a script):
- * one runs at a time on the overworld while the VM stays free, so the plot
- * can still talk; when it ends, SCRIPT runs with v1 = the result.
+ * VERBS (`verb KIND [WHO] [cell=x,y] [map=hill|hell|park] [fragile]
+ * then=SCRIPT` in a script): one runs at a time on the overworld while the
+ * VM stays free, so the plot can still talk; when it ends, SCRIPT runs with
+ * v1 = the result. An escort and a find end in the town `map` names, or in
+ * the one they began in.
  *
  *   escort   WHO follows you to `cell`; they wait when you get ahead, and
  *            are lost if you leave them far behind for too long (1 / 0)
@@ -12,7 +14,9 @@
  *            as you get closer (1)
  *   photo    press A with WHO in front of you, 2-6 cells away: 2 framed
  *            (centred on your line of sight), 1 in the frame, 0 nothing
- *            (try again)
+ *            (try again). `cell` is where the picture is to be taken: they
+ *            go there while you do not look (story_side.c verb_cast()), or
+ *            come on foot when you are there first
  *   deliver  carry something to WHO: you walk slower; `fragile` also
  *            spills when you run (2 perfect, 1 delivered with spills)
  *
@@ -75,11 +79,46 @@ int story_find_heat(int dx, int dy)
 static struct {
     uint8_t  kind, live, heat, spills, ran;
     int16_t  who;
-    uint8_t  cx, cy, fragile;
+    uint8_t  cx, cy, fragile, town;       /* town: VERB_TOWN_* of the cell               */
     uint16_t then, far_t, t;
 } V;
 
 static int follower(void) { return V.who >= 0 ? ownpc_find(V.who) : -1; }
+
+static int town_here(void)
+{
+    int m = map_current_id();
+    return m == MAPID_HAHALAND || m == MAPID_HAHALAND_INVADED ? VERB_TOWN_HILL :
+           m == MAPID_HELLVILE ? VERB_TOWN_HELL : m == MAPID_PARK_UNITED ? VERB_TOWN_PARK : VERB_TOWN_ANY;
+}
+
+static const char *town_name(void)
+{
+    return map_title(V.town == VERB_TOWN_HELL ? MAPID_HELLVILE : V.town == VERB_TOWN_PARK ? MAPID_PARK_UNITED : MAPID_HAHALAND);
+}
+
+/* somebody within two cells of where the script wants them */
+int story_verb_near_cell(int k)
+{
+    return iabs((int)(ow_npcs[k].x / OW_CELL) - V.cx) <= 2 && iabs((int)(ow_npcs[k].y / OW_CELL) - V.cy) <= 2;
+}
+
+static int at_place(int k) { return !(V.cx | V.cy) || story_verb_near_cell(k); }
+
+void story_verb_beside(int *cx, int *cy)
+{
+    static const int8_t side[4][2] = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } };
+    int px, py, i;
+    ow_player_cell(&px, &py);
+    *cx = px;
+    *cy = py;
+    for (i = 0; i < 4; i++)
+        if (ow_walkable_cell(px + side[i][0], py + side[i][1], ow_floor_h(px, py))) {
+            *cx = px + side[i][0];
+            *cy = py + side[i][1];
+            return;
+        }
+}
 
 static void verb_end(int result)
 {
@@ -94,20 +133,27 @@ void story_verb_begin(int kind, int who, int arg, int then)
     memset(&V, 0, sizeof(V));
     V.kind = (uint8_t)kind;
     V.who = (int16_t)who;
-    V.cx = (uint8_t)(arg & 0xFF);
-    V.cy = (uint8_t)((arg >> 8) & 0x7F);
+    V.cx = (uint8_t)(arg & 63);
+    V.cy = (uint8_t)((arg >> 8) & 63);
+    V.town = (uint8_t)((arg >> VERB_ARG_TOWN) & 3);
+    if (!V.town) V.town = (uint8_t)town_here();
     V.fragile = (uint8_t)((arg & VERB_ARG_FRAGILE) != 0);
     V.then = (uint16_t)then;
     V.heat = 0xFF;
     if (kind < 0 || kind >= VERB_COUNT) return;
     V.live = 1;
-    if (story_debug_autowin_on()) {                  /* scripted playthroughs */
+    if (story_debug_autowin_on() == 1) {             /* scripted playthroughs */
         verb_end(kind == VERB_PHOTO || kind == VERB_DELIVER ? 2 : 1);
         return;
     }
     if (kind == VERB_ESCORT && follower() < 0) {
-        int px, py;
-        if (ow_player_cell(&px, &py)) ownpc_cast(who, (px + 1) | (py << 8), NPCF_MAIN);
+        int cx, cy;
+        story_verb_beside(&cx, &cy);
+        ownpc_cast(who, cx | (cy << 8), NPCF_MAIN | OWC_GUEST);
+    } else if (kind == VERB_ESCORT) {
+        ownpc_lend(who);
+    } else if ((kind == VERB_PHOTO || kind == VERB_DELIVER) && (follower() < 0 || !at_place(follower()))) {
+        ow_refresh_cast();                           /* side_cast() puts them where the script said */
     }
     audio_sfx(SFX_SELECT);
 }
@@ -118,10 +164,9 @@ int story_verb_active(void) { return V.live ? V.kind : -1; }
  * side_cast re-places them after every cast refresh) --- */
 int story_verb_who(int *cx, int *cy)
 {
-    if (!V.live || V.kind == VERB_FIND) return -1;
-    if (cx) *cx = V.cx;
-    if (cy) *cy = V.cy;
-    return V.who;
+    *cx = V.cx;
+    *cy = V.cy;
+    return V.live && V.kind != VERB_FIND ? V.who : -1;
 }
 /* --- end S4 --- */
 
@@ -133,9 +178,11 @@ int story_verb_target(int *map_id, int *cx, int *cy)
     int k, m = -1, x = 0, y = 0, id = -1;
     if (!V.live) return -2;
     if (V.kind == VERB_ESCORT) {
-        m = map_current_id();
-        x = V.cx;
-        y = V.cy;
+        if (V.town == town_here()) {
+            m = map_current_id();
+            x = V.cx;
+            y = V.cy;
+        }
     } else if (V.kind == VERB_DELIVER || V.kind == VERB_PHOTO) {
         k = follower();
         if (k >= 0) {                                  /* on this map: where they stand now */
@@ -143,6 +190,11 @@ int story_verb_target(int *map_id, int *cx, int *cy)
             x = (int)(ow_npcs[k].x / OW_CELL);
             y = (int)(ow_npcs[k].y / OW_CELL);
             id = V.who;
+            if (V.kind == VERB_PHOTO && !at_place(k)) {        /* or where the picture is to be taken */
+                x = V.cx;
+                y = V.cy;
+                id = -1;
+            }
         }
     }
     if (map_id) *map_id = m;
@@ -153,10 +205,25 @@ int story_verb_target(int *map_id, int *cx, int *cy)
 
 void story_verb_cancel(void) { V.live = 0; }
 
+/* You are where the picture is to be taken and they are not: they come, on foot if there is a way. */
+static void photo_tick(int px, int py)
+{
+    int k = follower(), cx = V.cx, cy = V.cy;
+    if (k < 0 || at_place(k) || V.town != town_here() || iabs(px - cx) > 4 || iabs(py - cy) > 4) { V.far_t = 0; return; }
+    if (++V.far_t < 20) return;
+    V.far_t = 0;
+    if (ownpc_come(V.who, cx, cy)) return;
+    if (px == cx && py == cy) story_verb_beside(&cx, &cy);
+    ownpc_cast(V.who, cx | (cy << 8), NPCF_FIXED | OWC_GUEST);
+    ownpc_act(V.who, NACT_HOP, 0);
+    ownpc_act(V.who, NACT_EMOTE, EMO_BANG);
+}
+
 void story_verbs_tick(void)
 {
     int px, py;
-    if (!V.live || !ow_player_cell(&px, &py)) return;
+    if (!V.live) return;
+    ow_player_cell(&px, &py);
     V.t++;
     if (V.kind == VERB_ESCORT) {
         int k = follower(), nx, ny, d, s;
@@ -174,10 +241,12 @@ void story_verbs_tick(void)
         /* the follower walks to the cell behind you (re-aimed twice a second) */
         if (s == ESC_FOLLOW && d > 1 && (V.t & 15) == 0) ownpc_act(V.who, NACT_WALK_TO, px | (py << 8));
         if (s == ESC_FAR && (V.t & 63) == 0) ui_toast("Wait up! (they're falling behind)");
-        if (iabs(nx - V.cx) <= 1 && iabs(ny - V.cy) <= 1 && d <= VT.escort_wait) {
+        if (V.town == town_here() && iabs(nx - V.cx) <= 1 && iabs(ny - V.cy) <= 1 && d <= VT.escort_wait) {
             ui_toast(STR_ICON_CHECK " Made it!");
             verb_end(1);
         }
+    } else if (V.kind == VERB_PHOTO) {
+        photo_tick(px, py);
     } else if (V.kind == VERB_DELIVER && V.fragile) {
         if (btn_down(BTN_B) && (btn_down(BTN_LEFT | BTN_RIGHT | BTN_UP | BTN_DOWN))) {
             if (!V.ran) {
@@ -196,6 +265,7 @@ void story_verbs_cell(int cx, int cy)
 {
     int h;
     if (!V.live || V.kind != VERB_FIND) return;
+    if (V.town != town_here()) { V.heat = 0xFF; return; }
     h = story_find_heat(cx - V.cx, cy - V.cy);
     if (h == 4) {
         audio_sfx(SFX_SPARKLE);
@@ -213,9 +283,10 @@ void story_verbs_cell(int cx, int cy)
 int story_verbs_press_a(void)
 {
     int px, py, k, r;
-    if (!V.live || V.kind != VERB_PHOTO || !ow_player_cell(&px, &py)) return 0;
+    if (!V.live || V.kind != VERB_PHOTO) return 0;
+    ow_player_cell(&px, &py);
     k = follower();
-    if (k < 0) return 0;
+    if (k < 0 || !at_place(k)) return 0;
     /* only with the subject on screen: elsewhere A talks and opens doors */
     if (iabs((int)(ow_npcs[k].x / OW_CELL) - px) > VT.photo_far + 2 ||
         iabs((int)(ow_npcs[k].y / OW_CELL) - py) > VT.photo_far + 2) return 0;
@@ -259,11 +330,13 @@ const char *story_verbs_objective(void)
     where = follower() >= 0 ? "arrow" : map_title(V.who >= 0 && RES_DISTRICT(V.who) ? MAPID_HELLVILE : MAPID_HAHALAND);
     switch (V.kind) {
     case VERB_ESCORT:
-        doomo_snprintf(buf, sizeof(buf), "Walk %s there (arrow, stay close!)", r ? r->name : "them");
+        if (V.town != town_here()) doomo_snprintf(buf, sizeof(buf), "Walk %s to %s (stay close!)", r ? r->name : "them", town_name());
+        else doomo_snprintf(buf, sizeof(buf), "Walk %s there (arrow, stay close!)", r ? r->name : "them");
         break;
     case VERB_FIND:
-        doomo_snprintf(buf, sizeof(buf), "Find it! %s", V.heat == 3 ? "(hot!)" : V.heat == 2 ? "(warmer)" :
-                       V.heat == 1 ? "(getting warmer)" : "(look around: hot / cold)");
+        if (V.town != town_here()) doomo_snprintf(buf, sizeof(buf), "Find it! (in %s)", town_name());
+        else doomo_snprintf(buf, sizeof(buf), "Find it! %s", V.heat == 3 ? "(hot!)" : V.heat == 2 ? "(warmer)" :
+                            V.heat == 1 ? "(getting warmer)" : "(look around: hot / cold)");
         break;
     case VERB_PHOTO:
         doomo_snprintf(buf, sizeof(buf), "Photo of %s (%s): step back, A", r ? r->name : "them", where);

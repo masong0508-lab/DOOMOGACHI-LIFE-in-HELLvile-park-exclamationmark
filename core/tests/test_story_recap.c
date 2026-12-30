@@ -6,7 +6,8 @@
  *    after "Last time: " and two lines of the quest log after "Why: ";
  *  - every episode has a number and a name, in Spanish too;
  *  - a new episode's card rises once, after the talking; a debug jump shows none;
- *  - a loaded story opens with one "Last time" line, and only a loaded one does.
+ *  - a loaded story opens with one "Last time" line, and only a loaded one does;
+ *  - and nothing of the game before goes on in it (story_session_reset).
  */
 #include "test.h"
 #include "doomo/doomo.h"
@@ -233,6 +234,39 @@ TEST(recap_only_a_load_of_an_open_story_talks)
         CHECK_MSG(strncmp(box_text(), "Last time", 9), "case %d says \"%s\"", k, box_text());
         CHECK_MSG(!ow.card, "case %d shows a card", k);
     }
+}
+
+/* Interlude III starts by itself, once. Whoever had seen it and loaded the save from before it stood at home and nothing
+ * came (it was once per session); so did a second story played without switching the console off. */
+TEST(recap_another_game_takes_nothing_from_the_last_one)
+{
+    int k, i, friends;
+    story_at(7, BEAT_INT3);
+    for (i = 0; i < 120 && !box_text()[0]; i++) frame(0);
+    CHECK_MSG(!strncmp(box_text(), "Home.", 5), "Interlude III opens with \"%s\"", box_text());
+    story_at(8, BEAT_C1_FRIENDS);
+    hush();
+    friends = story_friend_count(-1);
+    CHECK(save_game(0));
+    story_at(7, BEAT_INT3);
+    CHECK(save_game(1));
+    for (k = 0; k < 2; k++) {                                 /* the same save twice in one session */
+        CHECK(load_game(1));
+        scene_set(&SCENE_STORY, STORY_ARG_LOADED);
+        for (i = 0; i < 600 && strncmp(box_text(), "Home.", 5); i++) frame(i % 6 == 0 ? BTN_A : 0);
+        CHECK_MSG(!strncmp(box_text(), "Home.", 5), "load %d: nothing comes in Interlude III", k + 1);
+    }
+    /* a walk with a friend, a line half said, the friends of a finished story: not in the next save */
+    story_at(9, BEAT_EP4_6);
+    CHECK(story_friend_count(-1) != friends);
+    story_verb_begin(VERB_ESCORT, ID_PIP, 30 | (30 << 8), 0);
+    CHECK_EQ(story_verb_active(), VERB_ESCORT);
+    CHECK(load_game(0));
+    scene_set(&SCENE_STORY, STORY_ARG_LOADED);
+    CHECK_EQ(story_verb_active(), -1);
+    CHECK_EQ(story_friend_count(-1), friends);
+    hush();
+    CHECK(!story_talking());
 }
 
 /* From the bus to the epilogue, at a walking player's pace: each episode shows its card once, in the story's order.

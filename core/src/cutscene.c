@@ -1074,8 +1074,17 @@ static void cs_draw(void)
     caption();
 }
 
+/* Closed from outside (START+SELECT) in the middle: no beat left behind. One that nobody ticks any more kept the town
+ * waiting for its end: no newcomers, no double takes. */
+static void cs_leave(void)
+{
+    if (!beat_running()) return;
+    beat_skip();
+    camfx_reset();
+}
+
 const DoomoScene SCENE_CUTSCENE = {
-    "CUTSCENE", cs_enter, NULL, cs_update, cs_draw, 0
+    "CUTSCENE", cs_enter, cs_leave, cs_update, cs_draw, 0
 };
 
 /* arg >= 0: set up showcase arg if it is one (1); arg -1: 1 while one runs */

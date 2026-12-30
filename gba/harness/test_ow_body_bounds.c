@@ -1,3 +1,6 @@
+/* where the camera's spring stands in OwScratch: behind the marker pictures (6432 with three, SP4 added the fourth) */
+#define CREEP_AT 6624
+#define BRAKE_AT 6628
 #if defined(OW_BODY_ABI_ONLY)
 /* Compile once with the cartridge compiler to validate the private layouts
  * exercised by the host-driven, actual-ARM checks below. */
@@ -15,8 +18,8 @@ _Static_assert(offsetof(OwState, t) == 204, "world clock");
 _Static_assert(sizeof(OwNpc) == 40, "npc size");
 _Static_assert(offsetof(OwNpc, sflags) == 36, "npc clock flags");
 _Static_assert(offsetof(OwNpc, hop) == 38, "npc hop");
-_Static_assert(offsetof(OwScratch, cam) + offsetof(OwCam, creep) == 6432, "camera creep");
-_Static_assert(offsetof(OwScratch, cam) + offsetof(OwCam, brake) + offsetof(TwSpring, e) == 6436, "camera brake");
+_Static_assert(offsetof(OwScratch, cam) + offsetof(OwCam, creep) == CREEP_AT, "camera creep");
+_Static_assert(offsetof(OwScratch, cam) + offsetof(OwCam, brake) + offsetof(TwSpring, e) == BRAKE_AT, "camera brake");
 #else
 /* Independent bounds oracle for the actual GBA cartridge. It calls the
  * linked ARM sprite_visible and THUMB ow_body_in_view, rather than compiling
@@ -371,7 +374,7 @@ static void camera_checks(Game *g)
         int cx=(camx+dx+shx)/16,cy=(camy+shy)/16;
         wr(g,g->ow+20,(uint32_t)camx);wr(g,g->ow+24,(uint32_t)camy);wr(g,g->ow+204,t);
         g->core->busWrite8(g->core,g->ow+171,(uint8_t)shake);
-        wr(g,scratch+6432,(uint32_t)creep);wr(g,scratch+6436,(uint32_t)brake);
+        wr(g,scratch+CREEP_AT,(uint32_t)creep);wr(g,scratch+BRAKE_AT,(uint32_t)brake);
         call(g,g->view_fill,1,g->view,0,0,0,0,0);
         if(si(g,g->view+4)!=(int32_t)((int64_t)cx*65536)||si(g,g->view+8)!=(int32_t)((int64_t)cy*65536)){
             if(failures++<12)fprintf(stderr,"view camera mismatch case=%u,%u expected=%d,%d actual=%d,%d\n",i,j,cx,cy,si(g,g->view+4)/65536,si(g,g->view+8)/65536);

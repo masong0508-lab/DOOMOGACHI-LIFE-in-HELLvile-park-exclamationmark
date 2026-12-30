@@ -688,8 +688,9 @@ class Compiler:
                         ops.append(["OP_STASH", k, self.string_names[nm]])
                 ops.append(["OP_PUSH", self.syms[kind], arg & 0xFFFF])
             elif cmd == "verb":
-                # verb escort|find|photo|deliver [WHO] [cell=x,y] [fragile] then=SCRIPT: an
-                # overworld verb (story_verbs.c); SCRIPT runs when it ends, v1 = the result
+                # verb escort|find|photo|deliver [WHO] [cell=x,y] [map=hill|hell|park] [fragile]
+                # then=SCRIPT: an overworld verb (story_verbs.c); SCRIPT runs when it ends, v1 =
+                # the result. map= is for a find or an escort that ends in the other town
                 need(1)
                 kind = self.sym(words[0], where, "VERB_")
                 who, cell, fl, then = None, 0, 0, None
@@ -699,13 +700,19 @@ class Compiler:
                     elif w.startswith("then="):
                         then = w[5:]
                     elif w == "fragile":
-                        fl = self.syms["VERB_ARG_FRAGILE"]
+                        fl |= self.syms["VERB_ARG_FRAGILE"]
+                    elif w.startswith("map="):
+                        if w[4:] not in ("hill", "hell", "park") or kind not in (self.syms["VERB_ESCORT"], self.syms["VERB_FIND"]):
+                            die(where, "verb: map=hill|hell|park says where a find or an escort ends")
+                        fl |= self.syms["VERB_TOWN_" + w[4:].upper()] << self.syms["VERB_ARG_TOWN"]
                     else:
                         who = self.who(w, where)
                 if who is not None and not 0 <= who < self.syms.get("DOOMO_MAX_RESIDENTS", 1000):
                     die(where, "verb: WHO must be a resident")
                 if kind in (self.syms["VERB_ESCORT"], self.syms["VERB_FIND"]) and not cell:
                     die(where, "verb %s needs cell=x,y" % words[0])
+                if cell & 0xC0C0:
+                    die(where, "verb: a cell is 0..63 on both sides")
                 if kind != self.syms["VERB_FIND"] and who is None:
                     die(where, "verb %s needs WHO" % words[0])
                 if not then:
@@ -794,8 +801,11 @@ class Compiler:
                 who = self.who(words[0], where)
                 ops.append(["OP_CAST", W_BIG, (int(words[1]) & 0xFF) | ((int(words[2]) & 0xFF) << 8)])
                 ops.append(["OP_DATA", D_WHO, who])
-                if len(words) > 3:
-                    ops.append(["OP_DATA", D_ARG, self.arg_value(words[3], where)])
+                arg = self.arg_value(words[3], where) if len(words) > 3 else 0
+                if pack.kind == "side":
+                    arg |= 0x40                    # (SP4) OWC_GUEST: a side mission's, not the plot's
+                if arg:
+                    ops.append(["OP_DATA", D_ARG, arg])
             elif cmd == "npc":
                 need(2)
                 who = self.who(words[0], where)
@@ -1450,7 +1460,10 @@ def mission_rows(comp):
         if trophy and len(trophy) > 27:
             die(where, "a trophy name is at most 27 characters")
         trid = pack.text(trophy, where) if trophy else TXT_NONE
-        rows[n] = dict(sid=n, kind=0 if retired else 1, giver=comp.sym(a.get("giver", "0"), where) & 0xFFFF,
+        # (SP4) thread=1: it carries the town's mystery (story_side.c offers it first)
+        if a.get("thread", "1") != "1":
+            die(where, "thread= is 1 or left out")
+        rows[n] = dict(sid=n, kind=0 if retired else 2 if "thread" in a else 1, giver=comp.sym(a.get("giver", "0"), where) & 0xFFFF,
                        lo=lo, hi=hi, side=SIDES.get(a.get("side", "hill"), 0),
                        chain=ord(a["chain"][0]) if a.get("chain") else 0, step=int(a.get("step", "0")),
                        req=reqn, later=later, verbs=verbs, reward=int(a.get("reward", "0").split()[0]) & 0xFFFF,
@@ -2105,7 +2118,8 @@ def main(argv):
     with open(os.path.join(gen, "side_table.c"), "w") as f:
         f.write(head)
         f.write("/* The side missions S100..S217 (@mission headers; story_vm.h StorySideRow).\n"
-                " * Rows are indexed by mission number - 100; kind 0 = retired / unwritten. */\n")
+                " * Rows are indexed by mission number - 100; kind 0 = retired / unwritten,\n"
+                " * 2 = it carries the town's mystery (thread=1). */\n")
         f.write("#include \"doomo/story_vm.h\"\n\n")
         f.write("const StorySideRow doomo_side_rows[STORY_SIDE2_ROWS] = {\n")
         for n in range(118):

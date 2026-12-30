@@ -57,10 +57,19 @@ static const uint8_t run_hi[BEAT_COUNT - BEAT_C3_ERUPTION] = { E33, E36, E41, E4
 static uint8_t busy;                  /* inside the glue: nothing starts by itself */
 static uint8_t retry_breach = BR_SEWERS;
 static int8_t pending_heart = -1;
-static int8_t auto_ep = -1;           /* Interlude III runs once per session */
+static int8_t auto_ep = -1;           /* Interlude III starts by itself once (a game of a session: ch34_session_reset) */
 static uint8_t quiet;                 /* after a debug jump: nothing starts until the player acts */
 static int8_t synced_ep = -2;
 static uint8_t synced_beat = 0xFF;
+
+void ch34_session_reset(void)
+{
+    busy = quiet = 0;
+    retry_breach = BR_SEWERS;
+    pending_heart = auto_ep = -1;
+    synced_ep = -2;
+    synced_beat = 0xFF;
+}
 
 int ch34_beat(int b) { return b >= BEAT_C3_ERUPTION && b < BEAT_COUNT; }
 
@@ -111,6 +120,14 @@ static int idle(int id, unsigned scr)
     return 1;
 }
 /* --- end S4 --- */
+
+/* Ep 4.7: a stall's own scene, once */
+static int stall(int id, int done, unsigned scr)
+{
+    if (done) return idle(id, SCR_S47_STALL_IDLE);
+    conv(scr);
+    return 1;
+}
 
 static int alive(int id)
 {
@@ -645,8 +662,9 @@ static int npc(int id)
         static const uint16_t scr[5] = { SCR_S42_CLINKER, SCR_S42_PLODDY, SCR_S42_WHEEZLE, SCR_S42_HAZE, SCR_S42_THUMPKIN };
         for (k = 0; k < 5; k++)
             if (id == workers[k]) {
-                if (s & (1 << k)) conv(SCR_S42_WORKER_IDLE);
-                else { set_stage(s | (1 << k)); conv_cb(scr[k], CB_C34_CHECK); }
+                if (s & (1 << k)) return idle(id, SCR_S42_WORKER_IDLE);      /* SP4: their errands were out of reach */
+                set_stage(s | (1 << k));
+                conv_cb(scr[k], CB_C34_CHECK);
                 return 1;
             }
         break; }
@@ -699,13 +717,10 @@ static int npc(int id)
             if (id == ID_MAYOR) { conv_cb(SCR_S47_STAGE, CB_C34_CREDITS); return 1; }
             break;
         }
-        if (id == ID_NANA || id == ID_CHARLOTTE) { conv((s & 1) ? SCR_S47_STALL_IDLE : SCR_S47_COOK); return 1; }
-        if (id == ID_WHEEZLE) { conv((s & 2) ? SCR_S47_STALL_IDLE : SCR_S47_FISH); return 1; }
-        if (id == ID_SHUTTERBUG) {
-            conv((s & 4) ? SCR_S47_STALL_IDLE : story_side2_state(33) == 3 ? SCR_S47_PHOTO_HOME : SCR_S47_PHOTO);
-            return 1;
-        }
-        if (id == ID_HATTIE) { conv((s & 8) ? SCR_S47_STALL_IDLE : SCR_S47_JOKE); return 1; }
+        if (id == ID_NANA || id == ID_CHARLOTTE) return stall(id, s & 1, SCR_S47_COOK);
+        if (id == ID_WHEEZLE) return stall(id, s & 2, SCR_S47_FISH);
+        if (id == ID_SHUTTERBUG) return stall(id, s & 4, story_side2_state(33) == 3 ? SCR_S47_PHOTO_HOME : SCR_S47_PHOTO);
+        if (id == ID_HATTIE) return stall(id, s & 8, SCR_S47_JOKE);
         break;
     case EE1: case EE2:
         if (id == ID_TALLYWORN) return idle(id, SCR_SE_TALLY);
@@ -1100,7 +1115,7 @@ static Target target(void)
         else if (inv_count(ITEM_FLOWERS) > 0) AT(ID_SOOTKIN, MAPID_HELLVILE, 41, 35);
         else AT(-1, MAPID_HAHALAND, 31, 18);
         break;
-    case E44: case ED2: AT(ID_WISP, MAPID_HELLVILE, 20, 10); break;
+    case E44: case ED2: AT(ID_WISP, MAPID_HELLVILE, 21, 10); break;
     case E45: AT(ROSTER_ID_GRUMBLEGUTS, MAPID_HELLVILE, 38, 27); break;
     case EF4: AT(ID_MAYOR, MAPID_HAHALAND, 29, 8); break;
     case E46: AT(ID_MOTHER_NOX, MAPID_HELLVILE, 8, 24); break;
@@ -1147,14 +1162,16 @@ static const CastRow cast_rows[] = {
     { E32, E32, IV, 6, 8, ID_RIVET },
     /* the fountain (Ep 3.4) */
     { E34, EF3, IV, 32, 22, ID_RIVET }, { E34, EF3, IV, 36, 22, ID_MAYOR }, { E34, EF3, IV, 34, 23, ID_FUZZ },
-    { E34, EF3, IV, 31, 23, ID_BLOOM }, { E34, EF3, IV, 37, 23, ID_NANA },
+    { E34, EF3, IV, 30, 23, ID_BLOOM }, { E34, EF3, IV, 38, 23, ID_NANA },
     /* Hattie and Grampy, possessed, until their rites */
     { E33, E33, IV, 40, 21, ID_HATTIE }, { E35, E35, IV, 25, 17, ID_HATTIE },
     { E33, E35, IV, 27, 54, ID_GRAMPY },
     /* the party at your house */
     { E37, EF2, IV, 5, 8, ID_MAYOR },
-    /* the church shelter, the whole chapter */
-    { E31, EI3, IV, 4, 28, ID_MAYOR }, { E31, EI3, IV, 7, 28, ID_FUZZ }, { E31, EI3, IV, 9, 28, ID_NANA },
+    /* The church shelter, the whole chapter. Lava lies round it: the only way in is the path west of the church
+     * (column 2), and the corner behind the lamp, where Bloom and Rivet are, opens only at (9,28). Nobody may
+     * stand in either (tests/test_walk.c). */
+    { E31, EI3, IV, 5, 28, ID_MAYOR }, { E31, EI3, IV, 7, 28, ID_FUZZ }, { E31, EI3, IV, 9, 27, ID_NANA },
     { E31, EI3, IV, 5, 29, ID_PIP }, { E31, EI3, IV, 10, 29, ID_BLOOM }, { E31, EI3, IV, 3, 29, ID_LULLA },
     { E33, E36, IV, 53, 10, ID_RIVET },
     /* Chapter 4, HaHaland: the gate, then the town */
@@ -1170,11 +1187,11 @@ static const CastRow cast_rows[] = {
     { E41, EE2, HV, 7, 13, ID_MOTHER_NOX }, { E41, EE2, HV, 41, 35, ID_SOOTKIN },
     { E41, EE2, HV, 49, 17, ID_LADY_SMOG }, { E41, EE2, HV, 31, 9, ID_ANVIL },
     { E43, E46, HV, 29, 9, ID_RIVET }, { E42, E46, HV, 47, 15, ID_VEX }, { E43, E46, HV, 44, 13, ID_HAZE },
-    { E42, E46, HV, 20, 10, ID_WISP }, { E45, EE2, HV, 38, 27, ROSTER_ID_GRUMBLEGUTS },
+    { E42, E46, HV, 21, 10, ID_WISP }, { E45, EE2, HV, 38, 27, ROSTER_ID_GRUMBLEGUTS },
     /* the united park */
     { E47, E47, PK, 4, 18, ID_NANA }, { E47, E47, PK, 6, 18, ID_CHARLOTTE }, { E47, E47, PK, 28, 20, ID_WHEEZLE },
     { E47, E47, PK, 20, 18, ID_SHUTTERBUG }, { E47, E47, PK, 38, 18, ID_HATTIE },
-    { E47, E47, PK, 16, 30, ROSTER_ID_GRUMBLEGUTS },
+    { E47, E47, PK, 16, 31, ROSTER_ID_GRUMBLEGUTS },
     { E47, EE2, PK, 29, 10, ID_MAYOR }, { E47, EE2, PK, 34, 10, ID_MOTHER_NOX }, { E47, EE2, PK, 26, 10, ID_FUZZ },
     { E47, EE2, PK, 37, 10, ID_RIVET }, { E47, EE2, PK, 38, 11, ID_ANVIL }, { E47, EE2, PK, 31, 10, ID_PIP },
     { EE1, EE2, PK, 4, 18, ID_NANA }, { E47, EE2, PK, 37, 18, ID_VEX }, { E47, EE2, PK, 28, 22, ID_SOOTKIN },
@@ -1219,6 +1236,13 @@ int ch34_cast(int map, StoryNpcSpot *out, int max)
 }
 
 /* ---- debug: set up a beat, step the plot --------------------------------------------------------- */
+/* just below the goal; in Ep 3.6 on it, the portal is below */
+static void debug_stand(DoomoStoryState *s, int cx, int cy)
+{
+    s->x = (int16_t)(cx * DOOMO_CELL_UNITS + 32);
+    s->y = (int16_t)((cy + (ep() != E36)) * DOOMO_CELL_UNITS + 32);
+}
+
 void ch34_debug_setup(int b)
 {
     DoomoStoryState *s = &doomo_town.story;
@@ -1238,8 +1262,7 @@ void ch34_debug_setup(int b)
         cx = s->map == MAPID_HELLVILE ? 3 : s->map == MAPID_PARK_UNITED ? 16 : 34;
         cy = s->map == MAPID_HELLVILE ? 27 : 26;
     }
-    s->x = (int16_t)(cx * DOOMO_CELL_UNITS + 32);
-    s->y = (int16_t)((cy + 1) * DOOMO_CELL_UNITS + 32);
+    debug_stand(s, cx, cy);
     busy--;
 }
 
@@ -1259,8 +1282,7 @@ void ch34_debug_episode(int beat)
     auto_ep = -1;
     if (ch34_target(&m, &cx, &cy), m >= 0) {
         s->map = (uint8_t)m;
-        s->x = (int16_t)(cx * DOOMO_CELL_UNITS + 32);
-        s->y = (int16_t)((cy + 1) * DOOMO_CELL_UNITS + 32);
+        debug_stand(s, cx, cy);
     }
     if (ow_active()) ow_enter_map(s->map, s->x / DOOMO_CELL_UNITS, s->y / DOOMO_CELL_UNITS);
     story_objective_refresh();

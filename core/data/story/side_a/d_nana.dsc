@@ -7,7 +7,7 @@
 # S199 "The Loose Brick" - Nana Puddin (1) - Ch1-2 (night) - deliver, find
 # =============================================================================
 @pack quests kind=side
-@mission S199 giver=1 side=hill ch=1-2 after=BEAT_EP1_5 at=25,17 verbs=deliver,find chain=D step=1 later=7m reward=30 offer=s199_offer active=s199_again title="The Loose Brick" hint="After dark, put Nana's muffin in the wiggly brick by the Wall."
+@mission S199 giver=1 side=hill ch=1-2 thread=1 after=BEAT_EP1_5 at=25,17 verbs=deliver,find chain=D step=1 later=7m reward=30 offer=s199_offer active=s199_again title="The Loose Brick" hint="After dark, put Nana's muffin in the wiggly brick by the Wall."
 @pack sa_nana kind=side minutes=95
 
 script s199_offer

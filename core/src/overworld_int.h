@@ -39,7 +39,8 @@ typedef struct OwNpc {
     int8_t  hop;             /* z offset of a hop, px                        */
     uint8_t emote_f;         /* the forced emote (EMO_*)                     */
 } OwNpc;
-enum { NSF_CLOCK = 3, NSF_TWITCH = 4, NSF_TOOK = 8, NSF_SCRIPTED = 16 };
+enum { NSF_CLOCK = 3, NSF_TWITCH = 4, NSF_TOOK = 8, NSF_SCRIPTED = 16,
+       NSF_LENT = 32 };         /* SP4: one of the plot's people, out on a side mission (ownpc_lend) */
 
 typedef struct OwProp {
     int16_t x, y;            /* world units (cell centre)                    */
@@ -121,7 +122,8 @@ extern OwState ow;
  * mini-map (2x2 cells per pixel, drawn at 2x so it keeps its size) */
 #define OWFX_MK_W 13
 #define OWFX_MK_H 15
-#define OWFX_MK_COUNT 3
+#define OWFX_MK_COUNT 4
+#define OWFX_THREAD_COL PAL_RAMP(RAMP_VAPE, 4)   /* SP4: the thread's purple (marker, map dot, quest log) */
 #define OWFX_EM_W 11
 #define OWFX_EM_H 12
 #define OWFX_MM_W (DOOMO_MAP_MAX_W / 2)
@@ -198,7 +200,11 @@ void ow_bb_focus(int32_t x, int32_t y);  /* the camera (q4) a full list keeps ne
 /* Place (flags NPCF_*) or remove (OWC_REMOVE) a cast member at a cell
  * (spot = x | y << 8); returns its npc index or -1. */
 #define OWC_REMOVE 0x80
+#define OWC_GUEST  0x40        /* SP4: a side mission's, not the plot's: afterwards they walk on */
 int  ownpc_cast(int id, int spot, int flags);
+void ownpc_lend(int id);                   /* SP4: a side mission takes one of the plot's people along */
+void ownpc_send(int id, int cx, int cy);   /* SP4: a verb needs somebody who is here at another cell */
+int  ownpc_come(int id, int cx, int cy);   /* SP4: ... and you wait there already: they come on foot. 0: no way */
 /* Run an NACT_* on resident `id` (0 = the player's pet is not an actor). */
 int  ownpc_act(int id, int act, int arg);
 int  ownpc_acting(int id);                 /* 1 while an act runs on id    */
@@ -247,7 +253,10 @@ void *ow_scratch_ext(void);
 
 /* overworld_npc.c */
 void ownpc_load_props(void);
-void ownpc_spawn_all(void);
+void ownpc_spawn_all(void);                /* everybody at their spot: a new picture */
+void ownpc_recast(void);                   /* SP4: the same town, a changed cast     */
+void ownpc_cast_tick(void);                /* SP4: once per tick, whoever waits goes to their spot unseen */
+int  ownpc_cast_waiting(void);             /* SP4: how many wait (tests)             */
 void ownpc_update(void);
 int  ownpc_find(int id);
 int  ownpc_blocks(int32_t x, int32_t y, int self);    /* NPC at q4 pos?     */
@@ -258,6 +267,7 @@ int  ownpc_nest_near(int32_t x, int32_t y);             /* nest or -1      */
 /* overworld.c */
 int  ow_walkable_cell(int cx, int cy, int from_fh);
 int  ow_floor_h(int cx, int cy);
+int  ow_sees(int32_t x, int32_t y);        /* SP4: may this q4 position be on screen? */
 int  ow_prop_blocks(int32_t x, int32_t y, int r);
 #ifdef DOOMO_PLATFORM_GBA
 /* Body and ground shadow against this billboard batch's exact GBA view.
@@ -282,7 +292,8 @@ void owfx_draw_pause(void);
 void owfx_draw_pause_ex(int settled);   /* 1: backdrop already dimmed in the held pages */
 const DoomoImage *owfx_marker(int flags, int t);
 const DoomoImage *owfx_emote(int emo);
-void owfx_minimap(int x, int y, int scale, int map_id);
+int  owfx_minimap(int x, int y, int scale, int map_id);   /* returns how many thread dots it drew (SP4) */
+void owfx_thread_dot(int x, int y, int scale);
 /* clarity C7: the "you" marker the mini-map and the quest log's Map tab share (centre, map scale, frame),
  * and the top of the goal arrow's area (the HUD band above it holds the objective pill and the clock) */
 void owfx_you_marker(int cx, int cy, int scale, uint32_t t);

@@ -76,7 +76,7 @@ static const SideQuest quests[] = {
       SCR_Q5_OFFER,
       TXT_Q5_HINT,
       SCR_Q5_THANKS },
-    { TXT_Q6_TITLE, 16, 1, 5, HH, 40, 36, SQ_VISIT, PLACE_LIBRARY, -1, 1, HH, 41, 35,
+    { TXT_Q6_TITLE, 16, 1, 5, HH, 39, 36, SQ_VISIT, PLACE_LIBRARY, -1, 1, HH, 41, 35,
       40, ITEM_HYMN_BOOK, 1, USTORY_REWARD_FIRST + 4,
       SCR_Q6_OFFER,
       TXT_Q6_HINT,
@@ -118,7 +118,7 @@ static const SideQuest quests[] = {
       SCR_Q13_OFFER,
       TXT_Q13_HINT,
       SCR_Q13_THANKS },
-    { TXT_Q14_TITLE, 354, 2, 3, HH, 11, 27, SQ_FETCH, ITEM_HOLY_WATER, -1, 2, HH, 0, 0,
+    { TXT_Q14_TITLE, 354, 2, 3, HH, 11, 26, SQ_FETCH, ITEM_HOLY_WATER, -1, 2, HH, 0, 0,
       100, ITEM_ROSARY, 1, NONE,
       SCR_Q14_OFFER,
       TXT_Q14_HINT,
@@ -160,7 +160,7 @@ static const SideQuest quests[] = {
       SCR_Q21_OFFER,
       TXT_Q21_HINT,
       SCR_Q21_THANKS },
-    { TXT_Q22_TITLE, 1, 3, 3, HH, 9, 28, SQ_FETCH, ITEM_SCRAP, -1, 3, HH, 0, 0,
+    { TXT_Q22_TITLE, 1, 3, 3, HH, 9, 27, SQ_FETCH, ITEM_SCRAP, -1, 3, HH, 0, 0,
       100, ITEM_CUPCAKE, 3, NONE,
       SCR_Q22_OFFER,
       TXT_Q22_HINT,
@@ -180,7 +180,7 @@ static const SideQuest quests[] = {
       SCR_Q25_OFFER,
       TXT_Q25_HINT,
       SCR_Q25_THANKS },
-    { TXT_Q26_TITLE, 354, 3, 3, HH, 11, 27, SQ_HUNT, MAPID_HAHALAND_INVADED, 5, 1, HH, 14, 48,
+    { TXT_Q26_TITLE, 354, 3, 3, HH, 11, 26, SQ_HUNT, MAPID_HAHALAND_INVADED, 5, 1, HH, 14, 48,
       200, ITEM_BLESSED_SALT, 1, USTORY_REWARD_FIRST + 6,
       SCR_Q26_OFFER,
       TXT_Q26_HINT,
@@ -190,7 +190,7 @@ static const SideQuest quests[] = {
       SCR_Q27_OFFER,
       TXT_Q27_HINT,
       SCR_Q27_THANKS },
-    { TXT_Q28_TITLE, 86, 3, 3, HH, 24, 23, SQ_FETCH, ITEM_ENERGY_DRINK, -1, 2, HH, 0, 0,
+    { TXT_Q28_TITLE, 86, 3, 3, HH, 25, 23, SQ_FETCH, ITEM_ENERGY_DRINK, -1, 2, HH, 0, 0,
       100, ITEM_HELLSTEEL, 1, NONE,
       SCR_Q28_OFFER,
       TXT_Q28_HINT,
@@ -418,6 +418,13 @@ int story_side_target(int q, int *map_id, int *cx, int *cy)
            s->kind == SQ_RECONCILE || s->kind == SQ_HUNT || s->kind == SQ_VISIT;
 }
 
+int story_side_target_id(int q)
+{
+    if (q < 0 || q >= NQ) return -1;
+    return quests[q].kind == SQ_DELIVER || quests[q].kind == SQ_MATCH || quests[q].kind == SQ_EXORCISE ||
+           quests[q].kind == SQ_RECONCILE ? quests[q].target : -1;
+}
+
 int story_side_done_count(void)
 {
     int q, n = 0;
@@ -457,12 +464,14 @@ static uint8_t chain_done_ch[27];        /* the chapter (0..5) each chain's last
  * both afresh - before, both carried over from the last game of the
  * session --- */
 #define SIDE_TURN chain_done_ch[26]
+static int16_t cur2 = -1;                 /* the row whose script is running */
+static int16_t cur_q = -1;                /* the errand whose lines are running */
 void story_side_reset(void)
 {
     memset(chain_done_ch, 0, sizeof(chain_done_ch));
+    cur2 = cur_q = -1;
 }
 /* --- end S5 --- */
-static int16_t cur2 = -1;                 /* the row whose script is running */
 
 static int side2_bits(const uint8_t *side2, int sid)
 {
@@ -584,9 +593,110 @@ const char *story_side2_hint(int sid)
 }
 /* --- end S4 --- */
 
+/* ---- SP4: the thread first (STORY_SPINE_PLAN.md sec. 14) ------------------------
+ * In Chapter 2 more than thirty people have something to ask and a map holds 24 of them, small errands first: the
+ * missions that carry the town's mystery were often not in town at all. Now the people you work for stand there
+ * first, then the thread's givers (@mission thread=1, a purple "?"), then the others. And while a thread mission
+ * waits to be taken, Chapters 1 and 2 show three others at most: this chapter's own offers before older ones,
+ * missions and errands by turns. Nothing is lost by that: whatever you take makes room for the next, and a giver
+ * you meet by chance still asks. */
+enum { NOW_WORK, NOW_ASK, NOW_NO, NOW_YES };              /* under way, or on offer: not asked yet / no / yes */
+typedef struct SideNow {                                  /* the missions and errands of this chapter that are not done */
+    uint8_t row[STORY_SIDE2_ROWS], row_on[STORY_SIDE2_ROWS], rows;
+    uint8_t q[NQ], q_on[NQ], qs;
+} SideNow;
+
+static void side_now(SideNow *now)
+{
+    const uint8_t *side2 = story_stry()->side2;
+    const StorySideRow *r = doomo_side_rows;
+    const int ch = chapter_now(), spots = doomo_side_spot_count;
+    int i, st;
+    now->rows = now->qs = 0;
+    for (i = 0; i < STORY_SIDE2_ROWS; i++, r++) {
+        st = side2_bits(side2, i);
+        if (st == 3 || !r->kind || !r->spot || r->spot > spots || (!st && (ch < r->ch_lo || ch > r->ch_hi))) continue;
+        now->row[now->rows] = (uint8_t)i;
+        now->row_on[now->rows++] = st == 2 ? NOW_WORK : NOW_ASK;
+    }
+    for (i = 0; i < NQ; i++) {
+        st = raw_state(i);
+        if (st == 3 || (!st && (ch < quests[i].ch_min || ch > quests[i].ch_max))) continue;
+        now->q[now->qs] = (uint8_t)i;
+        now->q_on[now->qs++] = st ? NOW_WORK : NOW_ASK;
+    }
+}
+
+static int row_offered(SideNow *now, int i)
+{
+    if (now->row_on[i] == NOW_ASK) {
+        int sid = now->row[i];
+        now->row_on[i] = (story_side2_state(sid) ? alive_ok(doomo_side_rows[sid].giver) : story_side2_available(sid)) ? NOW_YES : NOW_NO;
+    }
+    return now->row_on[i] == NOW_YES;
+}
+
+static int errand_offered(SideNow *now, int i)
+{
+    if (now->q_on[i] == NOW_ASK) now->q_on[i] = available(now->q[i]) ? NOW_YES : NOW_NO;
+    return now->q_on[i] == NOW_YES;
+}
+
+static int asker_in(const SideAskers *a, int id)
+{
+    int i;
+    for (i = 0; i < a->n; i++) if (a->who[i] == id) return 1;
+    return 0;
+}
+
+int side_asks(const SideAskers *a, int id) { return a->all || asker_in(a, id); }
+
+static void askers_now(SideAskers *a, SideNow *now)
+{
+    const StorySideRow *rows = doomo_side_rows;
+    const int ch = chapter_now();
+    int i, k, own, others = 0, mission = 1;               /* a mission's turn, else an errand's */
+    a->n = 0;
+    a->all = 1;
+    if (ch > STORY_CH2) return;
+    for (i = 0; i < now->rows && a->n < SIDE_ASKERS_MAX - SIDE_OTHERS_MAX; i++) {
+        const StorySideRow *r = &rows[now->row[i]];
+        if (r->kind == SIDEROW_THREAD && !asker_in(a, r->giver) && row_offered(now, i)) a->who[a->n++] = (int16_t)r->giver;
+    }
+    if (!a->n) return;                                    /* none waits: everybody may ask */
+    a->all = 0;
+    for (own = 1; own >= 0; own--)
+        for (i = k = 0; others < SIDE_OTHERS_MAX; others++) {
+            for (; i < now->rows; i++) {
+                const StorySideRow *r = &rows[now->row[i]];
+                if ((r->ch_lo == ch) == own && !asker_in(a, r->giver) && row_offered(now, i)) break;
+            }
+            for (; k < now->qs; k++) {
+                const SideQuest *s = &quests[now->q[k]];
+                if ((s->ch_min == ch) == own && !asker_in(a, s->giver) && errand_offered(now, k)) break;
+            }
+            if (i == now->rows && k == now->qs) break;
+            if (i < now->rows && (mission || k == now->qs)) {
+                a->who[a->n++] = (int16_t)rows[now->row[i]].giver;
+                mission = 0;
+            } else {
+                a->who[a->n++] = quests[now->q[k]].giver;
+                mission = 1;
+            }
+        }
+}
+
+void side_askers(SideAskers *a)
+{
+    SideNow now;
+    side_now(&now);
+    askers_now(a, &now);
+}
+
 /* Talking to a giver: an offered (or newly available) mission runs its
- * offer script (offers != 0), an active one its `active` script (offers
- * == 0); the scripts set the state themselves (quest S1xx active / done). */
+ * offer script (offers 1; 2 = only a thread mission they have not told you
+ * about yet, SP4), an active one its `active` script (offers 0); the
+ * scripts set the state themselves (quest S1xx active / done). */
 static int side2_npc(int id, int offers)
 {
     int sid;
@@ -596,7 +706,7 @@ static int side2_npc(int id, int offers)
         if (!r->kind || r->giver != (unsigned)id) continue;
         st = story_side2_state(sid);
         if (st == 0 && !story_side2_available(sid)) continue;
-        if (st == 3) continue;
+        if (st == 3 || (offers == 2 && (st || r->kind != SIDEROW_THREAD))) continue;
         if (!offers && st == 2 && r->active != 0xFFFFu) {
             cur2 = (int16_t)sid;
             story_conv(r->active, 67 /* side2_after */);
@@ -625,8 +735,6 @@ static void side2_after(void)
 }
 
 /* ---- accepting & finishing -------------------------------------------------- */
-static int16_t cur_q = -1;
-
 static void on_accept(int q)
 {
     const SideQuest *s = &quests[q];
@@ -724,6 +832,7 @@ int side_npc(int id)
 {
     if (old_ready(id)) return old_npc(id);
     if (side2_npc(id, 0)) return 1;                       /* the S100+ mission under way */
+    if (side2_npc(id, 2)) return 1;                       /* SP4: the thread goes before the other offers */
     if (!old_offer(id) || (SIDE_TURN ^= 1u) != 0) {
         if (side2_npc(id, 1)) return 1;                   /* an S100+ offer */
     }
@@ -957,15 +1066,20 @@ void side_resume(const StoryPending *p, int result)
 /* ---- S4: the S100..S217 givers on the maps ----------------------------------------------
  * A mission's giver stands at its at= cell on its map (story_side2_giver_map)
  * while the mission can be offered or is active: "?" over them while it is
- * on offer. In Chapter 3 the Hillvile givers shelter around the church on
- * the invaded map instead (story_final.md sec.14), on the cells left free
- * by the plot's church cast (story_ch34.c). The resident a running verb
+ * on offer (SP4: a purple one if it belongs to the thread). In Chapter 3 the
+ * Hillvile givers shelter around the church on the invaded map instead
+ * (story_final.md sec.14), on the cells left free by the plot's church cast
+ * (story_ch34.c). The resident a running verb
  * needs (the escort's follower, the photo's subject, the delivery's
  * recipient) is put back on its district's map after every cast refresh. */
-static const uint8_t church_ring[12][2] = {
-    { 12, 27 }, { 14, 28 }, { 16, 27 }, { 13, 29 }, { 18, 28 }, { 15, 29 },
-    { 11, 27 }, { 17, 29 }, { 20, 27 }, { 19, 29 }, { 2, 27 }, { 21, 28 }
+static const uint8_t church_ring[18][2] = {            /* as many as can ask there at once: 17 (test_walk.c) */
+    { 12, 27 }, { 14, 28 }, { 16, 26 }, { 18, 28 }, { 15, 29 }, { 14, 26 },
+    { 17, 29 }, { 20, 27 }, { 19, 29 }, { 12, 25 }, { 21, 28 }, { 18, 26 },
+    { 16, 24 }, { 14, 24 }, { 18, 24 }, { 20, 25 }, { 12, 23 }, { 22, 24 }
 };
+#define CHURCH_TOP 23                                  /* the ring's rows */
+#define CHURCH_END 30
+const uint8_t (*story_church_ring(int *n))[2] { *n = DOOMO_COUNTOF(church_ring); return church_ring; }
 
 static int cast_find(const StoryNpcSpot *out, int n, int id)
 {
@@ -974,57 +1088,107 @@ static int cast_find(const StoryNpcSpot *out, int n, int id)
     return -1;
 }
 
-static int side2_cast(int map_id, StoryNpcSpot *out, int n, int max)
+/* One more person on the list, or (already there) one more mark over their head. */
+static int cast_put(StoryNpcSpot *out, int n, int max, int id, int x, int y, int flags)
 {
-    int sid, ring = 0, who, vx, vy, k;
-    for (sid = 0; sid < STORY_SIDE2_ROWS && n < max; sid++) {
-        const StorySideRow *r = &doomo_side_rows[sid];
-        int st, x, y, invaded;
-        if (!r->kind || !r->spot || r->spot > doomo_side_spot_count) continue;
-        st = story_side2_state(sid);
-        if (st == 3 || (st == 0 && !story_side2_available(sid)) || !alive_ok(r->giver)) continue;
-        if (story_side2_giver_map(sid) != map_id) continue;
-        if ((k = cast_find(out, n, r->giver)) >= 0) {
-            /* already standing for an old quest (or an earlier mission): keep
-             * that spot, show the "?" of this offer too */
-            if (st != 2) out[k].flags |= NPCF_SIDE;
-            continue;
-        }
-        invaded = map_id == MAPID_HAHALAND_INVADED && r->side == 0;
-        x = invaded ? church_ring[ring % 12][0] : doomo_side_spots[r->spot - 1][0];
-        y = invaded ? church_ring[ring % 12][1] : doomo_side_spots[r->spot - 1][1];
-        ring += invaded;
-        out[n].id = (int16_t)r->giver;
+    int k = cast_find(out, n, id);
+    if (k >= 0) {
+        out[k].flags |= (uint8_t)(flags & (NPCF_SIDE | NPCF_READY | NPCF_THREAD));
+    } else if (n < max) {
+        out[n].id = (int16_t)id;
         out[n].x = (uint8_t)x;
         out[n].y = (uint8_t)y;
         out[n].dir = 0;
-        out[n].flags = (uint8_t)(NPCF_FIXED | (st == 2 ? 0 : NPCF_SIDE));
+        out[n].flags = (uint8_t)(NPCF_FIXED | flags);
         n++;
     }
+    return n;
+}
+
+/* The places by the church, one bit each: whoever stands at one keeps it, a newcomer gets the first free one (so a
+ * change of the cast moves nobody there). */
+static int church_index(int32_t hx, int32_t hy)
+{
+    int i;
+    if (hy < CHURCH_TOP * OW_CELL || hy >= CHURCH_END * OW_CELL) return -1;                /* most of the town */
+    for (i = 0; i < DOOMO_COUNTOF(church_ring); i++)
+        if (hx == church_ring[i][0] * OW_CELL + OW_CELL / 2 && hy == church_ring[i][1] * OW_CELL + OW_CELL / 2) return i;
+    return -1;
+}
+
+static int church_place(int id, unsigned *taken)
+{
+    int k = ownpc_find(id), i = k >= 0 ? church_index(ow_npcs[k].hx, ow_npcs[k].hy) : -1;
+    if (i < 0) for (i = 0; i < DOOMO_COUNTOF(church_ring) - 1 && (*taken >> i & 1u); i++) { }
+    *taken |= 1u << i;
+    return i;
+}
+
+enum { CAST_WORK, CAST_THREAD, CAST_OTHERS };             /* the passes of side_cast(), in this order */
+
+static int missions_cast(int map_id, StoryNpcSpot *out, int n, int max, int pass, SideNow *now, const SideAskers *ask,
+                         unsigned *church)
+{
+    int i;
+    for (i = 0; i < now->rows && n < max; i++) {
+        const StorySideRow *r = &doomo_side_rows[now->row[i]];
+        const uint8_t *at = doomo_side_spots[r->spot - 1];
+        if (pass == CAST_WORK) {
+            if (now->row_on[i] != NOW_WORK || !alive_ok(r->giver)) continue;
+        } else if ((r->kind == SIDEROW_THREAD) != (pass == CAST_THREAD) || (pass == CAST_OTHERS && !side_asks(ask, r->giver)) ||
+                   !row_offered(now, i)) continue;
+        if (story_side2_giver_map(now->row[i]) != map_id) continue;
+        if (map_id == MAPID_HAHALAND_INVADED && r->side == 0 && cast_find(out, n, r->giver) < 0)
+            at = church_ring[church_place(r->giver, church)];
+        n = cast_put(out, n, max, r->giver, at[0], at[1],
+                     pass == CAST_WORK ? 0 : NPCF_LATER | NPCF_SIDE | (pass == CAST_THREAD ? NPCF_THREAD : 0));
+    }
+    return n;
+}
+
+static int errands_cast(int map_id, StoryNpcSpot *out, int n, int max, int pass, SideNow *now, const SideAskers *ask)
+{
+    int i;
+    for (i = 0; i < now->qs && n < max; i++) {
+        const SideQuest *s = &quests[now->q[i]];
+        int st;
+        if (pass == CAST_OTHERS) {
+            if (same_map(s->gmap, map_id) && side_asks(ask, s->giver) && errand_offered(now, i))
+                n = cast_put(out, n, max, s->giver, s->gx, s->gy, NPCF_LATER | NPCF_SIDE);
+            continue;
+        }
+        if (now->q_on[i] != NOW_WORK) continue;
+        st = raw_state(now->q[i]);
+        if (same_map(s->gmap, map_id)) n = cast_put(out, n, max, s->giver, s->gx, s->gy, st == 2 ? NPCF_READY : 0);
+        if (st == 1 && (s->kind == SQ_DELIVER || s->kind == SQ_MATCH || s->kind == SQ_RECONCILE ||
+                        s->kind == SQ_EXORCISE) && same_map(s->tmap, map_id))
+            n = cast_put(out, n, max, s->target, s->tx, s->ty, NPCF_SIDE);
+    }
+    return n;
+}
+
+/* The resident a running verb needs, where its script wants them: first on the list, so an offer of theirs only adds
+ * its mark. */
+static int verb_cast(int map_id, StoryNpcSpot *out, int n, int max)
+{
+    int who, vx, vy;
     who = story_verb_who(&vx, &vy);
-    if (who >= 0 && who < DOOMO_MAX_RESIDENTS && n < max && cast_find(out, n, who) < 0) {
+    if (who >= 0 && who < DOOMO_MAX_RESIDENTS && n < max) {
         int home = RES_DISTRICT(who) ? MAPID_HELLVILE :
                    story_chapter() == STORY_CH3 ? MAPID_HAHALAND_INVADED : MAPID_HAHALAND;
-        int px, py;
-        if (story_verb_active() == VERB_ESCORT && ow_player_cell(&px, &py)) {
-            vx = px + 1;                                 /* the follower stays at your side */
-            vy = py;
+        if (story_verb_active() == VERB_ESCORT) {
+            story_verb_beside(&vx, &vy);                 /* the follower stays at your side */
             home = map_id;
         }
         if (home == map_id && (vx || vy)) {
-            if (ownpc_find(who) >= 0) {
+            int k = ownpc_find(who), fl = k >= 0 ? ow_npcs[k].flags : 0;
+            if (!fl) n = cast_put(out, n, max, who, vx, vy, 0);
+            else if ((fl & NPCF_PLOT) && !story_verb_near_cell(k))
                 /* the plot's cast placed them at their usual spot this very
-                 * refresh (ownpc_spawn_all adds script_cast first): the verb
-                 * wins, so move them back to where the verb needs them */
-                ownpc_cast(who, vx | (vy << 8), NPCF_FIXED);
-            } else {
-                out[n].id = (int16_t)who;
-                out[n].x = (uint8_t)vx;
-                out[n].y = (uint8_t)vy;
-                out[n].dir = 0;
-                out[n].flags = NPCF_FIXED;
-                n++;
-            }
+                 * refresh (cast_people() adds script_cast first): the verb
+                 * wins, so they go where the verb needs them */
+                ownpc_send(who, vx, vy);
+            /* else (SP4) a follower who is at your side already */
         }
     }
     return n;
@@ -1034,31 +1198,21 @@ static int side2_cast(int map_id, StoryNpcSpot *out, int n, int max)
 /* ---- the cast of side quests on a map ------------------------------------------------ */
 int side_cast(int map_id, StoryNpcSpot *out, int max)
 {
-    int q, n = 0;
-    for (q = 0; q < NQ && n < max; q++) {
-        const SideQuest *s = &quests[q];
-        int st = raw_state(q);
-        if (st == 3) continue;
-        if (st == 0 && !available(q)) continue;
-        if (same_map(s->gmap, map_id) && n < max) {
-            out[n].id = s->giver;
-            out[n].x = s->gx;
-            out[n].y = s->gy;
-            out[n].dir = 0;
-            out[n].flags = (uint8_t)(NPCF_FIXED | (st == 2 ? NPCF_READY : st == 0 ? NPCF_SIDE : 0));
-            n++;
-        }
-        if (st == 1 && (s->kind == SQ_DELIVER || s->kind == SQ_MATCH || s->kind == SQ_RECONCILE ||
-                        s->kind == SQ_EXORCISE) && same_map(s->tmap, map_id) && n < max) {
-            out[n].id = s->target;
-            out[n].x = s->tx;
-            out[n].y = s->ty;
-            out[n].dir = 0;
-            out[n].flags = NPCF_FIXED | NPCF_SIDE;
-            n++;
-        }
-    }
-    return side2_cast(map_id, out, n, max);         /* S4: the S100..S217 givers */
+    SideNow now;
+    SideAskers ask;
+    unsigned church = 0;
+    int n = 0, i, k;
+    side_now(&now);
+    askers_now(&ask, &now);
+    if (map_id == MAPID_HAHALAND_INVADED)
+        for (k = 0; k < ow_npc_count; k++)
+            if ((i = church_index(ow_npcs[k].hx, ow_npcs[k].hy)) >= 0) church |= 1u << i;
+    n = verb_cast(map_id, out, n, max);                                    /* who you walk with, photograph, bring it to */
+    n = errands_cast(map_id, out, n, max, CAST_WORK, &now, &ask);          /* who you work for, and who they sent you to */
+    n = missions_cast(map_id, out, n, max, CAST_WORK, &now, &ask, &church);
+    n = missions_cast(map_id, out, n, max, CAST_THREAD, &now, &ask, &church);
+    n = missions_cast(map_id, out, n, max, CAST_OTHERS, &now, &ask, &church);
+    return errands_cast(map_id, out, n, max, CAST_OTHERS, &now, &ask);
 }
 
 /* ---- debug ---------------------------------------------------------------------------- */

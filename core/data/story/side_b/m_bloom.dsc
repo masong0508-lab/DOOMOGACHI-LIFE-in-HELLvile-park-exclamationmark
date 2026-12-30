@@ -136,7 +136,7 @@ script s152_lag
   say nar "(He gets one. {..}He gives one / back, longer.)"
   [R8]
   say bloom NEUTRAL "Third: Lagspike. {.}She's / streaming the invasion. To / her grandma."
-  verb deliver 14 cell=42,26 then=s152_fight
+  verb deliver 14 cell=43,26 then=s152_fight
 end
 
 script s152_fight
@@ -194,7 +194,7 @@ end
 # housing, fetch, weld, talk
 # =============================================================================
 @pack quests kind=side
-@mission S153 giver=730 side=hell ch=4-5 after=BEAT_EP4_1 at=3,33 verbs=fetch,weld,housing chain=M step=3 later=6m reward=120 offer=s153_offer active=s153_again title="A Clinic With Two Doors" trophy="Cold Hands, Warm Heart" hint="Bring Graveley 4 Scrap and 2 Medicine. Then furnish the clinic."
+@mission S153 giver=730 side=hell ch=4-5 after=BEAT_EP4_1 at=4,33 verbs=fetch,weld,housing chain=M step=3 later=6m reward=120 offer=s153_offer active=s153_again title="A Clinic With Two Doors" trophy="Cold Hands, Warm Heart" hint="Bring Graveley 4 Scrap and 2 Medicine. Then furnish the clinic."
 @pack sb_bloom kind=side
 
 script s153_offer

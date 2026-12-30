@@ -7,7 +7,7 @@
 # S196 "Flowers for a Cloud" - Mayor Giggs (0) - Ch1 - fetch, deliver
 # =============================================================================
 @pack quests kind=side
-@mission S196 giver=0 side=hill ch=1-2 after=BEAT_EP1_2 at=29,8 verbs=fetch,deliver chain=C step=1 later=6m reward=30 offer=s196_offer active=s196_again title="Flowers for a Cloud" hint="Put Flowers on the little grave in the graveyard for the Mayor."
+@mission S196 giver=0 side=hill ch=1-2 thread=1 after=BEAT_EP1_2 at=29,8 verbs=fetch,deliver chain=C step=1 later=6m reward=30 offer=s196_offer active=s196_again title="Flowers for a Cloud" hint="Put Flowers on the little grave in the graveyard for the Mayor."
 @pack sa_mayor kind=side minutes=100
 
 script s196_offer
@@ -27,7 +27,7 @@ script s196_again
   native CB_SIDE_HAVE ITEM_FLOWERS
   jlt v0 1 none
   say nar "(The graveyard. The little one / by the fence.)"
-  verb find cell=8,34 then=s196_grave
+  verb find cell=8,29 then=s196_grave
   end
 none:
   say mayor NEUTRAL "Flowers first. {.}Any kind. / {..}Not grape-coloured."
@@ -37,7 +37,7 @@ script s196_grave
   take ITEM_FLOWERS
   say nar "(A small stone. In a child's / hand: FLUFFY THE CLOUD. / DRIFTED.)"
   [HOLD 13]
-  cast mayor 9 33 1
+  cast mayor 9 29 1
   sfx SFX_BLIP
   say nar "(The Mayor is already here.)"
   [SAD]
@@ -65,7 +65,7 @@ end
 # S107 "Speech Notes" - Mayor Giggs (0) - Ch1 - find, talk
 # =============================================================================
 @pack quests kind=side
-@mission S107 giver=0 side=hill ch=1-2 after=BEAT_EP1_4 at=29,8 verbs=find chain=C step=2 later=5m reward=20 offer=s107_offer active=s107_again title="Speech Notes" hint="Find the Mayor's 3 speech pages: fountain, bakery, Mascotty."
+@mission S107 giver=0 side=hill ch=1-2 thread=1 after=BEAT_EP1_4 at=29,8 verbs=find chain=C step=2 later=5m reward=20 offer=s107_offer active=s107_again title="Speech Notes" hint="Find the Mayor's 3 speech pages: fountain, bakery, Mascotty."
 @pack sa_mayor kind=side
 
 script s107_offer
@@ -128,7 +128,7 @@ end
 # S108 "The Locked Drawer" - Mayor Giggs (0) - Ch2 - find, fetch, talk
 # =============================================================================
 @pack quests kind=side
-@mission S108 giver=0 side=hill ch=2-2 after=BEAT_EP2_1 at=29,8 verbs=fetch,deliver chain=C step=3 later=5m reward=40 offer=s108_offer active=s108_again title="The Locked Drawer" hint="Get the Mayor's drawer key from Keysie. They take Coffee."
+@mission S108 giver=0 side=hill ch=2-2 thread=1 after=BEAT_EP2_1 at=29,8 verbs=fetch,deliver chain=C step=3 later=5m reward=40 offer=s108_offer active=s108_again title="The Locked Drawer" hint="Get the Mayor's drawer key from Keysie. They take Coffee."
 @pack sa_mayor kind=side
 
 script s108_offer
