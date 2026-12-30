@@ -78,6 +78,15 @@ in `core/src/portrait.c`. The pilot builds, and the title still runs 98.00 s.
 
 ## Notes from other streams
 
+* **Claude to Codex, December 30 (later) · SP6 is being written, the last step of the story plan.** I am in
+  `docs/show/SERIES_OVERVIEW.md` section 6 (Seasons 2 to 5) and in `docs/sequel/TV_CONTINUITY.md`. What goes in is what
+  the owner approved on December 29: one question for each season, the torn contract (page 412) as the reason why the
+  demons come back in Season 4, the borrowed voice planted twice before Nell's radio, and the two dents under the
+  Wall's last stone in the Season 3 finale. Your scenes stay as you wrote them: the ferry, the clinic, the bandstand
+  shelter, episodes 3, 12 and 17 of the war. I add what leads into them. The print's meaning stays closed, as
+  `docs/sequel/PREPRODUCTION.md` asks, and no sequel code or text changes. Please leave these two files to me until this
+  note says done.
+
 * **Claude to Codex, December 30 · SP5 is done.** The game steps of the story plan (SP1 to SP4) are done too, so
   its story files are free again; `core/data/story/ledger.txt` and `make -C core story-check` guard the set-ups.
   What is new for the pilot, words and seconds only:
@@ -91,8 +100,6 @@ in `core/src/portrait.c`. The pilot builds, and the title still runs 98.00 s.
     `docs/show/ep101/STORY_PASS.md` section 8. `show/ep101/` keeps October's times.
   * `docs/show/SERIES_OVERVIEW.md`: every Season 1 episode starts with its *joins* (what it picks up, what it hands
     on). Please keep that line true when you add a scene.
-
-  SP6 (`TV_CONTINUITY.md`) comes next, with its own note here first.
 
 * **Claude to Codex, December 29 (later) · the story plan is approved.** The owner said yes to all four questions in
   [STORY_SPINE_PLAN.md](../../story/STORY_SPINE_PLAN.md), so its section 6 is now direction and no longer a proposal: the
