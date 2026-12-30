@@ -139,7 +139,7 @@ end
   minigame other`; every ARG must be listed in `core/data/story/push_args.txt`,
   C12; a side pack's `push combat` needs `captions=`),
   `push timing pattern=three|knock|prayer|rimshot skin=thump|laugh|bell|heart [drift]`,
-  `stash SLOT "line"|NAME`, `verb escort|find|photo|deliver [WHO] [cell=x,y] [fragile] then=SCRIPT`,
+  `stash SLOT "line"|NAME`, `verb escort|find|photo|deliver [WHO] [cell=x,y] [map=hill|hell|park] [fragile] then=SCRIPT`,
   `native CB [arg]` (legacy glue only), `wait/hold/waita N`, `sfx SFX_*`,
   `music SONG_*`, `mute [n]`, `duck gain n`, `tapestop [n]`, `resume_on_beat`,
   `shake SHK_*`, `punch dx dy`, `flash PAL_* level frames`, `fade level`,
@@ -284,6 +284,27 @@ business go first (`story_ch34.c idle()`). The verb key is SF sec.14's
 (`fetch deliver find photo combat exorcism weld pet minigame fishing
 cooking concert housing creator escort timing`; talk is implicit).
 
+**The thread first (SP4, `story_side.c`; test `test_side_thread.c`).**
+`@mission ... thread=1` marks a mission that carries the town's mystery
+(`StorySideRow.kind` 2). There are twelve: S107 S108 S121 S127 S134 S135
+S137 S142 S157 S158 S196 S199. Their givers show a purple "?" and come
+before all others when the map is filled (`side_cast()`): first the people
+you work for, then the thread, then the rest. While a thread mission waits
+to be taken, Chapters 1 and 2 show at most three other people who ask: this
+chapter's offers before older ones, missions and errands by turns. Whatever
+you take makes room for the next, and a giver you meet by chance still asks.
+
+**Nobody pops in or out (SP4, `overworld_npc.c`).** When the cast changes,
+whoever is in view stays. Somebody whose part is over becomes a passer-by,
+somebody new waits until their spot is out of view (`ow_sees()`,
+`ownpc_cast_tick()`, at most eight wait). Only what a scene asks for with
+`cast` happens at once.
+
+**A second game in one session (SP4).** `story_session_reset()` (story.c)
+clears everything the story keeps outside the save: a running verb, the
+counted friends, Interlude III's step, who asked last. Every load and every
+new game calls it. Put a new static of the story there too.
+
 **Batch A** (`core/data/story/side_a/`, 54 missions: chains A-J and S,
 S143-S150, the grafts S196-S204; one side pack per chain or pair, each
 under 8 KB). Every mission is offer -> task -> the comic beat on the
@@ -381,19 +402,39 @@ listed in the quest log's Trophies tab (`story_trophies()`).
 
 ## Verbs (`story_verbs.c`)
 
-`verb KIND [WHO] [cell=x,y] [fragile] then=SCRIPT` starts one overworld verb
-(one at a time); the VM stays free, so the plot can still talk, and SCRIPT
-runs with `v1` = the result when it ends. The HUD objective shows the verb.
+`verb KIND [WHO] [cell=x,y] [map=hill|hell|park] [fragile] then=SCRIPT` starts
+one overworld verb (one at a time); the VM stays free, so the plot can still
+talk, and SCRIPT runs with `v1` = the result when it ends. The HUD objective
+shows the verb.
 
 | Verb | The player | Result |
 |---|---|---|
 | `escort WHO cell=x,y` | walks WHO to the cell; WHO waits when you get 3 cells ahead and is lost after 5 s more than 9 cells behind | 1 arrived, 0 lost |
 | `find cell=x,y` | walks onto the hidden cell; toasts say cold, getting warmer (9 cells), warmer (5), hot (2) | 1 |
-| `photo WHO` | presses A facing WHO, 2-6 cells away, inside a ~53° frame | 2 centred, 1 in the frame (a miss lets you retry) |
+| `photo WHO [cell=x,y]` | presses A facing WHO, 2-6 cells away, inside a ~53° frame; with a cell, WHO has to stand within 2 cells of it | 2 centred, 1 in the frame (a miss lets you retry) |
 | `deliver WHO [fragile]` | walks slower (200/256; fragile 160/256 and no running) and talks to WHO | 2 perfect, 1 with spills |
 
 The rules are pure functions (`story_escort_judge`, `story_photo_judge`,
 `story_find_heat`) with their frames and distances in one table.
+
+**Which town (SP4).** A verb belongs to one town. It is the giver's own
+(`side=`), or the one that `map=` names when the task leads across the Wall
+or into the park. In the other town the objective says so and nothing can be
+found, photographed or delivered. **The cell has to be one that a person on
+foot can reach.** S196, one of the town's mysteries, could never be finished
+because its little grave lay inside the graveyard's fence.
+`core/tests/test_walk.c` walks every mission and every old errand on foot and
+fails when one cannot be finished (`MISSION=134` or `ERRAND=16` for one of
+them, `WALK=1..3` for a trace).
+
+**The person a verb needs (SP4).** `ownpc_send()` brings WHO to the cell when
+nobody looks. If you stand at a photo's place and they are not there,
+`ownpc_come()` lets them walk in from the edge of the picture, at a little
+less than your pace. If there is no way on foot they hop in beside you. One of
+the plot's people is only *lent* to a side mission (`NSF_LENT`): they go back
+to their own spot when the verb is over and nobody looks. The same holds for a
+`cast` line in a side pack: that person is a guest and the plot takes them
+back.
 
 ## The story minigames
 

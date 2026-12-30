@@ -307,13 +307,18 @@ targets, walker) is already a stable insertion sort.
   (regenerate, never hand-merge), one comment in `cutstage.c`. No code and no memory change on any port.
   New with SP2: `core/data/story/ledger.txt` and `core/tools/story_ledger.py`. If you reword or move a story line and
   `story-check` names the ledger, change the quote there too. A new person with ten or more lines needs an entry.
-* 2026-12-29 (Claude, STORY_SPINE_PLAN.md step SP4, in work): shared files: `story_side.c`, `overworld_npc.c` (who stands in
-  town, and nobody in view may pop in or out when the cast changes), `overworld_fx.c` and `overworld_int.h` (a fourth marker
-  picture), `story_questlog.c`, `story_int.h`, `story_vm.h` (`kind` 2), `core/tools/textpack.py` (`thread=1` in a `@mission`
-  header), `core/data/story/side_a` and `side_b` (twelve headers), `core/gen/side_table.c`.
-  **Build files on the PS1 (about to change):** `ps1/CMakeLists.txt` (every C file with `-mno-check-zero-division`: no trap
-  at each division, about 7 KB of resident memory back) and `ps1/tools/ovl_plan.py` (`credits` moves from the story
-  group to `cutx`). The story group had become the biggest one and would have made the slot grow by 10 KB.
+* 2026-12-29 (Claude, STORY_SPINE_PLAN.md step SP4, done): shared files: `story_side.c`, `overworld_npc.c`, `overworld.c`,
+  `overworld_fx.c`, `overworld_int.h` (a fourth marker picture, `NSF_LENT`, `OWC_GUEST`), `story_verbs.c`, `story.c`,
+  `story_ch34.c`, `story_questlog.c`, `cutscene.c`, `ui_dialog.c` (its debug view), `story_vm.h` (`kind` 2, a verb's town),
+  `core/tools/textpack.py` (`thread=1`, `map=` on every verb, `cast` in a side pack = a guest), scripts in
+  `core/data/story/side_a` and `side_b` (thread marks, moved places), `core/gen/side_table.c`, `text_*` and `lang_*_es.c`
+  (regenerate), `gba/harness/test_ow_body_bounds.c` (two offsets).
+  **Rules that came with it:** whoever the player can see is never moved, taken away or put there, except by a scene's
+  `cast`. A new static of the story goes into `story_session_reset()`. **A place in a script has to be reachable on foot:**
+  `test_walk.c` walks every mission and errand and says which one cannot be finished.
+  **Build files on the PS1:** `ps1/CMakeLists.txt` (`-mno-check-zero-division` for every C file) and `ps1/tools/ovl_plan.py`
+  (`credits` loads with `cutx`). The story group is the biggest one now: about 1.4 KB of code more there is free, then each
+  2 KB cost 2 KB of memory (docs/PS1.md, last section). Memory: PS1 76,992 bytes left, GBA EWRAM 3,932 bytes free.
 * 2026-12-29 (Claude, STORY_SPINE_PLAN.md step SP3, done): shared files: `overworld.c`, `overworld_fx.c`, `overworld_int.h`,
   `story_ch12.c`, `story_ch34.c`, `story_questlog.c`, `story_int.h`, `story.h` (`STORY_ARG_LOADED`), `story.c`, `fp_title.c` and
   `fp_saveload.c` (one line each), new `story_recap.c`, `core/data/story/ch1` to `ch4` and `epi` (new `string WHY_*` lines only),

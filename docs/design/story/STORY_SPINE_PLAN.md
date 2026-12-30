@@ -159,7 +159,8 @@ Four small helps. They are code, so they come after the text.
    Show the name for a second when an episode starts. It turns "suddenly this" into "next, this".
 3. **A "because" line in the quest log**, under the goal.
 4. **Thread missions first.** The side missions that carry the mystery get a thread mark and are offered before
-   the others. There are 11 early ones: S107, S108, S121, S127, S134, S135, S137, S142, S158, S196 and S199.
+   the others. There are 11 early ones: S107, S108, S121, S127, S134, S135, S137, S142, S158, S196 and S199
+   (12 since SP4: S158 can only follow S157, so S157 has the mark too).
    While one is waiting, show at most three other "?" bubbles in Chapters 1 and 2.
 
 Limits to respect: on the PS1 the program has about 1.6 KB to spare, so this text must live in the episode packs
@@ -291,7 +292,7 @@ season's first episode.
 | SP1, **done** | The 23 joints, 15 goals, 3 dates and the new plants | `core/data/story/*.dsc`, text only | `story-check`, core tests, GBA `story`, `home`, `game`; PS1 RAM; goals still fit two lines | one session |
 | SP2, **done** | The ledger as a file, and a check that fails when a payoff has no plant | `core/data/story`, `core/tools` | core tests | half a session |
 | SP3, **done** | "Last time" on Continue, episode cards, the "because" line | `core/src/story*.c`, all ports | every port's build, fps, PS1 RAM | one or two sessions |
-| SP4 | Thread missions first | side mission offers | core tests, a full playthrough | one session |
+| SP4, **done** | Thread missions first | side mission offers | core tests, a full playthrough | one session |
 | SP5 | The chain of section 6 in the series overview; F1 and F2 in the pilot's script | `docs/show` | the pilot's own checks | one session |
 | SP6 | Seasons 3 to 5: the contract, the borrowed voice, the dents | `docs/show`, `docs/sequel/TV_CONTINUITY.md` | read against the owner's decisions | one session, with the Codex session |
 
@@ -359,3 +360,41 @@ in while the town catches up) and still is: 9 of its frames take 50 ms, it was 7
 
 Spanish: the names and labels are translated (`core/lang/es/ui_story.tsv`). The 59 sentences are story text and stay
 English until the translation pass.
+
+## 14. What SP4 changed
+
+**Fewer people ask at once, and the mystery asks first.** In Chapter 2 more than thirty people have something to ask,
+and a map holds 24 of them. Small errands came first, so the missions that carry the mystery were often not in town at
+all. Now twelve missions have the thread mark: the eleven of section 5, and S157, because S158 can only follow it.
+Their givers show a purple "?" and are always in town. While one of them waits to be taken, Chapters 1 and 2 show
+three others at most, so 7 to 11 people have a bubble instead of 19 to 24. What you take makes room for the next.
+Nothing is lost.
+
+**Nobody pops in or out.** The cast of the town changes with every step of the story. People used to vanish, appear
+or jump to another spot in front of you. Now whoever you can see stays, and who is new waits until you look away.
+
+**The whole game, on foot.** The plan asked for a full playthrough. The old test finished the main story by jumping
+from place to place. The new one (`core/tests/test_walk.c`) presses the buttons and walks: the main story twice, all
+108 side missions that are written and all 49 old errands. It found faults that had been there for a long time, and
+all of them are fixed:
+
+* **Episode 3.1 could not be passed on foot.** Rivet stood behind Nana in the church's shelter. Seventeen people had
+  twelve places there, and one place closed the way in.
+* **Two of the twelve mysteries could never be finished.** The little grave of "Flowers for a Cloud" (S196) was inside
+  the graveyard's fence. In "Ignore That One" (S134), and in "Night Patrol" (S101), the person to photograph vanished
+  right after the hug or the walk.
+* **Photos and walks together never worked in the main town**, because its number is 0 and the code read that as "none".
+* **You could get stuck for good** on the corner of a stair.
+* **The second game of a session could stop in Interlude III** for good, and a task that was under way came along from
+  the other save.
+* **People stood in trees, lamps, barrels, a mailbox, the park's fountain and lava.** They have places of their own now.
+* **Two pump workers of Episode 4.2 never offered their errands** (Q31, Q35), and at the cloud in front of the vapor
+  shop (Q12) A always talked to Ribbonetta instead of taking the picture.
+* **Search tasks never said which town they meant.** Now the goal says it when you are in the other one.
+* A cutscene closed with START and SELECT left its music and its effects running.
+
+When a photo needs somebody and they are not there yet, they now walk in from the edge of the picture.
+
+Measured on the GBA: walking and running with the new cast stay at 30 fps; one change of the cast costs 8 to 9 ms once,
+as before; somebody who walks in for a photo costs at most 5 ms, once. GBA: 80 bytes less memory free (3,932), the
+same stack. PS1: 30 fps, 76,992 bytes free, 74,816 before ([`docs/PS1.md`](../../PS1.md), last section).

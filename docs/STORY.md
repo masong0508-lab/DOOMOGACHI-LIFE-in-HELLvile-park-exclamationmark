@@ -60,7 +60,8 @@ See [the captured scenes](media/festival/README.md).
 
 `story_debug_jump(chapter, beat)` sets up any beat (flags, items, pet,
 weapon, possessions, map, position). `story_debug_autowin(1)` makes
-combat / exorcism / pet / workshop resolve instantly (tests only);
+combat / exorcism / pet / workshop resolve instantly, `(2)` leaves the
+walking tasks (escort, find, photo, deliver) to the player (tests only);
 `story_debug_step()` performs the obvious next action, so a test can play
 the whole story (see `story_full_playthrough_reaches_the_credits`).
 
@@ -85,7 +86,8 @@ the whole story (see `story_full_playthrough_reaches_the_credits`).
   135..142). NPC wander zones are `THING_NPC` (arg = zone), demon nests
   are `THING_SPAWNER` (arg 0..3) on the invaded map.
 * Objective pill + goal arrow, clock and money (H$), region banners,
-  bubble markers ("!" main, "?" side, check = ready to hand in).
+  bubble markers ("!" main, "?" side, purple "?" = one of the town's
+  mysteries, check = ready to hand in).
 * **Wayfinding (clarity C7, CL6).** Every story objective says where:
   a compass word from the plaza fountain ("(NW)", "(park, S, @0/3)"), a
   landmark the player stands at ("(here)", "(home)", "(plaza)"), or
