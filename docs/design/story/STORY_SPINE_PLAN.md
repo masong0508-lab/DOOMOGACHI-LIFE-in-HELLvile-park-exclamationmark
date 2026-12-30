@@ -209,8 +209,8 @@ Two roots make Seasons 4 and 5 grow out of the first three:
 ### The pilot
 
 The pilot already plants the suitcase and the shut gate. Its [story pass](../../show/ep101/STORY_PASS.md) already
-follows this method, and its changes match the thread. Two of them still wait for the owner's yes, because they add
-lines: **F1**, Sunny wants to be counted (the back of the ticket, the sign), and **F2**, the Mayor takes the
+follows this method, and its changes match the thread. Two of them waited for the owner's yes, because they add
+lines (they are in the script since SP5, section 15): **F1**, Sunny wants to be counted (the back of the ticket, the sign), and **F2**, the Mayor takes the
 sparkler, so the empty sky is what brings the fog. Together they add about 19 seconds, and the joined-up Act Four
 gives 12 of them back. They are the pilot's version of this plan, so decision 1 covers them too.
 
@@ -293,7 +293,7 @@ season's first episode.
 | SP2, **done** | The ledger as a file, and a check that fails when a payoff has no plant | `core/data/story`, `core/tools` | core tests | half a session |
 | SP3, **done** | "Last time" on Continue, episode cards, the "because" line | `core/src/story*.c`, all ports | every port's build, fps, PS1 RAM | one or two sessions |
 | SP4, **done** | Thread missions first | side mission offers | core tests, a full playthrough | one session |
-| SP5 | The chain of section 6 in the series overview; F1 and F2 in the pilot's script | `docs/show` | the pilot's own checks | one session |
+| SP5, **done** | The chain of section 6 in the series overview; F1 and F2 in the pilot's script | `docs/show` | the pilot's own checks | one session |
 | SP6 | Seasons 3 to 5: the contract, the borrowed voice, the dents | `docs/show`, `docs/sequel/TV_CONTINUITY.md` | read against the owner's decisions | one session, with the Codex session |
 
 SP1 needs decisions 1 and 2. SP5 needs 1. SP6 needs 3 and 4. SP2 to SP4 can start any time after SP1.
@@ -398,3 +398,34 @@ When a photo needs somebody and they are not there yet, they now walk in from th
 Measured on the GBA: walking and running with the new cast stay at 30 fps; one change of the cast costs 8 to 9 ms once,
 as before; somebody who walks in for a photo costs at most 5 ms, once. GBA: 80 bytes less memory free (3,932), the
 same stack. PS1: 30 fps, 76,992 bytes free, 74,816 before ([`docs/PS1.md`](../../PS1.md), last section).
+
+## 15. What SP5 changed
+
+**Season 1 is one chain.** Every episode in the [series overview](../../show/SERIES_OVERVIEW.md) now opens with its
+*joins*: what its first minute picks up and what its last minute hands on. Season 1 asks one question, *will this town
+say what it did?*, and the thirteen episodes answer it a step at a time. The overview also has the one thread for all
+five seasons and who carries which thing from one episode to the next.
+
+**The pilot follows from itself.** The six changes of its [story pass](../../show/ep101/STORY_PASS.md) are in the
+[script](../../show/ep101/PILOT_SCRIPT_v2.md) and the [beat sheet](../../show/PILOT_BEATSHEET.md):
+
+* Sunny wants something we can see. A ticket at the town sign says you only count once the Mayor has welcomed you, so
+  the stalls of Act One are one search for him and for the pages of his speech.
+* Pip has brought the only sparkler in town. The Mayor puts it in his pocket "to keep it safe", so at nine there is
+  nothing in the sky, and that is why something knocks.
+* The tin with the names is on Nana's stall from the start.
+* At the climax Sunny, who can't speak, holds the page up, and Pip reads the name out.
+* Act Four has four movements instead of seven endings. The Mayor lights the one firework with the sparkler he took.
+* The first thing Sunny owns in the new house is a key on a nail.
+
+It has nine more lines and the same length, 22:00: Act One is 12 seconds longer and Act Four 12 seconds shorter.
+Where the finished pages differ from the plan, and why, is in the story pass, section 10.
+
+**The pages check each other.** The pilot's times stand in seven documents, and its word counts were kept by hand: 23
+of them were wrong. `show/tools/show pages` now compares everything with the beat sheet, `--fix` writes the counts, and
+a test does the same (`show/tests/docs`). It found one real mistake: in 2-07 the talk was about ten seconds longer than
+the scene. It is shorter now, and it ends on Nana setting off for the tin and Pip holding her paw, so there is a reason
+why Sunny goes.
+
+Not done here: the scenes themselves. Two of the pilot's scenes are drawn on the new pages (Sunny holds the sheet up,
+Pip reads it). About sixteen still show the old ones, and the new lines are not recorded.

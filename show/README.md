@@ -60,6 +60,13 @@ show/tools/show frame ep101 co02 +13 --overlay  # one frame x3 with safe areas
 show/tools/show slug ep101 --render --jobs 2  # the 22:00 slug animatic (M0-T3), one card per beat
 ```
 
+The pilot's documents (words, times, counts):
+
+```sh
+show/tools/show pages              # do the script and the other documents agree with the beat sheet?
+show/tools/show pages --fix        # write the counted words into the script
+```
+
 A second `render` of an unchanged file is a cache hit (`show/build/cache/shots/`);
 `--force` re-captures, and each shot's `frames.sha256` is what two renders compare.
 

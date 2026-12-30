@@ -79,20 +79,20 @@ Locked block from the theme work. Reuse the teaser's title pipeline and the
 final theme master; add the cast pop-ins once T1 exists. **New art:** logo drop, gate with seven padlocks.
 **Records:** none. **Effort:** 2 days.
 
-### Act One "18:00 Welcome!" (5:20)
+### Act One "18:00 Welcome!" (5:32)
 
 | Scene | Runtime | Shots (energy inside) | New art | Reuse | Record (creator) | Days |
 |---|---|---|---|---|---|---|
-| SC14 1-01 act card, Candy Hills road | 0:18 | 3: clipboard lines pop every 8 f with a tick; Sunny walks in with the suitcase, ears bounce | Road at sunset, clipboard card | Sky, hills | none | 1 |
-| SC15 1-02 town sign | 0:17 | 3: sign creaks, Sunny reads, ears swivel | Town sign | Plaza buildings | none | 0.8 |
+| SC14 1-01 act card, Candy Hills road | 0:13 | 3: clipboard lines pop every 8 f with a tick; the bus, halfway already; Sunny thrown off the step, the suitcase after | Road at sunset, clipboard card | Sky, hills | none | 1 |
+| SC15 1-02 town sign | 0:20 | 5: 501, TINK three times, the pencil line, the ticket front and back, the "1" rolls off | Town sign, ticket | Plaza buildings | none | 0.8 |
 | SC16 1-03 fountain, park gate | 0:13 | 2: the fountain giggles 8 f late; Sunny's double take | Park gate | Fountain (done) | none | 0.6 |
-| SC17-SC20 Giggle crawl: hook-a-duck, face painting, Hattie's tent, craft tent | 0:52 | 9: one long crawl with camera drifts, each stall a gag beat | Fair stalls (one kit), duck pond | Crowd (T7), lanterns | Steamy, Kevin, Hattie, Lulla lines | 4 |
-| SC21 1-08 bandstand welcome | 0:45 | 7: spotlight, patter, page, a 4 s creep, freeze-deadpan-hold, fountain, fanfare | Mic, spotlight, pages | Bandstand, Mayor | **All 11 Mayor lines** | 3 |
-| SC22 1-09 bake tent | 0:55 | 9: clipboard insert, bite test (15 f bites), pie lift, egg hand-over | Bake tent interior, pies | Bakery props, egg | **Nana 13 lines**, Mayor bites | 4 |
-| SC23 1-10 lantern string | 0:28 | 5: Pip's patrol, lantern gag | Lantern rig | Fair kit | Pip, Mayor | 1.5 |
+| SC17-SC20 Giggle crawl: hook-a-duck, face painting, Hattie's tent, craft tent | 0:54 | 9: one search with the wet page, each stall a gag and one link | Fair stalls (one kit), duck pond | Crowd (T7), lanterns | Steamy, Kevin, Hattie, Lulla lines | 4 |
+| SC21 1-08 bandstand welcome | 0:49 | 8: spotlight, patter, the page held high, the rule, a 4 s creep, freeze-deadpan-hold, fountain, fanfare | Mic, spotlight, pages | Bandstand, Mayor | **All 11 Mayor lines** | 3 |
+| SC22 1-09 bake tent | 0:55 | 9: clipboard insert, the tin, bite test (15 f bites), pie lift, egg hand-over | Bake tent interior, pies, the tin | Bakery props, egg | **Nana 13 lines**, Mayor bites | 4 |
+| SC23 1-10 lantern string | 0:32 | 7: Pip's patrol, lantern gag, the sparkler into the pocket, the open paw | Lantern rig, sparkler | Fair kit | Pip, Mayor | 1.5 |
 | SC24 1-11 edge of the crowd | 0:18 | 3: walla, Sunny alone | none | Crowd | walla (TTS) | 0.8 |
-| SC25 1-12 bandstand 20:00 | 0:20 | 4: pages squared like a newsreader, THUMP THUMP | none | Bandstand | Mayor | 1 |
-| SC26 1-13 Giggle 21:00 | 0:24 | 4: the crowd turns, held beat | none | Fair, crowd | 2 lines | 1 |
+| SC25 1-12 bandstand 20:00 | 0:23 | 6: pages squared like a newsreader, THUMP THUMP, "Where's your one?", the look along the lanterns | none | Bandstand | Mayor, Pip | 1.3 |
+| SC26 1-13 Giggle 21:00 | 0:25 | 5: the crowd turns, held beat, Pip's look at the pocket | none | Fair, crowd | 2 lines | 1 |
 | SC27 1-14 the boards, act out | 0:30 | 5: Clinker's voice under the boards | Boards close-up | Bandstand | Clinker (in sync) | 1.5 |
 
 ### Act Two "21:00 (we don't do that)" (4:15)
@@ -120,17 +120,17 @@ final theme master; add the cast pop-ins once T1 exists. **New art:** logo drop,
 | SC45 3-06 steps (silent) | 0:35 | 6 | none | Steps | none | 1.2 |
 | SC46 3-07 act out | 0:45 | 8: Clinker's breath puff, chalk dust | Breath puff | Bandstand | **Clinker, Bonejangles, 18 words** | 2.5 |
 
-### Act Four "23:00 ________" (3:55)
+### Act Four "23:00 ________" (3:43)
 
 | Scene | Runtime | Shots | New art | Reuse | Record | Days |
 |---|---|---|---|---|---|---|
-| SC49 4-01 act card | 0:20 | 3 | Card | Bandstand | 1 line | 0.8 |
-| SC50 4-02 bandstand | 0:30 | 5 | none | Bandstand | 21 words | 1.2 |
-| SC51 4-03 sealed gate, **protected hold 2** | 0:45 | 5 long holds | Gate close set | Wall | 36 words | 2 |
-| SC52 4-04 steps | 0:20 | 4 | none | Steps | 7 words | 0.8 |
+| SC49 4-01 act card, the sheet held up (**drawn, December 2026**) | 0:23 | 5 | Card | Bandstand | 1 line | 0.8 |
+| SC50 4-02 bandstand (**drawn, December 2026**) | 0:30 | 5 | none | Bandstand | 21 words | 1.2 |
+| SC52 4-04 steps (plays before SC51) | 0:20 | 4: the puff drifts behind the hug | Gate close set | Steps, Wall | 10 words | 1 |
+| SC51 4-03 steps and sealed gate, **protected hold 2** | 0:34 | 5 long holds | none | Steps, Wall | 33 words | 1.8 |
 | SC53 4-05 bandstand | 0:25 | 4 | none | Bandstand | 22 words | 1 |
-| SC54 4-06 the Mingle crate | 0:35 | 6 | Crate, rocket | Bandstand | 22 words | 1.5 |
-| SC55 4-07 joke graveyard path | 0:12 | 2 | Graveyard path | Hill | none | 0.8 |
+| SC54 4-06 the Mingle crate | 0:32 | 7: the pocket, the sparkler, Fuzz with both arms out, the crate | Crate, rocket, sparkler | Bandstand | 23 words | 1.6 |
+| SC55 4-07 joke graveyard path | 0:11 | 2 | Graveyard path | Hill | none | 0.8 |
 | SC56 4-08 Launch Hill, **protected hold 3** | 0:48 | 6 incl. rocket launch over the Wall, fireworks | Launch stand, park panorama | Fireworks (story.c), Wall | Mayor, Nana, Pip | 3 |
 
 ### Eyecatches, tag, credits, button
@@ -146,13 +146,13 @@ final theme master; add the cast pop-ins once T1 exists. **New art:** logo drop,
 
 Priority is by on-screen weight; everything else can stay TTS or babble.
 
-1. **Mayor Giggs**: all 35 lines, plus re-records of "...Hee. Hee.", "Perfect."
+1. **Mayor Giggs**: all 44 lines (the 35 takes of October speak the v1 words; `DIALOGUE_NOTES.md` lists what the dialogue pass and the story pass changed), plus re-records of "...Hee. Hee.", "Perfect."
    and "Stay." to replace the library and TTS takes in the cold open.
-2. **Nana**: 22 lines (SC22 carries the act).
+2. **Nana**: 23 lines (SC22 carries the act).
 3. **Bonejangles + Clinker**: 15 + 12, recorded as same-word pairs (Clinker in
    sync; the engine slides her 8 f late).
-4. **Pip**: 16 lines; **Father Fuzz**: 16 lines.
-5. Minor roles: Steamy 5, Bloom 5, Kevin 3, Hattie 3, Lulla 1, Gurgle 3 plus the purr.
+4. **Pip**: 19 lines; **Father Fuzz**: 16 lines.
+5. Minor roles: Steamy 6, Bloom 5, Kevin 3, Hattie 3, Lulla 1, Gurgle 3 plus the purr.
 6. Not performed: walla (22 lines, TTS), the pet's beeps (raw piezo), and Sunny (silent).
 
 Each take is named by line ID (`lines.csv`) so the T5 driver places it.
@@ -164,7 +164,7 @@ Each take is named by line ID (`lines.csv`) so the T5 driver places it.
 | 1 | T2, T3, T4, T5, T6; Sunny, Nana | Toolkit, two leads |
 | 2 | T7, T8, T10; Pip, Bonejangles, Fuzz, Pet; fair kit | Cast core, crowd |
 | 3 | SC21, SC22, SC14-SC16 | Act One spine (about 2:30) |
-| 4 | SC17-SC20, SC23-SC27 | **Act One complete (5:20)** |
+| 4 | SC17-SC20, SC23-SC27 | **Act One complete (5:32)** |
 | 5 | T9; SC30-SC33; minor cast | Act Two first half, the hatch |
 | 6 | SC34-SC37; SC40-SC42 | **Act Two complete**; Act Three start |
 | 7 | SC43-SC46; SC49-SC52 | **Act Three complete** |

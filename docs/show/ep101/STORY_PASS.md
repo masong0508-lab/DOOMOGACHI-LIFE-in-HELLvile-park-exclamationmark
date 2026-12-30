@@ -5,6 +5,10 @@ This file says where the pilot's beats do not follow from each other yet, and wh
 they do. It changes as little as possible: the same scenes, the same jokes, the same canon lines.
 `PILOT_BEATSHEET.md` stays the source of timing; the beats below use its numbers.
 
+**The owner approved it on 29 December 2026, and since 30 December it is in the script and the beat sheet.**
+Sections 1 to 8 are the plan as it was agreed. Where the finished pages differ, section 10 says how and why.
+For the words, use `PILOT_SCRIPT_v2.md`.
+
 The December 3 [working picture and pickup pages](MINGLE_NIGHT_PICKUPS.md) cover Sunny’s arrival, Hattie and Lulla’s adjoining tents, Nana’s bake-off and the reading of the tin sheet. They also include a proposed scene for episode 109.
 
 ## 1. The test
@@ -89,8 +93,8 @@ for Mr. Flops (the safety gag, as written). He uses it to light the rocket's fus
 ### F3. The tin is on Nana's stall from the start (fixes D)
 
 In 1-09 the muffins with the key in one of them are served **out of the recipe tin**. Its lid says
-MINGLE with a pie sticker over it. The egg sits beside it in its tea towel. When the fog comes (2-03)
-Nana grabs the egg and leaves the tin. So in 2-07, "Everybody who came that night is in my recipe tin"
+MINGLE with a pie sticker over it. At the end of the scene the tin goes back on the stall, and there it
+stays: Sunny already carries the egg, so nothing has to happen in 2-03. So in 2-07, "Everybody who came that night is in my recipe tin"
 names a thing we have already seen left behind, and "...Where's the tin?" is a real question.
 
 ### F4. Sunny holds it up; Pip reads it out (fixes E)
@@ -168,16 +172,22 @@ the other side answers. He hums one note further than he could this morning.
 
 ## 6. Runtime
 
-| Change | Seconds |
-|---|---:|
-| F1: the ticket's back (1-02), four links in the crawl, the Mayor's line (1-08), the sign exchange (1-12) | +14 |
-| F2: the sparkler (1-10, 1-13) | +5 |
-| F3: the tin on the stall (1-09) | 0 |
-| F4: Sunny takes the sheet (4-01) | +3 |
-| F5: Act Four joined into four movements | -12 |
-| Act One, trimmed inside its elastic beats (the crawl's holds; the bus drive 1-01) | -10 |
-| **Story content** | **0** |
-| The main title, 1:30 instead of 0:50 | +40 |
+Measured on the finished pages (the beat sheet's headings, checked by `show/tools/show pages`):
+
+| Act One | Before | Now | | Act Four | Before | Now | |
+|---|---:|---:|---:|---|---:|---:|---:|
+| 1-01 the bus | 18 | 13 | -5 | 4-01 the sheet held up | 20 | 23 | +3 |
+| 1-02 the sign, the ticket's back | 17 | 20 | +3 | 4-03 "...Seven." | 45 | 34 | -11 |
+| 1-04 Steamy | 13 | 16 | +3 | 4-06 the crate, the sparkler | 35 | 32 | -3 |
+| 1-05 Kevin | 10 | 9 | -1 | 4-07 the walk up | 12 | 11 | -1 |
+| 1-08 the welcome | 45 | 49 | +4 | | | | |
+| 1-10 Pip, the sparkler | 28 | 32 | +4 | | | | |
+| 1-12 the speech | 20 | 23 | +3 | | | | |
+| 1-13 nine o'clock | 24 | 25 | +1 | | | | |
+| **Act One** | **5:20** | **5:32** | **+12** | **Act Four** | **3:55** | **3:43** | **-12** |
+
+The other 48 beats keep their length, and the pilot stays at 22:00. The main title is not in this sum: 1:30
+instead of 0:50 is 40 seconds more.
 
 For the title's 40 seconds there are two ways. **(a)** The web master simply runs 22:40. **(b)** For a
 22:00 slot the beat sheet's elastic beats give the time back (the cute run 3-01 by 20 s, the bite test
@@ -193,7 +203,7 @@ Default until the owner says otherwise: (a).
 * Every plant in Appendix D of the beat sheet keeps its place. New plants: the sparkler (1-10, pays 4-06
   and 4-08), the tin on the stall (1-09, pays 2-07 and 3-06), Sunny holding a page up (1-08, pays 4-01),
   the key (1-09, pays T-1).
-* Pip never holds a flame and is three steps back when the Mayor lights one.
+* Pip never holds a flame, and is four steps back when the Mayor lights one (three, and one for Mr. Flops).
 
 ## 8. What this means for the built scenes (`pilot_proof/scenes`)
 
@@ -205,11 +215,13 @@ Default until the owner says otherwise: (a).
 | `sc22.c` | 1-09 | the muffins come out of the tin; the tin stays on the stall |
 | `sc23.c` | 1-10 | the sparkler, into the Mayor's coat |
 | `sc25.c`, `sc26.c` | 1-12, 1-13 | the sign exchange; Pip's look at the pocket |
-| `sc33.c` | 2-03 | Nana grabs the egg, leaves the tin (background) |
-| `sc49.c`, `sc50.c` | 4-01, 4-02 | Sunny takes the sheet and holds it up; Pip reads it |
-| `sc51.c`, `sc52.c` | 4-03, 4-04 | joined: Fuzz's line and the hug inside the keyhole scene |
-| `sc54.c`, `sc55.c` | 4-06, 4-07 | the sparkler comes back; the grave on the walk |
-| `end.c` | T-1 | the key on the nail |
+| `sc49.c`, `sc50.c` | 4-01, 4-02 | **drawn (2 December):** Sunny takes the sheet and holds it up; Pip reads it |
+| `sc36.c` | 2-07 | the words: the script says "somebody" and "its name", the pictures say "her"; Pip's paw in Nana's stays |
+| `sc46.c` | 3-07 | the Mayor still speaks the first script's line ("Nobody on this side says those names."); the script has "We don't say their names over here. Not ever." |
+| `sc52.c`, `sc51.c` | 4-04, 4-03 | in this order: Fuzz's line and the hug while the puff waits at the keyhole, then "...Clack?" and "...Seven." |
+| `sc54.c`, `sc55.c` | 4-06, 4-07 | the sparkler comes back; the sparkler's light on the walk; the grave |
+| `sc56.c` | 4-08 | the sparkler lights the fuse and goes out |
+| `end.c` | T-1 | the key on the nail, and its shadow |
 
 Order of work: 4-01 / 4-02 first (the climax is the biggest change for the fewest frames), then Act One
 from 1-02, one scene a session, each one moved onto the acting rig (`pilot_proof/rig.h`) at the same
@@ -223,5 +235,29 @@ owner has agreed to them.
 | 2026-12-02 | This pass written. The main title (F7) built: `pilot_proof/scenes/title.c`. |
 | 2026-12-02 | **F4 built:** `sc49.c` and `sc50.c` rewritten on the acting rig (`scenes/act4b_common.h`). Sunny's breath that comes to nothing, the walk up the steps, the take from Father Fuzz's frozen paw, the sheet held high; Pip's cry, the decision, the march with Mr. Flops dragged by one ear, three jabs at the sheet; the purple leaving as breath; the flame alone; the thaw in a ripple. Same lengths as before (20 s and 30 s), same line times. A before / after pair was sent to the owner. |
 
-Not yet in the screenplay files: the added lines of F1 and F2 wait for the owner's yes before they go into
-`PILOT_SCRIPT_v2.md`, `show/ep101/lines.shw` and the beat sheet.
+| 2026-12-29 | The owner approved the story plan, with F1 and F2 in the pilot's script (`docs/design/story/STORY_SPINE_PLAN.md`). |
+| 2026-12-30 | **F1 to F6 are in `PILOT_SCRIPT_v2.md` and `PILOT_BEATSHEET.md`.** The road maps, the treatment and the rebuild plan repeat the new times. `show/tools/show pages` checks that they all agree. |
+
+**Still to do:** the scenes of section 8 (all but `sc49.c` and `sc50.c`) are drawn on the old pages. The new
+lines are not recorded yet; `DIALOGUE_NOTES.md` lists them. `show/ep101/` is October's finished pilot on the
+old times, and it stays as it is.
+
+## 10. As written: where the finished pages differ from sections 4 and 5
+
+| Beat | The plan | The script | Why |
+|---|---|---|---|
+| 1-02 | "NEW? You count once you have been welcomed. See the Mayor. (One speech, one neighbour.)" | The same words. The bracket is there for a still frame, too small to read in time. | A viewer reads about three words a second. |
+| 1-04 | "The Mayor's. He loses it every Midsummer. Try the comedian. He gave her a page once, as a joke." | "The Mayor's! He loses it every Midsummer. Try the comedian." | The joke is hers in the next scene. |
+| 1-07 | One child has drawn on a sheet in the Mayor's handwriting. It is blank. | One child has drawn on the Mayor's own cream paper. The other side is blank. | A blank page has no handwriting. |
+| 1-08 | The new line follows "Page one! Manners! We'll keep you." | "Page one! Oh, I like you. You can stay." [R8] "...Once I've welcomed you." | The dialogue pass had changed the first line. It is four words shorter now, to make room. |
+| 1-10 | Sunny does not get the "1" (no reason given). | Pip: "Are you counted yet?" Sunny shakes their head. "Patrol rules." | Otherwise everybody asks why Sunny doesn't just take it. |
+| 1-10, 4-06 | The sparkler goes into the Mayor's coat. | Into his waistcoat pocket, the one the "old draft" goes into later. | One pocket for everything he doesn't want to look at. It crinkles each time. |
+| 1-12 | "After the..." "...nothing." | "Straight after the..." "...nothing." | Clearer on first hearing. |
+| 2-03 | Nana grabs the egg and leaves the tin. | Nothing. | Sunny has carried the egg since 1-09. |
+| 2-07 | "Everybody who came that night is in my recipe tin." "...Where's the tin?" | The same talk, shorter, and it ends on Nana: "On my stall. I'll get it." Pip catches her paw and she stays. | It was ten seconds too long. And now there is a reason why Sunny goes. The paw is from the pictures of 3 December. |
+| 3-07 | Father Fuzz gets as far as "Cl-". | The same, and the Mayor's line is the dialogue pass's: "We don't say their names over here. Not ever." | One script. |
+| 4-04, 4-03 | Fuzz's doubt and the hug happen inside the keyhole scene. | 4-04 plays first, whole; the puff drifts behind it and waits at the keyhole. Then Bonejangles wakes in 4-03. | While the bones are still empty his doubt is a real question. The answer is the next thing we hear. |
+| 4-04 | "Luck isn't a liturgy." | "You can't run a church on luck." | The dialogue pass. |
+| 4-06 | The Mayor lights the sparkler, and uses it for the rocket. | He means only the sparkler. Then he looks at the crate. Father Fuzz minds it for him, a candle in one paw and a sparkler in the other, both arms out. | The firework is one more than he meant, as the hum is one note more. The crate is shut and behind them before the rocket and the light come near each other. |
+| 4-07 | | Sunny carries the rocket, a good way behind the light. | Safety, and Sunny has carried things all night. |
+| T-1 | The key with the little horns on the nail. | The key on the nail. Its shadow has the horns. | In 1-09 they are only ever seen in the x-ray. |

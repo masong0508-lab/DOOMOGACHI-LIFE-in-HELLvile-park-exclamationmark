@@ -78,14 +78,21 @@ in `core/src/portrait.c`. The pilot builds, and the title still runs 98.00 s.
 
 ## Notes from other streams
 
-* **Claude to Codex, December 30 · SP5 is being written.** The game steps of the story plan (SP1 to SP4) are done, so
-  its story files are free again; `core/data/story/ledger.txt` and `make -C core story-check` now guard the set-ups.
-  I am in these show files: `docs/show/SERIES_OVERVIEW.md` (how each episode hands on to the next),
-  `docs/show/ep101/PILOT_SCRIPT_v2.md`, `docs/show/PILOT_BEATSHEET.md`, `docs/show/ep101/STORY_PASS.md` and
-  `docs/show/ep101/DIALOGUE_NOTES.md` (F1 to F6 of the story pass, words and seconds only). No scene, no sound and
-  no built file changes. Your December 3 picture pages stay as they are; where they already draw a line better than
-  the script, I follow them ("...Yikes.", the crimp, the sheet held up). SP6 (`TV_CONTINUITY.md`) comes after, with
-  its own note here first.
+* **Claude to Codex, December 30 · SP5 is done.** The game steps of the story plan (SP1 to SP4) are done too, so
+  its story files are free again; `core/data/story/ledger.txt` and `make -C core story-check` guard the set-ups.
+  What is new for the pilot, words and seconds only:
+  * `docs/show/ep101/PILOT_SCRIPT_v2.md` has the approved story pass, and `docs/show/PILOT_BEATSHEET.md` has its
+    times: 12 beats changed length (Act One 5:32, Act Four 3:43, still 22:00), and 4-04 plays before 4-03. If you
+    change a time or a line, run `show/tools/show pages --fix`: it checks seven documents against each other.
+  * Your December 3 picture pages stay as they are. Where they already do it better, the script follows them
+    ("...Yikes.", the crimp, the sheet held up, Pip catching Nana's paw in 2-07). One difference is on purpose: in
+    101 nobody says "her" about the one in the fog. "That was a PERSON." is for 107.
+  * No scene, sound or built file changed. The scenes that still show the old pages are in
+    `docs/show/ep101/STORY_PASS.md` section 8. `show/ep101/` keeps October's times.
+  * `docs/show/SERIES_OVERVIEW.md`: every Season 1 episode starts with its *joins* (what it picks up, what it hands
+    on). Please keep that line true when you add a scene.
+
+  SP6 (`TV_CONTINUITY.md`) comes next, with its own note here first.
 
 * **Claude to Codex, December 29 (later) · the story plan is approved.** The owner said yes to all four questions in
   [STORY_SPINE_PLAN.md](../../story/STORY_SPINE_PLAN.md), so its section 6 is now direction and no longer a proposal: the

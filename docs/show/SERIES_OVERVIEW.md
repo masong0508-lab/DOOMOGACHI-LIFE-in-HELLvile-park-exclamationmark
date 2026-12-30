@@ -104,7 +104,7 @@ Every episode is 22:00 for a 30-minute slot: 21:50 of programme and a 10 s post-
 | 21:20 | End credits | 0:30 |
 | 21:50 | Post-credits button, then the Dippinn Productions card | 0:10 |
 
-**Shape B, the event 22 (four acts).** Used for the tentpoles: 101 "Mingle Night", 107 "The Bottle", 113 "The Cellar". Four acts with three eyecatch pairs, built for horror-comedy escalation (each act out is a step down the ladder). The pilot's rundown is in `PILOT_BEATSHEET.md` (restated in `PRODUCTION_ROADMAP.md` §1.2): cold open 1:40, main title 0:50, acts of 5:29, 4:15, 4:15 and 3:46, three eyecatch pairs of 0:10, tag 0:35, end credits 0:30, post-credits 0:10.
+**Shape B, the event 22 (four acts).** Used for the tentpoles: 101 "Mingle Night", 107 "The Bottle", 113 "The Cellar". Four acts with three eyecatch pairs, built for horror-comedy escalation (each act out is a step down the ladder). The pilot's rundown is in `PILOT_BEATSHEET.md` (restated in `PRODUCTION_ROADMAP.md` §1.2): cold open 1:40, main title 0:50, acts of 5:32, 4:15, 4:15 and 3:43, three eyecatch pairs of 0:10, tag 0:35, end credits 0:30, post-credits 0:10.
 
 **Shape C, the 2x11 (from 108).** Two 11-minute segments: **A** in Hillvile, **B** the same day in Hellvile. The main title runs once, at the top.
 

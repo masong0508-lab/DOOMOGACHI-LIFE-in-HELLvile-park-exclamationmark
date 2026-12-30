@@ -2,6 +2,8 @@
 
 > **v2 dialogue pass (26 October 2026).** Dialogue rewritten for clarity, natural rhythm and jokes; see `DIALOGUE_NOTES.md`. Stage directions and timing notes are carried over from v1 and are approximate where a line changed length. New line IDs: `co14_better`, `co14_comeon`, `co15_tada`, `co17_eyes`, `a2_07_nana_05`.
 
+> **Story pass (30 December 2026).** The changes F1 to F6 of `STORY_PASS.md`, approved by the owner on 29 December. Sunny now wants one thing we can see: to be counted. The Mayor puts the patrol's only sparkler in his pocket, therefore the sky is empty at nine, therefore something comes to ask why. At the climax Sunny holds the sheet up and Pip reads it out. Act One is 12 s longer and Act Four 12 s shorter, so the episode is still 22:00. New line IDs: `a1_04_steamy_05`, `a1_08_mayor_11`, `a1_10_pip_07`, `a1_10_pip_08`, `a1_10_mayor_03`, `a1_12_mayor_04` to `_06`, `a1_12_pip_01`. New words on an old ID: `a1_06_hattie_03`, `a1_08_mayor_04`, `a1_08_mayor_10`, `a1_09_nana_06`. **4-04 now plays before 4-03**; the numbers stay as they are, because line IDs, scene files and the other documents use them.
+
 ## Episode 101: "Mingle Night"
 
 ### The complete pilot script
@@ -13,7 +15,7 @@
 | **Rating** | TV-MA (V), 18+. DOOM-level gore through the cute/brutal filter, only where the beat sheet puts it, always on demons. No sexual or suggestive material, no swearing ("Fudge!" is the strongest word), and no child in any frame with gore |
 | **Running time** | 22:00 exactly (00:00:00:00 to 00:22:00:00 at 30 fps): cold open 1:40, main title 0:50, four acts, three eyecatch pairs, tag, end credits and a post-credits button |
 | **Length** | About 60 pages (3,313 screenplay lines at 55 lines a page; title page, cast list and production timing notes not counted) |
-| **Draft** | Production draft for the table read and scratch recording, 25 October 2026. Assembled from the four supervised script parts (writers 1-4, the punch-up pass and the script supervisor's pass) |
+| **Draft** | Production draft for the table read and scratch recording, 25 October 2026; dialogue pass 26 October; story pass 30 December. Assembled from the four supervised script parts (writers 1-4, the punch-up pass and the script supervisor's pass) |
 | **Written by** | [writing credit TBD] · Created by [creator credit TBD] |
 | **Sources** | Timing: `docs/show/PILOT_BEATSHEET.md` (wins every conflict). Characters and voices: `PILOT_TREATMENT.md`, `docs/design/story/story_final.md`. Comic timing: `GAG_BIBLE.md`. Decisions D1-D18 at their recommended defaults (`PILOT_ROADMAP.md`). Main title lyric: "Doomtastic Times", `LYRICS.md` (final lyrics) |
 | **Line IDs** | Every spoken line ends with its line ID in an HTML comment (`<!-- a1_08_mayor_03 -->`), which the rendered page hides. The same IDs are in `lines.csv`, the actors' sides (`sides/`) and the show engine's `lines.shw`. IDs are provisional until the freeze, before the first take is recorded |
@@ -26,14 +28,14 @@
 
 | Role | Who | Lines | First heard |
 |---|---|---|---|
-| **MAYOR GIGGS** (he, 40s) | Mayor Gigglesworth: a round, fussy TURKEY with a fanned tail and flapping wings, a too-tall top hat on a pompadour, a handlebar moustache and a bow tie, with Mad Hatter energy. The town's showman and its chief non-looker | 35 | CO-5 (the hum) |
-| **NANA PUDDIN** (she, about 70) | The sheepkin head baker. Calls everyone "sweet pea" and bakes two of everything, out of habit | 22 | 1-09 |
-| **PIP** (they, a child; voiced by an adult) | The tiniest bunnykin in town and the whole Junior Festival Patrol, with MR. FLOPS, a toy bunny with one floppy ear | 16 | 1-10 |
+| **MAYOR GIGGS** (he, 40s) | Mayor Gigglesworth: a round, fussy TURKEY with a fanned tail and flapping wings, a too-tall top hat on a pompadour, a handlebar moustache and a bow tie, with Mad Hatter energy. The town's showman and its chief non-looker | 44 | CO-5 (the hum) |
+| **NANA PUDDIN** (she, about 70) | The sheepkin head baker. Calls everyone "sweet pea" and bakes two of everything, out of habit | 23 | 1-09 |
+| **PIP** (they, a child; voiced by an adult) | The tiniest bunnykin in town and the whole Junior Festival Patrol, with MR. FLOPS, a toy bunny with one floppy ear | 19 | 1-10 |
 | **FATHER FUZZ** (he, 40s) | The plushie bear priest of St. Cuddles. Believes nothing is unhuggable | 16 | 2-05 |
 | **BONEJANGLES** (he, 50s) | Hillvile's skeleton bandleader and xylophone teacher, who plays his own ribs. Possessed for most of the night | 15 | 1-08 |
 | **CLINKER** (she, 40s-50s; heard, never seen) | The name behind the breath: a Hellvile gate labourer who writes chalk poems and rates everyone else's. Her voice sits 8 frames under the possessed Bonejangles | 12 | 1-14 (inside the fog) |
 | **DR. BLOOM** (she, 30s-40s) | A ghoul doctor in pastel scrubs, with cold hands and a dry wit | 5 | 2-05 |
-| **STEAMY** (she, 30s) | The frogling bath-house keeper, who knows every rubber duck by name except one | 5 | 1-04 |
+| **STEAMY** (she, 30s) | The frogling bath-house keeper, who knows every rubber duck by name except one | 6 | 1-04 |
 | **KEVIN** (he, 30s) | Runs face painting. Three eyes. Nobody ever asks about the third one | 3 | 1-05 |
 | **HATTIE HAHA** (she, 30s-40s) | The plushie comedian. Her jokes are about not saying things | 3 | 1-06 |
 | **MISS LULLA** (she, 30s) | The sheepkin daycare worker who can nap any baby in under a minute | 1 | 1-07 |
@@ -57,7 +59,7 @@
 * `{d}` = deadpan (flat, no smile, no music under you). `{w}` = wavy (the fog). `{big}...{/}` = the word lands whole. `{..}` = a 0.27 s pause inside the line. A word in CAPITALS is stressed, not shouted (Pip's "CLINKER!" is the one shout). `...` at the start of a line means come in a little late and small. A `/` inside a line is a line break in the dialogue box, not a pause.
 * `POSSESSED BONEJANGLES / CLINKER` lines are two recordings with the same words; Clinker is recorded in sync, and the engine slides her 8 frames late.
 * Comic-timing marks in the action: `[HOLD 13]` a held frame count, `[FREEZE 13]` everything stops, `[MUTE]` the score cuts, `[BUTTON +13]` the topper 13 frames after the joke, `[INSERT 4]` / `[TRUTH 4]` a 4-frame whiplash insert, `[ONE CHANGE]` the frame comes back with exactly one thing different, `[NO BUTTON]` a beat that must not get a gag, `[!RIPPLE]` a crowd reaction staggered 0-3 frames, `3x@15` three hits 15 frames apart, `FC` a frame check for the animators.
-* `**Timing.**` paragraphs after each scene are production notes: the beat length, the word count and how the dialogue fits. Each scene's timecode line reads `start-end · length · word cap · words used`.
+* `**Timing.**` paragraphs after each scene are production notes: the beat length, the word count and how the dialogue fits. Each scene's timecode line reads `start-end · length · word cap · words used`. `used` is counted from this text (songs, hums, laughs and "beep." are left out) and checked by `show/tests/docs/test_pilot_pages.py`. `cap` is what the length holds, so `used` is never higher. The word count in a `**Timing.**` note is the same number.
 
 ---
 
@@ -158,7 +160,7 @@ MATCH CUT TO:
 **Timing.** 15.0 s. No dialogue. "Half the park each." gets the first laugh, and "And no more fireworks." is the break.
 
 ### SC05 · CO-5 · EXT. HELLVILE PARK - BANDSTAND - DAWN (MIDSUMMER)
-`00:56-01:17 · 0:21 · shots 12-18 · cap 18 · used 17 (locked lines frame-locked; v2 mutters fit the gaps)`
+`00:56-01:17 · 0:21 · shots 12-18 · cap 20 · used 20 (locked lines frame-locked; v2 mutters fit the gaps)`
 
 The same banner from the same angle, on the same letter baseline, but real now, in the show's own warm pixel art. GIGGLE, in wet pink paint. A drip.
 
@@ -226,7 +228,7 @@ He climbs down briskly. Clack, clack, clack. His wings start up again on the way
 
 For now.
 
-**Timing.** 21.0 s. 4 words, about 2.0 s of speech ("...Hee. Hee." 1.07 s, "Perfect." 0.57 s, "Stay." 0.40 s), plus the 4.0 s hum. Every line is frame-locked to the shot list: shot 12 hum +0..+120, shot 13 +4..+36, shot 15 +153..+170, shot 18 +38..+50.
+**Timing.** 21.0 s. 20 words, about 7.5 s of speech, plus the 4.0 s hum. Three lines are the old ones ("...Hee. Hee." 1.07 s, "Perfect." 0.57 s, "Stay." 0.40 s). The four mutters sit in the gaps between them, as drawn (`pilot_proof/shots.c`). The old lines are frame-locked to the shot list: shot 12 hum +0..+120, shot 13 +4..+36, shot 15 +153..+170, shot 18 +38..+50.
 
 ### SC06 · CO-6 · EXT. FOUNTAIN PLAZA / NANA'S BAKERY WINDOW - DAWN
 `01:17-01:40 · 0:23 · shots 19-21 · cap 0 · used 0`
@@ -288,18 +290,18 @@ The last sparkle is purple, and it sinks (21 f). DISSOLVE (13 f) to the Giggle b
 ---
 
 ## ACT ONE, "18:00 Welcome!"
-`02:30-07:50 · 5:20 · 14 beats · SC14-SC27 · cap 259 · locked 207 · used 234`
+`02:30-08:02 · 5:32 · 14 beats · SC14-SC27 · cap 367 · used 363`
 
-*The act's shape:* the filter at full strength. Four stall gags, a rest, the bandstand, the bake-off, the patrol, Mascotty's page, the speech, an empty sky, and then the first real scare. **No OMINOUS cue until the fog in SC27.** Silence target about 68 s (21%).
+*The act's shape:* the filter at full strength, and one newcomer who wants to be counted. The sign won't keep the "1", and the ticket says why: no welcome, no number. **Therefore** Sunny carries the Mayor's wet page from stall to stall to find him, **therefore** has to find the rest of his speech, and its pages turn up across the fair together with a key, an egg and a friend. The speech is one sentence long, **but** the "1" is on a lantern until after the fireworks, **but** this town does nothing at nine, **therefore** something comes to ask why. **No OMINOUS cue until the fog in SC27.** Silence target about 72 s (22%).
 
 ### SC14 · 1-01 · ACT CARD / EXT. CANDY HILLS ROAD - SUNSET (18:00)
-`02:30-02:48 · 0:18 · elastic ±5 s · cap 0 · used 0`
+`02:30-02:43 · 0:13 · at its shortest (can stretch 5 s) · cap 0 · used 0`
 
 CARD: the HEE_HEE bell on frame 0. The Mayor's festival clipboard, in the CREAM window skin. His handwriting pops in one line every 8 f: *18:00 Welcome! · 19:00 Bake-Off! · 20:00 Bandstand! · 21:00 (we don't do that) · 22:00 Bedtime!* "18:00 Welcome!" gets a tick. `s_a1_01_card`
 
 [3 s] CUT TO:
 
-The CANDY HILLS at sunset, pastel day melting into pink. A PINK BUS crosses them at a constant speed. No easing: not up the hills, not down them, not round the bends. MUSIC: HaHaland Day (C major, 140 bpm), tinny, from the bus radio.
+The CANDY HILLS at sunset, pastel day melting into pink. A PINK BUS is already halfway across them, at a constant speed. No easing: not up the hills, not down them, not round the bends. MUSIC: HaHaland Day (C major, 140 bpm), tinny, from the bus radio.
 
 In the back window: SUNNY (20s, they), a bunnykin with one suitcase and ears that notice everything.
 
@@ -309,10 +311,10 @@ The bus brakes. [SCRATCH] The radio slides down and dies with it. In the silence
 
 The door folds shut. The bus leaves at exactly the speed it arrived. The dust it leaves behind is pink.
 
-**Timing.** 18.0 s, of which the card takes 3 s. No dialogue. This beat absorbs the main title conform: stretch or trim the bus's crossing, but never the scratch or the BOING.
+**Timing.** 13.0 s. No dialogue. The main title has just shown the bus crossing the hills, so here it is halfway already. Layout: the card 0-3.0 s · the last of the crossing 3.0-5.5 s · the scratch and Sunny's landing 5.5-6.7 s · the suitcase and its two bounces 7.0-8.5 s · the door, and the bus leaving, 8.5-11.5 s · pink dust 11.5-13.0 s. This beat absorbs the main title conform: the crossing can stretch by up to 5 s, but it has nothing left to give. Never trim the scratch or the BOING.
 
 ### SC15 · 1-02 · EXT. TOWN SIGN - SUNSET
-`02:48-03:05 · 0:17 · cap 0 · used 0`
+`02:43-03:03 · 0:20 · cap 0 · used 0`
 
 A SIGN drops in [DROP, SHK_TAP]: *HaHaland! Population: 500 lovely citizens.* `s_a1_02_sign`
 
@@ -320,20 +322,26 @@ Sunny looks up at it. The last digit rolls over with a cheerful chime: 501. [R8]
 
 Under the 500, if you pause, you can see a 1000 that has been painted over.
 
+Sunny picks up the "1" and holds it against the gap. 501. Sunny lets go. It stays up for exactly R13. TINK.
+
+Sunny puts it back and leans on it with both paws. 501. It's a good number. One paw comes off, and it holds. The other paw comes off. TINK.
+
 [R13] A pencil scratch. Underneath, small, in pencil, someone has added: *and Sunny.* `s_a1_02_pencil` MUSIC: two bars of the HOME motif on the music box, the only score in the scene.
 
 Sunny looks left, then right. Nobody is here. Nobody is holding a pencil.
 
 A pink TICKET flutters down onto Sunny's head [SQUASH 4 f]: *MIDSUMMER GIGGLE, ADMIT ONE (NEW)* `s_a1_02_ticket`
 
-The fallen "1" tips over and rolls away downhill, toward a string of lanterns in the distance. Sunny picks up the suitcase and follows it.
+Sunny turns it over. On the back, in a round, happy hand: *NEW? You count once you have been welcomed. See the Mayor.* `s_a1_02_ticket_back` [HOLD for reading: 3.8 s] Under it, too small to hold for: *(One speech, one neighbour.)*
 
-**Timing.** 17.0 s. No dialogue. About 13 s of the scene is unscored, counting toward the act's silence budget.
+The fallen "1" tips over and rolls away downhill, toward a string of lanterns in the distance. Sunny grabs the suitcase and goes after it.
+
+**Timing.** 20.0 s. No dialogue. Layout: the sign 0-2.5 s · 501 and the first TINK 2.5-4.0 s · Sunny's two tries 4.0-8.0 s · the pencil 8.0-10.5 s · nobody 10.5-11.5 s · the ticket, front and back, 11.5-17.8 s · the "1" rolls off 17.8-20.0 s. The three TINKs are a rule of three. About 16 s of the scene is unscored, counting toward the act's silence budget. **What the scene is for (story pass F1):** it gives Sunny a want we can see. Sunny wants to be the 501st, and the town's own rule says how. The pencil line is the other answer, and nobody has seen who wrote it.
 
 ### SC16 · 1-03 · EXT. GIGGLING FOUNTAIN, PARK GATE - SUNSET
-`03:05-03:18 · 0:13 · cap 0 · used 0`
+`03:03-03:16 · 0:13 · cap 0 · used 0`
 
-Sunny follows the lanterns to the park gate, under the GIGGLE banner. The cupcake balloon is still tied over the N, still facing front. MUSIC: HaHaland Day and festival walla drift over from the park, filtered by the distance.
+Sunny follows the "1" as far as the park gate, under the GIGGLE banner, and loses it among the lanterns. Somewhere inside it is still going: *tik, tik, tik.* The cupcake balloon is still tied over the N, still facing front. MUSIC: HaHaland Day and festival walla drift over from the park, filtered by the distance.
 
 Just inside the gate stands the GIGGLING FOUNTAIN: two laughing stone faces, turned away from each other.
 
@@ -341,20 +349,22 @@ Sunny reaches the basin. [R8] The fountain giggles. At nobody. Late. CC: *[the f
 
 A soggy page turns over in the water. Sunny fishes it out: *WELCOME SPEECH, p.1.* The ink of every sentence has run. In the margin, wherever a sentence used to be: *Hee. Hee.* `s_a1_03_page1`
 
+Sunny holds the ticket up beside it. *Welcomed. Welcome.* It's the same word. Somebody is going to need this page.
+
 Sunny stops still.
 
 [R5] The fountain giggles again, on time this time. CC: *[the fountain giggles, on time: ...Hee.]* <!-- lib:fountain/hee_v1 -->
 
-Sunny takes one careful step back from the fountain.
+Sunny takes one careful step back from the fountain, and goes to look for somebody to give a page to.
 
-**Timing.** 13.0 s. No cast dialogue. The fountain's two sounds are performed library takes (about 0.8 s and 0.4 s). This scene and SC05 and SC21 are the only fountain plants. Add none.
+**Timing.** 13.0 s. No cast dialogue. The fountain's two sounds are performed library takes (about 0.8 s and 0.4 s). This scene and SC05 and SC21 are the only fountain plants. Add none. The ticket beside the page takes about 1 s, out of the walk-up.
 
 ### SC17 · 1-04 · EXT. THE MIDSUMMER GIGGLE, HOOK-A-DUCK - DUSK
-`03:18-03:31 · 0:13 · Giggle crawl (elastic) · cap 12 · used 10`
+`03:16-03:32 · 0:16 · Giggle crawl (elastic: the duck's reply) · cap 25 · used 25`
 
 THE MIDSUMMER GIGGLE: a pastel fun fair under lantern strings on the north half of Hellvile Park. Candy-striped stalls and a happy walla bed (the Giggle crowd). MUSIC: HaHaland Day, diegetic, from the fair's speakers.
 
-HOOK-A-DUCK: a tub of floating rubber ducks. STEAMY (30s, she), a frogling bath-house keeper in a steam-damp apron, introduces them to Sunny with a hook pole, like a proud mother at a recital.
+HOOK-A-DUCK: a tub of floating rubber ducks. STEAMY (30s, she), a frogling bath-house keeper in a steam-damp apron, introduces them to Sunny with a hook pole, like a proud mother at a recital. Sunny has come about a page, and holds it up. It drips into the tub. The ducks come first.
 
 > **STEAMY**  
 > *(proud, quick, even, lilting)*  
@@ -376,16 +386,24 @@ HOOK-A-DUCK: a tub of floating rubber ducks. STEAMY (30s, she), a frogling bath-
 
 [R8] The unknown duck squeaks back: squeak [15 f] squeak [15 f] squeak [R26] ...squeak. Three, then one.
 
-[BUTTON +13: Steamy, very slowly, sinks Duckworth under the water. *Blub.*]
+Steamy turns her back on it, and reads Sunny's page upside down. She knows that handwriting.
 
-**Timing.** 13.0 s. 10 words, about 3.7 s of speech. The names land 15-16 f apart, so each one is a clipped read of about 0.5 s. Add about 1.5 s for the SHOCK pop, the lone squeak and the answer, and about 3.5 s for the duck's reply and the button, which leaves about 4 s for the walk-up and the tub. **The reply** is the unknown duck's series rule (`GAG_BIBLE.md` §6.18: it squeaks back 3-then-1). Here it quietly plants the Wall's knock before 1-13, and the *blub* comes back when Steamy sinks herself in 3-01. If the crawl is trimmed but this scene stays, cut the reply and the button first. This is the first scene to go if the Giggle crawl is cut.
+> **STEAMY**  
+> *(too bright; very glad of a new subject)*  
+> The Mayor's! He loses it every Midsummer. Try the comedian. <!-- a1_04_steamy_05 -->
+
+She points the way with Quackers, at arm's length. He bites.
+
+[BUTTON, under the line: behind her back, very slowly, her other paw is sinking Duckworth under the water. *Blub.*]
+
+**Timing.** 16.0 s. 25 words, about 8.4 s of speech. Layout: the walk-up and the wet page 0-1.2 s · the names, 15-16 f apart, 1.2-5.4 s · SHOCK and "...Huh." 5.5-7.4 s · the lone squeak and Duckworth's answer 7.8-8.7 s · the reply 9.0-11.2 s · the page and the way to the comedian 11.5-15.2 s, with the *blub* under it · the bite, and out, 16.0 s. **The reply** is the unknown duck's series rule (`GAG_BIBLE.md` §6.18: it squeaks back 3-then-1). Here it quietly plants the Wall's knock before 1-13, and the *blub* comes back when Steamy sinks herself in 3-01. **The link (story pass F1):** Sunny now knows whose page it is, and who to ask next. This scene can't be cut any more. In a short version the reply goes first (3 s).
 
 ### SC18 · 1-05 · EXT. THE MIDSUMMER GIGGLE, FACE PAINTING - DUSK
-`03:31-03:41 · 0:10 · Giggle crawl (elastic) · cap 12 · used 12`
+`03:32-03:41 · 0:09 · Giggle crawl (elastic: the whole scene) · cap 23 · used 23`
 
 A sign on an easel: *ANY FACE (within reason)* `s_a1_05_sign`
 
-KEVIN (30s, he), a citizen with three eyes (two where you'd expect them, one in the middle), holds his palette like a shield. Sunny looks. He catches Sunny looking.
+KEVIN (30s, he), a citizen with three eyes (two where you'd expect them, one in the middle), holds his palette like a shield. Sunny, on the way to the comedian, stops in front of him with the wet page. He thinks he knows what Sunny is looking at.
 
 > **KEVIN**  
 > *(pre-emptive, cheerful-flat)*  
@@ -401,16 +419,18 @@ KEVIN (30s, he), a citizen with three eyes (two where you'd expect them, one in 
 > [R8]  
 > He's very sensitive. <!-- a1_05_kevin_03 -->
 
-[BUTTON +13: Sunny blinks back at the third eye with both eyes, which is the best they can do.]
+Sunny holds the page up higher.
 
-**Timing.** 10.0 s. 12 words, about 4.8 s of speech plus 0.9 s of gaps (R5, R13, R8), so 5.7 s in all, with about 4 s spare. "It's lonely." comes from `GAG_BIBLE.md` §6.14. It is optional, and it is the first thing to cut if the crawl is trimmed.
+[BUTTON +13: the first two eyes look helpfully toward the bandstand. The third one looks at the Wall. Kevin doesn't notice.]
+
+**Timing.** 9.0 s. 23 words, about 6.9 s of speech plus 0.9 s of gaps (R5, R13, R8). The first line starts on the cut, and the eyes take the last second. In a short version this is the scene that goes, whole: the search still joins, from Steamy straight to Hattie.
 
 ### SC19 · 1-06 · EXT. THE MIDSUMMER GIGGLE, HATTIE'S TENT - DUSK
-`03:41-03:57 · 0:16 · Giggle crawl (elastic) · cap 15 · used 12`
+`03:41-03:57 · 0:16 · Giggle crawl · cap 15 · used 15`
 
 A little striped tent with a crate for a stage. SIGN: *HATTIE HAHA, LIVE! (mostly)* `s_a1_06_sign`. A dozen adults sit on folding chairs.
 
-HATTIE HAHA (30s-40s, she), a plushie comedian, mic-close and unhurried, waits for quiet. She gets it.
+HATTIE HAHA (30s-40s, she), a plushie comedian, mic-close and unhurried, waits for quiet. She gets it. Then a wet page comes up over the front of the crate, with two ears behind it. She takes it without looking, the way you take a prop from a stagehand, and reads off it.
 
 > **HATTIE**  
 > *(a pro at work)*  
@@ -428,7 +448,9 @@ HATTIE HAHA (30s-40s, she), a plushie comedian, mic-close and unhurried, waits f
 > *(a snort-laugh ripple)*  
 > (laughter) <!-- w_tent_02 -->
 
-[R8] A second laugh answers from beyond the Wall. It is late, far away, and just one voice.
+Under the laugh she looks down at the page for her next one. She turns it over. She turns it back. There isn't a next one. There's nothing on it at all.
+
+The tent's laugh dies down. [R8] A second laugh answers from beyond the Wall. It is late, far away, and just one voice.
 
 > **BEYOND THE WALL** (WALLA, DISTANT, FILTERED)  
 > *(one laugh, exactly R8 late)*  
@@ -439,17 +461,25 @@ CC: *[a laugh from beyond the Wall, late]*
 Hattie looks toward it. The music ducks to nothing. [R26]
 
 > **HATTIE**  
-> *(tiny, dry, eyes on the Wall)*  
-> {d}...Tough crowd over there. <!-- a1_06_hattie_03 -->
+> *(small, to herself, eyes on the Wall)*  
+> {d}...Yikes. <!-- a1_06_hattie_03 -->
 
-**Timing.** 16.0 s. 12 words (10 for Hattie, 2 for the crowd), about 5.1 s of speech. Add 1.8 s for the two laughs and 1.1 s for the R8 and R26, which makes about 8 s, with about 8 s spare for the walk-in and her wait. The late laugh lags the ripple by the same 8 f as the fountain: that lag is a series rule.
+[R21] Then, through the canvas, from the next tent, much closer: CC: *[a soft shh, next door]* <!-- lib:lulla/shh_v1 -->
+
+Hattie gives the page back by its one dry corner, and tips her mic down.
+
+**Timing.** 16.0 s. 15 words (13 for Hattie, 2 for the crowd), about 5.9 s of speech. Layout: quiet, and the page, 0-2.0 s · the joke 2.0-7.2 s · the laugh, with her look at the page under it, 7.2-9.3 s · R8 · the late laugh 9.6-10.5 s · R26 · "...Yikes." 11.4-12.3 s · R21 · the shush 13.0-13.9 s · the page back and the mic down 13.9-16.0 s. The late laugh lags the ripple by the same 8 f as the fountain: that lag is a series rule. "...Yikes." and the shush are as drawn on 3 December (`MINGLE_NIGHT_PICKUPS.md`).
 
 ### SC20 · 1-07 · EXT. THE MIDSUMMER GIGGLE, MISS LULLA'S CRAFT TENT - DUSK
-`03:57-04:10 · 0:13 · Giggle crawl (elastic) · cap 12 · used 12`
+`03:57-04:10 · 0:13 · Giggle crawl (elastic: the flap) · cap 16 · used 16`
+
+On the cut: a finger, on a pair of lips.
+
+It belongs to MISS LULLA (30s, she), a sheepkin daycare worker who can nap any baby in under a minute, with a teddy under her other arm. Through the tie in the canvas she can see Hattie, and Hattie can see her. The two of them keep quiet together. [R13] Then Lulla lowers her hand.
 
 MISS LULLA'S CRAFT TENT, hushed and warm. MUSIC: the fair's HaHaland Day comes through the canvas, ducked 6 dB. Eleven small children sit drowsily at a low table with crayons in their fists. They stay in the background, in the filter's softest pastels. WALLA: an optional drowsy murmur (the `w_lulla` bed, adults pitched up).
 
-MISS LULLA (30s, she), a sheepkin daycare worker who can nap any baby in under a minute, pegs the last drawing onto a string.
+Sunny holds up the page. Lulla shakes her head at it, and looks at the string of drawings over the table instead.
 
 The camera pans along the string at a constant speed. Eleven drawings. Every one of them is the same: a purple cloud wearing a crown. The crayons are different and the hands are different, but the cloud is the same. None of them has a string.
 
@@ -457,16 +487,20 @@ The camera pans along the string at a constant speed. Eleven drawings. Every one
 > *(hushed, proud; second half softer)*  
 > They all drew the same friend.{..} Purple cloud, little crown. I've no idea who he is. <!-- a1_07_lulla_01 -->
 
+The last one is on the same cream paper as Sunny's page. Sunny points. Lulla unpegs it and turns it over. The back is blank. She pegs it up again.
+
 Through the tent flap, across the fair, a sign by the Wall reads *Cloud Nine Vapor, COMING SOON* `s_a1_07_vapor`. It flickers purple. [21 f] It flickers again. It is only a sign: there is no product and no smoke.
 
 Beyond the flap, the crowd bobs past. In the middle of it, Mascotty stands perfectly still.
 
+Over all of their heads a spotlight comes on, at the bandstand. Lulla points Sunny at it.
+
 [NO BUTTON: a rest after four gags.]
 
-**Timing.** 13.0 s. 12 words, about 5.5 s of speech including the R8 inside the line. The constant pan carries the rest. The scene has no punchline, by design.
+**Timing.** 13.0 s. 16 words, about 5.5 s of speech including the R8 inside the line. Layout: the finger, and Hattie through the canvas, 0-1.0 s · the page, the pan and the line 1.0-6.7 s · the cream paper 6.7-8.0 s · the flap 8.0-13.0 s, with the spotlight in its last second. The constant pan carries the line. The scene has no punchline, by design. **The blank sheet (story pass F1)** is a small plant for the fourth sheet in 1-12: this town has more of the Mayor's paper in it than he thinks.
 
 ### SC21 · 1-08 · EXT. BANDSTAND (NORTH HALF) - DUSK
-`04:10-04:55 · 0:45 · cap 65 · used 65`
+`04:10-04:59 · 0:49 · cap 92 · used 92`
 
 THE BANDSTAND. The north half is lit, hung with lanterns and packed with the Giggle crowd. The south half is boarded up all the way to the Wall. BONEJANGLES (50s, he), Hillvile's skeleton bandleader and xylophone teacher, waits beside the stage with two mallets and his own ribs. MUSIC: HaHaland Day, live from the bandstand.
 
@@ -478,11 +512,11 @@ MAYOR GIGGS flaps up onto the rail, wings flapping, arms wide.
 > *(bright patter, a curtain call)*  
 > Welcome, welcome! I'm Mayor Gigglesworth. Friends call me Giggs. Enemies don't exist! <!-- a1_08_mayor_01 -->
 
-The crowd cheers [!RIPPLE].
+The crowd cheers [!RIPPLE]. He sees whose face the spotlight is on. It's a new one. A gobble gets out before he can stop it.
 
 > **MAYOR**  
-> *(leaning in, delighted)*  
-> Ooh, a new face! We never get new faces! Lovely ears. Gobble gobble, welcome! <!-- a1_08_mayor_10 -->
+> *(one involuntary turkey noise; he pats his waistcoat as if it had been somebody else)*  
+> (gobble) <!-- a1_08_mayor_10 -->
 
 He reaches for his speech with a flourish and flips up the schedule on his clipboard. Behind it, where three pages should be, there is only the clip, and air.
 
@@ -492,11 +526,19 @@ He reaches for his speech with a flourish and flips up the schedule on his clipb
 > [R8]  
 > ...and I can't find a single PAGE. <!-- a1_08_mayor_03 -->
 
-Sunny holds up page one. It drips.
+Sunny holds page one up: high, in both paws, at arm's length, so that he can read it. It drips. **FC:** this is the pose that 4-01 repeats.
 
 > **MAYOR**  
 > *(love at first sight)*  
-> Page one! You found page one! Oh, I like you. You can stay. <!-- a1_08_mayor_04 -->
+> Page one! Oh, I like you. You can stay. <!-- a1_08_mayor_04 -->
+
+[R8] He remembers something. The smile doesn't move.
+
+> **MAYOR**  
+> *(helpful, fast, running out of certainty at the end)*  
+> ...Once I've welcomed you. Can't count you before the speech. It's the rule. I wrote it. I think. <!-- a1_08_mayor_11 -->
+
+Sunny looks at the page. It says p.1. Sunny starts looking for a p.2.
 
 He takes it in two fingers, clips it on, and spins to the crowd.
 
@@ -538,16 +580,16 @@ Bonejangles slams a FANFARE down his ribs, mallets flying.
 
 MUSIC: HaHaland Day crashes back in on the downbeat. The crowd cheers as if nothing happened, because, as far as HaHaland is concerned, nothing did.
 
-**Timing.** 45.0 s. 65 words, at the cap. About 24.3 s of speech: the Mayor's patter runs at 2.7 words a second and the deadpan slower. Add 2.1 s of written holds (R8, FREEZE 13, HOLD 13, and the R8 before the giggle), making 26.4 s. The spotlight, the clipboard, the page and the creep take about 12 s, which leaves about 6.6 s spare. The creep needs at least 4 s to read as movement: at 0.04 px/f the camera moves 1 px every 25 f. The new line, `a1_08_mayor_10`, is canon (game Ep 1.1), and it sits in the welcome patter, ahead of the creep, as the breakdown asks. **Script supervisor's check:** at the voice bible's 2.7-3.0 words a second, with the cheers, the clipboard reveal, the page, a 4 s creep, the freeze-deadpan-hold-fountain chain and the fanfare laid end to end, this scene comes out at about 43-45 s of its 45 s. It fits, but it is the tightest scene in the act. If the animatic runs long, cut `a1_08_mayor_10` ("Ooh, a new face! We get so few.") first and let the cheers overlap the welcome; never touch the chain from the creep to "Clack clack!".
+**Timing.** 49.0 s. 92 words, about 32 s of speech: the Mayor's patter runs at 2.8 words a second and the deadpan slower. Layout: the spotlight 0-3.0 s · up onto the rail 3.0-4.0 s · the patter 4.0-8.4 s · the cheer and the gobble 8.4-9.4 s · the clipboard, and nothing behind it, 9.4-10.6 s · "four hundred times" to "PAGE" 10.6-16.6 s · page one, held high, 16.6-17.8 s · "You can stay." and the rule 17.8-27.5 s · the clip and the spin 27.5-28.1 s · "Don't be late!" 28.1-30.8 s · the creep 30.8-34.8 s · "two sides", FREEZE 13, "the weather side" 34.8-41.6 s · the deadpan 41.6-44.6 s · HOLD 13, R8, the fountain and "Hee. Hee." 44.6-47.2 s · "Clack clack!" and the downbeat 47.2-49.0 s. The creep needs its 4 s to read as movement: at 0.04 px/f the camera moves 1 px every 25 f. **It is the tightest scene in the act.** If the animatic runs long, let the cheers overlap the welcome, then cut the gobble. Never touch the rule, or the chain from the creep to "Clack clack!". **The rule (story pass F1)** is why the other two pages matter: no speech, no "1". He says "It's the rule. I wrote it. I think." again in 103.
 
 ### SC22 · 1-09 · EXT. BAKE TENT - NIGHT (19:00)
-`04:55-05:50 · 0:55 · bite test elastic (up to -10 s) · cap 75 · used 66`
+`04:59-05:54 · 0:55 · bite test elastic (up to -10 s) · cap 82 · used 80`
 
 CLIPBOARD INSERT, held 1 s: the Mayor's pen ticks *19:00 Bake-Off!* `s_a1_09_card`
 
 THE BAKE TENT. Long tables of entries. MUSIC: the NANA motif. The Mayor wears a JUDGE rosette on his bow tie and carries a tiny fork.
 
-NANA PUDDIN's stall has two of everything: two loaves, two cakes, and two pies side by side. The first pie has a name card, NANA. The second has a blank one. Beside them sits a tray of a dozen identical muffins.
+NANA PUDDIN's stall has two of everything: two loaves, two cakes, and two pies side by side. The first pie has a name card, NANA. The second has a blank one. Beside them stands a big square tin with NANA'S RECIPES painted on its side. Its lid says something too, under a sticker of a pie. You can read the first letter, an M, and the last, an E. `s_a1_09_tin`
 
 NANA PUDDIN (about 70, she), the sheepkin head baker, all wool and flour, wipes her paws on her apron.
 
@@ -569,7 +611,7 @@ STAMP: an A+ on the first pie's card. His stamp drifts over to the second pie an
 
 [R8] He doesn't stamp it. He moves on to the next table, fast.
 
-Nana turns to Sunny and to the tray of muffins.
+Nana turns to Sunny, takes the lid off the tin and lifts out a tray: a dozen identical muffins.
 
 > **NANA**  
 > *(cosy, amused at herself)*  
@@ -597,13 +639,15 @@ Sunny takes a button out of their mouth and looks at it. Behind the counter, Nan
 > *(delighted, a little late)*  
 > There it is! Mind your teeth. <!-- a1_09_nana_10 -->
 
-She lifts both pies at once, one on each paw, from long practice. Underneath them, flattened and faintly pie-shaped, is a page.
+The tray goes back in the tin, on top of something folded, and the lid goes back on the tray. *Tunk.* The tin goes to the back of the stall, pie sticker to the front.
+
+She lifts both pies at once, one on each paw, from long practice. Underneath them, flattened and faintly pie-shaped, is a page. She folds it into something she can feed a person off. Then she breaks the crimp off the pie with the A+ and puts that on it.
 
 > **NANA**  
-> *(her own read, not his)*  
-> Oh, and this was under the pies. Is it yours? It's mostly "Hee. Hee." <!-- a1_09_nana_06 -->
+> *(brisk; feeding people is the one thing she never forgets)*  
+> Have the crimp off mine, love. His speech'll catch the crumbs. <!-- a1_09_nana_06 -->
 
-Sunny takes PAGE TWO. It has a ring of pie juice on it, and down the margin: *Hee. Hee. Hee. Hee.*
+Sunny eats the crimp and looks at the plate. The plate is PAGE TWO. It has a ring of pie juice on it, and down the margin: *Hee. Hee. Hee. Hee.*
 
 Nana reaches under the counter and brings up the basket from the window: the egg in its tea towel, the little lamp, the tag that says *for whoever's next.*
 
@@ -626,10 +670,10 @@ She holds it out. Sunny takes hold of it. She doesn't let go. [R13] Then she doe
 
 [BUTTON +13: Nana tucks the tea towel tighter round the egg, the way she did at dawn.]
 
-**Timing.** 55.0 s. 66 words: 49 locked, 5 bite calls and 12 new. About 29.1 s of speech, with Nana at about 2.2 words a second, plus about 1.6 s of gaps (R8 twice, R13 twice, the 4-f insert, the +2 f tik), making 30.7 s. The clipboard, the bites, the pie lift and the egg hand-over take about 13 s, which leaves about 11 s spare. That spare is where the bite test's elastic 10 s lives: the chewing can stretch or trim, but the 15-f bite interval never changes. The new lines are "Mm! A-plus!" (Hillvile grades with letters, ahead of Act Two's ratings out of ten), "There it is! Mind your teeth." and "And this. An egg." (canon, game Ep 1.2). **Script supervisor's check:** counted with every action beat laid end to end, the spare is nearer 5 s than 11 s. That is enough for the 22:00 broadcast cut, but the bite test's full elastic trim (-10 s, Appendix G's 21:00 and 2x11 versions) also needs the three new lines cut (`a1_09_mayor_02`, `a1_09_nana_10`, `a1_09_nana_11`, about 5.5 s with their pick-ups) on top of the chewing.
+**Timing.** 55.0 s. 80 words, about 34 s of speech, with Nana at about 2.4 words a second, plus about 1.6 s of gaps (R8 twice, R13 twice, the 4-f insert, the +2 f tik), making 35.6 s. The clipboard, the tin, the bites, the pie lift and the egg hand-over take about 14 s, which leaves about 5 s spare. That spare, and the chewing, is where the bite test's elastic 10 s lives: it can stretch or trim, but the 15-f bite interval never changes. The full trim (-10 s, Appendix G's 21:00 and 2x11 versions) also needs `a1_09_mayor_02`, `a1_09_nana_10` and `a1_09_nana_11` cut. **The tin (story pass F3)** is Act Three's goal, put down here in plain sight: the muffins come out of it, it stays on the stall when Nana goes to the bandstand, and 2-07 asks where it is. Under the muffins is the sheet. **The crimp** is as drawn on 3 December (`MINGLE_NIGHT_PICKUPS.md`): the Mayor hasn't welcomed anybody yet, and Nana has already fed them.
 
 ### SC23 · 1-10 · EXT. FUN FAIR, LANTERN STRING - NIGHT (19:40)
-`05:50-06:18 · 0:28 · cap 45 · used 38`
+`05:54-06:26 · 0:32 · cap 75 · used 73`
 
 A LANTERN STRING over the fun fair. MUSIC: the PIP motif, pizzicato, with HaHaland Day ducked underneath.
 
@@ -641,9 +685,18 @@ Pip sees Sunny and hops down.
 
 > **PIP**  
 > *(fast, official, proud)*  
-> Found your number one! Lost stuff goes on a lantern, so the owner can find it. <!-- a1_10_pip_01 -->  
-> [R8]  
-> *(tapping the sash)*  
+> Found your number one! Lost stuff goes on a lantern, so the owner can find it. <!-- a1_10_pip_01 -->
+
+The owner has found it. Sunny puts a paw up for it.
+
+> **PIP**  
+> *(a crayon comes out from behind one ear; strictly business)*  
+> Are you counted yet? <!-- a1_10_pip_08 -->
+
+Sunny shakes their head. The crayon goes back.
+
+> **PIP**  
+> *(tapping the sash; sorry about it)*  
 > Patrol rules. <!-- a1_10_pip_02 -->
 
 Pip salutes. Mr. Flops, held by the arm, salutes too.
@@ -677,22 +730,38 @@ He thaws and walks on at twice the speed [PANIC].
 
 INSERT, held 1 s (a held insert, not a whiplash): his clipboard as he passes. *21:00 (we don't do that)* `s_a1_10_card`
 
+Pip isn't worried. Pip reaches into the sash and holds up ONE SPARKLER, still in its paper wrapper.
+
 > **PIP**  
-> *(to Sunny, matter-of-fact)*  
+> *(it has all been thought of)*  
+> For nine o'clock. Patrol brought one. <!-- a1_10_pip_07 -->
+
+The Mayor comes back into frame, backwards, at exactly the speed he left it. He takes the sparkler out of Pip's paw, kindly, and fast.
+
+> **MAYOR**  
+> *(warm; a little out of breath)*  
+> Lovely! I'll keep that safe. <!-- a1_10_mayor_03 -->
+
+Into his waistcoat pocket. *Crinkle.* He goes again, forwards.
+
+[R13] Pip's paw is still up, and still open. **FC:** it is the shape of the small open hand in the storybook (CO-2). Don't point it out.
+
+> **PIP**  
+> *(to Sunny, matter-of-fact; putting the paw away)*  
 > I saw fireworks once. But I was a baby, so it doesn't count. <!-- a1_10_pip_04 -->
 
 [BUTTON +13: Mr. Flops' good ear flops down.]
 
-**Timing.** 28.0 s. 45 words (38 locked, 7 new), about 14.9 s of speech: Pip at 1.3x the cast tempo (about 3.2 words a second), the Mayor at 2.7. Add 2.4 s for the two R8s, the R13, the FREEZE 13 and the 1 s insert, making 17.3 s. That leaves about 10.7 s for the tying, the salute and the Mayor's pass. This scene plants the LOST PROPERTY lantern for 2-03 and the post-credits button. **The new pair** ("I'm the whole patrol." / "And Mr. Flops!", the second one Pip's canon line) plants 4-06: the Mayor's "For the patrol." is a firework for exactly one kid and one toy, and Pip's extra step "for Mr. Flops" pays off "And Mr. Flops!".
+**Timing.** 32.0 s. 73 words, about 22.4 s of speech: Pip at 1.3x the cast tempo (about 3.4 words a second), the Mayor at 2.8. Layout: the tying, and "number one", 0-6.0 s · the paw, the crayon and the rule 6.0-9.5 s · the salute and the whole patrol 9.5-13.0 s · "fireworks?" 13.4-14.8 s · the Mayor's pass, FREEZE 13 and nothing 14.8-20.6 s · the clipboard 20.6-21.6 s · the sparkler comes out 21.6-24.3 s · and goes in 24.3-26.8 s · the open paw, R13 · "so it doesn't count." 27.3-30.9 s · the button at 31.3 s. This scene plants the LOST PROPERTY lantern for 2-03 and the post-credits button. **Why Sunny doesn't just take the "1" (story pass F1):** only somebody who has been counted can sign for it, and nobody gets counted before the speech. **The sparkler (F2)** is the reason for the rest of the night: it was the only firework in town. It pays in 1-13, 4-06 and 4-08. **Safety:** it never leaves its wrapper here. Pip never lights it and never holds a flame. **"I'm the whole patrol." / "And Mr. Flops!"** plants 4-06: "For the patrol." is a firework for exactly one kid and one toy, and Pip's extra step is Mr. Flops' own.
 
 ### SC24 · 1-11 · EXT. FUN FAIR, EDGE OF THE CROWD - NIGHT (19:55)
-`06:18-06:36 · 0:18 · cap 0 (walla only) · used 0`
+`06:26-06:44 · 0:18 · cap 0 (walla only) · used 0`
 
 MUSIC OUT, entirely. Only the crowd's walla is left, close and ordinary (the Giggle bed).
 
-Mascotty stands at the edge of the fun fair, lit by a cool light from nowhere. One paw is closed on the corner of a piece of paper.
+Mascotty stands at the edge of the fun fair, lit by a cool light from nowhere. One paw is closed on a piece of paper. Only its corner shows. On the corner: *Hee.* `s_a1_11_corner`
 
-Sunny, with the egg in the crook of one arm and the suitcase in the other paw, stops in front of her.
+Sunny, with the egg in the crook of one arm and the suitcase in the other paw, stops in front of her. That's the last page.
 
 Neither of them moves. [R21] Both idle clocks have stopped. The crowd bobs and chatters round two perfectly still figures, like water round two stones.
 
@@ -707,7 +776,7 @@ Sunny waves back with the page, just as slowly.
 **Timing.** 18.0 s. No dialogue. The R21 of stillness is the minimum. Hold the two of them for as long as the standoff plays, about 3 s. The paw opens in 8 f and the wave takes about 3 s. It is creepy, then sweet, and the scene has no line at all.
 
 ### SC25 · 1-12 · EXT. BANDSTAND - NIGHT (20:00)
-`06:36-06:56 · 0:20 · cap 14 · used 10`
+`06:44-07:07 · 0:23 · cap 30 · used 30`
 
 THE BANDSTAND. The whole Giggle has gathered. Bonejangles waits with his mallets up.
 
@@ -737,14 +806,40 @@ The three dots type on, 8 f apart, with a page turn under each one: *fwip. fwip.
 
 It does kill. Bonejangles hits a rimshot on his ribs: ba-dum-CLACK.
 
-The Mayor clips the pages back in behind his schedule. For one second, a fourth sheet shows among them. It is a different colour, pale grey, and it isn't his paper. He does not turn it over.
+So that's Sunny welcomed. It's official. The Mayor sweeps one arm down at Sunny, like a man unveiling a statue.
 
-Bonejangles strikes up the bandstand set: HaHaland Day on his ribs, the hook in C major. The Giggle dances.
+> **MAYOR**  
+> *(huge; then the paw comes out, palm up, quite ordinary)*  
+> Five hundred and one!{..} ...Where's your one? <!-- a1_12_mayor_04 -->
 
-**Timing.** 20.0 s. 10 words, about 4.5 s of speech. Add 0.8 s for the dots, the HOLD 13 and about 1.2 s of laughter, making about 7 s. The three page turns land on the three dots, so they cost no time, and they show the joke: three pages for one sentence. The fourth sheet must hold for a full second (30 f), clear of any other action, because it is a rewatch clue. The flat "hee. hee." is the speech gag, not the Mayor's tic: it is a separate read and not the library take.
+The crowd cheers in the gap [!RIPPLE], and stops when he asks.
+
+A sash pops up at the edge of the stage, saluting. So does Mr. Flops.
+
+> **PIP**  
+> *(the patrol, reporting)*  
+> Lost property. It's on a lantern. <!-- a1_12_pip_01 -->
+
+Everybody looks along the lantern string [!RIPPLE]. There it is, over the teacups: pink, and very small.
+
+> **MAYOR**  
+> *(no trouble at all)*  
+> Straight after the... <!-- a1_12_mayor_05 -->
+
+[FREEZE 13]
+
+> **MAYOR**  
+> *(bright)*  
+> ...nothing. <!-- a1_12_mayor_06 -->
+
+He clips the pages back in behind his schedule, fast. For one second, a fourth sheet shows among them. It is a different colour, pale grey, and it isn't his paper. He does not turn it over.
+
+Bonejangles strikes up the bandstand set: HaHaland Day on his ribs, the hook in C major. The Giggle dances. Sunny looks up at the lantern.
+
+**Timing.** 23.0 s. 30 words, about 10.8 s of speech. Layout: the pages, the tick and the mic 0-3.8 s · the speech, all of it, 3.8-7.7 s · HOLD 13 · "It kills every time." 8.1-10.3 s · the laugh and the rimshot 10.3-11.5 s · "Five hundred and one!", the cheer, "Where's your one?" 11.5-14.6 s · Pip 14.9-16.8 s · "Straight after the...", under the look along the string, 16.9-18.0 s · FREEZE 13 · "...nothing." 18.4-19.2 s · the clip and the fourth sheet 19.2-21.0 s · the set 21.0-23.0 s. The three page turns land on the three dots, so they cost no time, and they show the joke: three pages for one sentence. The fourth sheet must hold for a full second (30 f), clear of any other action, because it is a rewatch clue. The flat "hee. hee." is the speech gag, not the Mayor's tic: it is a separate read and not the library take. **The pay-off that doesn't come (story pass F1):** the welcome has been given, so all Sunny needs is one pink number on one lantern, right after the fireworks, on the one night this town has none. In 2-03 that is the lantern that floats away.
 
 ### SC26 · 1-13 · EXT. THE MIDSUMMER GIGGLE - NIGHT (21:00)
-`06:56-07:20 · 0:24 · cap 2 · used 2`
+`07:07-07:32 · 0:25 · cap 2 · used 2`
 
 BONG. The town clock strikes nine, bright and quick, and on the first stroke the whole Giggle looks up [!RIPPLE]. Bonejangles' mallets stop in mid-air.
 
@@ -756,6 +851,8 @@ One cricket.
 
 [R21] Far off, a balloon pops.
 
+At the front, one face isn't looking at the sky. PIP is looking at the Mayor's waistcoat. [R13] His paw comes down over the pocket and pats it shut. *Crinkle.*
+
 > **MAYOR**  
 > *(to the sky, small)*  
 > ...Hee. Hee. <!-- a1_13_mayor_01 -->
@@ -764,16 +861,16 @@ One cricket.
 
 [ONE CHANGE: back on the same wide, every lantern flame now leans south.] [+2 f] They gutter.
 
-From the Wall: thump. [15 f] Thump. [15 f] Thump. [R26] ...Thump.
+From the Wall: thump. [15 f] Thump. [15 f] Thump. [R26] ...Thump. It sounds like somebody asking.
 
 At the edge of the crowd, Mascotty lifts one foot and thumps back: thump, thump, thump. [R26] Thump.
 
 Nobody turns. Only Sunny sees.
 
-**Timing.** 24.0 s. 2 words, about 1.1 s: the library take, the tic's third and last use of the episode. The rest of the scene is silence, a cricket, a pop, a sigh and eight thumps. The Wall's 3-then-1 is the rhythm the unknown duck squeaked back in 1-04, at the same spacing. Don't point it out. There is still no OMINOUS cue: the strangest thing so far still gets no music.
+**Timing.** 25.0 s. 2 words, about 1.1 s: the library take, the tic's third and last use of the episode. The rest of the scene is silence, a cricket, a pop, a crinkle, a sigh and eight thumps. Pip's look and the pocket take about 2 s, 1 s of it new. **The cause (story pass F2):** the town does nothing at nine, therefore something that loved the fireworks comes to ask where they are. Nobody says so on screen. The crate in 2-03 and the answer in 4-08 do. The Wall's 3-then-1 is the rhythm the unknown duck squeaked back in 1-04, at the same spacing. Don't point it out. There is still no OMINOUS cue: the strangest thing so far still gets no music.
 
 ### SC27 · 1-14 · EXT. BANDSTAND / THE BOARDS - NIGHT
-`07:20-07:50 · 0:30 · ACT OUT · cap 7 · used 7`
+`07:32-08:02 · 0:30 · ACT OUT · cap 7 · used 7`
 
 Bonejangles starts to play again, alone: the hook, bright, as if that will help. A few people sway along. Nobody looks south.
 
@@ -819,7 +916,7 @@ Sunny pulls the egg in close, tea towel and all.
 
 The last lanterns go out. All of them.
 
-> **ACT OUT (07:50).** One light is left in the park: Bonejangles' ribcage, glowing purple from the inside, like a paper lantern. Everything in frame still bobs, him included. Only his skull moves differently: it turns to camera, slowly [26 f].
+> **ACT OUT (08:02).** One light is left in the park: Bonejangles' ribcage, glowing purple from the inside, like a paper lantern. Everything in frame still bobs, him included. Only his skull moves differently: it turns to camera, slowly [26 f].
 
 > **BONEJANGLES**  
 > *(tiny, flat, slightly wrong)*  
@@ -836,15 +933,15 @@ CUT ON THE CLICK, which is the frame-0 sound of the OUT card.
 ---
 
 ## EYECATCH PAIR 1 (BREAK 1)
-`SC28-SC29 · 07:50-08:00 · 0:10 · no dialogue`
+`SC28-SC29 · 08:02-08:12 · 0:10 · no dialogue`
 
 ### SC28 · EC1-OUT · OUT CARD: THE LANTERN (clock 21:00)
-`07:50-07:55 · 0:05`
+`08:02-08:07 · 0:05`
 
 On frame 0, the act-out click, then the HEE_HEE bell. A paper lantern printed with the logo hangs with the Giggle banner behind it, and the town clock in the corner reads 21:00. Pure HaHaland. A seamless 5 s loop. MUSIC: a 2-bar cut of the theme's hook, in major. `s_ec1_out`
 
 ### SC29 · EC1-IN · IN CARD: THE LANTERN, ONE CHANGE
-`07:55-08:00 · 0:05`
+`08:07-08:12 · 0:05`
 
 A 4-f hellify flash at reduced luminance. Then the same card returns with one persistent change: the lantern glows purple from the inside, like a ribcage. Deep in the background, by the banner pole, Mascotty stands, 8 px tall. MUSIC: the hook turned minor (the RIFF), resolving on the ITS_FINE sting. `s_ec1_in`
 
@@ -853,14 +950,14 @@ A 4-f hellify flash at reduced luminance. Then the same card returns with one pe
 ---
 
 ## ACT TWO, "21:00 (we don't do that)"
-`08:00-12:15 · 4:15 · 8 beats · SC30-SC37`
+`08:12-12:27 · 4:15 · 8 beats · SC30-SC37`
 
 *The act's shape:* stillness, then the ratings, then panic. Then the hatch in the middle of the panic, the rite's first try, the clue, and the long walk the act ends on. One truth insert (2-03); everything else is behind HaHaland's filter.
 
 **The possessed voice.** Every possessed line is two takes with the same words: Bonejangles (`bone`) and Clinker (`clink`). The engine slides Clinker's take exactly 8 f (267 ms) late, so record her in sync with his take and never lag on purpose. Possessed, Bonejangles speaks in rhyming couplets and says "we", and rates things out of ten: always a whole number, always flat, and a comment after a number is always "Needs X."
 
 ### SC30 · 2-01 · ACT CARD / EXT. BANDSTAND - NIGHT
-`08:00-08:22 · 0:22 · cap 20 · used 20`
+`08:12-08:34 · 0:22 · cap 22 · used 22`
 
 CARD: THE MAYOR'S CLIPBOARD (CREAM window skin), as in Act One, with one change: "21:00 (we don't do that)" is now underlined twice, in a hand that shakes. `s_a2_01_card`
 
@@ -898,10 +995,10 @@ The second voice lands on "make" 8 frames after the first, and then there is onl
 
 [BUTTON +13: something small and wrong. His skull tilts one pixel toward the cake table, with a creak.]
 
-**Timing.** 08:00-08:22 · beat 22.0 s · **dialogue ≈ 10.3 s** (20 words). The couplet runs exactly 6 bars of the RIFF at 140 bpm: 11 beats, a 1-beat rest (≈ R13), 11 beats, a 1-beat rest that carries Clinker's 8-f tail. Layout: card 0-2 s · waking (eyes, ribs, Sunny) 2-7.5 s · couplet 7.5-17.8 s · button and hold 17.8-22 s. Fits.
+**Timing.** 08:12-08:34 · beat 22.0 s · **dialogue ≈ 10.3 s** (22 words, one syllable each). The couplet runs exactly 6 bars of the RIFF at 140 bpm: 11 beats, a 1-beat rest (≈ R13), 11 beats, a 1-beat rest that carries Clinker's 8-f tail. Layout: card 0-2 s · waking (eyes, ribs, Sunny) 2-7.5 s · couplet 7.5-17.8 s · button and hold 17.8-22 s. Fits.
 
 ### SC31 · 2-02 · EXT. BANDSTAND - CONTINUOUS
-`08:22-08:55 · 0:33 · cap 16 · used 12`
+`08:34-09:07 · 0:33 · cap 16 · used 14`
 
 The skull turns across the crowd one pixel at a time. Wherever it points, someone's breathing stops, in a slow ripple.
 
@@ -955,10 +1052,10 @@ The ribcage swells like a lantern filling with breath: 10-f stretch, then a 5-f 
 
 SMASH CUT TO:
 
-**Timing.** 08:22-08:55 · beat 33.0 s · **dialogue ≈ 6.3 s** (12 words, including four 8-f Clinker tails). Layout: the stare-down 0-12 s · Nana's offer and the ratings run 12-24.5 s · the button 24.5-25.5 s · R21, then the RIFF's accelerating return and the swell 25.5-33 s. The ratings run is unscored, from the ribs stopping to their first note back (≈ 11.5 s). Reading of "offers 15-16 f apart": each offer starts 15-16 f after the previous rating ends.
+**Timing.** 08:34-09:07 · beat 33.0 s · **dialogue ≈ 7.2 s** (14 words, including four 8-f Clinker tails). Layout: the stare-down 0-12 s · Nana's offer and the ratings run 12-24.5 s · the button 24.4-26.0 s · R21, then the RIFF's accelerating return and the swell 26.0-33 s. The ratings run is unscored, from the ribs stopping to their first note back (≈ 11.5 s). Reading of "offers 15-16 f apart": each offer starts 15-16 f after the previous rating ends.
 
 ### SC32 · 2-03 · EXT. FUN FAIR - NIGHT
-`08:55-09:25 · 0:30 · cap 34 · used 32`
+`09:07-09:37 · 0:30 · cap 35 · used 35`
 
 FWOOMP (`SHK_FWOOMP`). The ribcage lets the breath out, and the RIFF crashes back in at swing tempo (dial S2). Every frozen clock in the crowd thaws at once, at double speed. [PANIC ALL]
 
@@ -1047,10 +1144,10 @@ Above their heads, in the background, the LOST PROPERTY lantern drifts off into 
 
 The camera cranes up over the stampede and finds the one figure in it who isn't moving: Sunny, in the middle, holding the tea-towel bundle to their chest. The crowd splits around them like water round a stone.
 
-**Timing.** 08:55-09:25 · beat 30.0 s · **dialogue ≈ 12.2 s** (34 words, at the cap: the Mayor 9 words in two files ≈ 3.6 s plus the R8 between them, Pip 0.8 s, the unison 1.0 s, seven walla shouts ≈ 6.8 s laid over the action). Layout: FWOOMP and panic 0-1 s · the Mayor's dive 1-4.8 s · the Puff Demons 4.8-8 s · the teacups and the truth insert 8-13 s · the Not Scary House 13-16 s · the gust, the crate and the lantern 16-20 s · Pip 20-21 s · "NOT NOW, PIP." 21-23 s · the bow in the gap, with the lantern drifting behind it, 23-25 s · the stampede finds Sunny 25-30 s.
+**Timing.** 09:07-09:37 · beat 30.0 s · **dialogue ≈ 12.2 s** (35 words, at the cap: the Mayor 9 words in two files ≈ 3.6 s plus the R8 between them, Pip 0.8 s, the unison 1.0 s, seven walla shouts ≈ 6.8 s laid over the action). Layout: FWOOMP and panic 0-1 s · the Mayor's dive 1-4.8 s · the Puff Demons 4.8-8 s · the teacups and the truth insert 8-13 s · the Not Scary House 13-16 s · the gust, the crate and the lantern 16-20 s · Pip 20-21 s · "NOT NOW, PIP." 21-23 s · the bow in the gap, with the lantern drifting behind it, 23-25 s · the stampede finds Sunny 25-30 s.
 
 ### SC33 · 2-04 · EXT. FUN FAIR, THE STAMPEDE - NIGHT
-`09:25-10:00 · 0:35 · cap 1 · used 1`
+`09:37-10:12 · 0:35 · cap 1 · used 1`
 
 CLOSE ON SUNNY. The stampede streams past behind them. The tea towel slips, and there is the EGG, with this morning's hairline crack.
 
@@ -1095,10 +1192,10 @@ Around them the swarm now leaves Sunny a perfect circle of room, like rain round
 
 Sunny turns toward the bandstand. Two figures are pushing through the crowd toward its steps.
 
-**Timing.** 09:25-10:00 · beat 35.0 s · **dialogue ≈ 1.2 s** ("beep." ≈ 0.2 s, "...Ten." ≈ 0.7 s plus the 8-f tail). The signature gag: no walla or dialogue over the mute. Layout: the wobbles 0-10 s · the hatch at 10.0 s, with "beep." at +21 f and the caption at +29 f · the flinch, the turn, R13 and "...Ten." 10-14 s · the aftermath 14-35 s: the look, the climb and the circle of room with no scripted gag for about 9 s, then the brave demon, the button and the turn to the bandstand.
+**Timing.** 09:37-10:12 · beat 35.0 s · **dialogue ≈ 1.2 s** ("beep." ≈ 0.2 s, "...Ten." ≈ 0.7 s plus the 8-f tail). The signature gag: no walla or dialogue over the mute. Layout: the wobbles 0-10 s · the hatch at 10.0 s, with "beep." at +21 f and the caption at +29 f · the flinch, the turn, R13 and "...Ten." 10-14 s · the aftermath 14-35 s: the look, the climb and the circle of room with no scripted gag for about 9 s, then the brave demon, the button and the turn to the bandstand.
 
 ### SC34 · 2-05 · EXT. BANDSTAND STEPS - NIGHT
-`10:00-10:28 · 0:28 · cap 42 · used 37`
+`10:12-10:40 · 0:28 · cap 48 · used 48`
 
 The crowd has regrouped at a safe distance: behind hay bales, behind the cake table, behind each other. The cake table's tablecloth glows faintly, in the shape of a turkey's tail fan. Behind the table is Nana, and behind Nana are Pip and Mr. Flops. Pip stays behind an adult and well out of reach for the rest of the act, and the fog keeps to the fair, away from the steps.
 
@@ -1154,10 +1251,10 @@ This is played straight. The candlelight holds on his face. Nobody laughs.
 
 [BUTTON +13: the ribs answer him with three lazy notes in minor, stepping down: the musical version of a yawn.]
 
-**Timing.** 10:00-10:28 · beat 28.0 s · **dialogue ≈ 13.6 s** (37 words at ≈ 2.6 w/s; Bloom slower). Layout: the entrance 0-3.5 s · the wrist 3.5-4.5 s · the pulse check, unscored, 4.5-11.5 s (Bloom's two lines fall at the end of it) · the candles 12-13.5 s · "Three parts..." 13.5-17.3 s · the sleeves 17.3-18.3 s · the creed 18.3-24 s · the button and a hold 24-28 s.
+**Timing.** 10:12-10:40 · beat 28.0 s · **dialogue ≈ 18.5 s** (48 words at ≈ 2.7 w/s; Bloom slower). Layout: the entrance 0-3.5 s · the wrist 3.5-4.5 s · the pulse check, unscored, 4.5-11.5 s (four tiks, then Bloom's two lines, 6.6-11.0 s) · the candles 12-13.5 s · "Three steps..." 13.5-18.7 s, the sleeves under the end of it · the creed 19.0-25.3 s · R13, the yawn and a hold 25.7-28 s. It fits, but it is full. If the animatic runs long, take the time from the candles, never from the creed.
 
 ### SC35 · 2-06 · EXT. BANDSTAND - NIGHT
-`10:28-11:08 · 0:40 · cap 12 spoken (+ a sung phrase) · used 10 (+ 12 sung)`
+`10:40-11:20 · 0:40 · cap 12 spoken (+ a sung phrase) · used 10 (+ 12 sung)`
 
 TRY 1.
 
@@ -1211,10 +1308,10 @@ Fuzz looks at the dead candle. His paws, still mid-clap, are shaking, the way th
 
 Two gold flames are left on the rail. The ribs pick the RIFF back up, easy, like a victory lap, as the camera drifts down to the boards at the bandleader's feet.
 
-**Timing.** 10:28-11:08 · beat 40.0 s · **spoken dialogue ≈ 4.2 s** (10 words: the battle cry ≈ 2.4 s, "...One." ≈ 0.9 s with its tail, "One's a start!" ≈ 0.9 s) **plus the sung phrase ≈ 6.9 s** (4 bars at 140 bpm, inside the duel). Layout: the stance 0-2 s · the cry, the rating and the comeback 2-7 s · the duel (4 sung bars, 4 answered bars and the ribs' solo bar) 7-22.5 s · the kazoo, the candle and FAIL 22.5-25.5 s · the button 26 s · the paws 27-34 s · the victory lap 34-40 s.
+**Timing.** 10:40-11:20 · beat 40.0 s · **spoken dialogue ≈ 4.2 s** (10 words: the battle cry ≈ 2.4 s, "...One." ≈ 0.9 s with its tail, "One's a start!" ≈ 0.9 s) **plus the sung phrase ≈ 6.9 s** (4 bars at 140 bpm, inside the duel). Layout: the stance 0-2 s · the cry, the rating and the comeback 2-7 s · the duel (4 sung bars, 4 answered bars and the ribs' solo bar) 7-22.5 s · the kazoo, the candle and FAIL 22.5-25.5 s · the button 26 s · the paws 27-34 s · the victory lap 34-40 s.
 
 ### SC36 · 2-07 · EXT. BANDSTAND BOARDS - NIGHT
-`11:08-11:48 · 0:40 · cap 53 · used 43`
+`11:20-12:00 · 0:40 · cap 59 · used 59`
 
 The ribs stop. MUSIC: out. There is no score while the bones write: only the chalk.
 
@@ -1248,7 +1345,7 @@ Nana is looking at the chalk the way she looks at a cake that's sunk.
 
 > **NANA**  
 > *(slow; remembering)*  
-> I know that voice. Last Mingle, somebody gave my pie a six. <!-- a2_07_nana_01 -->
+> Last Mingle, somebody gave my pie a six. <!-- a2_07_nana_01 -->
 
 [R8]
 
@@ -1260,11 +1357,11 @@ Fuzz looks at the two candles left, and the light comes back into his face.
 
 > **FUZZ**  
 > *(quick; hope rising)*  
-> So it was at that party! If we find out its name, we can send it home. <!-- a2_07_fuzz_01 -->
+> If we find out its name, we can send it home! <!-- a2_07_fuzz_01 -->
 
 > **NANA**  
 > *(steady, sure)*  
-> Everybody who came that night signed my sheet. It's in my recipe tin. <!-- a2_07_nana_03 -->
+> Everybody signed my sheet. It's in my recipe tin. <!-- a2_07_nana_03 -->
 
 The tablecloth lifts an inch: two eyes and a moustache.
 
@@ -1273,21 +1370,25 @@ The tablecloth lifts an inch: two eyes and a moustache.
 > ...And where's the tin? <!-- a2_07_mayor_01 -->
 
 > **NANA**  
-> *(pointing, without looking)*  
-> Bake tent. Other side of all that. <!-- a2_07_nana_05 -->
+> *(already going)*  
+> On my stall. I'll get it. <!-- a2_07_nana_05 -->
 
-Everyone turns [!RIPPLE] toward the far side of the fair.
+She gets one step. Pip, Mr. Flops tight under one arm, has caught hold of her paw.
+
+Nana looks down. She doesn't say anything. She lets Pip keep it, and stays.
+
+Everyone turns [!RIPPLE] toward the far side of the fair, where the stall is.
 
 MUSIC: the RIFF returns, low.
 
-PUSH IN across the whole dark fun fair to the BAKE TENT on the far side, its bunting hanging limp. Between here and there, in the fog, in the teacups and in the dark under every stall, are red eyes. They blink pair by pair at R8 intervals, like a string of lights coming on wrong. **FC (standards):** the push-in starts past the group, so no child is in it; the red teacup's inside stays dark (eyes only).
+PUSH IN across the whole dark fun fair to the BAKE TENT on the far side, its bunting hanging limp. Between here and there, in the fog, in the teacups and in the dark under every stall, are red eyes. They blink pair by pair at R8 intervals, like a string of lights coming on wrong. The push-in ends at the tent's open flap. At the back of a stall, very small, stands a square tin with a pie on its lid. **FC (standards):** the push-in starts past the group, so no child is in it; the red teacup's inside stays dark (eyes only).
 
 [NO BUTTON]
 
-**Timing.** 11:08-11:48 · beat 40.0 s · **dialogue ≈ 18.5 s** (43 words, all locked; Nana at ≈ 2.2 w/s, Pip at 1.3x tempo). Layout: the ribs stop 0-1 s · the chalk, unscored, 1-12 s (66 characters at a constant ≈ 6 a second; the Wall's clink at ≈ 6.5 s) · STILL 13 12-12.4 s · the rating 12.4-14.9 s · the run of talk from Pip's line to the Mayor's, with its looks, 14.9-34.0 s · the turn 34.0-34.6 s · the push-in 34.6-40 s. Slack ≈ 0.5 s. **Script supervisor's trim:** the added exchange "The same voice?" / "Same opinions." (`a2_07_fuzz_02`, `a2_07_nana_04`, 5 words, ≈ 2.6 s with pick-ups) was cut: with it the beat ran about 3 s over its 40 s. Restore it only if the animatic plays the chalk faster than 6 characters a second.
+**Timing.** 11:20-12:00 · beat 40.0 s · **dialogue ≈ 23.6 s** (59 words; Nana at about 2.4 words a second, Pip at 1.3x tempo). Layout: the ribs stop 0-0.6 s · the chalk, unscored, 0.6-8.2 s, about 9 characters a second as drawn, with the Wall's clink at about 4.6 s · STILL 13 · the rating 9.0-11.2 s · Pip 11.6-14.8 s · Nana 15.2-18.6 s, R8, 18.9-21.3 s · Fuzz 21.7-25.4 s · Nana 25.6-29.5 s · the Mayor 29.9-31.2 s · "On my stall. I'll get it." 31.4-33.6 s · the step, Pip's paw and the look down 33.6-35.4 s · the turn, and the push-in, 35.4-40.0 s. **Shorter on 30 December:** the October words were 74, about ten seconds more than the beat has. **Why Sunny goes (story pass F3):** the tin is the one from 1-09, still on the stall. Nana would fetch it herself, but Pip has her paw. So in 2-08 it is Sunny who steps down. Pip's paw in Nana's comes from the pictures of 3 December (`pilot_proof/scenes/sc36.c`). In those pictures Nana also says "I know her." and "What did you call her?"; the script keeps "somebody" and "its name", because "That was a PERSON." belongs to 107. When the scene is drawn again it takes these words.
 
 ### SC37 · 2-08 · EXT. WHACK-AN-IMP BOOTH - NIGHT
-`11:48-12:15 · 0:27 · cap 0 · used 0 (plus "beep.")`
+`12:00-12:27 · 0:27 · cap 0 · used 0 (plus "beep.")`
 
 Sunny stands at the edge of the bandstand, the pet on their head. Sunny looks at the tent. [R8] At the eyes. [R8] Back at the tent.
 
@@ -1322,9 +1423,9 @@ On Sunny's head, the pet looks down at the prizes.
 
 CAPTION: [beep.]
 
-> **ACT OUT (12:15).** One candle is out and two are left. The only name that might work is in a tin across a fair full of red eyes. A paw is on the glass. "beep." The glass cracks on frame 0 of the OUT card.
+> **ACT OUT (12:27).** One candle is out and two are left. The only name that might work is in a tin across a fair full of red eyes. A paw is on the glass. "beep." The glass cracks on frame 0 of the OUT card.
 
-**Timing.** 11:48-12:15 · beat 27.0 s · **dialogue ≈ 0.2 s** ("beep."). Layout: the looks 0-3 s · the walk and the imps 3-8 s · the case, with the RIFF out, 8-10 s · the three tags 10-17 s (the wand 1.5 s, the pump 2.8 s, the saw 2.7 s) · the sign and the RIVET sting 17-20.5 s · silence, the looks and the paw 20.5-24.5 s · R13 · "beep." at ≈ 25 s · hold to the cut at 27.0 s. Unscored ≈ 15 s.
+**Timing.** 12:00-12:27 · beat 27.0 s · **dialogue ≈ 0.2 s** ("beep."). Layout: the looks 0-3 s · the walk and the imps 3-8 s · the case, with the RIFF out, 8-10 s · the three tags 10-17 s (the wand 1.5 s, the pump 2.8 s, the saw 2.7 s) · the sign and the RIVET sting 17-20.5 s · silence, the looks and the paw 20.5-24.5 s · R13 · "beep." at ≈ 25 s · hold to the cut at 27.0 s. Unscored ≈ 15 s.
 
 ---
 
@@ -1333,10 +1434,10 @@ CAPTION: [beep.]
 ---
 
 ## EYECATCH PAIR 2 (BREAK 2)
-`SC38-SC39 · 12:15-12:25 · 0:10 · no dialogue`
+`SC38-SC39 · 12:27-12:37 · 0:10 · no dialogue`
 
 ### SC38 · EC2-OUT · OUT CARD: THE EGGSHELLS (CLOCK 21:40)
-`12:15-12:20 · 0:05`
+`12:27-12:32 · 0:05`
 
 SFX: on frame 0, the prize-case glass CRACKS (the act out's sound). Then the HEE_HEE bell.
 
@@ -1345,7 +1446,7 @@ Two eggshell halves hang from the lantern string like two tiny lanterns. Between
 MUSIC: the theme's hook in major, 2 bars.
 
 ### SC39 · EC2-IN · IN CARD: THE EGGSHELLS, ONE CHANGE
-`12:20-12:25 · 0:05`
+`12:32-12:37 · 0:05`
 
 [FLASH: hellify, 4 f, reduced luminance, Harding-checked]
 
@@ -1358,14 +1459,14 @@ MUSIC: the RIFF, resolving on the ITS_FINE sting.
 ---
 
 ## ACT THREE, "22:00 ~~Bedtime!~~ weather"
-`12:25-16:40 · 4:15 · 7 beats · SC40-SC46`
+`12:37-16:52 · 4:15 · 7 beats · SC40-SC46`
 
 *The act's shape:* filter, filter, truth (a rule of three across 3-01, 3-02 and 3-03); the whiplash to silence on the steps (protected hold 1 of 3); the truth again, and the REWIND; then the tin, and the name nobody can say. This is the gore act: two truth inserts and 70 s of first person, all of it on demons, with no child in any of those frames. First person has no voice in it. In the two first-person scenes, `[~f260]` is a frame count from the start of that scene at 30 fps.
 
 *Carried over from Act Two:* the Mayor has been under the cake table at the foot of the bandstand since 2-03; the inside of one teacup is red; Rivet's prize case stands open, its glass cracked; the chalk poem is still on the boards; two of Fuzz's three candles are lit; Fuzz's satchel holds the holy water.
 
 ### SC40 · 3-01 · ACT CARD / EXT. FUN FAIR - NIGHT (CUTE MODE)
-`12:25-13:15 · 0:50 · elastic ±20 s · cap 6 · used 6`
+`12:37-13:27 · 0:50 · elastic ±20 s · cap 6 · used 6`
 
 CARD: THE MAYOR'S CLIPBOARD (CREAM window skin), the same page as Act One's. The pen stops on the last line, *22:00 Bedtime!*, and crosses out *Bedtime!*: one hard stroke, [R5] then two more. Above it, in the same shaking hand, smaller, as if it doesn't want to be overheard: *weather*. `s_a3_01_card`
 
@@ -1419,13 +1520,13 @@ Steamy's hook pole rises out of the water by pure reflex and catches the bubble 
 
 `[ELASTIC: tail]` The camera trucks right with Sunny through the falling hearts, past Fuzz's FREE HUGS booth, empty, its sign hanging by one corner. Ahead, the demons are piling onto the bake tent's roof.
 
-**Timing.** 12:25-13:15 · beat 50.0 s · **dialogue ≈ 2.5 s** (6 words).
+**Timing.** 12:37-13:27 · beat 50.0 s · **dialogue ≈ 2.5 s** (6 words).
 * Layout: card 0-2.5 s · entrance 2.5-6 s · wave 1 6-12.9 s (4 bars at 140 bpm; insert at ≈ 10.3 s) · its tail 12.9-16.3 s · wave 2 16.3-23.2 s (insert at ≈ 20.6 s) · Steamy 23.2-30.5 s (the line at ≈ 26.6 s, the button at ≈ 29.6 s) · wave 3 30.5-37.4 s · tail 37.4-50 s.
 * **The trim** takes wave 3 (6.9 s) and up to 13 s of the tails, so the shortest version is 30 s. Both inserts and Steamy survive every cut.
 * The only joke is Steamy. The inserts' returns are the switch, not gags.
 
 ### SC41 · 3-02 · EXT. BAKE TENT - NIGHT
-`13:15-13:30 · 0:15 · cap 0 · used 0 (plus "beep.")`
+`13:27-13:42 · 0:15 · cap 0 · used 0 (plus "beep.")`
 
 SQUELCH on frame 0.
 
@@ -1459,12 +1560,12 @@ SFX: CHK—
 
 SMASH CUT TO: (in the gap between the two halves of the CHK-CHK)
 
-**Timing.** 13:15-13:30 · beat 15.0 s · **dialogue ≈ 0.2 s** ("beep.").
+**Timing.** 13:27-13:42 · beat 15.0 s · **dialogue ≈ 0.2 s** ("beep.").
 * Layout: the stack 0-6 s · three bubbles 6-8 s (15 f apart) · the eyes and the drool 8-9.5 s · the look chain 9.5-11.3 s · "beep." at ≈ 11.5 s · the wand drops and the shotgun swings round 11.8-13.6 s · squeak at 13.6 s · SCRATCH and silence 13.7-14.4 s · CHK— at ≈ 14.7 s, and the cut at 15.0 s lands between the two halves of the sound.
 * This scene plays the act's one SCRATCH. 3-03 opens on the second half of the CHK-CHK, so the scratch isn't heard twice.
 
 ### SC42 · 3-03 · INT. THE ABSOLUTELY NOT SCARY HOUSE - NIGHT (FIRST PERSON)
-`13:30-14:10 · 0:40 (1,200 f) · first person · cap 0 · used 0`
+`13:42-14:22 · 0:40 (1,200 f) · first person · cap 0 · used 0`
 
 FIRST PERSON. For 40 seconds we are Sunny's eyes. (This is the trailer's s10 raycaster, re-staged for 16:9.)
 
@@ -1535,7 +1636,7 @@ MUSIC: "...Say it out—"
 
 WHIPLASH CUT TO:
 
-**Timing.** 13:30-14:10 · beat 40.0 s (1,200 f) · **dialogue 0 s**.
+**Timing.** 13:42-14:22 · beat 40.0 s (1,200 f) · **dialogue 0 s**.
 * Layout: hellify and the sign f0-75 · the door f75-135 · HUD, sticker and first blast f135-190 · wave 1 f190-340 · the cardboard ghost and its back f340-450 (the sign reads for 2.3 s) · the walk and the knock-knock f450-519 (knocks at about f475 and f483, then R13 of nobody answering) · wave 2 f519-711 · the pickup f711-770 · wave 3 f770-999 · the exit and the shadow f999-1,200.
 * **Blasts:** 12 in about 28 s, never more than 2 a second (the cap is 3). Every kill has a sound on frame 0 and a gore button. The lens is clean before each wave's first hit.
 * **Music, suggested conform** (150 bpm, 12 f a beat; check against the DOOM-side stem when it lands):
@@ -1549,7 +1650,7 @@ WHIPLASH CUT TO:
 * First person: 40 s, plus 30 s in 3-05, which is 70 s against the 75 s cap.
 
 ### SC43 · 3-04 · EXT. BANDSTAND - NIGHT
-`14:10-14:50 · 0:40 · PROTECTED HOLD 1 of 3 · cap 22 · used 20`
+`14:22-15:02 · 0:40 · PROTECTED HOLD 1 of 3 · cap 22 · used 21`
 
 [SILENCE] The insert song is gone in the middle of a word. Its sequencer runs on under the mute, so it can come back on the grid in 3-05.
 
@@ -1609,20 +1710,20 @@ The chord finally rings out. He lets go, one paw, then the other. He steps back 
 
 HARD CUT TO:
 
-**Timing.** 14:10-14:50 · beat 40.0 s · **dialogue ≈ 10.6 s** (20 words; Fuzz at about 2 words a second on the steps).
-* Layout: creak and "Father, don't." 0-1.6 s · the pat and "Nothing is unhuggable." 1.9-4 s · the climb 4-16 s · contact and the chord at 16 s, ringing to ≈ 22 s · kazoo 19 s · candle 20 s · FAIL x2 20.3 s · letting go and sitting 20.5-27 s · the confession 27-32 s · R13 · "It didn't work then either." 32.4-35.2 s · HOLD 4 s to 39.2 s, then the shot holds to the cut at 40.0 s.
+**Timing.** 14:22-15:02 · beat 40.0 s · **dialogue ≈ 10.9 s** (21 words; Fuzz at about 2 words a second on the steps).
+* Layout: creak and "Father, don't." 0-1.6 s · the pat and "Nothing is unhuggable." 1.9-4 s · the climb 4-16 s · contact and the chord at 16 s, ringing to ≈ 22 s · kazoo 19 s · candle 20 s · FAIL x2 20.3 s · letting go and sitting 20.5-27 s · the confession 27-32.2 s · R13 · "It didn't work then either." 32.6-35.2 s · HOLD 4 s to 39.2 s, then the shot holds to the cut at 40.0 s.
 * **The 12 s climb is the beat's slack.** If the animatic needs time anywhere in this beat, take it from the climb, never from the hold.
 * Unscored ≈ 34 s: everything except the chord's ring and the kazoo, which are diegetic.
 * No gag after the chord. Pip's paw over Mr. Flops' eyes comes before it, and is played straight.
 
 ### SC44 · 3-05 · INT. BAKE TENT - NIGHT (FIRST PERSON)
-`14:50-15:20 · 0:30 (900 f) · first person · cap 0 · used 0 (plus "beep.")`
+`15:02-15:32 · 0:30 (900 f) · first person · cap 0 · used 0 (plus "beep.")`
 
 HARD CUT IN on the bar line. Frame 0: the insert song comes back, on the pre-chorus's last two bars again: "Knock, knock, knock! Come out!"
 
 FIRST PERSON, through the back flap of the BAKE TENT, hellified. The HUD is back: two hearts, one shell, the plate reading SLAUGHTER.
 
-[f0-120] The Big Puff has come down through the roof and filled the tent. It sits on Nana's stall like a hen on an egg, and poking out from under it is NANA'S RECIPE TIN. Its eyes roll down to the lens.
+[f0-120] The Big Puff has come down through the roof and filled the tent. It sits on Nana's stall like a hen on an egg, and poking out from under it, pie sticker and all, is NANA'S RECIPE TIN. Its eyes roll down to the lens.
 
 [~f130] It spits. SPLAT: a gob of demon blood across the lens, and a heart pops off the HUD (two to one). The red slides off on twos.
 
@@ -1666,7 +1767,7 @@ Sunny's paws come into frame and lift the tin. The view turns, the front flap br
 
 [ONE CHANGE: the sign now reads BAKE TEN.] `s_a3_05_tent_sign` [HOLD for reading: at least 33 f]
 
-**Timing.** 14:50-15:20 · beat 30.0 s (900 f) · **dialogue ≈ 0.2 s** ("beep.").
+**Timing.** 15:02-15:32 · beat 30.0 s (900 f) · **dialogue ≈ 0.2 s** ("beep.").
 * The frame plan is the beat sheet's: tin 0-120 · nub ~150 · beep ~200 · flinch R5 later · last shell ~260 (hit-stop 3) · CLICK ~360 and R13 · slot spin and plate flip ~380-400 · rev ~420-450 · saw ~450-600 · boss pop ~600 (hit-stop 8 and 1 reduced white frame) · red lens and the eyeball ~600-660 · REWIND ~660-681 · the filter, the stuffing and BAKE TEN to 900.
 * **Added:** the spit at ~f130, so the horn nub at ~f150 follows the bible's rule that the nub shows at one heart. Sunny leaves 3-03 on two hearts.
 * **Music, suggested conform:** f0 the pre-chorus's last 2 bars · f96 the chorus · "Say it out loud! Out loud!" at ≈ f282-330, over the half face · the CLICK at f360 is a one-beat stop-time · back in at f384 on "Doomtastic, Doomtastic" under the spin · the last "Times!" at f432, under the rev. In 3-03 the song was cut off on "Say it out—"; here it gets to finish the line.
@@ -1674,7 +1775,7 @@ Sunny's paws come into frame and lift the tin. The view turns, the front flap br
 * The REWIND clears the eyeball before the tin reaches Pip in 3-06. No sticker in this scene. No child in the tent.
 
 ### SC45 · 3-06 · EXT. BANDSTAND STEPS - NIGHT
-`15:20-15:55 · 0:35 · cap 8 · used 0 (silent by design)`
+`15:32-16:07 · 0:35 · cap 8 · used 0 (silent by design)`
 
 Frame 0: *pff*. A heart lands on the lid of the tin.
 
@@ -1686,9 +1787,9 @@ Fuzz is still on the steps where we left him, Bloom on the step below. Up on the
 
 Sunny holds the tin out to NANA. [R8] She takes it in both paws, the way you'd take back a baby you'd lent somebody, and sits on the step beside Fuzz with it on her knees. Down on the grass in front of them, Pip gets up on tiptoe to see, and holds Mr. Flops up so he can see too. The Mayor leans in over Nana's shoulder.
 
-The lid comes off. *Tunk.*
+The lid comes off. *Tunk.* It's the sound it made at the bake-off. She lifts out the tray, with the muffins nobody got to, and there is the rest of the tin.
 
-Inside are Nana's Mingle keepsakes: a dried lantern-flower, a curl of ribbon, a cookie cutter shaped like a little horn, and a slip of paper in a round, careful hand: *Charlotte's turn: #9*. `s_a3_06_slip` She lifts them out one at a time and sets each one down gently.
+Under the tray are Nana's Mingle keepsakes: a dried lantern-flower, a curl of ribbon, a cookie cutter shaped like a little horn, and a slip of paper in a round, careful hand: *Charlotte's turn: #9*. `s_a3_06_slip` She lifts them out one at a time and sets each one down gently.
 
 Under them, folded in four, is a sheet of paper. She opens it out.
 
@@ -1728,13 +1829,13 @@ MUSIC: the FUZZ hymn motif, small.
 
 Fuzz gets to his feet, the first time he has stood since the hug. He takes the sheet from Nana carefully, as if it might tear, and looks at the last candle. Then he climbs back up the steps, and this time he doesn't stop until he's at the top.
 
-**Timing.** 15:20-15:55 · beat 35.0 s · **dialogue 0 s**. The breakdown recommends none, and the sheet is read by the camera, never aloud.
+**Timing.** 15:32-16:07 · beat 35.0 s · **dialogue 0 s**. The breakdown recommends none, and the sheet is read by the camera, never aloud.
 * Layout: the arrival and the crowd 0-6 s · the hand-over 6-9 s · the lid, the keepsakes and the slip 9-12 s · the sheet's title 12-14 s · the names 14-21.9 s (26 f each, plus the fold's 4 f, the thumb's R21, and HOLD 13 and reading time on the last) · the twitch and the button 21.9-22.8 s · the looks and Pip 22.8-26 s · the hymn motif and Fuzz's climb 27-35 s.
 * The NANA motif runs from 14 s and stops as "Bonejangles: music" lands. Unscored ≈ 7.5 s (19.6-27 s), against the 8 s planned for the last name.
 * The laughs are the "(+1)" fold and "(will rate yours)". The thumb on "Charlotte" is not a joke: hold it.
 
 ### SC46 · 3-07 · EXT. BANDSTAND - NIGHT
-`15:55-16:40 · 0:45 · ACT OUT · cap 22 · used 18 (+ 12 sung)`
+`16:07-16:52 · 0:45 · ACT OUT · cap 25 · used 25 (+ 12 sung)`
 
 TRY 3.
 
@@ -1827,12 +1928,12 @@ The last flame shrinks to a blue bead. [26 f] MUSIC: the WALL motif (E-F-E-B♭)
 
 The words just appear. The blue bead holds.
 
-> **ACT OUT (16:40).** Rhythm and water have both landed, and the name is written right there. The Mayor: "Father. Nobody on this side says those names." Every adult is frozen. The last flame is a blue bead. {d}"We'll wait." Cut on the flame's gutter, the frame-0 sound of the OUT card.
+> **ACT OUT (16:52).** Rhythm and water have both landed, and the name is written right there. The Mayor: "Father. We don't say their names over here. Not ever." Every adult is frozen. The last flame is a blue bead. {d}"We'll wait. We've got all night." Cut on the flame's gutter, the frame-0 sound of the OUT card.
 >
 > *The question the break leaves:* Who on this side will say it?
 
-**Timing.** 15:55-16:40 · beat 45.0 s · **dialogue ≈ 8.7 s** (18 words) **plus the sung phrase ≈ 6.9 s** (4 bars at 140 bpm).
-* Layout: "All three. From the top." 0.5-2.4 s · the rhythm 2.6-9.5 s ("...Steady." in bar 3, ≈ 7.4 s) · the water 9.5-15.5 s · the name 15.5-24.5 s · "Cl-" 24.5 s · R21 · "Father." 25.4-26 s · R13 · "Nobody on this side says those names." 26.4-29.9 s · the freeze ripple 29.9-31.5 s · the three who still move 31.5-33.5 s · the flame 33.5-34.4 s, with the WALL motif to ≈ 38 s · silence 38-41.3 s · "We'll wait." 41.3-42.5 s · the bead holds to the cut at 45.0 s.
+**Timing.** 16:07-16:52 · beat 45.0 s · **dialogue ≈ 11.5 s** (25 words) **plus the sung phrase ≈ 6.9 s** (4 bars at 140 bpm).
+* Layout: "Okay. All three. From the top." 0.2-2.4 s · the rhythm 2.6-9.5 s ("...Steady." in bar 3, ≈ 7.4 s) · the water 9.5-15.5 s · the name 15.5-24.5 s · "Cl-" 24.5 s · R21 · "Father." 25.4-26 s · R13 · "We don't say their names over here. Not ever." 26.4-30.2 s · the freeze ripple 30.2-31.5 s · the three who still move 31.5-33.5 s · the flame 33.5-34.4 s, with the WALL motif to ≈ 38 s · silence 38-40.2 s · "We'll wait. We've got all night." 40.2-43.4 s · the bead holds to the cut at 45.0 s.
 * Unscored ≈ 16.5 s ("Cl-" to the WALL motif, then the motif's end to the cut), against the 15 s planned.
 * No gag. The name gets an R13 or more on either side of it and no button, ever (`GAG_BIBLE.md` §6.22). The Mayor's reaction is its B-side, at the first step: he stops it.
 
@@ -1843,10 +1944,10 @@ The words just appear. The blue bead holds.
 ---
 
 ## EYECATCH PAIR 3 (BREAK 3)
-`SC47-SC48 · 16:40-16:50 · 0:10 · no dialogue`
+`SC47-SC48 · 16:52-17:02 · 0:10 · no dialogue`
 
 ### SC47 · EC3-OUT · OUT CARD: THREE CANDLES (CLOCK 22:59)
-`16:40-16:45 · 0:05`
+`16:52-16:57 · 0:05`
 
 SFX: on frame 0, the flame's gutter (the act out's sound). Then the HEE_HEE bell.
 
@@ -1855,7 +1956,7 @@ Three candles on the bandstand rail, drawn the way HaHaland would draw them. Two
 MUSIC: the theme's hook in major, 2 bars.
 
 ### SC48 · EC3-IN · IN CARD: THREE CANDLES, ONE CHANGE
-`16:45-16:50 · 0:05`
+`16:57-17:02 · 0:05`
 
 [FLASH: hellify, 4 f, reduced luminance, Harding-checked]
 
@@ -1868,13 +1969,15 @@ MUSIC: the RIFF, resolving on the ITS_FINE sting.
 ---
 
 ## ACT FOUR, "23:00 ________"
-`16:50-20:45 · 3:55 · 8 beats · SC49-SC56 · cap 117 · used 105`
+`17:02-20:45 · 3:43 · 8 beats · SC49-SC56 · cap 119 · used 109`
 
-**Act shape.**
-* Nobody on this side can say the name. Sunny opens their mouth, and nothing comes.
-* A child says it. The breath goes home and, for the first time, arrives on time.
-* A hug for the priest. Then the Mayor's coldest line.
-* One small firework, and an answer.
+**Act shape: four movements** (story pass F5). Each one ends on one image.
+1. **It goes home** (4-01, 4-02, 4-04, 4-03). Nobody on this side can say the name. Sunny can't either, but Sunny can hold it up. A child reads it out. Did it work? The priest thinks he was lucky. Then the bandleader wakes, finishes the poem, and the breath arrives home on time: "...Seven."
+2. **The town tries to put the lid back on** (4-05). "Old draft!"
+3. **One** (4-06, 4-07). A child asks for one firework, and the sparkler is still in the Mayor's pocket. On the way up the hill his wings stop at a small stone.
+4. **The answer** (4-08). One rocket, and then somebody else's.
+
+**4-04 plays before 4-03.** The numbers are locked, so a scene that moves keeps its number. The priest's doubt now comes while the bones are still empty and nobody knows if it worked, and the poem is answered at once.
 
 Protected holds 2 (4-03) and 3 (4-08) are in this act. The last story beat has no button: its button comes after the credits.
 
@@ -1887,7 +1990,7 @@ Protected holds 2 (4-03) and 3 (4-08) are in this act. The last story beat has n
 * Every adult in the town is frozen. Only the bones still twitch. Three clocks still run: Pip's, the pet's and Sunny's (writer 3's 3-07).
 
 ### SC49 · 4-01 · ACT CARD / EXT. BANDSTAND - NIGHT
-`16:50-17:10 · 0:20 · cap 1 · used 1`
+`17:02-17:25 · 0:23 · cap 1 · used 1`
 
 CARD: THE MAYOR'S CLIPBOARD, in the CREAM window skin. The whole night is on it: *18:00 Welcome!* ✓ · *19:00 Bake-Off!* ✓ · *20:00 Bandstand!* ✓ · *21:00 (we don't do that)*, underlined twice · *22:00 ~~Bedtime!~~ weather*. Then the next line pops in [8 f]: `s_a4_01_card`
 
@@ -1923,22 +2026,28 @@ Nothing comes. Not a word, not a breath.
 
 [R13] Sunny closes their mouth [13 f].
 
-[BUTTON +13: on the rail, the blue bead leans toward the Wall, the way it did on the IN card.]
+On the rail, the blue bead leans toward the Wall, the way it did on the IN card. There isn't much of it left.
 
-[SILENCE] holds to the cut.
+Sunny looks at the sheet in Father Fuzz's stopped paw. Sunny can't say it. But there is one thing Sunny has been doing all day.
 
-**Timing.** 16:50-17:10 · beat 20.0 s · **dialogue ≈ 0.4 s** (1 word; the breakdown's talk window is 0.5 s). Layout: the card 0-3.0 s (the bell on frame 0, the blank line pops at 0.3 s) · the held freeze 3.0-9.0 s · "Cl..." at about 9.0 s · Nana's look and the Mayor's, R13 apart, 9.4-11.3 s · Sunny's mouth opens at 11.7 s, nothing comes for about 1.2 s, the pet looks at 13.3 s, and the mouth closes 13.7-14.1 s · the button at about 14.5 s · silence to the cut at 20.0 s. The whole beat is unscored (the bell is a sound effect). There is no gag here: Sunny's silence is made into a choice. **Writer's note:** the countdown to Sunny's three canon lines starts here, with a closed mouth. Nothing on screen says so.
+Sunny walks up to him and takes the sheet. His paw stays exactly where it was, holding nothing. Sunny turns round and holds the page up: high, in both paws, at arm's length, so that somebody can read it.
+
+**FC:** the same pose and the same framing as page one in 1-08.
+
+Nobody reads it. Nobody looks. [SILENCE]
+
+Then, down at the foot of the steps, somebody SNIFFS. The pet looks round first.
+
+**Timing.** 17:02-17:25 · beat 23.0 s · **dialogue ≈ 0.4 s** (1 word; the breakdown's talk window is 0.5 s). Layout: the card 0-3.0 s (the bell on frame 0, the blank line pops at 0.3 s) · the held freeze 3.0-7.4 s · "Cl..." 7.4-8.3 s · Nana's look and the Mayor's 8.7-11.0 s · Sunny's mouth opens at 12.6 s, nothing comes for about 1.2 s, the pet looks at 13.9 s, and the mouth closes by 15.0 s · the bead leans at 15.4 s · the walk 16.2-18.6 s · the sheet taken at 18.6 s and held up at 19.6 s · the sniff at 22.0 s · the cut at 23.0 s. From the freeze on these are the times of the drawn scene (`pilot_proof/scenes/sc49.c`), after 3 s of card. The whole beat is unscored (the bell is a sound effect), and there is no gag in it. **What it does (story pass F4):** Sunny's silence is a choice, and now it is an act too. The newcomer doesn't know the rule. The child doesn't obey it. It takes both. **Writer's note:** the countdown to Sunny's three canon lines starts here, with a closed mouth. Nothing on screen says so.
 
 ### SC50 · 4-02 · EXT. BANDSTAND - CONTINUOUS
-`17:10-17:40 · 0:30 · cap 23 · used 21`
+`17:25-17:55 · 0:30 · cap 23 · used 21`
 
-SFX on frame 0: a SNIFF.
-
-PIP, behind Fuzz. Of the town's own, only Pip is still breathing, blinking and twitching an ear: one idle clock still running among a hundred stopped ones (the newcomers, Sunny and the pet, are the only others). **FC:** Pip's, Sunny's and the pet's clocks run; every other adult's reads 0. Nobody has taught Pip to freeze yet.
+PIP, at the foot of the steps beside Nana. Of the town's own, only Pip is still breathing, blinking and twitching an ear: one idle clock still running among a hundred stopped ones (the newcomers, Sunny and the pet, are the only others). **FC:** Pip's, Sunny's and the pet's clocks run; every other adult's reads 0. Nobody has taught Pip to freeze yet.
 
 Pip is crying, and has Mr. Flops in a fierce two-armed headlock, the way you hold something so it doesn't have to see.
 
-Pip looks from face to face. Nana, frozen. The Mayor, frozen, still looking at the sky. Fuzz, frozen in the middle of "Cl-".
+Pip looks from face to face. Nana, frozen. The Mayor, frozen, still looking at the sky. Fuzz, frozen in the middle of "Cl-", with nothing in his paw. Then up, at the sheet. It isn't even small writing.
 
 MUSIC: a low OMINOUS bed creeps back in under the twitching ribs.
 
@@ -1952,7 +2061,7 @@ MUSIC: a low OMINOUS bed creeps back in under the twitching ribs.
 > *(cracking on NAME)*  
 > ...It's just a NAME! <!-- a4_02_pip_02 -->
 
-Pip climbs the steps behind Fuzz, past frozen Bloom, and stops one step below him: Fuzz is still between Pip and the bones. Up on tiptoe, Pip reads the sheet over his shoulder. Finds the name.
+Pip lets go of the headlock, takes Mr. Flops by one ear and marches up the steps, towing him: *bup, bup, bup.* Past frozen Bloom. Past frozen Fuzz. Pip stops under the sheet, on Sunny's far side, so that Fuzz and Sunny are both between Pip and the bones.
 
 [MUTE ALL] Everything goes: the bed, the twitching, the night air.
 
@@ -1962,7 +2071,7 @@ Pip climbs the steps behind Fuzz, past frozen Bloom, and stops one step below hi
 > *(full chest; dry and alone)*  
 > CLINKER! The name is CLINKER! It says so RIGHT HERE! <!-- a4_02_pip_03 -->
 
-Pip's paw jabs over Fuzz's shoulder at the name on the sheet. **FC:** the voice plays dry and unprocessed, the only sound in the mix.
+On the last three words Pip's paw jabs the page, once a word. The paper jumps. Sunny doesn't let go of it. **FC:** the voice plays dry and unprocessed, the only sound in the mix.
 
 [R13] The silence holds after the name.
 
@@ -1976,16 +2085,16 @@ MUSIC: the CHOIR comes in under it, soft, not triumphant.
 
 The grown-ups thaw in a ripple [!RIPPLE]: breath, blink, ears. The Mayor thaws last, R8 behind everyone, and his wings restart with a stutter.
 
-Fuzz lowers the sheet, slowly, and turns on his knee to look at the small person behind him.
+Fuzz looks at his empty paw. Then he turns on his knee to look at the small person beside him.
 
-Pip is still crying. Pip lets go of the headlock and holds Mr. Flops properly.
+Sunny lowers the sheet. Pip is still crying. Pip picks Mr. Flops up by the middle and holds him properly.
 
 [NO BUTTON] The name never gets one (`GAG_BIBLE.md` §6.22).
 
-**Timing.** 17:10-17:40 · beat 30.0 s · **dialogue ≈ 7.4 s** (21 words: 2.6 s and 1.5 s crying, then 3.3 s shouted), plus 0.9 s of gaps; the breakdown's talk window is 10 s. Layout: the sniff and Pip's look round 0-5.0 s (the bed comes in at 1.5 s) · "rain" 5.0-7.6 s · R13 · "NAME" 8.0-9.5 s · the climb and the tiptoe 9.5-11.0 s · MUTE ALL at 11.0 s, then R5 · "CLINKER!..." 11.2-14.5 s · R13 · the TRUE NAME motif, the 21-f drain and the flame 15.1-17.5 s · the CHOIR, the thaw and Fuzz's turn 17.5-25.0 s · Pip and Mr. Flops 25.0-30.0 s. Unscored ≈ 5.5 s (the first 1.5 s, and from MUTE ALL to the motif). **The R13 before the name** (§6.22): the climb and the tiptoe give about 1.5 s with no speech before the name, and MUTE ALL then R5 stays exactly as the beat sheet times it (the beat sheet wins every conflict, so MUTE ALL is not moved earlier). The R13 after the name is written in. **Safety:** Pip stays behind Fuzz for the whole beat, and neither the fog nor the breath ever comes near them.
+**Timing.** 17:25-17:55 · beat 30.0 s · **dialogue ≈ 7.4 s** (21 words: 2.6 s and 1.5 s crying, then 3.3 s shouted), plus 0.9 s of gaps; the breakdown's talk window is 10 s. Layout: Pip's look round 0-5.0 s (the bed comes in at 1.5 s) · "rain" 5.0-7.6 s · R13 · "NAME" 8.0-9.5 s · the march 9.5-11.0 s · MUTE ALL at 11.0 s, then R5 · "CLINKER!..." 11.2-14.5 s · R13 · the TRUE NAME motif, the 21-f drain and the flame 15.1-17.5 s · the CHOIR, the thaw and Fuzz's turn 17.5-25.0 s · Pip and Mr. Flops 25.0-30.0 s. Unscored ≈ 5.5 s (the first 1.5 s, and from MUTE ALL to the motif). **The R13 before the name** (§6.22): the march gives about 1.5 s with no speech before the name, and MUTE ALL then R5 stays exactly as the beat sheet times it. The R13 after the name is written in. **As drawn** (`pilot_proof/scenes/sc50.c`): the march, Mr. Flops by one ear, the three jabs. **Safety:** Pip stays behind Fuzz and Sunny for the whole beat, and neither the fog nor the breath ever comes near them.
 
-### SC51 · 4-03 · EXT. THE SEALED GATE - NIGHT
-`17:40-18:25 · 0:45 · PROTECTED HOLD 2 of 3 · cap 36 · used 33`
+### SC52 · 4-04 · EXT. BANDSTAND STEPS - NIGHT
+`17:55-18:15 · 0:20 · plays before 4-03 · cap 10 · used 10`
 
 Bonejangles' ribcage lets out a breath: a long, soft sigh. The ribs settle [10 f]. No FWOOMP.
 
@@ -1993,27 +2102,54 @@ Out between two ribs comes the breath: a small, tired puff, no bigger than a muf
 
 MUSIC: the GOODBYE motif, under the puff.
 
-It drifts south at a constant speed, away from the steps where Pip stands. It passes over the torn-up boards and over its own unfinished poem in chalk, *...and we-*, without stopping.
+It drifts south at a constant speed, away from the steps where Pip stands, over the torn-up boards and over its own unfinished poem in chalk, *...and we-*, without stopping.
 
-It reaches the gate in the Wall beside the bandstand. SIGN: seven padlocks, KEEP OUT. FOREVER. `s_gate_keepout` Under them, the small barred grille, its shutter shut. The puff stops at the keyhole.
+Bonejangles stays exactly as it left him: folded over, his sockets dark. Nobody's home yet. Nobody likes to say so.
+
+Fuzz sits down on the steps, on the same step as in Act Three. The last candle is in his paws, its flame gold again. He looks at the bones. He looks at his paws. They are shaking a little, the way they have since nine o'clock.
+
+> **FUZZ**  
+> *(small, to his paws)*  
+> ...I got lucky. <!-- a4_04_fuzz_01 -->
+
+[R13]
+
+> **FUZZ**  
+> *(rueful; the smallest smile)*  
+> You can't run a church on luck. <!-- a4_04_fuzz_02 -->
+
+Sunny looks at him. Then hugs him anyway [SQUASH 6 f]. There's no sound but plush: *pff*.
+
+MUSIC: the GOODBYE motif makes room for the FUZZ hymn's amen, solo, 2 bars at half tempo.
+
+Fuzz goes stiff with surprise. [R13] His free arm comes round Sunny.
+
+[BUTTON +13: his other arm, the one with the lit candle, goes straight out to the side, holding the flame well clear of two people made of plush.]
+
+Far behind them, small, the puff has reached the gate in the Wall. SIGN: seven padlocks, KEEP OUT. FOREVER. `s_gate_keepout` Under them, the small barred grille, its shutter shut. The puff stops at the keyhole.
 
 [R13] It waits there, the way you wait when you've lost your key.
 
-At the bandstand, Bonejangles comes back into himself. Two warm pinpricks light in the dark sockets. His jaw drops open and re-seats with a *click*. He sits down hard on the top step, with a soft clatter.
+**Timing.** 17:55-18:15 · beat 20.0 s · **dialogue ≈ 3.8 s** (10 words), plus R13. Layout: the sigh 0-2.0 s · the puff sets off at 2.5 s and drifts behind everything that follows, at constant speed, until 14.0 s · Fuzz sits, the bones, the paws 5.0-7.0 s · "...I got lucky." 7.0-8.4 s · R13 · "You can't run a church on luck." 8.8-11.2 s · Sunny's look 11.2-12.4 s · the hug lands at 12.4 s · R13 · the candle arm at about 13.6 s · the amen 12.5-19.4 s · the puff at the keyhole 14.0-20.0 s. The hug answers "Nothing is unhuggable." The button keeps the beat light: his crisis is seeded here, not spent. **Why it plays here (story pass F5):** the bones are still empty, so his doubt is a real question. The answer is the first thing in the next scene.
+
+### SC51 · 4-03 · EXT. BANDSTAND STEPS / THE SEALED GATE - NIGHT
+`18:15-18:49 · 0:34 · PROTECTED HOLD 2 of 3 · cap 36 · used 33`
+
+Beside the hug, somewhere in a heap of bones, two warm pinpricks light. A jaw drops open and re-seats with a *click*. Bonejangles comes back into himself and sits down hard on the top step, with a soft clatter.
 
 > **BONEJANGLES**  
 > *(himself again; small, confused)*  
 > ...Clack? <!-- a4_03_bone_01 -->
 
-[R13]
+[R13] Everybody on the steps breathes out [!RIPPLE]. It worked.
 
 > **BONEJANGLES**  
 > *(gentle, puzzled)*  
 > Something was in there with me. It kept trying to finish a poem. <!-- a4_03_bone_02 -->
 
-He looks across at the puff by the keyhole. It is still waiting.
+He looks across at the gate. The puff is still at the keyhole. It is still waiting.
 
-He finds his mallets on the step and counts himself in with two soft clacks on his collarbone. The GOODBYE motif hands over to him and goes.
+He finds his mallets on the step and counts himself in with two soft clacks on his collarbone. The music makes room for him.
 
 He plays the hook on his ribs: HaHaland Day in C major at 140 bpm, the redeemed form. **FC:** the fourth note lands on C, not B♭.
 
@@ -2035,39 +2171,14 @@ From the other side of the Wall comes a voice, small, and for the first time on 
 
 **FC:** `late=0`. There is no 8-frame slip, because the voice was always on the other side.
 
-[HOLD 4 s: 120 f] The gate. Bonejangles on the step, the mallets in his lap. Behind him the town, thawed and breathing. Idle clocks only. No music, no gag.
+[HOLD 4 s: 120 f] The gate. Bonejangles on the step, the mallets in his lap. One step down, Fuzz and Sunny, still mid-hug, the candle still held out to the side. Behind them the town, thawed and breathing. Idle clocks only. No music, no gag.
 
 [NO BUTTON]
 
-**Timing.** 17:40-18:25 · beat 45.0 s · **dialogue ≈ 14.5 s** (33 words: "...Clack?" 0.6 s, his line 6.2 s at 2.1 words a second, the couplet 6.9 s, "...Seven." 0.8 s); the breakdown's talk window is 17 s. Layout: the sigh 0-2.0 s · the drift 2.0-13.5 s at constant speed · R13 at the keyhole · the wake 13.9-17.0 s · "...Clack?" · R13 · the line 18.0-24.2 s · the look and the count-in 24.2-27.0 s · one bar of the hook 27.0-28.7 s · the couplet over 4 bars 28.7-35.6 s · the ring and the keyhole 35.6-39.5 s · R21 · "...Seven." 40.2-41.0 s · HOLD 4 s, 41.0-45.0 s. Unscored ≈ 8 s (from the end of the ring to the cut). **Protected:** never trimmed and never undercut. On screen the breath is only "something" and "it", never "she", which keeps "That was a PERSON." for 107.
-
-### SC52 · 4-04 · EXT. BANDSTAND STEPS - NIGHT
-`18:25-18:45 · 0:20 · cap 8 · used 7`
-
-Fuzz sits on the steps, on the same step as in Act Three. The last candle is in his paws, its flame gold again. He looks down at his paws. They are shaking a little, the way they have since nine o'clock.
-
-> **FUZZ**  
-> *(small, to his paws)*  
-> ...I got lucky. <!-- a4_04_fuzz_01 -->
-
-[R13]
-
-> **FUZZ**  
-> *(rueful; the smallest smile)*  
-> You can't run a church on luck. <!-- a4_04_fuzz_02 -->
-
-Sunny looks at him. Then hugs him anyway [SQUASH 6 f]. There's no sound but plush: *pff*.
-
-MUSIC: the FUZZ hymn's amen, solo, 2 bars at half tempo.
-
-Fuzz goes stiff with surprise. [R13] His free arm comes round Sunny.
-
-[BUTTON +13: his other arm, the one with the lit candle, goes straight out to the side, holding the flame well clear of two people made of plush.]
-
-**Timing.** 18:25-18:45 · beat 20.0 s · **dialogue ≈ 4.0 s** (7 words at about 1.8 words a second), plus R13; the breakdown's talk window is 4 s. Layout: the sit and the paws 0-3.0 s · "...I got lucky." 3.0-4.8 s · R13 · "Luck isn't a liturgy." 5.2-7.4 s · Sunny's look and step 7.4-10.0 s · the hug lands at 10.0 s · R13 · the button at about 10.9 s · the amen 10.2-17.1 s · the amen rings out to the cut at 20.0 s. Unscored ≈ 10 s (before the amen). The hug answers "Nothing is unhuggable." The button keeps the beat light, as the beat sheet asks: his crisis is seeded here, not spent.
+**Timing.** 18:15-18:49 · beat 34.0 s · **dialogue ≈ 14.5 s** (33 words: "...Clack?" 0.6 s, his line 6.2 s at 2.1 words a second, the couplet 6.9 s, "...Seven." 0.8 s); the breakdown's talk window is 17 s. Layout: the wake 0-2.6 s · "...Clack?" 2.6-3.2 s · R13 and the breath out · the line 3.9-10.1 s · the look and the count-in 10.1-12.9 s · one bar of the hook 12.9-14.6 s · the couplet over 4 bars 14.6-21.5 s · the ring and the keyhole 21.5-28.3 s · R21 · "...Seven." 29.0-29.8 s · HOLD 4 s, 30.0-34.0 s. Unscored ≈ 8 s (from the end of the ring to the cut). **Protected:** never trimmed and never undercut. On screen the breath is only "something" and "it", never "she", which keeps "That was a PERSON." for 107.
 
 ### SC53 · 4-05 · EXT. BANDSTAND - NIGHT
-`18:45-19:10 · 0:25 · cap 22 · used 22`
+`18:49-19:14 · 0:25 · cap 22 · used 20`
 
 The Mayor flaps up onto the bandstand rail, wings flapping again, clipboard under one arm. Every inch the host. MUSIC: the MAYOR motif, too bright.
 
@@ -2097,7 +2208,7 @@ SIGN: *You never asked where it went.* `s_a4_05_draft`
 
 [FREEZE: the Mayor; his wings stop. HOLD 69 f, the sheet's reading time.] Under it, the MAYOR motif plays on, as bright as ever.
 
-He folds it very fast [4 f]: fold, fold, and into his waistcoat.
+He folds it very fast [4 f]: fold, fold, and into his waistcoat pocket. Something in there crinkles.
 
 [MUTE 14]
 
@@ -2113,10 +2224,10 @@ At the foot of the steps, Nana looks at him for exactly R8. She says nothing.
 
 The Giggle goes home in twos and threes. As the crowd thins, Pip climbs up onto the MINGLE crate and sits down.
 
-**Timing.** 18:45-19:10 · beat 25.0 s · **dialogue ≈ 7.1 s** (20 words at about 2.8 words a second), plus the sheet's 2.3 s reading hold (0.3 s a word plus 0.5 s, `GAG_BIBLE.md` §4.13); the breakdown's talk window is 8 s. Layout: up onto the rail 0-1.5 s · the locked line 1.5-4.9 s · the relief ripple 4.9-6.4 s · "boards" 6.4-8.1 s · the head-turn ripple 8.1-9.6 s · "OFFICIAL" 9.6-11.0 s · the lift and the flip 11.0-12.4 s · FREEZE and reading hold 12.4-14.7 s · the 4-f fold · MUTE 14 · "Old draft." 15.3-16.1 s · Nana's R8 · the button 16.8-19.0 s · the crowd goes home, and Pip climbs onto the crate, 19.0-25.0 s. Unscored ≈ 0.5 s (the MUTE 14). **The new words** all sit in the bright patter before the flip, as the breakdown asks, and nothing new comes after it. "Lovely, lovely weather!" is the "weather side" callback. **The button's A+** is the Bake-Off stamp from 1-09 ("Mm! A-plus!"): Hillvile grades with letters, a minute after Hellvile counted "...Seven." (`GAG_BIBLE.md` §6.19), and "Let's make it OFFICIAL!" sets it up.
+**Timing.** 18:49-19:14 · beat 25.0 s · **dialogue ≈ 7.1 s** (20 words at about 2.8 words a second), plus the sheet's 2.3 s reading hold (0.3 s a word plus 0.5 s, `GAG_BIBLE.md` §4.13); the breakdown's talk window is 8 s. Layout: up onto the rail 0-1.5 s · the locked line 1.5-4.9 s · the relief ripple 4.9-6.4 s · "boards" 6.4-8.1 s · the head-turn ripple 8.1-9.6 s · "OFFICIAL" 9.6-11.0 s · the lift and the flip 11.0-12.4 s · FREEZE and reading hold 12.4-14.7 s · the 4-f fold · MUTE 14 · "Old draft." 15.3-16.1 s · Nana's R8 · the button 16.8-19.0 s · the crowd goes home, and Pip climbs onto the crate, 19.0-25.0 s. Unscored ≈ 0.5 s (the MUTE 14). **The new words** all sit in the bright patter before the flip, as the breakdown asks, and nothing new comes after it. "Lovely, lovely weather!" is the "weather side" callback. **The button's A+** is the Bake-Off stamp from 1-09 ("Mm! A-plus!"): Hillvile grades with letters, a minute after Hellvile counted "...Seven." (`GAG_BIBLE.md` §6.19), and "Let's make it OFFICIAL!" sets it up.
 
 ### SC54 · 4-06 · EXT. BANDSTAND, THE MINGLE CRATE - NIGHT
-`19:10-19:45 · 0:35 · cap 26 · used 22`
+`19:14-19:46 · 0:32 · cap 26 · used 23`
 
 The bandstand, emptied. The south boards still lie where the gust threw them. In the gap sits the crate, stencilled MINGLE · DO NOT OPEN, with a little stencilled rocket under the words `s_a2_03_crate`. PIP sits on it, legs swinging, Mr. Flops in their lap. Nana, Fuzz with the candle, Bonejangles, and Sunny with the pet are still here. The Mayor comes down the steps.
 
@@ -2140,9 +2251,11 @@ MUSIC: the PIP motif, pizzicato, slower than it was at 19:40.
 
 MUSIC OUT.
 
-The Mayor looks at the crate. [R13] Then at the Wall. [R13] Then at the last candle in Fuzz's paws.
+The Mayor looks at the crate. [R13] Then at the Wall. [R13] Then down, at his own waistcoat. His paw is already on the pocket.
 
 [HOLD 21]
+
+*Crinkle.* Out comes the sparkler, still in its paper wrapper.
 
 > **MAYOR**  
 > *(quiet; deciding)*  
@@ -2172,29 +2285,33 @@ MUSIC: the MAYOR motif, slow.
 
 [BUTTON +13: without a word, Nana takes one small step back too.]
 
-The Mayor stands over the crate. DO NOT OPEN. He opens it. The lid creaks for the first time in eleven years. Dust. Inside, packed in straw, is a nest of old rockets, each stencilled like the lid. He lifts out the smallest and blows the dust off. Underneath, the paper is pink.
+Fuzz holds out the last candle. The Mayor lights the sparkler from it himself, at arm's length. *Fsss.* White and gold. It is about the smallest firework there is, and it lights the whole of Pip's face from four steps away.
 
-Fuzz holds out the last candle. The Mayor takes it in his other paw, carefully, the way you take something lit.
+That was all he meant to do.
 
-He turns to the old path up the hill. The others fall in behind him, with Pip four steps back.
+He looks at the crate. DO NOT OPEN. He gives the sparkler to Fuzz to mind. Fuzz, with a candle in one paw now and a sparkler in the other, puts both arms straight out to the sides and stands very still.
 
-**Timing.** 19:10-19:45 · beat 35.0 s · **dialogue ≈ 7.7 s** (22 words: Pip at the 1.3x cast tempo, the Mayor slow), plus 2.3 s of written gaps (R8, R13, HOLD 21, R13, R13); the breakdown's talk window is 10 s. Layout: the empty bandstand and the crate 0-3.0 s · Pip's three lines 3.0-7.4 s · the looks, R13 apart, 7.4-11.0 s · HOLD 21 · "One." / "A small one." / "For the patrol." 11.7-15.0 s · the hop down 15.0-16.0 s · "Patrol..." 16.0-17.5 s · the steps, 8 f apart, then the fourth R13 later, 17.5-19.0 s · the button at about 19.4 s · the crate 19.4-27.0 s · the candle 27.0-32.0 s · the turn to the path 32.0-35.0 s. Unscored ≈ 7.6 s, from Pip's last question to "For the patrol." **The gag** is the safety staging: the kid ends up well back from the grown-up with the firework, and the extra step is the topper on a rule of three. **The callback:** in 1-10 Pip told Sunny "I'm the whole patrol." [R8] "And Mr. Flops!", so "For the patrol." is a firework for one kid and one toy, and the extra step is Mr. Flops' own.
+The Mayor opens the crate. The lid creaks for the first time in eleven years. Dust. Inside, packed in straw, is a nest of old rockets, each stencilled like the lid. He lifts out the smallest and blows the dust off. Underneath, the paper is pink. He shuts the lid.
+
+Sunny holds out both arms, and he puts the rocket in them. He takes the sparkler back from Fuzz and turns to the old path up the hill. The others fall in behind him, with Pip four steps back.
+
+**Timing.** 19:14-19:46 · beat 32.0 s · **dialogue ≈ 7.7 s** (23 words: Pip at the 1.3x cast tempo, the Mayor slow), plus 2.3 s of written gaps (R8, R13, HOLD 21, R13, R13); the breakdown's talk window is 10 s. Layout: the empty bandstand and the crate 0-2.0 s · Pip's three lines 2.0-6.5 s · the looks, R13 apart, 6.5-9.3 s · HOLD 21 · the crinkle, "One." / "A small one." / "For the patrol." 10.0-14.2 s · the hop down 14.2-15.0 s · "Patrol!..." 15.0-16.4 s · the steps, 8 f apart, then the fourth R13 later, 16.4-17.9 s · Nana's step at about 18.3 s · the candle and the sparkler 18.7-21.0 s · the crate, and Fuzz with both arms out, 21.0-23.0 s · the rocket 23.0-28.5 s · into Sunny's arms, and off, 28.5-32.0 s. Unscored ≈ 7.7 s, from Pip's last question to "For the patrol." **The sparkler (story pass F2)** is the one he took "to keep safe" in 1-10. He gives it back the only way he is allowed to. **The turn:** he meant one small one. The rocket is one more than he meant, which is how the hum goes too. **The gag** is the safety staging. The kid ends up well back from the grown-up with the fire, the extra step is the topper on a rule of three, and Father Fuzz's candle arm from 4-04 comes back as two. The lid is shut and the crate is behind them before anybody goes near the rocket with a light. **The callback:** in 1-10 Pip told Sunny "I'm the whole patrol." [R8] "And Mr. Flops!", so "For the patrol." is a firework for one kid and one toy, and the extra step is Mr. Flops' own.
 
 ### SC55 · 4-07 · EXT. THE JOKE GRAVEYARD, LAUNCH HILL PATH - NIGHT
-`19:45-19:57 · 0:12 · cap 0 · used 0`
+`19:46-19:57 · 0:11 · cap 0 · used 0`
 
-Side-on, at a constant walking pace, the procession crosses the JOKE GRAVEYARD from left to right:
-* the Mayor first, the rocket under one arm and the candle cupped in the other paw;
-* Sunny right behind him, with the pet on their head;
+The same movement: there is no pause at the bandstand and no new music. Side-on, at a constant walking pace, the procession crosses the JOKE GRAVEYARD from left to right:
+* the Mayor first, the sparkler held well out in front of him, so that its light goes ahead over the grass;
+* Sunny a good way behind him, with the rocket in both arms and the pet on their head;
 * Nana, holding Pip's paw, with Mr. Flops;
-* Fuzz;
+* Fuzz, with the last candle;
 * Bonejangles at the back, clicking softly as he walks.
 
 MUSIC: the slow MAYOR motif carries on from the crate.
 
-Joke graves slide past as texture. SIGN: *Rest in pieces, Mr. Huggins the 1st* `s_a4_07_grave_huggins`. Others pass behind it, not held for reading: THE GREAT CAKE OF '89 `s_a4_07_grave_cake`, GRANDPA PUFF'S MOUSTACHE `s_a4_07_grave_moustache`.
+The light slides over the joke graves as they pass. SIGN: *Rest in pieces, Mr. Huggins the 1st* `s_a4_07_grave_huggins`. Others pass behind it, not held for reading: THE GREAT CAKE OF '89 `s_a4_07_grave_cake`, GRANDPA PUFF'S MOUSTACHE `s_a4_07_grave_moustache`.
 
-Then a small stone, child-sized, lettered in a child's hand. SIGN: FLUFFY THE CLOUD. DRIFTED. `s_a4_07_grave_fluffy` There is no year. On top of it sits a cupcake with pink icing, and it is fresh.
+Then it finds a small stone, child-sized, lettered in a child's hand. SIGN: FLUFFY THE CLOUD. DRIFTED. `s_a4_07_grave_fluffy` There is no year. On top of it sits a cupcake with pink icing, and it is fresh.
 
 [MUTE 13] On frame 0 of it, the Mayor's wings stop. His feet don't.
 
@@ -2202,22 +2319,22 @@ His face goes sad for exactly R8. **FC:** 8 f of EXPR SAD, then EXPR HAPPY (cano
 
 The wings start again. The motif re-enters on the grid. He goes on.
 
-Only Sunny, one step behind him, saw the wings stop. Sunny looks at the stone as they pass it, then at the back of the Mayor's hat, and keeps walking.
+Only Sunny, behind him, saw the wings stop. Sunny looks at the stone as they pass it, then at the back of the Mayor's hat, and keeps walking.
 
 **Board note:** the camera stays low on the path, and the sky stays out of frame. No shot in this beat links the stone to the sky.
 
 [BUTTON: the release is the wings starting again, and nothing else.]
 
-**Timing.** 19:45-19:57 · beat 12.0 s · **no dialogue**. Layout: the procession and the joke graves 0-4.0 s (Mr. Huggins' stone in frame for at least 2.0 s) · the small stone enters at 4.0 s · the wings stop and MUTE 13 at 5.0 s, with the sad face for R8 inside it · the wings restart at 5.4 s · Sunny passes the stone 5.5-9.0 s · on up the hill 9.0-12.0 s. Unscored ≈ 0.4 s. **NO BUTTON ration:** the wings restarting is this beat's release, so 4-07 and 4-08 are not two un-buttoned beats in a row (`GAG_BIBLE.md` §4.17).
+**Timing.** 19:46-19:57 · beat 11.0 s · **no dialogue**. Layout: the procession and the joke graves 0-3.6 s (Mr. Huggins' stone in frame for at least 2.0 s) · the small stone enters at 3.6 s · the wings stop and MUTE 13 at 4.6 s, with the sad face for R8 inside it · the wings restart at 5.0 s · Sunny passes the stone 5.1-8.4 s · on up the hill 8.4-11.0 s. Unscored ≈ 0.4 s. **NO BUTTON ration:** the wings restarting is this beat's release, so 4-07 and 4-08 are not two un-buttoned beats in a row (`GAG_BIBLE.md` §4.17).
 
 ### SC56 · 4-08 · EXT. LAUNCH HILL - NIGHT
 `19:57-20:45 · 0:48 · PROTECTED HOLD 3 of 3 · ACT END · cap 1 · used 1`
 
 The top of the hill. An old iron launch stand, rusted, points south over the Wall. Below lies the whole park, dark, with the Wall straight down the middle of it, on the frame's centre line.
 
-The Mayor sets the rocket in the stand. Pip stops well back, four steps behind the furthest grown-up, holding Mr. Flops tight. Sunny with the pet, Nana, Fuzz and Bonejangles stand in a loose line. At the very back, where nobody saw her arrive, stands MASCOTTY, perfectly still.
+The Mayor takes the rocket from Sunny and sets it in the stand. Pip stops well back, four steps behind the furthest grown-up, holding Mr. Flops tight. Sunny with the pet, Nana, Fuzz and Bonejangles stand in a loose line. At the very back, where nobody saw her arrive, stands MASCOTTY, perfectly still.
 
-He touches the candle to the fuse. It catches. *Fsss.*
+He touches the sparkler to the fuse. It catches. *Fsss.* The sparkler goes out in his paw. It was only a small one.
 
 [MUTE] The score goes. The sequencer keeps time.
 
@@ -2281,15 +2398,17 @@ Inside, looking at the door. A little pink key turns in the lock, *click*. It's 
 
 Sunny's first sight of home. One empty room, a crate and a window. That's all.
 
-Sunny steps in. The door wobbles shut behind them. Sunny sets the suitcase down by the door, *thud*, soft. It stays packed.
+Sunny takes the key out of the lock and steps in. The door wobbles shut behind them. Sunny sets the suitcase down by the door, *thud*, soft. It stays packed.
 
-[BUTTON +13: behind Sunny, the shut door is still wobbling.]
+There is one nail in the wall. Sunny hangs the key on it. It's the first thing of Sunny's in the house.
+
+[BUTTON +13: the shut door is still wobbling, so the key is still swinging. On the wall behind it, for one swing, its shadow has two tiny horns.] **FC:** the key itself has none. The horns are only ever in the x-ray (1-09) and in this shadow.
 
 Sunny crosses to the window, unfolds the tea towel and sets two eggshell halves side by side on the sill. The pet hops down off Sunny's head into one of them, curls up, and turns to face the window [13 f]. Through it, far off in the peach dawn, stands the Wall.
 
 The other half stays empty.
 
-**Timing.** 20:45-21:00 · beat 15.0 s · **no dialogue**. Layout: the fade 0-0.4 s · the key and the jelly door 0.4-3.0 s · the room 3.0-6.0 s · in, the door shut, the suitcase 6.0-8.5 s · the button at about 8.9 s · the shells and the pet 9.5-13.5 s (the 13-f turn ends at 13.5 s) · hold to 15.0 s. The jelly door is canon.
+**Timing.** 20:45-21:00 · beat 15.0 s · **no dialogue**. Layout: the fade 0-0.4 s · the key and the jelly door 0.4-3.0 s · the room 3.0-5.0 s · in, the door shut, the suitcase 5.0-7.2 s · the key on the nail 7.2-8.4 s · the button at about 8.8 s · the shells and the pet 9.7-13.5 s (the 13-f turn ends at 13.5 s) · hold to 15.0 s. The jelly door is canon.
 
 ### SC58 · T-2 · INT. PINK DOOR COTTAGE - CONTINUOUS
 `21:00-21:20 · 0:20 · cap 12 · used 12`

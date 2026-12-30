@@ -25,7 +25,7 @@
 
 ### The pilot in a paragraph
 
-Eleven years after HaHaland closed half of Hellvile Park, the town throws the Midsummer Giggle on the old Mingle night: half a festival, in half a park, with no fireworks. Sunny, a silent bunnykin newcomer, steps off a pink bus into it, gets a muffin with a horned key in it and an egg from Nana Puddin, and helps Mayor Giggs find the three pages of a one-sentence speech while he paints over every trace of the old Mingle. At nine o'clock, the hour the fireworks used to go up, fog pours over the Wall and Bonejangles, the skeleton bandleader, is possessed by a rhyming breath that rates everything out of ten. The egg hatches in the stampede ("beep."). Father Fuzz runs his first rite in eleven years and loses two of his three candles, while Sunny and the hour-old pet fight through the fair, first through HaHaland's cute filter and then, with a record scratch, as it really is (DOOM-red, in first person), to fetch Nana's recipe tin. Inside is the sign-up sheet from the last Mingle, and the name the rite needs is written on it, but nobody on this side will say it, until Pip, crying, shouts "CLINKER!" The breath goes home through the gate's keyhole, a voice on the far side answers on time ("...Seven."), and the Mayor lets the patrol have one firework. It opens over the Wall as a pink heart, and a small purple one answers from the south. After the credits, something behind the gate eats Sunny's "1" and purrs.
+Eleven years after HaHaland closed half of Hellvile Park, the town throws the Midsummer Giggle on the old Mingle night: half a festival, in half a park, with no fireworks. Sunny, a silent bunnykin newcomer, steps off a pink bus into it and can't be counted until the Mayor has given his welcome speech. So Sunny goes from stall to stall to find Mayor Giggs and the three pages he has lost, and is given a muffin with a horned key in it, and an egg, by Nana Puddin on the way. The speech is one sentence long. The only sparkler in town goes into the Mayor's pocket, "to keep it safe". At nine o'clock, the hour the fireworks used to go up, there is nothing in the sky, something knocks to ask why, fog pours over the Wall and Bonejangles, the skeleton bandleader, is possessed by a rhyming breath that rates everything out of ten. The egg hatches in the stampede ("beep."). Father Fuzz runs his first rite in eleven years and loses two of his three candles, while Sunny and the hour-old pet fight through the fair, first through HaHaland's cute filter and then, with a record scratch, as it really is (DOOM-red, in first person), to fetch Nana's recipe tin. Inside is the sign-up sheet from the last Mingle, and the name the rite needs is written on it, but nobody on this side will say it. Sunny can't either. Sunny holds the page up, and Pip, crying, reads it out: "CLINKER!" The breath goes home through the gate's keyhole, a voice on the far side answers on time ("...Seven."), and the Mayor takes the sparkler back out of his pocket and lets the patrol have one firework. It opens over the Wall as a pink heart, and a small purple one answers from the south. After the credits, something behind the gate eats Sunny's "1" and purrs.
 
 ### The main title song: "Doomtastic Times"
 
@@ -43,11 +43,11 @@ The revised, slightly J-pop theme is the show's opening, produced in parallel fo
    | End pose | 0:05 | The two halves meet on the logo; the Mayor's pink paint roller crosses it and paints over the red drip (squeak); on the last chord the drip bleeds back through |
    | Pilot title card | 0:04 | "beep." and the sinking purple sparkle; GIGGLE NIGHT, with MINGLE showing through the paint |
 
-   The bus drive at the top of Act One stretches or shrinks by up to 5 s, so a master anywhere from 0:45 to 0:55 still gives a 22:00 episode.
+   The bus drive at the top of Act One can stretch by up to 5 s, so a master as short as 0:45 still gives a 22:00 episode. A longer one takes its seconds from the Giggle crawl.
 
    **The cute theme over a brutal show is part of the joke.** "Doomtastic Times" stays exactly what the theme team is making: bright, sugary, slightly J-pop, with clean, sincere lyrics; nobody rewrites it edgier. The picture does the brutality: the chorus lands the corridor's switch to the truth (blood and gibs across the lens) on its sweetest line while the vocal keeps smiling, and the end pose paints over a red drip that bleeds back through. The Act Three insert song is the same chorus in its DOOM-side arrangement under real gore; the credits are a music box over crayon stills of the night, drawn as HaHaland remembers it, filter on. The theme line ("We don't talk about the other side.") is still never sung. Nothing in the theme package changes.
 2. **The insert song.** The 1:30 TV size comes back in Act Three, anime-style: its DOOM-side chorus scores the two first-person runs (70 s in all). If the master has no DOOM-side stem, the game's E-minor riff carries the scene and the hook is quoted on the last blast.
-3. **Eyecatch bumpers, "the festival clock".** Three OUT/IN pairs of 5 s each at 07:50, 12:15 and 16:40. The OUT card is pure HaHaland over a 2-bar cut of the hook in major. The IN card opens on a 4-frame hellify flash and returns with exactly one change, over the same hook in minor resolving on the ITS_FINE sting. The clock on the card tells the hour (21:00, 21:40, 22:59). Mascotty stands 8 px tall in every IN card and comes about 9.6% closer each episode, filling the frame only in the episode where her head comes off (S3E11). Every card is a seamless loop, usable as a chapter marker or a short.
+3. **Eyecatch bumpers, "the festival clock".** Three OUT/IN pairs of 5 s each at 08:02, 12:27 and 16:52. The OUT card is pure HaHaland over a 2-bar cut of the hook in major. The IN card opens on a 4-frame hellify flash and returns with exactly one change, over the same hook in minor resolving on the ITS_FINE sting. The clock on the card tells the hour (21:00, 21:40, 22:59). Mascotty stands 8 px tall in every IN card and comes about 9.6% closer each episode, filling the frame only in the episode where her head comes off (S3E11). Every card is a seamless loop, usable as a chapter marker or a short.
 4. **End credits:** a music-box arrangement of the hook under crayon stills of the night.
 5. **A living opening.** One detail changes per arc: the far glow blinks back (from 105), the gate has a crack (Season 2), pipes show under the town (after the midpoint), and in the finale the pan has no Wall. The pilot variant keeps Grumbleguts out of the verse; from 102 he pops in rear first with a record scratch, the only cast member who enters backwards, in a verse shot of his own with no child in it.
 
@@ -59,17 +59,17 @@ The master is needed by **W17 (indie) or W24 (solo)**. The package to ask the th
 |---|---|---|---|
 | 00:00 | Cold open, "The Last Mingle" (crayon, then pixel) | 1:40 | The egg cracks on the theme's first downbeat |
 | 01:40 | Main title, "Doomtastic Times" | 0:50 | GIGGLE NIGHT, with MINGLE showing through |
-| 02:30 | Act One, "18:00 Welcome!" | 5:20 | Bonejangles' ribcage lit purple. "...Clack." |
-| 07:50 | Eyecatch pair 1 | 0:10 | |
-| 08:00 | Act Two, "21:00 (we don't do that)" | 4:15 | A paw on Rivet's prize case. "beep." |
-| 12:15 | Eyecatch pair 2 | 0:10 | |
-| 12:25 | Act Three, "22:00 ~~Bedtime!~~ weather" | 4:15 | "We'll wait." |
-| 16:40 | Eyecatch pair 3 | 0:10 | |
-| 16:50 | Act Four, "23:00 ________" | 3:55 | The answering firework; the hum one note further. No button |
+| 02:30 | Act One, "18:00 Welcome!" | 5:32 | Bonejangles' ribcage lit purple. "...Clack." |
+| 08:02 | Eyecatch pair 1 | 0:10 | |
+| 08:12 | Act Two, "21:00 (we don't do that)" | 4:15 | A paw on Rivet's prize case. "beep." |
+| 12:27 | Eyecatch pair 2 | 0:10 | |
+| 12:37 | Act Three, "22:00 ~~Bedtime!~~ weather" | 4:15 | "We'll wait." |
+| 16:52 | Eyecatch pair 3 | 0:10 | |
+| 17:02 | Act Four, "23:00 ________" | 3:43 | The answering firework; the hum one note further. No button |
 | 20:45 | Tag, "Morning" | 0:35 | "...He's teething." |
 | 21:20 | End credits | 0:30 | The card has peeled to MINGLE NIGHT |
 | 21:50 | Post-credits | 0:10 | GURGLE: "...needs salt."; then a purr behind the gate |
-| | **Total** | **22:00** | 60 beats, 1,320 s, checked by script |
+| | **Total** | **22:00** | 60 beats, 1,320 s, checked by `show pages` |
 
 ### Document map
 

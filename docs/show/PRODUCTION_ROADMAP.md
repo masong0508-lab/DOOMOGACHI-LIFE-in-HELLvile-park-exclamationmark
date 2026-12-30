@@ -68,19 +68,19 @@ At the Midsummer Giggle, the half-a-festival HaHaland throws on the anniversary 
 |---|---|---|---|
 | 00:00 | **Cold open: "The Last Mingle"** (crayon, match-cut to pixel) | 1:40 | The egg cracks on the theme's first downbeat |
 | 01:40 | **Main title: "Doomtastic Times"** (main title cut) | 0:50 | Title card GIGGLE NIGHT, with MINGLE showing through the wet paint |
-| 02:30 | **Act One: "18:00 Welcome!"** | 5:20 | Bonejangles' ribcage lit purple. "...Clack." |
-| 07:50 | Eyecatch pair 1 (OUT 5 s, IN 5 s) | 0:10 | |
-| 08:00 | **Act Two: "21:00 (we don't do that)"** | 4:15 | A paw on Rivet's prize case ("TOP PRIZE. Please don't. —R"). "beep." The glass cracks |
-| 12:15 | Eyecatch pair 2 | 0:10 | |
-| 12:25 | **Act Three: "22:00 ~~Bedtime!~~ weather"** | 4:15 | "We'll wait." |
-| 16:40 | Eyecatch pair 3 | 0:10 | |
-| 16:50 | **Act Four: "23:00 ________"** | 3:55 | The answering firework, and the hum one note further. `[NO BUTTON]` |
+| 02:30 | **Act One: "18:00 Welcome!"** | 5:32 | Bonejangles' ribcage lit purple. "...Clack." |
+| 08:02 | Eyecatch pair 1 (OUT 5 s, IN 5 s) | 0:10 | |
+| 08:12 | **Act Two: "21:00 (we don't do that)"** | 4:15 | A paw on Rivet's prize case ("TOP PRIZE. Please don't. —R"). "beep." The glass cracks |
+| 12:27 | Eyecatch pair 2 | 0:10 | |
+| 12:37 | **Act Three: "22:00 ~~Bedtime!~~ weather"** | 4:15 | "We'll wait." |
+| 16:52 | Eyecatch pair 3 | 0:10 | |
+| 17:02 | **Act Four: "23:00 ________"** | 3:43 | The answering firework, and the hum one note further. `[NO BUTTON]` |
 | 20:45 | **Tag: "Morning"** | 0:35 | "...He's teething." |
 | 21:20 | End credits (music-box arrangement of the hook) | 0:30 | The card has peeled to read MINGLE NIGHT |
 | 21:50 | Post-credits: the gate | 0:10 | GURGLE: "...needs salt."; his purr; "gurgle." on the Dippinn card |
 | | **Total** | **22:00** | 1,320 s = 39,600 frames at 30 nominal |
 
-**What changed from v1.1** (the first draft of this roadmap), with the total unchanged: the cold open lost 10 s when its red-eyes insert became the crayon empty hand (no OMINOUS cue before the fog); Act One gained 20 s for the three speech pages and the lost-property lantern; Act Two lost 15 s; Act Four gained 10 s for the grave, the old-draft page and the split; the tag lost 5 s. (-10 +20 -15 +10 -5 = 0.)
+**What changed from v1.1** (the first draft of this roadmap), with the total unchanged: the cold open lost 10 s when its red-eyes insert became the crayon empty hand (no OMINOUS cue before the fog); Act One gained 20 s for the three speech pages and the lost-property lantern; Act Two lost 15 s; Act Four gained 10 s for the grave, the old-draft page and the split; the tag lost 5 s. (-10 +20 -15 +10 -5 = 0.) **Since the story pass of 30 December 2026** (`ep101/STORY_PASS.md`) Act One is 12 s longer and Act Four 12 s shorter, and 4-04 plays before 4-03.
 
 **Production metrics.**
 * About **270 shots**, averaging 4.5 s (the cold open alone is 21 shots averaging 4.8 s, `COLD_OPEN_SHOTLIST.md`).
@@ -92,9 +92,9 @@ At the Midsummer Giggle, the half-a-festival HaHaland throws on the anniversary 
 * **3 gag-free holds**, protected: Fuzz on the steps, "...Seven.", and the firework.
 
 **Where the grafts land, by beat** (beat IDs from the beat sheet):
-* **Act One:** 1-02 the "1" falls off and the pencilled "and Sunny."; 1-03 S107 page 1 in the fountain basin; 1-04 to 1-07 the Giggle crawl cut to 4 stalls (52 s; Grampy in the background without a line); 1-09 page 2 under the twin pies and the horned key; 1-10 the LOST PROPERTY lantern; 1-11 page 3 in Mascotty's paw after R21 of stillness; 1-13 the 4-frame pipe-sigh insert; 1-14 Fuzz's kids'-tent insert, **with no string on the crowned silhouette**.
+* **Act One:** 1-02 the "1" falls off, the ticket that says who counts, and the pencilled "and Sunny."; 1-03 S107 page 1 in the fountain basin; 1-04 to 1-07 the Giggle crawl cut to 4 stalls (54 s, one search for the owner of the wet page; Grampy in the background without a line); 1-09 page 2 under the twin pies, the horned key and Nana's tin; 1-10 the LOST PROPERTY lantern and the patrol's one sparkler; 1-11 page 3 in Mascotty's paw after R21 of stillness; 1-13 the 4-frame pipe-sigh insert; 1-14 Fuzz's kids'-tent insert, **with no string on the crowned silhouette**.
 * **Act Three:** 3-01 the cute run (0:50, elastic +/-20 s, with two 4-frame truth inserts that are never trimmed); 3-03 and 3-05 the first-person runs (40 s + 30 s), in the truth.
-* **Act Four:** 4-03 **"Something was in there with me. It kept trying to finish a poem."**; 4-04 **"...I got lucky."** [R13] **"Luck isn't a liturgy."**; 4-05 the old draft, **"You never asked where it went."**, "Old draft."; 4-07 **Fluffy's grave**, with a cupcake on it; 4-08 the pink heart and **the 2 s half-split** (a sooty hand, a fuse, two bowls, no faces), then the hum one note further.
+* **Act Four:** 4-01 and 4-02 Sunny holds the sheet up and Pip reads it out; 4-04, which plays before 4-03, **"...I got lucky."** [R13] **"You can't run a church on luck."**; 4-03 **"Something was in there with me. It kept trying to finish a poem."**; 4-05 the old draft, **"You never asked where it went."**, "Old draft."; 4-07 **Fluffy's grave**, with a cupcake on it; 4-08 the pink heart and **the 2 s half-split** (a sooty hand, a fuse, two bowls, no faces), then the hum one note further.
 
 **Post-credits (0:10).**
 1. Night at the sealed gate. The grille, its shutter shut, is in frame throughout (the plant for 102).
@@ -552,7 +552,7 @@ Cut the sizzle twice: a **red-band** version for buyers and age-gated posts, and
 **Build notes.**
 * Build the opening as **one layered project with per-arc toggles**: the glow blinks back, the gate crack, the pipes under the town, no Wall. The later variants then cost one render each.
 * Deliver texted and textless versions, and mark skip-intro.
-* The bus drive at the top of Act One is the elastic shot that absorbs up to ±5 s of conform.
+* The bus drive at the top of Act One can stretch by up to 5 s to absorb a shorter master. It has nothing left to give, so a longer master takes its seconds from the Giggle crawl.
 
 **Score (the game's leitmotifs, from `docs/design/music/SPEC.md` §14-15 and `trailer/music.c`).**
 
@@ -725,7 +725,7 @@ Cut the sizzle twice: a **red-band** version for buyers and age-gated posts, and
 * **Frame rate.** 29.97 fps. Acting is on 2s and 3s, with snaps, FX and entrances on 1s. **Comic beats keep the R-ladder frame counts exactly.**
 * **Palette.** Every rendered frame is checked against the 256-colour palette by a **palette lint** script (Python plus Pillow, or ffmpeg), run in CI on every render. An off-palette pixel is a retake.
 * **Scaling.** Nearest-neighbour by whole numbers only: 5x and 10x. No frame blending, ever.
-* **Reuse.** Cycles, the crowd generator and the artgen demons are reused. The elastic beats (the bus ±5 s, the Giggle crawl up to 20 s, the cute run ±20 s, the bite test up to 10 s; 55 s at most, beat sheet Appendix G) are the first cuts if the schedule slips.
+* **Reuse.** Cycles, the crowd generator and the artgen demons are reused. The elastic beats (the Giggle crawl up to 15 s, the cute run ±20 s, the bite test up to 10 s; 45 s at most, beat sheet Appendix G) are the first cuts if the schedule slips.
 * **The first-person run.** It is the s10 raycaster re-staged at 16:9 and capped at **1:15**; the pilot uses 70 s. The HUD is our own design (hearts, shells, the pet's face, the two-name weapon plate), with no id Software assets, fonts or names.
 * **Throughput assumptions.** A solo creator finishes about 25-30 s of hand animation a week. An indie team of 3 animators plus procedural support finishes 55-65 s a week. A service studio finishes 80-120 s a week. The rates count hand-animated seconds only. The pilot has about **1,140 s** of them: the cold open 100, Act One 320, Act Two 255, Act Three 185, Act Four 235, the tag 35 and the post-credits 10. On top of that come the main title (50 s, partly procedural), and three blocks that are procedural or stills and come from TD time: the 70 s first-person run, the 30 s of eyecatch templates and the 30 s of crayon credit stills.
 
@@ -739,8 +739,8 @@ Cut the sizzle twice: a **red-band** version for buyers and age-gated posts, and
 **Edit (DaVinci Resolve).** Because the animatic is locked and the renders are deterministic, editorial is mostly rhythm, sound and versions. The editor produces:
 * **the broadcast cut**: 22:00 with three breaks;
 * **the streaming cut**: continuous, with the eyecatches kept as chapter markers and a skip-intro marker;
-* **the 2x11 cut** (beat sheet Appendix G): Part 1 is the cold open, a 0:20 short open, Act One trimmed by 35 s on its elastic beats, and Act Two, with eyecatch pair 1 dropped (100 + 20 + 285 + 255 = 660 s); Part 2 is a 0:35 recap card, the 0:50 main title, and Act Three through the post-credits button, with eyecatch pair 2 dropped (35 + 50 + 255 + 10 + 235 + 35 + 30 + 10 = 660 s);
-* **a territorial 21:00 cut**, if a buyer needs one: every elastic beat at its minimum (55 s) and the end credits cut to 0:25 (5 s).
+* **the 2x11 cut** (beat sheet Appendix G): Part 1 is the cold open, a 0:20 short open, Act One trimmed by 20 s on its elastic beats, and Act Two to the end of 2-07, with eyecatch pair 1 dropped (100 + 20 + 312 + 228 = 660 s); Part 2 is a 0:20 recap card, the 0:50 main title, 2-08, and Act Three through the post-credits button, with eyecatch pair 2 dropped (20 + 50 + 27 + 255 + 10 + 223 + 35 + 30 + 10 = 660 s);
+* **a territorial 21:00 cut**, if a buyer needs one: every elastic beat at its minimum (45 s), eyecatch pair 2 dropped (10 s) and the end credits cut to 0:25 (5 s).
 
 **Mix.** Reaper, Pro Tools or Fairlight; a facility for Options 2 and 3.
 * 48 kHz/24-bit, in 5.1 (L R C LFE Ls Rs) and stereo.
@@ -899,10 +899,10 @@ HDR is not needed.
 | W21-W24 | Mar 15-Apr 11 | Final board pass; animatic v3 with real voices | **G3 (W24)** |
 | W25-W28 | Apr 12-May 9 | Main title, eyecatches and act cards (theme master needed by W24) | |
 | W29-W32 | May 10-Jun 6 | Cold open, 100 s (crayon in Krita, plus the pixel match-cut): 25 s a week | |
-| W33-W43 | Jun 7-Aug 22 | Act One, 320 s: 29 s a week | Midsummer 2027 (W35): release the main title as a teaser |
+| W33-W43 | Jun 7-Aug 22 | Act One, 332 s: 30 s a week | Midsummer 2027 (W35): release the main title as a teaser |
 | W44-W52 | Aug 23-Oct 24 | Act Two, 255 s: 28 s a week | |
 | W53-W59 | Oct 25-Dec 12 | Act Three, 255 s: 185 s of hand animation (26 s a week) plus the 70 s first-person run built on the raycaster | |
-| W60-W71 | Dec 13, 2027-Mar 5, 2028 | Act Four, the tag and the post-credits, 280 s over 10 working weeks (28 s a week; the two holiday weeks are absorbed here); the crayon credit stills | |
+| W60-W71 | Dec 13, 2027-Mar 5, 2028 | Act Four, the tag and the post-credits, 268 s over 10 working weeks (27 s a week; the two holiday weeks are absorbed here); the crayon credit stills | |
 | W72-W74 | Mar 6-26 | Retakes and the final comp | **G4 (W74)** |
 | W55-W74 | Nov 2027-Mar 2028 | Score, written as acts complete; SFX and foley from W70 | |
 | W75-W76 | Mar 27-Apr 9 | Freelance mix: 5.1, stereo, M&E | |
@@ -940,7 +940,7 @@ Total: about 20 months from today, including 8 weeks of buffer. If the game's de
 | W46 | Sep 6-12 | **Delivery masters** | **G5** |
 | W47-W53 | Sep 13-Oct 31 | Festival submissions and screenings; MIPCOM buyer screenings; **YouTube premiere in Halloween week**, unless a buyer asks to hold it | **G6** |
 
-**The throughput check.** The 1,140 s of hand animation (§4.7) run from W20 to W38, 19 weeks, which is **60 s a week** for three animators, inside the indie range of 55-65. The blocks overlap so that no block runs hotter than that: the cold open and Act One, 420 s over 7 weeks; Act Two, 255 s over 6; Act Three, 185 s over 6 (the TD builds the 70 s first-person run in W27-W32); Act Four, the tag and the post-credits, 280 s over 6. At 55 s a week the animation needs 21 weeks: the 2 extra weeks push picture lock to W42 and delivery to W48 (late September 2027), still 5 weeks ahead of the Halloween-week premiere (W53).
+**The throughput check.** The 1,140 s of hand animation (§4.7) run from W20 to W38, 19 weeks, which is **60 s a week** for three animators, inside the indie range of 55-65. The blocks overlap so that no block runs hotter than 62: the cold open and Act One, 432 s over 7 weeks; Act Two, 255 s over 6; Act Three, 185 s over 6 (the TD builds the 70 s first-person run in W27-W32); Act Four, the tag and the post-credits, 268 s over 6. At 55 s a week the animation needs 21 weeks: the 2 extra weeks push picture lock to W42 and delivery to W48 (late September 2027), still 5 weeks ahead of the Halloween-week premiere (W53).
 
 ```mermaid
 gantt

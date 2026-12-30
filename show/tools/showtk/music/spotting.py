@@ -15,9 +15,11 @@ cues.shw holds two kinds of statement:
 
 These are exactly the `mx` ops a shot carries (`+60 mx mingle_box start`), so
 STAGING can move any of them into the shots unchanged; the frame each one
-resolves to is printed in the cue sheet. The rundown is ep/episode.shw when
-it exists, else the beat sheet's Appendix F rows (docs/show/PILOT_BEATSHEET.md,
-the timing source).
+resolves to is printed in the cue sheet. The rundown is the episode's own:
+the beats of ep/episode.shw, or of ep/rundown.shw. Only an episode that has
+neither yet is timed by the beat sheet's Appendix F rows
+(docs/show/PILOT_BEATSHEET.md), so a newer sheet never moves the music of an
+episode that is already cut.
 """
 from __future__ import annotations
 
@@ -40,10 +42,13 @@ FPS, SR, SPF = 30, 48000, 1600
 # ---- the rundown ----------------------------------------------------------------
 def rundown(ep: str = "ep101"):
     """-> [(beat_id, start_frame, len_frames)] in programme order."""
-    eps = P.episode_dir(ep) / "episode.shw"
     rows = []
-    if eps.exists():
-        for st in S.parse_file(eps, blocks=("act",)):
+    # in episode.shw an act is a block with an `end`; in rundown.shw it is one line
+    for name, blocks in (("episode.shw", ("act",)), ("rundown.shw", ())):
+        src = P.episode_dir(ep) / name
+        if rows or not src.exists():
+            continue
+        for st in S.parse_file(src, blocks=blocks):
             for b in ([st] + st.body):
                 if b.head == "beat" and "len" in b.kv:
                     rows.append((b.name, S.frames(b.kv["len"])))
