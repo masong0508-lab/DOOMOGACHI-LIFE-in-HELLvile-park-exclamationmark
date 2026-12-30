@@ -308,7 +308,9 @@ target_link_options(${DOOMO_EXE_NAME} PRIVATE
 foreach(_t doomo_objs ${DOOMO_EXE_NAME})
 	target_include_directories(${_t} PRIVATE
 		${CORE_DIR}/include ${CMAKE_CURRENT_SOURCE_DIR}/src)
-	target_compile_options(${_t} PRIVATE -O2 -Wall -Wextra)
+	# No trap ("break 7") after every division: 814 of them were resident, 8 to 12 bytes each. A division by zero
+	# gives a wrong number then, as on the GBA, instead of stopping the console (2026-12-29).
+	target_compile_options(${_t} PRIVATE -O2 -Wall -Wextra -mno-check-zero-division)
 	target_compile_definitions(${_t} PRIVATE DOOMO_PLATFORM_PS1=1)
     if(DOOMO_PS1_TALK_ON)
         target_compile_definitions(${_t} PRIVATE DOOMO_HAS_TALK=1 TALK_NO_UNK=1 DOOMO_SPRITES_SPU=1)

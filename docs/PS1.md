@@ -2613,3 +2613,25 @@ code) is in the studio overlay group (`OVL.BIN` 1,114 -> 1,122 KB, the studio gr
 callback `play_menu_done` is in `MODAL_CALLBACKS` (`tools/ovl_plan.py`), and its state is 64 B of the scene scratch, not `.bss`. PCSX-Redux speed
 tour (`sh ps1/harness/speed2.sh OUT studio_play studio`): every PLAY window 30.13-30.25 fps (the take 32.20 with the loop start), every other studio
 window as before (30.00-30.51); `game_smoke` PASS.
+
+## The story group sets the slot (SP4, 2026-12-29)
+
+The code that comes from the disc shares one slot, and the slot is as big as the biggest group, in steps of 2 KB. So
+code in a group costs no memory that stays **only while its group is not the biggest one**. The story group was just
+under the slot (141,312 B). SP4 added 10.5 KB to it (who stands in town, walking in for a photo, the thread missions)
+and the disc ended 64,448 B below the stack top: 1 KB too little to link, 9 KB under the plan gate. Two changes:
+
+* **No division traps.** GCC puts a check for zero and a `break 7` after every division. 814 of them were in the
+  resident code. `-mno-check-zero-division` (`CMakeLists.txt`, all C files) drops them. A division by zero gives a
+  wrong number then, as on the GBA, and does not stop the console. The core tests were run with a check for divisions
+  by zero (`-fsanitize=integer-divide-by-zero`): there is none.
+* **The credits left the story group.** `credits.c` is a scene of its own and now loads with `cutx` (19 KB).
+
+Result: **76,992 B below the stack top** (74,816 before SP4). The story group is the biggest one now: 144,060 B in a
+slot of 145,408. Less than 1.4 KB more there costs nothing, then every step costs 2 KB. If it has to shrink:
+700 B less give back 2 KB, 2.8 KB less give back 4. The quest log cannot leave: it shares so much with the town that
+17 KB would become resident. `story_talk.c` holds 11 KB of small talk as plain text; packed like the scripts it would
+be about half.
+
+Checked on PCSX-Redux: the town (Ep 2.2, 3.1, 4.2), the pause menu, the quest log, the credits and the end card; every
+measured window at 30.00 fps.

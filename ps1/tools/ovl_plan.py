@@ -73,7 +73,8 @@ GROUPS = [
     # --- S3: SCENE_CUTX (the Ch3-4 stages) and the Say It picks: a scene
     # edge from the story like SCENE_CUTSCENE, but a group of its own so the
     # cutscene group does not grow (C4); it draws with its own primitives ---
-    ("cutx",     r"cutstage$|story_summit$"),
+    # (2026-12-29) the credits too: a scene of their own, and the story group had become the one that sets the slot
+    ("cutx",     r"cutstage$|story_summit$|credits$"),
     # --- end S3 ---
     # --- S2 (for H3, SPEC C4/C5): the story's minigames (SCENE_STORY_MG, its
     # S4 / S5 registry rows, SCENE_STORY_TIMING) are scene edges from the
@@ -81,7 +82,7 @@ GROUPS = [
     # its slot ---
     ("storymg",  r"story_mg(_\w+)?$|story_timing$"),
     # --- end S2 ---
-    ("story",    r"story(_\w+)?$|overworld(_\w+)?$|credits$"),
+    ("story",    r"story(_\w+)?$|overworld(_\w+)?$"),
     ("gallery",  r"ui_gallery$"),
     # --- H4 (for H3, SPEC C3/C6): the dream house; house_api.c stays resident ---
     ("home",     r"home(_\w+)?$|room_ref$|furn_data$"),
