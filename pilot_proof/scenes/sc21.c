@@ -112,14 +112,6 @@ static void feathers(float t) {                                                 
     for (int k = 0; k < 7; k++) { float a = t - (3.12f + k * 0.10f); if (a < 0 || a > 1.6f) continue; uint32_t h = tk_hash(k * 77u + 5); float x = -52 + k * 4.0f + (float)(h % 9) - 4 + 4 * sinf(a * 5 + k), y = 6 - k * 5.5f + a * a * 9 - 5 * a; wd_blob_ol(x, y, 2.4f, 0.9f, sinf(a * 5 + k) * 0.9f, k & 1 ? PAL_PAINT(PAINT_CARAMEL, 1) : PAL_PAINT(PAINT_RUST, 2), FS_INK, WB_OUT); }
 }
 /* ================================================================ SUNNY */
-static void case_on(float x, float y, float s, float a) {                                   /* the suitcase on the ground: its bottom edge at (x, y) */
-    float c = cosf(a) * s, d = sinf(a) * s;
-#define CS(u, v) x + (u) * c - (v) * d, y + (u) * d + (v) * c
-    wd_quad(CS(-4.8f, -7), CS(4.8f, -7), CS(4.8f, 0), CS(-4.8f, 0), PAL_PAINT(PAINT_CARAMEL, 1), FS_INK); wd_line(CS(-4.7f, -4.8f), CS(4.7f, -4.8f), 0.35f * s, PAL_PAINT(PAINT_CARAMEL, 0));
-    wd_blob(CS(2.1f, -2.5f), 1.25f * s, 1.2f * s, 0, PAL_PAINT(PAINT_ROSE, 2), 0); wd_line(CS(-2, -8), CS(2, -8), 0.7f * s, PAL_PAINT(PAINT_CHOCOLATE, 1)); wd_line(CS(-2, -8), CS(-2, -7), 0.7f * s, PAL_PAINT(PAINT_CHOCOLATE, 1)); wd_line(CS(2, -8), CS(2, -7), 0.7f * s, PAL_PAINT(PAINT_CHOCOLATE, 1));
-    { float tx = x + 3.4f * c + 6.6f * d, ty = y + 3.4f * d - 6.6f * c; sp_ticket(tx, ty, 0.68f * s, a + 0.12f, 1); }
-#undef CS
-}
 static void carry_case(float s) { fa_case(s); sp_ticket(rig_hand_x[1] + 2.4f, rig_hand_y[1] + 1.6f, 0.68f, 0.12f, 1); rig_grip(1, 0, 0.8f * s); }
 /* facing the stage from the front row. Before the light, and in it: only the eyes move */
 static void lit_pose(float f, Pose *p, void *ctx) {
@@ -162,7 +154,7 @@ static void low_pose(float f, Pose *p, void *ctx) {
     float hx = p->x - lerp(11.4f, 6.5f, given), hy = p->y - lerp(20.5f, 9.5f, given) + 0.8f * pat; rig_contact(p, 0, hx - 1.0f, hy, 1 - 0.6f * given, 1); rig_contact(p, 1, hx + 5.4f, hy + 0.8f, 1 - 0.7f * given, -1);
 }
 static void sunny_low(float t) {
-    Skin u = sk_sunny(); rig_shadow = PAL_RAMP(RAMP_PEACH, 4); if (t > 16.6f) case_on(SX + 13, SY + 1, 0.95f, 0);
+    Skin u = sk_sunny(); rig_shadow = PAL_RAMP(RAMP_PEACH, 4); if (t > 16.6f) sp_case_on(SX + 13, SY + 1, 0.95f, 0);
     rig_play(&u, low_pose, NULL, t * 30, NULL);
     if (t < 16.6f) { carry_case(u.s); sp_page_one(rig_hand_x[0], rig_hand_y[0], 0.84f, -0.08f + 0.04f * sinf(t * 2.3f), 0.42f + 0.08f * sinf(t * 2.9f), t, SY - rig_hand_y[0]); rig_grip(0, 0, 0.7f); }
     else if (t < T_TAKE) two_paws(t, 0.86f, 0.30f + 0.06f * sinf(t * 2.7f));
@@ -205,12 +197,6 @@ SHOT(c_giggs, {
     fa_caption("I'm Mayor Gigglesworth.", ta, 5.0f, T_GIGGS - 5.0f); fa_caption("Friends call me Giggs.", ta, T_GIGGS, T_ENEMY - T_GIGGS); fa_caption("Enemies don't exist!", ta, T_ENEMY, T_CHEER + 0.15f - T_ENEMY); fa_caption("(gobble)", ta, T_GOB - 0.02f, 0.5f);
 })
 /* his clipboard, from where he stands. The schedule flips up. Behind it: the clip, and air */
-static void wing_tip(float x, float y, float a) {                                           /* two feather fingers and a cuff, close to the lens */
-    float ox = wd_cx, oy = wd_cy, oz = wd_z; wd_cam(TW / 2.0f, TH / 2.0f, 1); float c = cosf(a), d = sinf(a);
-    wd_line(x - c * 26, y - d * 26, x - c * 90, y - d * 90, 36, FS_INK); wd_line(x - c * 26, y - d * 26, x - c * 90, y - d * 90, 33, PAL_PAINT(PAINT_TEAL, 1)); wd_blob_ol(x - c * 25, y - d * 25, 7, 18, a, PAL_WHITE, FS_INK, WB_OUT | WB_SHADE);
-    for (int k = -1; k <= 1; k++) wd_blob_ol(x + c * 9 - d * k * 8, y + d * 9 + c * k * 8, 15, 6.2f, a + k * 0.20f, k ? PAL_PAINT(PAINT_RUST, 2) : PAL_PAINT(PAINT_CARAMEL, 1), FS_INK, WB_OUT | WB_SHADE);
-    wd_blob_ol(x - c * 8, y - d * 8, 14, 13, a, PAL_PAINT(PAINT_CARAMEL, 1), FS_INK, WB_OUT | WB_SHADE); wd_cam(ox, oy, oz);
-}
 static void card_shot(float t) {
     static const uint8_t g[] = { PAL_PAINT(PAINT_LAVENDER, 1), PAL_RAMP(RAMP_PASTEL_PINK, 6), PAL_RAMP(RAMP_PEACH, 6) };
     tk_vgrad(0, 0, TW, TH, g, 3); wd_cam(0, 0, 1);
@@ -223,7 +209,7 @@ static void card_shot(float t) {
     if (c < -0.03f) { int h = (int)(-c * 40); tk_rect(29, 10 + hop - h, 176, h, PAL_UI_CREAM); tk_frame(29, 10 + hop - h, 176, h + 1, PAL_PAINT(PAINT_CHOCOLATE, 1)); sp_board_clip(hop); }
     float a = t - T_FLIP - 0.22f;                                                         /* air */
     if (a > 0) for (int k = 0; k < 9; k++) { uint32_t h = tk_hash(k * 53u + 9); float r = 10 + (h % 26) + 34 * a, an = h % 628 * 0.01f, q = 5.5f * (1 - a / 0.9f); if (q > 0.6f) wd_blob(-2 + r * cosf(an) * 1.6f, 10 + r * sinf(an) * 0.8f - 14 * a, q, q * 0.8f, 0, PAL_PAINT(PAINT_BONE, 2), 0); }
-    wing_tip(18, 112 + hop, 0.10f); { float u = up; if (u < 0.5f) wing_tip(lerp(188, 176, u), lerp(150, 30, u * 2), SP_PI + 0.5f - 0.6f * u); else wing_tip(lerp(176, 214, seg(t, T_FLIP + 0.3f, T_FLIP + 0.6f)), lerp(30, 120, seg(t, T_FLIP + 0.3f, T_FLIP + 0.6f)), SP_PI + 0.2f); }
+    sp_wing(18, 112 + hop, 0.10f); { float u = up; if (u < 0.5f) sp_wing(lerp(188, 176, u), lerp(150, 30, u * 2), SP_PI + 0.5f - 0.6f * u); else sp_wing(lerp(176, 214, seg(t, T_FLIP + 0.3f, T_FLIP + 0.6f)), lerp(30, 120, seg(t, T_FLIP + 0.3f, T_FLIP + 0.6f)), SP_PI + 0.2f); }
 }
 SHOT(d_card, { card_shot(ta); })
 /* the smile stays. The eyes don't */
@@ -251,7 +237,7 @@ SHOT(e_speech, {
 /* page one, high, in both paws. It drips */
 SHOT(f_held, {
     wd_cam(4, -15, 2.6f); fs_fair(ta, -10, FS_NOFOLK); rig_lod = 1; faces(ta, 0, 6); faces(ta, 6, 12); pool(4, 15.5f, 15);
-    case_on(17, 15, 0.95f, 0); held_high(ta); rig_lod = -1;
+    sp_case_on(17, 15, 0.95f, 0); held_high(ta); rig_lod = -1;
 })
 SHOT(g_stay, { two_shot(ta, -7, -29, 2.2f); fa_caption("Page one! Oh, I like you.", ta, T4, T_STAY - T4); fa_caption("You can stay.", ta, T_STAY, 1.05f); })
 SHOT(h_rule, {
@@ -276,7 +262,7 @@ static void seek_pose(float f, Pose *p, void *ctx) {
 SHOT(j_ptwo, {
     stage(ta, 9, -8, 2.7f); pool(SX, SY + 1, 15); mayor_rail(ta); float lift = fa_beat(ta, T_CASE + 0.03f, T_CASE + 0.28f, 26.5f, 26.68f); Skin u = sk_sunny(); rig_shadow = PAL_RAMP(RAMP_PEACH, 4);
     if (lift > 0.02f) wd_blob(SX + 13, SY + 1.0f, 5.6f, 1.2f, 0, PAL_RAMP(RAMP_PEACH, 3), 0);
-    case_on(SX + 13 - 1.2f * lift, SY + 1 - 2.2f * lift, 0.95f, 0.42f * lift); rig_play(&u, seek_pose, NULL, ta * 30, NULL);
+    sp_case_on(SX + 13 - 1.2f * lift, SY + 1 - 2.2f * lift, 0.95f, 0.42f * lift); rig_play(&u, seek_pose, NULL, ta * 30, NULL);
     sp_page_one(rig_hand_x[0], rig_hand_y[0], 0.84f, -0.12f, 0.45f + 0.08f * sinf(ta * 2.9f), ta, SY - rig_hand_y[0]); rig_grip(0, 0, 0.7f); rig_grip(1, 0, 0.8f); rig_lod = -1;
     fa_caption("I wrote it.", ta, 25.5f, 0.85f); fa_caption("I think.", ta, 26.5f, 0.75f);
 })

@@ -99,6 +99,102 @@ static inline void sp_clipboard(float x, float y, float s, float a, float up, in
 #undef CB
 }
 
+/* ------------------------------------------------ letters three pixels wide, for things that are read from a distance:
+ * the tin, the name cards. Only the letters that are needed. (x, y) = the top left corner, screen pixels */
+static inline int sp_tiny_w(const char *s) { return (int)strlen(s) * 4 - 1; }
+static inline void sp_tiny(int x, int y, const char *s, uint8_t c) {
+    static const char L[] = "NASRECIP'"; static const uint16_t G[] = { 066555, 025755, 034216, 065655, 074647, 034443, 072227, 065644, 022000 };      /* five rows of three, octal */
+    for (; *s; s++, x += 4) { const char *q = strchr(L, *s); if (!q || !*q) continue; uint16_t g = G[q - L]; for (int r = 0; r < 5; r++) for (int k = 0; k < 3; k++) if (g >> ((4 - r) * 3 + 2 - k) & 1) tk_px(x + k, y + r, c); }
+}
+/* ------------------------------------------------ NANA'S RECIPES
+ * The big square tin. (x, y) = the middle of its foot; 17 wide, 10 high, and a deep lid. On the lid it says MINGLE, and
+ * a pie is stuck over most of it: only the M and the E show. Lift the lid by giving it a smaller y. */
+#define SP_TIN_H 10.0f
+#define SP_LID_H 4.6f
+static inline void sp_big_letter(char k, float x, float y, float w, float h, float t, uint8_t c) {      /* M and E, drawn: they lean and grow with the tin */
+    if (k == 'M') { wd_line(x, y, x, y + h, t, c); wd_line(x + w, y, x + w, y + h, t, c); wd_line(x, y, x + w * 0.5f, y + h * 0.62f, t, c); wd_line(x + w * 0.5f, y + h * 0.62f, x + w, y, t, c); }
+    else { wd_line(x, y, x, y + h, t, c); for (int i = 0; i < 3; i++) wd_line(x, y + h * i * 0.5f, x + w * (i == 1 ? 0.8f : 1), y + h * i * 0.5f, t, c); }
+}
+static inline void sp_tin_lid(float x, float y, float s) {
+    const uint8_t c = PAL_PAINT(PAINT_SKY, 2), mag = PAL_PAINT(PAINT_MAGENTA, 0); float w = 9.0f * s, h = SP_LID_H * s, b = 1.6f * s, cy = y - h * 0.5f;
+    wd_quad(x - w + b, y - h - b, x + w - b, y - h - b, x + w, y - h, x - w, y - h, PAL_PAINT(PAINT_CYAN, 2), SP_INK); wd_rect(x - w, y - h, 2 * w, h, c, SP_INK);
+    wd_line(x - w + 0.6f * s, y - h + 0.7f * s, x + w - 0.6f * s, y - h + 0.7f * s, 0.5f * s, PAL_WHITE); wd_rect(x - w + 0.2f * s, y - 0.8f * s, 2 * w - 0.4f * s, 0.7f * s, PAL_PAINT(PAINT_SKY, 1), 0);
+    sp_big_letter('M', x - 7.7f * s, cy - 1.15f * s, 2.3f * s, 2.5f * s, 0.62f * s, mag); sp_big_letter('E', x + 5.7f * s, cy - 1.15f * s, 1.9f * s, 2.5f * s, 0.62f * s, mag);
+    wd_blob_ol(x, cy + 0.2f * s, 4.8f * s, 2.75f * s, 0, PAL_WHITE, PAL_PAINT(PAINT_ROSE, 0), WB_OUT);                                   /* the sticker, a little too big for it */
+    wd_quad(x - 2.9f * s, cy + 0.5f * s, x + 2.9f * s, cy + 0.5f * s, x + 2.0f * s, cy + 2.0f * s, x - 2.0f * s, cy + 2.0f * s, PAL_PAINT(PAINT_ROSE, 1), 0);      /* its dish, its lid, its crimp, two cuts */
+    wd_blob(x, cy + 0.3f * s, 2.9f * s, 1.75f * s, 0, PAL_PAINT(PAINT_CARAMEL, 2), 0); wd_quad(x - 2.9f * s, cy + 0.6f * s, x + 2.9f * s, cy + 0.6f * s, x + 2.0f * s, cy + 2.1f * s, x - 2.0f * s, cy + 2.1f * s, PAL_PAINT(PAINT_ROSE, 1), 0);
+    for (int k = -2; k <= 2; k++) wd_blob(x + k * 1.4f * s, cy + 0.6f * s, 0.85f * s, 0.6f * s, 0, PAL_PAINT(PAINT_CARAMEL, 0), 0);
+    for (int k = -1; k <= 1; k++) wd_line(x + k * 1.1f * s, cy - 1.0f * s + (k ? 0.25f : 0) * s, x + k * 0.8f * s, cy - 0.3f * s, 0.35f * s, PAL_PAINT(PAINT_CHERRY, 1));
+}
+static inline void sp_tin_back(float x, float y, float s) {              /* open: the dark inside. Draw what stands in it, then the front */
+    float w = 8.5f * s, h = SP_TIN_H * s, b = 1.6f * s; wd_quad(x - w + b, y - h - b, x + w - b, y - h - b, x + w, y - h, x - w, y - h, PAL_PAINT(PAINT_NAVY, 1), SP_INK);
+}
+static inline void sp_tin_front(float x, float y, float s) {
+    const uint8_t c = PAL_PAINT(PAINT_SKY, 1), navy = PAL_PAINT(PAINT_NAVY, 1); float w = 8.5f * s, h = SP_TIN_H * s;
+    wd_rect(x - w, y - h, 2 * w, h, c, SP_INK); wd_rect(x - w + 0.5f * s, y - h + 0.5f * s, 1.0f * s, h - 1.0f * s, PAL_PAINT(PAINT_SKY, 2), 0); wd_rect(x + w - 1.6f * s, y - h + 0.5f * s, 1.2f * s, h - 1.0f * s, PAL_PAINT(PAINT_SKY, 0), 0); wd_line(x - w + 0.4f * s, y - 0.7f * s, x + w - 0.4f * s, y - 0.7f * s, 0.6f * s, PAL_PAINT(PAINT_SKY, 0));
+    wd_rect(x - 6.9f * s, y - 8.6f * s, 13.8f * s, 7.0f * s, PAL_UI_CREAM, PAL_PAINT(PAINT_ROSE, 0));
+    int px = (int)(13.4f * s * wd_z / 42);                                /* RECIPES is 42 pixels wide */
+    if (px >= 1) { int cx = (int)(wd_sx(x) + 0.5f), top = (int)(wd_sy(y - 5.1f * s) - 8.5f * px); tk_text(cx - 18 * px, top, "NANA'S", navy, px); tk_text(cx - 21 * px, top + 9 * px, "RECIPES", navy, px); }
+    else if (13.4f * s * wd_z >= 27) { int cx = (int)(wd_sx(x) + 0.5f), cy = (int)(wd_sy(y - 5.1f * s) + 0.5f); sp_tiny(cx - 11, cy - 6, "NANA'S", navy); sp_tiny(cx - 13, cy + 1, "RECIPES", navy); }
+    else for (int r = 0; r < 2; r++) for (int k = 0; k < 6 + r; k++) wd_rect(x + (-5.4f + r * -0.5f + k * 1.75f) * s, y - (7.4f - r * 3.0f) * s, 1.15f * s, 1.7f * s, PAL_PAINT(PAINT_NAVY, 2), 0);
+}
+static inline void sp_tin(float x, float y, float s) { sp_tin_front(x, y, s); sp_tin_lid(x, y - SP_TIN_H * s + 0.6f * s, s); }
+/* ------------------------------------------------ the house key: small, pink and perfectly ordinary
+ * (x, y) = the middle of its bow, a = where the shaft points. horns = only in the x-ray, and once in a shadow */
+static inline void sp_key(float x, float y, float s, float a, int horns, uint8_t c, uint8_t ink) {
+    float d = cosf(a) * s, e = sinf(a) * s;
+#define KY(u, v) x + (u) * d - (v) * e, y + (u) * e + (v) * d
+    for (int q = 0; q < 2; q++) {
+        uint8_t k = q ? c : ink; float g = q ? 0 : 0.7f * s;
+        if (horns) for (int i = -1; i <= 1; i += 2) wd_quad(KY(-1.3f - (q ? 0 : 0.3f), i * 0.7f - (q ? 0 : 0.35f)), KY(-1.3f - (q ? 0 : 0.3f), i * 1.9f + (q ? 0 : 0.35f)), KY(-3.6f - (q ? 0 : 0.6f), i * 2.3f + (q ? 0 : 0.35f)), KY(-3.6f - (q ? 0 : 0.6f), i * 2.2f - (q ? 0 : 0.35f)), k, 0);
+        wd_line(KY(1.8f, 0), KY(7.2f, 0), 1.05f * s + g, k); wd_line(KY(4.9f, 0), KY(4.9f, 1.9f), 0.95f * s + g, k); wd_line(KY(6.9f, 0), KY(6.9f, 2.2f), 0.95f * s + g, k);
+        for (int i = 0; i < 12; i++) { float b = i * SP_PI / 6, b1 = b + SP_PI / 6; wd_line(KY(1.75f * cosf(b), 1.75f * sinf(b)), KY(1.75f * cosf(b1), 1.75f * sinf(b1)), 1.05f * s + g, k); }
+    }
+#undef KY
+}
+/* ------------------------------------------------ the basket from the bakery window
+ * (x, y) = the middle of its foot; 17 wide, 16 high with its handle. The egg in its tea towel, the little lamp, the tag.
+ * rock = the egg leans in its towel, radians; tuck 0..1 = the towel is drawn up round it; tag 0 none, 1 small, 2 near enough to read */
+static inline void sp_basket(float x, float y, float s, float t, float rock, float tuck, int tag) {
+    const uint8_t c = PAL_PAINT(PAINT_CARAMEL, 1), d = PAL_PAINT(PAINT_CARAMEL, 0), l = PAL_PAINT(PAINT_CARAMEL, 2), rose = PAL_PAINT(PAINT_ROSE, 2);
+    float rim = y - 5.2f * s, lx = x - 5.3f * s, ly = rim - 4.3f * s, glow = 3.3f + 0.2f * sinf(t * 3.1f);
+    wd_blob(lx, ly, glow * s, glow * s, 0, PAL_RAMP(RAMP_CANDY, 6), 0);
+    for (int q = 0; q < 2; q++) for (int k = 0; k < 12; k++) { float a0 = SP_PI * (1 + k / 12.0f), a1 = SP_PI * (1 + (k + 1) / 12.0f); wd_line(x + cosf(a0) * 7.7f * s, rim + sinf(a0) * 10.6f * s, x + cosf(a1) * 7.7f * s, rim + sinf(a1) * 10.6f * s, (q ? 0.9f : 1.6f) * s, q ? c : SP_INK); }
+    wd_line(lx, rim, lx, ly, 0.8f * s, PAL_PAINT(PAINT_HONEY, 1)); wd_blob_ol(lx, ly + 0.2f * s, 1.7f * s, 1.6f * s, 0, PAL_RAMP(RAMP_CANDY, 7), PAL_PAINT(PAINT_ROSE, 0), WB_OUT);      /* the lamp */
+    wd_quad(lx - 2.5f * s, ly - 0.4f * s, lx + 2.5f * s, ly - 0.4f * s, lx + 1.4f * s, ly - 2.7f * s, lx - 1.4f * s, ly - 2.7f * s, PAL_PAINT(PAINT_MINT, 1), SP_INK);
+    { float a = sinf(rock), b = cosf(rock), ex = x + 1.2f * s + a * 3.4f * s, ey = rim + 0.4f * s - b * 3.4f * s;       /* the egg leans about its foot */
+      wd_blob_ol(ex, ey, 4.0f * s, 5.2f * s, rock, PAL_PAINT(PAINT_BONE, 2), SP_INK, WB_OUT | WB_SHADE);
+      wd_blob(ex + (1.4f * b + 2.6f * a) * s, ey + (1.4f * a - 2.6f * b) * s, 0.9f * s, 1.1f * s, 0, PAL_PAINT(PAINT_MINT, 2), 0); wd_blob(ex + (-1.7f * b + 0.8f * a) * s, ey + (-1.7f * a - 0.8f * b) * s, 0.8f * s, 1.0f * s, 0, rose, 0); wd_blob(ex + (-0.6f * b + 3.4f * a) * s, ey + (-0.6f * a - 3.4f * b) * s, 0.5f * s, 0.6f * s, 0, rose, 0); }
+    /* the towel: striped, all round the egg, higher when it is tucked in, one corner over the rim */
+    { float h = 2.2f + 2.9f * tuck, in = 1.1f * tuck; const float px[6] = { -6.6f, -4.0f, -1.2f, 1.9f, 4.8f, 7.6f }, up[6] = { 0.62f, 1.0f, 0.70f, 0.74f, 1.0f, 0.66f };
+      for (int q = 0; q < 2; q++) for (int k = 0; k < 5; k++) {
+          float m = 0.5f, ax = x + (px[k] + (px[k] < 1.2f ? in : -in) * m) * s, bx = x + (px[k + 1] + (px[k + 1] < 1.2f ? in : -in) * m) * s, ay = rim - h * up[k] * s, by = rim - h * up[k + 1] * s, o = q ? 0 : 0.45f * s;
+          if (!q) { wd_line(ax, ay, bx, by, 2 * o, SP_INK); wd_line(ax, ay, ax, rim, 2 * o, SP_INK); if (k == 4) wd_line(bx, by, bx, rim, 2 * o, SP_INK); }
+          else { wd_quad(ax, ay, bx, by, bx, rim + 0.4f * s, ax, rim + 0.4f * s, k & 1 ? PAL_GRAY_L : PAL_WHITE, 0); float u = (ax + bx) * 0.5f, v = (ay + by) * 0.5f; wd_quad(u - 0.45f * s, v, u + 0.45f * s, v, u + 0.45f * s, rim + 0.4f * s, u - 0.45f * s, rim + 0.4f * s, rose, 0); }
+      } }
+    wd_quad(x - 8.2f * s, rim, x + 8.2f * s, rim, x + 6.4f * s, y, x - 6.4f * s, y, c, SP_INK);
+    for (int k = -4; k <= 4; k++) wd_line(x + k * 1.75f * s, rim + 0.9f * s, x + k * 1.42f * s, y - 0.3f * s, 0.4f * s, d);
+    wd_line(x - 7.2f * s, rim + 3.0f * s, x + 7.2f * s, rim + 3.0f * s, 0.4f * s, d);
+    wd_rect(x - 9.1f * s, rim - 0.7f * s, 18.2f * s, 1.6f * s, l, SP_INK); wd_line(x - 8.6f * s, rim + 0.6f * s, x + 8.6f * s, rim + 0.6f * s, 0.01f, d);
+    wd_tri(x - 6.4f * s, rim - 1.0f * s, x - 1.0f * s, rim - 1.0f * s, x - 4.6f * s, rim + 3.7f * s, SP_INK); wd_tri(x - 5.7f * s, rim - 0.9f * s, x - 1.7f * s, rim - 0.9f * s, x - 4.4f * s, rim + 2.8f * s, PAL_WHITE); wd_line(x - 4.6f * s, rim - 0.6f * s, x - 4.3f * s, rim + 1.6f * s, 0.6f * s, rose);      /* its corner */
+    if (tag == 1) { float gx = x + 6.6f * s, gy = rim + 1.0f * s; wd_line(gx, rim - 0.4f * s, gx, gy, 0.01f, SP_INK); wd_rect(gx - 2.4f * s, gy, 5.6f * s, 3.4f * s, PAL_PAINT(PAINT_BONE, 2), SP_INK); for (int k = 0; k < 2; k++) wd_line(gx - 1.5f * s, gy + (1.1f + k * 1.2f) * s, gx + (2.2f - k) * s, gy + (1.1f + k * 1.2f) * s, 0.01f, PAL_PAINT(PAINT_NAVY, 1)); }
+    if (tag == 2) {                                                                                                        /* turning a little on its string */
+        int w = 86, h = 26, x0 = (int)wd_sx(x + 1.9f * s) + (int)lroundf(1.5f * sinf(t * 1.9f)), y0 = (int)wd_sy(rim + 1.3f * s); tk_line((int)wd_sx(x + 5.6f * s), (int)wd_sy(rim - 0.6f * s), x0 + w / 2, y0 + 3, SP_INK);
+        tk_rect(x0, y0, w, h, PAL_PAINT(PAINT_BONE, 2)); tk_frame(x0, y0, w, h, SP_INK); tk_px(x0, y0, c); tk_px(x0 + w - 1, y0, c); tk_circle(x0 + w / 2, y0 + 3, 1, SP_INK);
+        tk_text(x0 + 4, y0 + 7, "for whoever's", PAL_PAINT(PAINT_NAVY, 1), 1); tk_text(x0 + w - 6 - tk_text_w("next.", 1), y0 + 16, "next.", PAL_PAINT(PAINT_NAVY, 1), 1);
+    }
+}
+/* the suitcase standing on the ground, its bottom edge at (x, y); the ticket is under the handle */
+static inline void sp_ticket(float x, float y, float s, float a, int back);
+static inline void sp_case_on(float x, float y, float s, float a) {
+    float c = cosf(a) * s, d = sinf(a) * s;
+#define CS(u, v) x + (u) * c - (v) * d, y + (u) * d + (v) * c
+    wd_quad(CS(-4.8f, -7), CS(4.8f, -7), CS(4.8f, 0), CS(-4.8f, 0), PAL_PAINT(PAINT_CARAMEL, 1), SP_INK); wd_line(CS(-4.7f, -4.8f), CS(4.7f, -4.8f), 0.35f * s, PAL_PAINT(PAINT_CARAMEL, 0));
+    wd_blob(CS(2.1f, -2.5f), 1.25f * s, 1.2f * s, 0, PAL_PAINT(PAINT_ROSE, 2), 0); wd_line(CS(-2, -8), CS(2, -8), 0.7f * s, PAL_PAINT(PAINT_CHOCOLATE, 1)); wd_line(CS(-2, -8), CS(-2, -7), 0.7f * s, PAL_PAINT(PAINT_CHOCOLATE, 1)); wd_line(CS(2, -8), CS(2, -7), 0.7f * s, PAL_PAINT(PAINT_CHOCOLATE, 1));
+    { float tx = x + 3.4f * c + 6.6f * d, ty = y + 3.4f * d - 6.6f * c; sp_ticket(tx, ty, 0.68f * s, a + 0.12f, 1); }
+#undef CS
+}
+
 /* ------------------------------------------------ the pink ticket */
 /* small, in the world: its middle at (x, y), lying at angle a. back = the plain side, written on */
 static inline void sp_ticket(float x, float y, float s, float a, int back) {
@@ -128,6 +224,12 @@ static inline void sp_mitt_c(float x, float y, float ang, float ax, float ay, fl
 }
 static inline void sp_mitt(float x, float y, float ang, float ax, float ay, float s, float spread, int thumb) {      /* Sunny's */
     sp_mitt_c(x, y, ang, ax, ay, s, spread, thumb, PAL_PAINT(PAINT_BONE, 2), PAL_PAINT(PAINT_SKY, 1));
+}
+static inline void sp_wing(float x, float y, float a) {                                           /* the Mayor's wing close to the lens, in screen pixels: feather fingers and a cuff */
+    float ox = wd_cx, oy = wd_cy, oz = wd_z; wd_cam(TW / 2.0f, TH / 2.0f, 1); float c = cosf(a), d = sinf(a);
+    wd_line(x - c * 26, y - d * 26, x - c * 90, y - d * 90, 36, SP_INK); wd_line(x - c * 26, y - d * 26, x - c * 90, y - d * 90, 33, PAL_PAINT(PAINT_TEAL, 1)); wd_blob_ol(x - c * 25, y - d * 25, 7, 18, a, PAL_WHITE, SP_INK, WB_OUT | WB_SHADE);
+    for (int k = -1; k <= 1; k++) wd_blob_ol(x + c * 9 - d * k * 8, y + d * 9 + c * k * 8, 15, 6.2f, a + k * 0.20f, k ? PAL_PAINT(PAINT_RUST, 2) : PAL_PAINT(PAINT_CARAMEL, 1), SP_INK, WB_OUT | WB_SHADE);
+    wd_blob_ol(x - c * 8, y - d * 8, 14, 13, a, PAL_PAINT(PAINT_CARAMEL, 1), SP_INK, WB_OUT | WB_SHADE); wd_cam(ox, oy, oz);
 }
 /* a beam of light over what is drawn already: from (xt, yt) down to xa..xb at y (world); every colour in it goes one shade up */
 static inline void sp_beam(float xt, float yt, float wt, float xa, float xb, float y) {
