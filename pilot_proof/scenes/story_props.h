@@ -294,12 +294,15 @@ static inline void sp_mitt_c(float x, float y, float ang, float ax, float ay, fl
 static inline void sp_mitt(float x, float y, float ang, float ax, float ay, float s, float spread, int thumb) {      /* Sunny's */
     sp_mitt_c(x, y, ang, ax, ay, s, spread, thumb, PAL_PAINT(PAINT_BONE, 2), PAL_PAINT(PAINT_SKY, 1));
 }
-static inline void sp_wing(float x, float y, float a) {                                           /* the Mayor's wing close to the lens, in screen pixels: feather fingers and a cuff */
-    float ox = wd_cx, oy = wd_cy, oz = wd_z; wd_cam(TW / 2.0f, TH / 2.0f, 1); float c = cosf(a), d = sinf(a);
-    wd_line(x - c * 26, y - d * 26, x - c * 90, y - d * 90, 36, SP_INK); wd_line(x - c * 26, y - d * 26, x - c * 90, y - d * 90, 33, PAL_PAINT(PAINT_TEAL, 1)); wd_blob_ol(x - c * 25, y - d * 25, 7, 18, a, PAL_WHITE, SP_INK, WB_OUT | WB_SHADE);
-    for (int k = -1; k <= 1; k++) wd_blob_ol(x + c * 9 - d * k * 8, y + d * 9 + c * k * 8, 15, 6.2f, a + k * 0.20f, k ? PAL_PAINT(PAINT_RUST, 2) : PAL_PAINT(PAINT_CARAMEL, 1), SP_INK, WB_OUT | WB_SHADE);
-    wd_blob_ol(x - c * 8, y - d * 8, 14, 13, a, PAL_PAINT(PAINT_CARAMEL, 1), SP_INK, WB_OUT | WB_SHADE); wd_cam(ox, oy, oz);
+static inline void sp_wing_s(float x, float y, float a, float s, float len) {                      /* the Mayor's wing close to the lens, in screen pixels: feather fingers and a cuff. len = how long the sleeve is */
+    float ox = wd_cx, oy = wd_cy, oz = wd_z; wd_cam(TW / 2.0f, TH / 2.0f, 1); float c = cosf(a) * s, d = sinf(a) * s;
+    wd_line(x - c * 26, y - d * 26, x - c * len, y - d * len, 36 * s, SP_INK); wd_line(x - c * 26, y - d * 26, x - c * len, y - d * len, 36 * s - 3, PAL_PAINT(PAINT_TEAL, 1));
+    if (s > 1) { float q = c < 0 ? -1 : 1; wd_line(x - c * 34 + q * d * 11, y - d * 34 - q * c * 11, x - c * len + q * d * 11, y - d * len - q * c * 11, 4 * s, PAL_PAINT(PAINT_TEAL, 2)); wd_line(x - c * 34 - q * d * 13, y - d * 34 + q * c * 13, x - c * len - q * d * 13, y - d * len + q * c * 13, 6 * s, PAL_PAINT(PAINT_TEAL, 0)); }
+    wd_blob_ol(x - c * 25, y - d * 25, 7 * s, 18 * s, a, PAL_WHITE, SP_INK, WB_OUT | WB_SHADE);
+    for (int k = -1; k <= 1; k++) wd_blob_ol(x + c * 9 - d * k * 8, y + d * 9 + c * k * 8, 15 * s, 6.2f * s, a + k * 0.20f, k ? PAL_PAINT(PAINT_RUST, 2) : PAL_PAINT(PAINT_CARAMEL, 1), SP_INK, WB_OUT | WB_SHADE);
+    wd_blob_ol(x - c * 8, y - d * 8, 14 * s, 13 * s, a, PAL_PAINT(PAINT_CARAMEL, 1), SP_INK, WB_OUT | WB_SHADE); wd_cam(ox, oy, oz);
 }
+static inline void sp_wing(float x, float y, float a) { sp_wing_s(x, y, a, 1, 90); }
 /* a beam of light over what is drawn already: from (xt, yt) down to xa..xb at y (world); every colour in it goes one shade up */
 static inline void sp_beam(float xt, float yt, float wt, float xa, float xb, float y) {
     int j0 = (int)wd_sy(yt), j1 = (int)wd_sy(y); if (j1 <= j0) return;

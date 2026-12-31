@@ -54,6 +54,7 @@ typedef struct Mayor {
     int   aim[2];      /* [0] far, [1] near: 1 = that hand goes to (aim_x, aim_y), world    */
     float aim_x[2], aim_y[2];
     int articulated;   /* opt-in connected wings and grounded stance */
+    float head_pitch;  /* opt-in: the head tips back. -1 = beak to the sky .. 0 as before */
 } Mayor;
 
 void mayor_default(Mayor *m, float x, float y, float s, float t);

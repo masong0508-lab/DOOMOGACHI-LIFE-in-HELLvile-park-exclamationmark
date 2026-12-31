@@ -105,20 +105,37 @@ static inline void nf_fair(float t, float cx, int o) {
 
 /* ------------------------------------------------ the near string, and what hangs on it */
 /* one lantern close to us: (x, y) = the middle of its paper, r = its half width; lit = there is a flame in it */
+/* SC26: the flames lean, all of them the same way, while the lanterns hang quite still. -1 = to screen left, 0 = as flames do;
+ * nf_gut(x) = how much is left of the flame at x, 0..1 */
+static float nf_lean = 0, (*nf_gut)(float x) = 0;
+static inline void nf_flame(float x, float y, float r) {
+    float g = nf_gut ? nf_gut(x) : 1, L = nf_lean * (0.6f + 0.4f * g); if (g < 0.04f) return;
+    static const float K[3] = { 1, 0.66f, 0.34f }; static const uint8_t C[3] = { PAL_PAINT(PAINT_HONEY, 1), PAL_PAINT(PAINT_LEMON, 2), PAL_WHITE };
+    nf_halo(x + L * 1.7f * r, y - 0.1f * r, r * 0.5f, r * 1.5f * g, PAL_PAINT(PAINT_HONEY, 1), 1);
+    for (int q = 0; q < 3; q++) for (int k = 0; k < 9; k++) { float u = k / 8.0f, w = (0.62f * (1 - u) * (1 - u) + 0.62f * u * (1 - u) + 0.05f) * r * K[q] * (0.5f + 0.5f * g); wd_blob(x + L * r * (0.1f + 2.7f * u * (0.45f + 0.55f * K[q]) * g), y + (0.35f - 0.75f * u * u) * r, w * 1.25f, w, 0, C[q], 0); }
+}
 static inline void nf_lamp(float x, float y, float r, uint8_t c, int lit, float a) {
     const uint8_t dk = wd_dk(wd_dk(c)), w = PAL_PAINT(PAINT_CHOCOLATE, 0); float s = sinf(a), k = cosf(a);
 #define LP(u, v) x + ((u) * k - (v) * s) * r, y + ((u) * s + (v) * k) * r
     if (lit) { nf_halo(x, y, r * 1.35f, r * 2.45f, PAL_PAINT(PAINT_HONEY, 0), 0.72f); nf_halo(x, y, r * 1.20f, r * 1.95f, PAL_PAINT(PAINT_HONEY, 1), 1); nf_halo(x, y, r * 1.05f, r * 1.50f, PAL_PAINT(PAINT_LEMON, 1), 1); }
     wd_line(LP(0, -2.6f), LP(0, -1.2f), 0.10f * r, w); wd_blob_ol(LP(0, 0), r, r * 1.22f, a, c, dk, WB_OUT | WB_SHADE);
     if (wd_z * r > 6) for (int q = -1; q <= 1; q++) wd_line(LP(q * 0.05f - 0.93f * (q ? 0.86f : 1), q * 0.58f), LP(0.93f * (q ? 0.86f : 1), q * 0.58f), 0.01f, wd_dk(c));
-    if (lit) { wd_blob(LP(0, 0.12f), 0.52f * r, 0.66f * r, a, PAL_PAINT(PAINT_LEMON, 2), 0); wd_blob(LP(0, 0.28f), 0.24f * r, 0.38f * r, a, PAL_WHITE, 0); }
+    if (lit && nf_lean == 0) { wd_blob(LP(0, 0.12f), 0.52f * r, 0.66f * r, a, PAL_PAINT(PAINT_LEMON, 2), 0); wd_blob(LP(0, 0.28f), 0.24f * r, 0.38f * r, a, PAL_WHITE, 0); }
     wd_line(LP(-0.42f, -1.18f), LP(0.42f, -1.18f), 0.34f * r, w); wd_line(LP(-0.34f, 1.20f), LP(0.34f, 1.20f), 0.28f * r, w);
+    if (lit && nf_lean != 0) nf_flame(x, y, r);
 #undef LP
 }
 /* the wire: x0..x1 at height y, with a dip; the other lanterns on it, coloured, and a gap at `gap` */
 static inline void nf_near_string(float t, float x0, float x1, float y, float sag, float step, float r, float gap) {
     float w = x1 - x0, px = x0, py = y; for (int i = 1; i <= 28; i++) { float u = i / 28.0f, x = x0 + w * u, q = y + 4 * sag * u * (1 - u); wd_line(px, py, x, q, 0.5f, PAL_PAINT(PAINT_CHOCOLATE, 0)); px = x; py = q; }
     int k = 0; for (float x = gap - step * floorf((gap - x0) / step); x < x1; x += step, k++) { if (fabsf(x - gap) < 0.5f) continue; float u = (x - x0) / w; int i = (int)lroundf((x - gap) / step); nf_lamp(x + 0.3f * sinf(t * 1.7f + i * 1.3f), y + 4 * sag * u * (1 - u) + 2.3f * r, r, FS_COL[(i * 2 + 41) % 5], 1, 0.05f * sinf(t * 1.7f + i * 1.3f)); }
+}
+/* the patrol's crayon */
+static inline void nf_wax(float x, float y, float s, float a) {                  /* (x, y) = its middle, a = where its point is */
+    const float c = cosf(a) * s, d = sinf(a) * s; const uint8_t k = PAL_PAINT(PAINT_COBALT, 1);
+#define CY(u, v) x + (u) * c - (v) * d, y + (u) * d + (v) * c
+    wd_line(CY(-3.0f, 0), CY(2.6f, 0), 1.9f * s, FS_INK); wd_tri(CY(2.2f, -0.95f), CY(2.2f, 0.95f), CY(4.3f, 0), FS_INK); wd_line(CY(-2.7f, 0), CY(2.3f, 0), 1.2f * s, k); wd_tri(CY(2.3f, -0.6f), CY(2.3f, 0.6f), CY(3.6f, 0), PAL_PAINT(PAINT_COBALT, 0)); wd_line(CY(-1.7f, 0), CY(1.4f, 0), 1.2f * s, PAL_PAINT(PAINT_COBALT, 2));
+#undef CY
 }
 /* crayon: a child's capitals, stroke by stroke. (x, y) = top left of the line, s = height of a letter; returns the width */
 static inline float nf_crayon(float x, float y, float s, const char *txt, uint8_t c, uint8_t wax) {

@@ -316,6 +316,8 @@ void mayor_draw(const Mayor *m) {
     B(hx + 7.8f + hdx, hy + FR(1.0f, 1.25f) + hb, FR(2.6f, 2.8f), FR(3.4f, 3.6f), -0.4f, lit > 0 ? HAIRD : HAIR, WB_ALL);
 
     BO(hx, hy, 7.6f, 7.2f, ht, PEACH, PAL_RAMP(RAMP_PEACH, 2), WB_ALL);
+    const float hy0 = hy, tip = m->head_pitch;     /* the face goes up the ball; the hat tips back behind it */
+    hy += 1.7f * tip;
     /* snood: little red droop over the beak */
     B(hx + FR(2.2f, 0.0f), hy - 1.6f, 1.1f, 2.4f, (0.35f + 0.1f * live * sinf(t * 0.2f)) * (1.0f - fr), RED, WB_OUT | WB_SHADE);
 
@@ -439,8 +441,8 @@ void mayor_draw(const Mayor *m) {
     /* --- top hat (tilted, lags behind the head) --- */
     {
         float ha = ht + m->hat_tilt + 0.12f * (1.0f - fr);
-        float cx = hx - 0.4f * (1.0f - fr), cy = hy - 6.2f;
-        float hh = 15.0f + m->hat_stretch, wb = 5.6f, wt = 6.6f;
+        float cx = hx - 0.4f * (1.0f - fr), cy = hy0 - 6.2f + 2.0f * tip;
+        float hh = (15.0f + m->hat_stretch) * (1.0f + 0.30f * tip), wb = 5.6f, wt = 6.6f;
         float ux = sinf(ha), uy = -cosf(ha);      /* up vector */
         float rx = cosf(ha), ry = sinf(ha);       /* right vector */
         float ax_ = cx - rx * wb, ay_ = cy - ry * wb, bx_ = cx + rx * wb, by_ = cy + ry * wb;

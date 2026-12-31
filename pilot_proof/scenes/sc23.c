@@ -76,12 +76,6 @@ static void place(float t, float cups) {
 }
 
 /* ================================================================ PIP */
-static void crayon(float x, float y, float s, float a) {                  /* (x, y) = its middle, a = where its point is */
-    const float c = cosf(a) * s, d = sinf(a) * s; const uint8_t k = PAL_PAINT(PAINT_COBALT, 1);
-#define CY(u, v) x + (u) * c - (v) * d, y + (u) * d + (v) * c
-    wd_line(CY(-3.0f, 0), CY(2.6f, 0), 1.9f * s, FS_INK); wd_tri(CY(2.2f, -0.95f), CY(2.2f, 0.95f), CY(4.3f, 0), FS_INK); wd_line(CY(-2.7f, 0), CY(2.3f, 0), 1.2f * s, k); wd_tri(CY(2.3f, -0.6f), CY(2.3f, 0.6f), CY(3.6f, 0), PAL_PAINT(PAINT_COBALT, 0)); wd_line(CY(-1.7f, 0), CY(1.4f, 0), 1.2f * s, PAL_PAINT(PAINT_COBALT, 2));
-#undef CY
-}
 static float held(float t) { return fa_beat(t, T_CRAY - 0.02f, T_CRAY, T_TUCK + 0.16f, T_TUCK + 0.18f); }      /* 1 = the crayon is in the paw, not behind the ear */
 static void pip_pose(float f, Pose *p, void *ctx) {
     (void)ctx; float t = tm(f), x = PX, y = PY, say = pip_talk(t);
@@ -145,7 +139,7 @@ static void long_arm(int k, int h, float tx, float ty, float w, int paw) {
 static void pip(float t, int toy) {
     Skin k = pip_skin(toy); rig_shadow = t > T_HOP - 0.02f && t < T_LAND ? 0 : t < T_HOP ? PAL_PAINT(PAINT_CARAMEL, 1) : SHADE;
     if (rig_shadow == 0) { float u = (t - T_HOP) / (T_LAND - T_HOP); wd_blob(lerp(-17, -12, u), PY + 0.2f, 4.6f * u, 0.9f * u, 0, SHADE, 0); }
-    if (held(t) < 0.5f) { sp_save(); rig_play(&k, pip_pose, NULL, t * 30, NULL); float hx = rig_head_x, hy = rig_head_y; sp_only(0, 0, 0, 0); crayon(hx + 4.3f, hy - 3.7f, PS, -0.42f); }      /* behind one ear */
+    if (held(t) < 0.5f) { sp_save(); rig_play(&k, pip_pose, NULL, t * 30, NULL); float hx = rig_head_x, hy = rig_head_y; sp_only(0, 0, 0, 0); nf_wax(hx + 4.3f, hy - 3.7f, PS, -0.42f); }      /* behind one ear */
     rig_play(&k, pip_pose, NULL, t * 30, NULL);
 }
 
@@ -211,7 +205,7 @@ SHOT(b_found, { CUT found_shot(ta); })
 static void counted_shot(float t) {
     wd_cam(9.5f, -8.5f, 3.6f); place(t, 58); sunny(t); long_arm(1, 0, 8.6f, -9.4f, t < 7 ? wd_clamp01(paw_up(t) * 1.4f - 0.4f) : wd_clamp01(paw_up(t) * 2.2f - 1.2f), 2); pip(t, 1);
     float ear = fmaxf(fa_beat(t, 6.22f, T_CRAY - 0.06f, T_CRAY + 0.02f, T_CRAY + 0.10f), fa_beat(t, 8.26f, T_TUCK + 0.05f, T_TUCK + 0.18f, T_TUCK + 0.28f)); float tx = rig_head_x + 5.6f, ty = rig_head_y - 4.0f;
-    if (held(t) > 0.5f) { float hx = lerp(rig_hand_x[1], tx, ear), hy = lerp(rig_hand_y[1], ty, ear); crayon(hx + 0.5f, hy - 1.8f, 0.72f, lerp(-1.30f, -0.42f, ear)); if (ear < 0.05f) rig_grip(1, -1.3f, 0.9f); }
+    if (held(t) > 0.5f) { float hx = lerp(rig_hand_x[1], tx, ear), hy = lerp(rig_hand_y[1], ty, ear); nf_wax(hx + 0.5f, hy - 1.8f, 0.72f, lerp(-1.30f, -0.42f, ear)); if (ear < 0.05f) rig_grip(1, -1.3f, 0.9f); }
     if (ear > 0.05f) long_arm(0, 1, tx, ty, ear, 1);
     words(t);
 }

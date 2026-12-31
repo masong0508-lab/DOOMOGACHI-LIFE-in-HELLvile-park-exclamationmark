@@ -874,6 +874,7 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
     float ha = p->lean * 0.45f + p->head_tilt + d->head * 0.4f, ch = cosf(ha), sh_ = sinf(ha);
     float hs = s * hsz;
     rig_head_x = hx; rig_head_y = hy; rig_top_y = hy - 9 * hs;
+    float tip = mascot ? 0 : clampf(p->head_pitch, -1, 1);       /* [mechanics] the head tips: the face goes up the ball, what sits on top goes with it, the ears sink behind */
 #define HX(fx, fyy) (hx + ((fx) * ch - (fyy) * sh_) * hs)
 #define HY(fx, fyy) (hy + ((fx) * sh_ + (fyy) * ch) * hs)
     float hrx = (kind == SK_SHEEP ? 7.8f : 10.0f) * hs * (0.5f + 0.5f * wdt), hry = (kind == SK_SHEEP ? 7.2f : 9.0f) * hs * (0.6f + 0.4f * sq);
@@ -886,8 +887,8 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
             float a0 = -PI / 2 + q * (0.17f + droop * 0.55f + clampf(el, -0.5f, 0.9f) * 0.35f) + ha + ed * 0.55f + sway;
             float a1 = a0 + q * droop * 0.9f + ed * 0.75f + q * clampf(el, -0.5f, 0.9f) * 0.3f;
             float earx = q * 3.3f * face_s + hturn*0.55f*facew;
-            float bx0 = HX(earx, -5.8f), by0 = HY(earx, -5.8f);
-            float L = mascot ? 5.0f : 6.6f;
+            float bx0 = HX(earx, -5.8f - 1.7f * tip), by0 = HY(earx, -5.8f - 1.7f * tip);
+            float L = mascot ? 5.0f : 6.6f * (1 + 0.12f * tip);
             float mx = bx0 + cosf(a0) * L * hs, my = by0 + sinf(a0) * L * hs;
             float ex = mx + cosf(a1) * L * hs, ey = my + sinf(a1) * L * hs;
             /* [mechanics] start: smear. When the ear tip whips, the ear of the drawing before and one
@@ -909,17 +910,17 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
         }
     } else if (kind == SK_BEAR || kind == SK_PLUSH) {
         for (int q = -1; q <= 1; q += 2) {
-            float ex = q * 7.4f + ed * 2.5f, ey = -7.4f - fabsf(el) * 1.0f;
+            float ex = q * 7.4f + ed * 2.5f, ey = -7.4f - fabsf(el) * 1.0f - 1.8f * tip;
             if (kind == SK_PLUSH && q > 0) { limb(HX(5.5f, -6.5f), HY(5.5f, -6.5f), HX(9.5f + ed * 6, -1.5f + el * 3), HY(9.5f + ed * 6, -1.5f + el * 3), 2.2f * hs, furd); continue; }
             bl(HX(ex, ey), HY(ex, ey), 3.4f * hs, 3.4f * hs, 0, fur, 0);
             if (!g_sil) bn(HX(ex, ey), HY(ex, ey), 1.5f * hs, 1.5f * hs, 0, furd);
         }
     } else if (kind == SK_CAT) {
         for (int q = -1; q <= 1; q += 2) {
-            float ex = q * 6.2f + ed * 2;
-            wd_tri(HX(ex - 3.2f, -5.5f), HY(ex - 3.2f, -5.5f), HX(ex + 3.2f, -5.5f), HY(ex + 3.2f, -5.5f), HX(ex + q * 1.4f, -12.5f), HY(ex + q * 1.4f, -12.5f), C(INK));
-            wd_tri(HX(ex - 2.2f, -5.5f), HY(ex - 2.2f, -5.5f), HX(ex + 2.2f, -5.5f), HY(ex + 2.2f, -5.5f), HX(ex + q * 1.2f, -11.0f), HY(ex + q * 1.2f, -11.0f), C(fur));
-            if (!g_sil && lod >= 1) wd_tri(HX(ex - 1.0f, -6.0f), HY(ex - 1.0f, -6.0f), HX(ex + 1.2f, -6.0f), HY(ex + 1.2f, -6.0f), HX(ex + q * 0.9f, -9.6f), HY(ex + q * 0.9f, -9.6f), PAL_PAINT(PAINT_ROSE, 2));   /* [appeal] the inside of the ear */
+            float ex = q * 6.2f + ed * 2, eb = -1.5f * tip;
+            wd_tri(HX(ex - 3.2f, -5.5f + eb), HY(ex - 3.2f, -5.5f + eb), HX(ex + 3.2f, -5.5f + eb), HY(ex + 3.2f, -5.5f + eb), HX(ex + q * 1.4f, -12.5f + eb), HY(ex + q * 1.4f, -12.5f + eb), C(INK));
+            wd_tri(HX(ex - 2.2f, -5.5f + eb), HY(ex - 2.2f, -5.5f + eb), HX(ex + 2.2f, -5.5f + eb), HY(ex + 2.2f, -5.5f + eb), HX(ex + q * 1.2f, -11.0f + eb), HY(ex + q * 1.2f, -11.0f + eb), C(fur));
+            if (!g_sil && lod >= 1) wd_tri(HX(ex - 1.0f, -6.0f + eb), HY(ex - 1.0f, -6.0f + eb), HX(ex + 1.2f, -6.0f + eb), HY(ex + 1.2f, -6.0f + eb), HX(ex + q * 0.9f, -9.6f + eb), HY(ex + q * 0.9f, -9.6f + eb), PAL_PAINT(PAINT_ROSE, 2));   /* [appeal] the inside of the ear */
         }
     } else if (kind == SK_IMP) {
         for (int q = -1; q <= 1; q += 2)
@@ -930,7 +931,7 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
             if (XF & RX_HORNS) { bl(HX(q * 6, -5), HY(q * 6, -5), 2.2f * hs, 2.2f * hs, 0, PAL_PAINT(PAINT_CARAMEL, 2), 0); bn(HX(q * 6, -5), HY(q * 6, -5), 0.9f * hs, 0.9f * hs, 0, PAL_PAINT(PAINT_CARAMEL, 1)); }
         }
     } else if (kind == SK_FROG) {
-        for (int q = -1; q <= 1; q += 2) bl(HX(q * 4.6f, -7.2f), HY(q * 4.6f, -7.2f), 3.6f * hs, 3.4f * hs, 0, fur, 0);
+        for (int q = -1; q <= 1; q += 2) bl(HX(q * 4.6f, -7.2f - 0.7f * tip), HY(q * 4.6f, -7.2f - 0.7f * tip), 3.6f * hs, 3.4f * hs, 0, fur, 0);
     }
     uint8_t facec = kind == SK_SHEEP ? PAL_SKIN(SKIN_PEACH, 2) : fur;
     /* [appeal] tufts of fur stand out from the cheeks (the head is drawn over their roots) */
@@ -955,18 +956,19 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
         wd_line(HX(0, -8.6f), HY(0, -8.6f), HX(0, -4.6f), HY(0, -4.6f), 0.01f, PAL_GRAY);
     }
     if (kind == SK_SHEEP) for (int q = 0; q < 7; q++) wd_blob_ol(HX(-6 + q * 2, -6 - (q % 2) * 1.2f), HY(-6 + q * 2, -6 - (q % 2) * 1.2f), 2.4f * hs, 2.2f * hs, 0, q & 1 ? PAL_PAINT(PAINT_BONE, 2) : PAL_WHITE, PAL_PAINT(PAINT_BONE, 0), WB_OUT);
+    if (tip != 0) { hx -= 1.5f * tip * sh_ * hs; hy += 1.5f * tip * ch * hs; }      /* [mechanics] from here on: what sits on the head, 1.5 up at most; the face adds its own below */
     if (XF & RX_BUN) { bl(HX(0, -8.2f), HY(0, -8.2f), 3.2f * hs, 2.6f * hs, 0, ac, 0); bl(HX(0, -4.2f), HY(0, -4.2f), 7.8f * hs, 3.0f * hs, ha, ac, 0);
         if (lod >= 1) bn(HX(-1.0f, -9.0f), HY(-1.0f, -9.0f), 1.0f * hs, 0.7f * hs, 0, wd_lt(ac)); }   /* [appeal] a shine on the bun */
     if (XF & RX_CAP) { bl(HX(0, -7.0f), HY(0, -7.0f), 7.0f * hs, 3.4f * hs, ha, ac, WB_SHADE); wd_line(HX(2, -5.2f), HY(2, -5.2f), HX(10.5f * htdir, -4.6f), HY(10.5f * htdir, -4.6f), 1.5f * hs, wd_dk(ac)); }
     /* [appeal] start: what sits on a head */
     if (XF & RX_SPOTS) {
-        if (kind == SK_CAT) { if (lod >= 1) for (int q = -1; q <= 1; q++) wd_line(HX(q * 2.0f, -8.0f), HY(q * 2.0f, -8.0f), HX(q * 1.7f, -5.8f + fabsf((float)q) * 0.6f), HY(q * 1.7f, -5.8f + fabsf((float)q) * 0.6f), 0.7f * hs, furd); }     /* a tabby's stripes */
+        if (kind == SK_CAT) { if (lod >= 1) for (int q = -1; q <= 1; q++) wd_line(HX(q * 2.0f, -8.0f - 1.5f * tip), HY(q * 2.0f, -8.0f - 1.5f * tip), HX(q * 1.7f, -5.8f + fabsf((float)q) * 0.6f), HY(q * 1.7f, -5.8f + fabsf((float)q) * 0.6f), 0.7f * hs, furd); }     /* a tabby's stripes */
         else if (kind == SK_FROG) {     /* [fix] a frog's eyes sit on top of his head: his spots go on the cheeks, off the face */
             bn(HX(-7.3f, -1.6f), HY(-7.3f, -1.6f), 1.5f * hs, 1.15f * hs, ha, furd); bn(HX(7.5f, 0.6f), HY(7.5f, 0.6f), 1.05f * hs, 0.85f * hs, ha, furd);
             if (lod >= 1) bn(HX(-6.1f, 2.9f), HY(-6.1f, 2.9f), 0.75f * hs, 0.55f * hs, ha, furd); }
         else { bn(HX(-5.2f, -5.0f), HY(-5.2f, -5.0f), 1.6f * hs, 1.2f * hs, ha, furd); bn(HX(5.6f, -3.6f), HY(5.6f, -3.6f), 1.1f * hs, 0.9f * hs, ha, furd); if (lod >= 1) bn(HX(-2.8f, -6.8f), HY(-2.8f, -6.8f), 0.8f * hs, 0.6f * hs, ha, furd); }
     }
-    if (XF & RX_MASK) bn(HX(-3.8f + hturn * 1.5f, -0.8f), HY(-3.8f + hturn * 1.5f, -0.8f), 3.3f * hs, 3.4f * hs, ha, furd);
+    if (XF & RX_MASK) bn(HX(-3.8f + hturn * 1.5f, -0.8f + 1.2f * tip), HY(-3.8f + hturn * 1.5f, -0.8f + 1.2f * tip), 3.3f * hs, 3.4f * hs, ha, furd);
     if (XF & RX_TOWEL) {           /* [fix] small and high, in the dip between the eye bumps: clear of the eyes at every size */
         bl(HX(0, -10.6f), HY(0, -10.6f), 2.6f * hs, 1.3f * hs, ha, PAL_WHITE, 0);
         wd_line(HX(-1.6f, -10.6f), HY(-1.6f, -10.6f), HX(1.6f, -10.6f), HY(1.6f, -10.6f), 0.45f * hs, ac); }
@@ -986,6 +988,7 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
             for (int q = 0; q < 4; q++) wd_line(HX(-7.9f + q * 1.1f, -2.9f), HY(-7.9f + q * 1.1f, -2.9f), HX(-7.9f + q * 1.1f, -2.1f), HY(-7.9f + q * 1.1f, -2.1f), 0.01f, wd_dk(ac));
             for (int q = 0; q < 3; q++) wd_line(HX(-4.5f, -5.9f + q * 1.1f), HY(-4.5f, -5.9f + q * 1.1f), HX(-3.7f, -5.9f + q * 1.1f), HY(-3.7f, -5.9f + q * 1.1f), 0.01f, wd_dk(ac)); } }
     /* face */
+    if (tip != 0) { float d = kind == SK_FROG ? -0.4f : 1.3f; hx -= d * tip * sh_ * hs; hy += d * tip * ch * hs; }
     float fxo = hturn * (1.9f+1.25f*facew);                                             /* [mechanics] the face goes with the head's turn */
     float eyy = kind == SK_FROG ? -7.4f : -0.6f, esp = kind == SK_FROG ? 4.6f : kind == SK_SHEEP ? 3.0f : 3.8f;
     esp *= face_s;
@@ -1209,7 +1212,7 @@ static int fast_pose(const Skin *k, const Pose *a, const Pose *b) {        /* a 
     if (fabsf(a->elbL - b->elbL) > 0.40f || fabsf(a->elbR - b->elbR) > 0.40f) return 1;
     if (fabsf(a->sq - b->sq) > 0.055f || fabsf(a->lean - b->lean) > 0.07f || fabsf(a->turn - b->turn) > 0.22f) return 1;
     if (a->face_weight>0 || b->face_weight>0) {
-        if (fabsf(a->head_yaw-b->head_yaw)>0.10f || fabsf(a->look_x-b->look_x)>0.23f || fabsf(a->look_y-b->look_y)>0.23f) return 1;
+        if (fabsf(a->head_pitch-b->head_pitch)>0.14f || fabsf(a->head_yaw-b->head_yaw)>0.10f || fabsf(a->look_x-b->look_x)>0.23f || fabsf(a->look_y-b->look_y)>0.23f) return 1;
     }
     if (fabsf(a->head_tilt - b->head_tilt) > 0.09f || fabsf(a->head_dy - b->head_dy) > 1.2f || fabsf(a->head_dx - b->head_dx) > 1.2f) return 1;
     if (fabsf(a->legL - b->legL) > 1.6f || fabsf(a->legR - b->legR) > 1.6f || fabsf(a->footL - b->footL) > 1.2f || fabsf(a->footR - b->footR) > 1.2f) return 1;

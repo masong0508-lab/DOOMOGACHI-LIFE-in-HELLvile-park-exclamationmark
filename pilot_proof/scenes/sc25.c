@@ -164,15 +164,15 @@ static void bones_pose(float f, Bones *b, void *ctx) {
 
 /* ================================================================ SUNNY, below the stage: not a word */
 static void low_pose(float f, Pose *p, void *ctx) {
-    (void)ctx; float t = tm(f); pose_rest(p, GN_SX, GN_SY); p->plant = 1; act_idle(p, f, 81, 0.12f); p->turn = -0.29f; act_focus(p, -0.52f, -0.72f, -0.72f, 1); p->eyes = EY_DOT; p->mshape = MO_SMILE; p->smile = 0.2f; p->browL = p->browR = 0.15f; p->armR = 0.35f; p->armL = 0.35f; p->ears = 1;
+    (void)ctx; float t = tm(f); pose_rest(p, GN_SX, GN_SY); p->plant = 1; act_idle(p, f, 81, 0.12f); p->turn = -0.29f; act_focus(p, -0.52f, -0.72f, -0.72f, 1); p->head_pitch = -0.40f; p->eyes = EY_DOT; p->mshape = MO_SMILE; p->smile = 0.2f; p->browL = p->browR = 0.15f; p->armR = 0.35f; p->armL = 0.35f; p->ears = 1;
     if (G0 < 1.9f) {                                                     /* two pages, up, as high as the arm goes */
         float gone = seg(t, T_HAND + 0.02f, T_HAND + 0.30f); p->sq = 1 + 0.05f * (1 - gone); p->lift = 0.8f * (1 - gone); p->armL = 0.9f; p->pawL = gone > 0.3f ? PW_MITT : PW_HOLD; rig_contact(p, 0, GN_SX - lerp(11.0f, 7.0f, gone), GN_SY - lerp(18.6f, 8.0f, gone), 1 - 0.7f * gone, 1); p->ears = 1.06f - 0.06f * gone; p->smile = 0.2f + 0.4f * gone; p->blink = bump(t, T_TOK1 - 0.02f, 0.13f); return;
     }
     if (G0 < 11.0f) {                                                    /* that was all of it? */
-        float hm = fa_beat(t, 9.35f, 9.55f, 10.30f, 10.42f), round = fa_beat(t, T_LAUGH + 0.06f, T_LAUGH + 0.2f, 11.4f, 11.5f); p->head_tilt = 0.10f * hm; p->ears = 1 + 0.06f * hm; p->browL += 0.35f * hm; p->mshape = MO_FLAT; act_focus(p, lerp(-0.52f, 0.35f, round), lerp(-0.72f, 0.7f, round), lerp(-0.72f, 0.05f, round), 1); p->ears = 1 + 0.12f * bump(t, T_LAUGH + 0.04f, 0.3f); p->blink = bump(t, 9.3f, 0.13f) + bump(t, T_LAUGH + 0.05f, 0.12f); if (round > 0.6f) { p->mshape = MO_SMILE; p->smile = 0.35f; } return;
+        float hm = fa_beat(t, 9.35f, 9.55f, 10.30f, 10.42f), round = fa_beat(t, T_LAUGH + 0.06f, T_LAUGH + 0.2f, 11.4f, 11.5f); p->head_tilt = 0.10f * hm; p->ears = 1 + 0.06f * hm; p->browL += 0.35f * hm; p->mshape = MO_FLAT; act_focus(p, lerp(-0.52f, 0.35f, round), lerp(-0.72f, 0.7f, round), lerp(-0.72f, 0.05f, round), 1); p->head_pitch = -0.40f * (1 - round); p->ears = 1 + 0.12f * bump(t, T_LAUGH + 0.04f, 0.3f); p->blink = bump(t, 9.3f, 0.13f) + bump(t, T_LAUGH + 0.05f, 0.12f); if (round > 0.6f) { p->mshape = MO_SMILE; p->smile = 0.35f; } return;
     }
     {   float lit = seg(t, T_LIT, T_LIT + 0.10f), joy = seg(t, T_CHEER + 0.10f, T_CHEER + 0.32f) * (1 - seg(t, 13.72f, 13.88f)), palm = seg(t, T_PALM + 0.06f, T_PALM + 0.20f), own = fa_beat(t, 14.08f, 14.24f, 14.62f, 14.74f), pip = G0 > 14.7f ? seg(t, T_POP + 0.03f, T_POP + 0.16f) : 0, off = seg(t, 16.16f, 16.32f);
-        act_focus(p, lerp(lerp(-0.52f, -0.20f, own), -0.60f, pip), lerp(lerp(-0.72f, -0.25f, own), -0.85f, pip), lerp(lerp(lerp(-0.72f, -0.05f, palm * (1 - own)), 0.95f, own), lerp(0.40f, -0.85f, off), pip), 1);
+        act_focus(p, lerp(lerp(-0.52f, -0.20f, own), -0.60f, pip), lerp(lerp(-0.72f, -0.25f, own), -0.85f, pip), lerp(lerp(lerp(-0.72f, -0.05f, palm * (1 - own)), 0.95f, own), lerp(0.40f, -0.85f, off), pip), 1); p->head_pitch = 0.5f * p->look_y;
         p->eyes = joy > 0.6f && t > 12.62f && palm < 0.5f ? EY_HAPPY : lit > 0.5f && t < 12.35f ? EY_WIDE : EY_DOT; p->ears = 1 + 0.20f * bump(t, T_LIT, 0.35f) + 0.08f * joy - 0.22f * seg(t, 14.2f, 14.5f) * (1 - pip) + 0.12f * bump(t, T_POP + 0.04f, 0.3f); p->browL = p->browR = 0.15f + 0.45f * lit * (1 - palm) + 0.2f * own; p->sq *= 1 + 0.05f * bump(t, T_LIT, 0.22f) + 0.03f * joy * fabsf(sinf(t * 9)); p->blush = 0.8f * joy;
         p->mshape = joy > 0.3f ? MO_SMILE : MO_FLAT; p->smile = 0.75f * joy; p->head_dy = 0.7f * own; p->blink = bump(t, T_LIT + 0.16f, 0.12f) + bump(t, 13.78f, 0.13f) + bump(t, 14.62f, 0.13f) + bump(t, T_POP + 0.01f, 0.12f); p->armR = 0.35f + 0.55f * joy;
         { float pat = bump(t, 14.24f, 0.13f) + bump(t, 14.42f, 0.13f), c = G0 > 14.7f ? 1 - seg(t, T_POP + 0.1f, T_POP + 0.35f) : own; if (c > 0) rig_contact(p, 1, GN_SX + 1.6f, GN_SY - 8.6f - 0.9f * pat, c, -1); } }
@@ -186,14 +186,9 @@ static void sunny_low(float t) {
 /* ================================================================ PIP. The patrol, reporting */
 static void pip_low(float f, Pose *p, void *ctx) {
     (void)ctx; float t = tm(f), up = k_back(t, T_POP, T_POP + 0.17f, 1.8f), sal = k_back(t, T_POP + 0.10f, T_POP + 0.22f, 1.3f), say = pip_talk(t), fs = seg(t, T_POP + 0.26f, T_POP + 0.38f);
-    pose_rest(p, PX, PY + 26 * (1 - up)); p->turn = -0.06f; act_focus(p, -0.40f, -0.60f, -0.62f, 1); p->sq = 1 + 0.10f * bump(t, T_POP, 0.16f) - 0.09f * bump(t, T_POP + 0.17f, 0.16f); p->lean = 0.05f * sal; p->head_dy = -0.7f * sal + 0.5f * say; p->browL = p->browR = 0.38f * sal; p->eyes = EY_DOT; p->mshape = say > 0.02f ? MO_OPEN : MO_SMILE; p->mouth = say; p->smile = 0.55f; p->ears = 1 + 0.16f * bump(t, T_POP + 0.12f, 0.4f); p->blush = 0.3f;
+    pose_rest(p, PX, PY + 26 * (1 - up)); p->turn = -0.06f; act_focus(p, -0.40f, -0.60f, -0.62f, 1); p->head_pitch = -0.38f; p->sq = 1 + 0.10f * bump(t, T_POP, 0.16f) - 0.09f * bump(t, T_POP + 0.17f, 0.16f); p->lean = 0.05f * sal; p->head_dy = -0.7f * sal + 0.5f * say; p->browL = p->browR = 0.38f * sal; p->eyes = EY_DOT; p->mshape = say > 0.02f ? MO_OPEN : MO_SMILE; p->mouth = say; p->smile = 0.55f; p->ears = 1 + 0.16f * bump(t, T_POP + 0.12f, 0.4f); p->blush = 0.3f;
     p->pawR = PW_PALM; rig_contact(p, 1, p->x + 5.0f, p->y - lerp(5.0f, 14.2f, sal), 1, -1); p->armL = 1.2f; p->elbL = -0.3f; p->pawL = PW_HOLD; rig_contact(p, 0, p->x - 6.8f, p->y - lerp(8.4f, 8.8f, fs), 1, 1); act_idle(p, f, 21, 0.14f); p->blink = bump(t, 15.70f, 0.13f);
 }
-static void flops_by_the_arm(float t, float a0, float sal) {             /* he hangs from Pip's paw; it flicks, and that's a salute */
-    float s = 0.66f, sw = k_spring(t * 30, a0 * 30, 0.8f, 0.6f, 0.13f) + 0.06f * sinf(t * 3), gx, gy, a = lerp(0.14f, -0.04f, sal) + 0.08f * sw;
-    sp_flops_grip(s, a, sal, &gx, &gy); sp_flops(rig_hand_x[0] - gx, rig_hand_y[0] - gy, s, a, 1, sw, sal, 0); rig_grip(0, 0.5f, 0.7f);
-}
-static Skin pip_skin(void) { Skin k = sk_pip(); k.s = 0.55f; k.extras &= ~RX_FLOPS; return k; }
 
 /* ================================================================ the other way round: everybody's face */
 static void face_pose(float f, Pose *p, void *ctx) {
@@ -203,7 +198,7 @@ static void face_pose(float f, Pose *p, void *ctx) {
     }
     if (G0 < 20) {                                                       /* one after the other, along the string */
         float at = T_LOOK + fabsf(GN_X[i] - RX_P) * 0.0058f, w = seg(t, at, at + 0.20f), left = GN_X[i] > GN_ONE ? -1.0f : 1.0f;
-        p->turn = lerp(0, 0.38f * left, w); act_focus(p, lerp(0.15f * sinf(i * 2.1f), 0.50f * left, w), lerp(0.3f * sinf(i * 1.7f), 0.85f * left, w), lerp(0.1f, -0.85f, w), 1); p->head_dy = -0.6f * w; p->head_tilt = -0.05f * left * w; p->browL = p->browR = 0.35f * w; p->mshape = w > 0.5f && i % 3 == 1 ? MO_O : MO_SMILE; p->mouth = w > 0.5f && i % 3 == 1 ? 0.3f : 0; p->blink = bump(t, at + 0.02f, 0.12f); return;
+        p->turn = lerp(0, 0.38f * left, w); act_focus(p, lerp(0.15f * sinf(i * 2.1f), 0.50f * left, w), lerp(0.3f * sinf(i * 1.7f), 0.85f * left, w), lerp(0.1f, -0.85f, w), 1); p->head_pitch = -0.5f * w; p->head_dy = -0.4f * w; p->head_tilt = -0.05f * left * w; p->browL = p->browR = 0.35f * w; p->mshape = w > 0.5f && i % 3 == 1 ? MO_O : MO_SMILE; p->mouth = w > 0.5f && i % 3 == 1 ? 0.3f : 0; p->blink = bump(t, at + 0.02f, 0.12f); return;
     }
     float b = (t - T_SET) / BEAT + (i & 1), sway = sinf(SP_PI * b), l = fmaxf(0, sway), r = fmaxf(0, -sway); act_bob(p, b, 0.8f); p->lean = 0.10f * sway; p->head_tilt = -0.07f * sway; p->armL = 0.9f + 1.5f * l; p->armR = 0.9f + 1.5f * r; p->mshape = MO_OPEN; p->mouth = 0.35f + 0.2f * (i % 3 == 0); p->smile = 0.8f; p->eyes = i % 3 == 2 ? EY_DOT : EY_HAPPY; p->turn = 0.18f * sway; p->blush = 0.4f;
 }
@@ -212,13 +207,13 @@ static void sunny_there(float f, Pose *p, void *ctx) {
     if (G0 < 12) {                                                       /* that was all of it? */
         float l = seg(t, T_LAUGH + 0.06f, T_LAUGH + 0.18f), r = seg(t, T_LAUGH + 0.32f, T_LAUGH + 0.44f), go = seg(t, T_LAUGH + 0.42f, T_LAUGH + 0.56f); p->turn = lerp(0, -0.27f, l) + 0.40f * r; act_focus(p, lerp(0, -0.5f, l) + 0.85f * r, lerp(0, -0.8f, l) + 1.5f * r, 0.05f, 1); act_idle(p, f, 81, 0.1f); p->browL = 0.45f; p->browR = 0.12f; p->ears = 1 + 0.12f * bump(t, T_LAUGH + 0.04f, 0.3f); p->head_tilt = 0.06f * l; p->blink = bump(t, T_LAUGH + 0.27f, 0.12f); if (go > 0.4f) p->mshape = MO_SMILE; p->smile = 0.4f * go; return;
     } float w = G0 > 20 ? seg(t, 21.78f, 22.10f) : seg(t, T_LOOK + 0.03f, T_LOOK + 0.25f), wish = G0 > 20 ? seg(t, 22.35f, 22.7f) : 0;
-    p->turn = lerp(0.05f, 0.29f, w); act_focus(p, lerp(0, 0.50f, w), lerp(0, 0.88f, w), lerp(0.1f, -0.85f, w), 1); p->head_dy = -0.6f * w; p->head_tilt = -0.05f * w; p->browL = p->browR = 0.18f + 0.2f * w; p->ears = 1 + 0.10f * w - 0.08f * wish; p->smile = 0.35f * wish; if (wish > 0.4f) p->mshape = MO_SMILE; p->armL = 0.3f; p->armR = 0.35f; act_idle(p, f, 81, 0.10f); p->blink = G0 > 20 ? bump(t, 22.30f, 0.14f) : bump(t, T_LOOK, 0.12f);
+    p->turn = lerp(0.05f, 0.29f, w); act_focus(p, lerp(0, 0.50f, w), lerp(0, 0.88f, w), lerp(0.1f, -0.85f, w), 1); p->head_pitch = -0.45f * w; p->head_dy = -0.4f * w; p->head_tilt = -0.05f * w; p->browL = p->browR = 0.18f + 0.2f * w; p->ears = 1 + 0.10f * w - 0.08f * wish; p->smile = 0.35f * wish; if (wish > 0.4f) p->mshape = MO_SMILE; p->armL = 0.3f; p->armR = 0.35f; act_idle(p, f, 81, 0.10f); p->blink = G0 > 20 ? bump(t, 22.30f, 0.14f) : bump(t, T_LOOK, 0.12f);
     if (G0 > 20) rig_contact(p, 0, RX_S - 1.4f, RY - 9.4f, seg(t, 22.0f, 22.3f), 1);                                                                            /* where a "1" would go */
 }
 static void pip_there(float f, Pose *p, void *ctx) {
     (void)ctx; float t = tm(f), say = pip_talk(t); pose_rest(p, RX_P, RY + 1); p->plant = 1; p->mshape = say > 0.02f ? MO_OPEN : MO_SMILE; p->mouth = say; p->smile = 0.5f; p->blush = 0.3f; p->armL = 1.2f; p->elbL = -0.3f; p->pawL = PW_HOLD;
     if (G0 > 20) { float b = (t - T_SET) / BEAT, sway = sinf(SP_PI * b); act_bob(p, b, 1); p->lean = 0.12f * sway; p->head_tilt = -0.08f * sway; p->eyes = EY_HAPPY; p->mshape = MO_OPEN; p->mouth = 0.5f; p->armR = 1.2f + 1.0f * fmaxf(0, -sway); p->turn = 0.2f * sway; rig_contact(p, 0, p->x - 6.8f, p->y - 9.4f - 1.4f * fmaxf(0, sway), 1, 1); return; }
-    p->turn = 0.22f; act_focus(p, 0.42f, 0.85f, -0.85f, 1); p->head_dy = -0.5f; p->browL = p->browR = 0.8f; p->eyes = EY_DOT; rig_contact(p, 1, p->x + 7.4f, p->y - 9.4f, 1, -1); rig_contact(p, 0, p->x - 6.8f, p->y - 8.6f, 1, 1); act_idle(p, f, 21, 0.1f);
+    p->turn = 0.22f; act_focus(p, 0.42f, 0.85f, -0.85f, 1); p->head_pitch = -0.5f; p->head_dy = -0.4f; p->browL = p->browR = 0.8f; p->eyes = EY_DOT; rig_contact(p, 1, p->x + 7.4f, p->y - 9.4f, 1, -1); rig_contact(p, 0, p->x - 6.8f, p->y - 8.6f, 1, 1); act_idle(p, f, 21, 0.1f);
 }
 /* "It's on a lantern": a short arm that wants to be a long one, and one finger */
 static void pip_points(float t) {
@@ -235,7 +230,7 @@ static void other_way(float t) {
     wd_cam(0, -16, 1.75f); gn_fair(t); gn_string(t, 0); nf_lost(t, GN_ONE, gn_wire(GN_ONE), 0.56f, 0, 0, 1, 1); rig_lod = 1;
     gn_faces(face_pose, t, 0, 4); nf_pool((RX_S + RX_P) * 0.5f, RY + 1, 24, 4.6f); wd_blob(RX_S, RY - 0.4f, 7, 1.2f, 0, PAL_RAMP(RAMP_PEACH, 2), 0); wd_blob(RX_P, RY + 1.4f, 4.4f, 0.8f, 0, PAL_RAMP(RAMP_PEACH, 2), 0);
     sp_basket(RX_S - 13.5f, RY + 1, 0.80f, 0, 0, 0.3f, 1); Skin u = sk_sunny(); u.s = 0.88f; rig_shadow = 0; rig_play(&u, sunny_there, NULL, t * 30, NULL);
-    Skin k = pip_skin(); rig_shadow = 0; rig_play(&k, pip_there, NULL, t * 30, NULL); flops_by_the_arm(t, G0 > 20 ? 0 : T_LOOK, 0); if (G0 < 20) pip_points(t);
+    rig_shadow = 0; gn_pip(pip_there, t); gn_flops(t, G0 > 20 ? 0 : T_LOOK, 0); if (G0 < 20) pip_points(t);
     gn_faces(face_pose, t, 4, GN_N); rig_lod = -1;
 }
 
@@ -297,7 +292,7 @@ static void unveil_shot(float t) {
 }
 SHOT(i_unveil, { CUT unveil_shot(ta); })
 static void pip_shot(float t) {
-    gn_stage(t, -2.5f, -8.5f, 4.0f); on_the_stage(t); st_curb(ST_NIGHT); over_the_edge(t); nf_pool(GN_SX, GN_SY + 1, 16, 3.6f); sunny_low(t); Skin k = pip_skin(); rig_shadow = 0; rig_play(&k, pip_low, NULL, t * 30, NULL); flops_by_the_arm(t, T_POP + 0.32f, k_back(t, T_POP + 0.26f, T_POP + 0.40f, 1.5f)); rig_lod = -1; words(t);
+    gn_stage(t, -2.5f, -8.5f, 4.0f); on_the_stage(t); st_curb(ST_NIGHT); over_the_edge(t); nf_pool(GN_SX, GN_SY + 1, 16, 3.6f); sunny_low(t); rig_shadow = 0; gn_pip(pip_low, t); gn_flops(t, T_POP + 0.32f, k_back(t, T_POP + 0.26f, T_POP + 0.40f, 1.5f)); rig_lod = -1; words(t);
 }
 SHOT(j_pip, { CUT pip_shot(ta); })
 SHOT(k_look, { CUT other_way(ta); words(ta); })
