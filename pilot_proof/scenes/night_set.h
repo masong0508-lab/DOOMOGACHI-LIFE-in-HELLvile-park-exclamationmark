@@ -12,6 +12,7 @@
 
 #define NF_FAR (-8.0f)                   /* where the boards begin */
 enum { NF_WALL = 1, NF_NOFOLK = 2, NF_NOCUPS = 4 };
+static float nf_wall_x = 40;             /* where the Wall begins, right of the middle (its layer follows the camera at 0.6) */
 static float nf_gap_a = 1, nf_gap_b = 0; /* no neighbour stands between these two x: a face or a prop is in front of that place */
 
 /* lamplight in the air: a soft edge, dithered like the sky. r0 = where it starts to thin out, r1 = where it ends (world units) */
@@ -84,18 +85,19 @@ static inline void nf_boards(float y0) {
 static inline void nf_fair(float t, float cx, int o) {
     st_sky(t, ST_NIGHT); float y0 = NF_FAR, p8 = wd_cx * 0.8f, p6 = wd_cx * 0.6f, p4 = wd_cx * 0.4f;
     for (int k = -4; k <= 4; k++) wd_blob(p8 + k * 58 + 20, y0 + 3, 42, 21 + (k & 1) * 4, 0, PAL_PAINT(PAINT_NAVY, 1), 0);
-    for (int k = -11; k <= 11; k++) { float x = p8 + k * 19 + (k * k) % 5, y = y0 - 3 - (k * k * 3) % 6; wd_line(x, y, x, y + 6, 0.6f, PAL_PAINT(PAINT_GRAPE, 1)); wd_blob(x, y - 1.5f, 3.0f, 3.3f, 0, wd_dk(wd_dk(FS_COL[(k + 20) % 5])), 0); }
-    if (o & NF_WALL) fs_wall(p6 + 40, p6 + 260, y0 + 1, 34, 1);
-    for (int k = -4; k <= 3; k++) { float x = p6 + k * 47 + ((k * k) % 3) * 6; if ((o & NF_WALL) && x > p6 + 26) continue; nf_tent(x, y0 + 0.5f, 1.25f + 0.16f * (k & 1), k + 10); }
+    for (int k = -11; k <= 11; k++) { float x = p8 + k * 19 + (k * k) % 5, y = y0 - 3 - (k * k * 3) % 6; if ((o & NF_WALL) && x > p6 + nf_wall_x - 4) continue; wd_line(x, y, x, y + 6, 0.6f, PAL_PAINT(PAINT_GRAPE, 1)); wd_blob(x, y - 1.5f, 3.0f, 3.3f, 0, wd_dk(wd_dk(FS_COL[(k + 20) % 5])), 0); }
+    if (o & NF_WALL) fs_wall(p6 + nf_wall_x, p6 + nf_wall_x + 220, y0 + 1, 34, 1);
+    for (int k = -4; k <= 3; k++) { float x = p6 + k * 47 + ((k * k) % 3) * 6; if ((o & NF_WALL) && x > p6 + nf_wall_x - 14) continue; nf_tent(x, y0 + 0.5f, 1.25f + 0.16f * (k & 1), k + 10); }
     for (int r = 0; r < 2; r++) for (int k = -4; k <= 3; k++) {
-        float x = p6 + k * 44 + r * 17, xb = x + 44; if ((o & NF_WALL) && xb > p6 + 52) continue;
-        fs_string(x, y0 - 33 - r * 8, xb, y0 - 33 - r * 8, 3.2f, 5, 1.2f, t, k + 9 + r, 1);
+        float x = p6 + k * 44 + r * 17, xb = x + 44; int n = 5; if (o & NF_WALL) { float e = p6 + nf_wall_x + 1; if (x > e - 6) continue; if (xb > e) { xb = e; n = (int)(5 * (xb - x) / 44 + 0.5f); if (n < 1) n = 1; } }
+        fs_string(x, y0 - 33 - r * 8, xb, y0 - 33 - r * 8, 3.2f * (xb - x) / 44, n, 1.2f, t, k + 9 + r, 1);
     }
-    for (int k = -5; k <= 4; k++) { float x = p4 + k * 33 + (k & 1) * 5; if ((o & NF_WALL) && x > p4 + 50) continue; if (!(o & NF_NOCUPS) && fabsf(x - cx) < 26) continue; nf_booth(x, y0 + 1.5f, 1.05f + 0.1f * (k & 1), k + 11); }
+    if (o & NF_WALL) { float e = p6 + nf_wall_x + 1; wd_rect(e - 1, y0 - 44, 2, 47, PAL_PAINT(PAINT_GRAPE, 1), PAL_PAINT(PAINT_GRAPE, 0)); for (int k = 0; k < 8; k++) wd_quad(e - 0.9f, y0 - 1 - k * 5.4f, e + 0.9f, y0 - 2.4f - k * 5.4f, e + 0.9f, y0 - 4.6f - k * 5.4f, e - 0.9f, y0 - 3.2f - k * 5.4f, PAL_PAINT(PAINT_LAVENDER, 1), 0); wd_blob(e, y0 - 44.5f, 1.6f, 1.6f, 0, PAL_PAINT(PAINT_HONEY, 0), 0); }      /* the last pole: here the lanterns stop */
+    for (int k = -5; k <= 4; k++) { float x = p4 + k * 33 + (k & 1) * 5; if ((o & NF_WALL) && x > p6 + nf_wall_x - 10) continue; if (!(o & NF_NOCUPS) && fabsf(x - cx) < 26) continue; nf_booth(x, y0 + 1.5f, 1.05f + 0.1f * (k & 1), k + 11); }
     nf_boards(y0);
-    for (int k = -4; k <= 3; k++) { float x = p4 + k * 38 + 8; if ((o & NF_WALL) && x > p4 + 50) continue; wd_blob(x, y0 + 4.5f, 12, 1.9f, 0, PAL_RAMP(RAMP_PEACH, 4), 0); }      /* what falls out of the stalls */
+    for (int k = -4; k <= 3; k++) { float x = p4 + k * 38 + 8; if ((o & NF_WALL) && x > p6 + nf_wall_x - 10) continue; wd_blob(x, y0 + 4.5f, 12, 1.9f, 0, PAL_RAMP(RAMP_PEACH, 4), 0); }      /* what falls out of the stalls */
     if (!(o & NF_NOFOLK)) for (int k = -5; k <= 5; k++) {
-        float x = p4 + k * 21 + 5 * sinf(k * 2.3f) + ((k & 1) ? 1 : -1) * 0.9f * t; if (((o & NF_WALL) && x > p4 + 58) || (!(o & NF_NOCUPS) && fabsf(x - cx) < 32) || (x > nf_gap_a && x < nf_gap_b)) continue;
+        float x = p4 + k * 21 + 5 * sinf(k * 2.3f) + ((k & 1) ? 1 : -1) * 0.9f * t; if (((o & NF_WALL) && x > p6 + nf_wall_x) || (!(o & NF_NOCUPS) && fabsf(x - cx) < 32) || (x > nf_gap_a && x < nf_gap_b)) continue;
         fs_folk(x, y0 + 2.5f + ((k * 7 + 40) % 5) * 0.5f, 1.05f, k + 12, t);
     }
     if (!(o & NF_NOCUPS)) nf_cups(t, cx, y0 + 5.5f, 0.86f, 1, 1);
