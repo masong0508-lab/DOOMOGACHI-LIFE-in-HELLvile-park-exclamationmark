@@ -419,4 +419,30 @@ static inline void sp_page(float x, float y, float s, float a, float flop, float
     }
 }
 static inline void sp_page_one(float x, float y, float s, float a, float flop, float t, float ground) { sp_page(x, y, s, a, flop, t, ground, 0, 1); }
+/* ------------------------------------------------ the sheet that isn't his (SC25, SC53), in screen pixels: pale grey, ruled, folded in
+ * four once. words = the side with the line on it, in somebody else's hand; 0 = the side the clip shows */
+static inline void sp_other_hand(int x, int y, const char *s, uint8_t c) {      /* the same small letters, leaning, and joined to nobody */
+    uint8_t keep[12][TW]; int w = tk_text_w(s, 1) + 6; if (x < 0 || y < 0 || x + w >= TW || y + 12 > TH) return;
+    for (int j = 0; j < 12; j++) memcpy(keep[j], tk_fb[y + j], TW);
+    const uint8_t mark = PAL_PAINT(PAINT_LIME, 1); for (int j = 0; j < 12; j++) for (int i = 0; i < w; i++) tk_fb[y + j][x + i] = 0;
+    tk_text(x, y + 1, s, mark, 1); uint8_t ink[12][TW]; for (int j = 0; j < 12; j++) for (int i = 0; i < w; i++) ink[j][i] = tk_fb[y + j][x + i] == mark;
+    for (int j = 0; j < 12; j++) memcpy(tk_fb[y + j], keep[j], TW);
+    for (int j = 0; j < 12; j++) for (int i = 0; i < w; i++) if (ink[j][i]) tk_px(x + i + (9 - j) / 3, y + j, c);
+}
+/* the same sheet, lying crooked under something: a = the angle, about the middle of its top edge */
+static inline void sp_grey_crooked(float x0, float y0, float w, float h, float a) {
+    const float c = cosf(a), d = sinf(a), mx = x0 + w * 0.5f;
+#define GS(u, v) mx + ((u) - w * 0.5f) * c - (v) * d, y0 + ((u) - w * 0.5f) * d + (v) * c
+    wd_quad(GS(0, 0), GS(w, 0), GS(w, h), GS(0, h), PAL_GRAY_L, PAL_GRAY_D);
+    for (int y = 14; y < h - 3; y += 12) wd_line(GS(3, y), GS(w - 3, y), 0.01f, PAL_PAINT(PAINT_SILVER, 0));
+    wd_line(GS(2, h * 0.5f), GS(w - 2, h * 0.5f), 0.01f, PAL_GRAY); wd_line(GS(2, h * 0.5f + 1), GS(w - 2, h * 0.5f + 1), 0.01f, PAL_WHITE);
+#undef GS
+}
+static inline void sp_grey(int x0, int y0, int w, int h, int words) {
+    const uint8_t g = PAL_GRAY_L, l = PAL_PAINT(PAINT_SILVER, 0);
+    tk_rect(x0, y0, w, h, g); for (int y = 14; y < h - 3; y += 12) tk_rect(x0 + 3, y0 + y, w - 6, 1, l);
+    tk_rect(x0 + w / 2, y0, 1, h, PAL_GRAY); tk_rect(x0 + w / 2 + 1, y0, 1, h, PAL_WHITE); tk_rect(x0, y0 + h / 2, w, 1, PAL_GRAY); tk_rect(x0, y0 + h / 2 + 1, w, 1, PAL_WHITE);
+    tk_frame(x0, y0, w, h, PAL_GRAY_D);
+    if (words) { sp_other_hand(x0 + 26, y0 + 41, "You never asked", PAL_PAINT(PAINT_CHARCOAL, 0)); sp_other_hand(x0 + 26, y0 + 65, "where it went.", PAL_PAINT(PAINT_CHARCOAL, 0)); }
+}
 #endif
