@@ -22,6 +22,18 @@ static inline void sp_only(int x, int y, int w, int h) {
         if (i < x || i >= x + w || j < y || j >= y + h) tk_fb[j][i] = sp_keep[j][i];
 }
 static inline float sp_mix(float a, float b, float u) { return a + (b - a) * u; }
+/* Something flat that turns: sp_save(), draw it in the box, then sp_turn(). What lay under the box comes back, and
+ * the drawing with it, `u` (0..1) as wide about its middle, or (up = 1) as tall, hanging from its top edge */
+static uint8_t sp_cut[TH][TW];
+static inline void sp_turn(int x0, int y0, int w, int h, float u, int up) {
+    for (int j = 0; j < h; j++) for (int i = 0; i < w; i++) if (y0 + j >= 0 && y0 + j < TH && x0 + i >= 0 && x0 + i < TW) { sp_cut[y0 + j][x0 + i] = tk_fb[y0 + j][x0 + i]; }
+    memcpy(tk_fb, sp_keep, sizeof sp_keep);
+    int hh = up ? (int)(h * u + 0.5f) : h, hw = up ? w : (int)(w * u + 0.5f), xl = up ? x0 : x0 + (w - hw) / 2; if (hh < 1 || hw < 1) return;
+    for (int j = 0; j < hh; j++) for (int i = 0; i < hw; i++) {
+        int X = xl + i, Y = y0 + j, sx = x0 + i * w / hw, sy = y0 + j * h / hh;
+        if (X >= 0 && X < TW && Y >= 0 && Y < TH && sx >= 0 && sx < TW && sy >= 0 && sy < TH) tk_fb[Y][X] = sp_cut[sy][sx];
+    }
+}
 /* a small pop: 0 before, one step past the mark, then on it (n = frames since) */
 static inline int sp_pop(float n) { return n < 1 ? 3 : n < 2 ? 1 : n < 3 ? -1 : 0; }
 
@@ -36,24 +48,55 @@ static inline void sp_tick(int x, int y, float u, uint8_t c) {           /* two 
         if (b > 0) tk_line(x + 4, y + 4 + k, x + 4 + (int)(8 * b), y + 4 + k - (int)(12 * b), c);
     }
 }
-static inline void sp_festival_card(int lines, float age, int ticks, float tick) {
-    const uint8_t desk = PAL_PAINT(PAINT_CARAMEL, 1), grain = PAL_PAINT(PAINT_CARAMEL, 0), board = PAL_PAINT(PAINT_CHOCOLATE, 2),
-                  edge = PAL_PAINT(PAINT_CHOCOLATE, 0), ink = PAL_PAINT(PAINT_NAVY, 1);
-    int hop = tick > 0.35f && tick < 0.75f ? 1 : 0;                       /* the pen pushes the board */
-    tk_clear(desk);
-    for (int i = 0; i < 9; i++) { uint32_t h = tk_hash(i * 13u + 5); int y = 6 + i * 18; tk_rect(0, y, TW, 1, grain); tk_rect((int)(h % 200), y + 7, 30 + (h >> 8) % 40, 1, grain); }
-    tk_rect(26, 12 + hop, 192, 148, grain);                               /* its shadow on the desk */
+/* the bare board and its clip. desk = 1: lying on his desk; 0: held up, over whatever is in the frame already */
+static inline void sp_board(int hop, int desk) {
+    const uint8_t grain = PAL_PAINT(PAINT_CARAMEL, 0), board = PAL_PAINT(PAINT_CHOCOLATE, 2), edge = PAL_PAINT(PAINT_CHOCOLATE, 0);
+    if (desk) {
+        tk_clear(PAL_PAINT(PAINT_CARAMEL, 1));
+        for (int i = 0; i < 9; i++) { uint32_t h = tk_hash(i * 13u + 5); int y = 6 + i * 18; tk_rect(0, y, TW, 1, grain); tk_rect((int)(h % 200), y + 7, 30 + (h >> 8) % 40, 1, grain); }
+        tk_rect(26, 12 + hop, 192, 148, grain);                           /* its shadow on the desk */
+    }
     tk_rect(22, 8 + hop, 192, 152, board); tk_frame(22, 8 + hop, 192, 160, edge); tk_rect(23, 9 + hop, 190, 1, PAL_PAINT(PAINT_CARAMEL, 1));
+}
+static inline void sp_board_clip(int hop) {
+    tk_rect(96, 3 + hop, 44, 16, PAL_GRAY_L); tk_frame(96, 3 + hop, 44, 16, PAL_GRAY_D); tk_rect(98, 5 + hop, 40, 2, PAL_WHITE);
+    tk_circle(118, 6 + hop, 5, PAL_GRAY_L); tk_ring(118, 6 + hop, 5, PAL_GRAY_D); tk_circle(118, 6 + hop, 2, PAL_PAINT(PAINT_CHOCOLATE, 2));
+}
+static inline void sp_card(int lines, float age, int ticks, float tick, int desk) {
+    const uint8_t ink = PAL_PAINT(PAINT_NAVY, 1);
+    int hop = tick > 0.35f && tick < 0.75f ? 1 : 0;                       /* the pen pushes the board */
+    sp_board(hop, desk);
     tk_rect(31, 18 + hop, 176, 142, PAL_PAINT(PAINT_BONE, 1)); tk_rect(29, 16 + hop, 176, 144, PAL_UI_CREAM); tk_frame(29, 16 + hop, 176, 150, PAL_PAINT(PAINT_CHOCOLATE, 1));
     for (int i = 0; i < 5; i++) tk_rect(52, 47 + hop + i * 22, 144, 1, PAL_PAINT(PAINT_BONE, 1));
-    tk_rect(96, 3 + hop, 44, 16, PAL_GRAY_L); tk_frame(96, 3 + hop, 44, 16, PAL_GRAY_D); tk_rect(98, 5 + hop, 40, 2, PAL_WHITE);     /* the clip */
-    tk_circle(118, 6 + hop, 5, PAL_GRAY_L); tk_ring(118, 6 + hop, 5, PAL_GRAY_D); tk_circle(118, 6 + hop, 2, board);
+    sp_board_clip(hop);
     /* his own drawing of the sun, smiling, in the corner */
     { int x = 186, y = 34 + hop; for (int k = 0; k < 8; k++) { float a = k * SP_PI / 4; tk_line(x + (int)(7 * cosf(a)), y + (int)(7 * sinf(a)), x + (int)(10 * cosf(a)), y + (int)(10 * sinf(a)), PAL_PAINT(PAINT_HONEY, 1)); }
       tk_circle(x, y, 5, PAL_PAINT(PAINT_LEMON, 1)); tk_ring(x, y, 5, PAL_PAINT(PAINT_HONEY, 0)); tk_px(x - 2, y - 1, SP_INK); tk_px(x + 2, y - 1, SP_INK); tk_line(x - 1, y + 2, x + 1, y + 2, SP_INK); }
     for (int i = 0; i < 5 && i < lines; i++) tk_text(54, 37 + hop + i * 22 + (i == lines - 1 ? sp_pop(age) : 0), SP_CARD[i], ink, 1);
     for (int i = 0; i < ticks; i++) sp_tick(36, 40 + hop + i * 22, 1, PAL_PAINT(PAINT_CHERRY, 1));
     if (tick > 0) sp_tick(36, 40 + hop + ticks * 22, tick, PAL_PAINT(PAINT_CHERRY, 1));
+}
+static inline void sp_festival_card(int lines, float age, int ticks, float tick) { sp_card(lines, age, ticks, tick, 1); }
+/* the same clipboard, small, in the world: its middle at (x, y), leaning a. up 0..1 = the schedule flips over the
+ * clip (from the front to its blank back); pages = how many pages of the speech are clipped under it; grey = the
+ * folded sheet behind the last page (SC25). ticks as above */
+static inline void sp_clipboard(float x, float y, float s, float a, float up, int pages, int ticks) {
+    const float c = cosf(a) * s, d = sinf(a) * s; const uint8_t line = PAL_PAINT(PAINT_NAVY, 2);
+#define CB(u, v) x + (u) * c - (v) * d, y + (u) * d + (v) * c
+    wd_quad(CB(-5.2f, -6.8f), CB(5.2f, -6.8f), CB(5.2f, 6.8f), CB(-5.2f, 6.8f), PAL_PAINT(PAINT_CHOCOLATE, 2), SP_INK);
+    if (up > 0.02f && !pages) wd_quad(CB(-4.0f, -5.0f), CB(4.0f, -5.0f), CB(4.0f, 5.6f), CB(-4.0f, 5.6f), PAL_PAINT(PAINT_CARAMEL, 0), 0);      /* a paler place: something used to be here */
+    for (int k = pages - 1; k >= 0; k--) {
+        float o = 0.45f * k; wd_quad(CB(-4.1f + o, -5.4f), CB(4.1f + o, -5.4f), CB(4.1f + o, 5.4f + o), CB(-4.1f + o, 5.4f + o), PAL_UI_CREAM, PAL_PAINT(PAINT_SKY, 0));
+        if (k == 0) for (int q = 0; q < 4; q++) wd_line(CB(-2.9f, -2.8f + q * 2.0f), CB(2.6f - (q * 3) % 4 * 0.6f, -2.8f + q * 2.0f), 0.01f, PAL_PAINT(PAINT_SKY, 1));
+    }
+    float h = cosf(up * SP_PI);                                          /* 1 = lying on the board, -1 = over the top */
+    if (h > 0.04f) {
+        wd_quad(CB(-4.3f, -5.6f), CB(4.3f, -5.6f), CB(4.3f + 0.5f * up, -5.6f + 11.4f * h), CB(-4.3f - 0.5f * up, -5.6f + 11.4f * h), PAL_UI_CREAM, PAL_PAINT(PAINT_CHOCOLATE, 1));
+        for (int q = 0; q < 5; q++) { float v = -5.6f + (2.2f + q * 1.95f) * h; wd_line(CB(-2.2f, v), CB(3.0f - (q * 5) % 3 * 0.7f, v), 0.01f, line); if (q < ticks) wd_line(CB(-3.4f, v), CB(-2.7f, v - 0.7f), 0.3f, PAL_PAINT(PAINT_CHERRY, 1)); }
+    }
+    wd_quad(CB(-2.4f, -7.6f), CB(2.4f, -7.6f), CB(2.4f, -5.0f), CB(-2.4f, -5.0f), PAL_GRAY_L, SP_INK);
+    if (h < -0.04f) { float v = -7.2f + 9.6f * h; wd_quad(CB(-4.3f, -7.2f), CB(4.3f, -7.2f), CB(4.6f, v), CB(-3.8f, v + 0.8f), PAL_UI_CREAM, PAL_PAINT(PAINT_CHOCOLATE, 1)); }      /* over the top: its blank back */
+#undef CB
 }
 
 /* ------------------------------------------------ the pink ticket */
@@ -135,6 +178,25 @@ static inline void sp_ticket_card(float turn, int cy, float small) {
     /* the left thumb lies on the small print, then slides off it */
     float cover = back ? 1 - small : 0;
     sp_big_thumb(lx + 7 + 7 * cover, py + 3 - 6 * cover, -0.35f - 0.15f * cover, 0.9f, 13 + 11 * cover); sp_big_thumb(rx - 7, py + 3, 0.35f, 0.9f, 13);
+}
+
+/* ------------------------------------------------ a page of the speech, big enough to read
+ * n = 1..3; its top-left corner at (x0, y0), w x h screen pixels (w from 100). ink 0 = the back: blank, two folds.
+ * Handwriting, once: it has run down the page, and the only word left in the margin is the one he always says. */
+static inline void sp_speech_page(int x0, int y0, int w, int h, int n, int ink) {
+    const uint8_t navy = PAL_PAINT(PAINT_NAVY, 1); int big = w >= 150, hx = big ? x0 + 32 : x0 + (w - 84) / 2, lx = big ? x0 + 40 : x0 + 11; char sub[16] = "SPEECH, p.0"; sub[10] = (char)('0' + n);
+    tk_rect(x0, y0, w, h, PAL_UI_CREAM); tk_frame(x0, y0, w, h, PAL_PAINT(PAINT_SKY, 0));
+    if (!ink) { for (int k = 1; k < 3; k++) tk_rect(x0 + 2, y0 + k * h / 3, w - 4, 1, PAL_PAINT(PAINT_BONE, 1)); return; }
+    if (big) for (int k = 0; k < 7; k++) tk_ellipse(x0 + 30 + (k * 53) % 140, y0 + 41 + (k * 31) % 104, 13 + k % 4 * 3, 7 + k % 3 * 2, PAL_RAMP(RAMP_PEACH, 7));
+    tk_text(hx, y0 + 7, "WELCOME", navy, 2); tk_text(hx, y0 + 25, sub, navy, 1);
+    for (int i = 0; i < 8 && 41 + i * 14 < h - 7; i++) {
+        int y = y0 + 41 + i * 14, m = 34 + (i * 23) % 9;
+        for (int k = 0; k < m; k++) {
+            uint32_t q = tk_hash(k * 7u + i * 131u + (n - 1) * 977u); int x = lx + k * 3; if (q % 6 == 0 || x > x0 + w - 11) continue;
+            int len = 2 + (q >> 3) % 4 + ((q >> 9) % 5 == 0 ? 5 : 0); tk_rect(x, y + (q >> 6) % 3, 2, len, PAL_PAINT(PAINT_SKY, (q >> 7) & 1));
+        }
+        if (big) tk_text(x0 + 8, y, "Hee.", navy, 1);
+    }
 }
 
 /* ------------------------------------------------ page one, wet

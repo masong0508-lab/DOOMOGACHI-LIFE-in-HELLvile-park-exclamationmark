@@ -350,7 +350,7 @@ void mayor_draw(const Mayor *m) {
             continue;
         }
         B(cx, cy, rx, ry, 0, PAL_WHITE, WB_OUT);
-        float pr = (ex_ == MX_SHOCK ? 0.8f : ex_ == MX_BLANK ? 0.6f : ex_ == MX_GUILTY ? 1.1f : 1.35f) * (es > 1.2f ? 0.85f : 1.0f);
+        float pr = (ex_ == MX_SHOCK ? 0.8f : ex_ == MX_BLANK ? 0.6f : ex_ == MX_GUILTY ? 1.1f : ex_ == MX_FIXED ? 1.05f : 1.35f) * (es > 1.2f ? 0.85f : 1.0f);
         float pxo = lkx * (rx - pr - 0.3f), pyo = lky * (ry - pr - 0.3f);
         if (dt > 0 && ex_ != MX_SHOCK && ex_ != MX_BLANK)             /* close-up: a thin brown iris round the pupil */
             B(cx + pxo * 0.95f, cy + pyo * 0.95f, pr + 0.36f * dt, (pr + 0.36f * dt) * 1.13f, 0, PAL_PAINT(PAINT_CARAMEL, 1), 0);
@@ -378,12 +378,14 @@ void mayor_draw(const Mayor *m) {
         if (ex_ == MX_GUILTY) { tilt = (s < 0 ? 0.5f : 0.2f) * s; cy += s < 0 ? -1.0f : 0.3f; }   /* uneven: one brow climbs */
         if (ex_ == MX_GRIN) { tilt = -0.18f * s; cy -= 0.9f; }
         if (ex_ == MX_BLANK) cy += 0.5f;
+        if (ex_ == MX_FIXED) { tilt = 0.24f * s; cy -= 0.7f; }
         B(cx, cy, 2.4f, 0.9f, tilt, HAIR, WB_OUT);
     }
     /* blush */
     B(hx - FR(3.4f, 4.8f), hy + FR(2.6f, 2.5f), FR(1.4f, 1.3f), 0.8f, 0, PAL_PAINT(PAINT_ROSE, 2), 0);
     B(hx + FR(6.0f, 4.8f), hy + FR(2.4f, 2.5f), FR(1.2f, 1.3f), 0.8f, 0, PAL_PAINT(PAINT_ROSE, 2), 0);
-    if (ex_ == MX_GRIN) {                               /* the cheeks ride up under the eyes */
+    const int grin = ex_ == MX_GRIN || ex_ == MX_FIXED; const float gmin = ex_ == MX_FIXED ? 0.28f : 0.55f;
+    if (grin) {                                         /* the cheeks ride up under the eyes */
         B(hx - FR(3.4f, 4.8f), hy + 1.9f, 1.7f, 1.0f, 0, PAL_PAINT(PAINT_ROSE, 2), 0);
         B(hx + FR(6.0f, 4.8f), hy + 1.8f, 1.5f, 1.0f, 0, PAL_PAINT(PAINT_ROSE, 2), 0);
     }
@@ -407,13 +409,13 @@ void mayor_draw(const Mayor *m) {
     float w1x = bx - 0.6f * (1.0f - fr) + sinf(wa) * 2.6f, w1y = by + 2.6f + cosf(wa) * 2.6f;
     float wa2 = wa * 1.6f + 0.08f * live * (1.0f - fr) * sinf(t * 0.37f);
     float w2x = w1x + sinf(wa2) * 2.4f, w2y = w1y + cosf(wa2) * 2.4f;
-    if (ex_ == MX_GRIN) { float g = open > 0.55f ? open : 0.55f; w1y += 0.6f + g * 2.9f; w2y += 0.6f + g * 2.9f; }   /* the wattle hangs under the open beak */
+    if (grin) { float g = open > gmin ? open : gmin; w1y += 0.6f + g * 2.9f; w2y += 0.6f + g * 2.9f; }   /* the wattle hangs under the open beak */
     B(w1x, w1y, 1.6f, 2.2f, -wa, RED, WB_ALL);
     B(w2x, w2y, 1.4f, 1.8f, -wa2, RED, WB_ALL);
     if (dt > 0) B(w1x - 0.45f * lit, w1y - 0.7f, 0.4f * dt, 0.55f * dt, -wa, PAL_PAINT(PAINT_CHERRY, 2), 0);   /* close-up: a wet shine */
-    if (ex_ == MX_GRIN) {
+    if (grin) {
         /* a real grin: the lower beak drops and widens, the mouth shows dark with a tongue in it, the corners pull up */
-        float g = open > 0.55f ? open : 0.55f, mx_ = bx + btip * 0.45f, my_ = by + 1.1f + g * 1.25f;
+        float g = open > gmin ? open : gmin, mx_ = bx + btip * 0.45f, my_ = by + 1.1f + g * 1.25f;
         BO(mx_, my_, 2.7f + 0.3f * g, 1.0f + g * 1.75f, 0, BEAK, BEAKD, WB_OUT | WB_SHADE);           /* the lower beak: a scoop */
         B(mx_, my_ - 0.25f, 2.0f + 0.3f * g, 0.45f + g * 1.4f, 0, REDD, 0);                            /* the dark of the mouth */
         B(mx_ + 0.1f, my_ + 0.25f + g * 0.75f, 1.2f, 0.3f + 0.45f * g, 0, PAL_PAINT(PAINT_ROSE, 1), 0); /* the tongue */

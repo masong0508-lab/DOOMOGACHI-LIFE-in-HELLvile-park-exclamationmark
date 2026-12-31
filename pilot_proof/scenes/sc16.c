@@ -166,17 +166,7 @@ static void page_insert(float t) {
     tk_vgrad(0, 0, TW, TH, w, 2);
     for (int k = 0; k < 5; k++) { float r = fmodf(t * 9 + k * 26, 130) + 6; for (int q = 0; q < 40; q++) { float a = q * SP_PI / 20; tk_px((int)(34 + r * cosf(a)), (int)(118 + r * 0.42f * sinf(a)), PAL_WHITE); } }
     int x0 = 58, y0 = 3;
-    tk_rect(x0 + 3, y0 + 3, 174, 160, PAL_PAINT(PAINT_SKY, 0)); tk_rect(x0, y0, 174, 160, PAL_UI_CREAM); tk_frame(x0, y0, 174, 170, PAL_PAINT(PAINT_SKY, 0));
-    for (int k = 0; k < 7; k++) tk_ellipse(x0 + 30 + (k * 53) % 140, 44 + (k * 31) % 104, 13 + k % 4 * 3, 7 + k % 3 * 2, PAL_RAMP(RAMP_PEACH, 7));
-    tk_text(90, 10, "WELCOME", PAL_PAINT(PAINT_NAVY, 1), 2); tk_text(90, 28, "SPEECH, p.1", PAL_PAINT(PAINT_NAVY, 1), 1);
-    for (int i = 0; i < 8; i++) {
-        int y = 44 + i * 14, n = 34 + (i * 23) % 9;
-        for (int k = 0; k < n; k++) {                                       /* handwriting, once: it has run down the page */
-            uint32_t h = tk_hash(k * 7u + i * 131u); int x = 98 + k * 3; if (h % 6 == 0) continue;
-            int len = 2 + (h >> 3) % 4 + ((h >> 9) % 5 == 0 ? 5 : 0); tk_rect(x, y + (h >> 6) % 3, 2, len, PAL_PAINT(PAINT_SKY, (h >> 7) & 1));
-        }
-        tk_text(66, y, "Hee.", PAL_PAINT(PAINT_NAVY, 1), 1);
-    }
+    tk_rect(x0 + 3, y0 + 3, 174, 160, PAL_PAINT(PAINT_SKY, 0)); sp_speech_page(x0, y0, 174, 170, 1, 1);
     for (int k = 0; k < 4; k++) { float u = fmodf(t * 0.7f + k * 0.27f, 1); int x = 76 + k * 46; if (u > 0.35f) tk_rect(x, 60 + (int)((u - 0.35f) * 150), 2, 3, PAL_PAINT(PAINT_SKY, 1)); }
     sp_mitt(50, 132, -0.15f, 4, 190, 0.95f, 0, 0); sp_big_thumb(68, 130, -0.1f, 0.95f, 13);
     if (t < T_TICKET) return;

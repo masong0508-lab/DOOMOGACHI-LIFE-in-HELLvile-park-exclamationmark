@@ -15,6 +15,7 @@ enum { MX_NEUTRAL, MX_HAPPY, MX_SHOCK, MX_SMUG, MX_SQUINT, MX_WORRY, MX_ANGRY,
        MX_GRIN,      /* a real grin: happy eyes, the beak wide open, the tongue showing   */
        MX_GUILTY,    /* a guilty side-glance: eyes slide away, uneven brows, a tight beak */
        MX_BLANK,     /* the dead stare of a man caught: pin pupils, flat brows            */
+       MX_FIXED,     /* the smile stays, the eyes don't: the grin's beak under open eyes  */
        MX_COUNT };
 
 typedef struct Mayor {

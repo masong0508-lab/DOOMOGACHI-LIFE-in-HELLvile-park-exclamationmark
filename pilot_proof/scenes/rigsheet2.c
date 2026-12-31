@@ -42,7 +42,7 @@ static void cell_end(int x, int y, int w, int h) {
 #define NO_AUDIO(name) void scene_##name##_audio(double a, double b) { (void)a; (void)b; }
 
 /* ================================================================ faces */
-static const char *FACE[MX_COUNT] = { "NEUTRAL", "HAPPY", "SHOCK", "SMUG", "SQUINT", "WORRY", "ANGRY", "GRIN", "GUILTY", "BLANK" };
+static const char *FACE[MX_COUNT] = { "NEUTRAL", "HAPPY", "SHOCK", "SMUG", "SQUINT", "WORRY", "ANGRY", "GRIN", "GUILTY", "BLANK", "FIXED" };
 static void face(Mayor *m, int i, float t) {
     mayor_default(m, 0, 0, 1.0f, t); m->blink = 0; m->flutter = 0.2f; m->expr = i;
     if (i == MX_HAPPY) m->mouth = 0.5f;
