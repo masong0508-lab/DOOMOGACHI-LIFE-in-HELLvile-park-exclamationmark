@@ -92,6 +92,7 @@ typedef struct Pose {
     int flops_cup;         /* Pip's right arm draws over the toy, never behind it */
     float head_yaw, face_weight; /* opt-in absolute head yaw and 3/4 projection (0 = legacy) */
     float head_pitch;      /* opt-in: the head tips. -1 = face to the sky .. 0 level .. +1 chin on the chest */
+    float ear_one[2];      /* opt-in: one ear leans by itself, radians, + = to screen right; [0] the screen-left ear */
 } Pose;
 
 enum { SK_BUNNY, SK_BEAR, SK_GHOUL, SK_SHEEP, SK_FROG, SK_PLUSH, SK_MASCOT, SK_CAT, SK_IMP };

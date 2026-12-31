@@ -1936,6 +1936,7 @@ The words just appear. The blue bead holds.
 * Layout: "Okay. All three. From the top." 0.2-2.4 s · the rhythm 2.6-9.5 s ("...Steady." in bar 3, ≈ 7.4 s) · the water 9.5-15.5 s · the name 15.5-24.5 s · "Cl-" 24.5 s · R21 · "Father." 25.4-26 s · R13 · "We don't say their names over here. Not ever." 26.4-30.2 s · the freeze ripple 30.2-31.5 s · the three who still move 31.5-33.5 s · the flame 33.5-34.4 s, with the WALL motif to ≈ 38 s · silence 38-40.2 s · "We'll wait. We've got all night." 40.2-43.4 s · the bead holds to the cut at 45.0 s.
 * Unscored ≈ 16.5 s ("Cl-" to the WALL motif, then the motif's end to the cut), against the 15 s planned.
 * No gag. The name gets an R13 or more on either side of it and no button, ever (`GAG_BIBLE.md` §6.22). The Mayor's reaction is its B-side, at the first step: he stops it.
+* **As drawn (31 December):** the whole town claps, seen from the stage. The sheet is SC45's; the last line comes up already under Fuzz's paw, so nobody reads the name here. The crowd stops first, seen from the stage. Nana, Bloom and the Mayor stop in one held shot, while Pip looks from face to face. The WALL motif plays over the frozen town with the Wall behind it.
 
 ---
 

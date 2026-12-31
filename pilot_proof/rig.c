@@ -887,6 +887,7 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
             float droop = (1 - clampf(p->ears, -0.3f, 1.2f)) * 1.15f, sway = mascot ? 0 : 0.04f * sinf(t * 0.11f + q);
             float a0 = -PI / 2 + q * (0.17f + droop * 0.55f + clampf(el, -0.5f, 0.9f) * 0.35f) + ha + ed * 0.55f + sway;
             float a1 = a0 + q * droop * 0.9f + ed * 0.75f + q * clampf(el, -0.5f, 0.9f) * 0.3f;
+            if (p->ear_one[q > 0] != 0) { a0 += p->ear_one[q > 0] * 0.7f; a1 += p->ear_one[q > 0] * 1.5f; }   /* this ear only */
             float earx = q * 3.3f * face_s + hturn*0.55f*facew;
             float bx0 = HX(earx, -5.8f - 1.7f * tip), by0 = HY(earx, -5.8f - 1.7f * tip);
             float L = mascot ? 5.0f : 6.6f * (1 + 0.12f * tip);
@@ -1219,6 +1220,7 @@ static int fast_pose(const Skin *k, const Pose *a, const Pose *b) {        /* a 
     if (fabsf(a->head_tilt - b->head_tilt) > 0.09f || fabsf(a->head_dy - b->head_dy) > 1.2f || fabsf(a->head_dx - b->head_dx) > 1.2f) return 1;
     if (fabsf(a->legL - b->legL) > 1.6f || fabsf(a->legR - b->legR) > 1.6f || fabsf(a->footL - b->footL) > 1.2f || fabsf(a->footR - b->footR) > 1.2f) return 1;
     if (fabsf(a->kneel - b->kneel) > 0.25f || fabsf(a->ears - b->ears) > 0.3f) return 1;
+    if (fabsf(a->ear_one[0] - b->ear_one[0]) > 0.2f || fabsf(a->ear_one[1] - b->ear_one[1]) > 0.2f) return 1;
     if (a->plant > 0 && (fabsf(a->plantLx - b->plantLx) * is > 1.6f || fabsf(a->plantRx - b->plantRx) * is > 1.6f)) return 1;   /* [fix] a foot carried fast */
     for (int i=0;i<2;i++) if (fabsf(a->contact_w[i]-b->contact_w[i])>0.2f ||
         (a->contact_w[i]>0 && (fabsf(a->contact_x[i]-b->contact_x[i])*is>1.6f || fabsf(a->contact_y[i]-b->contact_y[i])*is>1.6f))) return 1;
