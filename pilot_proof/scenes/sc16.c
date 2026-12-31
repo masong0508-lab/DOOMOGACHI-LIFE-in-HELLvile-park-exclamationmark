@@ -8,6 +8,7 @@
 #include "wd.h"
 #include "sets.h"
 #include "cast.h"
+#include "fair_set.h"
 #include "arrival.h"
 #include "story_props.h"
 #include "show.h"
@@ -30,38 +31,18 @@ static float lerp(float a, float b, float u) { return a + (b - a) * u; }
 #define T_GO     11.45f
 
 /* ---------------------------------------------------------------- the gate, and the fair behind it */
-static const uint8_t STRIPE[5] = { PAL_PAINT(PAINT_ROSE, 2), PAL_PAINT(PAINT_SKY, 1), PAL_PAINT(PAINT_LEMON, 1), PAL_PAINT(PAINT_MINT, 1), PAL_PAINT(PAINT_LAVENDER, 1) };
-static void far_stall(float x, float y, float s, int k) {
-    uint8_t c = STRIPE[k % 5];
-    wd_rect(x - 8 * s, y - 15 * s, 16 * s, 15 * s, PAL_PAINT(PAINT_BONE, 1), 0); wd_rect(x - 8 * s, y - 6 * s, 16 * s, 6 * s, c, wd_dk(wd_dk(c)));
-    for (int i = 0; i < 6; i++) { uint8_t q = i & 1 ? PAL_WHITE : c; wd_rect(x + (-9 + i * 3) * s, y - 19 * s, 3.1f * s, 5 * s, q, 0); wd_blob(x + (-7.5f + i * 3) * s, y - 14 * s, 1.5f * s, 1.2f * s, 0, q, 0); }
-    wd_line(x - 9 * s, y - 19 * s, x + 9 * s, y - 19 * s, 0.01f, wd_dk(wd_dk(c)));
-}
-static void far_tent(float x, float y, float s, int k) {
-    uint8_t c = STRIPE[k % 5];
-    for (int i = 0; i < 6; i++) wd_quad(x + (-9 + i * 3) * s, y - 14 * s, x + (-6 + i * 3) * s, y - 14 * s, x + (-6 + i * 3) * 1.1f * s, y, x + (-9 + i * 3) * 1.1f * s, y, i & 1 ? PAL_WHITE : c, 0);
-    for (int i = 0; i < 6; i++) wd_tri(x + (-11 + i * 3.67f) * s, y - 13.5f * s, x + (-7.33f + i * 3.67f) * s, y - 13.5f * s, x, y - 27 * s, i & 1 ? PAL_WHITE : c);
-    wd_line(x, y - 27 * s, x, y - 31 * s, 0.5f, PAL_PAINT(PAINT_CHOCOLATE, 1)); wd_tri(x, y - 31 * s, x, y - 28.4f * s, x + 4 * s, y - 29.7f * s, c);
-}
-static void far_folk(float x, float y, float s, int k, float t) {        /* neighbours, far off: a body and a head */
-    static const uint8_t F[4] = { PAL_PAINT(PAINT_CARAMEL, 1), PAL_WHITE, PAL_PAINT(PAINT_HONEY, 2), PAL_PAINT(PAINT_SKY, 2) };
-    float b = 0.5f * fabsf(sinf(t * 2.6f + k * 1.7f));
-    wd_blob_ol(x, y - 2.4f * s, 1.9f * s, 2.5f * s, 0, STRIPE[(k * 2 + 1) % 5], INK, 0); wd_blob_ol(x, y - (6.3f + b) * s, 2.5f * s, 2.4f * s, 0, F[k % 4], INK, 0);
-    for (int q = -1; q <= 1; q += 2) wd_blob(x + q * 1.6f * s, y - (8.8f + b) * s, 0.8f * s, (k & 1 ? 2.0f : 0.9f) * s, 0, F[k % 4], 0);
-}
-static void lantern(float x, float y, float r, uint8_t c) { wd_blob(x, y, r * 1.9f, r * 1.9f, 0, PAL_PAINT(PAINT_LEMON, 2), 0); wd_blob_ol(x, y, r, r * 1.2f, 0, c, wd_dk(wd_dk(c)), 0); }
 static void gate_back(float t) {
     static const uint8_t c[] = { PAL_PAINT(PAINT_LAVENDER, 2), PAL_RAMP(RAMP_PASTEL_PINK, 6), PAL_RAMP(RAMP_PEACH, 6) };
     tk_vgrad(0, 0, TW, TH, c, 3);
     /* the fair, seen through the gate: small, lit, and full of lanterns */
-    far_tent(-30, 22, 1.25f, 0); far_tent(31, 21, 1.35f, 4); far_tent(2, 18, 1.0f, 2);
+    fs_tent(-30, 22, 1.25f, FS_COL[0]); fs_tent(31, 21, 1.35f, FS_COL[4]); fs_tent(2, 18, 1.0f, FS_COL[2]);
     wd_rect(-300, 21, 600, 24, PAL_RAMP(RAMP_PEACH, 6), 0); wd_quad(-20, 21, 20, 21, 48, 40, -48, 40, PAL_RAMP(RAMP_PEACH, 5), 0);
-    far_stall(-42, 27, 0.9f, 1); far_stall(-22, 25, 0.8f, 3); far_stall(43, 27, 0.9f, 0); far_stall(23, 25, 0.8f, 1);
-    for (int k = 0; k < 7; k++) far_folk(-40 + k * 13.0f + (k % 3) * 3, 29 + (k * 5) % 4, 0.8f, k, t);
+    fs_booth(-42, 27, 0.9f, 1); fs_booth(-22, 25, 0.8f, 3); fs_booth(43, 27, 0.9f, 0); fs_booth(23, 25, 0.8f, 1);
+    for (int k = 0; k < 7; k++) fs_folk(-40 + k * 13.0f + (k % 3) * 3, 29 + (k * 5) % 4, 0.8f, k, t);
     for (int r = 0; r < 2; r++) for (int i = 0; i < 9; i++) {
         float u = (i + 0.5f) / 9, x = lerp(-64, 64, u), y = (r ? -20 : -6) + (r ? 34 : 22) * u * (1 - u) + 0.5f * sinf(t * 1.7f + i);
         if (i < 8) wd_line(x, y - 1.5f, lerp(-64, 64, u + 1 / 9.0f), (r ? -20 : -6) + (r ? 34 : 22) * (u + 1 / 9.0f) * (1 - u - 1 / 9.0f) - 1.5f, 0.01f, PAL_PAINT(PAINT_CHOCOLATE, 1));
-        lantern(x, y, r ? 1.7f : 1.3f, STRIPE[(i + r) % 5]);
+        fs_lantern(x, y, r ? 1.7f : 1.3f, FS_COL[(i + r) % 5], 1);
     }
     /* the hedge, open where the path goes in */
     for (int i = -7; i <= 7; i++) { float x = i * 25.0f; if (fabsf(x) < 66) continue; wd_blob_ol(x, 23, 20, 18, 0, PAL_RAMP(RAMP_GRASS, 3), PAL_RAMP(RAMP_GRASS, 2), WB_SHADE); wd_blob(x - 4, 16, 13, 13, 0, PAL_RAMP(RAMP_GRASS, 4), WB_SHADE); }
@@ -136,7 +117,7 @@ static void fountain_shot(float ta, int giggling, float g0, float cx) {
     static const uint8_t c[] = { PAL_RAMP(RAMP_PASTEL_PINK, 6), PAL_RAMP(RAMP_PEACH, 6) };
     tk_vgrad(0, 0, TW, TH, c, 2);
     wd_cam(cx, FOUNT_Y - 10, 2.15f);
-    for (int i = 0; i < 9; i++) { float x = FOUNT_X - 66 + i * 21, y = FOUNT_Y - 47 + 2.4f * sinf(i * 1.4f); wd_line(x, y - 2.6f, x + 21, FOUNT_Y - 49.6f + 2.4f * sinf((i + 1) * 1.4f), 0.4f, PAL_PAINT(PAINT_CHOCOLATE, 1)); lantern(x, y + 0.4f * sinf(ta * 2 + i), 1.8f, STRIPE[i % 5]); }
+    for (int i = 0; i < 9; i++) { float x = FOUNT_X - 66 + i * 21, y = FOUNT_Y - 47 + 2.4f * sinf(i * 1.4f); wd_line(x, y - 2.6f, x + 21, FOUNT_Y - 49.6f + 2.4f * sinf((i + 1) * 1.4f), 0.4f, PAL_PAINT(PAINT_CHOCOLATE, 1)); fs_lantern(x, y + 0.4f * sinf(ta * 2 + i), 1.8f, FS_COL[i % 5], 1); }
     for (int k = 0; k < 8; k++) wd_blob(FOUNT_X - 80 + k * 34, FOUNT_Y - 37, 20, 12, 0, PAL_RAMP(RAMP_GRASS, 4), WB_SHADE);
     wd_rect(-300, FOUNT_Y - 30, 600, 200, PAL_RAMP(RAMP_PEACH, 6), 0);
     for (int k = 0; k < 6; k++) wd_line(-300, FOUNT_Y - 26 + k * k * 2.6f, 300, FOUNT_Y - 26 + k * k * 2.6f, 0.4f, PAL_RAMP(RAMP_PEACH, 5));
@@ -176,7 +157,7 @@ static void sunny_fountain(float ta) {
     if (ta >= T_FISH) { sp_page_one(rig_hand_x[0], rig_hand_y[0], 0.86f, a, flop, ta, FOUNT_Y + 14.5f - rig_hand_y[0]); rig_grip(0, 0, 0.7f); }
     else if (ta >= T_LATE - 0.4f) {                                        /* it turns over in the water */
         float r = (ta - T_LATE) * 1.1f, x = FOUNT_X + 9 + 3.4f * seg(ta, T_LATE, T_FISH), w = 4.6f * fabsf(cosf(r));
-        wd_quad(x - 5, FOUNT_Y - 8.6f - w * 0.32f, x + 4, FOUNT_Y - 8.9f - w * 0.32f, x + 5, FOUNT_Y - 8 + w * 0.32f, x - 4, FOUNT_Y - 7.7f + w * 0.32f, PAL_WHITE, PAL_PAINT(PAINT_SKY, 0));
+        wd_quad(x - 5, FOUNT_Y - 8.6f - w * 0.32f, x + 4, FOUNT_Y - 8.9f - w * 0.32f, x + 5, FOUNT_Y - 8 + w * 0.32f, x - 4, FOUNT_Y - 7.7f + w * 0.32f, PAL_UI_CREAM, PAL_PAINT(PAINT_SKY, 0));
     }
 }
 /* the page, close: the title held, every sentence gone, what is left of it in the margin */
@@ -185,8 +166,8 @@ static void page_insert(float t) {
     tk_vgrad(0, 0, TW, TH, w, 2);
     for (int k = 0; k < 5; k++) { float r = fmodf(t * 9 + k * 26, 130) + 6; for (int q = 0; q < 40; q++) { float a = q * SP_PI / 20; tk_px((int)(34 + r * cosf(a)), (int)(118 + r * 0.42f * sinf(a)), PAL_WHITE); } }
     int x0 = 58, y0 = 3;
-    tk_rect(x0 + 3, y0 + 3, 174, 160, PAL_PAINT(PAINT_SKY, 0)); tk_rect(x0, y0, 174, 160, PAL_WHITE); tk_frame(x0, y0, 174, 170, PAL_PAINT(PAINT_SKY, 0));
-    for (int k = 0; k < 7; k++) tk_ellipse(x0 + 30 + (k * 53) % 140, 44 + (k * 31) % 104, 13 + k % 4 * 3, 7 + k % 3 * 2, PAL_RAMP(RAMP_PASTEL_PINK, 7));
+    tk_rect(x0 + 3, y0 + 3, 174, 160, PAL_PAINT(PAINT_SKY, 0)); tk_rect(x0, y0, 174, 160, PAL_UI_CREAM); tk_frame(x0, y0, 174, 170, PAL_PAINT(PAINT_SKY, 0));
+    for (int k = 0; k < 7; k++) tk_ellipse(x0 + 30 + (k * 53) % 140, 44 + (k * 31) % 104, 13 + k % 4 * 3, 7 + k % 3 * 2, PAL_RAMP(RAMP_PEACH, 7));
     tk_text(90, 10, "WELCOME", PAL_PAINT(PAINT_NAVY, 1), 2); tk_text(90, 28, "SPEECH, p.1", PAL_PAINT(PAINT_NAVY, 1), 1);
     for (int i = 0; i < 8; i++) {
         int y = 44 + i * 14, n = 34 + (i * 23) % 9;
@@ -205,7 +186,7 @@ static void page_insert(float t) {
     float a = seg(t, T_SAME1, T_SAME1 + 0.2f), b = seg(t, T_SAME2, T_SAME2 + 0.2f);
     int ha = t >= T_SAME1 && t < T_SAME1 + 0.1f ? -2 : 0, hb = t >= T_SAME2 && t < T_SAME2 + 0.1f ? -2 : 0;
     if (a > 0) { tk_rect(X + 73, Y + 43, 8 * 12, 16, PAL_RAMP(RAMP_PASTEL_PINK, 6)); tk_text(X + 73, Y + 44 + ha, "welcomed", PAL_PAINT(PAINT_CHERRY, 1), 2); tk_rect(X + 73, Y + 59, (int)(94 * a), 2, PAL_PAINT(PAINT_CHERRY, 1)); }
-    if (b > 0) { tk_rect(90, 8, 84, 17, PAL_WHITE); tk_text(90, 10 + hb, "WELCOME", PAL_PAINT(PAINT_CHERRY, 1), 2); tk_rect(90, 25, (int)(82 * b), 2, PAL_PAINT(PAINT_CHERRY, 1)); }
+    if (b > 0) { tk_rect(90, 8, 84, 17, PAL_UI_CREAM); tk_text(90, 10 + hb, "WELCOME", PAL_PAINT(PAINT_CHERRY, 1), 2); tk_rect(90, 25, (int)(82 * b), 2, PAL_PAINT(PAINT_CHERRY, 1)); }
     sp_mitt(X + 206, cy + 46, -2.75f, 252, 214, 0.92f, 0, 0); sp_big_thumb(X + 190, cy + 40, 0.3f, 0.92f, 13);
 }
 void scene_b_page(int f, int n) {

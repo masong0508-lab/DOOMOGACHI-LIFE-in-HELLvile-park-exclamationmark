@@ -159,6 +159,10 @@ extern uint8_t rig_shadow;   /* colour of the contact shadow, 0 = none */
  * puts both back (rig_lod = -1, rig_lod_z = 0) at every cut, so nothing carries over. Mascotty is locked to 1 by her
  * skin: she never moves, so nothing may pop on her */
 extern int rig_lod;
+/* RX_EYE3, opt-in: 1 = the scene steers the third eye by itself (it looks at rig_eye3_x / _y, -1..1, and closes
+ * only with p->blink); 0 (default) = it looks where the other two look. Put it back to 0 at the end of the shot */
+extern int rig_eye3;
+extern float rig_eye3_x, rig_eye3_y;
 extern float rig_lod_z;                  /* > 0: the zoom the detail is chosen from, instead of the camera's (0 = default) */
 int rig_lod_at(float zoom, float s);     /* the level a zoom (px per world unit) gives a character of scale s */
 /* [appeal] results of the last draw: the direction each forearm points, radians (screen), for a prop in the paw */

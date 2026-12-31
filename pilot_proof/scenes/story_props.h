@@ -68,13 +68,12 @@ static inline void sp_ticket(float x, float y, float s, float a, int back) {
 }
 /* a paw close to the lens, in screen pixels: its palm at (x, y), fingers along ang, the arm coming from (ax, ay).
  * spread 0 = fingers together .. 1 = fanned; thumb = -1 / +1 the side it is on, 0 = hidden */
-static inline void sp_mitt(float x, float y, float ang, float ax, float ay, float s, float spread, int thumb) {
+static inline void sp_mitt_c(float x, float y, float ang, float ax, float ay, float s, float spread, int thumb, uint8_t fur, uint8_t sleeve) {
     float ox = wd_cx, oy = wd_cy, oz = wd_z;
     wd_cam(TW / 2.0f, TH / 2.0f, 1);
-    uint8_t fur = PAL_PAINT(PAINT_BONE, 2), sleeve = PAL_PAINT(PAINT_SKY, 1);
     float dx = ax - x, dy = ay - y, L = sqrtf(dx * dx + dy * dy) + 1e-3f, fa = atan2f(dy, dx); dx /= L; dy /= L;
     wd_line(x + dx * 17 * s, y + dy * 17 * s, ax, ay, 33 * s, SP_INK); wd_line(x + dx * 17 * s, y + dy * 17 * s, ax, ay, 31 * s, sleeve);
-    wd_blob_ol(x + dx * 15 * s, y + dy * 15 * s, 6 * s, 17.5f * s, fa, PAL_PAINT(PAINT_SKY, 2), SP_INK, WB_OUT);
+    wd_blob_ol(x + dx * 15 * s, y + dy * 15 * s, 6 * s, 17.5f * s, fa, wd_lt(sleeve), SP_INK, WB_OUT);
     if (thumb) { float a = ang + thumb * (1.15f + 0.25f * spread); wd_blob_ol(x + cosf(a) * 14 * s, y + sinf(a) * 14 * s, 9 * s, 5.8f * s, a, fur, SP_INK, WB_OUT); }
     for (int k = -1; k <= 1; k++) {
         float a = ang + k * (0.34f + 0.20f * spread), r = 14.5f * s;
@@ -83,6 +82,17 @@ static inline void sp_mitt(float x, float y, float ang, float ax, float ay, floa
     wd_blob_ol(x, y, 14 * s, 14 * s, 0, fur, SP_INK, WB_OUT | WB_SHADE);
     for (int k = -1; k <= 1; k++) { float a = ang + k * (0.34f + 0.20f * spread); wd_blob(x + cosf(a) * 11 * s, y + sinf(a) * 11 * s, 6.4f * s, 4.9f * s, a, fur, 0); }   /* the fingers grow out of the palm */
     wd_cam(ox, oy, oz);
+}
+static inline void sp_mitt(float x, float y, float ang, float ax, float ay, float s, float spread, int thumb) {      /* Sunny's */
+    sp_mitt_c(x, y, ang, ax, ay, s, spread, thumb, PAL_PAINT(PAINT_BONE, 2), PAL_PAINT(PAINT_SKY, 1));
+}
+/* a beam of light over what is drawn already: from (xt, yt) down to xa..xb at y (world); every colour in it goes one shade up */
+static inline void sp_beam(float xt, float yt, float wt, float xa, float xb, float y) {
+    int j0 = (int)wd_sy(yt), j1 = (int)wd_sy(y); if (j1 <= j0) return;
+    for (int j = j0 < 0 ? 0 : j0; j < j1 && j < TH; j++) {
+        float u = (float)(j - j0) / (j1 - j0); int a = (int)wd_sx(sp_mix(xt - wt, xa, u)), b = (int)wd_sx(sp_mix(xt + wt, xb, u));
+        for (int i = a < 0 ? 0 : a; i < b && i < TW; i++) tk_fb[j][i] = wd_lt(tk_fb[j][i]);
+    }
 }
 /* a thumb over the edge of something held up to the lens (screen pixels) */
 static inline void sp_big_thumb(float x, float y, float a, float s, float len) {
@@ -128,32 +138,52 @@ static inline void sp_ticket_card(float turn, int cy, float small) {
 }
 
 /* ------------------------------------------------ page one, wet
- * Held near its bottom edge at (x, y). a = lean, flop = how far the wet top half hangs over (radians),
- * t = seconds, for the drips; ground = how far below the paw the drops land (0 = no drops). */
-static inline void sp_page_one(float x, float y, float s, float a, float flop, float t, float ground) {
-    const uint8_t paper = PAL_WHITE, edge = PAL_PAINT(PAINT_SKY, 0), run = PAL_PAINT(PAINT_SKY, 1);
-    float c = cosf(a) * s, d = sinf(a) * s, c2 = cosf(a + flop) * s, d2 = sinf(a + flop) * s;
-#define LP(u, v) x + (u) * c - (v) * d, y + (u) * d + (v) * c
-    float hx = x - (-4.6f) * d, hy = y + (-4.6f) * c;                       /* the fold */
-#define UP(u, v) hx + (u) * c2 - (v) * d2, hy + (u) * d2 + (v) * c2
-    wd_quad(LP(-4.1f, -4.6f), LP(4.1f, -4.6f), LP(3.9f, 1.4f), LP(-4.2f, 1.0f), paper, edge);
-    wd_quad(UP(-4.1f, -5.0f), UP(3.9f, -5.3f), UP(4.1f, 0.2f), UP(-4.1f, 0.2f), paper, edge);
-    wd_line(LP(-3.6f, -4.6f), LP(3.6f, -4.6f), 0.01f, PAL_PAINT(PAINT_SKY, 2));
-    if (wd_z * s >= 1.3f) {
-        wd_line(UP(-2.9f, -3.7f), UP(2.0f, -3.8f), 0.55f * s, PAL_PAINT(PAINT_NAVY, 1));                    /* the title */
+ * One sheet that bends. Held near its bottom edge at (x, y). a = lean, flop = how far the wet top
+ * hangs over (radians), t = seconds, for the drips; ground = how far below the paw the drops land
+ * (0 = no drops). face 0 = the front, every line run; 1 = the back, blank. wide = 1, less while it turns. */
+enum { SP_BEND = 6 };
+typedef struct SpSheet { float x[SP_BEND + 1], y[SP_BEND + 1], ux[SP_BEND + 1], uy[SP_BEND + 1], at[SP_BEND + 1]; } SpSheet;
+/* a point on the sheet: v = how far up from the bottom edge, u = across from the middle */
+static inline void sp_on(const SpSheet *q, float v, float u, float *ox, float *oy) {
+    int i = 0; while (i < SP_BEND - 1 && v > q->at[i + 1]) i++;
+    float k = (v - q->at[i]) / (q->at[i + 1] - q->at[i]);
+    *ox = sp_mix(q->x[i], q->x[i + 1], k) + u * sp_mix(q->ux[i], q->ux[i + 1], k); *oy = sp_mix(q->y[i], q->y[i + 1], k) + u * sp_mix(q->uy[i], q->uy[i + 1], k);
+}
+static inline void sp_on_line(const SpSheet *q, float v0, float u0, float v1, float u1, float w, uint8_t c) {
+    float x0, y0, x1, y1; sp_on(q, v0, u0, &x0, &y0); sp_on(q, v1, u1, &x1, &y1); wd_line(x0, y0, x1, y1, w, c);
+}
+static inline void sp_page(float x, float y, float s, float a, float flop, float t, float ground, int face, float wide) {
+    const uint8_t paper = PAL_UI_CREAM, edge = PAL_PAINT(PAINT_SKY, 0), run = PAL_PAINT(PAINT_SKY, 1); const float W = 4.1f * wide;
+    static const float LEN[SP_BEND] = { 5.0f, 1.3f, 1.3f, 1.3f, 1.3f, 1.3f };
+    SpSheet q; q.x[0] = x - 1.2f * s * sinf(a); q.y[0] = y + 1.2f * s * cosf(a); q.ux[0] = s * cosf(a); q.uy[0] = s * sinf(a); q.at[0] = 0;
+    for (int i = 0; i < SP_BEND; i++) {
+        float d = a + flop * 0.75f * i / (SP_BEND - 1), e = a + flop * 0.75f * (i + 0.5f) / (SP_BEND - 1);
+        q.x[i + 1] = q.x[i] + LEN[i] * s * sinf(d); q.y[i + 1] = q.y[i] - LEN[i] * s * cosf(d); q.ux[i + 1] = s * cosf(e); q.uy[i + 1] = s * sinf(e); q.at[i + 1] = q.at[i] + LEN[i];
+    }
+#define SX(i, u) q.x[i] + (u) * q.ux[i], q.y[i] + (u) * q.uy[i]
+    /* the corner it leans to has gone soft and hangs over (cut = how much of the top edge it takes) */
+    const float cut = wide > 0.6f ? 2.5f * wd_clamp01(flop * 3) : 0; const int T = SP_BEND, B = SP_BEND - 1;
+    for (int i = 0; i < B; i++) wd_quad(SX(i, -W), SX(i, W), SX(i + 1, W), SX(i + 1, -W), paper, 0);
+    wd_quad(SX(B, -W), SX(B, W), SX(T, W - cut), SX(T, -W), paper, 0);
+    for (int i = 0; i < SP_BEND; i++) { wd_line(SX(i, -W), SX(i + 1, -W), 0.01f, edge); if (i < B) wd_line(SX(i, W), SX(i + 1, W), 0.01f, edge); }
+    wd_line(SX(0, -W), SX(0, W), 0.01f, edge); wd_line(SX(T, -W), SX(T, W - cut), 0.01f, edge); wd_line(SX(B, W), SX(T, W - cut), 0.01f, edge);
+    if (cut > 0.8f && wd_z * s >= 1.3f) { wd_tri(SX(T, W - cut), SX(B, W), SX(B - 1, W - cut * 1.05f), PAL_PAINT(PAINT_BONE, 1)); wd_line(SX(T, W - cut), SX(B - 1, W - cut * 1.05f), 0.01f, edge); wd_line(SX(B, W), SX(B - 1, W - cut * 1.05f), 0.01f, edge); }
+#undef SX
+    if (wd_z * s >= 1.3f && !face && wide > 0.3f) {
+        sp_on_line(&q, 9.9f, -2.9f * wide, 9.9f, 0.9f * wide, 0.55f * s, PAL_PAINT(PAINT_NAVY, 1));                          /* the title */
         for (int k = 0; k < 4; k++) {
-            float v = -1.9f + k * 1.8f, r = 1.8f + 0.7f * ((k * 7) % 3);
-            if (k < 1) wd_line(UP(-2.9f, v), UP(r, v), 0.01f, run); else wd_line(LP(-2.9f, v - 4.6f + 1.0f), LP(r, v - 4.6f + 1.0f), 0.01f, run);
-            if (k > 0) wd_line(LP(-2.2f + k * 1.2f, v - 3.6f), LP(-2.2f + k * 1.2f, v - 2.4f), 0.01f, PAL_PAINT(PAINT_SKY, 2));      /* it ran */
+            float v = 7.9f - k * 1.75f, r = (k ? 1.7f + 0.7f * ((k * 7) % 3) : 0.8f) * wide;
+            sp_on_line(&q, v, -2.9f * wide, v, r, 0.01f, run);
+            sp_on_line(&q, v, (-2.2f + k * 1.2f) * wide, v - 1.1f, (-2.2f + k * 1.2f) * wide, 0.01f, PAL_PAINT(PAINT_SKY, 2));      /* it ran */
         }
     }
+    const float c = cosf(a) * s;
     if (ground > 0) for (int k = 0; k < 2; k++) {
         float u = fmodf(fmaxf(t, 0) * 0.92f + k * 0.55f, 1.0f), px = x + (k ? 3.3f : -3.6f) * c, py = y + 1.1f * s;
         if (u < 0.42f) wd_blob(px, py + 0.35f * s * u / 0.42f, 0.42f * s, 0.62f * s * (0.5f + u), 0, run, 0);             /* it gathers */
         else if (u < 0.72f) { float v = (u - 0.42f) / 0.30f; wd_blob(px, py + (ground - 1.1f * s) * v * v, 0.42f * s, 0.75f * s, 0, run, 0); }
         else { float v = (u - 0.72f) / 0.28f; if (v < 0.75f) for (int q = -1; q <= 1; q += 2) wd_blob(px + q * (0.5f + 1.7f * v) * s, y + ground - 1.1f * v * (1 - v) * 4 * s, 0.32f * s, 0.32f * s, 0, run, 0); }
     }
-#undef LP
-#undef UP
 }
+static inline void sp_page_one(float x, float y, float s, float a, float flop, float t, float ground) { sp_page(x, y, s, a, flop, t, ground, 0, 1); }
 #endif
