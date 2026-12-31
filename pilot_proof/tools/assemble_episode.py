@@ -18,7 +18,9 @@ from pathlib import Path
 
 FPS, W, H, SAMPLE_RATE = 30, 240, 160, 48000
 FRAME_BYTES = W * H * 3
-NAMES = ['pilot', 'title'] + [f'sc{i}' for i in range(14, 57)] + ['end']
+# In the finished script the breath leaves and the hug lands (SC52) before Bonejangles wakes up (SC51).
+ORDER = [*range(14, 51), 52, 51, *range(53, 57)]
+NAMES = ['pilot', 'title'] + [f'sc{i}' for i in ORDER] + ['end']
 ACTS = {'pilot': 'Cold open', 'title': 'Main title', 'sc14': 'Act One',
         'sc28': 'Break One', 'sc30': 'Act Two', 'sc38': 'Break Two',
         'sc40': 'Act Three', 'sc47': 'Break Three', 'sc49': 'Act Four',

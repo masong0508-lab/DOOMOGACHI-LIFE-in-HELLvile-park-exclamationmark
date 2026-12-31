@@ -43,6 +43,16 @@ typedef struct Bones {     /* Bonejangles: skeleton bandleader who plays his own
     float reach_x[2], reach_y[2], reach_a[2];   /* world; reach_a = where the finger points, radians on the screen */
     float reach_b[2];      /* which way that elbow bends: -1 = the other way */
     int   aura_body;       /* the possession glow follows the leaning body instead of standing where he stood */
+    /* ---- added 2026-12-31 (SC52, SC51): opt-in, all zero = as before ---- */
+    float slack, slack_a;  /* 0..1 the arms hang from the shoulders, empty; how far they swing, radians     */
+    float sit;             /* 0..1 he sits (hip_dy says how deep): the knees stand apart in front of him     */
+    float eyes_out;        /* 0 as before .. 1 no light in the sockets: nobody is at home                    */
+    uint8_t eye_c;         /* the colour of that light (0 = as before)                                       */
+    float eye_r;           /* its size (0 = as before)                                                       */
+    float hold[2];         /* 0..1 that hand is told where to be: its wrist at hold_x, hold_y (world)        */
+    float hold_x[2], hold_y[2], hold_a[2];      /* hold_a = where the mallet (or the fingers) point, radians */
+    uint8_t hold_n[2];     /* 1 = his mallet is in it, 0 = the hand is empty                                 */
+    float hold_b[2];       /* which way that elbow bends: -1 = inward                                        */
 } Bones;
 void bones_default(Bones *b, float x, float y, float s, float t);
 void bones_draw(const Bones *b);

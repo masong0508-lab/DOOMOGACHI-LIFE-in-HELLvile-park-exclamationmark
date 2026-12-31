@@ -16,13 +16,14 @@ static inline float fz_bump(float t, float a, float len) { return t <= a || t >=
 #define FZ_X 7.0f
 #define FZ_Y (-23.6f)
 /* h = half its height (gold 2.3, tall 4.2, the bead .62), w = its width, lean in radians. In a wide shot the bead keeps a size that can be seen */
-static inline void fz_flame(float h, float w, float lean, int blue) {
-    float cx = FZ_X + sinf(lean) * h * 0.55f, cy = FZ_Y - cosf(lean) * h * 0.55f + (blue ? 0.1f : 0);
-    wd_line(FZ_X, FZ_Y + 0.6f, FZ_X + 0.05f, FZ_Y - 0.4f, 0.34f, INK);
-    if (blue) { float m = wd_z < 3.4f ? 1.75f / wd_z : 0, rx = fmaxf(w * 0.95f, m), ry = fmaxf(h * 1.05f, m * 1.25f); if (m > 0) nf_halo(cx, cy - ry * 0.3f, rx * 1.2f, rx * 4.6f, PAL_PAINT(PAINT_COBALT, 0), 0.8f); wd_blob_ol(cx, FZ_Y - ry * 0.55f, rx, ry, lean, PAL_PAINT(PAINT_COBALT, 1), PAL_PAINT(PAINT_NAVY, 1), 0); wd_blob(cx, FZ_Y - ry * 0.40f, rx * 0.6f, ry * 0.55f, lean, PAL_PAINT(PAINT_SKY, 2), 0); return; }
-    float tx = FZ_X + sinf(lean) * h * 1.65f, ty = FZ_Y - cosf(lean) * h * 1.65f; wd_blob_ol(cx, cy, w, h * 0.72f, lean, PAL_PAINT(PAINT_HONEY, 1), PAL_PAINT(PAINT_TANGERINE, 0), 0); wd_tri(cx - w * 0.78f * cosf(lean), cy - w * 0.78f * sinf(lean) - h * 0.2f, cx + w * 0.78f * cosf(lean), cy + w * 0.78f * sinf(lean) - h * 0.2f, tx, ty, PAL_PAINT(PAINT_HONEY, 1));
+static inline void fz_flame_at(float X0, float Y0, float h, float w, float lean, int blue) {
+    float cx = X0 + sinf(lean) * h * 0.55f, cy = Y0 - cosf(lean) * h * 0.55f + (blue ? 0.1f : 0);
+    wd_line(X0, Y0 + 0.6f, X0 + 0.05f, Y0 - 0.4f, 0.34f, INK);
+    if (blue) { float m = wd_z < 3.4f ? 1.75f / wd_z : 0, rx = fmaxf(w * 0.95f, m), ry = fmaxf(h * 1.05f, m * 1.25f); if (m > 0) nf_halo(cx, cy - ry * 0.3f, rx * 1.2f, rx * 4.6f, PAL_PAINT(PAINT_COBALT, 0), 0.8f); wd_blob_ol(cx, Y0 - ry * 0.55f, rx, ry, lean, PAL_PAINT(PAINT_COBALT, 1), PAL_PAINT(PAINT_NAVY, 1), 0); wd_blob(cx, Y0 - ry * 0.40f, rx * 0.6f, ry * 0.55f, lean, PAL_PAINT(PAINT_SKY, 2), 0); return; }
+    float tx = X0 + sinf(lean) * h * 1.65f, ty = Y0 - cosf(lean) * h * 1.65f; wd_blob_ol(cx, cy, w, h * 0.72f, lean, PAL_PAINT(PAINT_HONEY, 1), PAL_PAINT(PAINT_TANGERINE, 0), 0); wd_tri(cx - w * 0.78f * cosf(lean), cy - w * 0.78f * sinf(lean) - h * 0.2f, cx + w * 0.78f * cosf(lean), cy + w * 0.78f * sinf(lean) - h * 0.2f, tx, ty, PAL_PAINT(PAINT_HONEY, 1));
     wd_blob(cx, cy + h * 0.10f, w * 0.62f, h * 0.52f, lean, PAL_PAINT(PAINT_LEMON, 1), 0); wd_blob(cx, cy + h * 0.24f, w * 0.34f, h * 0.28f, lean, PAL_WHITE, 0);
 }
+static inline void fz_flame(float h, float w, float lean, int blue) { fz_flame_at(FZ_X, FZ_Y, h, w, lean, blue); }
 /* what the flame gives the stage behind them; drawn before the players */
 static inline void fz_glow(float h, int blue) {
     float k = h / 2.3f; if (blue) { nf_halo(FZ_X, FZ_Y, 2.5f, 12, PAL_PAINT(PAINT_NAVY, 1), 0.55f); return; }

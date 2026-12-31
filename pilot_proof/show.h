@@ -14,6 +14,7 @@ void line_at(const char *id, double t);
  * assemble_scene.sh from the chained take). Without it: a babble flap for
  * `fallback` frames. */
 float lip(const char *id, int fr, int fallback);
+int lip_ready(const char *id);   /* 1 = there is a take's envelope for this line (then lip() is the voice, pauses and all) */
 
 /* Speech bubble in screen space: text typed on (`chars`), tail pointing at
  * the speaker's mouth (sx, sy). Keeps the speaker visible, unlike the box. */

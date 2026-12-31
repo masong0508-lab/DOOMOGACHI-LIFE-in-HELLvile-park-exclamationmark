@@ -3,7 +3,8 @@
 #ifndef CLERGY_ACTING_H
 #define CLERGY_ACTING_H
 #include "panic_acting.h"
-static inline void ca_stage(float t) {pa_reset();fog_night(t);tk_post_darken(2);}
+/* from the gust in SC32 on, the south half of the bandstand stands open */
+static inline void ca_stage(float t) {pa_reset();set_south_open=1;fog_night(t);set_south_open=0;tk_post_darken(2);}
 static inline void ca_pose(Pose *p,float x,float y,float yaw,float gaze,float gy){
     pose_rest(p,x,y);p->plant=1;p->turn=yaw*.78f;
     act_focus(p,yaw,gaze,gy,1);p->armL=.34f;p->armR=.43f;

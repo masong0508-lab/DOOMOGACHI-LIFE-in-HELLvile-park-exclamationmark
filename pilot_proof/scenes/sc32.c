@@ -6,6 +6,7 @@
  * FIREWORKS! / NOT NOW, PIP. / After you! ... and Sunny, the still point.
  * Standards: the truth insert has no child in it; Pip's shot has no gore. */
 #include "panic_acting.h"
+#include "giggle_night.h"     /* [2026-12-31] the tagged lantern, and Pip with the crayon behind one ear */
 
 #define SHOTS(X) \
     X(a_fwoomp,  5.0) \
@@ -31,6 +32,10 @@
 #define T_PLIP   13.4f
 #define T_WEATHER 17.4f
 #define T_GUST   19.0f
+#define T_CL1    19.27f    /* the boards go in three clatters */
+#define T_CL2    19.63f
+#define T_CL3    19.97f
+#define T_SNAP   21.17f    /* and at the other end of the stage a string breaks */
 #define T_FIRE   23.5f
 #define T_NOTNOW 25.6f
 #define T_AFTER  27.0f
@@ -41,10 +46,23 @@ static void night(float ta) {
     tk_vgrad(0, 0, TW, TH, cols, 3);
     for (int i = 0; i < 20; i++) { uint32_t h = tk_hash(i * 19u + 2u); tk_px(h % TW, (h >> 9) % 60, PAL_PAINT(PAINT_SKY, 2)); }
 }
+static float u01(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+static float bump32(float v) { return v <= 0 || v >= 1 ? 0 : sinf(3.14159265f * v); }
 static void fairground(float ta){pa_fair(ta,-26);for(int k=0;k<4;k++)pa_hay(-150+k*90,-24);}
-static void bandstand_bg(float ta,int boards_off){
-    pa_reset();fog_night(ta);tk_post_darken(2);
-    if(boards_off){wd_rect(4,-73,66,63,PAL_PAINT(PAINT_NAVY,0),0);wd_rect(20,-30,34,20,PAL_PAINT(PAINT_CARAMEL,1),INK);wd_text(23,-27,"MINGLE",.8f,PAL_PAINT(PAINT_CHOCOLATE,1),0);wd_text(22,-21,"DO NOT OPEN",.45f,PAL_PAINT(PAINT_CHOCOLATE,1),0);wd_tri(36,-17,38,-17,37,-13,INK);}
+static float off32(int k) { static const uint8_t G[8] = { 0, 1, 0, 2, 1, 0, 2, 1 }; return (G[k] == 0 ? T_CL1 : G[k] == 1 ? T_CL2 : T_CL3) + 0.034f * (k % 3); }
+/* one board: (x, y) = its middle, 66 x 7.2 at s = 1 */
+static void board32(float x, float y, float s, float a, uint8_t c, uint8_t ol) {
+    const float cs = cosf(a) * s, sn = sinf(a) * s;
+#define BD(u, v) x + (u) * cs - (v) * sn, y + (u) * sn + (v) * cs
+    wd_quad(BD(-33, -3.6f), BD(33, -3.6f), BD(33, 3.6f), BD(-33, 3.6f), c, ol); for (int q = -1; q <= 1; q += 2) wd_blob(BD(q * 29, 0), 0.7f * s, 0.7f * s, 0, PAL_GRAY, 0);
+#undef BD
+}
+/* the stage in the dark. Before the gust its south half is boarded up; from the first clatter on the set stands open, and the
+ * boards that still hold are drawn over the hole before the light goes down, so they are the same boards as in the shots before */
+static void bandstand_bg(float ta) {
+    pa_reset(); set_south_open = ta >= T_CL1; fog_night(ta); set_south_open = 0;
+    if (ta >= T_CL1) for (int k = 0; k < 8; k++) if (ta < off32(k)) board32(37 + 0.4f * sinf(ta * 71 + k), -69.4f + k * 8 + 0.5f * sinf(ta * 83 + k * 2), 1, 0.012f * sinf(ta * 77 + k * 3), PAL_RAMP(RAMP_WOOD, k & 1 ? 4 : 5), PAL_RAMP(RAMP_WOOD, 2));
+    tk_post_darken(2);
 }
 
 static void possessed(float ta){pa_bones(ta,.32f*sinf(ta*.4f),.8f,1-seg(ta,0,.4f));}
@@ -83,7 +101,7 @@ static void panic(float ta,float x0,float x1,float turn){
 
 SHOT(a_fwoomp, {
     wd_cam(8,-17,1.45f);
-    bandstand_bg(ta, 0);
+    bandstand_bg(ta);
     possessed(ta);
     mayor_table(ta);
     panic(ta, -90, 110, 0);
@@ -94,7 +112,7 @@ SHOT(a_fwoomp, {
 })
 SHOT(b_demons, {
     wd_cam(-12,-12,1.34f);
-    bandstand_bg(ta, 0);
+    bandstand_bg(ta);
     possessed(ta);
     mayor_table(ta);
     demons(ta, 5.3f, 14, -40, -31);
@@ -163,36 +181,73 @@ SHOT(d_house, {
     if (ta >= 16.4f && ta < 17.1f) tk_text_outline(150, 20, "fwip-fwip", PAL_WHITE, PAL_PAINT(PAINT_GRAPE, 0), 1);
     say_world("Is this the weather?!", ta, T_WEATHER, 1.0f, 30, -10, 1);
 })
-SHOT(e_gust, {
-    if(ta<21.3f)wd_cam(31,-36,1.7f);else wd_cam(-42,-78,1.65f);
-    float g = seg(ta, T_GUST, T_GUST + 0.8f);
-    bandstand_bg(ta, g >= 1);
-    possessed(ta);
-    if (g < 1) for (int k = 0; k < 3; k++) {   /* the boards cartwheel off into the dark */
-        float u = seg(ta, T_GUST + k * 0.2f, T_GUST + 0.8f + k * 0.2f);
-        if (u > 0 && u < 1) { float x = 36 + u * 120, y = -50 + k * 15 - u * 40; float a = u * 9; wd_quad(x + cosf(a) * -30, y + sinf(a) * -3, x + cosf(a) * 30, y + sinf(a) * 3, x + cosf(a) * 30 - sinf(a) * 3, y + sinf(a) * 3 + cosf(a) * 3, x - cosf(a) * 30 - sinf(a) * 3, y - sinf(a) * 3 + cosf(a) * 3, PAL_PAINT(PAINT_CARAMEL, 1), INK); }
+/* a long rag of fog: dithered, thick in the middle */
+static void rag(float x, float y, float rx, float ry, uint8_t c, float full) {
+    static const uint8_t Q[4][4] = { { 0, 8, 2, 10 }, { 12, 4, 14, 6 }, { 3, 11, 1, 9 }, { 15, 7, 13, 5 } }; int x0 = (int)wd_sx(x - rx), x1 = (int)wd_sx(x + rx), y0 = (int)wd_sy(y - ry), y1 = (int)wd_sy(y + ry);
+    for (int j = y0 < 0 ? 0 : y0; j <= y1 && j < TH; j++) for (int i = x0 < 0 ? 0 : x0; i <= x1 && i < TW; i++) { float u = (wd_cx + (i - TW * 0.5f) / wd_z - x) / rx, v = (wd_cy + (j - TH * 0.5f) / wd_z - y) / ry, d = 1 - u * u - v * v; if (d > 0 && (Q[j & 3][i & 3] + 0.5f) / 16 < full * d * 1.5f) tk_fb[j][i] = c; }
+}
+static float wind32(float t) { return k_ease(t, T_GUST + 0.02f, T_GUST + 0.22f) * (1 - 0.86f * k_ease(t, 20.1f, 21.0f)); }
+static void gust32(float t) {
+    float w = wind32(t); if (w <= 0) return;
+    for (int k = 0; k < 13; k++) { uint32_t h = tk_hash(k * 37u + 5u); float sp = 230 + (float)(h % 120), x = -130 + fmodf((t - T_GUST) * sp + (float)((h >> 7) % 250), 250), y = -96 + (float)((h >> 15) % 92); if ((t - T_GUST) * sp < x + 130 - 20) continue; rag(x, y + 1.5f * sinf(x * 0.05f + k), 15 + (float)(h % 9), 2.4f + (float)((h >> 5) % 30) * 0.1f, k % 3 ? PAL_PAINT(PAINT_GRAPE, 1) : PAL_PAINT(PAINT_LAVENDER, 0), 0.75f * w); }
+    for (int k = 0; k < 9; k++) { uint32_t h = tk_hash(k * 91u + 17u); float x = -110 + fmodf((t - T_GUST) * 330 + (float)(h % 230), 230), y = -98 + (float)((h >> 9) % 96); if ((t - T_GUST) * 330 < x + 90) continue; if (w > 0.3f || k % 3 == 0) wd_line(x, y, x + 12, y - 1.2f, 0.25f, PAL_PAINT(PAINT_LAVENDER, 1)); }
+}
+/* the string at the fair's end, and the lantern on it */
+#define SX0 -108.0f
+#define SY0 -59.0f
+#define SX1 -73.0f
+#define SY1 -68.0f
+static float string32(float x, float t) { float u = (x - SX0) / (SX1 - SX0), w = wind32(t); return lerp(SY0, SY1, u) + 4 * u * (1 - u) * (2.4f - 3.0f * w + 0.8f * w * sinf(t * 23)); }
+static void lost32(float t) {
+    const uint8_t c = PAL_PAINT(PAINT_CARAMEL, 0); const float X = -87.5f; float w = wind32(t), x = X, y = string32(X, t), sw = 0.10f * sinf(t * 2.1f) - w * (0.55f + 0.22f * sinf(t * 17));
+    if (t < T_SNAP) for (int i = 0; i < 12; i++) { float a = lerp(SX0, SX1, i / 12.0f), b = lerp(SX0, SX1, (i + 1) / 12.0f); wd_line(a, string32(a, t), b, string32(b, t), 0.42f, c); }
+    else {
+        float a = t - T_SNAP, u = u01(a / (23.0f - T_SNAP)), sp = expf(-a * 3.2f) * sinf(a * 17); float px = SX1, py = SY1, q = 1.45f - 0.95f * expf(-a * 9) + 0.55f * sp;      /* what is left of it drops against the post; the other end is gone */
+        for (int i = 1; i <= 7; i++) { float g = q + 0.12f * i * sp, nx = px - cosf(g) * 2.3f, ny = py + sinf(g) * 2.3f; wd_line(px, py, nx, ny, 0.42f, c); px = nx; py = ny; }
+        if (a < 0.2f) { float v = a / 0.2f; wd_line(-90 - 20 * v, -60 - 8 * v, -101 - 24 * v, -58 - 3 * v, 0.42f, c); }
+        x = X + 58 * powf(u, 1.55f) + 1.8f * sinf(a * 2.1f); y = string32(X, T_SNAP) + 1.6f * bump32(a / 0.30f) - 29 * u * u * (3 - 2 * u); sw = -0.10f + 0.5f * sp + 0.12f * sinf(a * 2.6f);
     }
-    if (ta >= T_GUST && ta < T_GUST + 1.2f) tk_text_outline(120, 14, "CLATTER", PAL_WHITE, PAL_PAINT(PAINT_CHOCOLATE, 1), 2);
-    for (int k = 0; k < 8; k++) { float x = fmodf(ta * 120 + k * 40, 240) - 20; tk_line((int)x, 30 + k * 12, (int)x + 18, 28 + k * 12, PAL_PAINT(PAINT_SILVER, 2)); }   /* fog gust */
-    /* the LOST PROPERTY lantern lifts free, Sunny's "1" hanging from it */
-    float lu = seg(ta, T_GUST + 0.6f, 23.0f);
-    float lx = lerp(-60, -40, lu), ly = lerp(-62, -100, lu);
-    wd_blob_ol(lx, ly, 3, 3.6f, 0, PAL_PAINT(PAINT_BONE, 2), PAL_PAINT(PAINT_CARAMEL, 0), 0);
-    wd_line(lx,ly+3.3f,lx+1,ly+5,.35f,PAL_GRAY_L);wd_rect(lx-2,ly+5,6,7,PAL_UI_CREAM,INK);wd_text(lx-.9f,ly+6,"1",.6f,PAL_PAINT(PAINT_NAVY,1),0);
+    nf_lost(t, x, y, 0.82f, sw, 1, 1, 0);
+}
+SHOT(e_gust, {
+    wd_cam(-13, -46, 1.42f); float jolt = 0; for (int q = 0; q < 3; q++) { float a = ta - (q == 0 ? T_CL1 : q == 1 ? T_CL2 : T_CL3); if (a >= 0 && a < 0.12f) jolt = 1 - a / 0.12f; }
+    bandstand_bg(ta); possessed(ta); if (ta >= T_CL3 + 0.07f) set_crate(37, -10, 1, 1);
+    for (int k = 0; k < 8; k++) {                                   /* each one tears loose at one end first, then it cartwheels away over the Wall's side */
+        float a = ta - off32(k); if (a < 0 || a > 1) continue; float dir = k & 1 ? -1 : 1, open = u01(a / 0.12f), u = a < 0.12f ? 0 : (a - 0.12f) / 0.8f; if (u > 1) continue;
+        board32(37 + 190 * u * (0.45f + 0.55f * u) + 3 * open, -69.4f + k * 8 - (46 + 6 * (k % 3)) * u + 26 * u * u - 2 * open, 1 - 0.35f * u, dir * (0.16f * open + 8.5f * u), PAL_RAMP(RAMP_WOOD, k & 1 ? 2 : 3), INK);
+    }
+    for (int q = -1; q <= 1; q += 2) { float a = ta - T_CL1, u = a / 0.8f; if (a >= 0 && u < 1) board32(37 + 185 * u * (0.5f + 0.5f * u), -42 - 52 * u + 20 * u * u + q * 3, 1.12f - 0.4f * u, q * (0.77f + 7.0f * u), PAL_RAMP(RAMP_WOOD, 2), INK); }      /* and the two that were nailed across */
+    gust32(ta); lost32(ta);
+    { static const int WX[3] = { 164, 112, 178 }, WY[3] = { 26, 54, 80 }; for (int q = 0; q < 3; q++) { float a = ta - (q == 0 ? T_CL1 : q == 1 ? T_CL2 : T_CL3); if (a >= 0 && a < 0.62f) tk_text_outline(WX[q] + (int)(a * 26), WY[q] - (int)(a * 9), "CLATTER", PAL_WHITE, PAL_PAINT(PAINT_CHOCOLATE, 0), 1); } }
+    if (ta >= T_SNAP && ta < T_SNAP + 0.55f) tk_text_outline(36, 60 - (int)((ta - T_SNAP) * 14), "twang", PAL_WHITE, PAL_PAINT(PAINT_CHOCOLATE, 0), 1);
+    if (jolt > 0) tk_post_shake((int)lroundf(-2 * jolt), (int)lroundf(1.4f * jolt));
 })
+/* Pip's own clean-air cut: no teacups, no demons, no fog. First two ears behind a bale. Then all of Pip, and Mr. Flops held up
+ * so that he can see too */
+static float G32;
+static void pop32(float f, Pose *p, void *ctx) {
+    (void)ctx; float t = fmaxf(f / 30, G32), up = k_back(t, 23.13f, 23.37f, 1.5f), dn = bump32((t - 23.05f) / 0.12f), cry = k_ease(t, T_FIRE - 0.10f, T_FIRE + 0.06f), hop = bump32((t - T_FIRE + 0.02f) / 0.26f) + 0.55f * bump32((t - 24.20f) / 0.22f) + 0.55f * bump32((t - 24.48f) / 0.22f);
+    pose_rest(p, 0, lerp(15.0f, 2.0f, up) + 1.6f * dn); p->plant = 1; p->lift = 1.7f * hop; p->sq = 1 + 0.05f * hop - 0.05f * bump32((t - T_FIRE - 0.24f) / 0.2f); act_focus(p, 0.20f, 0.5f, -0.75f * up, 1); act_idle(p, f, 11, 0.4f); p->blink = 0;
+    p->ears = 1; p->kneel = 0.5f * (1 - up); p->armL = lerp(0.5f, 2.35f + 0.35f * cry, up); p->elbL = -0.25f; p->pawL = PW_HOLD; p->armR = lerp(0.5f, 1.2f + 1.35f * cry, up); p->elbR = -0.35f + 0.25f * cry; p->pawR = cry > 0.4f ? PW_SPREAD : PW_FIST; p->shrugL = p->shrugR = 0.4f * cry;
+    p->browL = p->browR = 0.5f * up; p->eyes = up > 0.5f ? EY_SPARKLE : EY_DOT; p->blush = 0.7f; float o = fa_beat(t, T_FIRE - 0.05f, T_FIRE + 0.08f, 24.15f, 24.32f); if (o > 0.05f) act_say(p, SAY_WIDE, o); else { p->mshape = t < T_FIRE ? MO_O : MO_OPEN; p->mouth = t < T_FIRE ? 0.35f : 0.7f; }
+    p->head_tilt = -0.05f * cry; p->head_pitch = -0.28f * cry;
+}
+static void bale32(float x, float y) {                              /* a good solid one, the size of two */
+    wd_rect(x - 15, y - 11.5f, 30, 11.5f, PAL_PAINT(PAINT_HONEY, 1), INK); wd_rect(x - 14.6f, y - 11.1f, 29.2f, 1.9f, PAL_PAINT(PAINT_HONEY, 2), 0); wd_rect(x - 14.6f, y - 2.4f, 29.2f, 2.0f, PAL_PAINT(PAINT_CARAMEL, 1), 0);
+    for (int i = 0; i < 30; i++) { uint32_t h = tk_hash(i * 29u + 3u); float a = x - 13.6f + (float)(h % 260) * 0.1f, b = y - 9.0f + (float)((h >> 9) % 64) * 0.1f; wd_line(a, b, a + 1.6f, b + ((h >> 4) & 1 ? 0.5f : -0.5f), 0.3f, PAL_PAINT(i % 3 ? PAINT_CARAMEL : PAINT_LEMON, i % 3 ? 1 : 2)); }
+    for (int q = -1; q <= 1; q += 2) { wd_rect(x + q * 7.0f - 0.55f, y - 11.5f, 1.1f, 11.5f, PAL_PAINT(PAINT_CHOCOLATE, 1), 0); }
+    for (int i = 0; i < 7; i++) { float a = x - 14 + i * 4.6f; wd_line(a, y - 11.5f, a + (i & 1 ? 1.1f : -0.9f), y - 13.0f - (float)(i % 3) * 0.4f, 0.35f, PAL_PAINT(PAINT_HONEY, i & 1 ? 2 : 1)); }
+}
 SHOT(f_pip, {
-    night(ta); wd_cam(0,-11,3.0f); fairground(ta);
-    /* Child's separate clean-air cut. Pip rises from behind the bale;
-     * one paw points while the other keeps Mr. Flops supported. */
-    pa_reset();float up=seg(ta,23,23.32f),call=fa_beat(ta,T_FIRE-.18f,T_FIRE+.11f,24.48f,24.86f);
-    Skin k=sk_pip();k.s=.80f;Pose p;pose_rest(&p,0,2);p.plant=1;p.kneel=1-up;p.turn=.4f;
-    act_focus(&p,.36f+.45f*call,.85f,-.75f,1);p.ears=.84f+.2f*up;p.armR=.42f+2.25f*call;p.elbR=-.35f;p.pawR=PW_POINT;p.armL=.8f;p.elbL=-.6f;p.pawL=PW_HOLD;rig_contact(&p,0,-3,-6,1,1);p.browL=.38f*call;p.mshape=MO_O;p.mouth=.75f*call;p.head_tilt=-.09f*call;
-    rig_draw(&k,&p,NULL,ta*30);pa_hay(0,7);fa_caption("FIREWORKS!",ta,T_FIRE,1.35f);
+    G32 = ta - f / 30.0f; pa_reset(); rig_lod = -1; wd_cam(0, -35, 2.3f); fairground(ta); wd_cam(0, -9.5f, 3.6f); rig_shadow = 0; wd_blob(1, 7, 19, 2.6f, 0, PAL_RAMP(RAMP_WOOD, 1), 0);
+    gn_pip(pop32, ta); gn_flops(ta, T_FIRE, k_ease(ta, T_FIRE, T_FIRE + 0.12f)); sp_only(0, 0, TW, (int)wd_sy(6)); rig_shadow = PAL_PAINT(PAINT_NAVY, 0); bale32(0, 7); fa_caption("FIREWORKS!", ta, T_FIRE, 1.35f);
 })
 SHOT(g_notnow, {
     float cu = seg(ta, 28.4f, 30.0f);
     wd_cam(lerp(-15,0,cu),lerp(7,8,cu),lerp(1.6f,2.55f,cu));
     night(ta); fairground(ta);
+    /* the LOST PROPERTY lantern drifts off over their heads, toward the Wall; nobody notices */
+    { float u=(ta-25.1f)/3.9f;nf_lost(ta,lerp(-88,84,u),-36.5f-3*u+1.4f*sinf(ta*1.7f),.62f,-.10f+.08f*sinf(ta*2.3f),1,1,0); }
     float stop=fa_beat(ta,25.3f,25.53f,26.35f,26.6f);
     panic(ta, -110, 110, stop);
     /* two citizens at a gap between two hay bales: bow, bow */
@@ -202,8 +257,6 @@ SHOT(g_notnow, {
         p.lean=.18f*dir*bow;p.kneel=.25f*bow;p.armL=j?.45f:1.7f*bow;p.armR=j?1.7f*bow:.45f;p.elbL=-.45f;p.elbR=-.45f;p.pawL=p.pawR=PW_PALM;p.mshape=MO_SAY;p.mouth=.48f*bow;rig_draw(&k,&p,NULL,ta*30);
     }
     fog_sunny(ta,0,30,.8f,.7f*seg(ta,28.4f,30));
-    /* the LOST PROPERTY lantern drifts off toward the Wall; nobody notices */
-    wd_blob_ol(lerp(40, 90, seg(ta, 25, 30)), lerp(-60, -80, seg(ta, 25, 30)), 2.4f, 3, 0, PAL_PAINT(PAINT_BONE, 2), PAL_PAINT(PAINT_CARAMEL, 0), 0);
     if (ta >= T_NOTNOW && ta < T_NOTNOW + 1.1f) tk_caption(20, "NOT NOW, PIP.", PAL_WHITE, PAL_PAINT(PAINT_NAVY, 1), 2);
     say_world("After you!", ta, T_AFTER, 0.7f, -48, 18, -1);
     say_world("No, after YOU!", ta, T_YOU, 0.8f, -32, 18, 1);
@@ -243,7 +296,8 @@ void tk_music(void) {
     for (int k = 0; k < 3; k++) tk_note(16.4 + k * 0.15, 0.04, 80, TKV_NOISE, 0.12f);   /* fwip */
     walla(T_WEATHER, 1.0f, 0.09f);
     tk_slide(T_GUST, 1.0, 50, 70, TKV_NOISE, 0.3f);
-    for (int k = 0; k < 3; k++) tk_note(T_GUST + k * 0.22, 0.08, 45, TKV_NOISE, 0.3f);  /* clatter */
+    { static const float C[3] = { T_CL1, T_CL2, T_CL3 }; for (int k = 0; k < 3; k++) { tk_note(C[k], 0.08, 45, TKV_NOISE, 0.3f); for (int q = 0; q < 4; q++) tk_note(C[k] + 0.05 + q * 0.055, 0.035, 55 + (q * 7 + k * 5) % 11, TKV_TRI, 0.24f - 0.04f * q); } }      /* clatter, clatter, clatter */
+    tk_slide(T_SNAP, 0.09, 58, 86, TKV_SAW, 0.16f); tk_slide(T_SNAP + 0.09, 0.30, 81, 77, TKV_TRI, 0.20f); tk_slide(T_SNAP + 0.10, 1.3, 58, 74, TKV_NOISE, 0.07f);      /* the string, and something going up */
     babble(T_FIRE, 0.8f, 79, 0.25f);                                  /* FIREWORKS! (Pip) */
     for (int v = 0; v < 6; v++) babble(T_NOTNOW + v * 0.01, 1.0f, 55 + v * 3, 0.07f);   /* NOT NOW, PIP (unison) */
     babble(T_AFTER, 0.7f, 64, 0.16f); babble(T_YOU, 0.8f, 68, 0.16f);

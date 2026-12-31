@@ -173,6 +173,7 @@ void bones_draw(const Bones *b) {
         float dx = ax - hx, dy = ay - hy, d = sqrtf(dx * dx + dy * dy), Lh = 6.52f * s;
         float kx = (hx + ax) * 0.5f, ky = (hy + ay) * 0.5f;
         if (d < 2 * Lh && d > 0.01f) { float bend = sqrtf(Lh * Lh - d * d * 0.25f); kx += dy / d * bend * dir; ky -= dx / d * bend * dir; }
+        if (b->sit > 0) { kx = bmix(kx, x + k * 5.2f * s, b->sit); ky = bmix(ky, hy + 0.4f * s, b->sit); }      /* sitting: the thighs come toward us */
         wd_tube(hx, hy, kx, ky, 1.1f * s, 1.05f * s, INK, boned, bone, PAL_WHITE);
         wd_tube(kx, ky, ax, ay, 1.05f * s, 1.0f * s, INK, boned, bone, PAL_WHITE);
         wd_blob_ol(kx, ky, 1.25f * s, 1.25f * s, 0, bone, INK, WB_OUT);
@@ -224,10 +225,13 @@ void bones_draw(const Bones *b) {
     for (int k = -1; k <= 1; k += 2) sk_blob(k * 2.4f * s + b->look * 1.3f * s, hy + 0.5f * s, 1.7f * s, 1.9f * s, ka, INK, wd_ol(INK), 0);
     if (dt > 0) for (int k = -1; k <= 1; k += 2)        /* close-up: the sockets have depth */
         sk_blob(k * 2.4f * s + b->look * 1.3f * s + 0.25f * s, hy + 0.9f * s, 1.1f * s * dt, 1.2f * s * dt, ka, b->possess > 0.2f ? PAL_PAINT(PAINT_GRAPE, 0) : PAL_PAINT(PAINT_NAVY, 0), PAL_PAINT(PAINT_NAVY, 0), 0);
-    for (int k = -1; k <= 1; k += 2) sk_blob(k * 2.4f * s + 0.4f * s + b->look * 1.3f * s, hy, (0.5f + b->possess * 0.5f) * s, (0.5f + b->possess * 0.5f) * s, 0, b->possess > 0.2f ? PAL_PAINT(PAINT_GRAPE, 2) : PAL_WHITE, wd_ol(b->possess > 0.2f ? PAL_PAINT(PAINT_GRAPE, 2) : PAL_WHITE), 0);
+    if (b->eyes_out < 1) for (int k = -1; k <= 1; k += 2) {
+        uint8_t ec = b->eye_c ? b->eye_c : b->possess > 0.2f ? PAL_PAINT(PAINT_GRAPE, 2) : PAL_WHITE; float er = (b->eye_r > 0 ? b->eye_r : 0.5f + b->possess * 0.5f) * s * (1 - b->eyes_out);
+        sk_blob(k * 2.4f * s + 0.4f * s + b->look * 1.3f * s, hy, er, er, 0, ec, wd_ol(ec), 0);
+    }
     if (dt > 0) {
         for (int k = -1; k <= 1; k += 2) {              /* close-up: a second glint, cheekbones */
-            sk_blob(k * 2.4f * s - 0.35f * s + b->look * 1.3f * s, hy + 0.9f * s, 0.24f * s * dt, 0.24f * s * dt, 0, PAL_WHITE, PAL_WHITE, 0);
+            if (b->eyes_out <= 0 && b->eye_r <= 0) sk_blob(k * 2.4f * s - 0.35f * s + b->look * 1.3f * s, hy + 0.9f * s, 0.24f * s * dt, 0.24f * s * dt, 0, PAL_WHITE, PAL_WHITE, 0);
             if (dt > 0.5f) sk_line(k * 4.6f * s, hy + 2.0f * s, k * 3.2f * s, hy + 3.3f * s, 0.3f * s * dt, boned);
         }
         float X[3], Y[3];                               /* close-up: the nose */
@@ -271,6 +275,35 @@ void bones_draw(const Bones *b) {
         }
         mx += b->mal_dx * s; my += b->mal_dy * s;
         float SX = BX(shx, shy), SY = BY(shx, shy), EX = BX(ex, ey), EY = BY(ex, ey), HX = BX(hx, hy2), HY = BY(hx, hy2), MX = BX(mx, my), MY = BY(mx, my);
+        if (b->slack > 0) {             /* nobody holds them up: both bones hang from the shoulder, and on the floor they lie */
+            float u = bclamp(b->slack, 0, 1), L = 8.1f * s, fl = y - 0.9f * s, a1 = b->slack_a, a2 = b->slack_a * 1.7f + k * 0.10f, e1x = SX + sinf(a1) * L, e1y = SY + cosf(a1) * L;
+            if (e1y > fl) { float v = fl - SY; if (v < 0) v = 0; if (v > L) v = L; e1x = SX + k * sqrtf(L * L - v * v); e1y = SY + v; }
+            float h1x = e1x + sinf(a2) * L, h1y = e1y + cosf(a2) * L; if (h1y > fl) { float v = fl - e1y; if (v < 0) v = 0; if (v > L) v = L; h1x = e1x + k * sqrtf(L * L - v * v); h1y = e1y + v; }
+            HX = bmix(HX, h1x, u); HY = bmix(HY, h1y, u); EX = bmix(EX, e1x, u); EY = bmix(EY, e1y, u);
+            { float dx = EX - SX, dy = EY - SY, d = sqrtf(dx * dx + dy * dy); if (d > 0.01f) { float qx = SX + dx / d * L, qy = SY + dy / d * L; EX = bmix(EX, qx, u); EY = bmix(EY, qy, u); } }
+            wd_tube(SX, SY, EX, EY, 0.9f * s, 0.8f * s, INK, boned, bone, PAL_WHITE); wd_tube(EX, EY, HX, HY, 0.8f * s, 0.7f * s, INK, boned, bone, PAL_WHITE);
+            wd_blob_ol(SX, SY, 1.2f * s, 1.2f * s, 0, bone, INK, WB_OUT); wd_blob_ol(EX, EY, 1.05f * s, 1.05f * s, 0, bone, INK, WB_OUT);
+            float fa = atan2f(HY - EY, HX - EX); for (int q = -1; q <= 1; q++) wd_tube(HX, HY, HX + cosf(fa + q * 0.42f) * 2.9f * s, fminf(HY + sinf(fa + q * 0.42f) * 2.9f * s, y - 0.4f * s), 0.5f * s, 0.36f * s, INK, boned, bone, bone);
+            wd_blob_ol(HX, HY, 1.25f * s, 1.15f * s, 0, bone, INK, WB_OUT);
+            bones_hand_x[i] = HX; bones_hand_y[i] = HY; bones_mallet_x[i] = HX; bones_mallet_y[i] = HY; continue;
+        }
+        if (b->hold[i] > 0) {           /* this hand is told where to be; the arm is no longer than it is */
+            float u = bclamp(b->hold[i], 0, 1), L = 8.1f * s, ca = cosf(b->hold_a[i]), sa = sinf(b->hold_a[i]); HX = bmix(HX, b->hold_x[i], u); HY = bmix(HY, b->hold_y[i], u);
+            float ddx = HX - SX, ddy = HY - SY, dd = sqrtf(ddx * ddx + ddy * ddy); if (dd < 0.01f) dd = 0.01f; if (dd > 1.99f * L) { float q = 1.99f * L / dd; ddx *= q; ddy *= q; dd = 1.99f * L; HX = SX + ddx; HY = SY + ddy; }
+            float bd = sqrtf(L * L - dd * dd * 0.25f) / dd * (-ddy * k + 0.35f * ddx > 0 ? 1 : -1) * (b->hold_b[i] < 0 ? -1 : 1);      /* the elbow keeps out and down */
+            EX = bmix(EX, (SX + HX) * 0.5f - ddy * bd, u); EY = bmix(EY, (SY + HY) * 0.5f + ddx * bd, u); MX = bmix(MX, HX + ca * 6.6f * s, u); MY = bmix(MY, HY + sa * 6.6f * s, u);
+            wd_tube(SX, SY, EX, EY, 0.9f * s, 0.8f * s, INK, boned, bone, PAL_WHITE); wd_tube(EX, EY, HX, HY, 0.8f * s, 0.7f * s, INK, boned, bone, PAL_WHITE);
+            if (dt > 0) { wd_blob_ol(SX, SY, 1.2f * s * dt, 1.2f * s * dt, 0, bone, INK, WB_OUT); wd_blob_ol(EX, EY, 1.05f * s * dt, 1.05f * s * dt, 0, bone, INK, WB_OUT); }
+            if (b->hold_n[i]) {
+                wd_tube(HX, HY, MX, MY, 0.45f * s, 0.45f * s, INK, PAL_PAINT(PAINT_CARAMEL, 0), PAL_PAINT(PAINT_CARAMEL, 1), PAL_PAINT(PAINT_CARAMEL, 2)); wd_blob_ol(MX, MY, 1.7f * s, 1.7f * s, 0, PAL_PAINT(PAINT_CHERRY, 1), INK, WB_SHADE);
+                if (dt > 0) wd_blob_ol(MX - 0.5f * s, MY - 0.6f * s, 0.4f * s * dt, 0.4f * s * dt, 0, PAL_WHITE, PAL_WHITE, 0);
+                wd_blob_ol(HX, HY, 1.4f * s, 1.4f * s, 0, bone, INK, 0);
+            } else {
+                for (int q = -1; q <= 1; q++) wd_tube(HX, HY, HX + cosf(b->hold_a[i] + q * 0.40f) * 3.0f * s, HY + sinf(b->hold_a[i] + q * 0.40f) * 3.0f * s, 0.5f * s, 0.38f * s, INK, boned, bone, bone);
+                wd_blob_ol(HX, HY, 1.25f * s, 1.2f * s, 0, bone, INK, WB_OUT); MX = HX + ca * 3.0f * s; MY = HY + sa * 3.0f * s;
+            }
+            bones_hand_x[i] = HX; bones_hand_y[i] = HY; bones_mallet_x[i] = MX; bones_mallet_y[i] = MY; continue;
+        }
         if (b->reach[i] > 0) {          /* this hand points: the wrist comes from the fingertip, the elbow from both bones */
             float u = bclamp(b->reach[i], 0, 1), side = k * dir < 0 ? 1.0f : -1.0f, ca = cosf(b->reach_a[i]) * s, sa = sinf(b->reach_a[i]) * s, tx = b->reach_x[i], ty = b->reach_y[i], gx = tx - 10.4f * 0.62f * ca - 1.6f * 0.62f * side * sa, gy = ty - 10.4f * 0.62f * sa + 1.6f * 0.62f * side * ca;
             HX = bmix(HX, gx, u); HY = bmix(HY, gy, u);

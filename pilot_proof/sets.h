@@ -31,6 +31,8 @@ typedef struct Banner {
 
 void set_sky_dawn(float t, float sun_par);
 void set_bandstand(float t, const Banner *b, int crayon);
+extern int set_south_open;                          /* 1 = the south half of the bandstand is torn open (from SC32's gust on), 0 = boarded up */
+void set_crate(float x, float y, float s, int dark); /* the MINGLE crate: (x, y) = the middle of its foot, 34 x 20 at s = 1 */
 void set_banner(float t, const Banner *b, int crayon);
 void set_paw(float x, float y, float t);
 void set_wall(float t);

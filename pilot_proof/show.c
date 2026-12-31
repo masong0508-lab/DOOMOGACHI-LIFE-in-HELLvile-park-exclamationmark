@@ -50,6 +50,8 @@ float lip(const char *id, int fr, int fallback) {
     return 0.55f * fabsf(sinf(fr * 0.55f)) * (0.7f + 0.3f * sinf(fr * 0.17f));
 }
 
+int lip_ready(const char *id) { int i = env_load(id); return i >= 0 && envs[i].n > 0; }
+
 int bubble_side;   /* 0 auto, 1 right, -1 left, 2 below */
 void bubble(const char *text, int chars, int sx, int sy) {
     int len = (int)strlen(text), w = len * 6 + 12;

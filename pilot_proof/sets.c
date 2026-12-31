@@ -164,20 +164,55 @@ static void post(float x) {
     }
 }
 
+/* the crate that was under the boards: (x, y) = the middle of its foot, 34 wide and 20 high at s = 1. dark = how many
+ * shades down it is drawn (0 = in good light) */
+void set_crate(float x, float y, float s, int dark) {
+    const uint8_t ink = PAL_PAINT(PAINT_JET, 1), w = PAL_PAINT(PAINT_CARAMEL, dark ? 0 : 1), l = PAL_PAINT(PAINT_CARAMEL, dark ? 1 : 2), st = PAL_PAINT(PAINT_CHOCOLATE, dark ? 0 : 1);
+    float x0 = x - 17 * s, y0 = y - 20 * s;
+    wd_rect(x0, y0, 34 * s, 20 * s, w, ink);
+    for (int k = 1; k < 4; k++) wd_rect(x0 + 0.3f * s, y0 + k * 5 * s, 33.4f * s, 0.35f * s, st, 0);                 /* four planks */
+    for (int q = 0; q < 2; q++) { float u = x0 + (q ? 31.2f : 0) * s; wd_rect(u, y0, 2.8f * s, 20 * s, l, ink); for (int k = 0; k < 2; k++) wd_blob(u + 1.4f * s, y0 + (2.2f + k * 15.6f) * s, 0.5f * s, 0.5f * s, 0, ink, 0); }
+    if (wd_z * s > 1.15f && wd_z * s < 2.5f) {                       /* seen from the middle of the lawn: whole pixels, or the stencil turns to porridge */
+        static const char L[] = "DO NOT OPEN"; static const uint8_t G[11][5] = { { 6, 5, 5, 5, 6 }, { 7, 5, 5, 5, 7 }, { 0 }, { 5, 7, 7, 7, 5 }, { 7, 5, 5, 5, 7 }, { 7, 2, 2, 2, 2 }, { 0 }, { 7, 5, 5, 5, 7 }, { 7, 5, 7, 4, 4 }, { 7, 4, 6, 4, 7 }, { 5, 7, 7, 7, 5 } };
+        int cx = (int)(wd_sx(x) + 0.5f), y1 = (int)(wd_sy(y0 + 2.0f * s) + 0.5f), px = cx - 20; tk_text(cx - 17, y1, "MINGLE", st, 1);
+        for (int k = 0; L[k]; k++) { if (L[k] == ' ') { px += 2; continue; } for (int j = 0; j < 5; j++) for (int i = 0; i < 3; i++) if (G[k][j] >> (2 - i) & 1) tk_px(px + i, y1 + 9 + j, st); px += 4; }
+    } else {
+        wd_text(x - 14.0f * s, y0 + 2.2f * s, "MINGLE", 0.80f * s, st, 0);
+        wd_text(x - 13.8f * s, y0 + 9.6f * s, "DO NOT OPEN", 0.42f * s, st, 0);
+    }
+    /* the little stencilled rocket under the words */
+    float rx = x + 0.6f * s, ry = y0 + 16.1f * s; wd_rect(rx - 3.2f * s, ry - 0.9f * s, 5.2f * s, 1.8f * s, st, 0); wd_tri(rx + 2.0f * s, ry - 1.5f * s, rx + 2.0f * s, ry + 1.5f * s, rx + 4.6f * s, ry, st);
+    for (int q = -1; q <= 1; q += 2) wd_tri(rx - 3.2f * s, ry + q * 0.4f * s, rx - 1.4f * s, ry + q * 0.4f * s, rx - 4.4f * s, ry + q * 1.9f * s, st);
+    wd_rect(rx - 7.4f * s, ry - 0.25f * s, 2.6f * s, 0.5f * s, st, 0);
+}
+/* [2026-12-31] 1 = the boards over the south half are gone (from the gust in SC32 on). 0 = as before */
+int set_south_open;
+static void set_gap(void) {
+    static const float A[8] = { 7.5f, 3.0f, 0, 5.5f, 2.0f, 0, 9.0f, 4.0f }, B[8] = { 2.5f, 8.0f, 4.0f, 0, 6.5f, 3.0f, 0, 10.5f };
+    for (int k = 0; k < 8; k++) for (int q = 0; q < 2; q++) {      /* what is left of each board at its two nails: a splintered end */
+        float n = q ? B[k] : A[k], y = -73 + k * 8.0f, d = q ? -1.0f : 1.0f, x = q ? 70.0f : 4.0f; if (n <= 0) continue;
+        wd_quad(x, y, x + d * n, y + 1.0f, x + d * n * 0.8f, y + 7.2f, x, y + 7.2f, k & 1 ? WOOD(4) : WOOD(5), WOOD(2));
+        wd_tri(x + d * n * 0.9f, y + 1.2f, x + d * n * 0.9f, y + 3.6f, x + d * (n + 3.2f), y + 1.9f, k & 1 ? WOOD(4) : WOOD(5));
+        wd_tri(x + d * n * 0.8f, y + 4.4f, x + d * n * 0.8f, y + 6.8f, x + d * (n + 1.9f), y + 6.4f, k & 1 ? WOOD(4) : WOOD(5));
+        wd_blob(x + d * 1.6f, y + 3.6f, 0.7f, 0.7f, 0, PAL_GRAY, 0);
+    }
+    wd_quad(66.5f, -52.5f, 69.0f, -51.0f, 58.0f, -30.5f, 54.5f, -32.0f, WOOD(4), WOOD(2));                        /* one still hangs by its nail */
+    set_crate(37, -10, 1, 0);
+}
 void set_bandstand(float t, const Banner *b, int crayon) {
     if (!crayon) ground(t);
     /* platform */
     wd_rect(-92, -10, 184, 10, crayon ? PAL_PAINT(PAINT_SILVER, 2) : STONE(6), STONE(3));
     wd_rect(-96, -3, 192, 3, STONE(5), STONE(3));
-    /* the boarded-up south half */
-    for (int k = 0; k < 8; k++) {
+    /* the boarded-up south half; after the gust of SC32 it stands open */
+    if (set_south_open) set_gap();
+    else for (int k = 0; k < 8; k++) {
         float y = -73 + k * 8.0f;
         wd_rect(4, y, 66, 7.2f, k & 1 ? WOOD(4) : WOOD(5), WOOD(2));
         wd_blob(8, y + 3.6f, 0.7f, 0.7f, 0, PAL_GRAY, 0);
         wd_blob(66, y + 3.6f, 0.7f, 0.7f, 0, PAL_GRAY, 0);
     }
-    wd_line(6, -72, 68, -12, 4.0f, WOOD(3));
-    wd_line(68, -72, 6, -12, 4.0f, WOOD(3));
+    if (!set_south_open) { wd_line(6, -72, 68, -12, 4.0f, WOOD(3)); wd_line(68, -72, 6, -12, 4.0f, WOOD(3)); }
     /* posts */
     post(-74); post(0); post(74);
     /* roof: striped canopy */
