@@ -38,6 +38,9 @@ static inline void fz_rib_light(const Bones *b, float wet, float out) {
     if (out < 0.9f) fog_red_eyes(b, 3);
 }
 
+/* the light has gone and nobody is home yet: two dark sockets */
+static inline void fz_dark_eyes(const Bones *b) { float hy = -41 * b->s * b->squash, p = hy + 5.5f * b->s, c = cosf(b->skull_tilt), s = sinf(b->skull_tilt); for (int i = 0; i < 2; i++) { float lx = ((i ? 2.4f : -2.4f) + 0.2f) * b->s, ax = lx * c - (hy - p) * s + b->skull_dx * b->s, ay = p + lx * s + (hy - p) * c + b->skull_dy * b->s, x, y; fog_bone_point(b, ax, ay, &x, &y); wd_blob(x, y, 1.75f * b->s, 1.95f * b->s, 0, INK, 0); wd_blob(x + 0.2f, y + 0.9f, 1.0f * b->s, 0.7f * b->s, 0, PAL_PAINT(PAINT_CHARCOAL, 0), 0); } }
+
 /* ================================================================ the town, from the stage: two rows of grown-ups and the dark fair */
 enum { FZ_N = 12 };
 static const uint8_t FZ_WHO[FZ_N] = { 18, 3, 21, 30, 12, 7, 2, 22, 32, 20, 29, 15 };
@@ -74,10 +77,11 @@ static inline void fz_close(float t, float d, int paper, void (*flame)(float)) {
 }
 /* ================================================================ the ones who are held. thaw < 0: nobody moves; else the second their clocks start again */
 static inline void fz_bones(float t, float out, int still) {
-    Bones b; bones_default(&b, X_BONES, Y_STAGE, 1, t * 30); bones_lod = 1; b.open = 1; b.possess = 0.70f * (1 - out); b.hitL = 0.12f; b.hitR = 0.16f; b.rib_gap = 0.04f; if (!still && out < 1) bones_act_twitch(&b, t * 30, 0.275f * (1 - out)); bones_draw(&b); fz_rib_light(&b, 1, out);
+    Bones b; bones_default(&b, X_BONES, Y_STAGE, 1, t * 30); bones_lod = 1; b.open = 1; b.possess = 0.70f * (1 - out); b.hitL = 0.12f; b.hitR = 0.16f; b.rib_gap = 0.04f; if (!still && out < 1) bones_act_twitch(&b, t * 30, 0.275f * (1 - out)); if (out > 0.9f) { b.skull_tilt = 0.10f * seg(out, 0.9f, 1); b.jaw = 0.12f; } bones_draw(&b); fz_rib_light(&b, 1, out); if (out > 0.86f) fz_dark_eyes(&b);
 }
 /* the stage, with nothing in front of Fuzz yet */
-static inline void fz_stage(float t) { (void)t; ca_stage(24.5f); for (int i = 0; i < 3; i++) wd_rect(20 + i * 7, -10 + i * 3.4f, 40 - i * 7, 3.4f, PAL_PAINT(PAINT_SILVER, i & 1), PAL_PAINT(PAINT_CHARCOAL, 1)); }
+static inline void fz_steps(void) { for (int i = 0; i < 3; i++) wd_rect(20 + i * 7, -10 + i * 3.4f, 40 - i * 7, 3.4f, PAL_PAINT(PAINT_SILVER, i & 1), PAL_PAINT(PAINT_CHARCOAL, 1)); }
+static inline void fz_stage(float t) { (void)t; ca_stage(24.5f); fz_steps(); }
 static inline void fz_bloom(float t, float thaw) {
     float u = thaw < 0 ? 0 : seg(t, thaw + 0.10f, thaw + 0.75f), pop = thaw < 0 ? 0 : fz_bump(t, thaw + 0.10f, 0.34f); Skin b = sk_bloom(); Pose p; ca_pose(&p, X_BLOOM, -3.2f, lerp(-0.72f, -0.32f, u), -0.85f, -0.1f); p.armL = 0.5f; p.armR = 0.6f - 0.16f * u; p.browL = 0.16f; p.browR = 0.10f; p.lid = 0.15f * (1 - u); p.sq = 1 + 0.035f * pop; if (u > 0.01f) act_idle(&p, (t - thaw - 0.1f) * 30, 21, 0.34f * u); p.blink = thaw >= 0 ? fz_bump(t, thaw + 0.16f, 0.13f) : 0; rig_draw(&b, &p, NULL, u * 30);
 }

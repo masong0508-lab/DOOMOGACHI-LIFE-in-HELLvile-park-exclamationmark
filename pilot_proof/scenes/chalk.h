@@ -19,7 +19,8 @@ static inline const char *ch_glyph(char c, float *w) {
         { 'd', 4, "4h3i1i0g0f1d3d4e 4l4d" }, { 'e', 4, "0g4g4h3i1i0g0f1d3d4e" }, { 'g', 4, "4h3i1i0g0f1d3d4e 4i4b3a1a0b" }, { 'h', 4, "0l0d 0h1i3i4h4d" }, { 'i', 1, "0i0d 0k0l" },
         { 'k', 4, "0l0d 4i0f 1g4d" }, { 'l', 1, "0l0d" }, { 'm', 6, "0i0d 0h1i2i3h3d 3h4i5i6h6d" }, { 'n', 4, "0i0d 0h1i3i4h4d" }, { 'o', 4, "1d0f0g1i3i4g4f3d1d" },
         { 'p', 4, "0i0a 0h1i3i4g4f3d1d0e" }, { 'r', 3, "0i0d 0g1i3i" }, { 's', 4, "4h3i1i0h1g3f4e3d1d0e" }, { 't', 3, "1k1e2d3d 0i3i" }, { 'u', 4, "0i0e1d3d4e 4i4d" }, { 'w', 4, "0i1d2h3d4i" },
-        { 'y', 4, "0i2d 4i1a" }, { ',', 1, "1e0b" }, { '-', 4, "0g4g" }, { '.', 1, "0d0e" } };
+        { 'y', 4, "0i2d 4i1a" }, { ',', 1, "1e0b" }, { '-', 4, "0g4g" }, { '.', 1, "0d0e" },
+        { 'C', 5, "5j4l1l0j0f1d4d5f" }, { ':', 1, "0d0e 0h0i" }, { '(', 2, "2m0k0e2c" }, { ')', 2, "0m2k2e0c" } };
     for (unsigned i = 0; i < sizeof G / sizeof *G; i++) if (G[i].c == c) { *w = G[i].w; return G[i].g; }
     *w = 1.6f; return "";
 }
@@ -29,8 +30,13 @@ static inline void ch_stroke(float x0, float y0, float x1, float y1, float w, ui
     for (int j = p < 0 ? 0 : p; j <= q && j < TH; j++) for (int i = a < 0 ? 0 : a; i <= b && i < TW; i++) {
         float px = i + 0.5f - x0, py = j + 0.5f - y0, u = l2 > 0.0001f ? (px * dx + py * dy) / l2 : 0; u = u < 0 ? 0 : u > 1 ? 1 : u; px -= dx * u; py -= dy * u;
         float d = sqrtf(px * px + py * py); uint32_t h = tk_hash((uint32_t)((i - ox) * 7349 + (j - oy) * 9151 + 40961)) & 255;
-        if (d < 0.42f * w) { if (h < 238) tk_fb[j][i] = c; else tk_fb[j][i] = e; } else if (d < 0.70f * w) { if (h < 120) tk_fb[j][i] = e; }
+        if (d < 0.42f * w) { if (h < 238) tk_fb[j][i] = c; else tk_fb[j][i] = e; } else if (e && d < 0.70f * w) { if (h < 120) tk_fb[j][i] = e; }
     }
+}
+/* one line in the same hand, anywhere: it stands on y, k = pixels for a text unit (a small letter is 5 high), w = the stroke. Returns where it ends */
+static inline float ch_line(const char *s, float x, float y, float k, float w, uint8_t c, uint8_t e) {
+    for (; *s; s++) { float gw, lx = 0, ly = 0; const char *g = ch_glyph(*s, &gw); int pen = 0; while (*g) { if (*g == ' ') { pen = 0; g++; continue; } float px = x + (g[0] - '0') * k, py = y - (g[1] - 'd') * k; g += 2; if (pen) ch_stroke(lx, ly, px, py, w, c, e, 0, 0); lx = px; ly = py; pen = 1; } x += (gw + 1.8f) * k; }
+    return x;
 }
 /* walk the poem. len = how far the chalk has gone (text units, lifted or not); everything before it is drawn if w > 0
  * (w = how thick a stroke is, pixels). Returns the length walked: with len = 1e9 that is the whole of rows a..b-1.
