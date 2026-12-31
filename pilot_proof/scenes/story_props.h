@@ -1,0 +1,159 @@
+/* story_props.h - the props that carry the pilot's story from scene to scene.
+ * One drawing for each, so a thing that comes back is the same thing: the
+ * Mayor's festival clipboard, the pink ticket (front and back), page one with
+ * its wet ink. Small ones live in the world and hang on a paw; big ones fill
+ * the frame for reading. Everything is a pure function of its arguments. */
+#ifndef STORY_PROPS_H
+#define STORY_PROPS_H
+#include "tk.h"
+#include "wd.h"
+#include "rig.h"
+#include "show.h"
+#include <math.h>
+#include <string.h>
+#define SP_INK PAL_PAINT(PAINT_JET, 1)
+#define SP_PI 3.14159265f
+
+/* ---- draw into one box only: sp_save(), draw, sp_only(box) ---- */
+static uint8_t sp_keep[TH][TW];
+static inline void sp_save(void) { memcpy(sp_keep, tk_fb, sizeof sp_keep); }
+static inline void sp_only(int x, int y, int w, int h) {
+    for (int j = 0; j < TH; j++) for (int i = 0; i < TW; i++)
+        if (i < x || i >= x + w || j < y || j >= y + h) tk_fb[j][i] = sp_keep[j][i];
+}
+static inline float sp_mix(float a, float b, float u) { return a + (b - a) * u; }
+/* a small pop: 0 before, one step past the mark, then on it (n = frames since) */
+static inline int sp_pop(float n) { return n < 1 ? 3 : n < 2 ? 1 : n < 3 ? -1 : 0; }
+
+/* ------------------------------------------------ the Mayor's festival clipboard
+ * lines = how many of the five are written; age = frames since the newest one was;
+ * ticks = lines already ticked; tick 0..1 = the next tick being drawn. Times never change. */
+static const char *const SP_CARD[5] = { "18:00 Welcome!", "19:00 Bake-Off!", "20:00 Bandstand!", "21:00 (we don't do that)", "22:00 Bedtime!" };
+static inline void sp_tick(int x, int y, float u, uint8_t c) {           /* two strokes: down, then up and past */
+    float a = wd_clamp01(u / 0.35f), b = wd_clamp01((u - 0.35f) / 0.65f);
+    for (int k = 0; k < 2; k++) {
+        if (a > 0) tk_line(x, y + k, x + (int)(4 * a), y + k + (int)(4 * a), c);
+        if (b > 0) tk_line(x + 4, y + 4 + k, x + 4 + (int)(8 * b), y + 4 + k - (int)(12 * b), c);
+    }
+}
+static inline void sp_festival_card(int lines, float age, int ticks, float tick) {
+    const uint8_t desk = PAL_PAINT(PAINT_CARAMEL, 1), grain = PAL_PAINT(PAINT_CARAMEL, 0), board = PAL_PAINT(PAINT_CHOCOLATE, 2),
+                  edge = PAL_PAINT(PAINT_CHOCOLATE, 0), ink = PAL_PAINT(PAINT_NAVY, 1);
+    int hop = tick > 0.35f && tick < 0.75f ? 1 : 0;                       /* the pen pushes the board */
+    tk_clear(desk);
+    for (int i = 0; i < 9; i++) { uint32_t h = tk_hash(i * 13u + 5); int y = 6 + i * 18; tk_rect(0, y, TW, 1, grain); tk_rect((int)(h % 200), y + 7, 30 + (h >> 8) % 40, 1, grain); }
+    tk_rect(26, 12 + hop, 192, 148, grain);                               /* its shadow on the desk */
+    tk_rect(22, 8 + hop, 192, 152, board); tk_frame(22, 8 + hop, 192, 160, edge); tk_rect(23, 9 + hop, 190, 1, PAL_PAINT(PAINT_CARAMEL, 1));
+    tk_rect(31, 18 + hop, 176, 142, PAL_PAINT(PAINT_BONE, 1)); tk_rect(29, 16 + hop, 176, 144, PAL_UI_CREAM); tk_frame(29, 16 + hop, 176, 150, PAL_PAINT(PAINT_CHOCOLATE, 1));
+    for (int i = 0; i < 5; i++) tk_rect(52, 47 + hop + i * 22, 144, 1, PAL_PAINT(PAINT_BONE, 1));
+    tk_rect(96, 3 + hop, 44, 16, PAL_GRAY_L); tk_frame(96, 3 + hop, 44, 16, PAL_GRAY_D); tk_rect(98, 5 + hop, 40, 2, PAL_WHITE);     /* the clip */
+    tk_circle(118, 6 + hop, 5, PAL_GRAY_L); tk_ring(118, 6 + hop, 5, PAL_GRAY_D); tk_circle(118, 6 + hop, 2, board);
+    /* his own drawing of the sun, smiling, in the corner */
+    { int x = 186, y = 34 + hop; for (int k = 0; k < 8; k++) { float a = k * SP_PI / 4; tk_line(x + (int)(7 * cosf(a)), y + (int)(7 * sinf(a)), x + (int)(10 * cosf(a)), y + (int)(10 * sinf(a)), PAL_PAINT(PAINT_HONEY, 1)); }
+      tk_circle(x, y, 5, PAL_PAINT(PAINT_LEMON, 1)); tk_ring(x, y, 5, PAL_PAINT(PAINT_HONEY, 0)); tk_px(x - 2, y - 1, SP_INK); tk_px(x + 2, y - 1, SP_INK); tk_line(x - 1, y + 2, x + 1, y + 2, SP_INK); }
+    for (int i = 0; i < 5 && i < lines; i++) tk_text(54, 37 + hop + i * 22 + (i == lines - 1 ? sp_pop(age) : 0), SP_CARD[i], ink, 1);
+    for (int i = 0; i < ticks; i++) sp_tick(36, 40 + hop + i * 22, 1, PAL_PAINT(PAINT_CHERRY, 1));
+    if (tick > 0) sp_tick(36, 40 + hop + ticks * 22, tick, PAL_PAINT(PAINT_CHERRY, 1));
+}
+
+/* ------------------------------------------------ the pink ticket */
+/* small, in the world: its middle at (x, y), lying at angle a. back = the plain side, written on */
+static inline void sp_ticket(float x, float y, float s, float a, int back) {
+    float c = cosf(a) * s, d = sinf(a) * s, w = 4.6f, h = 1.9f;
+#define TP(u, v) x + (u) * c - (v) * d, y + (u) * d + (v) * c
+    wd_quad(TP(-w, -h), TP(w, -h), TP(w, h), TP(-w, h), back ? PAL_RAMP(RAMP_PASTEL_PINK, 6) : PAL_PAINT(PAINT_BUBBLEGUM, 2), PAL_PAINT(PAINT_ROSE, 0));
+    wd_line(TP(-w + 1.9f, -h + 0.3f), TP(-w + 1.9f, h - 0.3f), 0.01f, PAL_PAINT(PAINT_ROSE, 1));
+    if (wd_z * s >= 1.8f) for (int k = 0; k < 2; k++) wd_line(TP(-1.7f, -0.7f + k * 1.4f), TP(3.4f - k * 1.2f, -0.7f + k * 1.4f), 0.01f, PAL_PAINT(PAINT_MAGENTA, 0));
+#undef TP
+}
+/* a paw close to the lens, in screen pixels: its palm at (x, y), fingers along ang, the arm coming from (ax, ay).
+ * spread 0 = fingers together .. 1 = fanned; thumb = -1 / +1 the side it is on, 0 = hidden */
+static inline void sp_mitt(float x, float y, float ang, float ax, float ay, float s, float spread, int thumb) {
+    float ox = wd_cx, oy = wd_cy, oz = wd_z;
+    wd_cam(TW / 2.0f, TH / 2.0f, 1);
+    uint8_t fur = PAL_PAINT(PAINT_BONE, 2), sleeve = PAL_PAINT(PAINT_SKY, 1);
+    float dx = ax - x, dy = ay - y, L = sqrtf(dx * dx + dy * dy) + 1e-3f, fa = atan2f(dy, dx); dx /= L; dy /= L;
+    wd_line(x + dx * 17 * s, y + dy * 17 * s, ax, ay, 33 * s, SP_INK); wd_line(x + dx * 17 * s, y + dy * 17 * s, ax, ay, 31 * s, sleeve);
+    wd_blob_ol(x + dx * 15 * s, y + dy * 15 * s, 6 * s, 17.5f * s, fa, PAL_PAINT(PAINT_SKY, 2), SP_INK, WB_OUT);
+    if (thumb) { float a = ang + thumb * (1.15f + 0.25f * spread); wd_blob_ol(x + cosf(a) * 14 * s, y + sinf(a) * 14 * s, 9 * s, 5.8f * s, a, fur, SP_INK, WB_OUT); }
+    for (int k = -1; k <= 1; k++) {
+        float a = ang + k * (0.34f + 0.20f * spread), r = 14.5f * s;
+        wd_blob_ol(x + cosf(a) * r, y + sinf(a) * r, 8.4f * s, 5.9f * s, a, fur, SP_INK, WB_OUT);
+    }
+    wd_blob_ol(x, y, 14 * s, 14 * s, 0, fur, SP_INK, WB_OUT | WB_SHADE);
+    for (int k = -1; k <= 1; k++) { float a = ang + k * (0.34f + 0.20f * spread); wd_blob(x + cosf(a) * 11 * s, y + sinf(a) * 11 * s, 6.4f * s, 4.9f * s, a, fur, 0); }   /* the fingers grow out of the palm */
+    wd_cam(ox, oy, oz);
+}
+/* a thumb over the edge of something held up to the lens (screen pixels) */
+static inline void sp_big_thumb(float x, float y, float a, float s, float len) {
+    float ox = wd_cx, oy = wd_cy, oz = wd_z; wd_cam(TW / 2.0f, TH / 2.0f, 1);
+    wd_blob_ol(x, y, len * s, 7.5f * s, a, PAL_PAINT(PAINT_BONE, 2), SP_INK, WB_OUT | WB_SHADE);
+    wd_cam(ox, oy, oz);
+}
+/* the ticket held up for reading, over whatever is already in the frame.
+ * turn 0 = the front .. 1 = the back; cy = its middle; small 0..1 uncovers the small print */
+static inline void sp_ticket_flat(int x0, int y0, int w, int h, int back) {
+    const uint8_t pink = back ? PAL_RAMP(RAMP_PASTEL_PINK, 6) : PAL_PAINT(PAINT_BUBBLEGUM, 2), edge = PAL_PAINT(PAINT_ROSE, 0), mag = PAL_PAINT(PAINT_MAGENTA, 0), navy = PAL_PAINT(PAINT_NAVY, 1);
+    tk_rect(x0, y0, w, h, pink); tk_frame(x0, y0, w, h, edge); tk_frame(x0 + 1, y0 + 1, w - 2, h - 2, edge);
+    if (!back) {
+        tk_frame(x0 + 5, y0 + 5, w - 10, h - 10, PAL_PAINT(PAINT_ROSE, 1));
+        for (int j = y0 + 8; j < y0 + h - 8; j += 5) tk_rect(x0 + 32, j, 1, 3, edge);                      /* tear here */
+        tk_heart(x0 + 18, y0 + h / 2 - 6, 2, PAL_PAINT(PAINT_CHERRY, 1));
+        tk_text(x0 + 46, y0 + 14, "MIDSUMMER", mag, 2); tk_text(x0 + 46, y0 + 33, "GIGGLE", mag, 3);
+        tk_text(x0 + 46, y0 + 66, "ADMIT ONE", navy, 2); tk_text(x0 + 46, y0 + 86, "(NEW)", navy, 1);
+    } else {
+        tk_text(x0 + 13, y0 + 8, "NEW?", mag, 2); tk_text(x0 + 67, y0 + 8, "You count", navy, 2);
+        tk_text(x0 + 13, y0 + 26, "once you have", navy, 2); tk_text(x0 + 13, y0 + 44, "been welcomed.", navy, 2);
+        tk_text(x0 + 13, y0 + 62, "See the Mayor.", mag, 2);
+        tk_text(x0 + 14, y0 + 82, "(One speech, one neighbour.)", PAL_PAINT(PAINT_ROSE, 0), 1);
+    }
+}
+static inline void sp_ticket_card(float turn, int cy, float small) {
+    const int W = 196, H = 104; const int x0 = (TW - W) / 2, y0 = cy - H / 2;
+    static uint8_t flat[104][196];
+    float c = cosf(turn * SP_PI); int back = c < 0, hw = (int)(W * 0.5f * fabsf(c) + 0.5f);
+    sp_save(); sp_ticket_flat(x0, 28, W, H, back);
+    for (int j = 0; j < H; j++) memcpy(flat[j], &tk_fb[28 + j][x0], (size_t)W);
+    memcpy(tk_fb, sp_keep, sizeof sp_keep);
+    if (hw < 2) tk_rect(TW / 2 - 1, y0, 2, H, PAL_PAINT(PAINT_ROSE, 0));
+    else for (int j = 0; j < H; j++) for (int i = -hw; i < hw; i++) {
+        int sx = (int)((i + hw) * (float)W / (2 * hw)), y = y0 + j; if (sx >= W) sx = W - 1;
+        if (y >= 0 && y < TH) tk_px(TW / 2 + i, y, flat[j][sx]);
+    }
+    float lx = TW / 2 - hw * 0.93f, rx = TW / 2 + hw * 0.93f, py = cy + H * 0.44f;
+    sp_mitt(lx - 10, py + 10, -0.55f, lx - 44, TH + 30, 0.92f, 0, 0); sp_mitt(rx + 10, py + 10, -2.59f, rx + 44, TH + 30, 0.92f, 0, 0);
+    /* the left thumb lies on the small print, then slides off it */
+    float cover = back ? 1 - small : 0;
+    sp_big_thumb(lx + 7 + 7 * cover, py + 3 - 6 * cover, -0.35f - 0.15f * cover, 0.9f, 13 + 11 * cover); sp_big_thumb(rx - 7, py + 3, 0.35f, 0.9f, 13);
+}
+
+/* ------------------------------------------------ page one, wet
+ * Held near its bottom edge at (x, y). a = lean, flop = how far the wet top half hangs over (radians),
+ * t = seconds, for the drips; ground = how far below the paw the drops land (0 = no drops). */
+static inline void sp_page_one(float x, float y, float s, float a, float flop, float t, float ground) {
+    const uint8_t paper = PAL_WHITE, edge = PAL_PAINT(PAINT_SKY, 0), run = PAL_PAINT(PAINT_SKY, 1);
+    float c = cosf(a) * s, d = sinf(a) * s, c2 = cosf(a + flop) * s, d2 = sinf(a + flop) * s;
+#define LP(u, v) x + (u) * c - (v) * d, y + (u) * d + (v) * c
+    float hx = x - (-4.6f) * d, hy = y + (-4.6f) * c;                       /* the fold */
+#define UP(u, v) hx + (u) * c2 - (v) * d2, hy + (u) * d2 + (v) * c2
+    wd_quad(LP(-4.1f, -4.6f), LP(4.1f, -4.6f), LP(3.9f, 1.4f), LP(-4.2f, 1.0f), paper, edge);
+    wd_quad(UP(-4.1f, -5.0f), UP(3.9f, -5.3f), UP(4.1f, 0.2f), UP(-4.1f, 0.2f), paper, edge);
+    wd_line(LP(-3.6f, -4.6f), LP(3.6f, -4.6f), 0.01f, PAL_PAINT(PAINT_SKY, 2));
+    if (wd_z * s >= 1.3f) {
+        wd_line(UP(-2.9f, -3.7f), UP(2.0f, -3.8f), 0.55f * s, PAL_PAINT(PAINT_NAVY, 1));                    /* the title */
+        for (int k = 0; k < 4; k++) {
+            float v = -1.9f + k * 1.8f, r = 1.8f + 0.7f * ((k * 7) % 3);
+            if (k < 1) wd_line(UP(-2.9f, v), UP(r, v), 0.01f, run); else wd_line(LP(-2.9f, v - 4.6f + 1.0f), LP(r, v - 4.6f + 1.0f), 0.01f, run);
+            if (k > 0) wd_line(LP(-2.2f + k * 1.2f, v - 3.6f), LP(-2.2f + k * 1.2f, v - 2.4f), 0.01f, PAL_PAINT(PAINT_SKY, 2));      /* it ran */
+        }
+    }
+    if (ground > 0) for (int k = 0; k < 2; k++) {
+        float u = fmodf(fmaxf(t, 0) * 0.92f + k * 0.55f, 1.0f), px = x + (k ? 3.3f : -3.6f) * c, py = y + 1.1f * s;
+        if (u < 0.42f) wd_blob(px, py + 0.35f * s * u / 0.42f, 0.42f * s, 0.62f * s * (0.5f + u), 0, run, 0);             /* it gathers */
+        else if (u < 0.72f) { float v = (u - 0.42f) / 0.30f; wd_blob(px, py + (ground - 1.1f * s) * v * v, 0.42f * s, 0.75f * s, 0, run, 0); }
+        else { float v = (u - 0.72f) / 0.28f; if (v < 0.75f) for (int q = -1; q <= 1; q += 2) wd_blob(px + q * (0.5f + 1.7f * v) * s, y + ground - 1.1f * v * (1 - v) * 4 * s, 0.32f * s, 0.32f * s, 0, run, 0); }
+    }
+#undef LP
+#undef UP
+}
+#endif

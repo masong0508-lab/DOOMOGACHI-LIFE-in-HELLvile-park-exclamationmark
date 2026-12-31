@@ -9,7 +9,7 @@ build = pathlib.Path(sys.argv[1]).resolve()
 size = 240 * 160 * 3
 checked = 0
 with tempfile.TemporaryDirectory() as tmp:
-    for name in (sys.argv[2:] or ['sc18', 'sc19', 'sc20', 'sc21', 'sc22', 'sc24', 'sc25', 'sc26', 'sc27', 'sc28', 'sc29', 'sc30', 'sc31', 'sc32', 'sc33', 'sc34', 'sc35', 'sc36', 'sc37', 'sc38', 'sc39', 'sc40', 'sc41', 'sc42', 'sc43', 'sc44', 'sc45', 'sc46', 'sc47', 'sc48', 'sc49', 'sc50', 'sc51', 'sc52', 'sc53', 'sc54', 'sc55', 'sc56', 'end']):
+    for name in (sys.argv[2:] or ['sc14', 'sc15', 'sc16', 'sc17', 'sc18', 'sc19', 'sc20', 'sc21', 'sc22', 'sc24', 'sc25', 'sc26', 'sc27', 'sc28', 'sc29', 'sc30', 'sc31', 'sc32', 'sc33', 'sc34', 'sc35', 'sc36', 'sc37', 'sc38', 'sc39', 'sc40', 'sc41', 'sc42', 'sc43', 'sc44', 'sc45', 'sc46', 'sc47', 'sc48', 'sc49', 'sc50', 'sc51', 'sc52', 'sc53', 'sc54', 'sc55', 'sc56', 'end']):
         exe = str(build / name)
         listing = subprocess.check_output([exe, '--list'], text=True)
         shots = re.findall(r'^(\w+)\s+start\s+[\d.]+s\s+[\d.]+s\s+(\d+) frames$', listing, re.M)
@@ -22,6 +22,9 @@ with tempfile.TemporaryDirectory() as tmp:
             # internal camera cuts. Exercise both sides of the cuts and
             # the physical interaction/audio cues rather than just quarters.
             cue_times = {
+                'sc14': (1.7,1.93,3,5.5,5.93,6.63,6.9,8.5,8.8,12.8),
+                'sc15': (0.47,2.4,2.67,3.2,3.53,4.03,4.37,4.67,5.1,5.33,5.83,6.57,7.07,7.5,8.47,9.73,12.03,12.23,12.53,13.8,14.07,15.8,17.87,17.93,18.4,18.6),
+                'sc16': (0.5,1.2,2.2,2.7,3.23,4,5.15,5.85,7.25,7.75,8.1,8.8,9.75,10.55,11.45),
                 'sc34': (3.3, 6.6, 8.2, 8.6, 11.2, 12.8, 14.8, 15.4, 15.9, 16.4, 17.2, 22.0, 26.6, 26.8),
                 'sc35': (0.8, 3.6, 4.2, 5.2, 7, 8.4, 12, 15.257, 16, 20, 24, 26.3, 28, 28.3, 31, 32.3, 33.58, 34.5, 37.5),
                 'sc36': (0.6, 4.4, 4.6, 5.4, 8.2, 10.4, 13.6, 16.6, 17, 20.2, 22.2, 25.2, 28.2, 30, 31.22, 31.9, 34.8),
@@ -45,7 +48,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 'sc55': (5.8,6,6+8/30,8),
                 'sc40': (0.5, 1.4, 3, 3.5, 6, 7.6, 7.7333, 8.05, 12, 12.3, 16.4, 16.5333, 19.5, 20.9, 21.7, 23.4, 23.6, 25.8, 26.4, 27.0, 27.2, 28, 28.2, 30, 33, 36, 39),
             }
-            if shot in ('main', 'fp_house', 'fp_tent') or name == 'sc46':
+            if shot in ('main', 'fp_house', 'fp_tent') or name in ('sc14', 'sc15', 'sc16', 'sc46'):
                 for cue in cue_times.get(name, ()):
                     center = round(cue * 30) - offset
                     frames_to_check.update(f for f in (center-1, center, center+1) if 0 <= f < n)
