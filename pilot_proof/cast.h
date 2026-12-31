@@ -38,9 +38,15 @@ typedef struct Bones {     /* Bonejangles: skeleton bandleader who plays his own
     float ring[6];         /* 0..1 a struck rib rings: it swells, flashes and shakes            */
     float clack;           /* 0..1 the impact marks of a jaw clack                              */
     float open;            /* 0 = the old rest (mallets crossed in front of the skull) .. 1 = arms open, mallets up beside the ribs */
+    /* ---- added 2026-12-31 (SC36): opt-in, all zero = as before ---- */
+    float reach[2];        /* that hand has put its mallet in the other one and points: 0 = as before .. 1 = its fingertip is at reach_x, reach_y */
+    float reach_x[2], reach_y[2], reach_a[2];   /* world; reach_a = where the finger points, radians on the screen */
+    float reach_b[2];      /* which way that elbow bends: -1 = the other way */
+    int   aura_body;       /* the possession glow follows the leaning body instead of standing where he stood */
 } Bones;
 void bones_default(Bones *b, float x, float y, float s, float t);
 void bones_draw(const Bones *b);
+void bones_hand(float x, float y, float s, float a, float side, float *wx, float *wy);   /* a bare pointing hand: (x, y) = the fingertip, a = where it points, side = +1 / -1: where the other fingers are; returns the wrist */
 /* results of the last draw (world): [0] screen-left, [1] screen-right */
 extern float bones_hand_x[2], bones_hand_y[2], bones_mallet_x[2], bones_mallet_y[2], bones_skull_x, bones_skull_y, bones_jaw_x, bones_jaw_y;
 extern int bones_lod;            /* close-up detail: -1 by zoom (default), 0 never (exactly the old drawing), 1 always */

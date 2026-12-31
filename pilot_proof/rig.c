@@ -10,6 +10,7 @@
 
 float rig_hand_x[2], rig_hand_y[2], rig_head_x, rig_head_y, rig_top_y, rig_mouth_x, rig_mouth_y, rig_body_x, rig_body_y;
 float rig_foot_x[2], rig_foot_y[2];
+float rig_lens_x[2], rig_lens_y[2], rig_lens_r;
 uint8_t rig_shadow = 0;
 int rig_hug_layer = RIG_ALL;
 
@@ -1026,6 +1027,7 @@ void rig_draw(const Skin *k, const Pose *p, const Dyn *dd, float t) {
         bn(HX(fxo, 2.5f), HY(fxo, 2.5f), 3.1f * hs, 2.3f * hs, ha, (kind == SK_BUNNY || fur == PAL_WHITE) ? PAL_WHITE : PAL_PAINT(PAINT_BONE, 2));
     if (kind == SK_GHOUL && lod >= 1) for (int q = -1; q <= 1; q += 2) arc3(HX(q * esp + fxo * 0.8f - 1.6f, eyy + 2.3f), HY(q * esp + fxo * 0.8f - 1.6f, eyy + 2.3f), HX(q * esp + fxo * 0.8f, eyy + 3.0f), HY(q * esp + fxo * 0.8f, eyy + 3.0f), HX(q * esp + fxo * 0.8f + 1.6f, eyy + 2.3f), HY(q * esp + fxo * 0.8f + 1.6f, eyy + 2.3f), 0.45f * hs, furd);   /* [appeal] a ghoul's tired eyes */
     if (XF & RX_GLASSES) {
+        for (int q = 0; q < 2; q++) { rig_lens_x[q] = HX((q ? esp : -esp) + fxo * 0.8f, eyy); rig_lens_y[q] = HY((q ? esp : -esp) + fxo * 0.8f, eyy); } rig_lens_r = 2.4f * hs;
         for (int q = -1; q <= 1; q += 2) wd_blob_ol(HX(q * esp + fxo * 0.8f, eyy), HY(q * esp + fxo * 0.8f, eyy), 2.4f * hs, 2.2f * hs, 0, PAL_PAINT(PAINT_SKY, 2), PAL_PAINT(PAINT_CARAMEL, 0), WB_OUT);
         if (lod >= 1) { wd_line(HX(fxo * 0.8f - esp + 2.4f, eyy - 0.2f), HY(fxo * 0.8f - esp + 2.4f, eyy - 0.2f), HX(fxo * 0.8f + esp - 2.4f, eyy - 0.2f), HY(fxo * 0.8f + esp - 2.4f, eyy - 0.2f), 0.4f * hs, PAL_PAINT(PAINT_CARAMEL, 0));      /* [appeal] the bridge, a glint on each lens */
                         for (int q = -1; q <= 1; q += 2) wd_line(HX(q * esp + fxo * 0.8f - 1.5f, eyy - 0.5f), HY(q * esp + fxo * 0.8f - 1.5f, eyy - 0.5f), HX(q * esp + fxo * 0.8f - 0.5f, eyy - 1.5f), HY(q * esp + fxo * 0.8f - 0.5f, eyy - 1.5f), 0.35f * hs, PAL_WHITE); }

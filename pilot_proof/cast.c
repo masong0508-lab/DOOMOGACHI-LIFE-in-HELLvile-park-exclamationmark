@@ -120,6 +120,25 @@ static void sk_rect(float lx, float ly, float w, float h, uint8_t c, uint8_t ol)
     wd_quad(X[0], Y[0], X[1], Y[1], X[2], Y[2], X[3], Y[3], c, ol);
 }
 
+/* the hand without a mallet: one finger out, three curled, a thumb. Units: the finger is 6 long at s = 1 */
+void bones_hand(float x, float y, float s, float a, float side, float *wx, float *wy) {
+    const uint8_t bone = PAL_PAINT(PAINT_BONE, 2), boned = PAL_PAINT(PAINT_BONE, 0); const float c = cosf(a) * s, d = sinf(a) * s;
+#define BH(u, v) x + (u) * c - (v) * side * d, y + (u) * d + (v) * side * c
+    int big = s * wd_z > 3.2f;
+    for (int k = 3; k >= 1; k--) { float v = 0.25f + k * 1.0f; wd_tube(BH(-6.4f, v), BH(-9.9f, 0.9f + k * 0.55f), 0.55f * s, 0.6f * s, INK, boned, bone, PAL_WHITE); }        /* the palm */
+    wd_tube(BH(-6.3f, 0.3f), BH(-9.9f, 0.9f), 0.6f * s, 0.65f * s, INK, boned, bone, PAL_WHITE);
+    for (int k = 3; k >= 1; k--) {                                       /* three fingers, curled in */
+        float v = 0.25f + k * 1.0f; wd_tube(BH(-6.2f, v), BH(-4.3f + k * -0.25f, v + 0.35f), 0.55f * s, 0.5f * s, INK, boned, bone, PAL_WHITE); wd_tube(BH(-4.3f + k * -0.25f, v + 0.35f), BH(-5.7f + k * -0.2f, v + 1.0f), 0.5f * s, 0.42f * s, INK, boned, bone, bone);
+        if (big) wd_blob_ol(BH(-6.3f, v), 0.62f * s, 0.62f * s, 0, bone, INK, WB_OUT);
+    }
+    wd_tube(BH(-9.0f, -0.2f), BH(-6.9f, -1.6f), 0.55f * s, 0.5f * s, INK, boned, bone, PAL_WHITE); wd_tube(BH(-6.9f, -1.6f), BH(-4.9f, -1.2f), 0.5f * s, 0.4f * s, INK, boned, bone, PAL_WHITE);      /* the thumb */
+    wd_tube(BH(-6.3f, 0.2f), BH(-4.0f, 0.35f), 0.6f * s, 0.55f * s, INK, boned, bone, PAL_WHITE); wd_tube(BH(-4.0f, 0.35f), BH(-2.0f, 0.2f), 0.55f * s, 0.5f * s, INK, boned, bone, PAL_WHITE); wd_tube(BH(-2.0f, 0.2f), BH(-0.35f, 0), 0.5f * s, 0.34f * s, INK, boned, bone, PAL_WHITE);
+    if (big) { wd_blob_ol(BH(-6.4f, 0.25f), 0.8f * s, 0.75f * s, 0, bone, INK, WB_OUT); wd_blob_ol(BH(-4.0f, 0.35f), 0.68f * s, 0.65f * s, 0, bone, INK, WB_OUT); wd_blob_ol(BH(-2.0f, 0.2f), 0.6f * s, 0.55f * s, 0, bone, INK, WB_OUT); }
+    float X[1] = { x + -10.4f * c - 1.6f * side * d }, Y[1] = { y + -10.4f * d + 1.6f * side * c };
+    wd_blob_ol(X[0], Y[0], 1.25f * s, 1.15f * s, a, bone, INK, WB_OUT); if (wx) *wx = X[0]; if (wy) *wy = Y[0];
+#undef BH
+}
+
 void bones_draw(const Bones *b) {
     float s = b->s, x = b->x, y = b->y, sq = b->squash;
     float dir = b->flip >= 0 ? 1.0f : -1.0f;
@@ -131,6 +150,7 @@ void bones_draw(const Bones *b) {
     if (b->possess > 0) {   /* purple possession aura, flickering */
         for (int k = 0; k < 9; k++) {
             float a = k * 0.7f + b->t * 0.05f, r = (9 + 3 * sinf(b->t * 0.3f + k)) * s;
+            if (b->aura_body) { wd_blob(BX(cosf(a) * r * 0.7f, -26 * s + sinf(a) * r * 1.4f), BY(cosf(a) * r * 0.7f, -26 * s + sinf(a) * r * 1.4f), 4 * s * b->possess, 4 * s * b->possess, 0, PAL_PAINT(PAINT_GRAPE, 1), 0); continue; }
             wd_blob(x + cosf(a) * r * 0.7f, y - 24 * s + sinf(a) * r * 1.4f, 4 * s * b->possess, 4 * s * b->possess, 0, PAL_PAINT(PAINT_GRAPE, 1), 0);
         }
     }
@@ -251,6 +271,20 @@ void bones_draw(const Bones *b) {
         }
         mx += b->mal_dx * s; my += b->mal_dy * s;
         float SX = BX(shx, shy), SY = BY(shx, shy), EX = BX(ex, ey), EY = BY(ex, ey), HX = BX(hx, hy2), HY = BY(hx, hy2), MX = BX(mx, my), MY = BY(mx, my);
+        if (b->reach[i] > 0) {          /* this hand points: the wrist comes from the fingertip, the elbow from both bones */
+            float u = bclamp(b->reach[i], 0, 1), side = k * dir < 0 ? 1.0f : -1.0f, ca = cosf(b->reach_a[i]) * s, sa = sinf(b->reach_a[i]) * s, tx = b->reach_x[i], ty = b->reach_y[i], gx = tx - 10.4f * 0.62f * ca - 1.6f * 0.62f * side * sa, gy = ty - 10.4f * 0.62f * sa + 1.6f * 0.62f * side * ca;
+            HX = bmix(HX, gx, u); HY = bmix(HY, gy, u);
+            float ddx = HX - SX, ddy = HY - SY, dd = sqrtf(ddx * ddx + ddy * ddy), L = 8.1f * s; if (dd < 0.01f) dd = 0.01f; if (dd > 2 * L) L = dd * 0.5f;
+            float bd = sqrtf(L * L - dd * dd * 0.25f) / dd * (b->reach_b[i] < 0 ? -1 : 1); EX = (SX + HX) * 0.5f - ddy * bd; EY = (SY + HY) * 0.5f + ddx * bd;
+            wd_tube(SX, SY, EX, EY, 0.9f * s, 0.8f * s, INK, boned, bone, PAL_WHITE); wd_tube(EX, EY, HX, HY, 0.8f * s, 0.7f * s, INK, boned, bone, PAL_WHITE);
+            wd_blob_ol(SX, SY, 1.2f * s, 1.2f * s, 0, bone, INK, WB_OUT); wd_blob_ol(EX, EY, 1.05f * s, 1.05f * s, 0, bone, INK, WB_OUT);
+            bones_hand(bmix(HX + 10.4f * 0.62f * ca, tx, u), bmix(HY + 10.4f * 0.62f * sa, ty, u), 0.62f * s, b->reach_a[i], side, NULL, NULL);
+            bones_hand_x[i] = HX; bones_hand_y[i] = HY; bones_mallet_x[i] = tx; bones_mallet_y[i] = ty; continue;
+        }
+        if (b->reach[1 - i] > 0.5f) {   /* the other hand's mallet: he holds both here, like a pair of chopsticks */
+            float qx = MX - HX, qy = MY - HY, r = k * 0.42f, qx2 = qx * cosf(r) - qy * sinf(r), qy2 = qx * sinf(r) + qy * cosf(r);
+            wd_tube(HX, HY, HX + qx2, HY + qy2, 0.45f * s, 0.45f * s, INK, PAL_PAINT(PAINT_CARAMEL, 0), PAL_PAINT(PAINT_CARAMEL, 1), PAL_PAINT(PAINT_CARAMEL, 2)); wd_blob_ol(HX + qx2, HY + qy2, 1.7f * s, 1.7f * s, 0, PAL_PAINT(PAINT_CHERRY, 1), INK, WB_SHADE);
+        }
         wd_tube(SX, SY, EX, EY, 0.9f * s, 0.8f * s, INK, boned, bone, PAL_WHITE);
         wd_tube(EX, EY, HX, HY, 0.8f * s, 0.7f * s, INK, boned, bone, PAL_WHITE);
         if (dt > 0) {   /* close-up: ball joints at the shoulder and the elbow */

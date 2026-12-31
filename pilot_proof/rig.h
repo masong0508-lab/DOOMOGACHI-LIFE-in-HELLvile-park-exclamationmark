@@ -147,6 +147,7 @@ void rig_play(const Skin *k, PoseFn fn, void *ctx, float t, Pose *out);
 extern float rig_hand_x[2], rig_hand_y[2], rig_head_x, rig_head_y, rig_top_y, rig_mouth_x, rig_mouth_y,
              rig_body_x, rig_body_y;
 extern float rig_foot_x[2], rig_foot_y[2];   /* centre of the left / right foot, world coordinates */
+extern float rig_lens_x[2], rig_lens_y[2], rig_lens_r;   /* RX_GLASSES: the middle of each lens and its radius, world coordinates */
 /* Opt-in pair compositing. Body pass then foreground-arm pass, with the
  * same deterministic pose. Ordinary shots retain layer zero. */
 enum { RIG_ALL, RIG_HUG_BODY, RIG_HUG_FORE };
