@@ -16,6 +16,7 @@
 #include "giggle_night.h"
 #include "pocket.h"
 #include "chalk.h"
+#include "launch_props.h"
 #include <math.h>
 #include <string.h>
 #define SHOTS(X) X(a_up, 1.5) X(b_home, 3.4) X(c_breath, 1.5) X(d_boards, 1.7) X(e_turn, 1.5) X(f_official, 1.4) X(g_lift, 1.4) X(h_grey, 2.3) X(i_fold, 0.1333) \
@@ -118,7 +119,7 @@ static void tray53(float dx, float dy) { float ox = wd_cx, oy = wd_cy; wd_cam(ox
 static void night53(float t, float gx, float gy) { (void)t; pa_reset(); ca_stage(24.5f); gt_glow(gx, gy, 1); fz_steps(); }
 
 SHOT(a_up, {
-    wd_cam(27, -40, 1.40f); night53(ta, HG_OUTX, -21); tray53(0, 0); steps53(ta); loose(ta); Mayor m; mayor_solve(giggs, NULL, ta * 30, &m); if (ta >= T_LAND - 0.1f) wd_blob(m.x, Y_STAGE + 0.6f, 9, 1.3f, 0, PAL_PAINT(PAINT_JET, 0), 0); mayor_draw(&m); side_board(&m); pa_reset(); fz_dim(1, 0); st_heads(ta, 21, 0.98f, -66, 118, 9, 31, 0, 0.55f * lerp(1, -1, gone(ta)), ST_NIGHT, -999); fz_dim(0, 2); pa_reset(); if (ta >= T_LAND && ta < T_LAND + 0.1f) tk_post_shake(0, ((int)(ta * 30 + 0.5f) & 1) ? 1 : -1);
+    wd_cam(27, -40, 1.40f); night53(ta, HG_OUTX, -21); lp_boards(); tray53(0, 0); steps53(ta); loose(ta); Mayor m; mayor_solve(giggs, NULL, ta * 30, &m); if (ta >= T_LAND - 0.1f) wd_blob(m.x, Y_STAGE + 0.6f, 9, 1.3f, 0, PAL_PAINT(PAINT_JET, 0), 0); mayor_draw(&m); side_board(&m); pa_reset(); fz_dim(1, 0); st_heads(ta, 21, 0.98f, -66, 118, 9, 31, 0, 0.55f * lerp(1, -1, gone(ta)), ST_NIGHT, -999); fz_dim(0, 2); pa_reset(); if (ta >= T_LAND && ta < T_LAND + 0.1f) tk_post_shake(0, ((int)(ta * 30 + 0.5f) & 1) ? 1 : -1);
 })
 /* the near wing goes to a place in every one of them */
 static void act53(float t, Mayor *m) {
@@ -264,7 +265,7 @@ static void clears(float t) {
 }
 #include "crate_acting.h"
 static void stage53(float t) {
-    night53(t, 16, -13); set_crate(CR_X, CR_Y, 1, 1); clears(t); fz_steps();
+    night53(t, 16, -13); lp_boards(); set_crate(CR_X, CR_Y, 1, 1); clears(t); fz_steps();
     Mayor m; mayor_default(&m, GX - 2, Y_STAGE, GS, t * 30); m.front = 1; m.expr = MX_GRIN; m.fan = 0.7f; m.flutter = 0.3f; m.armL = -1.7f - 0.5f * sinf(t * 7.33f); m.armR = 1.7f + 0.5f * sinf(t * 7.33f); m.squash = 1 + 0.02f * sinf(t * 14.66f); m.head_tilt = 0.06f * sinf(t * 7.33f); m.brow_up = 0.6f; if (wd_cx < 20) { wd_blob(m.x, Y_STAGE + 0.6f, 9, 1.3f, 0, PAL_PAINT(PAINT_JET, 0), 0); mayor_draw(&m); }
     Skin sk = sk_sunny(), fk = sk_fuzz(); sk.s = 0.92f; Pose p; Pet q; ca_pose(&p, -15, 4.5f, -0.30f, -0.7f, 0.1f); p.mshape = MO_SMILE; p.smile = 0.3f; act_idle(&p, t * 30, 12, 0.3f); { float w = fa_beat(t, 19.2f, 19.4f, 21.8f, 22.1f); p.armR = lerp(0.4f, 2.45f + 0.3f * sinf(t * 11), w); p.pawR = PW_PALM; } rig_draw(&sk, &p, NULL, t * 30); memset(&q, 0, sizeof q); rig_pet_rest(&q, rig_head_x, rig_top_y + 1.35f, 0.66f, t * 30); q.horn = 1; q.look_x = -0.8f; q.mood = 1; rig_shadow = 0; rig_pet_draw(&q); pa_reset();
     ca_pose(&p, 4, 4.8f, -0.20f, -0.6f, 0.1f); p.mshape = MO_SMILE; p.smile = 0.4f; act_idle(&p, t * 30, 17, 0.3f); p.pawR = PW_HOLD; rig_contact(&p, 1, 15.2f, -7.6f, 1, -1); fk.rim = PAL_PAINT(PAINT_HONEY, 2); fk.rim_side = 1; rig_draw(&fk, &p, NULL, t * 30); { float hx = rig_hand_x[1], hy = rig_hand_y[1]; gt_candle(hx, hy + 0.2f, 0, 2.35f + 0.08f * sinf(t * 13), hg_lick(t)); wd_blob_ol(hx, hy + 1.0f, 2.0f, 1.45f, 0, fk.fur, INK, WB_OUT | WB_SHADE); }

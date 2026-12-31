@@ -15,7 +15,7 @@ static inline void cr_sit(Pose *p, float x, float t, float sw) {
 /* Mr. Flops in the lap: both paws on him (cr_lap before the draw), and he is drawn after it. x = Pip's x, y = Pip's feet */
 static inline void cr_lap(Pose *p, float x, float y) { rig_contact(p, 0, x - 2.5f, y - 4.7f, 1, 1); rig_contact(p, 1, x + 2.7f, y - 4.5f, 1, -1); }
 static inline void cr_lap_flops(float good, float sway, uint8_t fur) {
-    float x0 = rig_hand_x[0], y0 = rig_hand_y[0], x1 = rig_hand_x[1], y1 = rig_hand_y[1]; sp_flops(rig_body_x + 0.2f, rig_body_y + 1.3f, 0.62f, 0.10f + 0.05f * sway, good, sway, -1, 0);
+    float x0 = rig_hand_x[0], y0 = rig_hand_y[0], x1 = rig_hand_x[1], y1 = rig_hand_y[1]; sp_flops(rig_body_x + 0.1f, rig_body_y + 2.2f, 0.62f, 0.16f + 0.05f * sway, good, sway, -1, 0);
     wd_blob_ol(x0, y0, 1.15f, 1.05f, 0, fur, INK, WB_OUT | WB_SHADE); wd_blob_ol(x1, y1, 1.15f, 1.05f, 0, fur, INK, WB_OUT | WB_SHADE);
 }
 /* Pip, the crayon behind one ear, any pose */
@@ -49,7 +49,7 @@ static inline void cr_pip_up(float t) {
         float u = seg(t, CR_TOSS, CR_TOSS + 0.27f), v = fz_c01((t - CR_TOSS) / 0.27f), b = t > CR_TOSS + 0.27f ? k_spring(t * 30, (CR_TOSS + 0.27f) * 30, 1, 1.1f, 0.2f) : 0; fx = lerp(54.2f, 30.5f, v); fy = lerp(-23, CR_TOP - 3.4f, u) - 9 * sinf(3.14159f * v) + 0.3f * b; fa = -6.28318f * v * (v < 1) + 0.10f * b; sp_flops(fx, fy, 0.62f, fa, 0.35f, 0.3f * b, v < 1 ? 0.6f : -1, 0);
     }
     Skin k = gn_pip_skin(); if (t < CR_TOSS && held == 1) { p.pawL = PW_HOLD; cr_draw(&p, t * 30, 0); float s = 0.66f, gx, gy, a = 0.10f + 0.06f * sinf(t * 12); sp_flops_grip(s, a, 0, &gx, &gy); sp_flops(rig_hand_x[0] - gx, rig_hand_y[0] - gy, s, a, good, 0.2f * sinf(t * 12), 0, 0); rig_grip(0, 0.5f, 0.7f); return; }
-    cr_draw(&p, t * 30, t > CR_JUMP); if (held == 2) cr_lap_flops(good, 0.2f * sinf(t * 2.2f), k.fur); if (held == 3) { float hx = rig_hand_x[0], hy = rig_hand_y[0]; { float q = fz_c01((t - CR_LAP - 0.16f) / 0.26f); sp_flops(lerp(hx + 0.8f, rig_body_x + 0.2f, q), lerp(hy + 0.8f, rig_body_y + 1.3f, q), 0.62f, lerp(-0.12f, 0.10f, q), good, 0.3f, -1, 0); } wd_blob_ol(hx, hy, 1.15f, 1.05f, 0, k.fur, INK, WB_OUT | WB_SHADE); }
+    cr_draw(&p, t * 30, t > CR_JUMP); if (held == 2) cr_lap_flops(good, 0.2f * sinf(t * 2.2f), k.fur); if (held == 3) { float hx = rig_hand_x[0], hy = rig_hand_y[0]; { float q = fz_c01((t - CR_LAP - 0.16f) / 0.26f); sp_flops(lerp(hx + 0.8f, rig_body_x + 0.1f, q), lerp(hy + 0.8f, rig_body_y + 2.2f, q), 0.62f, lerp(-0.12f, 0.16f, q), good, 0.3f, -1, 0); } wd_blob_ol(hx, hy, 1.15f, 1.05f, 0, k.fur, INK, WB_OUT | WB_SHADE); }
 }
 static inline void cr_pip_up_sound(void) {
     for (int k = 0; k < 6; k++) tk_note(CR_GO + 0.14 + k * 0.2, 0.03, 66 + (k & 1) * 3, TKV_SQ25, 0.07f);

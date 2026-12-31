@@ -103,8 +103,8 @@ static inline void sp_clipboard(float x, float y, float s, float a, float up, in
  * the tin, the name cards. Only the letters that are needed. (x, y) = the top left corner, screen pixels */
 static inline int sp_tiny_w(const char *s) { return (int)strlen(s) * 4 - 1; }
 static inline void sp_tiny(int x, int y, const char *s, uint8_t c) {
-    static const char L[] = "NASRECIP'LOTYKU.FVMGDHWBX";
-    static const uint16_t G[] = { 066555, 025755, 034216, 065655, 074647, 034443, 072227, 065644, 022000, 044447, 075557, 072222, 055222, 056465, 055557, 000002, 074644, 055552, 057755, 034553, 065556, 055755, 055775, 065656, 055255 };      /* five rows of three, octal */
+    static const char L[] = "NASRECIP'LOTYKU.FVMGDHWBX89";
+    static const uint16_t G[] = { 066555, 025755, 034216, 065655, 074647, 034443, 072227, 065644, 022000, 044447, 075557, 072222, 055222, 056465, 055557, 000002, 074644, 055552, 057755, 034553, 065556, 055755, 055775, 065656, 055255, 075757, 075717 };      /* five rows of three, octal */
     for (; *s; s++, x += 4) { const char *q = strchr(L, *s); if (!q || !*q) continue; uint16_t g = G[q - L]; for (int r = 0; r < 5; r++) for (int k = 0; k < 3; k++) if (g >> ((4 - r) * 3 + 2 - k) & 1) tk_px(x + k, y + r, c); }
 }
 /* ------------------------------------------------ NANA'S RECIPES
