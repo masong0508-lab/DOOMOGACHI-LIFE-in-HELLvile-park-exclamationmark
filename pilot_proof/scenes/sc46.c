@@ -9,9 +9,7 @@
 #include "mayor.h"
 #include "cast.h"
 #include "show.h"
-#include "act4b_common.h"
-#include "giggle_night.h"
-#include "dark_set.h"
+#include "freeze_set.h"
 #include "bake_set.h"
 #include <math.h>
 #include <stdlib.h>
@@ -28,8 +26,7 @@ static float tm46(float f) { float t = f / 30; return t > G0 ? t : G0; }
 #define BEAT (60.0f / 140.0f)
 static const float T_HYMN = 2.6f, T_FREEZE = 24.5f, T_FATHER = 25.4f, T_NAMES = 26.4f, T_EVER = 28.95f, T_BEAD = 33.5f, T_WALL = 34.4f, T_WAIT = 40.2f, T_WAIT2 = 41.75f;
 static const float T_POUR = 12.0f, T_POUR2 = 12.7f, T_KNEEL = 15.6f, T_UNFOLD = 16.35f;
-static float c01(float v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
-static float bump(float t, float a, float len) { return t <= a || t >= a + len ? 0 : sinf(3.14159265f * (t - a) / len); }
+#define bump fz_bump
 static float bar(float n, float beat) { return T_HYMN + (n * 4 + beat) * BEAT; }
 
 /* ------------------------------------------------ who claps when: on two and four, in time with the pet. late = how far behind; 1 = the paws have met */
@@ -56,20 +53,10 @@ static void beeps(float t) {                                      /* one per bea
 }
 
 /* ------------------------------------------------ the last flame: pulled at, then tall; it likes the water; then it is a blue bead */
-#define FLX 7.0f
-#define FLY (-23.6f)
 static float flame_h(float t) { float h = 2.3f + 0.8f * seg(t, bar(3, 1), bar(3, 3)) + 1.1f * seg(t, 13.2f, 14.1f); return t < T_BEAD ? h : lerp(h, 0.62f, k_ease(t, T_BEAD, T_BEAD + 26 / 30.0f)); }
-static void flame46(float t, float lodz) {
-    float s = t < T_FREEZE ? t : T_FREEZE, h = flame_h(t), p = pull(s) * (s < 9.5f), wob = t < T_FREEZE ? 0.07f * sinf(s * 17) + 0.05f * sinf(s * 29) : 0, dead = seg(t, T_BEAD + 0.45f, T_BEAD + 0.85f), lean = -1.25f * p + wob * (1 + p) + 0.20f * dead; int blue = t >= T_BEAD + 0.62f;
-    float w = lerp(1.15f, 0.62f, dead) * (1 + 0.10f * (h - 2.3f)) * (h > 1 ? 1 : 0.75f + 0.25f * h), cx = FLX + sinf(lean) * h * 0.55f, cy = FLY - cosf(lean) * h * 0.55f + (blue ? 0.1f : 0); (void)lodz;
-    wd_line(FLX, FLY + 0.6f, FLX + 0.05f, FLY - 0.4f, 0.34f, INK);
-    if (blue) { float m = wd_z < 3.4f ? 1.75f / wd_z : 0, rx = fmaxf(w * 0.95f, m), ry = fmaxf(h * 1.05f, m * 1.25f); if (m > 0) nf_halo(cx, cy - ry * 0.3f, rx * 1.2f, rx * 4.6f, PAL_PAINT(PAINT_COBALT, 0), 0.8f); wd_blob_ol(cx, FLY - ry * 0.55f, rx, ry, lean, PAL_PAINT(PAINT_COBALT, 1), PAL_PAINT(PAINT_NAVY, 1), 0); wd_blob(cx, FLY - ry * 0.40f, rx * 0.6f, ry * 0.55f, lean, PAL_PAINT(PAINT_SKY, 2), 0); return; }
-    float tx = FLX + sinf(lean) * h * 1.65f, ty = FLY - cosf(lean) * h * 1.65f; wd_blob_ol(cx, cy, w, h * 0.72f, lean, PAL_PAINT(PAINT_HONEY, 1), PAL_PAINT(PAINT_TANGERINE, 0), 0); wd_tri(cx - w * 0.78f * cosf(lean), cy - w * 0.78f * sinf(lean) - h * 0.2f, cx + w * 0.78f * cosf(lean), cy + w * 0.78f * sinf(lean) - h * 0.2f, tx, ty, PAL_PAINT(PAINT_HONEY, 1));
-    wd_blob(cx, cy + h * 0.10f, w * 0.62f, h * 0.52f, lean, PAL_PAINT(PAINT_LEMON, 1), 0); wd_blob(cx, cy + h * 0.24f, w * 0.34f, h * 0.28f, lean, PAL_WHITE, 0);
-}
-static void lamp_light(float t) {                                 /* what the flame gives the stage */
-    float h = flame_h(t), k = h / 2.3f; if (t > T_BEAD + 0.62f) { nf_halo(FLX, FLY, 2.5f, 12, PAL_PAINT(PAINT_NAVY, 1), 0.55f); return; }
-    nf_halo(FLX, FLY - 2, 8 * k, 30 * k, PAL_RAMP(RAMP_WOOD, 0), 0.75f); nf_halo(FLX, FLY - 2, 4 * k, 16 * k, PAL_RAMP(RAMP_WOOD, 1), 0.65f);
+static void flame46(float t) {
+    float s = t < T_FREEZE ? t : T_FREEZE, h = flame_h(t), p = pull(s) * (s < 9.5f), wob = t < T_FREEZE ? 0.07f * sinf(s * 17) + 0.05f * sinf(s * 29) : 0, dead = seg(t, T_BEAD + 0.45f, T_BEAD + 0.85f);
+    fz_flame(h, lerp(1.15f, 0.62f, dead) * (1 + 0.10f * (h - 2.3f)) * (h > 1 ? 1 : 0.75f + 0.25f * h), -1.25f * p + wob * (1 + p) + 0.20f * dead, t >= T_BEAD + 0.62f);
 }
 
 /* ------------------------------------------------ the bandleader */
@@ -77,8 +64,7 @@ static void ribs(float t, float wet, float shake) {
     Bones b; bones_default(&b, X_BONES, Y_STAGE, 1, t * 30); bones_lod = 1; b.open = 1; b.possess = 1 - 0.30f * wet; b.hitL = 0.12f; b.hitR = 0.16f; b.rib_gap = 0.04f; float q = t < T_FREEZE ? 0.35f : 0.55f; bones_act_twitch(&b, t * 30, q * (1 - 0.5f * wet));
     if (t >= T_HYMN && t < 9.6f) { float bt = (t - T_HYMN - 0.06f) / BEAT; int k = (int)floorf(bt); if (k >= 0) { b.ring[k % 6] = 1 - (bt - k); if (k & 1) b.hitL = 1 - (bt - k) * 2.2f; else b.hitR = 1 - (bt - k) * 2.2f; } b.lean = -0.05f * pull(t); }
     if (shake > 0) { b.rib_dx += 0.9f * shake * sinf(t * 61); b.jaw += 0.5f * shake; b.skull_tilt += 0.10f * shake * sinf(t * 47); }
-    bones_draw(&b); fog_rib_light(&b, 0.24f + 0.30f * (1 - wet)); if (wet > 0) for (int i = 0; i < 6; i++) { float x, y, on = seg(wet, i / 6.0f, i / 6.0f + 0.2f), w = (6.5f - fabsf(i - 2.5f) * 0.6f); if (on < 0.1f) continue; fog_bone_point(&b, b.rib_dx * ((i & 1) ? 1 : -0.7f), -(31 - (2.5f + (i - 2.5f) * 1.04f) * 2.6f), &x, &y); wd_blob(x, y, w * 0.9f, 0.86f, 0, PAL_PAINT(PAINT_LAVENDER, 0), 0); wd_blob(x - 0.6f, y - 0.2f, w * 0.55f, 0.32f, 0, PAL_PAINT(PAINT_SKY, 2), 0); }
-    fog_red_eyes(&b, 3);
+    bones_draw(&b); fz_rib_light(&b, wet, 0);
 }
 static void waves(float t) {                                      /* the pull, seen: the same rings every bar, and they run towards him */
     static const uint8_t B[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 }; float p = pull(t); if (p < 0.06f || t >= 9.6f || t < T_HYMN) return;
@@ -158,7 +144,7 @@ static void bloom_pose(float f, Pose *p, void *ctx) {
 }
 static void draw_bloom(float t) {
     Skin k = sk_bloom(); rig_play(&k, bloom_pose, NULL, t * 30, NULL); float two = k_back(t, 7.05f, 7.25f, 1.4f) * (1 - seg(t, 8.9f, 9.3f)); if (two < 0.5f || t > 9.3f) return; float x = rig_hand_x[1], y = rig_hand_y[1];
-    float a = -0.42f, l = 5.0f * c01(two * 2 - 1), c = cosf(a), n = sinf(a), be = fmodf(t - T_HYMN, BEAT), hit = be < 0.14f ? 1 - be / 0.14f : 0; y += 0.5f * hit;
+    float a = -0.42f, l = 5.0f * fz_c01(two * 2 - 1), c = cosf(a), n = sinf(a), be = fmodf(t - T_HYMN, BEAT), hit = be < 0.14f ? 1 - be / 0.14f : 0; y += 0.5f * hit;
     for (int q = -1; q <= 1; q += 2) wd_tube(x - 0.75f * q * n, y + 0.75f * q * c, x - 0.75f * q * n + c * (l - 0.5f * (q > 0)), y + 0.75f * q * c + n * (l - 0.5f * (q > 0)), 0.98f, 0.86f, INK, PAL_PAINT(PAINT_MINT, 0), PAL_PAINT(PAINT_MINT, 1), PAL_PAINT(PAINT_MINT, 2));
     wd_blob(x, y, 1.7f, 1.5f, 0, PAL_PAINT(PAINT_MINT, 1), 0); if (be < 0.24f && l > 4) for (int k = -2; k <= 2; k++) { float g = a + 0.36f * k, r = 1.8f + 9 * be, u = x + c * l + 0.6f, v = y + n * l; wd_line(u + cosf(g) * r, v + sinf(g) * r, u + cosf(g + 0.22f) * r, v + sinf(g + 0.22f) * r, 0.42f, PAL_UI_CREAM); }
 }
@@ -189,9 +175,9 @@ static void mayor46(float t0) {
     wd_quad(93.2f, -12.4f, 104.4f, -12.0f, 105.4f, -5.2f, 92.4f, -5.6f, PAL_PAINT(PAINT_CARAMEL, 1), INK); wd_quad(94.6f, -11.3f, 103.0f, -11.0f, 103.7f, -6.3f, 94.0f, -6.6f, PAL_UI_CREAM, 0); wd_rect(97.2f, -12.9f, 3.4f, 1.3f, PAL_PAINT(PAINT_SILVER, 1), INK); for (int k = 0; k < 3; k++) wd_line(95.4f, -10.0f + k * 1.3f, 101.6f - k, -9.9f + k * 1.3f, 0.25f, PAL_PAINT(PAINT_NAVY, 1));
 }
 static void floor46(float t) {
-    ca_stage(t < T_FREEZE ? t : T_FREEZE); lamp_light(t); for (int i = 0; i < 3; i++) wd_rect(20 + i * 7, -10 + i * 3.4f, 40 - i * 7, 3.4f, PAL_PAINT(PAINT_SILVER, i & 1), PAL_PAINT(PAINT_CHARCOAL, 1));
+    ca_stage(t < T_FREEZE ? t : T_FREEZE); fz_glow(flame_h(t), t > T_BEAD + 0.62f); for (int i = 0; i < 3; i++) wd_rect(20 + i * 7, -10 + i * 3.4f, 40 - i * 7, 3.4f, PAL_PAINT(PAINT_SILVER, i & 1), PAL_PAINT(PAINT_CHARCOAL, 1));
 }
-static void tray46(float t) { ca_tray(); for (int k = 0; k < 3; k++) ca_candle(-7 + k * 7, -18, t < T_FREEZE ? t : T_FREEZE, 0, -1); flame46(t, wd_z); }
+static void tray46(float t) { fz_tray(t < T_FREEZE ? t : T_FREEZE); flame46(t); }
 static void small_ones(float t) {                                 /* the front row, seen over their hats */
     int keep = rig_lod; rig_lod = 0; for (int i = 0; i < 10; i++) { float am, s = held(t, 30.2f + 0.033f * i, &am), c = claps(s, bar(2, 1), 0.033f * abs(i - 7), NULL); Skin k = pa_citizen(i); k.s = 0.58f; Pose g; ca_pose(&g, -85 + 19 * i, 36, -0.12f, -0.45f, -0.4f); g.armL = 0.44f + 0.6f * c; g.armR = 0.55f + 0.62f * c; g.elbL = -0.45f; g.elbR = -0.44f; g.browL = 0.17f + 0.05f * (i % 3); g.browR = 0.12f; act_idle(&g, s * 30, 7 + i * 9, 0.7f * am); if (t >= bar(2, 0) && t < T_FREEZE) act_bob(&g, (t - T_HYMN) / BEAT, 0.5f); g.blink = 0; rig_draw(&k, &g, NULL, s * 30); }
     rig_lod = keep; pa_reset();
@@ -201,25 +187,19 @@ static void all46(float t, int o) {
     pa_reset(); floor46(t); float wet = seg(t, T_POUR, T_POUR2 + 0.1f), sh = bump(t, 13.24f, 0.42f); waves(t); ribs(t, wet, sh); if (away(t)) { draw_sunny(t); pa_reset(); } draw_fuzz(t); tray46(t); if (!away(t)) draw_sunny(t); draw_bloom(t); draw_pip(t); Skin k = sk_nana(); rig_play(&k, nana_pose, NULL, t * 30, NULL); mayor46(t); if (o & W_ROW) small_ones(t); pa_reset();
 }
 /* ------------------------------------------------ from the stage: the crowd that would not join in at 2-06 */
-enum { C_N = 12 };
-static const uint8_t C_WHO[C_N] = { 18, 3, 21, 30, 12, 7, 2, 22, 32, 20, 29, 15 };
-static const float C_X[C_N] = { -46, -27, -8, 11, 30, 49, -56, -37, -18, 1, 20, 40 };
-static float c_y(int i) { return i < 6 ? 22.0f : 8.0f; }
-static float c_late(int i) { return 0.034f * (C_X[i] + 56) / 19 * 1.25f + (i >= 6 ? 0.02f : 0); }
+static float c_late(int i) { return 0.034f * (FZ_CX[i] + 56) / 19 * 1.25f + (i >= 6 ? 0.02f : 0); }
 static int COLD;
 static void crowd_pose(float f, Pose *p, void *ctx) {
-    int i = *(int *)ctx; float am, t = held(tm46(f), 30.36f + 0.030f * i, &am), c = claps(t, bar(2, 1), c_late(i), NULL); pose_rest(p, C_X[i], c_y(i)); p->plant = 1; float g = C_X[i] < 0 ? 0.35f : -0.3f; act_focus(p, g, g * 1.8f, -0.55f, 1); p->head_pitch = -0.18f; p->mshape = MO_FLAT; p->browL = p->browR = 0.25f; p->armL = 0.55f; p->armR = 0.55f;
+    int i = *(int *)ctx; float am, t = held(tm46(f), 30.36f + 0.030f * i, &am), c = claps(t, bar(2, 1), c_late(i), NULL); pose_rest(p, FZ_CX[i], fz_cy(i)); p->plant = 1; float g = FZ_CX[i] < 0 ? 0.35f : -0.3f; act_focus(p, g, g * 1.8f, -0.55f, 1); p->head_pitch = -0.18f; p->mshape = MO_FLAT; p->browL = p->browR = 0.25f; p->armL = 0.55f; p->armR = 0.55f;
     if (t < T_FREEZE) { act_bob(p, (t - T_HYMN) / BEAT, 0.7f); float in = seg(t, bar(2, 0.6f) + c_late(i), bar(2, 1.1f) + c_late(i)); p->mshape = in > 0.5f ? MO_SMILE : MO_FLAT; p->smile = 0.45f * in; p->browL = p->browR = 0.25f + 0.25f * in; }
     float w = t < T_FREEZE ? seg(t, bar(2, 0.55f) + c_late(i), bar(2, 0.8f) + c_late(i)) : 1; if (t >= T_FREEZE) c = 0.35f + 0.1f * (i % 3);
     rig_contact(p, 0, p->x - lerp(5.6f, 0.8f, c), p->y - lerp(9.6f, 12.4f, c), w, 1); rig_contact(p, 1, p->x + lerp(5.6f, 0.8f, c), p->y - lerp(9.6f, 12.4f, c), w, -1); p->pawL = p->pawR = PW_HOLD; if (t >= T_FREEZE) { p->lean += 0.05f * sinf(t * 4.6f + i * 1.9f); p->head_tilt += 0.09f * sinf(t * 5.4f + i * 2.7f); p->look_x += 0.3f * sinf(t * 3.1f + i); p->blink = i == 4 ? 0.55f : 0; } else { act_idle(p, t * 30, 31 + i * 7, 0.2f * am); p->blink = 0; }
 }
-static uint8_t DIM46[TH][TW];
-static void dim46(int on, int n) { if (on) { memcpy(DIM46, tk_fb, sizeof DIM46); return; } for (int j = 0; j < TH; j++) for (int i = 0; i < TW; i++) if (tk_fb[j][i] != DIM46[j][i]) for (int k = 0; k < n; k++) tk_fb[j][i] = wd_dk(tk_fb[j][i]); }
 static void crowd(float t, int a, int b) {
-    for (int i = a; i < b; i++) { Skin k = sk_citizen(C_WHO[i]); k.s = i < 6 ? 0.98f : 0.86f; if (i < 6) { k.rim = COLD ? PAL_PAINT(PAINT_COBALT, 1) : PAL_PAINT(PAINT_HONEY, 1); k.rim_side = C_X[i] < 0 ? 1 : -1; } rig_shadow = PAL_PAINT(PAINT_JET, 0); rig_play(&k, crowd_pose, &i, t * 30, NULL);
-        float hit; claps(t, bar(2, 1), c_late(i), &hit); if (hit >= 0 && hit < 0.10f && t < T_FREEZE) for (int q = -1; q <= 1; q += 2) for (int j = 0; j < 2; j++) { float an = -1.57f + q * (0.45f + 0.6f * j), x = C_X[i], y = c_y(i) - 12.4f * k.s; wd_line(x + cosf(an) * 3.6f, y + sinf(an) * 3.2f, x + cosf(an) * (4.8f + hit * 14), y + sinf(an) * (4.4f + hit * 14), 0.62f, PAL_UI_CREAM); } }
+    for (int i = a; i < b; i++) { fz_faces(crowd_pose, t, i, i + 1, COLD);
+        float hit; claps(t, bar(2, 1), c_late(i), &hit); if (hit >= 0 && hit < 0.10f && t < T_FREEZE) for (int q = -1; q <= 1; q += 2) for (int j = 0; j < 2; j++) { float an = -1.57f + q * (0.45f + 0.6f * j), x = FZ_CX[i], y = fz_cy(i) - 12.4f * fz_cs(i); wd_line(x + cosf(an) * 3.6f, y + sinf(an) * 3.2f, x + cosf(an) * (4.8f + hit * 14), y + sinf(an) * (4.4f + hit * 14), 0.62f, PAL_UI_CREAM); } }
 }
-SHOT(e_crowd, { wd_cam(-3, -4.0f, 2.05f); pa_reset(); COLD = 0; dk_fair(ta, -999); dk_string(ta); dim46(1, 0); crowd(ta, 6, C_N); dim46(0, 1); nf_halo(-3, 30, 20, 62, PAL_RAMP(RAMP_WOOD, 2), 0.6f); crowd(ta, 0, 6); pa_reset(); words(ta); beeps(ta); })
+SHOT(e_crowd, { wd_cam(-3, -4.0f, 2.05f); pa_reset(); COLD = 0; dk_fair(ta, -999); dk_string(ta); fz_dim(1, 0); crowd(ta, 6, FZ_N); fz_dim(0, 1); nf_halo(-3, 30, 20, 62, PAL_RAMP(RAMP_WOOD, 2), 0.6f); crowd(ta, 0, 6); pa_reset(); words(ta); beeps(ta); })
 
 /* ------------------------------------------------ the water, close: a paw, a thin thread, the ribs one after the other */
 static void arm46(float x, float y, float sx, float sy, float a, int hold) {      /* a blue sleeve from the right edge and the paw at its end. Close-up units (pixels) */
@@ -242,11 +222,11 @@ static void close_ribs(float t) {
     wd_blob(X, 106, 55, 70, 0, PAL_PAINT(PAINT_GRAPE, 0), 0); wd_tube(X, 34, X, 164, 7, 7, INK, PAL_PAINT(PAINT_BONE, 0), PAL_PAINT(PAINT_BONE, 1), PAL_PAINT(PAINT_BONE, 2));
     float bt = (t - T_HYMN - 0.06f) / BEAT; int kb = (int)floorf(bt); float ph = bt - kb;
     for (int i = 0; i < 5; i++) {
-        float on = c01(wet * 5.2f - i), y = RIBY(i) + sh * 2.6f * sinf(t * 74 + i * 1.7f), x = X + sh * 3.4f * sinf(t * 61 + i * 2.3f) * (i & 1 ? 1 : -1), w = rib_w(i); int miss = kb == 24, lit = kb % 5 == i && ph < 0.42f && !miss; if (miss && i == 2) y += 5.0f * sinf(3.14159f * c01(ph * 1.3f));
+        float on = fz_c01(wet * 5.2f - i), y = RIBY(i) + sh * 2.6f * sinf(t * 74 + i * 1.7f), x = X + sh * 3.4f * sinf(t * 61 + i * 2.3f) * (i & 1 ? 1 : -1), w = rib_w(i); int miss = kb == 24, lit = kb % 5 == i && ph < 0.42f && !miss; if (miss && i == 2) y += 5.0f * sinf(3.14159f * fz_c01(ph * 1.3f));
         wd_rect(x - w, y - 7, 2 * w, 14, PAL_PAINT(PAINT_BONE, 2), INK); wd_blob_ol(x - w, y, 6, 7.6f, 0, PAL_PAINT(PAINT_BONE, 2), INK, WB_OUT); wd_blob_ol(x + w, y, 6, 7.6f, 0, PAL_PAINT(PAINT_BONE, 2), INK, WB_OUT); wd_rect(x - w + 1, y - 6.4f, 2 * w - 2, 12.8f, PAL_PAINT(PAINT_BONE, 2), 0); wd_rect(x - w, y + 2.6f, 2 * w, 3.8f, PAL_PAINT(PAINT_BONE, 1), 0);
         uint8_t g = on > 0.5f ? PAL_PAINT(PAINT_LAVENDER, 0) : PAL_PAINT(PAINT_LAVENDER, lit ? 2 : 1), g2 = on > 0.5f ? PAL_PAINT(PAINT_GRAPE, 2) : PAL_PAINT(PAINT_LAVENDER, 2); wd_blob(x, y - 0.4f, w * 0.86f, 3.6f, 0, g, 0); wd_blob(x, y - 1.2f, w * 0.60f, 1.5f, 0, g2, 0); if (lit && on < 0.5f) wd_blob(x, y - 1, w * 0.36f, 1.3f, 0, PAL_UI_CREAM, 0);
         if (on > 0) {                                              /* wet: a shine along the top edge, and drops that hang from the lower one */
-            float a = c01(on * 1.6f); wd_blob(x + 30 - 34 * a, y - 6.2f, 36 * a + 5, 1.7f, 0, PAL_PAINT(PAINT_SKY, 1), 0); wd_blob(x + 28 - 34 * a, y - 6.8f, 24 * a + 2, 0.8f, 0, PAL_WHITE, 0);
+            float a = fz_c01(on * 1.6f); wd_blob(x + 30 - 34 * a, y - 6.2f, 36 * a + 5, 1.7f, 0, PAL_PAINT(PAINT_SKY, 1), 0); wd_blob(x + 28 - 34 * a, y - 6.8f, 24 * a + 2, 0.8f, 0, PAL_WHITE, 0);
             for (int k = 0; k < 4; k++) { float q = t * 1.4f + k * 0.27f + i * 0.4f, u = q - floorf(q), dx = x + 40 - k * 27 - i * 5; if (t < T_POUR + 0.2f + 0.12f * i) continue; wd_blob(dx, y + 8 + 11 * u * u, 1.3f, 1.9f + u, 0, PAL_PAINT(PAINT_SKY, 1), 0); wd_blob(dx - 0.4f, y + 7.4f + 11 * u * u, 0.6f, 0.8f, 0, PAL_WHITE, 0); }
         }
     }
@@ -259,14 +239,14 @@ static void pour46(float t) {
     close_ribs(t); float in = k_back(t, 11.02f, 11.24f, 1.1f), up = seg(t, 11.62f, 11.90f), out = seg(t, 12.92f, 13.2f), tip = 0.95f * k_ease(t, T_POUR - 0.10f, T_POUR + 0.18f) * (1 - seg(t, T_POUR2 + 0.02f, T_POUR2 + 0.2f)), fill = seg(t, 11.24f, 11.62f) * (1 - seg(t, T_POUR + 0.02f, T_POUR2));
     float px = lerp(lerp(280, 168, in), 122, up) + 26 * out, py = lerp(lerp(86, 74, in), 34, up) + 2.0f * bump(t, 11.24f, 0.2f) - 5 * out, fx = lerp(290, 194, k_back(t, 11.0f, 11.2f, 1.1f)) + 110 * seg(t, 11.70f, 11.98f), fy = 28 + 10 * seg(t, 11.70f, 11.98f);
     if (t > T_POUR && t < T_POUR2 + 0.16f) {                      /* twenty-one frames of water: from the edge of the paw to the first rib, gently */
-        float a = c01((t - T_POUR) / 0.12f), b = c01((t - T_POUR2) / 0.14f), x0 = px - 18, y0 = py + 8, x1 = 96, y1 = RIBY(0) - 6, w = 5.2f * (1 - b * 0.7f); for (int k = 0; k < 10; k++) { float u = k / 10.0f, v = (k + 1) / 10.0f; if (v > a || u < b) continue; float xa = lerp(x0, x1, u * (2 - u)), xb = lerp(x0, x1, v * (2 - v)), ya = lerp(y0, y1, u * u), yb = lerp(y0, y1, v * v), ww = w * (1 - 0.35f * u) + 0.5f * sinf(t * 40 + k); wd_line(xa, ya, xb, yb, ww + 2, PAL_PAINT(PAINT_COBALT, 1)); } for (int k = 0; k < 10; k++) { float u = k / 10.0f, v = (k + 1) / 10.0f; if (v > a || u < b) continue; float xa = lerp(x0, x1, u * (2 - u)), xb = lerp(x0, x1, v * (2 - v)), ya = lerp(y0, y1, u * u), yb = lerp(y0, y1, v * v), ww = w * (1 - 0.35f * u); wd_line(xa, ya, xb, yb, ww, PAL_PAINT(PAINT_SKY, 1)); wd_line(xa - 0.8f, ya, xb - 0.8f, yb, ww * 0.35f, ((k + (int)(t * 30)) % 4) ? PAL_PAINT(PAINT_SKY, 2) : PAL_WHITE); }
+        float a = fz_c01((t - T_POUR) / 0.12f), b = fz_c01((t - T_POUR2) / 0.14f), x0 = px - 18, y0 = py + 8, x1 = 96, y1 = RIBY(0) - 6, w = 5.2f * (1 - b * 0.7f); for (int k = 0; k < 10; k++) { float u = k / 10.0f, v = (k + 1) / 10.0f; if (v > a || u < b) continue; float xa = lerp(x0, x1, u * (2 - u)), xb = lerp(x0, x1, v * (2 - v)), ya = lerp(y0, y1, u * u), yb = lerp(y0, y1, v * v), ww = w * (1 - 0.35f * u) + 0.5f * sinf(t * 40 + k); wd_line(xa, ya, xb, yb, ww + 2, PAL_PAINT(PAINT_COBALT, 1)); } for (int k = 0; k < 10; k++) { float u = k / 10.0f, v = (k + 1) / 10.0f; if (v > a || u < b) continue; float xa = lerp(x0, x1, u * (2 - u)), xb = lerp(x0, x1, v * (2 - v)), ya = lerp(y0, y1, u * u), yb = lerp(y0, y1, v * v), ww = w * (1 - 0.35f * u); wd_line(xa, ya, xb, yb, ww, PAL_PAINT(PAINT_SKY, 1)); wd_line(xa - 0.8f, ya, xb - 0.8f, yb, ww * 0.35f, ((k + (int)(t * 30)) % 4) ? PAL_PAINT(PAINT_SKY, 2) : PAL_WHITE); }
         if (a >= 1) for (int k = 0; k < 5; k++) { float q = fmodf(t * 5.5f + k * 0.37f, 1), d = (k - 2) * 5.5f; wd_blob(x1 + d * (0.6f + q), y1 - 7 * sinf(3.14f * q), 1.2f, 1.2f, 0, k & 1 ? PAL_WHITE : PAL_PAINT(PAINT_SKY, 2), 0); }
     }
     if (px < 262) { arm46(px + 14, py + 7, 262, py + 58, 0, 0); cup46(px, py, tip, fill, t); }
     if (fx < 264) {                                               /* the flask, in the other paw, tipped over the hollow */
         float ti = -1.95f * seg(t, 11.12f, 11.26f) * (1 - seg(t, 11.60f, 11.74f)), c = cosf(ti), s = sinf(ti);
 #define FL(a, b) (fx + (a) * c - (b) * s), (fy + (a) * s + (b) * c)
-        float mx = fx + 19 * s, my = fy - 19 * c; if (t > 11.24f && t < 11.64f) { float e = c01((t - 11.24f) / 0.08f); wd_line(mx, my, mx - 2, lerp(my, py - 3, e), 3.4f, PAL_PAINT(PAINT_COBALT, 1)); wd_line(mx, my, mx - 2, lerp(my, py - 3, e), 2.0f, PAL_PAINT(PAINT_SKY, 2)); }
+        float mx = fx + 19 * s, my = fy - 19 * c; if (t > 11.24f && t < 11.64f) { float e = fz_c01((t - 11.24f) / 0.08f); wd_line(mx, my, mx - 2, lerp(my, py - 3, e), 3.4f, PAL_PAINT(PAINT_COBALT, 1)); wd_line(mx, my, mx - 2, lerp(my, py - 3, e), 2.0f, PAL_PAINT(PAINT_SKY, 2)); }
         wd_quad(FL(-5, -18), FL(5, -18), FL(5, -9), FL(-5, -9), PAL_UI_CREAM, INK); wd_blob_ol(FL(0, 4), 13, 15, ti, PAL_PAINT(PAINT_SKY, 1), INK, WB_OUT | WB_SHADE); wd_blob(FL(-4, 0), 3, 5.5f, ti, PAL_PAINT(PAINT_SKY, 2), 0);
         arm46(fx + 17, fy + 6, 274, fy + 26, 0, 1); wd_blob_ol(fx + 9, fy + 5, 11, 9.5f, -0.2f, PAL_PAINT(PAINT_BONE, 2), INK, WB_OUT | WB_SHADE); wd_blob_ol(fx + 1, fy + 1, 4.6f, 4.2f, 0, PAL_PAINT(PAINT_BONE, 2), INK, WB_OUT); wd_blob_ol(fx + 1, fy + 9, 4.6f, 4.2f, 0, PAL_PAINT(PAINT_BONE, 2), INK, WB_OUT);
 #undef FL
@@ -299,35 +279,13 @@ static void sheet46(float t) {
 SHOT(l_sheet, { sheet46(ta); beeps(ta); })
 
 /* ------------------------------------------------ the flame, alone with the paper it was lighting */
-static void bead_state(float t, int g) {
-    float d = k_ease(t, T_BEAD, T_BEAD + 26 / 30.0f); static const uint8_t N[4] = { PAL_PAINT(PAINT_JET, 0), PAL_PAINT(PAINT_JET, 0), PAL_PAINT(PAINT_JET, 0), PAL_PAINT(PAINT_CHOCOLATE, 0) }; tk_vgrad(0, 0, TW, TH, N, 4); wd_cam(4.6f, -24.6f, 9);
-    nf_halo(FLX, FLY - 2, 5 * (1 - d) + 0.5f, 15 * (1 - d) + 2, g == 2 ? PAL_PAINT(PAINT_NAVY, 1) : PAL_RAMP(RAMP_WOOD, 2), 0.95f); if (g < 2) nf_halo(FLX, FLY - 2, 2.5f * (1 - d), 8 * (1 - d), PAL_RAMP(RAMP_WOOD, 3), 0.8f);
-    static const uint8_t P[3] = { PAL_UI_CREAM, PAL_PAINT(PAINT_BONE, 0), PAL_PAINT(PAINT_NAVY, 2) }, L[3] = { PAL_PAINT(PAINT_SKY, 1), PAL_PAINT(PAINT_LAVENDER, 0), PAL_PAINT(PAINT_NAVY, 1) }, W[3] = { PAL_PAINT(PAINT_NAVY, 1), PAL_PAINT(PAINT_NAVY, 1), PAL_PAINT(PAINT_NAVY, 0) }, F[3] = { PAL_PAINT(PAINT_CARAMEL, 1), PAL_PAINT(PAINT_CARAMEL, 0), PAL_PAINT(PAINT_CHOCOLATE, 0) };
-    wd_quad(-9.4f, -36, 2.6f, -36, 2.9f, -20.4f, -9.1f, -19.8f, P[g], INK); for (int k = 0; k < 6; k++) { float y = -33.4f + k * 2.3f; wd_rect(-9.2f, y + 0.9f, 11.6f, 0.14f, L[g], 0); if (k < 5) for (int j = 0; j < 6 - (k * 5) % 4; j++) wd_rect(-8.4f + j * 1.35f, y - 0.25f, 0.95f, 0.55f, W[g], 0); }
-    wd_blob_ol(1.6f, -20.2f, 2.5f, 2.0f, -0.15f, F[g], INK, WB_OUT | (g < 2 ? WB_SHADE : 0)); wd_blob_ol(0.4f, -21.6f, 1.2f, 0.95f, -0.3f, F[g], INK, WB_OUT); wd_blob_ol(-7.6f, -20.0f, 2.5f, 2.0f, 0.1f, F[g], INK, WB_OUT | (g < 2 ? WB_SHADE : 0));
-    static const uint8_t T[3] = { PAL_PAINT(PAINT_TANGERINE, 0), PAL_PAINT(PAINT_RUST, 0), PAL_PAINT(PAINT_CHOCOLATE, 0) }, C[3] = { PAL_UI_CREAM, PAL_PAINT(PAINT_BONE, 1), PAL_PAINT(PAINT_LAVENDER, 0) }, K[3] = { PAL_PAINT(PAINT_BONE, 1), PAL_PAINT(PAINT_BONE, 0), PAL_PAINT(PAINT_NAVY, 2) }; wd_rect(-40, -18.0f, 90, 12, T[g], INK); wd_rect(-40, -17.9f, 90, 0.30f, g ? T[g] : PAL_PAINT(PAINT_HONEY, 1), 0);
-    for (int k = 0; k < 3; k++) { float x = -7 + k * 7; wd_rect(x - 1.35f, -23.2f, 2.7f, 5.4f, C[g], INK); wd_rect(x - 1.25f, -23.1f, 0.8f, 5.2f, K[g], 0); wd_blob_ol(x, -23.2f, 1.35f, 0.42f, 0, g < 2 ? PAL_WHITE : PAL_PAINT(PAINT_LAVENDER, 1), INK, 0); if (k < 2) { wd_line(x, -23.2f, x + 0.35f, -24.3f, 0.28f, INK); wd_blob(x + 0.35f, -24.3f, 0.2f, 0.2f, 0, PAL_PAINT(PAINT_CHARCOAL, 1), 0); } }
-    wd_blob_ol(8.1f, -21.9f, 0.38f, 1.2f, 0, C[g], INK, WB_OUT); flame46(t, 9);
-}
-static void bead_close(float t) {                                 /* the light goes down in three steps, each one sinking into the next */
-    static const uint8_t B[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 }; float d = k_ease(t, T_BEAD, T_BEAD + 26 / 30.0f), m = seg(d, 0.18f, 0.48f) + seg(d, 0.60f, 0.90f); int g = m >= 2 ? 2 : (int)m; bead_state(t, g); float q = m - g; if (g > 1 || q < 0.02f) return;
-    static uint8_t A[TH][TW]; memcpy(A, tk_fb, sizeof A); bead_state(t, g + 1); for (int j = 0; j < TH; j++) for (int i = 0; i < TW; i++) if (q * 16 <= B[(j & 3) * 4 + (i & 3)] + 0.5f) tk_fb[j][i] = A[j][i];
-}
+static void bead_close(float t) { fz_close(t, k_ease(t, T_BEAD, T_BEAD + 26 / 30.0f), 1, flame46); }
 SHOT(s_bead, { bead_close(ta); })
 
 /* ------------------------------------------------ everybody stands still, the Wall behind them; at the edge of the frame one thing does not */
-static void bones_near(float t) {                                 /* himself, close to us and against the fair: only a shape, with his own light on its edge */
-    static uint8_t S[TH][TW]; const uint8_t KEY = PAL_PAINT(PAINT_SLIME, 2); memcpy(S, tk_fb, sizeof S); memset(tk_fb, KEY, sizeof S); wd_cam(-57.4f, -42.0f, 4.7f); Bones b; bones_default(&b, X_BONES, Y_STAGE, 1, t * 30); bones_lod = 1; b.open = 1; b.possess = 0; b.hitL = 0.12f; b.hitR = 0.16f; b.rib_gap = 0.10f; b.lean = 0.04f; bones_act_twitch(&b, t * 30, 1.0f); bones_draw(&b);
-    static uint8_t D[TH][TW]; memcpy(D, tk_fb, sizeof D);
-    for (int j = 0; j < TH; j++) for (int i = 0; i < TW; i++) { uint8_t c = D[j][i]; if (c == KEY) { tk_fb[j][i] = S[j][i]; continue; } int e = (i > 0 && D[j][i - 1] == KEY) || (j > 0 && D[j - 1][i] == KEY), red = c == PAL_PAINT(PAINT_CHERRY, 0) || c == PAL_PAINT(PAINT_CHERRY, 1) || c == PAL_PAINT(PAINT_CHERRY, 2) || c == PAL_PAINT(PAINT_BLOOD, 1) || c == PAL_PAINT(PAINT_BLOOD, 2); tk_fb[j][i] = e ? PAL_PAINT(PAINT_GRAPE, 1) : red && i < 170 ? PAL_PAINT(PAINT_BLOOD, 0) : PAL_PAINT(PAINT_JET, 0); }
-}
-static void bead_near(float t) {                                  /* the last candle, close to us: the whole light there is */
-    const float X = 23, Y = 122; wd_cam(120, 80, 1); float f = 0.6f * sinf(t * 21) + 0.4f * sinf(t * 33); wd_rect(X - 8, Y + 4, 16, 60, PAL_PAINT(PAINT_LAVENDER, 1), INK); wd_rect(X - 7.4f, Y + 4, 4.5f, 60, PAL_PAINT(PAINT_LAVENDER, 0), 0); wd_blob_ol(X, Y + 4, 8, 2.4f, 0, PAL_PAINT(PAINT_LAVENDER, 2), INK, 0); wd_line(X, Y + 4, X + 0.3f, Y - 3, 1.5f, INK);
-    wd_blob_ol(X + 0.3f, Y - 6, 4.2f + 0.25f * f, 5.6f + 0.4f * f, 0, PAL_PAINT(PAINT_COBALT, 1), PAL_PAINT(PAINT_NAVY, 1), 0); wd_blob(X + 0.3f, Y - 4.8f, 2.2f, 3.0f, 0, PAL_PAINT(PAINT_SKY, 2), 0);
-}
-static void frozen(float t, float cx, float cy, float z, float wall) { wd_cam(cx, cy, z); pa_reset(); COLD = t > T_BEAD; dk_fair(T_FREEZE, wall); dk_string(T_FREEZE); dim46(1, 0); crowd(t, 6, C_N); dim46(0, COLD ? 2 : 1); if (!COLD) nf_halo(-3, 30, 20, 62, PAL_RAMP(RAMP_WOOD, 2), 0.6f); else { nf_halo(wd_cx - 97 / wd_z, wd_cy + 37 / wd_z, 5, 40, PAL_PAINT(PAINT_COBALT, 0), 0.6f); } crowd(t, 0, 6); pa_reset(); }
+static void frozen(float t, float cx, float cy, float z, float wall) { wd_cam(cx, cy, z); pa_reset(); COLD = t > T_BEAD; dk_fair(T_FREEZE, wall); dk_string(T_FREEZE); fz_dim(1, 0); crowd(t, 6, FZ_N); fz_dim(0, COLD ? 2 : 1); if (!COLD) nf_halo(-3, 30, 20, 62, PAL_RAMP(RAMP_WOOD, 2), 0.6f); else { nf_halo(wd_cx - 97 / wd_z, wd_cy + 37 / wd_z, 5, 40, PAL_PAINT(PAINT_COBALT, 0), 0.6f); } crowd(t, 0, 6); pa_reset(); }
 SHOT(p_ripple, { frozen(ta, -3, -4.0f, 2.05f, -999); })
-SHOT(t_town, { frozen(ta, -3, -13, 1.62f, -34); bead_near(ta); bones_near(ta); })
+SHOT(t_town, { frozen(ta, -3, -13, 1.62f, -34); fz_bead_near(ta); fz_bones_near(ta); })
 SHOT(a_top, { wd_cam(1, -25.5f, 2.35f); all46(ta, 0); words(ta); })
 SHOT(b_bar1, { wd_cam(1, -25.5f, 2.35f); all46(ta, 0); words(ta); beeps(ta); })
 SHOT(d_pip, { wd_cam(65, -7, 3.5f); all46(ta, 0); words(ta); beeps(ta); })
@@ -356,7 +314,7 @@ void tk_music(void) {
         double late = 0.06 + (i >= 4 && i < 12 ? 0.06 : 0.02); float v = i < 12 ? 0.17f : 0.13f - 0.05f * (i - 12); if (R[i] && v > 0.02f) { ring_out(t + late, R[i] + 12, 0.30f, TKV_SINE, v * 2); if (i >= 4 && i < 12) tk_note(t + late, 0.2, R[i], TKV_SINE, v * 0.5f); }
     }
     for (int k = 0; T_HYMN + BEAT + k * 2 * BEAT < T_FREEZE - 0.01; k++) {                                  /* two and four: him alone, him slipping, then somebody small, somebody woolly, and everybody */
-        double t = T_HYMN + BEAT + k * 2 * BEAT; clap(t + drift((float)t), 0.15f, 0); if (k >= 2) clap(t, 0.11f, 4); if (k >= 3) clap(t + 0.03, 0.10f, 1); if (k == 4 || k == 5) for (int i = 0; i < C_N; i++) clap(t + c_late(i), 0.075f, i); if (k > 5) for (int i = 0; i < 4; i++) clap(t + 0.007 * i, 0.055f, i * 3);
+        double t = T_HYMN + BEAT + k * 2 * BEAT; clap(t + drift((float)t), 0.15f, 0); if (k >= 2) clap(t, 0.11f, 4); if (k >= 3) clap(t + 0.03, 0.10f, 1); if (k == 4 || k == 5) for (int i = 0; i < FZ_N; i++) clap(t + c_late(i), 0.075f, i); if (k > 5) for (int i = 0; i < 4; i++) clap(t + 0.007 * i, 0.055f, i * 3);
     }
     for (int k = 16; T_HYMN + k * BEAT < T_FREEZE - 0.01; k++) if (H[k % 16]) tk_note(T_HYMN + k * BEAT, BEAT * 0.8, H[k % 16], TKV_TRI, 0.085f);                                      /* he hums on */
     for (int k = 0; k < 7; k++) tk_note(11.26 + k * 0.05, 0.035, 84 + (k * 5) % 7 + k, TKV_SINE, 0.05f);                                                                            /* the hollow of the paw fills */
