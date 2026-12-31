@@ -20,7 +20,7 @@ static inline const char *ch_glyph(char c, float *w) {
         { 'k', 4, "0l0d 4i0f 1g4d" }, { 'l', 1, "0l0d" }, { 'm', 6, "0i0d 0h1i2i3h3d 3h4i5i6h6d" }, { 'n', 4, "0i0d 0h1i3i4h4d" }, { 'o', 4, "1d0f0g1i3i4g4f3d1d" },
         { 'p', 4, "0i0a 0h1i3i4g4f3d1d0e" }, { 'r', 3, "0i0d 0g1i3i" }, { 's', 4, "4h3i1i0h1g3f4e3d1d0e" }, { 't', 3, "1k1e2d3d 0i3i" }, { 'u', 4, "0i0e1d3d4e 4i4d" }, { 'w', 4, "0i1d2h3d4i" },
         { 'y', 4, "0i2d 4i1a" }, { ',', 1, "1e0b" }, { '-', 4, "0g4g" }, { '.', 1, "0d0e" },
-        { 'C', 5, "5j4l1l0j0f1d4d5f" }, { ':', 1, "0d0e 0h0i" }, { '(', 2, "2m0k0e2c" }, { ')', 2, "0m2k2e0c" } };
+        { 'C', 5, "5j4l1l0j0f1d4d5f" }, { 'Y', 4, "0l2h4l 2h2d" }, { 'v', 4, "0i2d4i" }, { ':', 1, "0d0e 0h0i" }, { '(', 2, "2m0k0e2c" }, { ')', 2, "0m2k2e0c" } };
     for (unsigned i = 0; i < sizeof G / sizeof *G; i++) if (G[i].c == c) { *w = G[i].w; return G[i].g; }
     *w = 1.6f; return "";
 }

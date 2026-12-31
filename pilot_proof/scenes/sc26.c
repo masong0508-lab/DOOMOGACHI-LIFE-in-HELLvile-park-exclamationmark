@@ -6,6 +6,7 @@
  * Mascotty has no clock: no breath, no blink, no spring. One foot, one speed. */
 #include "fair_acting.h"
 #include "giggle_night.h"
+#include "pocket.h"
 #define SHOTS(X) X(a_clock, 0.6) X(b_up, 1.8) X(c_bones, 0.8) X(d_sky, 1.8) X(e_wait, 2.5) X(f_pip, 1.2) X(g_pocket, 1.3) X(h_hee, 1.9) \
     X(i_pipe, 0.1333) X(j_lean, 1.8667) X(k_wall, 1.3) X(l_ears, 1.9) X(m_answer, 5.0) X(n_nobody, 2.9)
 #include "scene_tl.h"
@@ -147,21 +148,10 @@ SHOT(e_wait, { CUT wide(ta); })
 SHOT(f_pip, { CUT faces(ta, 13.5f, 1.8f, 3.4f); })
 /* his waistcoat, from where Pip stands: a pocket, and the end of something in paper. The paw comes, and it's shut */
 static void pocket_shot(float t) {
-    wd_cam(TW / 2.0f, TH / 2.0f, 1); const uint8_t ink = FS_INK, teal = PAL_PAINT(PAINT_TEAL, 1), td = PAL_PAINT(PAINT_TEAL, 0), tl = PAL_PAINT(PAINT_TEAL, 2), gold = PAL_PAINT(PAINT_HONEY, 1), gd = PAL_PAINT(PAINT_CARAMEL, 0);
     float on = seg(t, T_PAW, T_PAW + 0.10f), in = seg(t, T_PAW + 0.10f, T_PAW + 0.20f), off = bump(t, T_PAT2 - 0.12f, 0.20f), pat = bump(t, T_PAW + 0.18f, 0.14f) + bump(t, T_PAT2 + 0.06f, 0.14f), dy = 2.5f * pat + 0.5f * sinf(t * 2.4f) * (1 - in); int shut = t > T_PAW + 0.21f;      /* down on the end of it, and in */
-    tk_rect(0, 0, TW, TH, PAL_WHITE); wd_quad(168, -4, 250, -4, 250, 170, 176, 170, PAL_GRAY_L, 0); wd_line(119, -4, 121, 170, 1, PAL_GRAY_L); wd_line(153, -4, 155, 170, 1, PAL_GRAY_L);
-    for (int k = 0; k < 3; k++) { float y = 34 + k * 54 + 0.4f * dy; wd_blob_ol(137, y, 9, 9, 0, gold, ink, WB_OUT | WB_SHADE); wd_blob_ol(137, y, 5.6f, 5.6f, 0, gold, gd, 0); wd_blob(134.5f, y - 3, 2, 1.6f, 0, PAL_WHITE, 0); wd_line(135, y + 1, 139.5f, y + 1.6f, 1, gd); }
-    { float px = 78, py = 92 + dy;                                       /* the pocket */
-      wd_line(px - 25, py + 6, px - 22, py + 52, 1, PAL_GRAY); wd_line(px - 22, py + 52, px + 18, py + 52, 1, PAL_GRAY); wd_line(px + 18, py + 52, px + 24, py + 2, 1, PAL_GRAY);
-      if (!shut) { wd_quad(px - 25, py + 1, px + 23, py - 3, px + 19, py - 14, px - 19, py - 11, PAL_GRAY_L, ink); sp_save(); sp_sparkler(px - 1 - 7 * in, py + 6 + 62 * in, 6.4f, -1.46f, SPK_WRAPPED, 0); sp_only(0, 0, TW, (int)py + 3); wd_quad(px - 24, py + 6, px + 23, py + 3, px + 18, py + 51, px - 21, py + 51, PAL_WHITE, 0); wd_line(px - 25, py + 6, px - 22, py + 52, 1, PAL_GRAY); wd_line(px + 18, py + 52, px + 24, py + 2, 1, PAL_GRAY); wd_quad(px - 26, py, px + 24, py - 4, px + 24, py + 10, px - 25, py + 14, PAL_WHITE, ink); wd_line(px - 23, py + 10.5f, px + 21.5f, py + 7, 1, PAL_GRAY_L); }
-      else { wd_quad(px - 27, py - 1, px + 25, py - 5, px + 21, py + 15, px - 21, py + 19, PAL_WHITE, ink); wd_line(px - 20.5f, py + 15.5f, px + 18.5f, py + 12, 1, PAL_GRAY_L); wd_blob_ol(px, py + 10, 3.6f, 3.6f, 0, gold, ink, WB_OUT); wd_blob(px - 1, py + 9, 1, 1, 0, PAL_WHITE, 0);
-             for (int q = -1; q <= 1; q += 2) wd_line(px + q * 13, py + 24, px + q * (15 + 4 * pat), py + 34, 1, PAL_GRAY); } }
-    for (int q = 0; q < 2; q++) {                                        /* the coat, open over it */
-        float x0 = q ? 192 : 44, x1 = q ? 214 : 22, o = q ? 260 : -20, w = q ? 17 : -17; wd_quad(x0, -4, o, -4, o, 170, x1, 170, teal, ink); wd_quad(x0, -4, x0 + w, -4, x1 + w, 170, x1, 170, tl, ink); wd_line(x0 + w * 1.7f, -4, x1 + w * 1.7f, 170, 1, td); wd_line(q ? 250 : 0, 40, q ? 226 : 6, 90, 6, td);
-    }
-    for (int q = -1; q <= 1; q += 2) wd_tri(137, -3, 137 + q * 52, -22, 137 + q * 50, 14, PAL_PAINT(PAINT_MAGENTA, 0));
-    for (int q = -1; q <= 1; q += 2) wd_tri(137, -4, 137 + q * 44, -20, 137 + q * 43, 8, PAL_PAINT(PAINT_MAGENTA, 1));
-    wd_blob_ol(137, -4, 13, 13, 0, PAL_PAINT(PAINT_MAGENTA, 2), ink, WB_OUT);
+    pk_cloth(dy);
+    if (!shut) { pk_back(dy); sp_save(); sp_sparkler(PK_X - 1 - 7 * in, PK_Y + dy + 6 + 62 * in, 6.4f, -1.46f, SPK_WRAPPED, 0); sp_only(0, 0, TW, PK_CUT(dy)); pk_front(dy); } else pk_shut(dy, pat);
+    pk_coat();
     if (on > 0) sp_wing_s(lerp(300, 100, on) - 14 * in + 30 * off, lerp(-70, 30, on) + 62 * in - 34 * off + 3 * pat, 2.50f + 0.12f * off, 1.35f, 230);
 }
 SHOT(g_pocket, { CUT pocket_shot(ta); })

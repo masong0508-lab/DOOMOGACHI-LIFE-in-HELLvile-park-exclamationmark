@@ -174,14 +174,14 @@ void set_crate(float x, float y, float s, int dark) {
     for (int q = 0; q < 2; q++) { float u = x0 + (q ? 31.2f : 0) * s; wd_rect(u, y0, 2.8f * s, 20 * s, l, ink); for (int k = 0; k < 2; k++) wd_blob(u + 1.4f * s, y0 + (2.2f + k * 15.6f) * s, 0.5f * s, 0.5f * s, 0, ink, 0); }
     if (wd_z * s > 1.15f && wd_z * s < 2.5f) {                       /* seen from the middle of the lawn: whole pixels, or the stencil turns to porridge */
         static const char L[] = "DO NOT OPEN"; static const uint8_t G[11][5] = { { 6, 5, 5, 5, 6 }, { 7, 5, 5, 5, 7 }, { 0 }, { 5, 7, 7, 7, 5 }, { 7, 5, 5, 5, 7 }, { 7, 2, 2, 2, 2 }, { 0 }, { 7, 5, 5, 5, 7 }, { 7, 5, 7, 4, 4 }, { 7, 4, 6, 4, 7 }, { 5, 7, 7, 7, 5 } };
-        int cx = (int)(wd_sx(x) + 0.5f), y1 = (int)(wd_sy(y0 + 2.0f * s) + 0.5f), px = cx - 20; tk_text(cx - 17, y1, "MINGLE", st, 1);
+        int cx = (int)(wd_sx(x) + 0.5f), y1 = (int)(wd_sy(y0 + 3.1f * s) + 0.5f), px = cx - 20; tk_text(cx - 17, y1, "MINGLE", st, 1);
         for (int k = 0; L[k]; k++) { if (L[k] == ' ') { px += 2; continue; } for (int j = 0; j < 5; j++) for (int i = 0; i < 3; i++) if (G[k][j] >> (2 - i) & 1) tk_px(px + i, y1 + 9 + j, st); px += 4; }
     } else {
-        wd_text(x - 14.0f * s, y0 + 2.2f * s, "MINGLE", 0.80f * s, st, 0);
-        wd_text(x - 13.8f * s, y0 + 9.6f * s, "DO NOT OPEN", 0.42f * s, st, 0);
+        wd_text(x - 14.0f * s, y0 + 3.3f * s, "MINGLE", 0.80f * s, st, 0);
+        wd_text(x - 13.8f * s, y0 + 10.5f * s, "DO NOT OPEN", 0.42f * s, st, 0);
     }
     /* the little stencilled rocket under the words */
-    float rx = x + 0.6f * s, ry = y0 + 16.1f * s; wd_rect(rx - 3.2f * s, ry - 0.9f * s, 5.2f * s, 1.8f * s, st, 0); wd_tri(rx + 2.0f * s, ry - 1.5f * s, rx + 2.0f * s, ry + 1.5f * s, rx + 4.6f * s, ry, st);
+    float rx = x + 0.6f * s, ry = y0 + 16.7f * s; wd_rect(rx - 3.2f * s, ry - 0.9f * s, 5.2f * s, 1.8f * s, st, 0); wd_tri(rx + 2.0f * s, ry - 1.5f * s, rx + 2.0f * s, ry + 1.5f * s, rx + 4.6f * s, ry, st);
     for (int q = -1; q <= 1; q += 2) wd_tri(rx - 3.2f * s, ry + q * 0.4f * s, rx - 1.4f * s, ry + q * 0.4f * s, rx - 4.4f * s, ry + q * 1.9f * s, st);
     wd_rect(rx - 7.4f * s, ry - 0.25f * s, 2.6f * s, 0.5f * s, st, 0);
 }

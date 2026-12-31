@@ -77,7 +77,7 @@ static void seated51(float t, Bones *b) {
             b->skull_tilt = -0.14f * o; b->lean = -0.03f * o; b->skull_dy = 0.9f * bump(t, T_PINK, 0.22f); b->squash = 1 - 0.03f * bump(t, T_PINK, 0.2f);
         }
     }
-    if (t >= 23.6f) { float u = k_ease(t, 23.6f, 24.4f), br = sinf(t * 1.45f); b->hitL = b->hitR = 0; b->ribL = b->ribR = 0; b->jaw = 0.10f; hand51(b, 0, 9.4f, -11.2f - 0.12f * br, 0.10f, 1, u); hand51(b, 1, 21.6f, -11.0f - 0.12f * br, 3.02f, 1, u); b->squash = 1 + 0.010f * br; b->skull_tilt = 0.03f * sinf(t * 0.8f); b->look = 0.8f; b->clack = 0; }
+    if (t >= 23.6f) { float u = k_ease(t, 23.6f, 24.4f), br = sinf(t * 1.45f); b->hitL = b->hitR = 0; b->ribL = b->ribR = 0; b->jaw = 0.10f; hand51(b, 0, 11.6f, -11.6f - 0.12f * br, 2.96f, 1, u); hand51(b, 1, 19.4f, -11.4f - 0.12f * br, 0.18f, 1, u); b->squash = 1 + 0.010f * br; b->skull_tilt = 0.03f * sinf(t * 0.8f); b->look = 0.8f; b->clack = 0; }
 }
 /* coming back: something pulls every bone up in its own place; then his legs carry him, before he is quite in charge of them */
 static void wakes51(float t, Bones *b) {

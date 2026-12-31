@@ -433,6 +433,25 @@ static inline void sp_other_hand(int x, int y, const char *s, uint8_t c) {      
     for (int j = 0; j < 12; j++) memcpy(tk_fb[y + j], keep[j], TW);
     for (int j = 0; j < 12; j++) for (int i = 0; i < w; i++) if (ink[j][i]) tk_px(x + i + (9 - j) / 3, y + j, c);
 }
+/* the same card from 22:00 on (SC49, SC53): "Bedtime!" crossed out by the one who knows better. ghost = the sheet clipped behind it shines
+ * through, back to front, between his lines. up = the whole board is pushed this many pixels up, to see the last row */
+static inline void sp_schedule(int ghost, int up) {
+    const uint8_t ink = PAL_PAINT(PAINT_NAVY, 1), red = PAL_PAINT(PAINT_CHERRY, 1), faint = PAL_PAINT(PAINT_BONE, 2); const int o = -up;
+    sp_board(o, 1); if (up) { tk_rect(22, 158 + o, 192, 4 + up, PAL_PAINT(PAINT_CHOCOLATE, 2)); tk_rect(214, 158 + o, 4, 4 + up, PAL_PAINT(PAINT_CARAMEL, 0)); }
+    tk_rect(31, 18 + o, 176, 142 + up, PAL_PAINT(PAINT_BONE, 1)); tk_rect(29, 16 + o, 176, 144 + up, PAL_UI_CREAM); tk_frame(29, 16 + o, 176, 150 + up, PAL_PAINT(PAINT_CHOCOLATE, 1));
+    if (ghost) {
+        static uint8_t K[12][TW]; static const char *W[2] = { "You never asked", "where it went." };
+        for (int l = 0; l < 2; l++) { int y = 72 + l * 22 + o, w = tk_text_w(W[l], 1) + 8, x0 = 184 - w; for (int j = 0; j < 12; j++) memcpy(K[j], tk_fb[y + j], TW); sp_other_hand(x0, y, W[l], faint); for (int j = 0; j < 12; j++) { uint8_t r[TW]; memcpy(r, tk_fb[y + j], TW); memcpy(tk_fb[y + j], K[j], TW); for (int i = 0; i < w; i++) if (r[x0 + i] == faint) tk_px(x0 + w - 1 - i, y + j, faint); } }
+    }
+    for (int i = 0; i < 6; i++) tk_rect(52, 47 + i * 21 + o, 144, 1, PAL_PAINT(PAINT_BONE, 1));
+    sp_board_clip(o);
+    { int x = 186, y = 34 + o; for (int k = 0; k < 8; k++) { float a = k * SP_PI / 4; tk_line(x + (int)(7 * cosf(a)), y + (int)(7 * sinf(a)), x + (int)(10 * cosf(a)), y + (int)(10 * sinf(a)), PAL_PAINT(PAINT_HONEY, 1)); } tk_circle(x, y, 5, PAL_PAINT(PAINT_LEMON, 1)); tk_ring(x, y, 5, PAL_PAINT(PAINT_HONEY, 0)); tk_px(x - 2, y - 1, SP_INK); tk_px(x + 2, y - 1, SP_INK); tk_line(x - 1, y + 2, x + 1, y + 2, SP_INK); }
+    static const char *L[5] = { "18:00 Welcome!", "19:00 Bake-Off!", "20:00 Bandstand!", "21:00 (we don't do that)", "22:00 Bedtime! weather" };
+    for (int i = 0; i < 5; i++) tk_text(54, 37 + i * 21 + o, L[i], ink, 1);
+    for (int i = 0; i < 3; i++) sp_tick(36, 40 + i * 21 + o, 1, red);
+    tk_line(90, 109 + o, 197, 108 + o, red); tk_line(91, 111 + o, 196, 111 + o, red);            /* underlined, twice */
+    for (int k = 0; k < 3; k++) tk_line(88, 126 + (k & 1) - (k == 2) + o, 139, 123 + k + o, ink);        /* one hard stroke through Bedtime! */
+}
 /* the same sheet, lying crooked under something: a = the angle, about the middle of its top edge */
 static inline void sp_grey_crooked(float x0, float y0, float w, float h, float a) {
     const float c = cosf(a), d = sinf(a), mx = x0 + w * 0.5f;

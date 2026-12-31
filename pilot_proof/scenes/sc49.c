@@ -25,16 +25,8 @@ static const float T_POP = 0.30f, T_CL = 7.40f, T_EYES = 8.73f, T_SKY = 9.45f, T
 
 /* ------------------------------------------------ the Mayor's clipboard, in his own round hand; the whole night is on it */
 static void card49(float t) {
-    const uint8_t ink = PAL_PAINT(PAINT_NAVY, 1), red = PAL_PAINT(PAINT_CHERRY, 1), faint = PAL_PAINT(PAINT_BONE, 2); sp_board(0, 1); tk_rect(31, 18, 176, 142, PAL_PAINT(PAINT_BONE, 1)); tk_rect(29, 16, 176, 144, PAL_UI_CREAM); tk_frame(29, 16, 176, 150, PAL_PAINT(PAINT_CHOCOLATE, 1));
-    /* from the sheet behind it: another hand, back to front, between his lines */
-    { static uint8_t K[12][TW]; static const char *W[2] = { "You never asked", "where it went." }; for (int l = 0; l < 2; l++) { int y = 72 + l * 22, w = tk_text_w(W[l], 1) + 8, x0 = 184 - w; for (int j = 0; j < 12; j++) memcpy(K[j], tk_fb[y + j], TW); sp_other_hand(x0, y, W[l], faint); for (int j = 0; j < 12; j++) { uint8_t r[TW]; memcpy(r, tk_fb[y + j], TW); memcpy(tk_fb[y + j], K[j], TW); for (int i = 0; i < w; i++) if (r[x0 + i] == faint) tk_px(x0 + w - 1 - i, y + j, faint); } } }
-    for (int i = 0; i < 6; i++) tk_rect(52, 47 + i * 21, 144, 1, PAL_PAINT(PAINT_BONE, 1));
-    sp_board_clip(0);
-    { int x = 186, y = 34; for (int k = 0; k < 8; k++) { float a = k * SP_PI / 4; tk_line(x + (int)(7 * cosf(a)), y + (int)(7 * sinf(a)), x + (int)(10 * cosf(a)), y + (int)(10 * sinf(a)), PAL_PAINT(PAINT_HONEY, 1)); } tk_circle(x, y, 5, PAL_PAINT(PAINT_LEMON, 1)); tk_ring(x, y, 5, PAL_PAINT(PAINT_HONEY, 0)); tk_px(x - 2, y - 1, SP_INK); tk_px(x + 2, y - 1, SP_INK); tk_line(x - 1, y + 2, x + 1, y + 2, SP_INK); }
-    static const char *L[5] = { "18:00 Welcome!", "19:00 Bake-Off!", "20:00 Bandstand!", "21:00 (we don't do that)", "22:00 Bedtime! weather" }; for (int i = 0; i < 5; i++) tk_text(54, 37 + i * 21, L[i], ink, 1); for (int i = 0; i < 3; i++) sp_tick(36, 40 + i * 21, 1, red);
-    tk_line(90, 109, 197, 108, red); tk_line(91, 111, 196, 111, red);                          /* underlined, twice */
-    for (int k = 0; k < 3; k++) tk_line(88, 126 + (k & 1) - (k == 2), 139, 123 + k, ink);                          /* one hard stroke through Bedtime! */
-    if (t >= T_POP) { float a = t - T_POP; int d = a < 0.034f ? -3 : a < 0.067f ? 1 : 0; tk_text(54, 142 + d, "23:00", ink, 1); tk_rect(92, 150 + d, 62, 1, ink); }
+    sp_schedule(1, 0);                                                                                     /* from the sheet behind it: another hand, back to front, between his lines */
+    if (t >= T_POP) { float a = t - T_POP; int d = a < 0.034f ? -3 : a < 0.067f ? 1 : 0; tk_text(54, 142 + d, "23:00", PAL_PAINT(PAINT_NAVY, 1), 1); tk_rect(92, 150 + d, 62, 1, PAL_PAINT(PAINT_NAVY, 1)); }
 }
 SHOT(a_card, { card49(ta); })
 

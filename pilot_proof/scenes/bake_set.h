@@ -99,6 +99,14 @@ static inline void bk_name(float x, float y, const char *name, float age) {
         else sp_tiny(left, (int)wd_sy(y + 3.0f) - 2, name, PAL_PAINT(PAINT_NAVY, 1));
     }
 }
+/* the stamp it comes from */
+static inline void bk_stamp(float x, float y, float s, float a) {                                         /* (x, y) = its red underside */
+    float c = cosf(a) * s, d = sinf(a) * s;
+#define RS(u, v) x + (u) * c - (v) * d, y + (u) * d + (v) * c
+    wd_quad(RS(-0.75f, -5.0f), RS(0.75f, -5.0f), RS(0.95f, -1.9f), RS(-0.95f, -1.9f), PAL_RAMP(RAMP_WOOD, 4), SP_INK); wd_blob_ol(RS(0, -5.6f), 1.75f * s, 1.5f * s, a, PAL_RAMP(RAMP_WOOD, 5), SP_INK, WB_OUT | WB_SHADE);
+    wd_quad(RS(-2.7f, -2.1f), RS(2.7f, -2.1f), RS(2.7f, -0.55f), RS(-2.7f, -0.55f), PAL_RAMP(RAMP_WOOD, 3), SP_INK); wd_quad(RS(-2.5f, -0.6f), RS(2.5f, -0.6f), RS(2.5f, 0), RS(-2.5f, 0), PAL_PAINT(PAINT_CHERRY, 1), SP_INK);
+#undef RS
+}
 /* the Mayor's A+: a rosette of red ink */
 static inline void bk_aplus(float x, float y, float s) {
     wd_blob_ol(x, y, 3.0f * s, 3.0f * s, 0, PAL_PAINT(PAINT_CHERRY, 1), PAL_PAINT(PAINT_CHERRY, 0), WB_OUT); wd_blob_ol(x, y, 2.4f * s, 2.4f * s, 0, PAL_PAINT(PAINT_CHERRY, 1), PAL_WHITE, WB_OUT);

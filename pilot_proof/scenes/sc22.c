@@ -70,13 +70,6 @@ static void hits(float t, float t0, int n) {                                    
     float a = (t - t0) * 30; if (a < 0 || a >= 6) return;
     for (int k = 0; k < n; k++) { float b = -SP_PI * 0.5f + (k - (n - 1) * 0.5f) * (n > 6 ? 0.42f : 0.55f), r0 = 11.6f + 0.55f * a, r1 = 11.6f + (3.2f + 0.45f * n) * (0.45f + 0.14f * a); if (r1 > r0) wd_line(SX + cosf(b) * r0 * 1.02f, -19 + sinf(b) * r0, SX + cosf(b) * r1 * 1.02f, -19 + sinf(b) * r1, 0.55f, PAL_PAINT(PAINT_TANGERINE, 1)); }
 }
-static void rubber_stamp(float x, float y, float s, float a) {                                         /* (x, y) = its red underside */
-    float c = cosf(a) * s, d = sinf(a) * s;
-#define RS(u, v) x + (u) * c - (v) * d, y + (u) * d + (v) * c
-    wd_quad(RS(-0.75f, -5.0f), RS(0.75f, -5.0f), RS(0.95f, -1.9f), RS(-0.95f, -1.9f), PAL_RAMP(RAMP_WOOD, 4), SP_INK); wd_blob_ol(RS(0, -5.6f), 1.75f * s, 1.5f * s, a, PAL_RAMP(RAMP_WOOD, 5), SP_INK, WB_OUT | WB_SHADE);
-    wd_quad(RS(-2.7f, -2.1f), RS(2.7f, -2.1f), RS(2.7f, -0.55f), RS(-2.7f, -0.55f), PAL_RAMP(RAMP_WOOD, 3), SP_INK); wd_quad(RS(-2.5f, -0.6f), RS(2.5f, -0.6f), RS(2.5f, 0), RS(-2.5f, 0), PAL_PAINT(PAINT_CHERRY, 1), SP_INK);
-#undef RS
-}
 /* the speech, folded into something you can feed a person off. bit 0..1 = how much of the crimp is on it */
 static void plate(float x, float y, float s, float bit) {
     const uint8_t c = PAL_UI_CREAM, e = PAL_PAINT(PAINT_SKY, 0);
@@ -305,7 +298,7 @@ static void stamp_shot(float t) {
     bk_name(PIE1, -10.9f, "NANA", hit >= 0 ? hit : -1); if (hit >= 0) bk_aplus(PIE1 + 3.6f, -6.0f, 0.86f); bk_name(PIE2, -10.9f, 0, -1); bk_pie(PIE1, BK_ON, 1, 0, -1); bk_pie(PIE2, BK_ON, 1, 0, -1);
     float in = seg(t, 7.32f, 7.55f), wind = fa_beat(t, 7.50f, 7.62f, 7.64f, T_STAMP), dr = seg(t, T_DRIFT, T_STOP), st = t > T_STOP ? wd_spring(t * 30, T_STOP * 30, 0.7f, 0.7f, 0.22f) : 0, lift = seg(t, T_STAMP + 0.07f, T_STAMP + 0.22f);
     float x = lerp(lerp(-8, PIE1 + 3.6f, in), PIE2 + 0.6f, dr) + st, y = t < T_STAMP - 0.001f ? lerp(-18, -11.5f, in) - 3.5f * wind + 5.4f * seg(t, 7.66f, T_STAMP) : lerp(-5.9f, -11.8f, lift) - 1.6f * sinf(SP_PI * dr); float a = -0.10f * (1 - lift) * (t > T_STAMP) + 0.14f * sinf(SP_PI * dr);
-    rubber_stamp(x, y, 1.15f, a); sp_wing(wd_sx(x) - 6, wd_sy(y - 7.4f), 0.55f);
+    bk_stamp(x, y, 1.15f, a); sp_wing(wd_sx(x) - 6, wd_sy(y - 7.4f), 0.55f);
     if (t > T_STOP + 0.05f) { float d = seg(t, T_STOP + 0.05f, 9.05f); wd_blob(x + 0.8f, y + 0.3f + 0.4f * d, 0.45f, 0.25f + 0.55f * d, 0, PAL_PAINT(PAINT_CHERRY, 1), 0); }      /* a drop of red gathers under it. It doesn't fall either */
     ticks(t, T_STAMP, PIE1 + 3.6f, -6.0f, 3.6f, 9, PAL_PAINT(PAINT_CHERRY, 0)); words(t);
 }
@@ -314,8 +307,8 @@ SHOT(e_stamp, { CUT stamp_shot(ta); })
 static void second_shot(float t) {
     wd_cam(6, -25, 2.45f); bk_tent(t, BK_NOFOLK); nana(t); bk_counter(); goods(t, S_STAMPED | S_TIN, 0, 0); paw_here(0); paw_here(1);
     Mayor m; mayor_solve(giggs, NULL, t * 30, &m); float hold = 1 - seg(t, T_OFF - 0.02f, T_OFF + 0.08f), hx = 7.6f + 0.25f * sinf(t * 5), hy = -26.5f + 0.6f * seg(t, 11.2f, 11.5f); mayor_near_hand(&m, lerp(m.x - 6, hx, hold), lerp(-19, hy, hold), NULL, NULL);
-    his_card(&m); if (hold < 0.5f) rubber_stamp(m.x - 9, -14, 1, 0.5f); wd_blob(m.x, m.y + 0.5f, 9, 1.4f, 0, PAL_RAMP(RAMP_WOOD, 4), 0); mayor_draw(&m); rosette(2);
-    if (hold >= 0.5f) { rubber_stamp(mayor_hand_x[1] + 1.2f, mayor_hand_y[1] + 5.0f, 0.95f, 0.05f); wd_blob_ol(mayor_hand_x[1] + 0.9f, mayor_hand_y[1] - 0.2f, 2.4f, 1.7f, 0.3f, PAL_PAINT(PAINT_CARAMEL, 1), SP_INK, WB_OUT | WB_SHADE); }
+    his_card(&m); if (hold < 0.5f) bk_stamp(m.x - 9, -14, 1, 0.5f); wd_blob(m.x, m.y + 0.5f, 9, 1.4f, 0, PAL_RAMP(RAMP_WOOD, 4), 0); mayor_draw(&m); rosette(2);
+    if (hold >= 0.5f) { bk_stamp(mayor_hand_x[1] + 1.2f, mayor_hand_y[1] + 5.0f, 0.95f, 0.05f); wd_blob_ol(mayor_hand_x[1] + 0.9f, mayor_hand_y[1] - 0.2f, 2.4f, 1.7f, 0.3f, PAL_PAINT(PAINT_CARAMEL, 1), SP_INK, WB_OUT | WB_SHADE); }
     if (t > T_OFF + 0.1f) for (int k = 0; k < 3; k++) { float a = t - (T_OFF + 0.12f + k * 0.10f); if (a > 0 && a < 0.35f) for (int q = 0; q < 2; q++) wd_blob(-15 + k * 9 - a * 9 + q * 2.2f, 0.4f - a * 7 - q * 1.2f, 2.3f * (1 - a * 2.6f), 1.9f * (1 - a * 2.6f), 0, q ? PAL_WHITE : PAL_PAINT(PAINT_BONE, 2), 0); }
     words(t);
 }
