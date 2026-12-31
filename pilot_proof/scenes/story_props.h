@@ -103,7 +103,7 @@ static inline void sp_clipboard(float x, float y, float s, float a, float up, in
  * the tin, the name cards. Only the letters that are needed. (x, y) = the top left corner, screen pixels */
 static inline int sp_tiny_w(const char *s) { return (int)strlen(s) * 4 - 1; }
 static inline void sp_tiny(int x, int y, const char *s, uint8_t c) {
-    static const char L[] = "NASRECIP'"; static const uint16_t G[] = { 066555, 025755, 034216, 065655, 074647, 034443, 072227, 065644, 022000 };      /* five rows of three, octal */
+    static const char L[] = "NASRECIP'LOTY"; static const uint16_t G[] = { 066555, 025755, 034216, 065655, 074647, 034443, 072227, 065644, 022000, 044447, 075557, 072222, 055222 };      /* five rows of three, octal */
     for (; *s; s++, x += 4) { const char *q = strchr(L, *s); if (!q || !*q) continue; uint16_t g = G[q - L]; for (int r = 0; r < 5; r++) for (int k = 0; k < 3; k++) if (g >> ((4 - r) * 3 + 2 - k) & 1) tk_px(x + k, y + r, c); }
 }
 /* ------------------------------------------------ NANA'S RECIPES
@@ -204,6 +204,75 @@ static inline void sp_ticket(float x, float y, float s, float a, int back) {
     wd_line(TP(-w + 1.9f, -h + 0.3f), TP(-w + 1.9f, h - 0.3f), 0.01f, PAL_PAINT(PAINT_ROSE, 1));
     if (wd_z * s >= 1.8f) for (int k = 0; k < 2; k++) wd_line(TP(-1.7f, -0.7f + k * 1.4f), TP(3.4f - k * 1.2f, -0.7f + k * 1.4f), 0.01f, PAL_PAINT(PAINT_MAGENTA, 0));
 #undef TP
+}
+/* ------------------------------------------------ the one sparkler (SC23; SC54 to SC56)
+ * (x, y) = where a paw holds it, a = where its tip points, about 11 long at s = 1. In its paper wrapper: a wire handle,
+ * a long slim paper with a burst printed on it, a twist at the end. Bare: a wire with a grey tip. Lit: sparks. t in seconds */
+enum { SPK_WRAPPED, SPK_BARE, SPK_LIT, SPK_OUT };
+static inline void sp_sparkler(float x, float y, float s, float a, int state, float t) {
+    const float c = cosf(a) * s, d = sinf(a) * s; const uint8_t ink = SP_INK, red = PAL_PAINT(PAINT_CHERRY, 1);
+#define SPX(u, v) (x + (u) * c - (v) * d)
+#define SPY(u, v) (y + (u) * d + (v) * c)
+#define SPK(u, v) SPX(u, v), SPY(u, v)
+    wd_line(SPK(-3.6f, 0), SPK(2.5f, 0), 1.15f * s, ink); wd_line(SPK(-3.4f, 0), SPK(2.5f, 0), 0.5f * s, PAL_GRAY_L);
+    if (state == SPK_WRAPPED) {
+        wd_tri(SPK(9.0f, 0), SPK(11.4f, -1.7f), SPK(11.6f, 0.3f), ink); wd_tri(SPK(9.0f, 0), SPK(11.6f, -0.3f), SPK(11.2f, 1.7f), ink);      /* the twist at the end */
+        wd_tri(SPK(9.3f, 0), SPK(11.0f, -1.1f), SPK(11.1f, 0), PAL_UI_CREAM); wd_tri(SPK(9.3f, 0), SPK(11.1f, 0), SPK(10.9f, 1.1f), PAL_PAINT(PAINT_BONE, 1));
+        wd_quad(SPK(1.4f, -1.15f), SPK(9.6f, -1.15f), SPK(9.6f, 1.15f), SPK(1.4f, 1.15f), PAL_UI_CREAM, ink);
+        for (int k = 0; k < 2; k++) wd_quad(SPK(k ? 8.4f : 1.9f, -0.9f), SPK(k ? 9.2f : 2.7f, -0.9f), SPK(k ? 9.2f : 2.7f, 0.9f), SPK(k ? 8.4f : 1.9f, 0.9f), PAL_PAINT(PAINT_ROSE, 1), 0);
+        if (wd_z * s > 3.6f) {                                           /* the picture on it: a star, and its sparks */
+            for (int k = 0; k < 5; k++) { float b = k * SP_PI * 0.4f, q = 0.55f, r = 1.15f; wd_tri(SPK(5.5f + r * cosf(b), r * sinf(b)), SPK(5.5f + q * cosf(b + 1.0f), q * sinf(b + 1.0f)), SPK(5.5f + q * cosf(b - 1.0f), q * sinf(b - 1.0f)), red); } wd_blob(SPK(5.5f, 0), 0.5f * s, 0.5f * s, 0, red, 0);
+            for (int k = -1; k <= 1; k += 2) wd_blob(SPK(5.5f + k * 2.0f, k * 0.35f), 0.22f * s, 0.22f * s, 0, PAL_PAINT(PAINT_HONEY, 1), 0);
+        } else wd_line(SPK(4.6f, 0), SPK(6.6f, 0), 0.9f * s, red);
+    } else {
+        wd_line(SPK(2.2f, 0), SPK(9.4f, 0), 1.7f * s, ink); wd_line(SPK(2.4f, 0), SPK(9.2f, 0), 0.9f * s, state == SPK_OUT ? PAL_GRAY_D : PAL_GRAY);
+        if (state == SPK_LIT) {
+            float hx = SPX(9.4f, 0), hy = SPY(9.4f, 0); int fr = (int)(t * 15);
+            for (int k = 0; k < 10; k++) { uint32_t h = tk_hash((uint32_t)(fr * 31 + k * 7 + 3)); float b = k * SP_PI / 5 + (h % 60) * 0.01f, r = (1.6f + (h >> 8) % 30 * 0.1f) * s; wd_line(hx + cosf(b) * 0.8f * s, hy + sinf(b) * 0.8f * s, hx + cosf(b) * r, hy + sinf(b) * r, 0.3f * s, k & 1 ? PAL_PAINT(PAINT_LEMON, 2) : PAL_UI_GOLD); if ((h >> 4) % 3 == 0) wd_blob(hx + cosf(b) * (r + 1.0f * s), hy + sinf(b) * (r + 1.0f * s), 0.35f * s, 0.35f * s, 0, PAL_WHITE, 0); }
+            wd_blob(hx, hy, 1.0f * s, 1.0f * s, 0, PAL_WHITE, 0);
+        }
+    }
+#undef SPX
+#undef SPY
+#undef SPK
+}
+/* ------------------------------------------------ MR. FLOPS, when he has to act (the rig draws him when he is only held)
+ * (x, y) = the middle of his body, s = world units per design unit (Pip's), a = how he leans. good 1 = the good ear
+ * stands .. 0 = it has flopped; sway = both ears drag. up: -1 his arms hang; 0 = he dangles by his screen-right arm ..
+ * 1 = that arm salutes. sp_flops_grip gives the place where somebody holds that arm. near = a close-up: the sewn smile */
+static inline void sp_flops_grip(float s, float a, float up, float *gx, float *gy) { float c = cosf(a) * s, d = sinf(a) * s, u = sp_mix(3.1f, 4.4f, up), v = sp_mix(-6.7f, -2.7f, up); *gx = u * c - v * d; *gy = u * d + v * c; }
+static inline void sp_flops(float x, float y, float s, float a, float good, float sway, float up, int near) {
+    const float c = cosf(a) * s, d = sinf(a) * s; const uint8_t p = PAL_PAINT(PAINT_ROSE, 2), q = PAL_PAINT(PAINT_ROSE, 1), ink = SP_INK;
+#define FL(u, v) x + (u) * c - (v) * d, y + (u) * d + (v) * c
+    float gx[3], gy[3], fx[3], fy[3];                                    /* the two ears, from the root */
+    { float a1 = sp_mix(-2.05f, -1.70f, good) + 0.30f * sway, a2 = sp_mix(-4.05f, -1.75f, good) + 0.55f * sway; gx[0] = -1.0f; gy[0] = -5.6f; gx[1] = gx[0] + 2.6f * cosf(a1); gy[1] = gy[0] + 2.6f * sinf(a1); gx[2] = gx[1] + 2.7f * cosf(a2); gy[2] = gy[1] + 2.7f * sinf(a2); }
+    fx[0] = 1.0f; fy[0] = -5.6f; fx[1] = 2.7f + 0.4f * sway; fy[1] = -6.6f; fx[2] = 4.6f + 0.8f * sway; fy[2] = -4.4f - 0.5f * sway;
+    for (int o = 1; o >= 0; o--) for (int e = 0; e < 2; e++) { const float *u = e ? fx : gx, *v = e ? fy : gy; for (int k = 0; k < 2; k++) wd_line(FL(u[k], v[k]), FL(u[k + 1], v[k + 1]), (o ? 2.7f : 1.8f) * s, o ? ink : p); wd_blob(FL(u[1], v[1]), (o ? 1.35f : 0.9f) * s, (o ? 1.35f : 0.9f) * s, 0, o ? ink : p, 0); }
+    for (int e = -1; e <= 1; e += 2) wd_blob_ol(FL(e * 1.5f, 3.2f), 1.3f * s, 1.1f * s, a, p, ink, WB_OUT);
+    for (int e = -1; e <= 1; e += 2) { if (e > 0 && up >= 0) continue; for (int o = 1; o >= 0; o--) { wd_line(FL(e * 2.1f, -1.3f), FL(e * 3.3f, 1.5f), (o ? 2.5f : 1.6f) * s, o ? ink : p); wd_blob(FL(e * 3.3f, 1.5f), (o ? 1.4f : 0.95f) * s, (o ? 1.4f : 0.95f) * s, 0, o ? ink : p, 0); } }
+    wd_blob_ol(FL(0, 0), 3.0f * s, 3.4f * s, a, q, ink, WB_OUT); wd_blob(FL(-0.35f, -0.3f), 2.55f * s, 3.0f * s, a, p, 0);
+    wd_quad(FL(-1.7f, -0.6f), FL(0.1f, -0.7f), FL(0.2f, 1.0f), FL(-1.6f, 1.1f), PAL_PAINT(PAINT_SKY, 2), PAL_PAINT(PAINT_SKY, 0));
+    wd_blob_ol(FL(0, -4), 2.7f * s, 2.45f * s, a, q, ink, WB_OUT); wd_blob(FL(-0.3f, -4.2f), 2.35f * s, 2.15f * s, a, p, 0);
+    wd_blob(FL(0, -3.2f), (near ? 1.5f : 1.15f) * s, (near ? 1.0f : 0.85f) * s, a, PAL_WHITE, 0);
+    for (int e = -1; e <= 1; e += 2) { wd_blob(FL(e * 1.05f, -4.55f), 0.45f * s, 0.55f * s, 0, ink, 0); if (near) { wd_blob(FL(e * 1.05f - 0.12f, -4.75f), 0.17f * s, 0.17f * s, 0, PAL_WHITE, 0); wd_blob(FL(e * 1.9f, -3.6f), 0.45f * s, 0.3f * s, 0, q, 0); } }
+    if (up >= 0) {                                                       /* the arm somebody holds: straight up, or bent at the brow */
+        float ex = sp_mix(2.7f, 4.4f, up), ey = sp_mix(-4.2f, -2.7f, up), hx = sp_mix(3.1f, 2.3f, up), hy = sp_mix(-6.7f, -5.5f, up);
+        for (int o = 1; o >= 0; o--) { wd_line(FL(2.2f, -1.2f), FL(ex, ey), (o ? 2.4f : 1.5f) * s, o ? ink : p); wd_line(FL(ex, ey), FL(hx, hy), (o ? 2.4f : 1.5f) * s, o ? ink : p); wd_blob(FL(ex, ey), (o ? 1.2f : 0.75f) * s, (o ? 1.2f : 0.75f) * s, 0, o ? ink : p, 0); wd_blob(FL(hx, hy), (o ? 1.45f : 1.0f) * s, (o ? 1.35f : 0.9f) * s, 0, o ? ink : p, 0); }
+    }
+    if (near) {                                                          /* a smile somebody has sewn on */
+        wd_blob(FL(0, -3.75f), 0.34f * s, 0.24f * s, 0, PAL_PAINT(PAINT_CHERRY, 1), 0); float lx = 0, ly = 0; for (int k = 0; k <= 8; k++) { float u = -0.95f + k * 0.2375f, v = -3.25f + 0.62f * (1 - (u / 0.95f) * (u / 0.95f)); if (k) wd_line(FL(lx, ly), FL(u, v), 0.01f, ink); lx = u; ly = v; }
+        for (int e = -1; e <= 1; e += 2) wd_line(FL(e * 0.75f, -3.35f), FL(e * 1.15f, -3.1f), 0.01f, ink);      /* the thread is knotted at both ends */
+        for (int k = 0; k < 3; k++) wd_line(FL(-2.0f, -0.2f + k * 0.5f), FL(-1.4f, -0.2f + k * 0.5f), 0.01f, q);
+    } else wd_line(FL(-0.55f, -3.05f), FL(0.55f, -3.05f), 0.01f, ink);
+#undef FL
+}
+/* a small open hand, palm up, four fingers: the one in the storybook. ang = where the fingers point */
+static inline void sp_open_hand(float x, float y, float s, float ang, uint8_t fur) {
+    const float c = cosf(ang), d = sinf(ang);
+    for (int o = 1; o >= 0; o--) {
+        for (int k = 0; k < 4; k++) { float q = k - 1.5f, a = ang + q * 0.17f, bx = x - d * q * 0.86f * s + c * 0.7f * s, by = y + c * q * 0.86f * s + d * 0.7f * s, ex = bx + cosf(a) * 2.0f * s, ey = by + sinf(a) * 2.0f * s; wd_line(bx, by, ex, ey, (o ? 1.5f : 0.86f) * s, o ? SP_INK : fur); wd_blob(ex, ey, (o ? 0.75f : 0.43f) * s, (o ? 0.75f : 0.43f) * s, 0, o ? SP_INK : fur, 0); }
+        wd_blob(x, y, (o ? 2.15f : 1.85f) * s, (o ? 1.95f : 1.65f) * s, ang + SP_PI / 2, o ? SP_INK : fur, 0);
+    }
 }
 /* a paw close to the lens, in screen pixels: its palm at (x, y), fingers along ang, the arm coming from (ax, ay).
  * spread 0 = fingers together .. 1 = fanned; thumb = -1 / +1 the side it is on, 0 = hidden */
