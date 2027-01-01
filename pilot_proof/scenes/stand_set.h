@@ -95,12 +95,22 @@ static inline void st_lanterns(float t, int hour, float lean) {
         wd_blob(x, y + 0.3f, 0.9f, 1.3f, 0, PAL_PAINT(PAINT_LEMON, 2), 0);
     }
 }
-enum { ST_NOBALLOON = 1, ST_NOROOF = 2, ST_NOLAMPS = 4 };
+/* ... and after the gust of SC32: what is left of each board at its two nails, one that still hangs, and the crate that was behind them. The night
+ * goes right through the stage now */
+static inline void st_gap(int hour) {
+    static const float A[8] = { 7.5f, 3.0f, 0, 5.5f, 2.0f, 0, 9.0f, 4.0f }, B[8] = { 2.5f, 8.0f, 4.0f, 0, 6.5f, 3.0f, 0, 10.5f }; const int dn = hour ? 2 : 0; const uint8_t o = PAL_RAMP(RAMP_WOOD, hour ? 0 : 1);
+    for (int k = 0; k < 8; k++) for (int q = 0; q < 2; q++) {
+        const float n = q ? B[k] : A[k], y = -73.4f + k * 8.0f, d = q ? -1.0f : 1.0f, x = q ? 70.0f : 4.0f; const uint8_t c = PAL_RAMP(RAMP_WOOD, (k & 1 ? 3 : 4) - dn); if (n <= 0) continue;
+        wd_quad(x, y, x + d * n, y + 1.0f, x + d * n * 0.8f, y + 7.0f, x, y + 7.0f, c, o); wd_tri(x + d * n * 0.9f, y + 1.2f, x + d * n * 0.9f, y + 3.6f, x + d * (n + 3.2f), y + 1.9f, c); wd_tri(x + d * n * 0.8f, y + 4.4f, x + d * n * 0.8f, y + 6.8f, x + d * (n + 1.9f), y + 6.4f, c); wd_blob(x + d * 3.5f, y + 3.6f, 0.8f, 0.8f, 0, PAL_GRAY_D, 0);
+    }
+    wd_quad(66.5f, -52.5f, 69.0f, -51.0f, 58.0f, -30.5f, 54.5f, -32.0f, PAL_RAMP(RAMP_WOOD, 4 - dn), o); set_crate(37, ST_FLOOR, 1, hour);
+}
+enum { ST_NOBALLOON = 1, ST_NOROOF = 2, ST_NOLAMPS = 4, ST_OPEN = 8 };
 /* everything behind the people on the stage */
 static inline void st_stand(float t, int hour, int o) {
     st_sky(t, hour); st_far(t, hour); st_ground(hour);
     if (!(o & ST_NOROOF)) st_roof(t, hour);
-    st_planks(hour); st_platform(hour); st_post(-74, 1, hour); st_post(74, 0, hour); st_post(0, 1, hour);
+    if (o & ST_OPEN) { st_platform(hour); st_gap(hour); } else { st_planks(hour); st_platform(hour); } st_post(-74, 1, hour); st_post(74, 0, hour); st_post(0, 1, hour);
     Banner b = { 0 }; set_banner(t * 30, &b, 0);
     if (!(o & ST_NOLAMPS)) st_lanterns(t, hour, 0);
     if (!(o & ST_NOBALLOON)) set_balloon(BAL_X, N_CY - 2, -0.15f, 1 + 0.02f * sinf(t * 6), 0.02f * sinf(t * 3), BAL_X + 2.5f, BAN_Y1 - 1, t * 30);

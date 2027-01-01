@@ -63,7 +63,9 @@ What each page became is in the "As drawn" notes of `docs/show/ep101/PILOT_SCRIP
 | `a781e55f` | SC56: one heart over the Wall, and the answer |
 | `1e102818`, `82af96ed` | SC57 to SC60: the key and the pet's half shell, Nana's dish, six crayon pictures, "...needs salt."; one clipboard page for the whole night |
 | `51d263ee` | SC27: the fog, the lanterns, the card on the craft tent, one light left. New: `scenes/fog_set.h` |
-| `SC30-31` | SC30, SC31: the possessed bandstand, the couplet, "Six. Needs salt." New: `scenes/lantern_set.h`, `scenes/held_set.h` |
+| `5e9a592a` | SC30, SC31: the possessed bandstand, the couplet, "Six. Needs salt." New: `scenes/lantern_set.h`, `scenes/held_set.h` |
+
+**Paused on 1 January 2027, in the middle of SC32** (the owner asked for something else first). Ready and shared: `scenes/tent_set.h` (the children's tent, taken out of SC27, same pictures), `scenes/puff_set.h` (the Puff Demons), `scenes/panic_set.h` (people who run), and `ST_OPEN` / `ln_open` (the stage after the gust: the south half torn open, the crate in it). `scenes/sc32.c` itself is still the old one. The plan is thirteen pictures, cut on the beats of the RIFF (140 a minute, 70 beats, 30 s), starting at beats 0, 1.5, 6, 15, 19, 22, 26, 37, 43, 52, 55, 59.5 and 64: the blast; the town thaws and runs; the Mayor dives under the table; demons pop out of the ribs; they spill into the fair; "Save the cupcakes!"; the teacups and four frames of truth; the not scary house; the gust; Pip; "NOT NOW, PIP."; two polite people; Sunny stands still. After it: SC33 to SC35, SC37, SC40 to SC45.
 
 ## In flight on 2026-12-02 (kept as a record)
 

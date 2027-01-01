@@ -13,6 +13,7 @@
 
 /* ------------------------------------------------ the stage. ln_burn: how much each of its lanterns still gives; 0 = out */
 static float ln_burn[7], ln_all;
+static int ln_open;                      /* 1 = the gust has been here (SC32): the south half stands open, and the crate is in it */
 /* pull = something draws them to him, kick = and lets them go */
 static inline void ln_lamps(float t, float pull, float kick) {
     for (int i = 0; i < 16; i++) { float u = i / 16.0f, v = (i + 1) / 16.0f; wd_line(-72 + 72 * u, -72 + 20 * u * (1 - u), -72 + 72 * v, -72 + 20 * v * (1 - v), 0.35f, PAL_PAINT(PAINT_CHOCOLATE, 0)); }
@@ -25,7 +26,7 @@ static inline void ln_lamps(float t, float pull, float kick) {
 /* the stage and everything behind it, in its own colours. ln_bones() puts the light on it */
 static inline void ln_stage(float t, float cx, float cy, float z, float pull, float kick) {
     wd_cam(cx, cy, z); rig_lod = z >= 2 ? 1 : 0; float all = 0; for (int i = 0; i < 7; i++) all += ln_burn[i] / 7; ln_all = all;
-    st_stand(t, ST_NIGHT, ST_NOLAMPS); ln_lamps(t, pull, kick);
+    st_stand(t, ST_NIGHT, ST_NOLAMPS | (ln_open ? ST_OPEN : 0)); ln_lamps(t, pull, kick);
 }
 
 /* ------------------------------------------------ the light. ln_wide: how far the glow goes. In a big dark picture it goes further */
