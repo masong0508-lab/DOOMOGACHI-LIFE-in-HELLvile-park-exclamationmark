@@ -61,3 +61,43 @@ make BUILD=/some/dir /some/dir/title
 Motion rules every new shot follows: an anticipation before a move, a squash on a landing, an overshoot and a
 settle after it; feet stay planted unless a step is drawn; a shadow stays on the ground under a jump; the
 camera moves for a reason. No pose pops in from nothing, and nobody slides.
+
+## The scenes (SC14 to SC60)
+
+One program for each scene: `scenes/sc14.c` to `scenes/sc56.c`, and `scenes/end.c` for the tag, the credits and the
+button. What happens in them, and how it is drawn, is in `docs/show/ep101/PILOT_SCRIPT_v2.md` ("As drawn").
+
+```sh
+make BUILD=/some/dir                                          # every scene, the cold open and the title
+/some/dir/sc22 --list                                         # its shots and their lengths; the other options are above
+python3 tools/test_fair_seek.py /some/dir sc22                # a frame is the same alone and in the film; no name = every scene
+python3 tools/assemble_episode.py /some/dir TITLE_MIX OUT     # the whole episode; "-" when there is no title mix
+```
+
+Three rules keep the film steady. A frame depends only on its time in the scene, never on the frame before it. A scene is
+as long as its beat in `docs/show/PILOT_BEATSHEET.md`. SC52 plays before SC51.
+
+### The places and the props
+
+One drawing for each, so that a thing that comes back is the same thing. Change it here, and every scene that shows it
+follows.
+
+| file (`scenes/`) | what it holds |
+|---|---|
+| `story_props.h` | What carries the story: the Mayor's clipboard, the pink ticket, page one with its wet ink, Nana's tin and the key, the sparkler, the schedule, the grey sheet, and Mr. Flops when he has to act |
+| `fair_set.h` | The Midsummer Giggle by day: tents, booths, neighbours, the boards, the Wall at the right |
+| `stand_set.h` | The bandstand in the evening: lanterns on the north half and none on the south |
+| `bake_set.h` | The bake tent and Nana's stall: cakes, pies, muffins, and her paw stamp |
+| `night_set.h` | The fair after dark, and Sunny's pink "1" on its lantern |
+| `giggle_night.h` | The whole town at the bandstand at 20:00 and 21:00 |
+| `dark_set.h` | The same fair with every lamp out |
+| `chalk.h` | The poem on the boards, as one hand writes it |
+| `freeze_set.h` | The bandstand while the town stands still, and after |
+| `gate_set.h` | The Wall and the sealed gate at night, and the small breath that goes home to it |
+| `pocket.h` | The Mayor's waistcoat pocket, close: the sparkler, the grey page |
+| `crate_acting.h`, `launch_props.h` | Pip on the crate; the smallest rocket, the sparkler's light, the torn boards |
+| `hill_set.h` | Launch Hill, and what the light of a firework does to it |
+| `home_set.h` | The Pink Door Cottage from the inside |
+| `mingle.h` (one folder up) | The Mingle, the creator's own melody: the score plays it and the Mayor hums it |
+| `dippinn_mark.h` | The studio's wordmark for the last card |
+| `clergy_acting.h`, `panic_acting.h`, `fog_acting.h`, `fair_acting.h`, `act4b_common.h` | Staging that the scenes of Acts One to Four share |

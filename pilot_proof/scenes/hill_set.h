@@ -15,7 +15,7 @@ static uint8_t hl_near(float r, float g, float b, float keep) {
     int best = 1; float bd = 1e30f; const float Y = 0.30f * r + 0.59f * g + 0.11f * b, U = (b - Y) * keep, V = (r - Y) * keep;
     for (int i = 1; i < 256; i++) { float q = 0.30f * TK_PAL[i][0] + 0.59f * TK_PAL[i][1] + 0.11f * TK_PAL[i][2], dy = q - Y, du = TK_PAL[i][2] - q - U, dv = TK_PAL[i][0] - q - V, d = dy * dy + 1.1f * du * du + 1.7f * dv * dv; if (d < bd) { bd = d; best = i; } } return (uint8_t)best;
 }
-static void hl_init(void) {
+static inline void hl_init(void) {
     static int done; if (done) return; done = 1;
     static const float AMB[2][3] = { { 0.17f, 0.20f, 0.35f }, { 0.42f, 0.43f, 0.62f } }, COL[HL_KINDS][3] = { { 1.12f, 0.66f, 0.86f }, { 0.78f, 0.58f, 1.14f }, { 1.04f, 0.99f, 0.86f } };
     for (int s = 0; s < 2; s++) for (int k = 0; k < HL_KINDS; k++) for (int l = 0; l < HL_N; l++) for (int i = 0; i < 256; i++) {
@@ -32,18 +32,18 @@ static uint8_t hl_key = PAL_RAMP(RAMP_SICK, 3), hl_bg[TH][TW];         /* the co
 static float hl_at(float all, const Hl *g, int n, float x, float y) { float v = all; for (int k = 0; k < n; k++) { float dx = (x - g[k].x) / g[k].rx, dy = (y - g[k].y) / g[k].ry, d = 1 - sqrtf(dx * dx + dy * dy); if (d > 0) v += g[k].k * d; } return v < 0 ? 0 : v > 1 ? 1 : v; }
 static uint8_t hl_c(int set, int kind, float v, int i, int j, uint8_t c) { v *= HL_N - 1; int b = (int)v; if (b < HL_N - 1 && (v - b) * 16 > hl_dith(i, j) + 0.5f) b++; return hl_lut[set][kind][b][c]; }
 /* people: draw them between hl_begin() and one of the two ends */
-static void hl_begin(void) { memcpy(hl_bg, tk_fb, sizeof hl_bg); memset(tk_fb, hl_key, sizeof hl_bg); rig_shadow = 0; }
-static void hl_over(int set, int kind, float all, const Hl *g, int n, const uint8_t src[TH][TW]) { hl_init(); for (int j = 0; j < TH; j++) for (int i = 0; i < TW; i++) { uint8_t c = src[j][i]; if (c != hl_key) tk_fb[j][i] = hl_c(set, kind, hl_at(all, g, n, i + 0.5f, j + 0.5f), i, j, c); } }      /* a picture that is kept, over whatever is there */
+static inline void hl_begin(void) { memcpy(hl_bg, tk_fb, sizeof hl_bg); memset(tk_fb, hl_key, sizeof hl_bg); rig_shadow = 0; }
+static inline void hl_over(int set, int kind, float all, const Hl *g, int n, const uint8_t src[TH][TW]) { hl_init(); for (int j = 0; j < TH; j++) for (int i = 0; i < TW; i++) { uint8_t c = src[j][i]; if (c != hl_key) tk_fb[j][i] = hl_c(set, kind, hl_at(all, g, n, i + 0.5f, j + 0.5f), i, j, c); } }      /* a picture that is kept, over whatever is there */
 static uint8_t hl_lay[TH][TW];                                         /* the last people, as they were drawn */
-static void hl_end(int set, int kind, float all, const Hl *g, int n) { hl_init(); memcpy(hl_lay, tk_fb, sizeof hl_lay); for (int j = 0; j < TH; j++) for (int i = 0; i < TW; i++) { uint8_t c = tk_fb[j][i]; tk_fb[j][i] = c == hl_key ? hl_bg[j][i] : hl_c(set, kind, hl_at(all, g, n, i + 0.5f, j + 0.5f), i, j, c); } }
+static inline void hl_end(int set, int kind, float all, const Hl *g, int n) { hl_init(); memcpy(hl_lay, tk_fb, sizeof hl_lay); for (int j = 0; j < TH; j++) for (int i = 0; i < TW; i++) { uint8_t c = tk_fb[j][i]; tk_fb[j][i] = c == hl_key ? hl_bg[j][i] : hl_c(set, kind, hl_at(all, g, n, i + 0.5f, j + 0.5f), i, j, c); } }
 /* ... and then an edge of light on them, on the side of (lx, ly). w = how many lines; v 0..1 = how much of the edge is there */
-static void hl_edge(float lx, float ly, int w, float v, uint8_t c) {
+static inline void hl_edge(float lx, float ly, int w, float v, uint8_t c) {
     if (v <= 0) return;
     for (int j = 0; j < TH; j++) for (int i = 0; i < TW; i++) { if (hl_lay[j][i] == hl_key || v * 16 <= hl_dith(i, j) + 0.5f) continue; float dx = lx - i, dy = ly - j, d = sqrtf(dx * dx + dy * dy) + 0.01f; dx /= d; dy /= d; for (int q = 1; q <= w + 1; q++) { int x = i + (int)floorf(dx * q * 1.2f + 0.5f), y = j + (int)floorf(dy * q * 1.2f + 0.5f); if (x < 0 || y < 0 || x >= TW || y >= TH) break; if (hl_lay[y][x] == hl_key) { if (q > 1) tk_fb[j][i] = c; break; } } }      /* the ink line stays: the light is just inside it */
 }
 /* ... or seen from behind, against the light: a dark shape, and an edge of light on the side of (lx, ly). How strong it is, 0..2: one line, then two.
  * Without any light there is still the night sky: a thin blue line on top of every head */
-static void hl_shape(uint8_t body, uint8_t sky, float lx, float ly, float edge, uint8_t c0, uint8_t c1) {
+static inline void hl_shape(uint8_t body, uint8_t sky, float lx, float ly, float edge, uint8_t c0, uint8_t c1) {
     static uint8_t m[TH][TW]; memcpy(m, tk_fb, sizeof m); memcpy(tk_fb, hl_bg, sizeof m);
     for (int j = 0; j < TH; j++) for (int i = 0; i < TW; i++) {
         if (m[j][i] == hl_key) continue;
@@ -61,24 +61,24 @@ static void hl_shape(uint8_t body, uint8_t sky, float lx, float ly, float edge, 
 static float hp_vx = 120, hp_vy = 80, hp_s = 1;                        /* where the Wall vanishes, and how big everything is */
 static float hp_x(float X, float k) { return hp_vx + X * k * hp_s; }
 static float hp_y(float k, float h) { return hp_vy + (HP_H - h) * k * hp_s; }
-static void hp_house(float X, float k, float w, float h, uint8_t wall, uint8_t roof) {
+static inline void hp_house(float X, float k, float w, float h, uint8_t wall, uint8_t roof) {
     const float K = k * hp_s, x = hp_x(X, k), y = hp_y(k, 0), a = w * K * 0.5f, b = h * K, r = w * K * 0.55f; wd_quad(x - a, y, x + a, y, x + a, y - b, x - a, y - b, wall, INK); wd_quad(x - a * 1.25f, y - b, x + a * 1.25f, y - b, x + a * 0.55f, y - b - r, x - a * 0.55f, y - b - r, roof, INK);
     if (a > 3) { int v = a > 6 ? 2 : 1; for (int q = -1; q <= 1; q += 2) tk_rect((int)(x + q * a * 0.5f), (int)(y - b * 0.62f), v, v, INK); tk_rect((int)(x - v * 0.5f), (int)(y - b * 0.42f), v, (int)(b * 0.42f) + 1, INK); tk_rect((int)(x + a * 0.5f), (int)(y - b - r * 1.15f), v, (int)(r * 0.5f) + 1, INK); }
 }
-static void hp_tree(float X, float k, float r) {
+static inline void hp_tree(float X, float k, float r) {
     const float K = k * hp_s, x = hp_x(X, k), y = hp_y(k, 0), R = r * K; wd_line(x, y, x + 0.1f, y - R * 0.6f, 1.4f, PAL_RAMP(RAMP_WOOD, 2)); wd_blob_ol(x, y - R * 1.25f, R, R * 0.95f, 0, PAL_RAMP(RAMP_GRASS, 4), INK, WB_OUT); wd_blob(x + R * 0.28f, y - R * 1.5f, R * 0.5f, R * 0.38f, 0, PAL_RAMP(RAMP_GRASS, 6), 0);
 }
-static void hp_tent(float X, float k, float w, float h, uint8_t c) {
+static inline void hp_tent(float X, float k, float w, float h, uint8_t c) {
     const float K = k * hp_s, x = hp_x(X, k), y = hp_y(k, 0), a = w * K * 0.5f, b = h * K; wd_quad(x - a, y, x + a, y, x + a * 0.9f, y - b * 0.5f, x - a * 0.9f, y - b * 0.5f, PAL_UI_CREAM, INK); wd_tri(x - a * 1.15f, y - b * 0.5f, x + a * 1.15f, y - b * 0.5f, x, y - b - 0.01f, INK); wd_tri(x - a * 0.98f, y - b * 0.53f, x + a * 0.98f, y - b * 0.53f, x, y - b + 1, c);
     for (int q = -1; q <= 1; q += 2) wd_tri(x + q * a * 0.25f, y - b * 0.53f, x + q * a * 0.62f, y - b * 0.53f, x, y - b + 1.2f, PAL_WHITE);
     wd_line(x, y - b, x + 0.1f, y - b - 2.2f, 0.01f, INK); tk_px((int)x + 1, (int)(y - b - 2.2f), c);
 }
-static void hp_stage(float X, float k) {                               /* the bandstand, from the back of it: five hours ago everybody was there */
+static inline void hp_stage(float X, float k) {                               /* the bandstand, from the back of it: five hours ago everybody was there */
     const float K = k * hp_s, x = hp_x(X, k), y = hp_y(k, 0), a = 14 * K; wd_quad(x - a, y, x + a, y, x + a, y - 3.4f * K, x - a, y - 3.4f * K, PAL_RAMP(RAMP_PEACH, 3), INK); for (int q = 0; q < 4; q++) { float u = x - a * 0.88f + q * a * 0.587f; wd_line(u, y - 3 * K, u + 0.1f, y - 15 * K, 1.2f, PAL_WHITE); }
     wd_quad(x - a * 1.15f, y - 14 * K, x + a * 1.15f, y - 14 * K, x + a * 0.3f, y - 23 * K, x - a * 0.3f, y - 23 * K, PAL_PAINT(PAINT_BUBBLEGUM, 1), INK); for (int q = -1; q <= 1; q++) wd_quad(x + a * (q * 0.72f - 0.13f), y - 14.6f * K, x + a * (q * 0.72f + 0.13f), y - 14.6f * K, x + a * (q * 0.2f + 0.05f), y - 22.4f * K, x + a * (q * 0.2f - 0.05f), y - 22.4f * K, PAL_WHITE, 0);
 }
 /* over there: a black roof, and an edge where light from this side would catch it. kind 0 = a house that leans, 1 = a tower, 2 = a dead tree */
-static void hp_shade(float X, float k, float w, float h, float crook, int kind) {
+static inline void hp_shade(float X, float k, float w, float h, float crook, int kind) {
     const float K = k * hp_s, x = hp_x(X, k), y = hp_y(k, 0), a = w * K * 0.5f, b = h * K, c = crook * K; const uint8_t d = PAL_PAINT(PAINT_JET, 0), e = PAL_RAMP(RAMP_STONE, 5);
     if (kind == 2) { for (int q = -1; q <= 1; q++) wd_line(x, y - b * 0.4f, x + q * a + c * 0.3f, y - b * (q ? 0.8f : 1.0f), 0.9f, d); wd_line(x, y, x + 0.1f, y - b * 0.5f, 1.3f, d); wd_line(x - a, y - b * 0.8f, x - a * 0.5f, y - b * 0.62f, 0.01f, e); return; }
     wd_quad(x - a, y + 1, x + a, y + 1, x + a + c, y - b, x - a + c, y - b, d, 0); const float r = kind ? w * K * 1.5f : w * K * 0.7f, px = x + c * 1.7f; wd_tri(x - a * 1.35f + c, y - b, x + a * 1.35f + c, y - b, px, y - b - r, d);
@@ -86,7 +86,7 @@ static void hp_shade(float X, float k, float w, float h, float crook, int kind) 
     wd_line(x - a * 1.35f + c, y - b, px, y - b - r, 0.01f, e); wd_line(x - a + 0.5f, y, x - a + c + 0.5f, y - b, 0.01f, PAL_RAMP(RAMP_STONE, 3));
 }
 /* the Wall. Seen from above its middle we see the top and, because it is built like a dam, both of its sides. All of it in true perspective */
-static void hp_wall(void) {
+static inline void hp_wall(void) {
     const float h = 25, w = 3.5f, wb = 16.5f, Hc = HP_H, a = w / (Hc - h), b = wb / Hc;
     static int16_t id[2][TW];
     for (int j = 0; j < TH; j++) {
@@ -106,7 +106,7 @@ static void hp_wall(void) {
         for (int q = -1; q <= 1; q += 2) { const float x = hp_vx + q * a * y * hp_s, Y = hp_vy + y * hp_s, r = 1.6f * k; if (r < 0.5f) { tk_px((int)x, (int)(Y - 1), PAL_RAMP(RAMP_STONE, q < 0 ? 4 : 1)); continue; } wd_tri(x - r * 1.25f, Y + 0.5f, x + r * 1.25f, Y + 0.5f, x + q * 0.35f * r, Y - tall - 0.8f, INK); wd_tri(x - r * 0.75f, Y, x + r * 0.75f, Y, x + q * 0.35f * r, Y - tall * 0.8f, PAL_RAMP(RAMP_STONE, q < 0 ? 5 : 3)); }
     }
 }
-static void hp_park(void) {
+static inline void hp_park(void) {
     wd_cam(120, 80, 1);
     for (int j = 0; j < TH; j++) for (int i = 0; i < TW; i++) {
         const int west = i < hp_vx; const float X0 = (i - hp_vx) / hp_s, ridge = hp_vy - 1.5f - hp_s * (west ? 1.6f + 2.4f * sinf(X0 * 0.052f + 1) + 1.2f * sinf(X0 * 0.13f) : 1.5f + 2.4f * fabsf(sinf(X0 * 0.085f)) + 1.8f * fabsf(sinf(X0 * 0.21f + 1)));
@@ -131,14 +131,14 @@ static void hp_park(void) {
     hp_wall();
 }
 /* view 0: from behind them. view 1: from beside them, nearer, and the Wall further to the right */
-static void hp_draw(int view, int dy, int kind, float all, const Hl *g, int n) {
+static inline void hp_draw(int view, int dy, int kind, float all, const Hl *g, int n) {
     static uint8_t kept[2][TH][TW], moved[TH][TW]; static int have[2]; static uint8_t back[TH][TW];
     if (!have[view]) { memcpy(back, tk_fb, sizeof back); float cx = wd_cx, cy = wd_cy, cz = wd_z; hp_vx = view ? 196 : 120; hp_vy = view ? 74 : 80; hp_s = view ? 1.25f : 1; hp_park(); memcpy(kept[view], tk_fb, sizeof back); memcpy(tk_fb, back, sizeof back); wd_cam(cx, cy, cz); have[view] = 1; }
     if (!dy) { hl_over(HL_THINGS, kind, all, g, n, kept[view]); return; }
     for (int j = 0; j < TH; j++) { int q = j - dy; if (q < 0) memset(moved[j], hl_key, TW); else memcpy(moved[j], kept[view][q < TH ? q : TH - 1], TW); } hl_over(HL_THINGS, kind, all, g, n, moved);
 }
 /* fires on the other side, far off. They burn by themselves: draw them after the light */
-static void hp_embers(float t, int dy, float v) {
+static inline void hp_embers(float t, int dy, float v) {
     static const int16_t E[9][2] = { { 138, 88 }, { 151, 99 }, { 166, 86 }, { 181, 104 }, { 196, 90 }, { 209, 112 }, { 221, 97 }, { 234, 88 }, { 172, 120 } };
     for (int k = 0; k < 9; k++) { float w = sinf(t * (1.7f + 0.31f * k) + k * 2.1f); if (w < -0.55f || (k * 37 % 100) * 0.01f > v) continue; tk_px(E[k][0], E[k][1] + dy, w > 0.4f ? PAL_PAINT(PAINT_HELLFIRE, 2) : PAL_PAINT(PAINT_RUST, 1)); }
 }
@@ -146,8 +146,8 @@ static void hp_embers(float t, int dy, float v) {
 /* ------------------------------------------------ the top of the hill, seen from behind them (view 0). Screen pixels; dy = the camera is not up here yet */
 static float hl_crest(float x) { float a = (x - 45) / 50, r = x > 95 ? x - 95 : 0; return 119 + 2.8f * a * a * (x < 95 ? 1 : 1) + 0.0125f * r * r + 0.5f * sinf(x * 0.33f) + 0.35f * sinf(x * 0.81f + 1); }
 /* the way up, from the feet of the one who is there first: d = how many units he still has to go */
-static void hl_way(float d, float *x, float *y, float *z) { float u = d / 80; *x = 111 - 55 * u; *y = 126.5f + 30 * u * fabsf(u) - 5 * u * (u < 0 ? 0 : 1) * (1 - fminf(1, u)); *z = 0.62f + 0.16f * fmaxf(0, u); }
-static void hl_hill(int dy) {
+static inline void hl_way(float d, float *x, float *y, float *z) { float u = d / 80; *x = 111 - 55 * u; *y = 126.5f + 30 * u * fabsf(u) - 5 * u * (u < 0 ? 0 : 1) * (1 - fminf(1, u)); *z = 0.62f + 0.16f * fmaxf(0, u); }
+static inline void hl_hill(int dy) {
     for (int i = 0; i < TW; i++) { int c = (int)(hl_crest(i + 0.5f) + 0.5f); for (int j = c < 0 ? 0 : c; j + dy < TH; j++) { if (j + dy < 0) continue; float u = 1 - (j - c) / 26.0f; tk_fb[j + dy][i] = j < c + 1 ? PAL_RAMP(RAMP_GRASS, 5) : PAL_RAMP(RAMP_GRASS, u * 16 > hl_dith(i, j) + 0.5f ? 4 : 3); } }
     for (int k = 0; k <= 130; k++) { float x, y, z, d = 14 + k * 0.75f; hl_way(d, &x, &y, &z); y += dy + 0.8f; float w = 2.3f + 5.5f * (d - 14) / 90; for (int i = (int)(x - w * 1.4f); i <= (int)(x + w * 1.4f); i++) for (int j = (int)(y - w * 0.45f); j <= (int)(y + w * 0.45f); j++) if (i >= 0 && i < TW && j >= 0 && j < TH && j - dy > hl_crest(i + 0.5f) + 1) tk_fb[j][i] = PAL_RAMP(RAMP_WOOD, tk_hash((uint32_t)(i / 3 * 37 + j * 11)) % 6 ? 4 : 3); }
     for (int k = 0; k < 150; k++) { uint32_t h = tk_hash((uint32_t)(k * 91 + 3)); int x = (int)(h % TW), up = (int)((h >> 9) % 46); float y = hl_crest((float)x) + up * up * 0.021f + dy; int l = 1 + up / 20 + (int)(h >> 20) % 2; if (x > 92 && x < 102) l += 1; for (int q = -1; q <= 1; q++) for (int r = 0; r < l + (q == 0); r++) { int X = (int)(x + q * (1 + r * 0.55f)), Y = (int)y - r; tk_px(X, Y, PAL_RAMP(RAMP_GRASS, h & 4096 ? 5 : up > 26 ? 2 : 4)); } }
@@ -156,7 +156,7 @@ static void hl_hill(int dy) {
 /* ------------------------------------------------ the old iron launch stand. (x, y) = the ground between its feet. A rocket in it has its middle at hs_at(14) */
 #define HS_A (-1.23f)
 static inline void hs_at(float x, float y, float s, float d, float *px, float *py) { *px = x + s * (1 + d * cosf(HS_A)); *py = y + s * (-12 + d * sinf(HS_A)); }
-static void hs_stand(float x, float y, float s, float shake) {
+static inline void hs_stand(float x, float y, float s, float shake) {
     const uint8_t r0 = PAL_PAINT(PAINT_RUST, 0), r1 = PAL_PAINT(PAINT_RUST, 1), r2 = PAL_PAINT(PAINT_RUST, 2), g0 = PAL_RAMP(RAMP_STEEL, 2), g1 = PAL_RAMP(RAMP_STEEL, 4); const float c = cosf(HS_A + shake), d = sinf(HS_A + shake); const int big = wd_z * s > 1.6f;
     if (wd_z * s < 1.1f) {                                             /* far off there is no room for ink */
         float X0, Y0, X1, Y1; hs_at(x, y, s, -9, &X0, &Y0); hs_at(x, y, s, 9, &X1, &Y1); for (int q = -1; q <= 1; q += 2) wd_line(x + s, y - 12.5f * s, x + s * (q < 0 ? -8.4f : 9.6f), y, 1.15f / wd_z, q < 0 ? r1 : r0); wd_line(x - 4.6f * s, y - 5 * s, x + 6.2f * s, y - 5.01f * s, 0.9f / wd_z, r0); wd_line(X0, Y0, X1, Y1, 2.4f / wd_z, r1); wd_line(X0 - 0.7f / wd_z, Y0, X1 - 0.7f / wd_z, Y1, 0.8f / wd_z, r2); return;
@@ -174,7 +174,7 @@ static void hs_stand(float x, float y, float s, float shake) {
 #undef HS
 }
 /* the two rings that hold the stick, in front of the rocket */
-static void hs_rings(float x, float y, float s, float shake) {
+static inline void hs_rings(float x, float y, float s, float shake) {
     if (wd_z * s < 1.1f) return;
     const float c = cosf(HS_A + shake), d = sinf(HS_A + shake);
 #define HR(u, v) x + s * (1 + (u) * c - (v) * d), y + s * (-12 + (u) * d + (v) * c)
@@ -184,12 +184,12 @@ static void hs_rings(float x, float y, float s, float shake) {
 
 /* ------------------------------------------------ the heart. Screen pixels; (x, y) = its middle, R = half as wide as it is. a = seconds since it opened, v = how bright it still is,
  * gone = seconds since it began to let go (less than 0: not yet) */
-static void hf_curve(float u, float *x, float *y) { float s = sinf(u); *x = s * s * s; *y = -(13 * cosf(u) - 5 * cosf(2 * u) - 2 * cosf(3 * u) - cosf(4 * u)) / 16; }
-static void hf_even(float w, float *x, float *y) {                     /* w 0..1, in steps of the same length */
+static inline void hf_curve(float u, float *x, float *y) { float s = sinf(u); *x = s * s * s; *y = -(13 * cosf(u) - 5 * cosf(2 * u) - 2 * cosf(3 * u) - cosf(4 * u)) / 16; }
+static inline void hf_even(float w, float *x, float *y) {                     /* w 0..1, in steps of the same length */
     static float L[513]; static int have; if (!have) { have = 1; float px, py; hf_curve(0, &px, &py); for (int k = 1; k <= 512; k++) { float qx, qy; hf_curve(k * 2 * SP_PI / 512, &qx, &qy); L[k] = L[k - 1] + sqrtf((qx - px) * (qx - px) + (qy - py) * (qy - py)); px = qx; py = qy; } }
     w -= floorf(w); int k = 0; while (k < 511 && L[k + 1] < w * L[512]) k++; float d = L[k + 1] - L[k]; hf_curve((k + (d > 0 ? (w * L[512] - L[k]) / d : 0)) * 2 * SP_PI / 512, x, y);
 }
-static void hf_glow(float x, float y, float R, float a, float v) {       /* in the sky, and it has the same shape */
+static inline void hf_glow(float x, float y, float R, float a, float v) {       /* in the sky, and it has the same shape */
     static float far_[256]; static int have; if (!have) { have = 1; for (int k = 0; k < 2048; k++) { float hx, hy; hf_curve(k * 2 * SP_PI / 2048, &hx, &hy); int q = (int)((atan2f(hy, hx) + SP_PI) * 255.99f / (2 * SP_PI)); float r = sqrtf(hx * hx + hy * hy); if (r > far_[q & 255]) far_[q & 255] = r; } for (int p = 0; p < 2; p++) for (int k = 0; k < 256; k++) if (far_[k] < 0.05f) far_[k] = far_[(k + 255) & 255]; }
     if (v <= 0) return;
     const float e = 1 - expf(-7 * a); R *= e; if (R < 2) return;
@@ -198,8 +198,8 @@ static void hf_glow(float x, float y, float R, float a, float v) {       /* in t
         float w = g < 1 ? 0.50f + 0.42f * g * g : 0.92f * expf(-(r - h) * 1.35f); w *= 3.1f * v; int b = (int)w; if ((w - b) * 16 > hl_dith(i, j) + 0.5f) b++; if (b <= 0) continue; static const uint8_t C[4] = { 0, PAL_PAINT(PAINT_GRAPE, 0), PAL_PAINT(PAINT_MAGENTA, 0), PAL_PAINT(PAINT_MAGENTA, 1) }; tk_fb[j][i] = C[b > 3 ? 3 : b];
     }
 }
-static void hf_dot(float x, float y, int big, uint8_t c, uint8_t edge) { int X = (int)floorf(x), Y = (int)floorf(y); if (big >= 2) { tk_px(X - 1, Y, edge); tk_px(X + 2, Y, edge); tk_px(X - 1, Y + 1, edge); tk_px(X + 2, Y + 1, edge); tk_px(X, Y - 1, edge); tk_px(X + 1, Y - 1, edge); tk_px(X, Y + 2, edge); tk_px(X + 1, Y + 2, edge); } tk_px(X, Y, c); if (big >= 1) { tk_px(X + 1, Y, c); tk_px(X, Y + 1, c); tk_px(X + 1, Y + 1, c); } }
-static void hf_heart(float x, float y, float R, float a, float v, float gone) {
+static inline void hf_dot(float x, float y, int big, uint8_t c, uint8_t edge) { int X = (int)floorf(x), Y = (int)floorf(y); if (big >= 2) { tk_px(X - 1, Y, edge); tk_px(X + 2, Y, edge); tk_px(X - 1, Y + 1, edge); tk_px(X + 2, Y + 1, edge); tk_px(X, Y - 1, edge); tk_px(X + 1, Y - 1, edge); tk_px(X, Y + 2, edge); tk_px(X + 1, Y + 2, edge); } tk_px(X, Y, c); if (big >= 1) { tk_px(X + 1, Y, c); tk_px(X, Y + 1, c); tk_px(X + 1, Y + 1, c); } }
+static inline void hf_heart(float x, float y, float R, float a, float v, float gone) {
     if (a < 0) return;
     static const int N[4] = { 36, 24, 14, 6 }; static const float F[4] = { 1, 0.74f, 0.47f, 0.2f };
     for (int o = 3; o >= 0; o--) for (int k = 0; k < N[o]; k++) {
@@ -212,12 +212,12 @@ static void hf_heart(float x, float y, float R, float a, float v, float gone) {
     }
 }
 /* it goes up: thin, and nobody hears much. u 0..1 */
-static void hf_climb(float x0, float y0, float x1, float y1, float u, int purple) {
+static inline void hf_climb(float x0, float y0, float x1, float y1, float u, int purple) {
     const uint8_t hot = purple ? PAL_PAINT(PAINT_LAVENDER, 2) : PAL_WHITE, mid = purple ? PAL_PAINT(PAINT_VAPE_PURPLE, 1) : PAL_PAINT(PAINT_HONEY, 2), old = purple ? PAL_PAINT(PAINT_GRAPE, 0) : PAL_PAINT(PAINT_RUST, 1);
     for (int k = 26; k >= 0; k--) { float w = u - k * 0.021f; if (w < 0) continue; float e = 1 - powf(1 - w, 1.75f), px = x0 + (x1 - x0) * powf(e, 1.3f) + 0.5f * sinf(w * 21), py = y0 + (y1 - y0) * e; uint32_t h = tk_hash((uint32_t)(k * 31 + (int)(u * 30))); if (k > 9 && h % 3 == 0) continue; if (k > 15) { px += (int)(h >> 4) % 3 - 1; py += k * 0.12f; } if (!k) { hf_dot(px, py, purple ? 0 : 1, hot, mid); continue; } tk_px((int)px, (int)py, k < 5 ? (k < 2 ? hot : mid) : k < 14 ? mid : old); }
 }
 /* the answer: small and round, and whoever made it made it at home. a = seconds since it opened */
-static void hf_small(float x, float y, float R, float a) {
+static inline void hf_small(float x, float y, float R, float a) {
     if (a < 0 || a > 4.2f) return;
     const float e = 1 - expf(-6 * a), v = 1 - a / 4.2f;
     if (a < 3) { wd_cam(120, 80, 1); nf_halo(x, y, R * 0.5f * e, R * 2.4f * e, PAL_PAINT(PAINT_GRAPE, 0), 0.7f * (1 - a / 3)); nf_halo(x, y, R * 0.2f * e, R * 1.2f * e, PAL_PAINT(PAINT_VAPE_PURPLE, 0), 0.7f * (1 - a / 3)); }

@@ -160,7 +160,7 @@ def main():
         if row['name'] == 'end':
             f = frame
             for shot, count in row['shots']:
-                if shot != 'tag':
+                if shot in ('credits', 'button'):       # the shots before these two are the tag
                     chapters.append((f, 'End credits' if shot == 'credits' else 'Post-credits'))
                 f += count
         frame += row['frames']

@@ -1426,6 +1426,13 @@ Skin sk_shade(uint32_t i) {   /* the other side: silhouettes with small horns an
  * with follow-through from rig_pet_play); close up it has an iris and two highlights, a mouth in every mood,
  * teeth above and below in the chomp, a crack in the shell. */
 void rig_pet_rest(Pet *p, float x, float y, float s, float t) { *p = (Pet){ .x = x, .y = y, .s = s, .t = t, .sq = 1, .mouth = 1, .breath = 1 }; }
+/* turn a small thing on the front of a round body of radius R by a radians: where it is then, and how narrow. 0 = it is round the back */
+static int pet_yaw(float *x, float *k, float R, float a) {
+    if (a == 0) return 1;
+    float q = asinf(clampf(*x / R, -0.98f, 0.98f)), c = cosf(q + a);
+    if (c < 0.16f) return 0;
+    *x = R * sinf(q + a); *k = c / cosf(q); return 1;
+}
 void rig_pet_draw(const Pet *pp) {
     Pet p = *pp;
     float s = p.s, t = p.t, dz = (rig_lod_z > 0 ? rig_lod_z : wd_z) * s;     /* [fix] rig_lod_z: the shot's zoom for the detail */
@@ -1434,6 +1441,7 @@ void rig_pet_draw(const Pet *pp) {
     float br = p.breath * (mood == 5 ? 0.035f * sinf(t * 0.055f) : 0.016f * sinf(t * 0.1f));       /* breath: slow and deep asleep */
     float sq = clampf(p.sq * (1 + br), 0.4f, 1.8f), w = 1.0f / sqrtf(sq), m = c01(p.mouth);
     int stepping = p.walk != 0;
+    const float turn = p.yaw * PI, R = 4.6f * w; float kx = 1;                                       /* a turn to show its back: the face slides round the body */
     float wa = p.walk * 2 * PI, lean = p.lean + (stepping ? 0.08f * sinf(wa) : 0);                     /* a waddle */
     float x = p.x, y = p.y - (stepping ? 0.3f * s * fabsf(sinf(wa)) : 0), cl = cosf(lean), sl = sinf(lean), cyl = -4.2f * sq;
 #define PX(lx, ly) (x + ((lx) * cl - (ly) * sl) * s)
@@ -1451,10 +1459,11 @@ void rig_pet_draw(const Pet *pp) {
 #define CX(a, b) PX((a) * ct - (b) * st, ty + (a) * st + (b) * ct)
 #define CY(a, b) PY((a) * ct - (b) * st, ty + (a) * st + (b) * ct)
     if (p.horn > 0.05f) for (int q = -1; q <= 1; q += 2) {               /* horn nubs: they come through beside the cap */
-        float hh = 2.2f + 2.6f * fminf(p.horn, 1.6f), bx0 = q * 1.4f, bx1 = q * 3.2f, by = cyl - 2.2f * sq;
-        wd_tri(PX(bx0, by - 2.2f), PY(bx0, by - 2.2f), PX(bx1, by - 2.0f), PY(bx1, by - 2.0f), PX(q * 2.9f, by - hh), PY(q * 2.9f, by - hh), PAL_PAINT(PAINT_CHERRY, 1));
-        if (lod >= 1) { wd_line(PX(bx0, by - 2.2f), PY(bx0, by - 2.2f), PX(q * 2.9f, by - hh), PY(q * 2.9f, by - hh), 0.01f, INK); wd_line(PX(bx1, by - 2.0f), PY(bx1, by - 2.0f), PX(q * 2.9f, by - hh), PY(q * 2.9f, by - hh), 0.01f, INK);
-                        wd_line(PX(q * 2.3f, by - 2.6f), PY(q * 2.3f, by - 2.6f), PX(q * 2.7f, by - hh + 0.8f), PY(q * 2.7f, by - hh + 0.8f), 0.01f, PAL_PAINT(PAINT_CHERRY, 2)); }
+        float hh = 2.2f + 2.6f * fminf(p.horn, 1.6f), bx0 = q * 1.4f, bx1 = q * 3.2f, bx2 = q * 2.9f, by = cyl - 2.2f * sq;
+        if (turn != 0) { float d = q * 2.3f * (cosf(turn) - 1); bx0 += d; bx1 += d; bx2 += d; }
+        wd_tri(PX(bx0, by - 2.2f), PY(bx0, by - 2.2f), PX(bx1, by - 2.0f), PY(bx1, by - 2.0f), PX(bx2, by - hh), PY(bx2, by - hh), PAL_PAINT(PAINT_CHERRY, 1));
+        if (lod >= 1) { wd_line(PX(bx0, by - 2.2f), PY(bx0, by - 2.2f), PX(bx2, by - hh), PY(bx2, by - hh), 0.01f, INK); wd_line(PX(bx1, by - 2.0f), PY(bx1, by - 2.0f), PX(bx2, by - hh), PY(bx2, by - hh), 0.01f, INK);
+                        if (turn == 0) wd_line(PX(q * 2.3f, by - 2.6f), PY(q * 2.3f, by - 2.6f), PX(q * 2.7f, by - hh + 0.8f), PY(q * 2.7f, by - hh + 0.8f), 0.01f, PAL_PAINT(PAINT_CHERRY, 2)); }
     }
     if (p.cap_lift > 0.25f && lod >= 1) wd_blob_ol(PX(0, cyl - 2.6f * sq), PY(0, cyl - 2.6f * sq), 3.6f * s * w, 0.8f * s, lean, PAL_PAINT(PAINT_MINT, 1), PAL_PAINT(PAINT_MINT, 1), 0);   /* the shadow under a raised cap */
     wd_quad(CX(-4 * w, 0), CY(-4 * w, 0), CX(4 * w, 0), CY(4 * w, 0), CX(2.5f * w, -3.4f * sq), CY(2.5f * w, -3.4f * sq), CX(-2.5f * w, -3.4f * sq), CY(-2.5f * w, -3.4f * sq), shell, INK);
@@ -1464,28 +1473,32 @@ void rig_pet_draw(const Pet *pp) {
         /* [fix] the jagged edge sits right over the eyes: inked, its V shapes read as angry brows. It is drawn in
          * the shell's own dark tone, and only in a big close-up */
         if (lod >= 2) for (int q = 0; q < 3; q++) { wd_line(CX((q - 1.5f) * 2.6f * w, 0), CY((q - 1.5f) * 2.6f * w, 0), CX((q - 1) * 2.6f * w, 1.3f), CY((q - 1) * 2.6f * w, 1.3f), 0.01f, PAL_PAINT(PAINT_BONE, 0)); wd_line(CX((q - 0.5f) * 2.6f * w, 0), CY((q - 0.5f) * 2.6f * w, 0), CX((q - 1) * 2.6f * w, 1.3f), CY((q - 1) * 2.6f * w, 1.3f), 0.01f, PAL_PAINT(PAINT_BONE, 0)); }
-        wd_line(CX(-0.8f * w, -3.3f * sq), CY(-0.8f * w, -3.3f * sq), CX(-1.5f * w, -2.2f * sq), CY(-1.5f * w, -2.2f * sq), 0.01f, PAL_PAINT(PAINT_BONE, 0)); wd_line(CX(-1.5f * w, -2.2f * sq), CY(-1.5f * w, -2.2f * sq), CX(-0.7f * w, -1.6f * sq), CY(-0.7f * w, -1.6f * sq), 0.01f, PAL_PAINT(PAINT_BONE, 0));
-        if (lod >= 2) { wd_line(CX(-0.7f * w, -1.6f * sq), CY(-0.7f * w, -1.6f * sq), CX(-1.1f * w, -0.9f * sq), CY(-1.1f * w, -0.9f * sq), 0.01f, PAL_PAINT(PAINT_BONE, 0)); wd_line(CX(-2.6f * w, -2.9f * sq), CY(-2.6f * w, -2.9f * sq), CX(-1.6f * w, -2.9f * sq), CY(-1.6f * w, -2.9f * sq), 0.3f * s, PAL_WHITE); }
+        if (p.yaw < 0.35f) { wd_line(CX(-0.8f * w, -3.3f * sq), CY(-0.8f * w, -3.3f * sq), CX(-1.5f * w, -2.2f * sq), CY(-1.5f * w, -2.2f * sq), 0.01f, PAL_PAINT(PAINT_BONE, 0)); wd_line(CX(-1.5f * w, -2.2f * sq), CY(-1.5f * w, -2.2f * sq), CX(-0.7f * w, -1.6f * sq), CY(-0.7f * w, -1.6f * sq), 0.01f, PAL_PAINT(PAINT_BONE, 0)); }
+        if (lod >= 2 && p.yaw < 0.35f) { wd_line(CX(-0.7f * w, -1.6f * sq), CY(-0.7f * w, -1.6f * sq), CX(-1.1f * w, -0.9f * sq), CY(-1.1f * w, -0.9f * sq), 0.01f, PAL_PAINT(PAINT_BONE, 0)); wd_line(CX(-2.6f * w, -2.9f * sq), CY(-2.6f * w, -2.9f * sq), CX(-1.6f * w, -2.9f * sq), CY(-1.6f * w, -2.9f * sq), 0.3f * s, PAL_WHITE); }
     }
     float eyl = cyl - 0.2f;
     int shut = p.blink > 0.5f || (p.blink >= 0 && fmodf(t + 31, 110) < 3);
     for (int q = -1; q <= 1; q += 2) {
-        float exl = q * 1.7f * w + p.look_x * 0.7f, eyy = eyl + p.look_y * 0.4f, ex = PX(exl, eyy), ey = PY(exl, eyy);
-        if (mood == 1) arc3(PX(exl - 0.9f, eyy + 0.4f), PY(exl - 0.9f, eyy + 0.4f), PX(exl, eyy - 0.5f), PY(exl, eyy - 0.5f), PX(exl + 0.9f, eyy + 0.4f), PY(exl + 0.9f, eyy + 0.4f), 0.45f * s, INK);
-        else if (mood == 5) { if (lod >= 1) arc3(PX(exl - 0.9f, eyy - 0.1f), PY(exl - 0.9f, eyy - 0.1f), PX(exl, eyy + 0.5f), PY(exl, eyy + 0.5f), PX(exl + 0.9f, eyy - 0.1f), PY(exl + 0.9f, eyy - 0.1f), 0.45f * s, INK); else wd_line(ex - 0.9f * s, ey, ex + 0.9f * s, ey, 0.45f * s, INK); }
+        float exl = q * 1.7f * w + p.look_x * 0.7f, eyy = eyl + p.look_y * 0.4f;
+        if (!pet_yaw(&exl, &kx, R, turn)) continue;
+        float ex = PX(exl, eyy), ey = PY(exl, eyy);
+        if (mood == 1) arc3(PX(exl - 0.9f * kx, eyy + 0.4f), PY(exl - 0.9f * kx, eyy + 0.4f), PX(exl, eyy - 0.5f), PY(exl, eyy - 0.5f), PX(exl + 0.9f * kx, eyy + 0.4f), PY(exl + 0.9f * kx, eyy + 0.4f), 0.45f * s, INK);
+        else if (mood == 5) { if (lod >= 1) arc3(PX(exl - 0.9f * kx, eyy - 0.1f), PY(exl - 0.9f * kx, eyy - 0.1f), PX(exl, eyy + 0.5f), PY(exl, eyy + 0.5f), PX(exl + 0.9f * kx, eyy - 0.1f), PY(exl + 0.9f * kx, eyy - 0.1f), 0.45f * s, INK); else wd_line(ex - 0.9f * s * kx, ey, ex + 0.9f * s * kx, ey, 0.45f * s, INK); }
         else {
             if (lod >= 1) {
-                if (shut) arc3(PX(exl - 0.85f, eyy + 0.1f), PY(exl - 0.85f, eyy + 0.1f), PX(exl, eyy + 0.55f), PY(exl, eyy + 0.55f), PX(exl + 0.85f, eyy + 0.1f), PY(exl + 0.85f, eyy + 0.1f), 0.4f * s, INK);
-                else { EyeP E = { 0, mood == 3 ? 0.12f : 0, mood == 3 ? 0.9f : 0, 0, 0, 0, 0, INK, PAL_PAINT(PAINT_TEAL, 0), PAL_PAINT(PAINT_MINT, 1), 1, 2, q }; eye_px(ex, ey, 0.9f * s, 1.1f * s, lean, &E); }
+                if (shut) arc3(PX(exl - 0.85f * kx, eyy + 0.1f), PY(exl - 0.85f * kx, eyy + 0.1f), PX(exl, eyy + 0.55f), PY(exl, eyy + 0.55f), PX(exl + 0.85f * kx, eyy + 0.1f), PY(exl + 0.85f * kx, eyy + 0.1f), 0.4f * s, INK);
+                else { EyeP E = { 0, mood == 3 ? 0.12f : 0, mood == 3 ? 0.9f : 0, 0, 0, 0, 0, INK, PAL_PAINT(PAINT_TEAL, 0), PAL_PAINT(PAINT_MINT, 1), 1, 2, q }; eye_px(ex, ey, 0.9f * s * kx, 1.1f * s, lean, &E); }
                 if (mood == 3) { wd_line(PX(exl - q * 1.4f, eyy - 0.9f), PY(exl - q * 1.4f, eyy - 0.9f), PX(exl + q * 1.0f, eyy - 1.9f), PY(exl + q * 1.0f, eyy - 1.9f), 0.5f * s, INK); wd_line(PX(exl - q * 1.4f, eyy - 0.9f), PY(exl - q * 1.4f, eyy - 0.9f), PX(exl - q * 0.2f, eyy - 1.4f), PY(exl - q * 0.2f, eyy - 1.4f), 0.75f * s, INK); }
             } else {
-                wd_blob_ol(ex, ey, 0.8f * s, (shut ? 0.2f : 1.0f) * s, 0, INK, INK, 0); wd_blob_ol(ex - 0.25f * s, ey - 0.35f * s, 0.3f * s, 0.3f * s, 0, PAL_WHITE, PAL_WHITE, 0);
+                wd_blob_ol(ex, ey, 0.8f * s * kx, (shut ? 0.2f : 1.0f) * s, 0, INK, INK, 0); wd_blob_ol(ex - 0.25f * s, ey - 0.35f * s, 0.3f * s, 0.3f * s, 0, PAL_WHITE, PAL_WHITE, 0);
                 if (mood == 3) wd_line(ex - q * 1.3f * s, ey - 1.8f * s, ex + q * 0.8f * s, ey - 1.0f * s, 0.5f * s, INK);
             }
         }
     }
     float mxl = p.look_x * 0.5f;
-    if (mood == 2) {                                                     /* "beep": a small round mouth, m = how open */
+    const int seen = pet_yaw(&mxl, &kx, R, turn);
+    if (!seen) { }                                                       /* its back is to us: no mouth */
+    else if (mood == 2) {                                                     /* "beep": a small round mouth, m = how open */
         wd_blob_ol(PX(mxl, cyl + 1.7f), PY(mxl, cyl + 1.7f), (0.45f + 0.35f * m) * s, (0.25f + 0.45f * m) * s, 0, PAL_PAINT(PAINT_CHERRY, 0), lod >= 1 ? INK : PAL_PAINT(PAINT_CHERRY, 0), lod >= 1 ? WB_OUT : 0);
         if (lod >= 1 && m > 0.5f) wd_blob_ol(PX(mxl, cyl + 1.95f), PY(mxl, cyl + 1.95f), 0.45f * s, 0.22f * s, 0, PAL_PAINT(PAINT_ROSE, 1), PAL_PAINT(PAINT_ROSE, 1), 0);
     } else if (mood == 4) {                                              /* the chomp: far too wide. m = how far it gapes */
@@ -1503,7 +1516,7 @@ void rig_pet_draw(const Pet *pp) {
         else if (mood == 3) { MouthP M = { 0.6f, 0.15f, 0.15f, -0.3f, 0, 0, 0, 0, 0, 0 }; mouth_px(PX(mxl, cyl + 1.5f), PY(mxl, cyl + 1.5f), lean, s, &M); }
         else if (lod >= 2) { MouthP M = { 0.6f, 0.15f, 0.15f, -0.15f, 0, 0, 0, 0, 0, 0 }; mouth_px(PX(mxl, cyl + 1.5f), PY(mxl, cyl + 1.5f), lean, s, &M); }   /* [fix] calm: a flat line, and only in a big close-up. Its blank stare stays blank */
     }
-    for (int q = -1; q <= 1; q += 2) wd_blob_ol(PX(q * 3.0f * w, cyl + 1.2f), PY(q * 3.0f * w, cyl + 1.2f), (0.8f + 0.3f * p.blush) * s, (0.5f + 0.2f * p.blush) * s, 0, PAL_PAINT(PAINT_ROSE, p.blush > 0.5f ? 1 : 2), PAL_PAINT(PAINT_ROSE, 2), 0);
+    for (int q = -1; q <= 1; q += 2) { float chx = q * 3.0f * w; if (!pet_yaw(&chx, &kx, R, turn)) continue; wd_blob_ol(PX(chx, cyl + 1.2f), PY(chx, cyl + 1.2f), (0.8f + 0.3f * p.blush) * s * kx, (0.5f + 0.2f * p.blush) * s, 0, PAL_PAINT(PAINT_ROSE, p.blush > 0.5f ? 1 : 2), PAL_PAINT(PAINT_ROSE, 2), 0); }
 #undef PX
 #undef PY
 #undef CX

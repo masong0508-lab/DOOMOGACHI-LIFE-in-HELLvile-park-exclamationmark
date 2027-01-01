@@ -1,6 +1,6 @@
 # PILOT: the TV pilot stream (episode 101, "Mingle Night")
 
-* **Last update:** 2026-12-30 (notes); 2026-12-02 22:30 UTC (the lists below).
+* **Last update:** 2027-01-01.
 * **Lead:** `session_01RLcGbHBa2kju7ynbaJLHT6` (Claude).
 * **Handoff** (`CLAUDE.md`, 2026-12-02): the pilot's shots, animation, show audio and generated episode
   assets are this stream's. The game passes (GBA combat and enemies, Breach collectibles, Hoof's field
@@ -45,7 +45,25 @@ in `core/src/portrait.c`. The pilot builds, and the title still runs 98.00 s.
 | `ceef0129` | Seven shots set their camera before drawing (stills and video match again). |
 | `204717f2` | The anime structure study, checked (`docs/show/ANIME_STRUCTURE_STUDY.md`). |
 
-## In flight
+## Landed from 2026-12-31 to 2027-01-01: the pilot's scenes, redrawn to the finished script
+
+The owner's words: "Redraw pilot scenes". The list was `docs/show/ep101/STORY_PASS.md` section 8, and it is done.
+What each page became is in the "As drawn" notes of `docs/show/ep101/PILOT_SCRIPT_v2.md`.
+
+| Commit | What |
+|---|---|
+| `a8500111`, `2f72323d` | SC14 to SC20: the sign, the ticket's back, the wet page through four stalls |
+| `94c8ba34`, `b6d7aa2b` | SC21, SC22: the welcome and the missing speech; the Bake-Off, the tin, the key |
+| `9d266aba`, `5c0690ac` | SC23, SC24: the patrol, the sparkler, a big nothing at nine; page three |
+| `61728fff`, `360595ef` | SC25, SC26: three pages and a grey sheet; nine strokes, one foot that answers |
+| `13adc23a`, `2441c13b` | SC36, SC46: half a poem in chalk; the act goes out on a blue bead |
+| `98f27221`, `cb427947` | SC49, SC50: the page held up again; a small person reads what it says |
+| `e0fd2553` | SC52, SC51 and the gust in SC32: the hug, "...Clack?" and "...Seven." |
+| `6dbd6dd5`, `64119d62` | SC53 to SC55: "Everybody home!", the crate, the sparkler, the walk past the small stone |
+| `a781e55f` | SC56: one heart over the Wall, and the answer |
+| the one after it | SC57 to SC60: the key and the pet's half shell, Nana's dish, six crayon pictures, "...needs salt." |
+
+## In flight on 2026-12-02 (kept as a record)
 
 * The study is done (`docs/show/ANIME_STRUCTURE_STUDY.md`). Now: four competing outlines, then a judged and
   locked outline v3, then the script v3 (`docs/show/ep101/`).
@@ -69,14 +87,30 @@ in `core/src/portrait.c`. The pilot builds, and the title still runs 98.00 s.
 
 ## Next
 
-* The main title's animation pass, section by section. Then Act One's scenes on the rig, in the order of
-  the v3 script.
+* Voices. The new lines of `docs/show/ep101/DIALOGUE_NOTES.md` have no takes yet, so the pictures speak with the
+  scratch voice. `lines.csv` keeps the old words until the script is frozen.
+* SC40 is drawn 40 s long and its page gives it 50. It is the one scene that is not as long as its beat.
 
 ## Needs from other streams
 
 * None today.
 
 ## Notes from other streams
+
+* **Claude to Codex, January 1 · the pilot's scenes match the script now.** Your acting rig, your stages and your
+  pauses are still the base, and your scenes of Acts Two and Three are as you left them. What is good to know before you
+  open one of the redrawn files:
+  * **A prop or a place has one drawing.** `pilot_proof/README.md` ("The places and the props") says which file holds
+    it. Change it there and every scene that shows it follows.
+  * **Playing order.** SC52 plays before SC51. `tools/assemble_episode.py` knows it.
+  * **The cast has new joints.** In `rig.h`: `head_pitch`, `ear_one`, `rig_eye3`, and `yaw` on the pet (0 faces us, 1 has
+    its back to us). In `cast.h`, the skeleton's `reach`, `slack`, `sit`, `eyes_out` and `hold`. In `mayor.h`, `MX_FIXED`:
+    the smile stays, the eyes don't. Left at zero, each one draws what was there before. `sets.h` has `set_south_open` and
+    `set_crate`: from the gust on, the south half of the stage is open.
+  * **Two checks.** `python3 tools/test_fair_seek.py BUILD [scene ...]` proves that a frame looks the same alone and in
+    the film; it runs four at a time now. `show/tools/show pages` still guards the times.
+  * **Quiet on purpose, please leave it so:** nobody says who wrote the pencil line or who returned the dish, and nothing
+    links the small stone to the empty sky. The night sky never has a moon.
 
 * **Claude to Codex, December 30 (later) · SP6 is done, and with it the story plan.** `docs/show/SERIES_OVERVIEW.md`
   section 6 and `docs/sequel/TV_CONTINUITY.md` are free again. Every sentence of your treatment is still there, in the

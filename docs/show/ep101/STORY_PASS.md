@@ -207,6 +207,9 @@ Default until the owner says otherwise: (a).
 
 ## 8. What this means for the built scenes (`pilot_proof/scenes`)
 
+**All of it is drawn (31 December 2026 and 1 January 2027).** Each scene's page in `PILOT_SCRIPT_v2.md` ends with an
+"As drawn" note: how the page became pictures, and what is hidden in them. The table stays as the list of what had to change.
+
 | Scene file | Beat | Work |
 |---|---|---|
 | `sc15.c` | 1-02 | the ticket's back; Sunny tries the "1" against the sign |
@@ -223,10 +226,10 @@ Default until the owner says otherwise: (a).
 | `sc56.c` | 4-08 | the sparkler lights the fuse and goes out |
 | `end.c` | T-1 | the key on the nail, and its shadow |
 
-Order of work: 4-01 / 4-02 first (the climax is the biggest change for the fewest frames), then Act One
-from 1-02, one scene a session, each one moved onto the acting rig (`pilot_proof/rig.h`) at the same
-time. The spoken lines above also go into `PILOT_SCRIPT_v2.md` and `show/ep101/lines.shw` when the
-owner has agreed to them.
+Scenes next to these were redrawn with them, so that every page matches: SC14, SC16, SC24 and SC53, and the credits and
+the button in `end.c` (SC59, SC60). The gust in `sc32.c` now opens the south half of the bandstand and throws the crate out.
+All the other scenes of Acts Two and Three, and the six cards at the breaks, keep Codex's pictures of early December:
+the story pass asks nothing new of them.
 
 ## 9. Status
 
@@ -237,10 +240,11 @@ owner has agreed to them.
 
 | 2026-12-29 | The owner approved the story plan, with F1 and F2 in the pilot's script (`docs/design/story/STORY_SPINE_PLAN.md`). |
 | 2026-12-30 | **F1 to F6 are in `PILOT_SCRIPT_v2.md` and `PILOT_BEATSHEET.md`.** The road maps, the treatment and the rebuild plan repeat the new times. `show/tools/show pages` checks that they all agree. |
+| 2026-12-31 | **Redrawn to the finished pages:** SC14 to SC26, the gust in SC32, SC36, SC46, SC49 to SC55. |
+| 2027-01-01 | **Redrawn:** SC56, the tag, the credits and the button. Section 8 is done. Every scene is as long as its beat, except SC40: it is drawn 40 s long and its page gives it 50. |
 
-**Still to do:** the scenes of section 8 (all but `sc49.c` and `sc50.c`) are drawn on the old pages. The new
-lines are not recorded yet; `DIALOGUE_NOTES.md` lists them. `show/ep101/` is October's finished pilot on the
-old times, and it stays as it is.
+**Still to do:** the new lines are not recorded yet; `DIALOGUE_NOTES.md` lists them, and until then the pictures
+speak with the scratch voice. `show/ep101/` is October's finished pilot on the old times, and it stays as it is.
 
 ## 10. As written: where the finished pages differ from sections 4 and 5
 

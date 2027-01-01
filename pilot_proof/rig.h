@@ -263,6 +263,7 @@ typedef struct Pet {
     float lean;            /* radians                                                                  */
     float blush;           /* 0..1 more cheek                                                          */
     float breath;          /* 1 = it breathes (default), 0 = held still                                */
+    float yaw;             /* 0 = its face to us .. 1 = its back to us: half a turn, to the right      */
 } Pet;
 typedef void (*PetFn)(float t, Pet *p, void *ctx);
 void rig_pet_rest(Pet *p, float x, float y, float s, float t);

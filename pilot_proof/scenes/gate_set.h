@@ -20,6 +20,7 @@ static inline void gt_wall(float x0, float x1, float y, float h, float s) {
 }
 /* the sealed gate: an iron door in an arch of stone, the sign, the grille with its shutter shut, seven padlocks, and the
  * old lock with its keyhole. (cx, y) = the middle of its foot. smudge 0..1 = chalk on the lip of the keyhole */
+static float gt_rattle[7][2];                                          /* every padlock, moved a little (SC60). All zero anywhere else */
 static inline void gt_gate(float cx, float y, float s, float smudge) {
     const uint8_t iron = PAL_PAINT(PAINT_JET, 2), bar = PAL_PAINT(PAINT_CHARCOAL, 0), ed = PAL_PAINT(PAINT_CHARCOAL, 1), gold = PAL_PAINT(PAINT_CARAMEL, 0), gl = PAL_PAINT(PAINT_HONEY, 0); const float px = s * wd_z;
 #define GX(u) (cx + (u) * s)
@@ -40,7 +41,7 @@ static inline void gt_gate(float cx, float y, float s, float smudge) {
     wd_blob(cx, GY(GT_KEY - 0.9f), 1.45f * s, 1.55f * s, 0, PAL_PAINT(PAINT_JET, 0), 0); wd_quad(GX(-0.6f), GY(GT_KEY), GX(0.6f), GY(GT_KEY), GX(1.15f), GY(GT_KEY + 2.6f), GX(-1.15f), GY(GT_KEY + 2.6f), PAL_PAINT(PAINT_JET, 0), 0);
     wd_rect(GX(-2.6f), GY(GT_KEY + 2.7f), 5.2f * s, 0.95f * s, PAL_GRAY_D, INK);
     if (smudge > 0) for (int i = 0; i < 26; i++) { uint32_t h = tk_hash(i * 71u + 9); if ((h % 100) * 0.01f > smudge) continue; float u = ((int)((h >> 8) % 100) - 50) * 0.042f; wd_rect(GX(u), GY(GT_KEY + 2.25f + (h >> 16) % 10 * 0.05f), 0.5f * s, 0.42f * s, i & 1 ? PAL_UI_CREAM : PAL_PAINT(PAINT_BONE, 1), 0); }
-    for (int k = 0; k < 7; k++) { float u = GX(k % 2 ? 11.6f : -11.6f), v = GY(-52 + k * 6.9f); wd_blob_ol(u, v - 2.2f * s, 1.6f * s, 1.9f * s, 0, iron, PAL_GRAY_D, WB_OUT); wd_rect(u - 2.2f * s, v - 1.8f * s, 4.4f * s, 3.8f * s, gold, INK); wd_rect(u - 1.9f * s, v - 1.5f * s, 3.8f * s, 0.8f * s, gl, 0); wd_blob(u, v + 0.3f * s, 0.6f * s, 0.6f * s, 0, INK, 0); }
+    for (int k = 0; k < 7; k++) { float u = GX((k % 2 ? 11.6f : -11.6f) + gt_rattle[k][0]), v = GY(-52 + k * 6.9f + gt_rattle[k][1]); wd_blob_ol(u, v - 2.2f * s, 1.6f * s, 1.9f * s, 0, iron, PAL_GRAY_D, WB_OUT); wd_rect(u - 2.2f * s, v - 1.8f * s, 4.4f * s, 3.8f * s, gold, INK); wd_rect(u - 1.9f * s, v - 1.5f * s, 3.8f * s, 0.8f * s, gl, 0); wd_blob(u, v + 0.3f * s, 0.6f * s, 0.6f * s, 0, INK, 0); }
 #undef GX
 #undef GY
 }
