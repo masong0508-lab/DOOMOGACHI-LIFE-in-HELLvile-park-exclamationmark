@@ -61,7 +61,8 @@ What each page became is in the "As drawn" notes of `docs/show/ep101/PILOT_SCRIP
 | `e0fd2553` | SC52, SC51 and the gust in SC32: the hug, "...Clack?" and "...Seven." |
 | `6dbd6dd5`, `64119d62` | SC53 to SC55: "Everybody home!", the crate, the sparkler, the walk past the small stone |
 | `a781e55f` | SC56: one heart over the Wall, and the answer |
-| the one after it | SC57 to SC60: the key and the pet's half shell, Nana's dish, six crayon pictures, "...needs salt." |
+| `1e102818`, `82af96ed` | SC57 to SC60: the key and the pet's half shell, Nana's dish, six crayon pictures, "...needs salt."; one clipboard page for the whole night |
+| `51d263ee` | SC27: the fog, the lanterns, the card on the craft tent, one light left. New: `scenes/fog_set.h` |
 
 ## In flight on 2026-12-02 (kept as a record)
 
@@ -90,6 +91,9 @@ What each page became is in the "As drawn" notes of `docs/show/ep101/PILOT_SCRIP
 * Voices. The new lines of `docs/show/ep101/DIALOGUE_NOTES.md` have no takes yet, so the pictures speak with the
   scratch voice. `lines.csv` keeps the old words until the script is frozen.
 * SC40 is drawn 40 s long and its page gives it 50. It is the one scene that is not as long as its beat.
+* The pictures of Acts Two and Three (SC30 to SC35, SC37, SC40 to SC45, about seven minutes) tell the finished story, but
+  they are still the plainer ones of early December. Next to the redrawn scenes the difference shows, first of all at the
+  cut from SC27 to SC30. The light to use is in `hill_set.h` and `fog_set.h`. It waits for the owner's word.
 
 ## Needs from other streams
 
