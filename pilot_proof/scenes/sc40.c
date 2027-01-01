@@ -5,6 +5,7 @@
  * "...Nope. Don't know that one either." Blub. On past FREE HUGS to the tent. */
 #include "act2_common.h"
 #include "panic_acting.h"
+#include "story_props.h"
 #define SHOTS(X) X(main, 40.0)
 #include "scene_tl.h"
 #define BEAT (60.0f / 140.0f)
@@ -107,11 +108,8 @@ void scene_main(int f, int n) {
     float ta = f / 30.0f; (void)n;
     int k = cut_at(C, 8, ta, 40);
     if (k == 1) {
-        tk_clear(PAL_PAINT(PAINT_CARAMEL, 1)); tk_rect(40, 10, 160, 150, PAL_UI_CREAM); tk_frame(40, 10, 160, 150, PAL_PAINT(PAINT_CHOCOLATE, 1));
-        static const char *L[5] = { "18:00 Welcome!", "19:00 Bake-Off!", "20:00 Bandstand!", "21:00 (we don't do that)", "22:00 Bedtime!" };
-        for (int i = 0; i < 5; i++) tk_text(56, 32 + i * 22, L[i], PAL_PAINT(PAINT_NAVY, 1), 1);
-        if(ta>1.4f)tk_text(108,111,"weather",PAL_PAINT(PAINT_CHERRY,0),1);
-        for (int s = 0; s < 3; s++) { float w = seg(ta, 0.5f + s * 0.25f + (s ? 0.17f : 0), 0.65f + s * 0.25f + (s ? 0.17f : 0)) * 56; tk_line(98, 125 + s * 2, 98 + (int)w, 121 + s * 2 + s, PAL_PAINT(PAINT_CHERRY, 0)); }
+        /* the Mayor's page again: one hard stroke through "Bedtime!", five frames, two more; then the other word, a letter at a time */
+        sp_schedule_at(0, 0, 2, seg(ta, 0.50f, 0.60f) + seg(ta, 0.77f, 0.85f) + seg(ta, 0.90f, 0.98f), ta < 1.30f ? 0 : 1 + floorf((ta - 1.30f) / 0.1f));
         return;
     }
     if ((ta >= TR1 && ta < TR1 + 4 / 30.0f) || (ta >= TR2 && ta < TR2 + 4 / 30.0f)) { truth_insert(ta >= TR2); return; }
@@ -144,7 +142,7 @@ void scene_main(int f, int n) {
 }
 void scene_main_audio(double t0, double dur) { (void)t0; (void)dur; }
 void tk_music(void) {
-    tk_note(0, 0.3, 84, TKV_SINE, 0.3f); tk_note(0.12, 0.3, 79, TKV_SINE, 0.25f); for (int s = 0; s < 3; s++) tk_slide(0.5 + s * 0.42, 0.15, 72, 76, TKV_NOISE, 0.1f);
+    tk_note(0, 0.3, 84, TKV_SINE, 0.3f); tk_note(0.12, 0.3, 79, TKV_SINE, 0.25f); { static const double S[3] = { 0.50, 0.77, 0.90 }; for (int s = 0; s < 3; s++) tk_slide(S[s], 0.12, 72, 76, TKV_NOISE, 0.16f); for (int s = 0; s < 7; s++) tk_slide(1.30 + s * 0.1, 0.05, 74 + s % 3 * 2, 78, TKV_NOISE, 0.06f); }
     static const int H[8] = { 84, 88, 91, 88, 89, 93, 91, 0 };       /* the cute HOOK: glockenspiel + music box */
     for (int i = 0; ; i++) { double t = W1 + i * BEAT / 2; if (t >= 39) break; if ((t >= TR1 && t < TR1 + 0.14) || (t >= TR2 && t < TR2 + 0.14)) continue; if (H[i % 8]) { tk_note(t, 0.2, H[i % 8], TKV_SINE, 0.12f); tk_note(t, 0.08, H[i % 8] + 12, TKV_TRI, 0.04f); } }
     for (double t = W1 + 2 * BEAT; t < 34; t += 2 * BEAT) { if (t >= T_DUCK && t < W3) continue; tk_slide(t, 0.05, 90, 96, TKV_SINE, 0.08f); }   /* pops on the beat */

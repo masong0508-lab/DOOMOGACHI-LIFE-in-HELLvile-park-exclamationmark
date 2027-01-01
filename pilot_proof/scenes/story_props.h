@@ -433,9 +433,15 @@ static inline void sp_other_hand(int x, int y, const char *s, uint8_t c) {      
     for (int j = 0; j < 12; j++) memcpy(tk_fb[y + j], keep[j], TW);
     for (int j = 0; j < 12; j++) for (int i = 0; i < w; i++) if (ink[j][i]) tk_px(x + i + (9 - j) / 3, y + j, c);
 }
-/* the same card from 22:00 on (SC49, SC53): "Bedtime!" crossed out by the one who knows better. ghost = the sheet clipped behind it shines
- * through, back to front, between his lines. up = the whole board is pushed this many pixels up, to see the last row */
-static inline void sp_schedule(int ghost, int up) {
+/* his hand when it shakes: every letter sits a little higher or lower than the last. n = how many letters are there yet */
+static inline void sp_shaky(int x, int y, const char *s, float n, uint8_t c) {
+    static const signed char J[7] = { 0, -1, 0, 1, 0, -1, 1 }; char l[2] = { 0, 0 };
+    for (int i = 0; s[i] && i < n; i++) { l[0] = s[i]; tk_text(x + i * 6, y + J[i % 7], l, c, 1); }
+}
+/* the same card after the lights went out (SC30, SC40, SC49, SC53). What the night has done to it: under 0..2 = 21:00 is underlined, twice; cross
+ * 0..3 = "Bedtime!" is crossed out; word 0..7 = "weather" stands beside it. ghost = the sheet clipped behind it shines through, back to front,
+ * between his lines. up = the whole board is pushed this many pixels up, to see the last row */
+static inline void sp_schedule_at(int ghost, int up, float under, float cross, float word) {
     const uint8_t ink = PAL_PAINT(PAINT_NAVY, 1), red = PAL_PAINT(PAINT_CHERRY, 1), faint = PAL_PAINT(PAINT_BONE, 2); const int o = -up;
     sp_board(o, 1); if (up) { tk_rect(22, 158 + o, 192, 4 + up, PAL_PAINT(PAINT_CHOCOLATE, 2)); tk_rect(214, 158 + o, 4, 4 + up, PAL_PAINT(PAINT_CARAMEL, 0)); }
     tk_rect(31, 18 + o, 176, 142 + up, PAL_PAINT(PAINT_BONE, 1)); tk_rect(29, 16 + o, 176, 144 + up, PAL_UI_CREAM); tk_frame(29, 16 + o, 176, 150 + up, PAL_PAINT(PAINT_CHOCOLATE, 1));
@@ -446,12 +452,16 @@ static inline void sp_schedule(int ghost, int up) {
     for (int i = 0; i < 6; i++) tk_rect(52, 47 + i * 21 + o, 144, 1, PAL_PAINT(PAINT_BONE, 1));
     sp_board_clip(o);
     { int x = 186, y = 34 + o; for (int k = 0; k < 8; k++) { float a = k * SP_PI / 4; tk_line(x + (int)(7 * cosf(a)), y + (int)(7 * sinf(a)), x + (int)(10 * cosf(a)), y + (int)(10 * sinf(a)), PAL_PAINT(PAINT_HONEY, 1)); } tk_circle(x, y, 5, PAL_PAINT(PAINT_LEMON, 1)); tk_ring(x, y, 5, PAL_PAINT(PAINT_HONEY, 0)); tk_px(x - 2, y - 1, SP_INK); tk_px(x + 2, y - 1, SP_INK); tk_line(x - 1, y + 2, x + 1, y + 2, SP_INK); }
-    static const char *L[5] = { "18:00 Welcome!", "19:00 Bake-Off!", "20:00 Bandstand!", "21:00 (we don't do that)", "22:00 Bedtime! weather" };
+    static const char *L[5] = { "18:00 Welcome!", "19:00 Bake-Off!", "20:00 Bandstand!", "21:00 (we don't do that)", "22:00 Bedtime!" };
     for (int i = 0; i < 5; i++) tk_text(54, 37 + i * 21 + o, L[i], ink, 1);
     for (int i = 0; i < 3; i++) sp_tick(36, 40 + i * 21 + o, 1, red);
-    tk_line(90, 109 + o, 197, 108 + o, red); tk_line(91, 111 + o, 196, 111 + o, red);            /* underlined, twice */
-    for (int k = 0; k < 3; k++) tk_line(88, 126 + (k & 1) - (k == 2) + o, 139, 123 + k + o, ink);        /* one hard stroke through Bedtime! */
+    for (int k = 0; k < 2; k++) for (int i = 0, w = (int)((144 + 4 * k) * wd_clamp01(under - k)); i < w; i++) {      /* underlined, twice: the second one shakes more and goes past the end */
+        const int y = 109 + 3 * k + o + (int)floorf(0.5f + (0.55f + 0.5f * k) * sinf(i * (0.31f + 0.10f * k) + k)); tk_px(53 + i, y, red); if (!k) tk_px(53 + i, y + 1, red);
+    }
+    for (int k = 0; k < 3; k++) { const float q = wd_clamp01(cross - k); if (q > 0) { const int y0 = 126 + (k & 1) - (k == 2) + o, y1 = 123 + k + o; tk_line(88, y0, 88 + (int)(51 * q), y0 + (int)((y1 - y0) * q), ink); } }      /* Bedtime! goes */
+    sp_shaky(144, 121 + o, "weather", word, ink);
 }
+static inline void sp_schedule(int ghost, int up) { sp_schedule_at(ghost, up, 2, 3, 7); }
 /* the same sheet, lying crooked under something: a = the angle, about the middle of its top edge */
 static inline void sp_grey_crooked(float x0, float y0, float w, float h, float a) {
     const float c = cosf(a), d = sinf(a), mx = x0 + w * 0.5f;

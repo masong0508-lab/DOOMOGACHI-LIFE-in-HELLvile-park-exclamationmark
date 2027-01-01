@@ -995,7 +995,7 @@ The second voice lands on "make" 8 frames after the first, and then there is onl
 
 [BUTTON +13: something small and wrong. His skull tilts one pixel toward the cake table, with a creak.]
 
-**Timing.** 08:12-08:34 · beat 22.0 s · **dialogue ≈ 10.3 s** (22 words, one syllable each). The couplet runs exactly 6 bars of the RIFF at 140 bpm: 11 beats, a 1-beat rest (≈ R13), 11 beats, a 1-beat rest that carries Clinker's 8-f tail. Layout: card 0-2 s · waking (eyes, ribs, Sunny) 2-7.5 s · couplet 7.5-17.8 s · button and hold 17.8-22 s. Fits.
+**Timing.** 08:12-08:34 · beat 22.0 s · **dialogue ≈ 10.3 s** (22 words, one syllable each). The couplet runs exactly 6 bars of the RIFF at 140 bpm: 11 beats, a 1-beat rest (≈ R13), 11 beats, a 1-beat rest that carries Clinker's 8-f tail. Layout: card 0-2 s · waking (eyes, ribs, Sunny) 2-7.5 s · couplet 7.5-17.8 s · button and hold 17.8-22 s. Fits. **As drawn (1 January):** the card is Act One's own page, with its three ticks. It stays the same page for the rest of the night: SC40, SC49 and SC53 show it again, with everything the night has done to it. The second underline shakes more than the first and runs past the last bracket.
 
 ### SC31 · 2-02 · EXT. BANDSTAND - CONTINUOUS
 `08:34-09:07 · 0:33 · cap 16 · used 14`
@@ -1520,7 +1520,7 @@ Steamy's hook pole rises out of the water by pure reflex and catches the bubble 
 
 `[ELASTIC: tail]` The camera trucks right with Sunny through the falling hearts, past Fuzz's FREE HUGS booth, empty, its sign hanging by one corner. Ahead, the demons are piling onto the bake tent's roof.
 
-**Timing.** 12:37-13:27 · beat 50.0 s · **dialogue ≈ 2.5 s** (6 words).
+**Timing.** 12:37-13:27 · beat 50.0 s · **dialogue ≈ 2.5 s** (6 words). **As drawn (1 January):** the card is the same page. "weather" stands beside the crossed-out word, not above it, a letter at a time, and no two letters stand on the same line.
 * Layout: card 0-2.5 s · entrance 2.5-6 s · wave 1 6-12.9 s (4 bars at 140 bpm; insert at ≈ 10.3 s) · its tail 12.9-16.3 s · wave 2 16.3-23.2 s (insert at ≈ 20.6 s) · Steamy 23.2-30.5 s (the line at ≈ 26.6 s, the button at ≈ 29.6 s) · wave 3 30.5-37.4 s · tail 37.4-50 s.
 * **The trim** takes wave 3 (6.9 s) and up to 13 s of the tails, so the shortest version is 30 s. Both inserts and Steamy survive every cut.
 * The only joke is Steamy. The inserts' returns are the switch, not gags.
@@ -2488,7 +2488,7 @@ The credits sit in a CREAM window panel at the side of each still, clear of its 
 | 2 | Still 1, 6-10 s | VOICE CAST, in order of appearance: MAYOR GIGGS · STEAMY · KEVIN · HATTIE HAHA · MISS LULLA · BONEJANGLES | Mayor: the creator is recommended (breakdown §3.4). Steamy: TTS, or the creator with their own lilt. The rest: TTS until recorded |
 | 3 | Still 2, 10-14 s | NANA PUDDIN · PIP · CLINKER · FATHER FUZZ · DR. BLOOM · GURGLE | Pip: the creator is recommended. Nana or Fuzz: the creator's third role. Clinker: stays Kokoro TTS (synthetic voice). GURGLE: one performer, who also performs the purr. The purr is not credited separately, so his name stays off screen in 101 |
 | 4 | Still 3, 14-18 s | SUNNY . . . . . . . . . *(nothing after the dots)* · THE PET . . . . . beep. · MASCOTTY . . . . . (nobody knows who) · The Giggle crowd, the fog and the children of HaHaland . . . . . [walla performers TBD] | The three silent roles get gag credits. The walla, the fog and the kids stay Kokoro TTS (synthetic voices), voiced as adults |
-| 5 | Still 4, 18-22 s | MUSIC · Main title "Doomtastic Times": music and lyrics [TBD], vocal [TBD] · Score, "HaHaland Day" and "Mingle": [TBD] · Music-box arrangements: [TBD] · The pet's "beep." is the original GBA piezo | The credits follow D4's split sheet. While the vocal is the temp render, it reads "vocal: Kokoro TTS (synthetic voice)" |
+| 5 | Still 4, 18-22 s | MUSIC · Main title "Huggle Up!": music and lyrics [TBD], vocal [TBD] · Score, "HaHaland Day" and "Mingle": [TBD] · Music-box arrangements: [TBD] · The pet's "beep." is the original GBA piezo | The credits follow D4's split sheet. While the vocal is the temp render, it reads "vocal: Kokoro TTS (synthetic voice)" |
 | 6 | Still 5, 22-26 s | Animated in the BOREagotchi TIME! game engine (PS1) · Voices: Kokoro TTS · *[only if in the mix]* Salamander Grand Piano V3 by Alexander Holm, CC BY 3.0 · *[only if in the mix]* DWSD / freesound.org, CC BY | The two CC BY lines appear only if the mix log says those samples are in the episode (`SELF_MADE_ROADMAP.md` §7) |
 | 7 | Still 6, 26-30 s | No citizens of either side were harmed in the making of this episode. · (The demons were.) · HaHaland: Population 500 lovely citizens. · © 2026 Dippinn Productions. All rights reserved. | The population line sets up the post-credits button. The © line waits on the entity (risk R1) |
 

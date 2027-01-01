@@ -3,25 +3,12 @@
  * Eyes go red, tik tik. The ribs play themselves and speak: the couplet. */
 #include "act2_common.h"
 #include "fog_acting.h"
+#include "story_props.h"
 #define SHOTS(X) X(main, 22.0)
 #include "scene_tl.h"
 static const float T_EYE=6.4f,V1=10.2f,V2=15.2f,T_TILT=20.0f;
-static void card(float t){
-    tk_clear(PAL_PAINT(PAINT_NAVY,0));
-    tk_dither_rect(0,0,TW,TH,PAL_PAINT(PAINT_GRAPE,0),5);
-    tk_rect(36,8,168,144,PAL_PAINT(PAINT_CARAMEL,0));tk_frame(36,8,168,144,PAL_PAINT(PAINT_CHOCOLATE,0));
-    tk_rect(43,13,154,134,PAL_UI_CREAM);tk_frame(43,13,154,134,PAL_PAINT(PAINT_CARAMEL,1));
-    tk_rect(100,6,40,13,PAL_PAINT(PAINT_SILVER,1));tk_frame(100,6,40,13,PAL_GRAY_D);tk_rect(107,8,26,3,PAL_GRAY_L);
-    tk_text_outline(59,23,"THE GIGGLE",PAL_PAINT(PAINT_MAGENTA,0),PAL_UI_CREAM,2);
-    static const char *L[]={"18:00 Welcome!","19:00 Bake-Off!","20:00 Bandstand!","21:00 (we don't do that)","22:00 Bedtime!"};
-    for(int i=0;i<5;i++)tk_text(52,44+i*19,L[i],PAL_PAINT(PAINT_NAVY,1),1);
-    int len=tk_text_w(L[3],1);
-    for(int u=0;u<2;u++){
-        float a=seg(t,.3f+u*.6f,.8f+u*.6f);int w=(int)((len+2*u)*a);
-        for(int x=0;x<w;x++){int y=108+u*3+(int)(sinf(x*.7f+u)*1.2f);tk_px(52+x,y,PAL_PAINT(PAINT_CHERRY,1));}
-        if(a>0&&a<1){int x=52+w,y=108+u*3+(int)(sinf(w*.7f+u)*1.2f);tk_line(x,y,x+9,y-12,PAL_PAINT(PAINT_CARAMEL,0));}
-    }
-}
+/* The same page as Act One's (story_props.h), with one change: a hand that shakes underlines 21:00, twice. */
+static void card(float t){sp_schedule_at(0,0,seg(t,.30f,.72f)+seg(t,.95f,1.50f),0,0);}
 static float syll(float t,float t0,float len,int n){if(t<t0||t>=t0+len)return 0;float u=(t-t0)/len*n;return 1-(u-floorf(u));}
 static Bones frozen_bones(float t){
     Bones b;bones_default(&b,-40,-10,1,0);bones_lod=1;
@@ -66,6 +53,7 @@ void scene_main(int f,int n){
 void scene_main_audio(double t0,double dur){(void)t0;(void)dur;}
 void tk_music(void) {
     tk_note(0, 0.3, 84, TKV_SINE, 0.3f); tk_note(0.12, 0.3, 79, TKV_SINE, 0.25f);   /* HEE_HEE bell */
+    tk_slide(0.30, 0.40, 74, 78, TKV_NOISE, 0.10f); for (int i = 0; i < 9; i++) tk_slide(0.95 + i * 0.06, 0.05, 73 + i % 3 * 2, 78, TKV_NOISE, 0.07f + 0.04f * (i & 1));   /* the pen; then the pen in a hand that shakes */
     riff(3.0, 22, 0.14f, 0, 0);
     tk_slide(3.0, 19, 33, 35, TKV_SAW, 0.05f);
     tk_note(T_EYE, 0.04, 96, TKV_SINE, 0.2f); tk_note(T_EYE + 0.07, 0.04, 96, TKV_SINE, 0.2f);
