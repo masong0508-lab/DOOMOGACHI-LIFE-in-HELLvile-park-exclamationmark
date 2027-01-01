@@ -193,7 +193,7 @@ void bones_draw(const Bones *b) {
     float rib_y[6], rib_w[6];
     for (int k = 0; k < 6; k++) {
         float ring = bclamp(b->ring[k], 0, 1);
-        float ry = -(31 - (2.5f + (k - 2.5f) * (1 + b->rib_gap)) * 2.6f) * s * sq, w = (6.5f - fabsf(k - 2.5f) * 0.6f) * s;
+        float ry = -(31 - (2.5f + (k - 2.5f) * (1 + b->rib_gap)) * 2.6f) * s * sq, w = bones_rib_w(b, k) * s;
         float rdx = b->rib_dx * s * ((k & 1) ? 1.0f : -0.7f) + ring * 0.35f * s * sinf(b->t * 2.6f + k * 2.0f);
         float rdy = ring * 0.3f * s * sinf(b->t * 3.1f + k);
         int hit = (k == tgl && b->hitL > 0.8f) || (k == tgr && b->hitR > 0.8f);

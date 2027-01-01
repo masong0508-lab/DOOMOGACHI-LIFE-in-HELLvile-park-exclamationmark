@@ -57,7 +57,7 @@ static inline void gn_string(float t, float lean) {
 }
 /* what is behind them: tents, stalls, and nothing but sky where the "1" hangs. gn_wall = where the Wall ends, at the left (south); far
  * away unless a scene looks that way. gn_wall_dx = something has hit it from behind */
-static float gn_wall = -999, gn_wall_dx = 0;
+static float gn_wall = -999, gn_wall_dx = 0; static int gn_riders = 1;      /* gn_riders 0: nobody sits in the teacups */
 static inline void gn_fair(float t) {
     static const float T[4] = { -72, -36, -2, 90 }, S[4] = { 1.45f, 1.2f, 1.35f, 1.3f }; const float y0 = NF_FAR;
     st_sky(t, ST_NIGHT);
@@ -71,7 +71,7 @@ static inline void gn_fair(float t) {
     for (int k = 0; k < 4; k++) nf_tent(T[k], y0 + 0.5f, S[k], k * 2 + 11);
     for (int k = 0; k < 4; k++) nf_booth(-88 + k * 34 + (k & 1) * 4, y0 + 1.5f, 1.08f + 0.08f * (k & 1), k + 12);
     nf_boards(y0); for (int k = 0; k < 4; k++) wd_blob(-88 + k * 34, y0 + 4.5f, 12, 1.9f, 0, PAL_RAMP(RAMP_PEACH, 4), 0);
-    nf_cups(t, GN_CUPS, y0 + 5.0f, 0.86f, 1, 1);
+    nf_cups(t, GN_CUPS, y0 + 5.0f, 0.86f, 1, gn_riders);
 }
 /* who stands where: a row, a gap for the teacups, and a row in front of it. Sunny and Pip stand between the rows */
 #define GN_N 11

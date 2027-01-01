@@ -97,6 +97,8 @@ follows.
 | `pocket.h` | The Mayor's waistcoat pocket, close: the sparkler, the grey page |
 | `crate_acting.h`, `launch_props.h` | Pip on the crate; the smallest rocket, the sparkler's light, the torn boards |
 | `fog_set.h` | The fog: banks, tongues, a thin sheet on the ground, the breath between the boards, and light that falls on it |
+| `lantern_set.h` | The bandstand with one light left: Bonejangles' ribs. His red eyes and his gaze, the double voice, the cake table in front of the boards, and the sounds of all that |
+| `held_set.h` | The town in front of him, stopped in the middle of a party |
 | `hill_set.h` | Launch Hill, and what the light of a firework does to it |
 | `home_set.h` | The Pink Door Cottage from the inside |
 | `mingle.h` (one folder up) | The Mingle, the creator's own melody: the score plays it and the Mayor hums it |

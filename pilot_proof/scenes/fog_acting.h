@@ -138,7 +138,7 @@ static inline void fog_rib_light(const Bones *b,float pulse){
         float ring=fmaxf(0,fminf(1,b->ring[i]));
         float ry=-(31-(2.5f+(i-2.5f)*(1+b->rib_gap))*2.6f)*b->s*b->squash;
         float rd=b->rib_dx*b->s*((i&1)?1:-.7f)+ring*.35f*b->s*sinf(b->t*2.6f+i*2.f);
-        float dy=ring*.3f*b->s*sinf(b->t*3.1f+i),w=(6.5f-fabsf(i-2.5f)*.6f)*b->s;
+        float dy=ring*.3f*b->s*sinf(b->t*3.1f+i),w=bones_rib_w(b,i)*b->s;
         float x,y;fog_bone_point(b,rd,ry+dy,&x,&y);
         wd_blob(x,y,w*.88f,(.64f+.24f*pulse)*b->s,b->lean,PAL_PAINT(PAINT_LAVENDER,pulse>.46f?2:1),0);
         wd_blob(x,y-.22f*b->s,w*.66f,.30f*b->s,b->lean,PAL_PAINT(PAINT_LAVENDER,2),0);

@@ -53,7 +53,10 @@ typedef struct Bones {     /* Bonejangles: skeleton bandleader who plays his own
     float hold_x[2], hold_y[2], hold_a[2];      /* hold_a = where the mallet (or the fingers) point, radians */
     uint8_t hold_n[2];     /* 1 = his mallet is in it, 0 = the hand is empty                                 */
     float hold_b[2];       /* which way that elbow bends: -1 = inward                                        */
+    /* ---- added 2027-01-01 (SC31): opt-in, zero = as before ---- */
+    float swell;           /* 0..1 the ribcage fills with breath like a paper lantern: the bars grow wide in the middle */
 } Bones;
+static inline float bones_rib_w(const Bones *b, int k) { const float d = k - 2.5f; return 6.5f - (d < 0 ? -d : d) * 0.6f + b->swell * (3.6f - 0.42f * d * d); }      /* half a rib, without his size */
 void bones_default(Bones *b, float x, float y, float s, float t);
 void bones_draw(const Bones *b);
 void bones_hand(float x, float y, float s, float a, float side, float *wx, float *wy);   /* a bare pointing hand: (x, y) = the fingertip, a = where it points, side = +1 / -1: where the other fingers are; returns the wrist */

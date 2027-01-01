@@ -8,14 +8,13 @@
 #include "fair_acting.h"
 #include "giggle_night.h"
 #include "gate_set.h"
-#include "fog_set.h"
-#include "fog_acting.h"
+#include "lantern_set.h"
 #include <stdlib.h>
 #define SHOTS(X) X(a_plays, 3.2) X(b_lamps, 4.0) X(c_eyes, 6.0) X(d_tent, 2.2) X(e_fuzz, 1.7) X(f_then, 0.1333) X(g_paws, 1.3667) X(h_turns, 2.3) X(i_inhale, 3.4) X(j_egg, 1.6) X(k_one, 1.4) X(l_clack, 2.7)
 #include "scene_tl.h"
 
 /* the marks, in seconds of the scene */
-#define BT 0.4285714f                    /* a beat at 140: the HOOK, and then the RIFF */
+#define BT LN_BT
 static const float T_ONE = 0.2f, T_GLOW = 0.55f;
 static const float T_P[7] = { 4.2f, 4.9f, 5.3333f, 5.6f, 5.7667f, 5.8667f, 5.9333f };      /* pff. 21 frames, 13, 8, 5, 3, 2 */
 static const float T_SOUTH = 6.45f;      /* and now everybody does */
@@ -23,7 +22,7 @@ static const float T_E[4] = { 7.7f, 7.9667f, 8.1333f, 8.2333f }, T_STILL = 8.366
 static const float T_HEARS = 15.66f, T_THEN = 17.1f, T_AGAIN = 17.2333f, T_ROPE = 18.6f, T_AWAY = 19.62f;
 static const float T_BEND = 21.629f, T_STR = 22.6f, T_FW = 23.1f;
 static const float T_L8 = 24.95f, T_L9 = 25.42f, T_TURN = 28.25f, T_JAW = 29.50f;
-#define BX (-40.0f)                      /* he stands here, and in SC30 */
+#define BX LN_X                          /* he stands here, and in SC30 */
 #define RX_S (-7.0f)                     /* Sunny, as in SC26 */
 #define RY 21.0f
 #define P2(p, n) PAL_PAINT(p, n)
@@ -303,32 +302,11 @@ SHOT(g_paws, { CUT booth_shot(ta); })
 SHOT(h_turns, { CUT tent_shot(ta); })
 
 /* ================================================================ six: the music takes it in */
-/* the lanterns of the stage. They hang on after they have gone out */
-static float st_burn[7];
-static void stage_lamps(float t) {
-    for (int i = 0; i < 16; i++) { float u = i / 16.0f, v = (i + 1) / 16.0f; wd_line(-72 + 72 * u, -72 + 20 * u * (1 - u), -72 + 72 * v, -72 + 20 * v * (1 - v), 0.35f, P2(PAINT_CHOCOLATE, 0)); }
-    for (int i = 0; i < 7; i++) {
-        const float pull = t < T_STR ? 0 : t < T_FW ? k_ease(t, T_STR, T_FW) : 0, u = (i + 0.5f) / 7, x = -72 + 72 * u + 0.4f * sinf(t * 1.7f + i * 1.3f) + pull * (BX + 72 - 72 * u) * 0.05f + 1.2f * k_spring(t * 30, T_FW * 30, 1, 0.5f, 0.07f) * (72 * u > 32 ? 1 : -1), y = -72 + 20 * u * (1 - u) + 4.2f; uint8_t c = FS_COL[(i * 2 + 2) % 5]; const int lit = st_burn[i] > 0.3f;
-        if (lit) { wd_blob(x, y, 4.7f, 5.1f, 0, P2(PAINT_HONEY, 1), 0); wd_blob(x, y, 4.0f, 4.3f, 0, P2(PAINT_LEMON, 2), 0); }
-        wd_blob_ol(x, y, 2.5f, 3.1f, 0, c, wd_dk(wd_dk(c)), WB_OUT | WB_SHADE); wd_rect(x - 1.0f, y - 3.9f, 2.0f, 0.9f, P2(PAINT_CHOCOLATE, 0), 0); if (lit) wd_blob(x + 0.3f * pull, y + 0.3f, 0.9f, 1.3f, 0, P2(PAINT_LEMON, 2), 0);
-    }
-}
-static float st_all, gl_x, gl_y, gl_k, gl_r, gl_wide = 1;      /* gl_wide: how far the glow goes. In the big dark picture it goes further */
-static float stage_light(float x, float y) { (void)x; (void)y; return st_all; }
-static float ribs_light(float x, float y) { const float dx = x - gl_x, dy = (y - gl_y) * 0.92f, d = sqrtf(dx * dx + dy * dy) / gl_r; return gl_k * (d >= 1.5f ? 0 : (1 - d / 1.5f) * (1 - d / 1.5f) * 1.45f); }
-/* the glow in the air round the ribs: a lantern of bone */
-static void paper_light(const Bones *b, float k) {
-    float cx, cy; fog_bone_point(b, 0, -30.8f * b->s * b->squash, &cx, &cy); const float X = wd_sx(cx), Y = wd_sy(cy), rx = 15.5f * b->s * wd_z * gl_wide, ry = 15.0f * b->s * wd_z * gl_wide;
-    if (k > 0) for (int j = 0; j < TH; j++) for (int i = 0; i < TW; i++) {
-        const float dx = (i + 0.5f - X) / rx, dy = (j + 0.5f - Y) / ry, v = (1 - sqrtf(dx * dx + dy * dy)) * k; if (v <= 0) continue; if (v < 0.34f) { if (v * 46 > hl_dith(i, j) + 0.5f) tk_fb[j][i] = FG_RAMP[1]; continue; }
-        const float q = 1.5f + (v - 0.34f) * 9.5f; int n = (int)q; if (n < 6 && (q - n) * 16 > hl_dith(i, j) + 0.5f) n++; tk_fb[j][i] = FG_RAMP[n > 6 ? 6 : n];
-    }
-}
-static float glow_at(float t) { return t < T_FW ? 0 : k_back(t, T_FW - 0.0334f, T_FW + 0.08f, 1.5f) * (0.93f + 0.05f * sinf(t * 5.1f) + 0.03f * sinf(t * 13.7f)); }
-/* the RIFF, played by nobody: a rib at a time lights up. The hands have stopped */
-static const signed char RIFF[16] = { 2, 2, 3, -1, 2, 2, 5, -1, 2, 2, 4, -1, 2, 2, 3, 1 };
+static float glow_at(float t) { return t < T_FW ? 0 : k_back(t, T_FW - 0.0334f, T_FW + 0.08f, 1.5f) * ln_flick(t); }
+/* the RIFF, played by nobody. The hands have stopped */
+#define RIFF LN_RIFF
 static float six_at(float t) { return (t - (T_ONE + 52 * BT)) / (BT / 4); }      /* sixteenths since the RIFF began, at 22.486 */
-static void rings(Bones *b, float t, float loud) { const float s = six_at(t); if (s < 0) return; for (int k = 0; k < 6; k++) { const int i = (int)floorf(s) - k; if (i < 0) break; const int r = RIFF[i & 15]; if (r < 0) continue; const float v = loud * expf(-(s - i) * 0.55f); if (v > b->ring[r]) b->ring[r] = v; } }
+static void rings(Bones *b, float t, float loud) { ln_rings(b, six_at(t), loud); }
 /* how he stands from now on, and still stands when SC30 begins. He bobs with everything else */
 static void bones_lantern(float f, Bones *b, float look) {
     const float t = f / 30; bones_default(b, BX, ST_FLOOR, 1, f); b->open = 1; b->hitL = 0.08f; b->hitR = 0.13f; b->look = look; b->eye_c = P2(PAINT_LAVENDER, 1); b->rib_gap = 0.10f + 0.03f * sinf(t * 2.2f); rings(b, t, 0.8f); bones_act_bob(b, beat_at(t), 0.55f);
@@ -352,21 +330,16 @@ static void on_the_stage_floor(float t, int front) {
     Fog g = { lerp(8, -69, k_ease(t, 20.5f, 22.5f)), -1, -11.6f, -4, 4.6f, 4.4f, 1.8f, 0, 0, 1.15f, 0.9f, 2.5f }; if (!front) { fg_t0 = 2.6f; if (fg_pull <= 0) fg_sheet(&g, t, -13, -3, 15, 0.8f, NULL); fg_rows(&g, t, 0, 2, 4, 2, 2.9f, 0.15f, NULL, -0.5f, -0.75f); } else fg_rows(&g, t, 2, 4, 4, 2, 3.2f, 0.15f, NULL, -0.5f, -0.75f);
 }
 static void stage_now(float t, float cx, float cy, float z) {
-    wd_cam(cx, cy, z); rig_lod = z >= 2 ? 1 : 0; float all = 0; for (int i = 0; i < 7; i++) { st_burn[i] = t < T_FW - 0.001f ? 1 : 0; all += st_burn[i] / 7; } st_all = all;
-    st_stand(t, ST_NIGHT, ST_NOLAMPS); stage_lamps(t);
+    for (int i = 0; i < 7; i++) ln_burn[i] = t < T_FW - 0.001f ? 1 : 0;
+    ln_stage(t, cx, cy, z, t < T_STR ? 0 : t < T_FW ? k_ease(t, T_STR, T_FW) : 0, k_spring(t * 30, T_FW * 30, 1, 0.5f, 0.07f));
 }
-/* the whole stage, and him on it, in whatever light there is */
-static void with_bones(Bones *b, float t, float k) {
-    fog_bone_point(b, 0, -31 * b->s * b->squash, &gl_x, &gl_y); gl_x = wd_sx(gl_x); gl_y = wd_sy(gl_y); gl_k = k; gl_r = (28 + 12 * gl_wide * gl_wide) * wd_z; (void)t;
-    fg_light(HL_THINGS, stage_light, ribs_light, 0); paper_light(b, k); hl_begin(); bones_draw(b); fg_light(HL_FACES, stage_light, ribs_light, 1); if (k > 0) fog_rib_light(b, 0.30f + 0.42f * k + 0.25f * fmaxf(b->ring[2], b->ring[5]));
-    hl_begin(); st_curb(ST_NIGHT); fg_light(HL_THINGS, stage_light, ribs_light, 1);
-}
+#define with_bones(b, t, k) ln_bones(b, k)
 static int fwoomp(float t) { static const int A[6] = { 3, -3, 2, -2, 1, -1 }; const int k = (int)floorf((t - T_FW) * 30 + 0.01f); return k >= 0 && k < 6 ? A[k] : 0; }
 SHOT(i_inhale, {
     CUT Bones b; stage_now(ta, -23, -35.5f, 2.3f); if (ta < T_FW) { gaps(ta); veil(ta); } bones_i(ta * 30, &b, NULL); const float q = k_ease(ta, T_FW - 0.10f, T_FW + 0.10f), flash = ta < T_FW - 0.001f ? 0 : 1.0f - seg(ta, T_FW, T_FW + 0.22f);
     fg_px = b.x; fg_py = b.y - 31 * b.s * b.squash; fg_pull = q; const int fog = q < 0.999f; if (fog) { on_the_stage_floor(ta, 0); whirl(ta, &b, -1); }
     with_bones(&b, ta, glow_at(ta) * (1 + 0.75f * flash)); if (fog) { fg_py = b.y - 31 * b.s * b.squash; whirl(ta, &b, 1); on_the_stage_floor(ta, 1); } fg_pull = 0;
-    { const float a = (ta - T_FW) * 30; if (a >= 0 && a < 7) { const float r = 14 + 15 * a; for (int k = 0; k < 120; k++) { const float w = k * 0.05236f; const float x = gl_x + cosf(w) * r * 1.25f; const float y = gl_y + sinf(w) * r; if (a < 4 || (k & 1)) { tk_px((int)x, (int)y, a < 3 ? PAL_WHITE : FG_RAMP[5]); tk_px((int)x + 1, (int)y, FG_RAMP[4]); } } } }
+    { const float a = (ta - T_FW) * 30; if (a >= 0 && a < 7) { const float r = 14 + 15 * a; for (int k = 0; k < 120; k++) { const float w = k * 0.05236f; const float x = ln_gx + cosf(w) * r * 1.25f; const float y = ln_gy + sinf(w) * r; if (a < 4 || (k & 1)) { tk_px((int)x, (int)y, a < 3 ? PAL_WHITE : FG_RAMP[5]); tk_px((int)x + 1, (int)y, FG_RAMP[4]); } } } }
     if (fwoomp(ta)) tk_post_shake(0, fwoomp(ta)); rig_lod = -1;
 })
 
@@ -392,11 +365,11 @@ SHOT(j_egg, {
 })
 
 /* ================================================================ eight: one light in the whole park */
-static void heads_dark(float t, float y, float s) { hl_begin(); heads(t, y, s, 1); hl_shape(P2(PAINT_JET, 0), P2(PAINT_NAVY, 1), gl_x, gl_y, 1.35f, PAL_RAMP(RAMP_VAPE, 5), PAL_RAMP(RAMP_VAPE, 3)); }
+static void heads_dark(float t, float y, float s) { hl_begin(); heads(t, y, s, 1); hl_shape(P2(PAINT_JET, 0), P2(PAINT_NAVY, 1), ln_gx, ln_gy, 1.35f, PAL_RAMP(RAMP_VAPE, 5), PAL_RAMP(RAMP_VAPE, 3)); }
 static void one_light(float t, float cx, float cy, float z, float look, float jaw) {
     Bones b; stage_now(t, cx, cy, z); bones_lantern(t * 30, &b, look); b.jaw = jaw; with_bones(&b, t, glow_at(t));
 }
-SHOT(k_one, { CUT gl_wide = 1.75f; one_light(ta, -24, -29, 1.3f, 0.85f, 0); gl_wide = 1; heads_dark(ta, 34, 1.5f); rig_lod = -1; })
+SHOT(k_one, { CUT ln_wide = 1.75f; one_light(ta, -24, -29, 1.3f, 0.85f, 0); ln_wide = 1; heads_dark(ta, 34, 1.5f); rig_lod = -1; })
 /* everything bobs. Only the skull turns: 26 frames, and it is not in time with anything */
 SHOT(l_clack, {
     CUT const float u = k_hold((ta - T_TURN) * 30, 2) / 26, o = u < 0 ? 0 : u > 1 ? 1 : u, lk = lerp(0.85f, 0, o * o * (3 - 2 * o)), jaw = 0.85f * k_ease(ta, T_JAW - 0.10f, T_JAW + 0.06f) * (1 - seg(ta, 29.90f, 29.97f));
@@ -404,60 +377,53 @@ SHOT(l_clack, {
 })
 
 /* ================================================================ the sound */
-static double T_CUT = 1e9;                                               /* nothing rings on over this moment */
-static void nt(double t, double len, int m, int wave, float v) { if (t + len > T_CUT) len = T_CUT - t; if (len > 0.004 && v > 0.0005f) tk_note(t, len, m, wave, v); }
-static void sl(double t, double len, int a, int b, int wave, float v) { if (t + len > T_CUT) { b = a + (int)((b - a) * (T_CUT - t) / len); len = T_CUT - t; } if (len > 0.004 && v > 0.0005f) tk_slide(t, len, a, b, wave, v); }
-static void rib(double t, int m, float len, float v) { static const float L[4] = { 0.22f, 0.46f, 0.72f, 1 }, V[4] = { 0.40f, 0.28f, 0.20f, 0.14f }; for (int k = 0; k < 4; k++) nt(t, len * L[k], m, TKV_SINE, 0.34f * v * V[k]); nt(t, 0.10, m + 12, TKV_TRI, 0.085f * v); nt(t, 0.05, m + 24, TKV_SINE, 0.04f * v); nt(t, 0.010, 106, TKV_NOISE, 0.07f * v); }
 static int rib_note(char c) { return c == '1' ? 74 : c == '2' ? 76 : c == '3' ? 79 : c == '4' ? 81 : c == '6' ? 84 : 0; }
 /* how loud his playing is, wherever we are */
 static float from_here(double t) { return t < 3.2 ? 1 : t < 7.2 ? 0.60f : t < T_STILL ? 0.34f : t < 13.2 ? 0 : t < 15.4 ? 0.15f : t < 17.1 ? 0.20f : t < 18.6 ? 0 : t < T_AWAY ? 0.16f : t < 20.9 ? 0.16f + 0.22f * (float)((t - T_AWAY) / 1.28) : 1; }
 static float wall_level(double t) { return t < T_STILL ? 1 : t < 13.2 ? 0.45f : t < 17.1 ? 0.80f : t < 18.6 ? 0.60f : t < 20.9 ? 0.80f : 1; }
-static void low(double t, double len, int m, float v) { nt(t, len, m, TKV_SAW, 0.040f * v); nt(t, len, m, TKV_TRI, 0.20f * v); nt(t + 0.03, len - 0.03, m + 12, TKV_CHORAL_OO, 0.085f * v); }
-static void air(double t0, double t1, float a, float b, int hi) { for (int k = 0; t0 + k * 0.05 < t1; k++) { const uint32_t h = tk_hash(k * 53u + (uint32_t)(t0 * 70)); const float u = (float)(k * 0.05 / (t1 - t0)); nt(t0 + k * 0.05, 0.075, hi + h % 6, TKV_NOISE, (a + (b - a) * u) * (0.75f + (h >> 7) % 50 * 0.01f)); } }
-static void pff(double t, float v) { sl(t, 0.16, 102, 82, TKV_NOISE, 0.17f * v); sl(t, 0.07, 60, 45, TKV_SINE, 0.16f * v); nt(t + 0.15, 0.10, 84, TKV_NOISE, 0.05f * v); }
-static void tik(double t, float v) { nt(t, 0.030, 100, TKV_SINE, 0.20f * v); nt(t, 0.012, 112, TKV_NOISE, 0.14f * v); nt(t + 0.012, 0.022, 88, TKV_TRI, 0.10f * v); }
+static void pff(double t, float v) { ln_sl(t, 0.16, 102, 82, TKV_NOISE, 0.17f * v); ln_sl(t, 0.07, 60, 45, TKV_SINE, 0.16f * v); ln_nt(t + 0.15, 0.10, 84, TKV_NOISE, 0.05f * v); }
 /* come and PLAY with us: one breath of it. up = how high this throat is, v = how near */
 static void throat(double t, int up, float v) {
     const double a = t + SY[0][0], b = t + SY[1][0], c = t + SY[2][0], d = t + SY[3][0], e = t + SY[4][0];
-    nt(a, 0.030, 104 + up, TKV_NOISE, 0.13f * v); sl(a + 0.03, 0.15, 86 + up, 80 + up, TKV_NOISE, 0.11f * v); sl(a + 0.03, 0.20, 45 + up / 2, 44 + up / 2, TKV_CHORAL_AH, 0.10f * v);
-    sl(b, 0.15, 90 + up, 82 + up, TKV_NOISE, 0.08f * v); sl(b, 0.18, 44 + up / 2, 44 + up / 2, TKV_CHORAL_AH, 0.08f * v);
-    nt(c, 0.022, 76 + up, TKV_NOISE, 0.26f * v); nt(c, 0.03, 100 + up, TKV_NOISE, 0.10f * v); sl(c + 0.04, 0.30, 79 + up, 92 + up, TKV_NOISE, 0.13f * v); sl(c + 0.30, 0.42, 92 + up, 101 + up, TKV_NOISE, 0.12f * v); sl(c + 0.70, 0.30, 101 + up, 104 + up, TKV_NOISE, 0.06f * v); sl(c + 0.03, 0.52, 47 + up / 2, 52 + up / 2, TKV_CHORAL_AH, 0.16f * v); sl(c + 0.50, 0.46, 52 + up / 2, 50 + up / 2, TKV_CHORAL_EE, 0.13f * v);
-    sl(d, 0.12, 80 + up, 94 + up, TKV_NOISE, 0.09f * v); nt(d + 0.11, 0.10, 108, TKV_NOISE, 0.05f * v); sl(d, 0.18, 46 + up / 2, 45 + up / 2, TKV_CHORAL_EE, 0.08f * v);
-    sl(e, 0.16, 86 + up, 82 + up, TKV_NOISE, 0.11f * v); sl(e, 0.20, 45 + up / 2, 43 + up / 2, TKV_CHORAL_AH, 0.11f * v); nt(e + 0.15, 0.20, 117, TKV_NOISE, 0.075f * v); nt(e + 0.30, 0.20, 118, TKV_NOISE, 0.045f * v); nt(e + 0.46, 0.20, 119, TKV_NOISE, 0.022f * v);
+    ln_nt(a, 0.030, 104 + up, TKV_NOISE, 0.13f * v); ln_sl(a + 0.03, 0.15, 86 + up, 80 + up, TKV_NOISE, 0.11f * v); ln_sl(a + 0.03, 0.20, 45 + up / 2, 44 + up / 2, TKV_CHORAL_AH, 0.10f * v);
+    ln_sl(b, 0.15, 90 + up, 82 + up, TKV_NOISE, 0.08f * v); ln_sl(b, 0.18, 44 + up / 2, 44 + up / 2, TKV_CHORAL_AH, 0.08f * v);
+    ln_nt(c, 0.022, 76 + up, TKV_NOISE, 0.26f * v); ln_nt(c, 0.03, 100 + up, TKV_NOISE, 0.10f * v); ln_sl(c + 0.04, 0.30, 79 + up, 92 + up, TKV_NOISE, 0.13f * v); ln_sl(c + 0.30, 0.42, 92 + up, 101 + up, TKV_NOISE, 0.12f * v); ln_sl(c + 0.70, 0.30, 101 + up, 104 + up, TKV_NOISE, 0.06f * v); ln_sl(c + 0.03, 0.52, 47 + up / 2, 52 + up / 2, TKV_CHORAL_AH, 0.16f * v); ln_sl(c + 0.50, 0.46, 52 + up / 2, 50 + up / 2, TKV_CHORAL_EE, 0.13f * v);
+    ln_sl(d, 0.12, 80 + up, 94 + up, TKV_NOISE, 0.09f * v); ln_nt(d + 0.11, 0.10, 108, TKV_NOISE, 0.05f * v); ln_sl(d, 0.18, 46 + up / 2, 45 + up / 2, TKV_CHORAL_EE, 0.08f * v);
+    ln_sl(e, 0.16, 86 + up, 82 + up, TKV_NOISE, 0.11f * v); ln_sl(e, 0.20, 45 + up / 2, 43 + up / 2, TKV_CHORAL_AH, 0.11f * v); ln_nt(e + 0.15, 0.20, 117, TKV_NOISE, 0.075f * v); ln_nt(e + 0.30, 0.20, 118, TKV_NOISE, 0.045f * v); ln_nt(e + 0.46, 0.20, 119, TKV_NOISE, 0.022f * v);
 }
 void tk_music(void) {
     /* he plays, and he plays, alone */
-    for (int i = 0; ; i++) { const double t = T_ONE + i * BT / 2; if (t >= T_BEND - 0.05) break; const int m = rib_note(HOOK[i & 15]); const float v = from_here(t); T_CUT = t < 3.2 ? 1e9 : t < T_STILL ? T_STILL : t < 17.1 ? 17.1 : 1e9; if (m && v > 0) rib(t, m, v < 0.5f ? 0.34f : 0.62f, v); }
+    for (int i = 0; ; i++) { const double t = T_ONE + i * BT / 2; if (t >= T_BEND - 0.05) break; const int m = rib_note(HOOK[i & 15]); const float v = from_here(t); ln_cut = t < 3.2 ? 1e9 : t < T_STILL ? T_STILL : t < 17.1 ? 17.1 : 1e9; if (m && v > 0) ln_rib(t, m, v < 0.5f ? 0.34f : 0.62f, v); }
     /* the WALL, one note to his bar: E, F, E, B flat. Nobody has heard it before tonight */
-    static const int WALL[4] = { 40, 41, 40, 46 }; for (int n = 1; n < 13; n++) { const double t = T_ONE + n * 4 * BT; if (t > T_STILL && t < T_VOICE) continue; T_CUT = t < T_STILL ? T_STILL : t < 17.1 ? 17.1 : 1e9; low(t, 4 * BT - 0.02, WALL[(n - 1) & 3], (n == 1 ? 0.6f : 1) * wall_level(t)); } T_CUT = 1e9;
+    static const int WALL[4] = { 40, 41, 40, 46 }; for (int n = 1; n < 13; n++) { const double t = T_ONE + n * 4 * BT; if (t > T_STILL && t < T_VOICE) continue; ln_cut = t < T_STILL ? T_STILL : t < 17.1 ? 17.1 : 1e9; ln_low(t, 4 * BT - 0.02, WALL[(n - 1) & 3], (n == 1 ? 0.6f : 1) * wall_level(t)); } ln_cut = 1e9;
     /* the fog: as if somebody had opened an ice box */
-    T_CUT = T_STILL; for (int g = 0; g < 7; g++) sl(T_GLOW + 0.05 * g, 0.30, 92 + g, 78 + g, TKV_NOISE, 0.035f); air(T_GLOW + 0.2, 3.2, 0.012f, 0.050f, 108); air(3.2, T_STILL, 0.018f, 0.040f, 106);
+    ln_cut = T_STILL; for (int g = 0; g < 7; g++) ln_sl(T_GLOW + 0.05 * g, 0.30, 92 + g, 78 + g, TKV_NOISE, 0.035f); ln_air(T_GLOW + 0.2, 3.2, 0.012f, 0.050f, 108); ln_air(3.2, T_STILL, 0.018f, 0.040f, 106);
     for (int k = 0; k < 7; k++) pff(T_P[k], 1.35f + 0.08f * k);
-    for (int k = 0; k < 4; k++) tik(T_E[k], k ? 1.45f : 1.8f);
+    for (int k = 0; k < 4; k++) ln_tik(T_E[k], k ? 1.45f : 1.8f);
     /* forty frames of nothing at all. Then it speaks, with everybody it has */
-    T_CUT = 1e9; throat(0, 0, 2.0f); throat(0.035, -5, 1.7f); throat(0.020, 7, 1.0f); throat(0.055, 3, 0.9f);
-    throat(0.2667, 12, 0.70f); for (int k = 0; k < 5; k++) nt(0.2667 + SY[k][0], 0.035, 97 + (k * 5) % 7, TKV_SQ12, 0.040f);      /* Clinker, late, and always with something in its teeth */
-    for (int q = 0; q < 2; q++) { sl(T_US + 0.02 * q, 0.15, 98 + q * 3, 95 + q * 3, TKV_NOISE, 0.20f); sl(T_US + 0.02 * q, 0.17, 74, 72, TKV_CHORAL_AH, 0.22f); } nt(T_US + 0.14, 0.14, 121, TKV_NOISE, 0.13f); nt(T_US + 0.26, 0.13, 121, TKV_NOISE, 0.06f);
-    air(T_VOICE, 13.2, 0.012f, 0.020f, 104);
+    ln_cut = 1e9; throat(0, 0, 2.0f); throat(0.035, -5, 1.7f); throat(0.020, 7, 1.0f); throat(0.055, 3, 0.9f);
+    throat(0.2667, 12, 0.70f); for (int k = 0; k < 5; k++) ln_nt(0.2667 + SY[k][0], 0.035, 97 + (k * 5) % 7, TKV_SQ12, 0.040f);      /* Clinker, late, and always with something in its teeth */
+    for (int q = 0; q < 2; q++) { ln_sl(T_US + 0.02 * q, 0.15, 98 + q * 3, 95 + q * 3, TKV_NOISE, 0.20f); ln_sl(T_US + 0.02 * q, 0.17, 74, 72, TKV_CHORAL_AH, 0.22f); } ln_nt(T_US + 0.14, 0.14, 121, TKV_NOISE, 0.13f); ln_nt(T_US + 0.26, 0.13, 121, TKV_NOISE, 0.06f);
+    ln_air(T_VOICE, 13.2, 0.012f, 0.020f, 104);
     /* the tent, and FREE HUGS */
-    T_CUT = 17.1; air(13.2, 15.4, 0.018f, 0.034f, 106); for (int k = 0; k < 4; k++) nt(13.55 + k * 0.47, 0.030, 92 + k % 3, TKV_NOISE, 0.030f);      /* paper, moving on a string */
-    nt(15.44, 0.05, 78, TKV_NOISE, 0.05f); nt(T_HEARS - 0.02, 0.04, 70, TKV_NOISE, 0.06f); air(15.6, 17.1, 0.010f, 0.024f, 102); sl(16.35, 0.74, 52, 64, TKV_CHORAL_OO, 0.050f);
-    T_CUT = T_AGAIN; { static const int CH[5] = { 40, 52, 59, 64, 67 }; for (int k = 0; k < 5; k++) nt(T_THEN, 0.14, CH[k], k ? TKV_CHORAL_AH : TKV_TRI, k ? 0.17f : 0.24f); nt(T_THEN, 0.14, 88, TKV_NOISE, 0.09f); }
-    T_CUT = 1e9; for (int k = 0; k < 41; k++) { const uint32_t h = tk_hash(k * 71u + 5); nt(T_AGAIN + k / 30.0, 0.014, 98 + h % 9, TKV_NOISE, 0.040f + (h >> 9) % 30 * 0.001f); }      /* his sleeves */
+    ln_cut = 17.1; ln_air(13.2, 15.4, 0.018f, 0.034f, 106); for (int k = 0; k < 4; k++) ln_nt(13.55 + k * 0.47, 0.030, 92 + k % 3, TKV_NOISE, 0.030f);      /* paper, moving on a string */
+    ln_nt(15.44, 0.05, 78, TKV_NOISE, 0.05f); ln_nt(T_HEARS - 0.02, 0.04, 70, TKV_NOISE, 0.06f); ln_air(15.6, 17.1, 0.010f, 0.024f, 102); ln_sl(16.35, 0.74, 52, 64, TKV_CHORAL_OO, 0.050f);
+    ln_cut = T_AGAIN; { static const int CH[5] = { 40, 52, 59, 64, 67 }; for (int k = 0; k < 5; k++) ln_nt(T_THEN, 0.14, CH[k], k ? TKV_CHORAL_AH : TKV_TRI, k ? 0.17f : 0.24f); ln_nt(T_THEN, 0.14, 88, TKV_NOISE, 0.09f); }
+    ln_cut = 1e9; for (int k = 0; k < 41; k++) { const uint32_t h = tk_hash(k * 71u + 5); ln_nt(T_AGAIN + k / 30.0, 0.014, 98 + h % 9, TKV_NOISE, 0.040f + (h >> 9) % 30 * 0.001f); }      /* his sleeves */
     /* at the ropes */
-    T_CUT = 20.9; air(18.6, T_AWAY, 0.045f, 0.030f, 106); sl(T_ROPE + 0.10, 0.20, 57, 60, TKV_SQ12, 0.030f); sl(T_ROPE + 0.34, 0.26, 60, 58, TKV_SQ12, 0.022f); nt(T_ROPE + 0.10, 0.06, 66, TKV_TRI, 0.12f); tik(T_AWAY - 0.15, 0.45f); air(T_AWAY, 20.9, 0.030f, 0.052f, 104); sl(T_AWAY + 0.1, 1.1, 80, 92, TKV_NOISE, 0.045f);
+    ln_cut = 20.9; ln_air(18.6, T_AWAY, 0.045f, 0.030f, 106); ln_sl(T_ROPE + 0.10, 0.20, 57, 60, TKV_SQ12, 0.030f); ln_sl(T_ROPE + 0.34, 0.26, 60, 58, TKV_SQ12, 0.022f); ln_nt(T_ROPE + 0.10, 0.06, 66, TKV_TRI, 0.12f); ln_tik(T_AWAY - 0.15, 0.45f); ln_air(T_AWAY, 20.9, 0.030f, 0.052f, 104); ln_sl(T_AWAY + 0.1, 1.1, 80, 92, TKV_NOISE, 0.045f);
     /* and in */
-    T_CUT = T_FW - 0.10; air(20.9, T_STR, 0.030f, 0.062f, 104); sl(21.6, 1.0, 74, 88, TKV_NOISE, 0.060f);
-    rib(T_BEND, 84, 0.16f, 1); { static const float V[4] = { 0.20f, 0.13f, 0.08f, 0.05f }; for (int k = 0; k < 4; k++) { sl(T_BEND + 0.03, 0.4033, 84, 82, TKV_SINE, V[k] * 0.72f); nt(T_BEND + 0.4333, 0.14 + 0.13 * k, 82, TKV_SINE, V[3 - k] * 1.05f); } sl(T_BEND + 0.03, 0.4033, 96, 94, TKV_TRI, 0.045f); nt(T_BEND + 0.4333, 0.34, 94, TKV_TRI, 0.030f); }
-    { static const int EEG[3] = { 64, 64, 67 }; for (int k = 0; k < 3; k++) { const double t = T_ONE + 52 * BT + k * BT / 4; rib(t, EEG[k], 0.30f, 0.9f); nt(t, 0.09, EEG[k] - 24, TKV_SAW, 0.12f); nt(t, 0.10, EEG[k] - 24, TKV_TRI, 0.26f); } }
-    sl(T_STR, 0.40, 72, 104, TKV_NOISE, 0.17f); sl(T_STR, 0.40, 45, 69, TKV_SINE, 0.13f); sl(T_STR, 0.40, 57, 70, TKV_CHORAL_AH, 0.09f);      /* he breathes in. He has never done that before */
-    T_CUT = 1e9; tk_kick(T_FW, 1.0f); sl(T_FW, 0.42, 50, 27, TKV_SINE, 0.80f); sl(T_FW, 0.30, 46, 28, TKV_SAW, 0.28f); sl(T_FW, 0.13, 104, 70, TKV_NOISE, 0.62f); sl(T_FW + 0.10, 0.42, 82, 52, TKV_NOISE, 0.22f); for (int k = 0; k < 7; k++) nt(T_FW + 0.02 + k * 0.012, 0.05, 90 + k * 2, TKV_NOISE, 0.05f);
+    ln_cut = T_FW - 0.10; ln_air(20.9, T_STR, 0.030f, 0.062f, 104); ln_sl(21.6, 1.0, 74, 88, TKV_NOISE, 0.060f);
+    ln_rib(T_BEND, 84, 0.16f, 1); { static const float V[4] = { 0.20f, 0.13f, 0.08f, 0.05f }; for (int k = 0; k < 4; k++) { ln_sl(T_BEND + 0.03, 0.4033, 84, 82, TKV_SINE, V[k] * 0.72f); ln_nt(T_BEND + 0.4333, 0.14 + 0.13 * k, 82, TKV_SINE, V[3 - k] * 1.05f); } ln_sl(T_BEND + 0.03, 0.4033, 96, 94, TKV_TRI, 0.045f); ln_nt(T_BEND + 0.4333, 0.34, 94, TKV_TRI, 0.030f); }
+    { static const int EEG[3] = { 64, 64, 67 }; for (int k = 0; k < 3; k++) { const double t = T_ONE + 52 * BT + k * BT / 4; ln_rib(t, EEG[k], 0.30f, 0.9f); ln_nt(t, 0.09, EEG[k] - 24, TKV_SAW, 0.12f); ln_nt(t, 0.10, EEG[k] - 24, TKV_TRI, 0.26f); } }
+    ln_sl(T_STR, 0.40, 72, 104, TKV_NOISE, 0.17f); ln_sl(T_STR, 0.40, 45, 69, TKV_SINE, 0.13f); ln_sl(T_STR, 0.40, 57, 70, TKV_CHORAL_AH, 0.09f);      /* he breathes in. He has never done that before */
+    ln_cut = 1e9; tk_kick(T_FW, 1.0f); ln_sl(T_FW, 0.42, 50, 27, TKV_SINE, 0.80f); ln_sl(T_FW, 0.30, 46, 28, TKV_SAW, 0.28f); ln_sl(T_FW, 0.13, 104, 70, TKV_NOISE, 0.62f); ln_sl(T_FW + 0.10, 0.42, 82, 52, TKV_NOISE, 0.22f); for (int k = 0; k < 7; k++) ln_nt(T_FW + 0.02 + k * 0.012, 0.05, 90 + k * 2, TKV_NOISE, 0.05f);
     /* the lantern hums, and the ribs play by themselves, far down */
-    T_CUT = 29.965; for (int k = 0; k < 26; k++) { const double t = 23.5 + k * 0.25; const float v = (k < 4 ? 0.25f * (k + 1) : 1) * (t < 24.3 ? 1 : t < 25.9 ? 0.62f : t < 27.3 ? 0.80f : 1.05f); nt(t, 0.265, 40, TKV_TRI, 0.090f * v); nt(t, 0.265, 52, TKV_CHORAL_OO, 0.060f * v); nt(t, 0.265, 59, TKV_CHORAL_OO, 0.034f * v); nt(t, 0.265, 64 + (k % 7 == 3), TKV_SINE, 0.012f * v); }
-    { static const int N[6] = { 0, 42, 40, 43, 45, 46 }; for (int i = 6; ; i++) { const double t = T_ONE + 52 * BT + i * BT / 4; if (t >= 29.9) break; if (t < 23.45 || RIFF[i & 15] < 0) continue; const float v = t < 24.3 ? 0.9f : t < 25.9 ? 0.5f : t < 27.3 ? 0.7f : 1; nt(t, 0.095, N[RIFF[i & 15]], TKV_TRI, 0.17f * v); nt(t, 0.07, N[RIFF[i & 15]] + 24, TKV_SINE, 0.060f * v); nt(t, 0.008, 100, TKV_NOISE, 0.022f * v); } }
+    ln_cut = 29.965; for (int k = 0; k < 26; k++) { const double t = 23.5 + k * 0.25; const float v = (k < 4 ? 0.25f * (k + 1) : 1) * (t < 24.3 ? 1 : t < 25.9 ? 0.62f : t < 27.3 ? 0.80f : 1.05f); ln_nt(t, 0.265, 40, TKV_TRI, 0.090f * v); ln_nt(t, 0.265, 52, TKV_CHORAL_OO, 0.060f * v); ln_nt(t, 0.265, 59, TKV_CHORAL_OO, 0.034f * v); ln_nt(t, 0.265, 64 + (k % 7 == 3), TKV_SINE, 0.012f * v); }
+    { static const int N[6] = { 0, 42, 40, 43, 45, 46 }; for (int i = 6; ; i++) { const double t = T_ONE + 52 * BT + i * BT / 4; if (t >= 29.9) break; if (t < 23.45 || RIFF[i & 15] < 0) continue; const float v = t < 24.3 ? 0.9f : t < 25.9 ? 0.5f : t < 27.3 ? 0.7f : 1; ln_nt(t, 0.095, N[RIFF[i & 15]], TKV_TRI, 0.17f * v); ln_nt(t, 0.07, N[RIFF[i & 15]] + 24, TKV_SINE, 0.060f * v); ln_nt(t, 0.008, 100, TKV_NOISE, 0.022f * v); } }
     /* wicker, a tea towel, and the last two */
-    for (int k = 0; k < 9; k++) { const uint32_t h = tk_hash(k * 37u + 11); nt(24.56 + k * 0.062, 0.026, 84 + h % 12, TKV_NOISE, 0.060f); } nt(25.14, 0.05, 70, TKV_NOISE, 0.10f); for (int k = 0; k < 4; k++) nt(25.18 + k * 0.045, 0.04, 78 + k * 2, TKV_NOISE, 0.045f);
+    for (int k = 0; k < 9; k++) { const uint32_t h = tk_hash(k * 37u + 11); ln_nt(24.56 + k * 0.062, 0.026, 84 + h % 12, TKV_NOISE, 0.060f); } ln_nt(25.14, 0.05, 70, TKV_NOISE, 0.10f); for (int k = 0; k < 4; k++) ln_nt(25.18 + k * 0.045, 0.04, 78 + k * 2, TKV_NOISE, 0.045f);
     pff(T_L8, 1.5f); pff(T_L9, 1.7f);
     /* only the skull turns: dry, a notch at a time */
-    for (int k = 0; k < 9; k++) { const double t = T_TURN + 0.03 + k * 0.094; nt(t, 0.016, 74 + (k * 5) % 6, TKV_NOISE, 0.16f); nt(t, 0.022, 62 + (k * 3) % 5, TKV_TRI, 0.15f); } sl(T_JAW - 0.08, 0.13, 55, 62, TKV_SQ12, 0.030f); nt(T_JAW - 0.06, 0.02, 80, TKV_NOISE, 0.10f);
+    for (int k = 0; k < 9; k++) { const double t = T_TURN + 0.03 + k * 0.094; ln_nt(t, 0.016, 74 + (k * 5) % 6, TKV_NOISE, 0.16f); ln_nt(t, 0.022, 62 + (k * 3) % 5, TKV_TRI, 0.15f); } ln_sl(T_JAW - 0.08, 0.13, 55, 62, TKV_SQ12, 0.030f); ln_nt(T_JAW - 0.06, 0.02, 80, TKV_NOISE, 0.10f);
 }

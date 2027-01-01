@@ -1003,11 +1003,11 @@ His jaw does not move. The voice comes out of the ribs, and the purple glow puls
 > *(same weight on every word)*  
 > You left us no slice, so the whole thing we'll take. <!-- a2_01_bone_02 + a2_01_clink_02 (sync late=R8) -->
 
-The second voice lands on "make" 8 frames after the first, and then there is only the ribs.
+The second voice lands on "take" 8 frames after the first, and then there is only the ribs.
 
 [BUTTON +13: something small and wrong. His skull tilts one pixel toward the cake table, with a creak.]
 
-**Timing.** 08:12-08:34 · beat 22.0 s · **dialogue ≈ 10.3 s** (22 words, one syllable each). The couplet runs exactly 6 bars of the RIFF at 140 bpm: 11 beats, a 1-beat rest (≈ R13), 11 beats, a 1-beat rest that carries Clinker's 8-f tail. Layout: card 0-2 s · waking (eyes, ribs, Sunny) 2-7.5 s · couplet 7.5-17.8 s · button and hold 17.8-22 s. Fits. **As drawn (1 January):** the card is Act One's own page, with its three ticks. It stays the same page for the rest of the night: SC40, SC49 and SC53 show it again, with everything the night has done to it. The second underline shakes more than the first and runs past the last bracket.
+**Timing.** 08:12-08:34 · beat 22.0 s · **dialogue ≈ 10.3 s** (22 words, one syllable each). The couplet runs exactly 6 bars of the RIFF at 140 bpm: 11 beats, a 1-beat rest (≈ R13), 11 beats, a 1-beat rest that carries Clinker's 8-f tail. Layout: card 0-3.1 s · waking (the held fair, the eyes, Sunny) 3.1-10 s · couplet 10-20.3 s · button and hold 20.3-22 s. Fits. **As drawn (1 January):** the card is Act One's own page, with its three ticks. It stays the same page for the rest of the night: SC40, SC49 and SC53 show it again, with everything the night has done to it. The second underline shakes more than the first and runs past the last bracket. From the cut to the end everything sits on the RIFF's beats: 44 of them, and SC31 begins on the next one. First the whole fair from behind the crowd, and nothing in it moves but the light; then the faces, seen from the stage, in the middle of whatever they were doing. Each syllable pushes thin jets of fog out between the ribs. "The cake" is on the picture when it is said: two floors, and one slice has gone. "You left us no slice" is on a neighbour with the last bite on a fork, and on the word "slice" only the eyes move. All the neighbours here are grown up.
 
 ### SC31 · 2-02 · EXT. BANDSTAND - CONTINUOUS
 `08:34-09:07 · 0:33 · cap 16 · used 14`
@@ -1064,7 +1064,7 @@ The ribcage swells like a lantern filling with breath: 10-f stretch, then a 5-f 
 
 SMASH CUT TO:
 
-**Timing.** 08:34-09:07 · beat 33.0 s · **dialogue ≈ 7.2 s** (14 words, including four 8-f Clinker tails). Layout: the stare-down 0-12 s · Nana's offer and the ratings run 12-24.5 s · the button 24.4-26.0 s · R21, then the RIFF's accelerating return and the swell 26.0-33 s. The ratings run is unscored, from the ribs stopping to their first note back (≈ 11.5 s). Reading of "offers 15-16 f apart": each offer starts 15-16 f after the previous rating ends.
+**Timing.** 08:34-09:07 · beat 33.0 s · **dialogue ≈ 7.2 s** (14 words, including four 8-f Clinker tails). Layout: the stare-down 0-12 s · Nana's offer and the ratings run 12-24.5 s · the button 24.4-26.0 s · R21, then the RIFF's accelerating return and the swell 26.0-33 s. The ratings run is unscored, from the ribs stopping to their first note back (≈ 11.5 s). Reading of "offers 15-16 f apart": each offer starts 15-16 f after the previous rating ends. **As drawn (1 January):** the RIFF goes on from SC30 without a seam and breaks off in the middle of its ninth bar. It is cold where the fog came from, so everybody has a small cloud at the mouth. Where the skull looks it is a little red, and where it is red the clouds stop, one neighbour after the other. Nana's arm cuts the slice by itself; the rest of Nana has not moved. The verdicts stand over the one who is judged or over him: no voice is louder than another. The cupcake lands on the cloth. The speech shows its title, WELCOME SPEECH, and as it goes down it uncovers the Mayor's face. The notes that come back follow a fixed curve: each comes 16 % sooner than the one before, and every one of them makes every eye a little wider.
 
 ### SC32 · 2-03 · EXT. FUN FAIR - NIGHT
 `09:07-09:37 · 0:30 · cap 35 · used 35`
