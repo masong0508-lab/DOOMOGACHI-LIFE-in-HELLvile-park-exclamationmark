@@ -7,13 +7,11 @@
 #include "tk.h"
 #include "timeline.h"
 
-#define BEAT 0.4   /* 150 bpm */
-/* the Mingle, from pad1.mid: midi note, length in beats */
-static const int MEL[][2] = {
-    { 60, 4 }, { 58, 4 }, { 55, 4 }, { 60, 4 }, { 58, 4 }, { 55, 4 },
-    { 58, 4 }, { 56, 4 }, { 53, 4 }, { 58, 4 }, { 56, 4 }, { 53, 4 },
-    { 56, 4 }, { 55, 4 }, { 51, 4 }, { 48, 12 }, { 60, 4 }, { 58, 4 }, { 56, 4 }, { 51, 9 } };
-#define NMEL ((int)(sizeof MEL / sizeof MEL[0]))
+#include "mingle.h"      /* the Mingle, from pad1.mid: midi note, length in beats */
+
+#define BEAT MINGLE_BEAT
+#define MEL  MINGLE
+#define NMEL MINGLE_N
 static const int BASS[8] = { 36, 36, 41, 41, 44, 36, 44, 36 };   /* one root a bar */
 
 static void music_box(double t, int midi, double len, float v) {

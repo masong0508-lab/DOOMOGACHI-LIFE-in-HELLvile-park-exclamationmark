@@ -18,6 +18,7 @@
 float mayor_hand_x[2], mayor_hand_y[2];
 float mayor_head_x, mayor_head_y;
 float mayor_beak_x, mayor_beak_y, mayor_hat_x, mayor_hat_y, mayor_foot_x[2], mayor_foot_y[2];
+float mayor_eye_x[2], mayor_eye_y[2], mayor_eye_r;
 #ifndef CAST_LOD_DEFAULT
 #define CAST_LOD_DEFAULT -1
 #endif
@@ -328,6 +329,7 @@ void mayor_draw(const Mayor *m) {
     float esp = FR(3.0f, 3.2f);
     float lkx = m->look_x, lky = m->look_y;
     if (ex_ == MX_GUILTY && lkx == 0 && lky == 0) { lkx = -0.95f; lky = 0.25f; }   /* the glance goes away from whoever he faces */
+    mayor_eye_r = 0;
     for (int s = -1; s <= 1; s += 2) {
         float cx = ex + s * esp, cy = ey;
         float rx = 2.3f * es, ry = 2.8f * es;
@@ -357,6 +359,7 @@ void mayor_draw(const Mayor *m) {
         if (dt > 0 && ex_ != MX_SHOCK && ex_ != MX_BLANK)             /* close-up: a thin brown iris round the pupil */
             B(cx + pxo * 0.95f, cy + pyo * 0.95f, pr + 0.36f * dt, (pr + 0.36f * dt) * 1.13f, 0, PAL_PAINT(PAINT_CARAMEL, 1), 0);
         B(cx + pxo, cy + pyo, pr, pr * 1.15f, 0, INK, 0);
+        { const int e = s > 0; mayor_eye_x[e] = WX(cx + pxo, cy + pyo); mayor_eye_y[e] = WY(cx + pxo, cy + pyo); mayor_eye_r = WR(pr) * sqx; }
         if (ex_ != MX_BLANK) B(cx + pxo - pr * 0.35f, cy + pyo - pr * 0.45f, pr * 0.35f, pr * 0.35f, 0, PAL_WHITE, 0);
         if (dt > 0 && ex_ != MX_BLANK && ex_ != MX_SHOCK)             /* close-up: the second, small shine */
             B(cx + pxo + pr * 0.42f, cy + pyo + pr * 0.5f, pr * 0.2f * dt, pr * 0.2f * dt, 0, PAL_WHITE, 0);

@@ -63,6 +63,8 @@ extern float mayor_hand_x[2], mayor_hand_y[2];   /* [0] far, [1] near, world coo
 extern float mayor_head_x, mayor_head_y;
 /* more results of the last draw (world coords): the beak tip, the top of the hat, the two ankles */
 extern float mayor_beak_x, mayor_beak_y, mayor_hat_x, mayor_hat_y, mayor_foot_x[2], mayor_foot_y[2];
+/* the two pupils and their radius (world coords): something he looks at can shine in them. Radius 0 = the eyes are shut */
+extern float mayor_eye_x[2], mayor_eye_y[2], mayor_eye_r;
 /* close-up detail (eye shine, lids, feather shafts, hat band, buttons): -1 = by zoom (default),
  * 0 = never (the drawing is then exactly the old one), 1 = always */
 extern int mayor_lod;
