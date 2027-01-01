@@ -96,6 +96,7 @@ follows.
 | `gate_set.h` | The Wall and the sealed gate at night, and the small breath that goes home to it |
 | `pocket.h` | The Mayor's waistcoat pocket, close: the sparkler, the grey page |
 | `crate_acting.h`, `launch_props.h` | Pip on the crate; the smallest rocket, the sparkler's light, the torn boards |
+| `fog_set.h` | The fog: banks, tongues, a thin sheet on the ground, the breath between the boards, and light that falls on it |
 | `hill_set.h` | Launch Hill, and what the light of a firework does to it |
 | `home_set.h` | The Pink Door Cottage from the inside |
 | `mingle.h` (one folder up) | The Mingle, the creator's own melody: the score plays it and the Mayor hums it |

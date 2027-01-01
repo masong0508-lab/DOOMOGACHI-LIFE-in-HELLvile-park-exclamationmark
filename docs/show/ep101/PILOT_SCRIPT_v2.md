@@ -898,7 +898,7 @@ Then comes a voice made of many voices.
 > *(child-pitched echo, adult performer)*  
 > {w}...us <!-- w_fog_02 -->
 
-The fog drifts toward Miss Lulla's craft tent. Its lantern is still lit inside, and the flap is closed.
+The fog drifts toward Miss Lulla's craft tent. Its lantern is still lit inside, and the flap is closed. A card hangs beside it, in crayon: PIP IS IN.
 
 At his FREE HUGS booth, FATHER FUZZ (40s, he), the plushie bear priest of St. Cuddles, freezes mid-reach, paws out for the next hug.
 
@@ -924,7 +924,19 @@ The last lanterns go out. All of them.
 
 CUT ON THE CLICK, which is the frame-0 sound of the OUT card.
 
-**Timing.** 30.0 s. 7 words, about 3.4 s of speech: the fog line is slow and stretched at about 2.5 s, the echo 0.4 s and "...Clack." 0.5 s. Add the MUTE 40 (1.3 s), making about 4.7 s. Everything else is picture. The scene has no gag and no button except the act out: it is comic timing with the release removed. The fog never reaches the tent, and no child is ever in a frame with the fog.
+**Timing.** 30.0 s. 7 words, about 3.4 s of speech: the fog line is slow and stretched at about 2.5 s, the echo 0.4 s and "...Clack." 0.5 s. Add the MUTE 40 (1.3 s), making about 4.7 s. Everything else is picture. The scene has no gag and no button except the act out: it is comic timing with the release removed. The fog never reaches the tent, and no child is ever in a frame with the fog. Layout: he plays and the boards glow 0-3.2 s · seven lanterns 4.2-5.9 s · the eyes 7.7-8.2 s · MUTE 40 at 8.4 s · the voice 9.7-12.3 s · "...us" at 12.5 s · the tent 13.2-15.4 s · FREE HUGS from 15.4 s · the INSERT at 17.1 s · the paws to 18.6 s · the ropes 18.6-20.9 s · the bend at 21.6 s · the stretch at 22.6 s and FWOOMP at 23.1 s · the egg and the last two lanterns 24.3-25.9 s · one light 25.9-28.2 s · the skull turns 28.3-29.1 s · "...Clack." at 29.5 s.
+
+**As drawn (1 January):** twelve shots (`pilot_proof/scenes/sc27.c`).
+
+* **Nobody looks south, so the picture does.** The camera leaves him while he plays. Violet light comes through the gaps of the boards first, then the breath, as if somebody had opened an ice box.
+* **Each lantern has its own piece of the fair.** When it goes out, the tents and the faces under it go dark. Only seven go here. The eighth, and Sunny's pink "1", go out at the end.
+* **In the MUTE the fog stands still too.** Only the eyes are there.
+* **Pip's card.** Pip is beside Sunny at nine and is not in this scene. The card says where they are, so the fog is not walking toward just any tent.
+* **At the ropes** one pair of eyes looks at the lit tent, blinks, and looks back toward the music.
+* **Father Fuzz's paws** are the only thing that changes between his two pictures. In the INSERT the lady stands in the light of the door and the crown is a shadow on the canvas.
+* **The fog goes round him** before it goes in, and it blows out the lanterns of the stage. From then on his ribs play the RIFF by themselves; his mallets hang still.
+* **The last light** falls on the boards, the banner and the edges of the heads. Everybody bobs in time. The skull doesn't.
+* The WALL motif enters under the hook, one note to each of his bars: E, F, E, B♭. The bars run on through the whole scene, so the bent note, the RIFF and the hook share one count.
 
 ---
 

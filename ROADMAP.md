@@ -182,7 +182,7 @@ huggle motif as the post-chorus before the ending bridge."
   scenes on the acting rig, with the story change F4.
 - **Kept apart:** the pre-revision pilot is `pilot_proof` at commit `501a86bb` (`docs/show/HANDOVER.md`).
 - **Done: the scenes, redrawn to the finished script (1 January 2027; owner: "Redraw pilot scenes").** Act One from
-  SC14 to SC26, the gust in SC32, SC36, SC46, all of Act Four, the tag, the credits and the button: 25 programs in
+  SC14 to SC27, the gust in SC32, SC36, SC46, all of Act Four, the tag, the credits and the button: 26 programs in
   `pilot_proof/scenes`. Each scene is as long as its beat. How each page became pictures is in the "As drawn" notes of
   `docs/show/ep101/PILOT_SCRIPT_v2.md`; the places and the props they share are listed in `pilot_proof/README.md`.
 - **Next:** voices for the new lines. Until there are takes, the pictures speak with the scratch voice.

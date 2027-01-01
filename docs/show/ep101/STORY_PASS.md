@@ -218,6 +218,7 @@ Default until the owner says otherwise: (a).
 | `sc22.c` | 1-09 | the muffins come out of the tin; the tin stays on the stall |
 | `sc23.c` | 1-10 | the sparkler, into the Mayor's coat |
 | `sc25.c`, `sc26.c` | 1-12, 1-13 | the sign exchange; Pip's look at the pocket |
+| `sc27.c` | 1-14 | nothing new in the words; redrawn so that the act ends as it began, with Pip's card on the craft tent |
 | `sc49.c`, `sc50.c` | 4-01, 4-02 | **drawn (2 December):** Sunny takes the sheet and holds it up; Pip reads it |
 | `sc36.c` | 2-07 | the words: the script says "somebody" and "its name", the pictures say "her"; Pip's paw in Nana's stays |
 | `sc46.c` | 3-07 | the Mayor still speaks the first script's line ("Nobody on this side says those names."); the script has "We don't say their names over here. Not ever." |
@@ -228,7 +229,7 @@ Default until the owner says otherwise: (a).
 
 Scenes next to these were redrawn with them, so that every page matches: SC14, SC16, SC24 and SC53, and the credits and
 the button in `end.c` (SC59, SC60). The gust in `sc32.c` now opens the south half of the bandstand and throws the crate out.
-All the other scenes of Acts Two and Three, and the six cards at the breaks, keep Codex's pictures of early December:
+The clipboard's page on the card of `sc30.c` and in `sc40.c` is the same page as everywhere else. All the other scenes of Acts Two and Three, and the six cards at the breaks, keep Codex's pictures of early December:
 the story pass asks nothing new of them.
 
 ## 9. Status
@@ -241,7 +242,7 @@ the story pass asks nothing new of them.
 | 2026-12-29 | The owner approved the story plan, with F1 and F2 in the pilot's script (`docs/design/story/STORY_SPINE_PLAN.md`). |
 | 2026-12-30 | **F1 to F6 are in `PILOT_SCRIPT_v2.md` and `PILOT_BEATSHEET.md`.** The road maps, the treatment and the rebuild plan repeat the new times. `show/tools/show pages` checks that they all agree. |
 | 2026-12-31 | **Redrawn to the finished pages:** SC14 to SC26, the gust in SC32, SC36, SC46, SC49 to SC55. |
-| 2027-01-01 | **Redrawn:** SC56, the tag, the credits and the button. Section 8 is done. Every scene is as long as its beat, except SC40: it is drawn 40 s long and its page gives it 50. |
+| 2027-01-01 | **Redrawn:** SC56, the tag, the credits and the button, then SC27, the end of Act One. Section 8 is done. Every scene is as long as its beat, except SC40: it is drawn 40 s long and its page gives it 50. |
 
 **Still to do:** the new lines are not recorded yet; `DIALOGUE_NOTES.md` lists them, and until then the pictures
 speak with the scratch voice. `show/ep101/` is October's finished pilot on the old times, and it stays as it is.
